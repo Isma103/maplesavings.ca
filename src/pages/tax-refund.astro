@@ -35,7 +35,7 @@ const faq = [
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
-<Base title="Tax Refund Calculator Canada 2026: Estimate Your Refund" description="Estimate your 2026 Canadian tax refund or balance owing: employment, self-employment, pension, dividends and capital gains, with RRSP, FHSA and common credits. All provinces." schema={[faqSchema]}>
+<Base title="Tax Refund Calculator Canada 2026" description="Estimate your 2026 tax refund or balance owing in any province: job, self-employment, pension and investment income, plus RRSP, FHSA and common credits." schema={[faqSchema]}>
   <section class="hero">
     <div class="wrap">
       <div class="hero-head">

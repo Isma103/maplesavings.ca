@@ -18,7 +18,7 @@ const faq = [
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
-<Base title="FHSA Calculator Canada 2026: Room, Carry-Forward & Tax Savings" description="Free FHSA calculator for 2026: your contribution room with carry-forward, your lifetime limit left, and the tax your FHSA deduction saves in any province. Deadline December 31." schema={[faqSchema]}>
+<Base title="FHSA Calculator 2026: Room & Tax Savings" description="Free FHSA calculator for 2026: your contribution room with carry-forward, lifetime room left, and the tax your deduction saves. Deadline December 31." schema={[faqSchema]}>
   <section class="hero">
     <div class="wrap">
       <div class="hero-head">

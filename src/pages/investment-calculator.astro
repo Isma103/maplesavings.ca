@@ -13,7 +13,7 @@ const faq = [
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
-<Base title="Investment Growth Calculator Canada: Compound Interest" description="Free compound interest and investment growth calculator: project your balance, or solve for the contribution, return, starting amount or time needed to reach a goal." schema={[faqSchema]}>
+<Base title="Compound Interest & Investment Calculator Canada" description="Free compound interest and investment growth calculator: project your balance, or solve for the contribution, return, starting amount or time needed to reach a goal." schema={[faqSchema]}>
   <section class="hero">
     <div class="wrap">
       <div class="hero-head">

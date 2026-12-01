@@ -48,8 +48,8 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
 ] };
 ---
 <Base
-  title={`${name} Income Tax Calculator 2026: RRSP & FHSA Savings`}
-  description={`${name} 2026 income tax calculator: your tax, marginal rate (${pct(at75.marginal, 1)} at $75k) and exactly what an RRSP or FHSA contribution saves. CRA-verified brackets.`}
+  title={`${name.replace(' and ', ' & ')} Income Tax Calculator 2026`}
+  description={`${name.replace(' and ', ' & ')} 2026 income tax calculator: your tax, marginal rate (${pct(at75.marginal, 1)} at $75k) and exactly what an RRSP or FHSA contribution saves. CRA-verified brackets.`}
   schema={[faqSchema, crumbs]}
 >
   <section class="hero">

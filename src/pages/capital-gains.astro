@@ -11,7 +11,7 @@ const faq = [
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
-<Base title="Capital Gains Tax Calculator Canada 2026" description="Estimate the tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026, at the 50% inclusion rate, and how an RRSP contribution offsets it." schema={[faqSchema]}>
+<Base title="Capital Gains Tax Calculator Canada 2026" description="Estimate the tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026 at the 50% inclusion rate, and how an RRSP deduction offsets it." schema={[faqSchema]}>
   <section class="hero">
     <div class="wrap">
       <div class="hero-head">
