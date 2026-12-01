@@ -2,13 +2,10 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
-## Current state (2026-12-01, session paused at usage limit)
-Site 2.1 is live and healthy (all pages 200). This session set up the autonomous dev environment. Nothing user-visible has changed yet.
-
-Done this session (committed):
-- `CLAUDE.md` (operating manual) + `.claude/`: 5 subagents (tax-accuracy-reviewer, qa-reviewer, design-reviewer, seo-cro-specialist, growth-strategist), 4 skills (continue-maplesavings, deploy-maplesavings, tax-year-update, visual-review), hooks (SessionStart context + mirroring; pre-push `npm run verify` gate and force-push block; edit guard for the referral code, .env, dist and secrets; tax tests after edits to src/lib or tests). The hooks were unit-tested and verified live (a write containing a wrong referral code was blocked).
-- Companion workspace `../maplesavings-site-audit`: bridge `CLAUDE.md` (imports this one) + `.claude/settings.json` (same hooks). Agents and skills are mirrored there at session start.
-- `scripts/check-dist.mjs` (post-build gate, negative-tested), plus npm scripts `typecheck` (tsc; `astro check` refuses TS 7), `check:dist` and `verify`.
+## Current state (2026-12-01, session 2)
+- Codex financial audit (`../maplesavings-site-audit/CODEX-TAX-REVIEW.md`): all 7 findings independently validated (6 confirmed, PEI partly) and fixed, plus 2 new ones (BC 2025 brackets, federal 33% donation split). See CHANGELOG.md, DECISIONS.md and docs/TAX-SOURCES.md. Tests: 54 passing.
+- Also done: referral fine print centralized (`REFERRAL_FINE_PRINT`), CSP and security headers in vercel.json (scripts are never inlined: `assetsInlineLimit: 0`), Vercel build command is now `npm run verify`.
+- Deploy status: see the latest CHANGELOG entry and git log. If the last commit is not on origin/main, run the deploy-maplesavings skill.
 
 ## Key findings (verified 2026-12-01, don't redo)
 - **Hosting risk:** Vercel Terms §4 restrict Hobby to "personal or non-commercial use" and allow projects to be shut down without notice. A referral-income site is commercial. The $0 fix is to move to Cloudflare Pages/Workers (commercial use allowed). The owner must authorize this (Cloudflare Git connection plus DNS).
@@ -37,15 +34,14 @@ Done this session (committed):
 - Old `frontend-design` SKILL.md in `Downloads/Website buidling for tax calculation/` isn't installed and overlaps taste-skill. Not adopted (it conflicts with the kept brand; decision D5).
 
 ## Next actions (in order)
-1. Restart the session so the project agents register (they don't hot-load when `.claude/agents` didn't exist at start). Then re-run the three audits that were in flight: `tax-accuracy-reviewer` (2026 values incl. PEI 6th bracket [200000, 20%] to confirm, 2027 published values, formulas, copy claims), `design-reviewer` (baseline of production), `seo-cro-specialist` (titles/meta copy, TFSA page brief, referral fine print).
-2. Create the remaining docs: `docs/PROJECT.md` (business, audience, architecture, URL inventory = the 31 sitemap URLs + 404, Analytics section), `docs/ROADMAP.md`, `docs/DECISIONS.md` (carry over the still-valid D5/D6-style decisions from `../maplesavings-site-audit/notes/DECISIONS.md`, plus the analytics and hosting decisions above), `docs/METRICS.md` (the July GSC baseline), `docs/TAX-SOURCES.md`, `CHANGELOG.md`.
-3. Set Vercel `buildCommand` to `npm run verify`. Add `.github/workflows/ci.yml` (npm ci, verify, e2e). Add Playwright e2e + axe tests (`@playwright/test`, `@axe-core/playwright`, `playwright.config.ts`, `e2e/`).
-4. Security headers + `assetsInlineLimit: 0` (see above). Verify there are no CSP console errors on every page.
-5. Analytics: `src/scripts/analytics.ts` (event allowlist, hash stripping, DNT/GPC, `?analytics=off` owner opt-out, debug mode). Add `data-track-calc` on calculator roots, debounced `resultShown()` in each render, and referral placement attributes. Add Vercel WA now and the Ahrefs adapter (dormant until the key is set). Update the privacy page. Verify the network payloads in a browser.
-6. Referral fine print + disclosure page update (verified conditions above).
-7. Tax fixes from the reviewer. SEO title/meta fixes.
-8. New `/tfsa-calculator/` page (TFSA room arrives Jan 1; beginner product). Room = annual limits since age 18/2009 (2009–12 $5k, 2013–14 $5.5k, 2015 $10k, 2016–18 $5.5k, 2019–22 $6k, 2023 $6.5k, 2024–26 $7k; cumulative 2026 = $109,000) + prior-year withdrawals − contributions. Verify the 2027 limit first. Use the visual-review skill (2 design passes), tax review and QA.
-9. Update the scheduled-task SKILL.md files, then fill in PROGRESS, CHANGELOG and METRICS.
+1. If not yet done: push, verify production (headers present, CSP shows no console errors, calculators work). Roll back with git revert if the CSP breaks anything.
+2. Human checks in docs/TAX-SOURCES.md (Quebec tuition 8% and donation rates, PEI page, CPP 2027 enactment). Add tax year 2027 to the engine when T4127 January 2027 publishes (tax-year-update skill).
+3. Analytics: src/scripts/analytics.ts (event allowlist, hash stripping, no amounts), Vercel Web Analytics now (already enabled on the project; script path /_vercel/insights/script.js is same-origin so the CSP allows it), Ahrefs adapter dormant until the owner shares a data-key. Update the privacy page.
+4. Playwright e2e + axe suite (`e2e/`, `npm run e2e`) and a GitHub Actions CI workflow.
+5. SEO: shorten the 22 titles over 65 chars (province template first) and the 4 long meta descriptions. The seo-cro-specialist audit was interrupted last session: re-run it.
+6. New /tfsa-calculator/ (TFSA room since 18/2009, the $7,500 2027 limit is confirmed); visual-review skill with 2 design passes.
+7. Baseline design review (design-reviewer) of production; beginner UX improvements. Use the 21st.dev MCP and Motion where they help.
+8. Update the outdated scheduled-task SKILL.md files in the sibling folders.
 
 ## Blocked on owner
 - **Chrome session:** cross-session messages to the `claude --chrome` session were held and expired, because the two sessions run in different permission modes. Approve them there, or start both sessions in the same mode. Needed for GSC data, Revenu Québec checks and dashboard checks.
