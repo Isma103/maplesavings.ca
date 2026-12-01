@@ -107,10 +107,12 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   import { marginalRate, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
   import type { Year } from '../lib/tax/params';
   import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
+  import { mountPeek } from '../scripts/peek';
   const root = document.querySelector<HTMLElement>('[data-refund]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
   const num = (k: string) => parseMoney(q<HTMLInputElement>(`[data-f="${k}"]`).value);
+  const peek = mountPeek(q('.tr-in'), q('.tr-out'));
   q<HTMLInputElement>('[data-f="employment"]').value = '75,000';
   q<HTMLInputElement>('[data-f="withheld"]').value = '14,000';
   function render() {
@@ -129,6 +131,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     set('label', owing ? 'Estimated balance owing' : 'Estimated refund');
     root.classList.toggle('owing', owing);
     tweenMoney(q('[data-o="amount"]'), Math.abs(r.refund));
+    peek(owing ? 'Balance owing' : 'Estimated refund', fmt$(Math.abs(r.refund)));
     set('sub', input.withheld <= 0 ? 'Add the tax already deducted from your slips to see your refund.' : owing ? 'More tax is owed than was deducted. A balance is due by April 30.' : 'More tax was deducted during the year than you owe.');
     set('total', fmt$(r.tax.totalIncome)); set('net', fmt$(r.tax.netIncome));
     set('fed', fmt$(r.federalTax)); set('prov', fmt$(r.provincialTax));

@@ -106,7 +106,8 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     if (mode === 'startingamount') { label.textContent = 'Starting amount needed'; tweenMoney(value, r.solvedValue); }
     if (mode === 'returnrate') { label.textContent = 'Annual return needed'; value.dataset.value = '0'; value.textContent = r.alreadyMet ? 'Already met' : fmtPct(r.solvedValue, 2); }
     if (mode === 'investlength') { label.textContent = 'Time to reach your goal'; value.dataset.value = '0'; value.textContent = yearsMonths(r.solvedValue); }
-    sub.textContent = `${fmt$(r.startingAmount)} to start + ${fmt$(r.totalContributions)} contributed + ${fmt$(r.totalInterest)} of growth = ${fmt$(r.endBalance)}.`;
+    value.classList.toggle('text', mode === 'investlength' || (mode === 'returnrate' && !!r.alreadyMet));
+    sub.textContent = `${fmt$(r.startingAmount)} to start + ${fmt$(r.totalContributions)} contributed + ${fmt$(r.totalInterest)} of growth: ${mode === 'endamount' ? 'a balance of' : 'your goal, reached at'} ${fmt$(r.endBalance)}.`;
     // Stacked bars per year
     const ys = r.yearly; const max = Math.max(...ys.map((y) => y.balance), 1);
     let added = r.startingAmount;
@@ -131,7 +132,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
   .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
   .modes { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
-  .modes button { min-height: 44px; padding: 0 1rem; border-radius: 99px; border: 1.5px solid var(--line); background: var(--card); font: 700 var(--fs-sm) var(--font-sans); color: var(--ink-2); cursor: pointer; transition: all 140ms var(--ease); }
+  .modes button { min-height: 44px; padding: 0 1rem; border-radius: 99px; border: 1.5px solid var(--line); background: var(--card); font: 700 var(--fs-sm) var(--font-sans); color: var(--ink-2); cursor: pointer; transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease); }
   .modes button:hover { border-color: var(--forest); color: var(--forest); }
   .modes button[aria-pressed='true'] { background: var(--forest); border-color: var(--forest); color: #fff; }
   .inv-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--s5); align-items: start; }
@@ -142,6 +143,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   .inv-out { background: radial-gradient(120% 90% at 100% 0%, #1d3a2c 0%, var(--night) 60%); color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
   .r-label { color: var(--night-ink-2); font-weight: 650; font-size: var(--fs-sm); }
   .big { font-size: var(--fs-money); line-height: 1; margin: var(--s3) 0; color: #fff; }
+  .big.text { font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem); line-height: 1.1; }
   .r-sub { color: var(--night-ink-2); font-size: var(--fs-sm); }
   .chart { display: flex; align-items: flex-end; gap: 2px; height: 200px; margin-top: var(--s5); }
   .chart :global(.bar) { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }

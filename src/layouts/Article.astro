@@ -25,7 +25,7 @@ if (faq.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPag
       <div class="wrap wrap-narrow">
         <nav class="crumbs xsmall" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> {path.startsWith('/blog/') ? <><a href="/blog/">Guides</a> <span aria-hidden="true">/</span></> : null} <span>{eyebrow}</span></nav>
         <h1>{h1}</h1>
-        <p class="meta xsmall">Updated {updated} · Figures from the CRA and Revenu Québec</p>
+        <p class="meta xsmall">Updated {updated}{path.startsWith('/blog/') ? ' · Figures from the CRA and Revenu Québec' : ''}</p>
       </div>
     </header>
     <div class="wrap wrap-narrow art-body">

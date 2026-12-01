@@ -12,6 +12,7 @@ export function initSavingsCalculator(root: HTMLElement) {
   const focus = root.dataset.focus ?? 'both';
 
   let year: Year = 2026;
+  let announceTimer = 0;
   const provinceSel = $<HTMLSelectElement>('#c-province');
   const fhsaToggle = $<HTMLInputElement>('input[name="fhsaOn"]');
   const fhsaWrap = $('[data-fhsa-wrap]');
@@ -20,6 +21,7 @@ export function initSavingsCalculator(root: HTMLElement) {
   const income = bindMoney($<HTMLInputElement>('#c-income'), range('c-income'), schedule);
   const rrsp = bindMoney($<HTMLInputElement>('#c-rrsp'), range('c-rrsp'), schedule);
   const fhsa = bindMoney($<HTMLInputElement>('#c-fhsa'), range('c-fhsa'), schedule);
+  $<HTMLInputElement>('#c-fhsa').addEventListener('blur', () => { if (fhsa.get() > 16000) { fhsa.set(16000); render(); } });
   const other = bindMoney($<HTMLInputElement>('#c-other'), null, schedule);
   const withheld = bindMoney($<HTMLInputElement>('#c-withheld'), null, schedule);
 
@@ -56,41 +58,59 @@ export function initSavingsCalculator(root: HTMLElement) {
     const fhsaOn = fhsaToggle.checked;
     fhsaWrap.classList.toggle('off', !fhsaOn);
     const inc = income.get();
-    const fhsaAmt = fhsaOn ? fhsa.get() : 0;
+    const oth = other.get();
+    // FHSA can't exceed $16,000 in a year ($8,000 + max $8,000 carried forward)
+    const fhsaAmt = fhsaOn ? Math.min(fhsa.get(), 16000) : 0;
     const rrspAmt = rrsp.get();
-    const base: TaxInput = { year, province, employmentIncome: inc, otherIncome: other.get() };
+    const base: TaxInput = { year, province, employmentIncome: inc, otherIncome: oth };
 
     const before = calculateTax(base);
-    // FHSA first (it's the better account for buyers), then the RRSP on top of it
-    const fhsaSave = deductionSavings(base, fhsaAmt);
-    const rrspSave = deductionSavings({ ...base, deductions: fhsaAmt }, rrspAmt);
+    // FHSA first (it's the better account for buyers), then the RRSP on top of it.
+    // Round each piece once and derive every displayed total from the rounded pieces.
+    const fhsaSave = Math.round(deductionSavings(base, fhsaAmt));
+    const rrspSave = Math.round(deductionSavings({ ...base, deductions: fhsaAmt }, rrspAmt));
     const after = calculateTax({ ...base, deductions: fhsaAmt + rrspAmt });
     const total = fhsaSave + rrspSave;
+    const fedSave = Math.round(before.federal.net - after.federal.net);
     const contrib = fhsaAmt + rrspAmt;
     const mBefore = marginalRate(base);
     const mAfter = marginalRate({ ...base, deductions: contrib });
     const provName = PROVINCE_NAMES[province];
 
+    // Validation messages
+    const limit = PARAMS[year].limits.rrspDollar;
+    const warn = $('[data-warn="rrsp"]');
+    const overRoom = rrspAmt > 0 && (rrspAmt > limit || rrspAmt > (inc + oth) * 0.18 + 2000);
+    warn.hidden = !overRoom;
+    if (overRoom) warn.textContent = `More than most people’s limit: new room is 18% of last year’s earned income, up to ${fmt$(limit)}, plus any unused room on your Notice of Assessment.`;
+    $('[data-warn="fhsa"]').hidden = !(fhsaOn && fhsa.get() > 16000);
+    const overIncome = contrib > inc + oth && inc + oth > 0;
+
     setText('year', String(year));
     setText('year2', String(year));
+    setText('dataYear', String(year));
     setText('taxAfter', fmt$(after.incomeTax));
     tweenMoney(out('savings')[0], total);
     const peek = out('peek')[0];
     if (peek) tweenMoney(peek, total);
-    setHTML('savingsLine', inc <= 0
+    setHTML('savingsLine', inc + oth <= 0
       ? 'Enter your income to see your savings.'
       : contrib <= 0
         ? `Add an RRSP${fhsaOn ? ' or FHSA' : ''} contribution to see how much tax it takes off.`
-        : `Every dollar you put in comes back as <b>${Math.round((total / contrib) * 100)}¢</b> of lower tax, so your ${fmt$(contrib)} really costs you ${fmt$(contrib - total)}.`);
+        : overIncome
+          ? 'Your contributions are larger than your income, so part of the deduction has nothing to reduce. You can carry unused deductions to a later year.'
+          : `Every dollar you put in comes back as <b>${Math.round((total / contrib) * 100)}¢</b> of lower tax, so your ${fmt$(contrib)} really costs you ${fmt$(contrib - total)}.`);
     setText('contrib', fmt$(contrib));
     setText('netCost', fmt$(contrib - total));
+    const same = fmtPct(mBefore) === fmtPct(mAfter);
     setText('mBefore', fmtPct(mBefore));
-    setText('mAfter', fmtPct(mAfter));
-    setText('avgRate', inc > 0 ? fmtPct(after.incomeTax / (inc + other.get())) : '0%');
+    setText('mAfter', same ? '(unchanged)' : fmtPct(mAfter));
+    root.querySelector<HTMLElement>('.r-stats .arrow')!.hidden = same;
+    setText('avgRate', inc + oth > 0 ? fmtPct(after.incomeTax / (inc + oth)) : '0%');
     setText('fhsaSave', fmt$(fhsaSave));
     setText('rrspSave', fmt$(rrspSave));
-    setText('fedSave', fmt$(before.federal.net - after.federal.net));
-    setText('provSave', fmt$(before.provincial.net - after.provincial.net));
+    setText('fedSave', fmt$(fedSave));
+    setText('provSave', fmt$(total - fedSave));
     setText('provName', provName);
     setText('provName2', provName);
     root.querySelector<HTMLElement>('[data-row="fhsa"]')!.hidden = !fhsaOn;
@@ -108,9 +128,11 @@ export function initSavingsCalculator(root: HTMLElement) {
       setText('refund', fmt$(Math.abs(diff)));
     }
 
+    clearTimeout(announceTimer);
+    announceTimer = window.setTimeout(() => setText('announce', `Estimated tax saved: ${fmt$(total)}. Real cost after tax: ${fmt$(contrib - total)}.`), 700);
     renderLadder(province, before.taxableIncome, contrib);
     renderInsights({ province, inc, fhsaOn, fhsaAmt, rrspAmt, base, contrib, mAfter });
-    renderCta(fhsaAmt, rrspAmt, total);
+    renderCta(fhsaAmt, rrspAmt, fhsaSave, rrspSave, mAfter);
   }
 
   function renderLadder(province: Province, taxable: number, cut: number) {
@@ -131,7 +153,7 @@ export function initSavingsCalculator(root: HTMLElement) {
           const fedShare = b.federal / b.combined;
           const cutShare = Math.max(0, Math.min(upper, taxable) - Math.max(b.lower, cutFrom)) / (upper - b.lower);
           const cutLeft = Math.max(0, Math.max(b.lower, cutFrom) - b.lower) / (upper - b.lower);
-          return `<div class="lad-band ${filled > 0 ? 'on' : ''}" style="flex:${w} 0 0">
+          return `<div class="lad-band ${filled > 0 ? 'on' : ''} ${w < 9 ? 'narrow' : ''}" style="flex:${w} 0 0">
             <span class="lad-rate">${fmtPct(b.combined)}</span>
             <div class="lad-col" style="height:${h}%">
               <div class="lad-fill" style="width:${filled * 100}%">
@@ -175,7 +197,7 @@ export function initSavingsCalculator(root: HTMLElement) {
       cards.push({ chip: 'Check your room', maple: true, title: 'This may be more than your RRSP room', body: `New room is 18% of last year’s earned income, up to ${fmt$(rrspLimit)} for ${year}, plus unused room. Your exact limit is on your Notice of Assessment. Going more than $2,000 over costs 1% a month.` });
     }
     const fDays = daysUntil(DEADLINES.fhsa.date), rDays = daysUntil(DEADLINES.rrsp.date);
-    cards.push({
+    if (year === 2026) cards.push({
       chip: 'Deadlines', maple: true,
       title: s.fhsaOn ? `FHSA: ${fDays} days left to count for 2026` : `RRSP: ${rDays} days left to count for 2026`,
       body: s.fhsaOn
@@ -185,19 +207,38 @@ export function initSavingsCalculator(root: HTMLElement) {
     box.innerHTML = cards.slice(0, 3).map((c) => `<article class="insight"><span class="chip ${c.maple ? 'chip-maple' : ''}">${c.chip}</span><h4>${c.title}</h4><p>${c.body}</p></article>`).join('');
   }
 
-  function renderCta(fhsaAmt: number, rrspAmt: number, total: number) {
+  function renderCta(fhsaAmt: number, rrspAmt: number, fhsaSave: number, rrspSave: number, mRate: number) {
+    const btn = (label: string) => setHTML('ctaBtn', `${label} <span class="arrow" aria-hidden="true">→</span>`);
+    const steps = (items: string[]) => setHTML('ctaSteps', items.map((s) => `<li>${s}</li>`).join(''));
+    if (year !== 2026) {
+      setText('ctaTitle', 'Planning ahead? Switch to 2026 to see this year’s savings');
+      setText('ctaBody', `The ${year} contribution deadlines have passed. The same accounts work for 2026: FHSA by ${DEADLINES.fhsa.label}, RRSP by ${DEADLINES.rrsp.label}.`);
+      steps([]); btn('Open an account with Wealthsimple');
+      return;
+    }
+    if (mRate < 0.25 && fhsaAmt === 0) {
+      setText('ctaTitle', 'At your tax rate, a TFSA may serve you better this year');
+      setText('ctaBody', 'Your RRSP deduction saves less than 25¢ per dollar right now. A TFSA grows tax-free and keeps your RRSP room for a higher-income year, when the deduction is worth more.');
+      steps(['Open a TFSA (a few minutes online)', 'Contribute up to $7,000 for 2026, plus unused room', 'Keep your RRSP room for later']);
+      btn('Open a TFSA with Wealthsimple');
+      return;
+    }
     if (fhsaAmt > 0) {
-      setText('ctaTitle', `Open your FHSA before December 31 to claim ${fmt$(total)}`);
-      setText('ctaBody', `Your ${fmt$(fhsaAmt)} FHSA contribution only reduces your 2026 tax if it’s in the account by ${DEADLINES.fhsa.label}. You can open one online in a few minutes.`);
-      setHTML('ctaBtn', 'Open an FHSA with Wealthsimple <span class="arrow" aria-hidden="true">→</span>');
+      setText('ctaTitle', `Open your FHSA by December 31 to claim ${fmt$(fhsaSave)}`);
+      setText('ctaBody', rrspSave > 0
+        ? `That’s the FHSA part of your saving. The other ${fmt$(rrspSave)} comes from your RRSP, which you can fund until ${DEADLINES.rrsp.label}.`
+        : `Your ${fmt$(fhsaAmt)} FHSA contribution only reduces your 2026 tax if it’s in the account by ${DEADLINES.fhsa.label}.`);
+      steps(['Open an FHSA (a few minutes online)', `Contribute ${fmt$(fhsaAmt)} by December 31, 2026`, 'Claim it on line 20805 of your 2026 return']);
+      btn('Open an FHSA with Wealthsimple');
     } else if (rrspAmt > 0) {
-      setText('ctaTitle', `Contribute by ${DEADLINES.rrsp.label} to claim ${fmt$(total)}`);
+      setText('ctaTitle', `Contribute by ${DEADLINES.rrsp.label} to claim ${fmt$(rrspSave)}`);
       setText('ctaBody', 'An RRSP contribution made in the first 60 days of 2027 still reduces your 2026 tax. Opening the account first gives your transfer time to land.');
-      setHTML('ctaBtn', 'Open an RRSP with Wealthsimple <span class="arrow" aria-hidden="true">→</span>');
+      steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} by ${DEADLINES.rrsp.label}`, 'Claim it on line 20800 of your 2026 return']);
+      btn('Open an RRSP with Wealthsimple');
     } else {
       setText('ctaTitle', 'Open the account, then contribute before the deadline');
       setText('ctaBody', 'The deduction only exists once the money is in a registered account.');
-      setHTML('ctaBtn', 'Open an account with Wealthsimple <span class="arrow" aria-hidden="true">→</span>');
+      steps([]); btn('Open an account with Wealthsimple');
     }
   }
 

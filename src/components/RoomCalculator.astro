@@ -25,7 +25,7 @@ const { kind } = Astro.props;
       <div class="room-fields">
         <div class="field">
           <label class="field-label" for="r-earned">2025 earned income <span class="field-hint">salary, self-employment, rental</span></label>
-          <div class="money-input"><input class="input" id="r-earned" inputmode="numeric" placeholder="85,000" autocomplete="off" /></div>
+          <div class="money-input"><input class="input" id="r-earned" inputmode="numeric" value="95,000" autocomplete="off" /></div>
         </div>
         <div class="field">
           <label class="field-label" for="r-unused">Unused room carried forward <span class="field-hint">from your 2025 Notice of Assessment</span></label>
@@ -59,6 +59,12 @@ const { kind } = Astro.props;
         const yearsBefore = Math.max(0, 2026 - opened);
         const unused = Math.max(0, yearsBefore * 8000 - before);
         const carry = Math.min(8000, unused);
+        const maxSoFar = yearsBefore * 8000;
+        if (before > maxSoFar) {
+          big.textContent = '—';
+          detail.textContent = yearsBefore === 0 ? 'If you open your first FHSA in 2026, nothing can have been contributed before 2026.' : `The most anyone could have contributed since ${opened} is ${fmt$(maxSoFar)}. Check the year you opened the account.`;
+          return;
+        }
         const lifetimeLeft = Math.max(0, 40000 - before);
         const room = Math.min(8000 + carry, lifetimeLeft);
         big.textContent = fmt$(room);

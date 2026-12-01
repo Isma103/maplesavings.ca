@@ -1,6 +1,9 @@
 export const fmt$ = (n: number) =>
   new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(Math.round(n)).replace('CA', '');
-export const fmtPct = (n: number, digits = 1) => `${(n * 100).toFixed(digits).replace(/\.0$/, '')}%`;
+export const fmtPct = (n: number, digits = 1) => {
+  const f = 10 ** digits;
+  return `${(Math.round(n * 100 * f + 1e-6) / f).toFixed(digits).replace(/\.0$/, '')}%`;
+};
 export const fmtK = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k` : `$${Math.round(n)}`);
 export const parseMoney = (s: string) => {
   const n = Number(String(s).replace(/[^0-9.]/g, ''));
@@ -36,5 +39,5 @@ export async function tweenMoney(el: HTMLElement, to: number, format: (n: number
   el.dataset.value = String(to);
   if (prefersReducedMotion() || Math.abs(to - from) < 1) { el.textContent = format(to); return; }
   const { animate } = await import('motion');
-  animate(from, to, { duration: 0.55, ease: [0.2, 0.7, 0.2, 1], onUpdate: (v: number) => { el.textContent = format(v); } });
+  animate(from, to, { duration: 0.35, ease: [0.2, 0.7, 0.2, 1], onUpdate: (v: number) => { el.textContent = format(v); } });
 }

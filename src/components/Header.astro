@@ -56,7 +56,7 @@ const path = Astro.url.pathname;
 </script>
 
 <style>
-  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(247, 245, 240, 0.88); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line-soft); }
+  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(247, 245, 240, 0.97); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line-soft); }
   .bar { display: flex; align-items: center; gap: var(--s5); min-height: 68px; }
   .brand { text-decoration: none; margin-right: auto; display: inline-flex; min-height: 44px; align-items: center; }
   .desktop-nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
@@ -69,7 +69,7 @@ const path = Astro.url.pathname;
   .bars span { display: block; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 200ms var(--ease); }
   .menu-btn[aria-expanded='true'] .bars span:first-child { transform: translateY(4px) rotate(45deg); }
   .menu-btn[aria-expanded='true'] .bars span:last-child { transform: translateY(-4px) rotate(-45deg); }
-  .mobile-menu { position: fixed; inset: 68px 0 0 0; background: var(--paper); overflow-y: auto; border-top: 1px solid var(--line-soft); }
+  .mobile-menu { position: fixed; inset: 68px 0 0 0; background: var(--paper); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line-soft); }
   .mm-inner { padding-block: var(--s5) var(--s8); display: grid; gap: var(--s3); }
   .mm-inner .eyebrow { margin-top: var(--s4); }
   .mm-list, .mm-provinces { list-style: none; margin: 0; padding: 0; }

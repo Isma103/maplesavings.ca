@@ -57,7 +57,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
             <li><span><i class="k k-pay"></i><span data-t="pensionName">CPP</span> (incl. second contribution)</span><b class="num" data-t="cpp">$0</b></li>
             <li><span><i class="k k-pay"></i>EI premiums</span><b class="num" data-t="ei">$0</b></li>
             <li data-qpip hidden><span><i class="k k-pay"></i>QPIP premiums</span><b class="num" data-t="qpip">$0</b></li>
-            <li class="sum"><span>Average tax rate · marginal rate</span><b class="num"><span data-t="avg">0%</span> · <span data-t="marg">0%</span></b></li>
+            <li class="sum"><span>Share of pay deducted · marginal income tax rate</span><b class="num"><span data-t="avg">0%</span> · <span data-t="marg">0%</span></b></li>
           </ul>
           <p class="fine">Single employee, no other income, 2026 rates. <a href="/methodology/">How we calculate</a></p>
         </section>
@@ -71,6 +71,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <script>
   import { calculateTax, marginalRate, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
   import { bindMoney, fmt$, fmtPct, tweenMoney } from '../scripts/format';
+  import { mountPeek } from '../scripts/peek';
   const root = document.querySelector<HTMLElement>('[data-thp]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-t="${k}"]`).forEach((e) => (e.textContent = v));
@@ -78,6 +79,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   const salary = bindMoney(q<HTMLInputElement>('#t-salary'), q<HTMLInputElement>('input[data-for="t-salary"]'), () => requestAnimationFrame(render));
   const rrsp = bindMoney(q<HTMLInputElement>('#t-rrsp'), null, () => requestAnimationFrame(render));
   prov.addEventListener('change', render);
+  const peek = mountPeek(q('.thp-in'), q('.thp-out'));
   salary.set(80000);
   function render() {
     const province = prov.value as Province;
@@ -89,6 +91,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     const net = Math.max(0, s - r.incomeTax - pay.total - Math.min(rrsp.get(), s));
     tweenMoney(q('[data-t="net"]'), net);
     set('net2', fmt$(net));
+    peek('Take-home, monthly', fmt$(net / 12));
     set('monthly', fmt$(net / 12)); set('biweekly', fmt$(net / 26)); set('semimonthly', fmt$(net / 24)); set('weekly', fmt$(net / 52));
     set('fed', fmt$(r.federal.net)); set('prov', fmt$(r.provincial.net)); set('provName', PROVINCE_NAMES[province]);
     set('pensionName', province === 'QC' ? 'QPP' : 'CPP'); set('cpp', fmt$(cpp)); set('ei', fmt$(pay.ei)); set('qpip', fmt$(pay.qpip));

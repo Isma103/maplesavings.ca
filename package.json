@@ -20,7 +20,6 @@
     "motion": "^14.14.0"
   },
   "devDependencies": {
-    "node-html-parser": "^7.0.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
