@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p .",
+    "typecheck": "astro sync && tsc --noEmit -p .",
     "check:dist": "node scripts/check-dist.mjs",
     "verify": "npm run typecheck && npm test && npm run build && npm run check:dist",
     "e2e": "playwright test"
