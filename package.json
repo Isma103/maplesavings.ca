@@ -8,7 +8,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "check": "astro check"
+    "typecheck": "tsc --noEmit -p .",
+    "check:dist": "node scripts/check-dist.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run check:dist",
+    "e2e": "playwright test"
   },
   "engines": {
     "node": ">=22"

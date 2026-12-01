@@ -1,3 +1,8 @@
 legacy/
 shots/
 .taste-skill/
+.scratch/
+.claude/
+docs/
+test-results/
+playwright-report/
