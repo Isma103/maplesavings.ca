@@ -930,17 +930,17 @@ const BRACKETS_2026 = {
 const ALL_BRACKETS = { 2024: BRACKETS_2024, 2025: BRACKETS_2025, 2026: BRACKETS_2026 };
 
 // ================================
-// CPP & EI parameters — 2024/2025 confirmed from CRA, 2026 indexed estimate
+// CPP & EI parameters — 2024, 2025 and 2026 confirmed from CRA (canada.ca CPP, CPP2 and EI rate pages, checked 2026-12-01)
 // ================================
 const CPP_PARAMS = {
   2024: { rate1: 0.0595, exemption: 3500, max1: 68500, rate2: 0.04, max2: 73200 },
   2025: { rate1: 0.0595, exemption: 3500, max1: 71300, rate2: 0.04, max2: 81200 },
-  2026: { rate1: 0.0595, exemption: 3500, max1: 76400, rate2: 0.04, max2: 84500 }
+  2026: { rate1: 0.0595, exemption: 3500, max1: 74600, rate2: 0.04, max2: 85000 }
 };
 const EI_PARAMS = {
   2024: { rate: 0.0166, maxInsurable: 63200 },
   2025: { rate: 0.0164, maxInsurable: 65700 },
-  2026: { rate: 0.0164, maxInsurable: 67400 }
+  2026: { rate: 0.0163, maxInsurable: 68900 }
 };
 
 function calcCPP(employmentIncome, year) {

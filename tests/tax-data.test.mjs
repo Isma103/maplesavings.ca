@@ -103,3 +103,10 @@ test('every page agrees with the homepage for each year it carries', () => {
     }
   }
 });
+
+// 2026 CPP/CPP2/EI (canada.ca CPP, CPP2 and EI rate pages, checked 2026-12-01)
+test('tax refund calculator uses official 2026 CPP and EI values', () => {
+  const src = readFileSync(join(ROOT, 'tax-refund', 'index.html'), 'utf8');
+  assert.match(src, /2026: \{ rate1: 0\.0595, exemption: 3500, max1: 74600, rate2: 0\.04, max2: 85000 \}/);
+  assert.match(src, /2026: \{ rate: 0\.0163, maxInsurable: 68900 \}/);
+});
