@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+declare const process: { env: Record<string, string | undefined> };
+
 // Journeys + axe accessibility against the production build (`npm run e2e` builds first).
 export default defineConfig({
   testDir: 'e2e',
