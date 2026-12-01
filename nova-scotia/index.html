@@ -952,7 +952,7 @@ window.addEventListener('scroll', updateStickyCta, { passive: true });
 function computeUrgency() {
   const banner = document.getElementById('urgency-banner'); if (!banner) return;
   const now = new Date(); const yr = now.getFullYear();
-  const fhsaDeadline = new Date(yr, 11, 31); const rrspDeadline = new Date(yr + (now.getMonth() >= 2 ? 1 : 0), 2, 1);
+  const fhsaDeadline = new Date(yr, 11, 31, 23, 59, 59); const rrspDeadline = new Date(yr + (now > new Date(yr, 2, 1, 23, 59, 59) ? 1 : 0), 2, 1, 23, 59, 59);
   const dayMs = 864e5; const fhsaDays = Math.ceil((fhsaDeadline - now) / dayMs); const rrspDays = Math.ceil((rrspDeadline - now) / dayMs);
   if (fhsaDays <= 90) { banner.textContent = `FHSA contribution deadline: ${fhsaDays} day${fhsaDays !== 1 ? 's' : ''} left (December 31)`; banner.style.display = ''; }
   else if (rrspDays <= 60) { banner.textContent = `RRSP contribution deadline: ${rrspDays} day${rrspDays !== 1 ? 's' : ''} left (March 1)`; banner.style.display = ''; }

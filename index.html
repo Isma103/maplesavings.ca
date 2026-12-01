@@ -90,7 +90,7 @@
         "name": "What is the RRSP contribution deadline?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The RRSP contribution deadline for the 2025 tax year is March 2, 2026. Contributions made by this date can be deducted on your 2025 tax return. The deadline is always 60 days after December 31 of the tax year."
+          "text": "The RRSP contribution deadline for the 2026 tax year is March 1, 2027. Contributions made by this date can be deducted on your 2026 tax return. The deadline is always 60 days after December 31 of the tax year."
         }
       },
       {
@@ -162,7 +162,7 @@
         "name": "Are these tax calculations accurate?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "MapleSavings uses 2025 federal and provincial tax brackets to estimate your savings. Results are estimates for informational purposes only. Your actual tax owing may differ based on your full tax situation. Consult a qualified tax professional for personalized advice. For a full refund or balance-owing estimate including CPP, EI, and tax credits, try our Tax Refund Calculator."
+          "text": "MapleSavings uses the 2026 federal and provincial tax brackets published by the CRA (2024 and 2025 are also available) to estimate your savings. Results are estimates for informational purposes only. Your actual tax owing may differ based on your full tax situation. Consult a qualified tax professional for personalized advice. For a full refund or balance-owing estimate including CPP, EI, and tax credits, try our Tax Refund Calculator."
         }
       }
     ]
@@ -1138,7 +1138,7 @@
     </div>
     <div class="faq-item">
       <h3 class="faq-q-heading"><button class="faq-q" type="button">What is the RRSP contribution deadline?<span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></h3>
-      <div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">The RRSP deadline for the 2025 tax year is March 2, 2026 — 60 days after December 31. Contributions made by that date can be deducted on your 2025 tax return. Missing the deadline means waiting until next year to claim the deduction.</p></div></div>
+      <div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">The RRSP deadline for the 2026 tax year is March 1, 2027 — 60 days after December 31. Contributions made by that date can be deducted on your 2026 tax return. Missing the deadline means waiting until next year to claim the deduction.</p></div></div>
     </div>
     <div class="faq-item">
       <h3 class="faq-q-heading"><button class="faq-q" type="button">What happens to unused RRSP contribution room?<span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></h3>
@@ -1174,7 +1174,7 @@
     </div>
     <div class="faq-item">
       <h3 class="faq-q-heading"><button class="faq-q" type="button">Are these tax calculations accurate?<span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></h3>
-      <div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">MapleSavings uses 2025 federal and provincial tax brackets to estimate your savings. Results are estimates for informational purposes only. Your actual tax owing may differ based on your full tax situation. Consult a qualified tax professional for personalized advice. For a full refund or balance-owing estimate including CPP, EI, and tax credits, try our <a href="/tax-refund/">Tax Refund Calculator</a>.</p></div></div>
+      <div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">MapleSavings uses the 2026 federal and provincial tax brackets published by the CRA (2024 and 2025 are also available) to estimate your savings. Results are estimates for informational purposes only. Your actual tax owing may differ based on your full tax situation. Consult a qualified tax professional for personalized advice. For a full refund or balance-owing estimate including CPP, EI, and tax credits, try our <a href="/tax-refund/">Tax Refund Calculator</a>.</p></div></div>
     </div>
   </div>
 </section>
@@ -2026,8 +2026,8 @@ function computeUrgency() {
   if (!banner) return;
   const now = new Date();
   const yr = now.getFullYear();
-  const fhsaDeadline = new Date(yr, 11, 31); // Dec 31
-  const rrspDeadline = new Date(yr + (now.getMonth() >= 2 ? 1 : 0), 2, 1); // Mar 1
+  const fhsaDeadline = new Date(yr, 11, 31, 23, 59, 59); // Dec 31
+  const rrspDeadline = new Date(yr + (now > new Date(yr, 2, 1, 23, 59, 59) ? 1 : 0), 2, 1, 23, 59, 59); // Mar 1
   const dayMs = 864e5;
   const fhsaDays = Math.ceil((fhsaDeadline - now) / dayMs);
   const rrspDays = Math.ceil((rrspDeadline - now) / dayMs);

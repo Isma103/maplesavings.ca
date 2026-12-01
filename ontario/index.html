@@ -1947,8 +1947,8 @@ function computeUrgency() {
   if (!banner) return;
   const now = new Date();
   const yr = now.getFullYear();
-  const fhsaDeadline = new Date(yr, 11, 31);
-  const rrspDeadline = new Date(yr + (now.getMonth() >= 2 ? 1 : 0), 2, 1);
+  const fhsaDeadline = new Date(yr, 11, 31, 23, 59, 59);
+  const rrspDeadline = new Date(yr + (now > new Date(yr, 2, 1, 23, 59, 59) ? 1 : 0), 2, 1, 23, 59, 59);
   const dayMs = 864e5;
   const fhsaDays = Math.ceil((fhsaDeadline - now) / dayMs);
   const rrspDays = Math.ceil((rrspDeadline - now) / dayMs);
