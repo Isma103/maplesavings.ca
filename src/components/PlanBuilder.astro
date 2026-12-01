@@ -36,7 +36,8 @@ const chips = [35000, 50000, 75000, 100000];
           </label>
         ))}
       </div>
-      <button class="btn btn-block pb-next" type="button" data-next disabled>Continue</button>
+      <p class="field-error" data-pick-err hidden>Pick one answer to continue.</p>
+      <button class="btn btn-block pb-next" type="button" data-next>Continue</button>
     </fieldset>
 
     <fieldset class="pb-step" data-step="owned" hidden>
@@ -46,12 +47,13 @@ const chips = [35000, 50000, 75000, 100000];
         <label class="pb-opt"><input type="radio" name="owned" value="yes" /><span class="pb-opt-body"><b>Yes</b><small>Me, or my spouse or common-law partner</small></span></label>
       </div>
       <p class="pb-hint">This is the CRA’s first-time buyer test for the FHSA.</p>
-      <button class="btn btn-block pb-next" type="button" data-next disabled>Continue</button>
+      <p class="field-error" data-pick-err hidden>Pick one answer to continue.</p>
+      <button class="btn btn-block pb-next" type="button" data-next>Continue</button>
     </fieldset>
 
     <fieldset class="pb-step" data-step="income" hidden>
       <legend class="pb-q" tabindex="-1"><label for="pb-income">What do you earn in a year, before tax?</label></legend>
-      <div class="money-input pb-big"><input class="input" id="pb-income" name="income" inputmode="numeric" autocomplete="off" placeholder="55,000" aria-describedby="pb-income-hint pb-income-err" /></div>
+      <div class="money-input pb-big"><input class="input" id="pb-income" name="income" inputmode="numeric" autocomplete="off" placeholder="e.g. 55,000…" aria-describedby="pb-income-hint pb-income-err" /></div>
       <div class="pb-chips" role="group" aria-label="Quick picks">
         {chips.map((c) => <button type="button" class="pb-chip" data-chip={c}>${c / 1000}k</button>)}
       </div>
@@ -149,7 +151,6 @@ const chips = [35000, 50000, 75000, 100000];
   .pb-opt .tag { flex: none; }
   .pb-hint { font-size: var(--fs-sm); color: var(--ink-3); }
   .pb-next { margin-top: var(--s2); }
-  .pb-next:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
   .pb-big .input { min-height: 64px; font-size: 1.6rem; font-weight: 650; padding-left: 2.1rem; letter-spacing: -0.01em; }
   .pb-big::before { font-size: 1.4rem; left: 1rem; }
   .pb-big-select { min-height: 60px; font-size: 1.15rem; }
@@ -167,6 +168,7 @@ const chips = [35000, 50000, 75000, 100000];
   .pb-r-head { display: grid; gap: var(--s3); justify-items: start; }
   .pb-r-title { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem); }
   .pb-r-title:focus { outline: none; }
+  .pb-r-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
   .pb-panel { border-radius: var(--r-lg); padding: clamp(1.1rem, 0.8rem + 1.2vw, 1.6rem); background: radial-gradient(120% 120% at 100% 0%, var(--night-glow) 0%, var(--night) 62%); color: var(--night-ink); display: grid; gap: var(--s2); }
   .pb-r-label { font-size: var(--fs-sm); font-weight: 600; color: var(--night-ink-2); }
   .pb-odo { display: flex; height: 1em; overflow: hidden; font-size: clamp(3rem, 2.2rem + 3.2vw, 4.4rem); line-height: 1; color: #fff; }

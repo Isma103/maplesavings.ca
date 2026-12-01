@@ -55,6 +55,12 @@ export function initPlanBuilder(root: HTMLElement) {
 
   function next() {
     const seq = order();
+    const stepEl = steps.get(current)!;
+    if ((current === 'goal' || current === 'owned') && !stepEl.querySelector('input:checked')) {
+      stepEl.querySelector<HTMLElement>('[data-pick-err]')!.hidden = false;
+      stepEl.querySelector<HTMLInputElement>('input[type="radio"]')!.focus();
+      return;
+    }
     if (current === 'income' && parseMoney(incomeEl.value) <= 0) {
       $('[data-err]').hidden = false;
       incomeEl.setAttribute('aria-invalid', 'true');
@@ -76,7 +82,7 @@ export function initPlanBuilder(root: HTMLElement) {
     const t = e.target as HTMLInputElement;
     if (t.type !== 'radio') return;
     const step = t.closest<HTMLFieldSetElement>('[data-step]')!;
-    step.querySelector<HTMLButtonElement>('[data-next]')!.disabled = false;
+    step.querySelector<HTMLElement>('[data-pick-err]')!.hidden = true;
     if (t.name === 'goal') syncRail();
     if (pointerPick) setTimeout(() => { if (current === step.dataset.step) next(); }, 260);
   });
