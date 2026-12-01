@@ -1,6 +1,7 @@
 import { calculateTax, combinedBrackets, deductionSavings, marginalRate, statutoryRates, PROVINCE_NAMES, type Province, type TaxInput } from '../lib/tax/engine';
 import { DEADLINES, PARAMS, type Year } from '../lib/tax/params';
-import { bindMoney, fmt$, fmtK, fmtPct, tweenMoney } from './format';
+import { bindMoney, fmt$, fmtK, fmtPct, parseMoney, tweenMoney } from './format';
+import { rrspDeductible } from '../lib/fhsa';
 
 const daysUntil = (iso: string) => Math.max(0, Math.ceil((new Date(`${iso}T23:59:59`).getTime() - Date.now()) / 864e5));
 
@@ -24,6 +25,10 @@ export function initSavingsCalculator(root: HTMLElement) {
   $<HTMLInputElement>('#c-fhsa').addEventListener('blur', () => { if (fhsa.get() > 16000) { fhsa.set(16000); render(); } });
   const other = bindMoney($<HTMLInputElement>('#c-other'), null, schedule);
   const withheld = bindMoney($<HTMLInputElement>('#c-withheld'), null, schedule);
+  // RRSP deduction limit: blank = unknown (result is conditional), any number including 0 = known
+  const roomEl = $<HTMLInputElement>('#c-room');
+  roomEl.addEventListener('input', schedule);
+  roomEl.addEventListener('blur', () => { if (roomEl.value.trim() !== '') roomEl.value = Math.round(parseMoney(roomEl.value)).toLocaleString('en-CA'); });
 
   // Initial values: page defaults, overridden by a shared #fragment (never sent to a server)
   income.set(Number(root.dataset.income));
@@ -61,7 +66,11 @@ export function initSavingsCalculator(root: HTMLElement) {
     const oth = other.get();
     // FHSA can't exceed $16,000 in a year ($8,000 + max $8,000 carried forward)
     const fhsaAmt = fhsaOn ? Math.min(fhsa.get(), 16000) : 0;
-    const rrspAmt = rrsp.get();
+    const rrspIn = rrsp.get();
+    // Only the part within the deduction limit reduces this year's tax; the rest carries forward
+    const roomLimit = roomEl.value.trim() === '' ? null : parseMoney(roomEl.value);
+    const { deductible: rrspAmt, carriedForward: rrspLater } = rrspDeductible(rrspIn, roomLimit);
+    $('[data-room-wrap]').hidden = rrspIn <= 0;
     const base: TaxInput = { year, province, employmentIncome: inc, otherIncome: oth };
     root.classList.toggle('is-empty', inc + oth <= 0);
 
@@ -73,17 +82,22 @@ export function initSavingsCalculator(root: HTMLElement) {
     const after = calculateTax({ ...base, deductions: fhsaAmt + rrspAmt });
     const total = fhsaSave + rrspSave;
     const fedSave = Math.round(before.federal.net - after.federal.net);
-    const contrib = fhsaAmt + rrspAmt;
+    const deducted = fhsaAmt + rrspAmt;
+    const contrib = fhsaAmt + rrspIn;
     const mBefore = marginalRate(base);
-    const mAfter = marginalRate({ ...base, deductions: contrib });
+    const mAfter = marginalRate({ ...base, deductions: deducted });
     const provName = PROVINCE_NAMES[province];
 
     // Validation messages
     const limit = PARAMS[year].limits.rrspDollar;
     const warn = $('[data-warn="rrsp"]');
-    const overRoom = rrspAmt > 0 && (rrspAmt > limit || rrspAmt > (inc + oth) * 0.18 + 2000);
+    const note = $('[data-note="rrsp"]');
+    note.hidden = !(rrspIn > 0 && roomLimit === null);
+    note.textContent = `This assumes you have ${fmt$(rrspIn)} of RRSP room. Room comes from last year’s earned income (18%, up to ${fmt$(limit)}), plus unused room from earlier years. In your first year of work you have none yet.`;
+    const overRoom = rrspLater > 0 || (roomLimit === null && rrspIn > limit);
     warn.hidden = !overRoom;
-    if (overRoom) warn.textContent = `More than most people’s limit: new room is 18% of last year’s earned income, up to ${fmt$(limit)}, plus any unused room on your Notice of Assessment.`;
+    if (rrspLater > 0) warn.textContent = `${rrspAmt > 0 ? `Only ${fmt$(rrspAmt)} can be deducted for ${year}. You can deduct the other ${fmt$(rrspLater)}` : `None of this can be deducted for ${year}. You can deduct it`} in a later year once you have room, but more than $2,000 over your limit is taxed at 1% a month.`;
+    else if (overRoom) warn.textContent = `More than the ${fmt$(limit)} yearly maximum. That only works if you have unused room from earlier years; check your Notice of Assessment.`;
     $('[data-warn="fhsa"]').hidden = !(fhsaOn && fhsa.get() > 16000);
     const overIncome = contrib > inc + oth && inc + oth > 0;
 
@@ -102,7 +116,7 @@ export function initSavingsCalculator(root: HTMLElement) {
         ? `Add an RRSP${fhsaOn ? ' or FHSA' : ''} contribution to see how much tax it takes off.`
         : overIncome
           ? 'Your contributions are larger than your income, so part of the deduction has nothing to reduce. You can carry unused deductions to a later year.'
-          : `Every dollar you put in comes back as <b>${Math.round((total / contrib) * 100)}¢</b> of lower tax, so your ${fmt$(contrib)} really costs you ${fmt$(contrib - total)}.`);
+          : `Every dollar you put in comes back as <b>${Math.round((total / contrib) * 100)}¢</b> of lower tax, so your ${fmt$(contrib)} really costs you ${fmt$(contrib - total)}${rrspIn > 0 && roomLimit === null ? ', if you have the RRSP room' : ''}.`);
     setText('contrib', fmt$(contrib));
     setText('netCost', fmt$(contrib - total));
     const same = fmtPct(mBefore) === fmtPct(mAfter);
@@ -133,7 +147,7 @@ export function initSavingsCalculator(root: HTMLElement) {
 
     clearTimeout(announceTimer);
     announceTimer = window.setTimeout(() => setText('announce', `Estimated tax saved: ${fmt$(total)}. Real cost after tax: ${fmt$(contrib - total)}.`), 700);
-    renderLadder(province, before.taxableIncome, contrib);
+    renderLadder(province, before.taxableIncome, deducted);
     {
       // The chart shows bracket rates; say so when credits or premiums make the real saving per dollar differ
       const bracket = statutoryRates(year, province, before.taxableIncome).combined;
@@ -144,7 +158,7 @@ export function initSavingsCalculator(root: HTMLElement) {
         ? `Your bracket rate is ${fmtPct(bracket)}, but your marginal rate is ${fmtPct(mBefore)}: at your income a lower taxable income also ${province === 'ON' ? 'gets you more of Ontario’s low-income tax credit (LIFT) or lowers the Ontario health premium' : 'gets you more of a credit that shrinks as income rises, or lowers a surtax or premium'}, so each dollar saves more than the bracket alone.`
         : `Your bracket rate is ${fmtPct(bracket)}, but credits linked to your income bring your marginal rate to ${fmtPct(mBefore)}.`;
     }
-    renderInsights({ province, inc, fhsaOn, fhsaAmt, rrspAmt, base, contrib, mAfter });
+    renderInsights({ province, inc, fhsaOn, fhsaAmt, rrspAmt, base, contrib: deducted, mAfter });
     renderCta(fhsaAmt, rrspAmt, fhsaSave, rrspSave, mAfter);
   }
 
@@ -200,14 +214,14 @@ export function initSavingsCalculator(root: HTMLElement) {
     if (s.fhsaOn && s.fhsaAmt < 8000) {
       cards.push({ chip: 'FHSA first', title: 'Fill the FHSA before the RRSP', body: 'Both are deductible, but FHSA withdrawals for a first home are tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP must be paid back over 15 years.' });
     } else if (!s.fhsaOn && focus !== 'rrsp') {
-      cards.push({ chip: 'Buying a first home?', title: 'An FHSA gives the same deduction, then tax-free withdrawals', body: 'If you haven’t owned a home you lived in this year or in the previous four calendar years, you can likely open an FHSA: $8,000 a year, $40,000 in total.' });
+      cards.push({ chip: 'Buying a first home?', title: 'An FHSA gives the same deduction, then tax-free withdrawals', body: 'If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: $8,000 a year, $40,000 in total.' });
     }
     if (s.mAfter < 0.25 && s.contrib > 0) {
       cards.push({ chip: 'Low bracket', title: 'You could get more by claiming later', body: 'At your rate each dollar saves less than 25¢. You can contribute now and claim the deduction in a year your income is higher; a TFSA may suit you better this year.' });
     }
     const rrspLimit = PARAMS[year].limits.rrspDollar;
-    if (s.rrspAmt > rrspLimit || (s.inc > 0 && s.rrspAmt > s.inc * 0.18 + 2000)) {
-      cards.push({ chip: 'Check your room', maple: true, title: 'This may be more than your RRSP room', body: `New room is 18% of last year’s earned income, up to ${fmt$(rrspLimit)} for ${year}, plus unused room. Your exact limit is on your Notice of Assessment. Going more than $2,000 over costs 1% a month.` });
+    if (s.rrspAmt > 0 && roomEl.value.trim() === '') {
+      cards.push({ chip: 'Check your room', maple: true, title: 'The RRSP saving depends on your deduction limit', body: `New room is 18% of last year’s earned income, up to ${fmt$(rrspLimit)} for ${year}, plus unused room. Your exact limit is on your Notice of Assessment or in CRA My Account. Enter it above to see what you can deduct this year.` });
     }
     const fDays = daysUntil(DEADLINES.fhsa.date), rDays = daysUntil(DEADLINES.rrsp.date);
     if (year === 2026) cards.push({

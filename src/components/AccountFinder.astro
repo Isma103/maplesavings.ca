@@ -1,9 +1,10 @@
 ---
 // "Which account fits me?" Three plain questions, educational guidance (not advice).
 // Answer cards adapted from the 21st.dev Choicebox pattern (@halaska-studio).
+import { CURRENT_YEAR } from '../lib/tax/params';
 const qs = [
   { id: 'goal', q: 'What are you saving for first?', opts: [['home', 'My first home', 'Buying in the next few years'], ['retire', 'Retirement', 'The long run'], ['flex', 'Something else', 'A trip, an emergency fund, or I’m not sure yet']] },
-  { id: 'owned', q: 'Have you lived in a home you owned in the last four years?', opts: [['no', 'No', 'Renting or living with family'], ['yes', 'Yes', 'I own, or owned recently']] },
+  { id: 'owned', q: `Since January 1, ${CURRENT_YEAR - 4}, have you lived in a home owned by you or your current partner?`, opts: [['no', 'No', 'Renting, or living with family'], ['yes', 'Yes', 'Me or my spouse or common-law partner']] },
   { id: 'access', q: 'Might you need this money before retirement?', opts: [['yes', 'Maybe', 'I want to be able to take it out'], ['no', 'Probably not', 'I can leave it alone']] },
 ];
 ---

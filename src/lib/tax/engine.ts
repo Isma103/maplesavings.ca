@@ -24,6 +24,12 @@ export interface TaxInput {
   /** Extra non-refundable credit amounts (not tax), applied at each level's lowest rate. */
   extraFederalCreditAmounts?: number;
   extraProvincialCreditAmounts?: number;
+  /** Non-refundable credits already expressed as tax (donations, Quebec tuition at 8%), applied with the other credits. */
+  federalCreditTax?: number;
+  provincialCreditTax?: number;
+  /** Dividend tax credits: applied after credits and the Ontario surtax, before reductions and the Ontario health premium. */
+  federalDividendCredit?: number;
+  provincialDividendCredit?: number;
 
 }
 
@@ -40,8 +46,8 @@ export interface TaxResult {
   totalIncome: number;
   netIncome: number;
   taxableIncome: number;
-  federal: { basic: number; credits: number; abatement: number; net: number };
-  provincial: { basic: number; credits: number; surtax: number; healthPremium: number; reduction: number; net: number };
+  federal: { basic: number; credits: number; dividendCredit: number; abatement: number; net: number };
+  provincial: { basic: number; credits: number; surtax: number; dividendCredit: number; healthPremium: number; reduction: number; net: number };
   payroll: Payroll;
   incomeTax: number;
 }
@@ -129,8 +135,10 @@ export function calculateTax(input: TaxInput): TaxResult {
     pay.cppBase + pay.ei + pay.qpip +
     (input.extraFederalCreditAmounts ?? 0);
   const fedBasic = bracketTax(taxableIncome, fedSchedule.brackets);
-  const fedCredits = Math.min(fedBasic, fedCreditBase * fedLow);
+  const fedCredits = Math.min(fedBasic, fedCreditBase * fedLow + Math.max(0, input.federalCreditTax ?? 0));
   let fedNet = fedBasic - fedCredits;
+  const fedDtc = Math.min(fedNet, Math.max(0, input.federalDividendCredit ?? 0));
+  fedNet -= fedDtc;
   const abatement = province === 'QC' ? fedNet * p.federal.quebecAbatement : 0;
   fedNet -= abatement;
 
@@ -147,33 +155,44 @@ export function calculateTax(input: TaxInput): TaxResult {
     (province === 'YT' ? Math.min(employment, p.federal.canadaEmploymentAmount) : 0) +
     (input.extraProvincialCreditAmounts ?? 0);
   const provBasic = bracketTax(provTaxable, provSchedule.brackets);
-  const provCredits = Math.min(provBasic, provCreditBase * provLow);
+  const provCredits = Math.min(provBasic, provCreditBase * provLow + Math.max(0, input.provincialCreditTax ?? 0));
   const provAfterCredits = provBasic - provCredits;
 
+  // Order follows the provincial 428 forms: credits -> Ontario surtax -> dividend tax credit
+  // -> low-income reductions -> Ontario health premium (which no credit can reduce).
   let surtax = 0, healthPremium = 0, reduction = 0;
   if (province === 'ON') {
     const [t1, t2] = p.ontario.surtax;
     surtax = 0.2 * Math.max(0, provAfterCredits - t1) + 0.36 * Math.max(0, provAfterCredits - t2);
-    const withSurtax = provAfterCredits + surtax;
-    reduction = Math.min(withSurtax, Math.max(0, 2 * p.ontario.reductionPersonal - withSurtax));
+  }
+  const withSurtax = provAfterCredits + surtax;
+  const provDtc = Math.min(withSurtax, Math.max(0, input.provincialDividendCredit ?? 0));
+  const beforeReduction = withSurtax - provDtc;
+  if (province === 'ON') {
+    reduction = Math.min(beforeReduction, Math.max(0, 2 * p.ontario.reductionPersonal - beforeReduction));
     // LIFT credit (single filer): 5.05% of employment income up to $875, less 5% of net income over $32,500
     const lift = Math.max(0, Math.min(ONTARIO_LIFT.max, employment * ONTARIO_LIFT.rate) - ONTARIO_LIFT.reduction * Math.max(0, netIncome - ONTARIO_LIFT.threshold));
-    reduction += Math.min(withSurtax - reduction, lift);
+    reduction += Math.min(beforeReduction - reduction, lift);
     healthPremium = ontarioHealthPremium(taxableIncome);
   }
   if (province === 'BC') {
     const { max, threshold, rate } = p.bcReduction;
-    reduction = Math.min(provAfterCredits, Math.max(0, max - rate * Math.max(0, netIncome - threshold)));
+    reduction = Math.min(beforeReduction, Math.max(0, max - rate * Math.max(0, netIncome - threshold)));
   }
-  const provNet = provAfterCredits + surtax - reduction + healthPremium;
+  if (province === 'PE' && p.peiLowIncome) {
+    // PEI low-income tax reduction (single filer, no dependants)
+    const { base, threshold, rate } = p.peiLowIncome;
+    reduction = Math.min(beforeReduction, Math.max(0, base - rate * Math.max(0, netIncome - threshold)));
+  }
+  const provNet = beforeReduction - reduction + healthPremium;
 
   return {
     totalIncome: round2(totalIncome),
     netIncome: round2(netIncome),
     taxableIncome: round2(taxableIncome),
-    federal: { basic: round2(fedBasic), credits: round2(fedCredits), abatement: round2(abatement), net: round2(fedNet) },
+    federal: { basic: round2(fedBasic), credits: round2(fedCredits), dividendCredit: round2(fedDtc), abatement: round2(abatement), net: round2(fedNet) },
     provincial: {
-      basic: round2(provBasic), credits: round2(provCredits), surtax: round2(surtax),
+      basic: round2(provBasic), credits: round2(provCredits), surtax: round2(surtax), dividendCredit: round2(provDtc),
       healthPremium: round2(healthPremium), reduction: round2(reduction), net: round2(provNet),
     },
     payroll: pay,

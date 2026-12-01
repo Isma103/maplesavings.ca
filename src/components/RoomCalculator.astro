@@ -16,10 +16,14 @@ const { kind } = Astro.props;
             <option value="2023">2023</option>
           </select>
         </div>
-        <div class="field">
-          <label class="field-label" for="r-before">Total contributed before 2026</label>
-          <div class="money-input"><input class="input" id="r-before" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
-        </div>
+        <p class="xsmall muted" data-fhsa-years-hint hidden>For each year, add up what you contributed plus any transfers from an RRSP.</p>
+        {[2023, 2024, 2025].map((y) => (
+          <div class="field" data-fhsa-year={y} hidden>
+            <label class="field-label" for={`r-dep-${y}`}>Put in during {y}</label>
+            <div class="money-input"><input class="input" id={`r-dep-${y}`} inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+          </div>
+        ))}
+        <p class="xsmall muted">Shortcut: CRA My Account shows your exact FHSA participation room.</p>
       </div>
     ) : (
       <div class="room-fields">
@@ -47,6 +51,7 @@ const { kind } = Astro.props;
 
 <script>
   import { parseMoney, groupDigits, fmt$ } from '../scripts/format';
+  import { fhsaRoom } from '../lib/fhsa';
   document.querySelectorAll<HTMLElement>('[data-room]').forEach((root) => {
     const kind = root.dataset.room;
     const big = root.querySelector<HTMLElement>('[data-room-out]')!;
@@ -55,22 +60,19 @@ const { kind } = Astro.props;
     const render = () => {
       if (kind === 'fhsa') {
         const opened = Number(root.querySelector<HTMLSelectElement>('#r-opened')!.value);
-        const before = val('r-before');
-        const yearsBefore = Math.max(0, 2026 - opened);
-        const unused = Math.max(0, yearsBefore * 8000 - before);
-        const carry = Math.min(8000, unused);
-        const maxSoFar = yearsBefore * 8000;
-        if (before > maxSoFar) {
-          big.textContent = '—';
-          detail.textContent = yearsBefore === 0 ? 'If you open your first FHSA in 2026, nothing can have been contributed before 2026.' : `The most anyone could have contributed since ${opened} is ${fmt$(maxSoFar)}. Check the year you opened the account.`;
-          return;
-        }
-        const lifetimeLeft = Math.max(0, 40000 - before);
-        const room = Math.min(8000 + carry, lifetimeLeft);
-        big.textContent = fmt$(room);
-        detail.textContent = lifetimeLeft === 0
-          ? 'You have reached the $40,000 lifetime limit.'
-          : `$8,000 for 2026${carry ? ` + ${fmt$(carry)} carried forward` : ''}. ${fmt$(lifetimeLeft)} of your $40,000 lifetime limit is left.`;
+        const deposits: Record<number, number> = {};
+        root.querySelectorAll<HTMLElement>('[data-fhsa-year]').forEach((f) => {
+          const y = Number(f.dataset.fhsaYear);
+          f.hidden = y < opened;
+          if (y >= opened) deposits[y] = val(`r-dep-${y}`);
+        });
+        root.querySelector<HTMLElement>('[data-fhsa-years-hint]')!.hidden = opened >= 2026;
+        const r = fhsaRoom(opened, deposits, 2026);
+        big.textContent = fmt$(r.room);
+        const excess = r.excessYear ? ` Your ${r.excessYear} deposits were ${fmt$(r.excessAmount)} over that year’s room. An over-contribution is taxed at 1% a month until it’s fixed, so check CRA My Account.` : '';
+        detail.textContent = r.lifetimeLeft === 0
+          ? 'You have reached the $40,000 lifetime limit.' + excess
+          : `$8,000 for 2026${r.carryForward ? ` + ${fmt$(r.carryForward)} carried forward` : ''}${r.room < 8000 + r.carryForward ? ' (capped by your lifetime limit)' : ''}. ${fmt$(r.lifetimeLeft)} of your $40,000 lifetime limit is left. Unused room carries forward, but only up to $8,000.` + excess;
       } else {
         const earned = val('r-earned');
         if (earned <= 0 && val('r-unused') <= 0) { big.textContent = '—'; detail.textContent = 'Enter last year’s earned income to see your new room. Most people get 18% of it.'; return; }

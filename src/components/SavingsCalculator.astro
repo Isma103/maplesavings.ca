@@ -43,7 +43,13 @@ const showFhsa = focus !== 'rrsp';
       <label class="field-label" for="c-rrsp">RRSP contribution <span class="field-hint" data-rrsp-hint>up to your deduction limit</span></label>
       <div class="money-input"><input class="input" id="c-rrsp" name="rrsp" inputmode="numeric" autocomplete="off" /></div>
       <input class="range" type="range" min="0" max="35000" step="250" aria-label="RRSP contribution slider" data-for="c-rrsp" />
+      <p class="field-note" data-note="rrsp" hidden></p>
       <p class="field-warn" data-warn="rrsp" role="status" hidden></p>
+    </div>
+
+    <div class="field" data-room-wrap hidden>
+      <label class="field-label" for="c-room">Your RRSP deduction limit <span class="field-hint">optional, from your latest Notice of Assessment or CRA My Account</span></label>
+      <div class="money-input"><input class="input" id="c-room" name="rrspRoom" inputmode="numeric" autocomplete="off" placeholder="Not sure? Leave blank…" /></div>
     </div>
 
     <div class="field fhsa-field" data-fhsa-wrap>
@@ -211,6 +217,7 @@ const showFhsa = focus !== 'rrsp';
   .cta-steps:empty { display: none; }
   .cta-steps :global(li) { counter-increment: s; display: flex; gap: var(--s3); align-items: baseline; font-weight: 600; font-size: var(--fs-sm); }
   .cta-steps :global(li)::before { content: counter(s); display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--forest); color: #fff; font-size: var(--fs-xs); font-weight: 800; }
+  .field-note { font-size: var(--fs-xs); color: var(--ink-2); background: var(--paper-sunk); padding: 0.5rem 0.75rem; border-radius: var(--r-sm); }
   .field-warn { font-size: var(--fs-xs); font-weight: 600; color: #8f2a19; background: var(--maple-tint); padding: 0.5rem 0.75rem; border-radius: var(--r-sm); }
 
   .mobile-peek { display: none; }

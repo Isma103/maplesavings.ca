@@ -34,6 +34,8 @@ export interface YearParams {
   bcReduction: { max: number; threshold: number; rate: number };
   /** Quebec deduction for workers: 6% of employment income up to `max` (Quebec return only) */
   quebecWorkerDeductionMax: number;
+  /** PEI low-income tax reduction for a single filer: `base` less `rate` of net income over `threshold` */
+  peiLowIncome?: { base: number; threshold: number; rate: number };
   limits: { rrspDollar: number; tfsa: number; fhsaAnnual: number; fhsaLifetime: number; fhsaCarryForwardMax: number };
 }
 

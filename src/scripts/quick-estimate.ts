@@ -1,6 +1,6 @@
 import { calculateTax, deductionSavings, marginalRate, statutoryRates, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
 import { mountPeek } from './peek';
-import { DEADLINES } from '../lib/tax/params';
+import { DEADLINES, PARAMS } from '../lib/tax/params';
 import { fmt$, groupDigits, parseMoney } from './format';
 
 type Plan = 'fhsa' | 'rrsp' | 'compare' | 'tfsa';
@@ -94,8 +94,8 @@ export function initQuickEstimate(root: HTMLElement) {
       : `An RRSP or FHSA contribution is subtracted from your income before tax is worked out. Your last dollars of income in ${provName} fall in the ${(bracket * 100).toFixed(1)}% tax bracket (federal and provincial together).${credit}${Math.abs(rate - rateBefore) > 0.005 ? ` A large contribution moves part of your income into a lower bracket, where each dollar saves about ${cents(rate)}¢.` : ''}`;
 
     // Which account, in plain words
-    const roomNote = rrspAmt > 0 && rrspAmt > income * 0.18
-      ? `<p>Heads-up: most people can put about 18% of last year’s income into an RRSP (here, roughly ${fmt$(income * 0.18)}), plus any room left from earlier years. Your exact limit is on your Notice of Assessment from the CRA.</p>` : '';
+    const roomNote = rrspAmt > 0
+      ? `<p>This assumes you have ${fmt$(rrspAmt)} of RRSP room. Room comes from last year’s earned income (18%, up to ${fmt$(PARAMS[2026].limits.rrspDollar)}) plus any unused room, and your exact limit is on your Notice of Assessment. In your first year of work you won’t have room yet, so the RRSP part wouldn’t lower this year’s tax.</p>` : '';
     const acct = $('[data-qe-acct]');
     const tfsaRoom = 'You can put in up to $7,000 for 2026, plus unused room from past years (room builds from the year you turn 18).';
     if (plan === 'tfsa') {
@@ -103,7 +103,7 @@ export function initQuickEstimate(root: HTMLElement) {
     } else if (plan === 'compare') {
       acct.innerHTML = `<span class="acct-tag">Worth comparing: RRSP or TFSA</span><p>At your income each dollar in an <b>RRSP</b> (a retirement account) saves about ${cents(rate)}¢ of tax. That’s useful, but a <b>Tax-Free Savings Account (TFSA)</b> keeps your money flexible: its growth is tax-free and you can take money out any time. Using a TFSA now also saves your RRSP room for a higher-income year, when it’s worth more. ${tfsaRoom}</p>${home === '' ? '<p>Saving for a first home? Answer question 3: an FHSA gives the same tax break plus tax-free withdrawals for your home.</p>' : ''}`;
     } else if (plan === 'fhsa') {
-      acct.innerHTML = `<span class="acct-tag">Fits your answers: FHSA</span><p><b>A First Home Savings Account (FHSA)</b> is for first-time buyers: people who haven’t lived in a home they owned this year or in the previous four years. What you put in lowers your tax now, and when you buy your first home you take it out tax-free. Up to $8,000 a year, $40,000 in total.</p>${rrspAmt > 0 ? `<p>The ${fmt$(rrspAmt)} above $8,000 goes into an <b>RRSP</b>, a retirement account that also lowers your tax today.</p>` : ''}${roomNote}`;
+      acct.innerHTML = `<span class="acct-tag">Fits your answers: FHSA</span><p><b>A First Home Savings Account (FHSA)</b> is for first-time buyers: people who haven’t lived, this year or in the previous four calendar years, in a home owned by them or their current spouse or common-law partner. What you put in lowers your tax now, and when you buy your first home you take it out tax-free. Up to $8,000 a year, $40,000 in total.</p>${rrspAmt > 0 ? `<p>The ${fmt$(rrspAmt)} above $8,000 goes into an <b>RRSP</b>, a retirement account that also lowers your tax today.</p>` : ''}${roomNote}`;
     } else {
       acct.innerHTML = `<span class="acct-tag">Fits your answers: RRSP</span><p><b>A Registered Retirement Savings Plan (RRSP)</b> is a savings account for later in life. What you put in lowers your tax today; you pay tax when you take it out, usually in retirement when your income is lower.</p>${home === '' ? '<p>Saving for a first home? Answer question 3: an FHSA gives the same tax break and tax-free withdrawals for your home.</p>' : ''}${roomNote}`;
     }
