@@ -1,0 +1,93 @@
+---
+interface Props { kind: 'fhsa' | 'rrsp' }
+const { kind } = Astro.props;
+---
+<div class="room card" data-room={kind}>
+  <div class="room-in">
+    <h3>{kind === 'fhsa' ? 'How much can you put in your FHSA for 2026?' : 'What is your 2026 RRSP deduction limit?'}</h3>
+    {kind === 'fhsa' ? (
+      <div class="room-fields">
+        <div class="field">
+          <label class="field-label" for="r-opened">Year you opened your first FHSA</label>
+          <select class="select" id="r-opened">
+            <option value="2026">2026 (or not opened yet)</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="r-before">Total contributed before 2026</label>
+          <div class="money-input"><input class="input" id="r-before" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+        </div>
+      </div>
+    ) : (
+      <div class="room-fields">
+        <div class="field">
+          <label class="field-label" for="r-earned">2025 earned income <span class="field-hint">salary, self-employment, rental</span></label>
+          <div class="money-input"><input class="input" id="r-earned" inputmode="numeric" placeholder="85,000" autocomplete="off" /></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="r-unused">Unused room carried forward <span class="field-hint">from your 2025 Notice of Assessment</span></label>
+          <div class="money-input"><input class="input" id="r-unused" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="r-pa">2025 pension adjustment <span class="field-hint">box 52 of your T4, if you have a workplace pension</span></label>
+          <div class="money-input"><input class="input" id="r-pa" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+        </div>
+      </div>
+    )}
+  </div>
+  <div class="room-out" aria-live="polite">
+    <p class="small">{kind === 'fhsa' ? 'Your 2026 FHSA room' : 'Your estimated 2026 RRSP limit'}</p>
+    <p class="money room-big" data-room-out>$0</p>
+    <p class="small" data-room-detail></p>
+  </div>
+</div>
+
+<script>
+  import { parseMoney, groupDigits, fmt$ } from '../scripts/format';
+  document.querySelectorAll<HTMLElement>('[data-room]').forEach((root) => {
+    const kind = root.dataset.room;
+    const big = root.querySelector<HTMLElement>('[data-room-out]')!;
+    const detail = root.querySelector<HTMLElement>('[data-room-detail]')!;
+    const val = (id: string) => parseMoney(root.querySelector<HTMLInputElement>(`#${id}`)?.value ?? '0');
+    const render = () => {
+      if (kind === 'fhsa') {
+        const opened = Number(root.querySelector<HTMLSelectElement>('#r-opened')!.value);
+        const before = val('r-before');
+        const yearsBefore = Math.max(0, 2026 - opened);
+        const unused = Math.max(0, yearsBefore * 8000 - before);
+        const carry = Math.min(8000, unused);
+        const lifetimeLeft = Math.max(0, 40000 - before);
+        const room = Math.min(8000 + carry, lifetimeLeft);
+        big.textContent = fmt$(room);
+        detail.textContent = lifetimeLeft === 0
+          ? 'You have reached the $40,000 lifetime limit.'
+          : `$8,000 for 2026${carry ? ` + ${fmt$(carry)} carried forward` : ''}. ${fmt$(lifetimeLeft)} of your $40,000 lifetime limit is left.`;
+      } else {
+        const earned = val('r-earned');
+        const fresh = Math.max(0, Math.min(earned * 0.18, 33810) - val('r-pa'));
+        const room = fresh + val('r-unused');
+        big.textContent = fmt$(room);
+        detail.textContent = `${fmt$(fresh)} of new room (18% of ${fmt$(earned)}, up to $33,810${val('r-pa') ? ', minus your pension adjustment' : ''}) plus ${fmt$(val('r-unused'))} carried forward. Your Notice of Assessment has the exact figure.`;
+      }
+    };
+    root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+      if (el instanceof HTMLInputElement) el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
+    });
+    render();
+  });
+</script>
+
+<style>
+  .room { display: grid; grid-template-columns: 1.3fr 1fr; overflow: hidden; }
+  .room-in { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s5); align-content: start; }
+  .room-in h3 { font-size: var(--fs-xl); }
+  .room-fields { display: grid; gap: var(--s4); }
+  .room-out { background: var(--forest-tint); padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; align-content: center; gap: var(--s2); color: var(--forest-deep); }
+  .room-big { font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem); line-height: 1; color: var(--forest-deep); }
+  @media (max-width: 760px) { .room { grid-template-columns: minmax(0, 1fr); } }
+</style>

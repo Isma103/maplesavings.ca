@@ -1,0 +1,29 @@
+---
+import { REFERRAL } from '../lib/site';
+interface Props { title?: string; body?: string }
+const {
+  title = 'Ready to put the deduction to work?',
+  body = 'Open an RRSP, FHSA or TFSA online in a few minutes. Opening an account at Wealthsimple is free, and you can hold cash or invest inside it.',
+} = Astro.props;
+---
+<section class="cta-band">
+  <div class="wrap inner">
+    <div>
+      <h2>{title}</h2>
+      <p>{body}</p>
+    </div>
+    <div class="side">
+      <a class="btn btn-light" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">Open an account with Wealthsimple <span class="arrow" aria-hidden="true">→</span></a>
+      <p class="xsmall">Referral link. We each get a ${REFERRAL.bonus} cash bonus once you deposit ${REFERRAL.minDeposit} or more from outside Wealthsimple within {REFERRAL.fundingDays} days. Terms checked {REFERRAL.termsChecked}. <a href="/disclosure/">Full disclosure</a></p>
+    </div>
+  </div>
+</section>
+<style>
+  .cta-band { background: var(--forest); color: #e7f1eb; padding-block: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .inner { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--s7); align-items: center; }
+  h2 { color: #fff; margin-bottom: var(--s4); }
+  p { max-width: 52ch; }
+  .side { display: grid; gap: var(--s4); justify-items: start; }
+  .side a:not(.btn) { color: #fff; }
+  @media (max-width: 800px) { .inner { grid-template-columns: 1fr; gap: var(--s5); } .btn { width: 100%; } }
+</style>

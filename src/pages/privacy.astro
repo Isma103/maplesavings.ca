@@ -1,0 +1,21 @@
+---
+import Article from '../layouts/Article.astro';
+import { SITE } from '../lib/site';
+---
+<Article title="Privacy Policy" description="MapleSavings calculators run in your browser. We never receive your income or contribution numbers, and we don't use cookies or tracking." h1="Privacy policy" eyebrow="Privacy" path="/privacy/" updated="December 1, 2026" cta={false}>
+  <blockquote>The short version: what you type into a calculator stays on your device. We don’t use cookies, ads or tracking pixels.</blockquote>
+  <h2>Calculator inputs</h2>
+  <p>Every calculation runs as JavaScript in your browser. Your income, contributions and other entries are never sent to our server or anyone else’s, never stored in cookies or local storage, and disappear when you leave the page.</p>
+  <h2>Shared scenario links</h2>
+  <p>If you choose “Copy a link to this scenario”, your entries are written into the link after the <code>#</code> sign. Browsers never send that part of a link to a web server, so we don’t receive it. Anyone you give the link to can see those numbers, so share it only with people you trust.</p>
+  <h2>Hosting and analytics</h2>
+  <p>The site is hosted on Vercel and served through Cloudflare, which process standard request data (such as IP address and browser type) to deliver pages and protect the site. We don’t run Google Analytics or any advertising tracker. If we add privacy-friendly, cookie-free analytics in future, we will list it here; it will never include what you type into a calculator.</p>
+  <h2>Fonts</h2>
+  <p>Our fonts (Manrope and Fraunces) are served from our own domain. No font requests go to Google or other third parties.</p>
+  <h2>Wealthsimple links</h2>
+  <p>When you follow a referral link, you leave MapleSavings and Wealthsimple’s privacy policy applies. The link carries only our referral code. See the <a href="/disclosure/">referral disclosure</a>.</p>
+  <h2>Email</h2>
+  <p>If you email us at <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>, we keep the message only to reply. We never add you to a list or share your address.</p>
+  <h2>Your rights</h2>
+  <p>Under Canada’s PIPEDA you can ask what personal information we hold about you and ask us to correct or delete it. In practice the only personal information we might hold is an email you sent us. Write to the address above.</p>
+</Article>

@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import SavingsCalculator from '../components/SavingsCalculator.astro';
+import RoomCalculator from '../components/RoomCalculator.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+const faq = [
+  { q: 'What is the RRSP contribution limit for 2026?', a: '<p>18% of your 2025 earned income, up to <strong>$33,810</strong>, minus any pension adjustment, plus unused room from earlier years. The exact figure is on your latest Notice of Assessment or in CRA My Account. The 2027 dollar limit is $35,390.</p>' },
+  { q: 'When is the RRSP deadline for the 2026 tax year?', a: '<p><strong>March 1, 2027.</strong> Contributions made from January 1, 2026 to March 1, 2027 can be deducted on your 2026 return.</p>' },
+  { q: 'How much will my RRSP contribution get back?', a: '<p>Your tax saving is roughly the contribution times your marginal rate, but a large contribution can drop you into a lower bracket, so later dollars save less. The calculator above works through that bracket by bracket. Whether you see the saving as a refund depends on how much tax was already withheld from your pay.</p>' },
+  { q: 'What happens if I over-contribute to my RRSP?', a: '<p>You can go up to $2,000 over your limit without penalty. Beyond that, the excess is taxed at 1% a month until you withdraw it or new room absorbs it.</p>' },
+  { q: 'Should I use an RRSP or a TFSA?', a: '<p>If your marginal rate today is higher than you expect in retirement, the RRSP usually wins: you deduct at a high rate and withdraw at a lower one. If your rate is low now, a TFSA is often better, and you can save RRSP room for higher-income years.</p>' },
+];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+---
+<Base title="RRSP Calculator Canada 2026: Tax Savings & Contribution Limit" description="Free RRSP calculator for 2026: what your contribution saves in tax in any province, your real cost after tax, and your deduction limit. Deadline March 1, 2027." schema={[faqSchema]}>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <p class="chip"><span class="dot" aria-hidden="true"></span> Counts for 2026 until March 1, 2027</p>
+        <h1>RRSP calculator <span class="yr">2026</span></h1>
+        <p class="lede">See the tax your RRSP contribution saves, what it really costs you after the refund, and how much room you have. Bracket-accurate for every province and territory.</p>
+      </div>
+      <SavingsCalculator focus="rrsp" rrsp={10000} fhsa={0} income={95000} />
+    </div>
+  </section>
+  <section class="section-tight">
+    <div class="wrap"><RoomCalculator kind="rrsp" /></div>
+  </section>
+  <section class="section"><div class="wrap"><Faq items={faq} title="RRSP questions" /></div></section>
+  <CtaBand title="Contribute before March 1, 2027" body="Open an RRSP now so your transfer has time to land before the deadline. You can hold cash or invest inside it, and the deduction counts either way." />
+</Base>
+<style>
+  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
+  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
+  .hero-head .chip { justify-self: start; }
+  .yr { color: var(--forest); font-style: italic; font-weight: 450; }
+</style>

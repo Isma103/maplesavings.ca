@@ -1,0 +1,19 @@
+---
+import Article from '../../layouts/Article.astro';
+const files = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: { title: string; description: string; h1: string; body: string; faq: { q: string; a: string }[] } }>;
+const SKIP = ['tax-brackets-canada-2025'];
+export function getStaticPaths() {
+  const all = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: unknown }>;
+  return Object.keys(all)
+    .map((k) => k.match(/blog__(.+)\.json$/)![1])
+    .filter((slug) => !['tax-brackets-canada-2025'].includes(slug))
+    .map((slug) => ({ params: { slug } }));
+}
+const { slug } = Astro.params;
+const page = Object.entries(files).find(([k]) => k.endsWith(`blog__${slug}.json`))![1].default;
+void SKIP;
+const title = page.title.replace(/\s*\|\s*MapleSavings\s*$/, '');
+---
+<Article title={title} description={page.description} h1={page.h1} path={`/blog/${slug}/`} faq={page.faq}>
+  <Fragment set:html={page.body} />
+</Article>

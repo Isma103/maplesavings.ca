@@ -1,0 +1,24 @@
+---
+import Article from '../layouts/Article.astro';
+import { REFERRAL } from '../lib/site';
+---
+<Article title="Referral Disclosure" description="How MapleSavings earns money: a Wealthsimple referral link. What it pays, the conditions, and why it never affects our calculations." h1="Referral disclosure" eyebrow="Disclosure" path="/disclosure/" cta={false}>
+  <blockquote>Some links on MapleSavings are Wealthsimple referral links. If you open and fund an account through one, Wealthsimple pays MapleSavings a bonus and pays you one too. That is how this free site is funded.</blockquote>
+  <h2>The current offer</h2>
+  <p>Under Wealthsimple’s referral promotion terms (checked {REFERRAL.termsChecked}), the referrer and the new client each receive a <strong>${REFERRAL.bonus} cash bonus</strong> when the new client:</p>
+  <ul>
+    <li>signs up through the referral link and is a Canadian resident of the age of majority,</li>
+    <li>deposits or transfers at least ${REFERRAL.minDeposit} from outside Wealthsimple within {REFERRAL.fundingDays} days, and</li>
+    <li>has a Wealthsimple chequing account to receive the bonus, which must stay in the account for 180 days.</li>
+  </ul>
+  <p>Wealthsimple can change or end the offer at any time. Its own terms always apply: <a href={REFERRAL.termsUrl} rel="noopener noreferrer" target="_blank">Wealthsimple Referral Bonus Promotion terms</a>.</p>
+  <h2>What the referral does not change</h2>
+  <ul>
+    <li>Calculations are produced by our own engine from CRA and Revenu Québec data. Wealthsimple does not see, supply or review them.</li>
+    <li>You never need an account to use any calculator. The tax savings we show apply at any provider that offers RRSPs and FHSAs.</li>
+    <li>We don’t pass anything you type to Wealthsimple. The only thing in the link is our referral code.</li>
+  </ul>
+  <h2>We are independent</h2>
+  <p>MapleSavings is not owned by, affiliated with or endorsed by Wealthsimple, the Canada Revenue Agency or Revenu Québec. Compare providers and choose what suits you. Nothing on this site is investment, tax or legal advice.</p>
+  <p>Referral links on this site are marked with <code>rel="sponsored"</code> for search engines.</p>
+</Article>

@@ -1,0 +1,20 @@
+---
+import Article from '../../layouts/Article.astro';
+import BracketsGuide from '../../components/BracketsGuide.astro';
+import { PARAMS } from '../../lib/tax/params';
+const faq = [
+  { q: 'What are the federal tax brackets for 2025?', a: '<p>See the table above: five federal brackets from ' + (2025 === 2026 ? '14%' : '14.5%') + ' to 33%. Each rate applies only to income inside its band.</p>' },
+  { q: 'Is the basic personal amount a deduction?', a: '<p>No. It is a non-refundable credit: the amount is multiplied by the lowest federal rate and subtracted from your tax. For 2025 the federal amount is $' + PARAMS[2025].federal.bpaMax.toLocaleString('en-CA') + '.</p>' },
+  { q: 'Do provincial taxes apply on top of federal tax?', a: '<p>Yes. Your province or territory has its own brackets and credits, calculated on the same taxable income and added to your federal tax. Quebec residents file a separate provincial return and get a 16.5% reduction of federal tax.</p>' },
+  { q: 'Does moving into a higher bracket mean I take home less?', a: '<p>No. A higher rate only applies to the dollars above the threshold, so earning more always leaves you with more after tax.</p>' },
+];
+---
+<Article
+  title="Canada Tax Brackets 2025: Federal and Provincial Rates"
+  description="All 2025 Canadian income tax brackets: federal rates, every province and territory, basic personal amounts and top combined rates, checked against the CRA."
+  h1="Canada tax brackets 2025: federal and provincial rates"
+  path="/blog/tax-brackets-canada-2025/"
+  faq={faq}
+>
+  <BracketsGuide year={2025} />
+</Article>

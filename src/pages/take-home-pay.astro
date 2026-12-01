@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { PROVINCES, PROVINCE_NAMES, calculateTax } from '../lib/tax/engine';
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+const ex = calculateTax({ year: 2026, province: 'ON', employmentIncome: 80000 });
+const exNet = 80000 - ex.incomeTax - ex.payroll.total;
+const faq = [
+  { q: 'How is take-home pay calculated?', a: '<p>Gross salary minus federal and provincial income tax, CPP or QPP contributions (including CPP2), EI premiums and, in Quebec, QPIP premiums. Income tax is reduced by the basic personal amount, the Canada employment amount and credits for your CPP and EI contributions.</p>' },
+  { q: `What is the take-home pay on $80,000 in Ontario?`, a: `<p>About <strong>${money(exNet)}</strong> a year in 2026, or ${money(exNet / 26)} every two weeks. Income tax is about ${money(ex.incomeTax)} and CPP, CPP2 and EI add up to ${money(ex.payroll.total)}.</p>` },
+  { q: 'What are the 2026 CPP and EI maximums?', a: '<p>CPP: 5.95% of earnings between $3,500 and $74,600, a maximum of $4,230.45, plus CPP2 of 4% between $74,600 and $85,000 (up to $416). EI: 1.63% up to $68,900 of insurable earnings, a maximum of $1,123.07. In Quebec, QPP is 6.30% (up to $4,479.30), EI is 1.30% and QPIP is 0.430% up to $103,000.</p>' },
+  { q: 'Why is my pay cheque different from this estimate?', a: '<p>Payroll withholding is set per pay period and doesn’t know about deductions or credits you claim at tax time. Benefits, pension contributions, union dues and bonuses also change it. The annual figure here is closer to what you actually owe for the year.</p>' },
+  { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. It lowers your income tax for the year, which usually comes back as a refund when you file.</p>' },
+];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+---
+<Base title="Take-Home Pay Calculator Canada 2026: After-Tax Salary" description="Free 2026 take-home pay calculator for every province: net salary after federal and provincial tax, CPP or QPP, EI and QPIP, per year, month and pay cheque." schema={[faqSchema]}>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <h1>Take-home pay calculator <span class="yr">2026</span></h1>
+        <p class="lede">What actually lands in your account, after income tax, CPP or QPP, EI and QPIP. Uses 2026 CRA and Revenu Québec rates for every province and territory.</p>
+      </div>
+      <div class="thp" data-thp>
+        <form class="card thp-in" novalidate aria-label="Your salary">
+          <div class="field">
+            <label class="field-label" for="t-salary">Annual salary <span class="field-hint">before tax</span></label>
+            <div class="money-input"><input class="input" id="t-salary" inputmode="numeric" value="80,000" autocomplete="off" /></div>
+            <input class="range" type="range" min="0" max="300000" step="1000" value="80000" aria-label="Annual salary slider" data-for="t-salary" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="t-province">Province or territory</label>
+            <select class="select" id="t-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="t-rrsp">RRSP contribution <span class="field-hint">optional, lowers income tax</span></label>
+            <div class="money-input"><input class="input" id="t-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+          </div>
+        </form>
+        <section class="thp-out" aria-live="polite" aria-label="Your take-home pay">
+          <p class="r-label">Take-home pay for 2026</p>
+          <p class="money big" data-t="net">$0</p>
+          <div class="periods">
+            <div><span>Monthly</span><b class="num" data-t="monthly">$0</b></div>
+            <div><span>Every 2 weeks</span><b class="num" data-t="biweekly">$0</b></div>
+            <div><span>Twice a month</span><b class="num" data-t="semimonthly">$0</b></div>
+            <div><span>Weekly</span><b class="num" data-t="weekly">$0</b></div>
+          </div>
+          <div class="where" aria-hidden="true">
+            <span class="w-net" data-w="net"></span><span class="w-fed" data-w="fed"></span><span class="w-prov" data-w="prov"></span><span class="w-pay" data-w="pay"></span>
+          </div>
+          <ul class="rows">
+            <li><span><i class="k k-net"></i>Take-home</span><b class="num" data-t="net2">$0</b></li>
+            <li><span><i class="k k-fed"></i>Federal tax</span><b class="num" data-t="fed">$0</b></li>
+            <li><span><i class="k k-prov"></i><span data-t="provName">Provincial</span> tax</span><b class="num" data-t="prov">$0</b></li>
+            <li><span><i class="k k-pay"></i><span data-t="pensionName">CPP</span> (incl. second contribution)</span><b class="num" data-t="cpp">$0</b></li>
+            <li><span><i class="k k-pay"></i>EI premiums</span><b class="num" data-t="ei">$0</b></li>
+            <li data-qpip hidden><span><i class="k k-pay"></i>QPIP premiums</span><b class="num" data-t="qpip">$0</b></li>
+            <li class="sum"><span>Average tax rate · marginal rate</span><b class="num"><span data-t="avg">0%</span> · <span data-t="marg">0%</span></b></li>
+          </ul>
+          <p class="fine">Single employee, no other income, 2026 rates. <a href="/methodology/">How we calculate</a></p>
+        </section>
+      </div>
+    </div>
+  </section>
+  <section class="section"><div class="wrap"><Faq items={faq} title="Take-home pay questions" /></div></section>
+  <CtaBand title="Make your take-home pay work harder" body="Moving part of each pay cheque into an RRSP or FHSA lowers the tax you pay on it. Opening an account takes a few minutes." />
+</Base>
+
+<script>
+  import { calculateTax, marginalRate, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
+  import { bindMoney, fmt$, fmtPct, tweenMoney } from '../scripts/format';
+  const root = document.querySelector<HTMLElement>('[data-thp]')!;
+  const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-t="${k}"]`).forEach((e) => (e.textContent = v));
+  const prov = q<HTMLSelectElement>('#t-province');
+  const salary = bindMoney(q<HTMLInputElement>('#t-salary'), q<HTMLInputElement>('input[data-for="t-salary"]'), () => requestAnimationFrame(render));
+  const rrsp = bindMoney(q<HTMLInputElement>('#t-rrsp'), null, () => requestAnimationFrame(render));
+  prov.addEventListener('change', render);
+  salary.set(80000);
+  function render() {
+    const province = prov.value as Province;
+    const s = salary.get();
+    const input = { year: 2026 as const, province, employmentIncome: s, deductions: Math.min(rrsp.get(), s) };
+    const r = calculateTax(input);
+    const pay = r.payroll;
+    const cpp = pay.cppBase + pay.cppEnhanced + pay.cpp2;
+    const net = Math.max(0, s - r.incomeTax - pay.total - Math.min(rrsp.get(), s));
+    tweenMoney(q('[data-t="net"]'), net);
+    set('net2', fmt$(net));
+    set('monthly', fmt$(net / 12)); set('biweekly', fmt$(net / 26)); set('semimonthly', fmt$(net / 24)); set('weekly', fmt$(net / 52));
+    set('fed', fmt$(r.federal.net)); set('prov', fmt$(r.provincial.net)); set('provName', PROVINCE_NAMES[province]);
+    set('pensionName', province === 'QC' ? 'QPP' : 'CPP'); set('cpp', fmt$(cpp)); set('ei', fmt$(pay.ei)); set('qpip', fmt$(pay.qpip));
+    q('[data-qpip]').hidden = province !== 'QC';
+    set('avg', s ? fmtPct((r.incomeTax + pay.total) / s) : '0%');
+    set('marg', fmtPct(marginalRate({ ...input, otherIncome: 0 })));
+    const tot = s || 1;
+    const w = (k: string, v: number) => (q<HTMLElement>(`[data-w="${k}"]`).style.width = `${(Math.max(0, v) / tot) * 100}%`);
+    w('net', net + Math.min(rrsp.get(), s)); w('fed', r.federal.net); w('prov', r.provincial.net); w('pay', pay.total);
+  }
+  render();
+</script>
+
+<style>
+  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
+  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
+  .yr { color: var(--forest); font-style: italic; font-weight: 450; }
+  .thp { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--s5); align-items: start; }
+  .thp-in { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s5); }
+  .thp-out { background: radial-gradient(120% 90% at 100% 0%, #1d3a2c 0%, var(--night) 60%); color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
+  .r-label { color: var(--night-ink-2); font-weight: 650; font-size: var(--fs-sm); }
+  .big { font-size: var(--fs-money); line-height: 1; margin: var(--s3) 0 var(--s5); color: #fff; }
+  .periods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #2a3d33; border: 1px solid #2a3d33; border-radius: var(--r-md); overflow: hidden; margin-bottom: var(--s5); }
+  .periods div { background: var(--night-2); padding: var(--s3) var(--s4); display: grid; }
+  .periods span { font-size: var(--fs-xs); color: var(--night-ink-2); font-weight: 600; }
+  .periods b { color: #fff; font-size: var(--fs-lg); }
+  .where { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #2a3d33; }
+  .where span { display: block; height: 100%; transition: width 450ms var(--ease); }
+  .w-net, .k-net { background: #9fd2b4; } .w-fed, .k-fed { background: #e8b04a; } .w-prov, .k-prov { background: #e07a5f; } .w-pay, .k-pay { background: #7c9cbf; }
+  .rows { list-style: none; margin: var(--s4) 0 0; padding: 0; font-size: var(--fs-sm); }
+  .rows li { display: flex; justify-content: space-between; gap: var(--s3); padding: 0.55rem 0; border-bottom: 1px solid #23342b; color: var(--night-ink-2); }
+  .rows b { color: #fff; }
+  .rows .sum { border-bottom: 0; color: #fff; font-weight: 650; }
+  .k { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.55rem; }
+  .fine { font-size: var(--fs-xs); color: var(--night-ink-2); margin-top: var(--s3); }
+  .fine a { color: #9fd2b4; }
+  @media (max-width: 900px) { .thp { grid-template-columns: minmax(0, 1fr); } .periods { grid-template-columns: 1fr 1fr; } }
+</style>

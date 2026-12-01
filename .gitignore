@@ -1,2 +1,6 @@
 .playwright-cli/
 node_modules/
+dist/
+.astro/
+.taste-skill/
+shots/

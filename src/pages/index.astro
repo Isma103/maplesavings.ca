@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import SavingsCalculator from '../components/SavingsCalculator.astro';
+import AccountCompare from '../components/AccountCompare.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { CALCULATORS, PROVINCE_LINKS } from '../lib/site';
+import { marginalRate, type Province } from '../lib/tax/engine';
+import { DEADLINES } from '../lib/tax/params';
+
+const topRates = PROVINCE_LINKS.map((p) => ({
+  ...p,
+  rate: marginalRate({ year: 2026, province: p.code as Province, employmentIncome: 0, otherIncome: 400000 }),
+  at85: marginalRate({ year: 2026, province: p.code as Province, employmentIncome: 85000 }),
+}));
+
+const faq = [
+  { q: 'How much tax does an RRSP contribution save?', a: '<p>Each dollar you deduct saves tax at your <strong>marginal rate</strong>, the combined federal and provincial rate on your last dollars of income. At $85,000 of employment income in Ontario that is 29.65%, so a $5,000 RRSP contribution cuts your 2026 tax by about $1,480. A large contribution can push you down a bracket, and the calculator above handles that dollar by dollar.</p>' },
+  { q: 'Should I use an FHSA or an RRSP first?', a: '<p>If you qualify as a first-time home buyer, the FHSA usually comes first. Contributions are deductible like an RRSP, and withdrawals for a qualifying first home are tax-free and never repaid. RRSP withdrawals under the Home Buyers’ Plan must be repaid over 15 years. You can use both for the same home.</p>' },
+  { q: 'What are the 2026 contribution deadlines?', a: `<p>FHSA contributions count for 2026 only if made by <strong>${DEADLINES.fhsa.label}</strong>. RRSP contributions count for 2026 until <strong>${DEADLINES.rrsp.label}</strong>. Your 2026 return is due ${DEADLINES.filing.label}.</p>` },
+  { q: 'Is the tax saving the same as my tax refund?', a: '<p>Not quite. The saving is how much lower your tax bill is because of the deduction. Your refund is the gap between the tax your employer already withheld and what you owe. If your withholding was about right, the refund is close to the saving. Open “Refund estimate” in the calculator and enter box 22 of your T4 to see both.</p>' },
+  { q: 'How accurate is this calculator?', a: '<p>It uses the 2026 federal, provincial and territorial brackets from the CRA and Revenu Québec, the basic personal amount (including the high-income phase-out), CPP/QPP, EI and QPIP credits, the Canada employment amount, Ontario’s surtax, health premium and LIFT credit, BC’s tax reduction and Quebec’s 16.5% abatement and deduction for workers. It doesn’t model every credit, so treat results as a close estimate. <a href="/methodology/">See the methodology</a>.</p>' },
+  { q: 'Does MapleSavings see my income?', a: '<p>No. Every calculation runs in your browser and nothing you type is sent anywhere. A shared scenario link keeps the numbers after the # in the address, which browsers never send to a web server.</p>' },
+];
+const faqSchema = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+};
+const appSchema = {
+  '@context': 'https://schema.org', '@type': 'WebApplication', name: 'MapleSavings RRSP and FHSA tax savings calculator',
+  applicationCategory: 'FinanceApplication', operatingSystem: 'Any', url: 'https://maplesavings.ca/',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' },
+};
+---
+<Base
+  title="RRSP & FHSA Tax Savings Calculator Canada 2026 | MapleSavings"
+  description="See exactly how much tax your RRSP or FHSA contribution saves in 2026, bracket by bracket, in every province. CRA-verified rates, free, nothing leaves your browser."
+  schema={[faqSchema, appSchema]}
+>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <p class="chip chip-maple"><span class="dot" aria-hidden="true"></span> FHSA deadline Dec 31 · RRSP deadline Mar 1</p>
+        <h1>See what your RRSP or FHSA <em>saves you</em> in tax.</h1>
+        <p class="lede">Move the sliders and watch your 2026 tax bill drop, bracket by bracket. Built on CRA and Revenu Québec rates for all 13 provinces and territories. Nothing you enter leaves your browser.</p>
+      </div>
+      <SavingsCalculator />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="accounts-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">RRSP, FHSA or TFSA</p>
+        <h2 id="accounts-h">Three accounts, three different jobs</h2>
+        <p class="lede">The RRSP and FHSA lower your tax now. The TFSA doesn’t, but nothing you take out is ever taxed. Here is how they compare for 2026.</p>
+      </div>
+      <AccountCompare />
+    </div>
+  </section>
+
+  <section class="section tools" aria-labelledby="tools-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">More calculators</p>
+        <h2 id="tools-h">Every number behind your tax return</h2>
+      </div>
+      <div class="grid grid-3">
+        {CALCULATORS.filter((c) => c.href !== '/').map((c, i) => (
+          <a class="card card-link tool" href={c.href}>
+            <span class="tool-n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{c.name}</h3>
+            <p class="muted">{c.blurb}</p>
+            <span class="link-arrow">Open calculator</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section provinces" aria-labelledby="prov-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">By province and territory</p>
+        <h2 id="prov-h">Your province changes what each dollar saves</h2>
+        <p class="lede">Combined marginal rate on employment income of $85,000, and the top rate, for 2026.</p>
+      </div>
+      <ul class="prov-grid">
+        {topRates.map((p) => (
+          <li>
+            <a href={p.href} class="prov">
+              <span class="prov-name">{p.name}</span>
+              <span class="prov-rate num"><b>{(p.at85 * 100).toFixed(1)}%</b> at $85k</span>
+              <span class="prov-top num">top rate {(p.rate * 100).toFixed(2)}%</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section trust" aria-labelledby="trust-h">
+    <div class="wrap trust-grid">
+      <div>
+        <p class="eyebrow">How we check the numbers</p>
+        <h2 id="trust-h">Every rate traced back to the CRA</h2>
+      </div>
+      <ul class="trust-list">
+        <li><b>Official sources only.</b> 2026 brackets, credits and payroll rates come from canada.ca, CRA payroll tables and Revenu Québec, checked on December 1, 2026.</li>
+        <li><b>Tested like software.</b> Hand-calculated scenarios run against the tax engine on every change, from a $40,000 Ontario salary to the top rate in Quebec.</li>
+        <li><b>Private by design.</b> No account, no cookies, no tracking of what you type. The math runs on your device.</li>
+        <li><b>Open about money.</b> We earn a referral bonus if you open a Wealthsimple account through our link. It never changes a result. <a href="/disclosure/">Read the disclosure</a>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Frequently asked questions">
+    <div class="wrap"><Faq items={faq} /></div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2rem, 1rem + 4vw, 4.5rem) var(--s8); background: radial-gradient(60% 50% at 85% 0%, #e7efe9 0%, transparent 70%), var(--paper); }
+  .hero-head { display: grid; gap: var(--s4); max-width: 880px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
+  .hero-head .chip { justify-self: start; }
+  .hero h1 em { font-style: italic; color: var(--forest); font-weight: 450; }
+  .sec-head { display: grid; gap: var(--s3); max-width: 760px; margin-bottom: var(--s6); }
+  .tools { background: var(--paper-sunk); }
+  .tool { padding: var(--s5); display: grid; gap: var(--s3); align-content: start; min-height: 220px; }
+  .tool h3 { font-size: 1.45rem; }
+  .tool-n { font-size: var(--fs-xs); font-weight: 800; color: var(--maple); letter-spacing: 0.08em; }
+  .tool .link-arrow { margin-top: auto; color: var(--forest); }
+  .prov-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .prov-grid li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .prov { display: grid; gap: 0.2rem; padding: var(--s4) var(--s5); text-decoration: none; color: var(--ink); min-height: 100%; transition: background-color 160ms var(--ease); }
+  .prov:hover { background: var(--card); color: var(--ink); }
+  .prov-name { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 500; }
+  .prov:hover .prov-name { color: var(--forest); }
+  .prov-rate { font-size: var(--fs-sm); color: var(--ink-2); }
+  .prov-rate b { color: var(--ink); }
+  .prov-top { font-size: var(--fs-xs); color: var(--ink-3); }
+  .trust { background: var(--card); border-block: 1px solid var(--line-soft); }
+  .trust-grid { display: grid; grid-template-columns: 0.9fr 1.4fr; gap: var(--s7); align-items: start; }
+  .trust-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+  .trust-list li { padding: var(--s4) 0 var(--s4) var(--s5); border-left: 2px solid var(--forest); color: var(--ink-2); }
+  .trust-list b { color: var(--ink); }
+  @media (max-width: 860px) { .trust-grid { grid-template-columns: 1fr; gap: var(--s5); } }
+</style>

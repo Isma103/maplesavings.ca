@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import SavingsCalculator from '../components/SavingsCalculator.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { PROVINCES, PROVINCE_NAMES, calculateTax, deductionSavings, marginalRate, type Province } from '../lib/tax/engine';
+import { BRACKETS } from '../lib/tax/brackets';
+import { PROVINCE_SLUGS, PROVINCE_LINKS } from '../lib/site';
+import { PROVINCE_NOTES } from '../lib/provinces';
+
+export function getStaticPaths() {
+  return PROVINCES.map((code) => ({ params: { province: PROVINCE_SLUGS[code] }, props: { code } }));
+}
+const { code } = Astro.props as { code: Province };
+const name = PROVINCE_NAMES[code];
+const sched = BRACKETS[2026][code];
+const note = PROVINCE_NOTES[code];
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+const pct = (n: number, d = 2) => `${(n * 100).toFixed(d)}%`;
+
+const bracketRows = sched.brackets.map(([lower, rate], i) => {
+  const next = sched.brackets[i + 1]?.[0];
+  return { range: next ? `${money(lower)} to ${money(next)}` : `Over ${money(lower)}`, rate };
+});
+const incomes = [30000, 50000, 75000, 100000, 150000, 250000];
+const rateRows = incomes.map((inc) => {
+  const base = { year: 2026 as const, province: code, employmentIncome: inc };
+  const t = calculateTax(base);
+  return { inc, tax: t.incomeTax, avg: t.incomeTax / inc, marginal: marginalRate(base), rrsp1000: deductionSavings(base, 1000) };
+});
+const at75 = rateRows.find((r) => r.inc === 75000)!;
+const top = marginalRate({ year: 2026, province: code, employmentIncome: 0, otherIncome: 2000000 });
+const save5k = deductionSavings({ year: 2026, province: code, employmentIncome: 75000 }, 5000);
+const prep = code === 'NT' || code === 'YT' ? 'in the' : 'in';
+const where = `${prep} ${name}`;
+
+const faq = [
+  { q: `What are the ${name} tax brackets for 2026?`, a: `<p>${bracketRows.map((r) => `${r.range}: ${pct(r.rate)}`).join('; ')}. These are added to the federal rates of 14% to 33%.</p>` },
+  { q: `What is the marginal tax rate at $75,000 ${where}?`, a: `<p>On $75,000 of employment income in 2026, the combined federal and ${code === 'NT' || code === 'NU' || code === 'YT' ? 'territorial' : 'provincial'} marginal rate is <strong>${pct(at75.marginal)}</strong>. Your total income tax is about ${money(at75.tax)}, an average rate of ${pct(at75.avg, 1)}.</p>` },
+  { q: `How much does a $5,000 RRSP contribution save ${where}?`, a: `<p>At $75,000 of employment income it lowers your 2026 tax by about <strong>${money(save5k)}</strong>. Use the calculator above for your own income: the saving depends on which bracket the deduction comes out of.</p>` },
+  { q: `What is the top marginal tax rate ${where}?`, a: `<p>The top combined rate for 2026 is <strong>${pct(top)}</strong> on ordinary income such as salary and interest.</p>` },
+  { q: `Can I open an FHSA ${where}?`, a: '<p>Yes. The FHSA is a federal account available in every province and territory. If you are a Canadian resident aged 18 or older and haven’t lived in a home you owned this year or in the previous four calendar years, you can contribute $8,000 a year, up to $40,000, and deduct it from your income.</p>' },
+];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: 'MapleSavings', item: 'https://maplesavings.ca/' },
+  { '@type': 'ListItem', position: 2, name: `${name} tax calculator`, item: `https://maplesavings.ca/${PROVINCE_SLUGS[code]}/` },
+] };
+---
+<Base
+  title={`${name} Income Tax Calculator 2026: RRSP & FHSA Savings`}
+  description={`${name} 2026 income tax calculator: your tax, marginal rate (${pct(at75.marginal, 1)} at $75k) and exactly what an RRSP or FHSA contribution saves. CRA-verified brackets.`}
+  schema={[faqSchema, crumbs]}
+>
+  <section class="hero">
+    <div class="wrap">
+      <nav class="crumbs xsmall" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> {name}</nav>
+      <div class="hero-head">
+        <h1>{name} income tax calculator <span class="yr">2026</span></h1>
+        <p class="lede">{note.intro}</p>
+      </div>
+      <SavingsCalculator province={code} income={75000} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <div>
+        <p class="eyebrow">2026 brackets</p>
+        <h2>{name} tax rates</h2>
+        <p class="muted small">Basic personal amount: {money(sched.bpa)}. Source: CRA{code === 'QC' ? ' and Revenu Québec' : ''}, 2026.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Taxable income</th><th scope="col" class="r">Rate</th></tr></thead>
+            <tbody>{bracketRows.map((r) => <tr><td>{r.range}</td><td class="r">{pct(r.rate)}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <p class="eyebrow">What you actually pay</p>
+        <h2>Tax and marginal rate by income</h2>
+        <p class="muted small">Employment income, 2026, combined federal and {code === 'NT' || code === 'NU' || code === 'YT' ? 'territorial' : 'provincial'}, after CPP/QPP and EI credits.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Income</th><th scope="col" class="r">Income tax</th><th scope="col" class="r">Marginal</th><th scope="col" class="r">$1,000 RRSP saves</th></tr></thead>
+            <tbody>{rateRows.map((r) => (
+              <tr><td>{money(r.inc)}</td><td class="r">{money(r.tax)}</td><td class="r">{pct(r.marginal, 1)}</td><td class="r"><b>{money(r.rrsp1000)}</b></td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight notes-sec">
+    <div class="wrap wrap-narrow stack">
+      <h2>What’s specific to {name}</h2>
+      <ul class="notes">{note.notes.map((n) => <li>{n}</li>)}</ul>
+      <p class="small muted">Want the full picture, including CPP or QPP and EI? Try the <a href="/take-home-pay/">take-home pay calculator</a> or the <a href="/tax-refund/">tax refund estimator</a>.</p>
+    </div>
+  </section>
+
+  <section class="section"><div class="wrap"><Faq items={faq} title={`${name} tax questions`} /></div></section>
+
+  <section class="section-tight others">
+    <div class="wrap">
+      <h2 class="others-h">Other provinces and territories</h2>
+      <ul class="others-list">{PROVINCE_LINKS.filter((p) => p.code !== code).map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s8); }
+  .crumbs { color: var(--ink-3); margin-bottom: var(--s4); }
+  .crumbs a { color: var(--ink-2); }
+  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
+  .yr { color: var(--forest); font-style: italic; font-weight: 450; }
+  .two { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s7); align-items: start; }
+  .two h2 { margin: var(--s2) 0 var(--s2); font-size: var(--fs-xl); }
+  .two .table-wrap { margin-top: var(--s4); }
+  .notes-sec { background: var(--card); border-block: 1px solid var(--line-soft); }
+  .notes { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s3); }
+  .notes li { padding-left: var(--s5); position: relative; color: var(--ink-2); }
+  .notes li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 10px; height: 10px; border-radius: 3px; background: var(--maple); }
+  .others-h { font-size: var(--fs-xl); margin-bottom: var(--s4); }
+  .others-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .others-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: var(--fs-sm); background: var(--card); transition: border-color 140ms, color 140ms, transform 140ms; }
+  .others-list a:hover { border-color: var(--forest); color: var(--forest); transform: translateY(-1px); }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+</style>

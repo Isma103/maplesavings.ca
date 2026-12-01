@@ -1,0 +1,17 @@
+---
+import Article from '../layouts/Article.astro';
+import { SITE } from '../lib/site';
+---
+<Article title="About MapleSavings" description="MapleSavings builds free, accurate Canadian tax calculators that run in your browser. Who we are, how we make money and what we stand for." h1="About MapleSavings" eyebrow="About" path="/about/" cta={false}>
+  <p>MapleSavings is a set of free Canadian tax calculators. It started with one question many people can’t answer before they contribute: <strong>how much tax will my RRSP or FHSA actually save me?</strong> It now covers take-home pay, refunds, capital gains, investment growth and all 13 provinces and territories.</p>
+  <h2>What we care about</h2>
+  <ul>
+    <li><strong>Accuracy.</strong> Every rate comes from the CRA or Revenu Québec, and the tax engine is tested against hand-calculated scenarios on every change. See <a href="/methodology/">how we calculate</a>.</li>
+    <li><strong>Privacy.</strong> The calculators run in your browser. We never receive what you type. See our <a href="/privacy/">privacy policy</a>.</li>
+    <li><strong>Honesty about money.</strong> We earn a referral bonus when someone opens a Wealthsimple account through our link. It never changes a calculation, and you never need an account to use the site. See the <a href="/disclosure/">disclosure</a>.</li>
+  </ul>
+  <h2>What we are not</h2>
+  <p>We are not a bank, a dealer or a tax preparer, and nothing here is personal advice. Use the results to understand your options, then confirm with your Notice of Assessment, your tax software or a professional.</p>
+  <h2>Contact</h2>
+  <p>Found a number that looks off, or have a suggestion? Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>. For questions about a Wealthsimple account or bonus, contact Wealthsimple directly.</p>
+</Article>

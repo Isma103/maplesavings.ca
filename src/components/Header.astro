@@ -1,0 +1,85 @@
+---
+import Logo from './Logo.astro';
+import { NAV, CALCULATORS, PROVINCE_LINKS } from '../lib/site';
+const path = Astro.url.pathname;
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="/" class="brand" aria-label="MapleSavings home"><Logo /></a>
+    <nav class="desktop-nav" aria-label="Main">
+      <ul>
+        {NAV.map((item) => (
+          <li><a href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="btn header-cta" href="/#calculator">Calculate my savings</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu">
+      <span class="visually-hidden">Open menu</span>
+      <span class="bars" aria-hidden="true"><span></span><span></span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <div class="wrap mm-inner">
+      <p class="eyebrow">Calculators</p>
+      <ul class="mm-list">
+        {CALCULATORS.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+      </ul>
+      <p class="eyebrow">By province</p>
+      <ul class="mm-provinces">
+        {PROVINCE_LINKS.map((p) => <li><a href={p.href}>{p.name}</a></li>)}
+      </ul>
+      <p class="eyebrow">Learn</p>
+      <ul class="mm-list">
+        <li><a href="/blog/">Guides</a></li>
+        <li><a href="/methodology/">How we calculate</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  if (btn && menu) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.querySelector('.visually-hidden')!.textContent = open ? 'Close menu' : 'Open menu';
+      menu.hidden = !open;
+      document.documentElement.classList.toggle('menu-open', open);
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+    menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+  }
+</script>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(247, 245, 240, 0.88); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line-soft); }
+  .bar { display: flex; align-items: center; gap: var(--s5); min-height: 68px; }
+  .brand { text-decoration: none; margin-right: auto; display: inline-flex; min-height: 44px; align-items: center; }
+  .desktop-nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+  .desktop-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.8rem; border-radius: var(--r-sm); color: var(--ink-2); font-weight: 650; font-size: var(--fs-sm); text-decoration: none; transition: color 140ms, background-color 140ms; }
+  .desktop-nav a:hover { color: var(--ink); background: var(--paper-sunk); }
+  .desktop-nav a[aria-current='page'] { color: var(--forest); }
+  .header-cta { min-height: 44px; padding-block: 0.5rem; }
+  .menu-btn { display: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); cursor: pointer; align-items: center; justify-content: center; }
+  .bars { display: grid; gap: 6px; width: 18px; }
+  .bars span { display: block; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 200ms var(--ease); }
+  .menu-btn[aria-expanded='true'] .bars span:first-child { transform: translateY(4px) rotate(45deg); }
+  .menu-btn[aria-expanded='true'] .bars span:last-child { transform: translateY(-4px) rotate(-45deg); }
+  .mobile-menu { position: fixed; inset: 68px 0 0 0; background: var(--paper); overflow-y: auto; border-top: 1px solid var(--line-soft); }
+  .mm-inner { padding-block: var(--s5) var(--s8); display: grid; gap: var(--s3); }
+  .mm-inner .eyebrow { margin-top: var(--s4); }
+  .mm-list, .mm-provinces { list-style: none; margin: 0; padding: 0; }
+  .mm-list a { display: flex; align-items: center; min-height: 48px; font-family: var(--font-serif); font-size: 1.35rem; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-soft); }
+  .mm-provinces { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
+  .mm-provinces a { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-weight: 600; text-decoration: none; }
+  @media (max-width: 960px) {
+    .desktop-nav { display: none; }
+    .menu-btn { display: inline-flex; }
+  }
+  @media (max-width: 560px) { .header-cta { display: none; } }
+  :global(html.menu-open) { overflow: hidden; }
+</style>

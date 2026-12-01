@@ -1,0 +1,179 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
+const money = (label: string, id: string, hint = '', ph = '0') => ({ label, id, hint, ph });
+const groups = [
+  { title: 'Income', open: true, fields: [
+    money('Employment income', 'employment', 'T4 box 14', '75,000'),
+    money('Self-employment income (net)', 'selfEmployment', 'after business expenses'),
+    money('Pension income', 'pension', 'workplace pension, RRIF, annuity'),
+    money('CPP/QPP, OAS and EI benefits', 'governmentBenefits'),
+    money('RRSP withdrawals', 'rrspWithdrawals'),
+    money('Interest and other income', 'interestOther'),
+    money('Net rental income', 'rental'),
+    money('Eligible Canadian dividends', 'eligibleDividends', 'actual amount, T5 box 24'),
+    money('Capital gains', 'capitalGains', 'the full gain; half is taxed'),
+  ] },
+  { title: 'Deductions', open: false, fields: [
+    money('RRSP contributions', 'rrsp', 'for this tax year'),
+    money('FHSA contributions', 'fhsa'),
+    money('Union dues, child care and moving expenses', 'otherDeductions'),
+  ] },
+  { title: 'Credits', open: false, fields: [
+    money('Tuition fees', 'tuition', 'T2202'),
+    money('Medical expenses', 'medical', 'for you and your family'),
+    money('Charitable donations', 'donations'),
+  ] },
+];
+const faq = [
+  { q: 'How is my tax refund calculated?', a: '<p>Your refund is the income tax already deducted from your pay or pension (box 22 of your T4 and similar boxes) minus the tax you actually owe for the year. If more was withheld than you owe, you get the difference back; if less, you have a balance owing. Self-employed people owe CPP or QPP on their earnings as well.</p>' },
+  { q: 'When will I get my 2026 refund?', a: '<p>The CRA usually issues a refund within about two weeks of an electronic return filed with direct deposit, and later for paper returns. The 2026 return is due April 30, 2027, or June 15, 2027 if you or your spouse are self-employed (any balance owing is still due April 30).</p>' },
+  { q: 'Why is my refund smaller than my RRSP saving?', a: '<p>The RRSP lowers the tax you owe. Your refund also depends on how much your employer withheld. If too little was withheld during the year, part of the RRSP saving goes toward covering that shortfall.</p>' },
+  { q: 'What does this estimator leave out?', a: '<p>Spousal and dependant credits, the GST/HST credit and other benefits, most provincial-only credits, foreign tax credits, non-eligible dividends and the alternative minimum tax. Provincial age, pension, disability and medical credits are approximated with the federal amounts. Use it as a close estimate, then confirm with your return.</p>' },
+];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+---
+<Base title="Tax Refund Calculator Canada 2026: Estimate Your Refund" description="Estimate your 2026 Canadian tax refund or balance owing: employment, self-employment, pension, dividends and capital gains, with RRSP, FHSA and common credits. All provinces." schema={[faqSchema]}>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <h1>Tax refund estimator <span class="yr">2026</span></h1>
+        <p class="lede">Enter what’s on your slips and see whether you’re getting money back or owe a balance, before you file. Includes RRSP and FHSA deductions, dividends, capital gains and common credits.</p>
+      </div>
+      <div class="tr" data-refund>
+        <form class="card tr-in" novalidate aria-label="Your tax situation">
+          <div class="row">
+            <div class="field">
+              <label class="field-label" for="f-province">Province or territory</label>
+              <select class="select" id="f-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-year">Tax year</label>
+              <select class="select" id="f-year"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select>
+            </div>
+          </div>
+          {groups.map((g) => (
+            <details class="grp" open={g.open}>
+              <summary><span>{g.title}</span></summary>
+              <div class="grp-fields">
+                {g.fields.map((f) => (
+                  <div class="field">
+                    <label class="field-label" for={`f-${f.id}`}>{f.label} {f.hint && <span class="field-hint">{f.hint}</span>}</label>
+                    <div class="money-input"><input class="input" id={`f-${f.id}`} data-f={f.id} inputmode="numeric" placeholder={f.ph} autocomplete="off" /></div>
+                  </div>
+                ))}
+                {g.title === 'Credits' && (
+                  <div class="checks">
+                    <label class="switch"><input type="checkbox" data-c="age65" /> 65 or older by December 31</label>
+                    <label class="switch"><input type="checkbox" data-c="disability" /> Approved for the disability tax credit</label>
+                  </div>
+                )}
+              </div>
+            </details>
+          ))}
+          <div class="field withheld">
+            <label class="field-label" for="f-withheld">Income tax already deducted <span class="field-hint">T4 box 22, plus tax on other slips and instalments</span></label>
+            <div class="money-input"><input class="input" id="f-withheld" data-f="withheld" inputmode="numeric" placeholder="14,000" autocomplete="off" /></div>
+          </div>
+        </form>
+
+        <section class="tr-out" aria-live="polite" aria-label="Your estimate">
+          <p class="r-label" data-o="label">Estimated refund</p>
+          <p class="money big" data-o="amount">$0</p>
+          <p class="r-sub" data-o="sub"></p>
+          <ul class="rows">
+            <li><span>Total income</span><b class="num" data-o="total">$0</b></li>
+            <li><span>Net income after deductions</span><b class="num" data-o="net">$0</b></li>
+            <li class="sep"><span>Federal tax</span><b class="num" data-o="fed">$0</b></li>
+            <li><span><span data-o="provName">Provincial</span> tax</span><b class="num" data-o="prov">$0</b></li>
+            <li data-o-row="se" hidden><span>CPP/QPP on self-employment</span><b class="num" data-o="se">$0</b></li>
+            <li class="sep"><span>Total owed for the year</span><b class="num" data-o="owed">$0</b></li>
+            <li><span>Already deducted</span><b class="num" data-o="withheld">$0</b></li>
+            <li class="sum"><span>Average · marginal rate</span><b class="num"><span data-o="avg">0%</span> · <span data-o="marg">0%</span></b></li>
+          </ul>
+          <p class="fine">Estimate for a single filer. <a href="/methodology/">What’s included</a></p>
+        </section>
+      </div>
+    </div>
+  </section>
+  <section class="section"><div class="wrap"><Faq items={faq} title="Refund questions" /></div></section>
+  <CtaBand title="Turn next year’s refund into a bigger one" body="RRSP and FHSA contributions are the most common way to cut your tax bill. Opening the account comes first." />
+</Base>
+
+<script>
+  import { estimateRefund, type RefundInput } from '../lib/tax/refund';
+  import { marginalRate, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
+  import type { Year } from '../lib/tax/params';
+  import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
+  const root = document.querySelector<HTMLElement>('[data-refund]')!;
+  const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
+  const num = (k: string) => parseMoney(q<HTMLInputElement>(`[data-f="${k}"]`).value);
+  q<HTMLInputElement>('[data-f="employment"]').value = '75,000';
+  q<HTMLInputElement>('[data-f="withheld"]').value = '14,000';
+  function render() {
+    const province = q<HTMLSelectElement>('#f-province').value as Province;
+    const year = Number(q<HTMLSelectElement>('#f-year').value) as Year;
+    const input: RefundInput = {
+      year, province,
+      employment: num('employment'), selfEmployment: num('selfEmployment'), pension: num('pension'), governmentBenefits: num('governmentBenefits'),
+      rrspWithdrawals: num('rrspWithdrawals'), interestOther: num('interestOther'), rental: num('rental'), eligibleDividends: num('eligibleDividends'),
+      capitalGains: num('capitalGains'), rrsp: num('rrsp'), fhsa: num('fhsa'), otherDeductions: num('otherDeductions'),
+      age65: q<HTMLInputElement>('[data-c="age65"]').checked, disability: q<HTMLInputElement>('[data-c="disability"]').checked,
+      tuition: num('tuition'), medical: num('medical'), donations: num('donations'), withheld: num('withheld'),
+    };
+    const r = estimateRefund(input);
+    const owing = r.refund < 0;
+    set('label', owing ? 'Estimated balance owing' : 'Estimated refund');
+    root.classList.toggle('owing', owing);
+    tweenMoney(q('[data-o="amount"]'), Math.abs(r.refund));
+    set('sub', input.withheld <= 0 ? 'Add the tax already deducted from your slips to see your refund.' : owing ? 'More tax is owed than was deducted. A balance is due by April 30.' : 'More tax was deducted during the year than you owe.');
+    set('total', fmt$(r.tax.totalIncome)); set('net', fmt$(r.tax.netIncome));
+    set('fed', fmt$(r.federalTax)); set('prov', fmt$(r.provincialTax));
+    set('provName', PROVINCE_NAMES[province]);
+    q('[data-o-row="se"]').hidden = r.selfEmployedCpp <= 0; set('se', fmt$(r.selfEmployedCpp));
+    set('owed', fmt$(r.incomeTax + r.selfEmployedCpp)); set('withheld', fmt$(input.withheld));
+    const tot = r.tax.totalIncome || 1;
+    set('avg', fmtPct(r.incomeTax / tot));
+    set('marg', fmtPct(marginalRate({ year, province, employmentIncome: input.employment, otherIncome: r.tax.totalIncome - input.employment, deductions: r.tax.totalIncome - r.tax.netIncome })));
+  }
+  root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
+    el.addEventListener('input', () => requestAnimationFrame(render));
+    el.addEventListener('change', render);
+    if (el instanceof HTMLInputElement && el.inputMode === 'numeric') el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
+  });
+  render();
+</script>
+
+<style>
+  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
+  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
+  .yr { color: var(--forest); font-style: italic; font-weight: 450; }
+  .tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: var(--s5); align-items: start; }
+  .tr-in { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s4); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+  .grp { border-top: 1px solid var(--line-soft); }
+  .grp summary { list-style: none; cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-serif); font-size: 1.3rem; }
+  .grp summary::-webkit-details-marker { display: none; }
+  .grp summary::after { content: '+'; font-family: var(--font-sans); font-size: 1.3rem; color: var(--forest); transition: transform 160ms var(--ease); }
+  .grp[open] summary::after { transform: rotate(45deg); }
+  .grp-fields { display: grid; gap: var(--s4); padding-bottom: var(--s4); }
+  .checks { display: grid; gap: var(--s1); }
+  .withheld { border-top: 1px solid var(--line-soft); padding-top: var(--s4); }
+  .tr-out { position: sticky; top: 88px; background: radial-gradient(120% 90% at 100% 0%, #1d3a2c 0%, var(--night) 60%); color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); transition: background 300ms; }
+  :global(.owing) .tr-out { background: radial-gradient(120% 90% at 100% 0%, #4a2a1f 0%, #1c1411 60%); }
+  .r-label { color: var(--night-ink-2); font-weight: 650; font-size: var(--fs-sm); }
+  .big { font-size: var(--fs-money); line-height: 1; margin: var(--s3) 0; color: #fff; }
+  .r-sub { color: var(--night-ink-2); margin-bottom: var(--s4); }
+  .rows { list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); }
+  .rows li { display: flex; justify-content: space-between; gap: var(--s3); padding: 0.55rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); color: var(--night-ink-2); }
+  .rows b { color: #fff; }
+  .rows .sep { margin-top: var(--s2); }
+  .rows .sum { border-bottom: 0; color: #fff; font-weight: 650; }
+  .fine { font-size: var(--fs-xs); color: var(--night-ink-2); margin-top: var(--s3); }
+  .fine a { color: #9fd2b4; }
+  @media (max-width: 900px) { .tr { grid-template-columns: minmax(0, 1fr); } .tr-out { position: relative; top: 0; } }
+  @media (max-width: 420px) { .row { grid-template-columns: minmax(0, 1fr); } }
+</style>

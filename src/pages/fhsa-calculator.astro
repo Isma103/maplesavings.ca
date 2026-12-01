@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import SavingsCalculator from '../components/SavingsCalculator.astro';
+import RoomCalculator from '../components/RoomCalculator.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { deductionSavings } from '../lib/tax/engine';
+const s60 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 60000 }, 8000);
+const s100 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 100000 }, 8000);
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+const faq = [
+  { q: 'How much can I contribute to an FHSA in 2026?', a: '<p>$8,000 for 2026, plus up to $8,000 of unused room carried forward from earlier years, so at most $16,000. The lifetime limit is $40,000. Room only starts building the year you open your first FHSA, so opening one now, even with $0, starts your room.</p>' },
+  { q: 'What is the FHSA deadline for 2026?', a: '<p><strong>December 31, 2026.</strong> Unlike the RRSP, there is no 60-day grace period: a contribution made in January 2027 counts toward 2027, not 2026.</p>' },
+  { q: 'How much tax does an $8,000 FHSA contribution save?', a: `<p>It depends on your marginal rate. In Ontario, $8,000 saves about ${money(s60)} at a $60,000 salary and ${money(s100)} at $100,000. The calculator above works it out for your province and income, including when the deduction crosses a bracket.</p>` },
+  { q: 'Who can open an FHSA?', a: '<p>A Canadian resident aged 18 to 71 who is a first-time home buyer: you, or your spouse or common-law partner, did not live in a home either of you owned at any time this year or in the previous four calendar years. You can keep contributing for up to 15 years or until you buy.</p>' },
+  { q: 'Can I use an FHSA and the RRSP Home Buyers’ Plan together?', a: '<p>Yes, for the same home. FHSA withdrawals for a qualifying home are tax-free and never repaid. HBP withdrawals from an RRSP (up to $60,000) must be repaid over 15 years.</p>' },
+  { q: 'Do I have to claim the deduction the year I contribute?', a: '<p>No. You can carry an FHSA deduction forward and claim it in a later year, which pays off if your income, and your tax bracket, will be higher then.</p>' },
+];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+---
+<Base title="FHSA Calculator Canada 2026: Room, Carry-Forward & Tax Savings" description="Free FHSA calculator for 2026: your contribution room with carry-forward, your lifetime limit left, and the tax your FHSA deduction saves in any province. Deadline December 31." schema={[faqSchema]}>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <p class="chip chip-maple"><span class="dot" aria-hidden="true"></span> Contributions must be in by December 31, 2026</p>
+        <h1>FHSA calculator <span class="yr">2026</span></h1>
+        <p class="lede">An FHSA gives you an RRSP-style deduction now and a tax-free withdrawal for your first home later. See what this year’s contribution saves you and how much room you have.</p>
+      </div>
+      <SavingsCalculator focus="fhsa" rrsp={0} fhsa={8000} income={70000} />
+    </div>
+  </section>
+  <section class="section-tight">
+    <div class="wrap"><RoomCalculator kind="fhsa" /></div>
+  </section>
+  <section class="section"><div class="wrap"><Faq items={faq} title="FHSA questions" /></div></section>
+  <CtaBand title="Open your FHSA before December 31" body="Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one now gives you $8,000 of room for 2026 and starts the carry-forward." />
+</Base>
+<style>
+  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
+  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
+  .hero-head .chip { justify-self: start; }
+  .yr { color: var(--forest); font-style: italic; font-weight: 450; }
+</style>
