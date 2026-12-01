@@ -11,7 +11,7 @@ interface Props {
   focus?: 'both' | 'rrsp' | 'fhsa';
   headingLevel?: 'h2' | 'h3';
 }
-const { province = 'ON', income = 85000, rrsp = 5000, fhsa = 8000, focus = 'both' } = Astro.props;
+const { province = 'ON', income = 0, rrsp = 5000, fhsa = 8000, focus = 'both' } = Astro.props;
 const showFhsa = focus !== 'rrsp';
 ---
 <div class="calc" data-calc data-focus={focus} data-province={province} data-income={income} data-rrsp={rrsp} data-fhsa={showFhsa ? fhsa : 0} id="calculator">
@@ -35,7 +35,7 @@ const showFhsa = focus !== 'rrsp';
 
     <div class="field">
       <label class="field-label" for="c-income">Employment income <span class="field-hint">before tax, per year</span></label>
-      <div class="money-input"><input class="input" id="c-income" name="income" inputmode="numeric" autocomplete="off" /></div>
+      <div class="money-input"><input class="input" id="c-income" name="income" inputmode="numeric" autocomplete="off" placeholder="e.g. 75,000…" /></div>
       <input class="range" type="range" min="0" max="300000" step="1000" aria-label="Employment income slider" data-for="c-income" />
     </div>
 
@@ -73,6 +73,11 @@ const showFhsa = focus !== 'rrsp';
 
   <section class="calc-result" aria-label="Your estimated tax savings">
     <p class="visually-hidden" aria-live="polite" data-out="announce"></p>
+    <div class="r-owed">
+      <p class="r-owed-num money num" data-out="taxBefore">$0</p>
+      <p class="r-owed-label">Estimated income tax owed for <span data-out="year3">2026</span></p>
+      <p class="r-owed-note">Remember, this is just an estimate. It’s your tax for the whole year before any contribution, not a bill: if you’re employed, most of it is already taken off your pay.</p>
+    </div>
     <p class="r-label">Estimated tax you save for <span data-out="year">2026</span></p>
     <p class="r-money money" data-out="savings">$0</p>
     <p class="r-sub" data-out="savingsLine">Enter your income to see your savings.</p>
@@ -86,8 +91,8 @@ const showFhsa = focus !== 'rrsp';
 
     <div class="r-split" aria-hidden="true"><span class="seg-fhsa" data-bar="fhsa"></span><span class="seg-rrsp" data-bar="rrsp"></span></div>
     <ul class="r-rows">
-      <li data-row="fhsa"><span><i class="key key-fhsa"></i>FHSA deduction</span><b class="num" data-out="fhsaSave">$0</b></li>
-      <li><span><i class="key key-rrsp"></i>RRSP deduction</span><b class="num" data-out="rrspSave">$0</b></li>
+      <li data-row="fhsa"><span><i class="key key-fhsa"></i>Tax saved by FHSA</span><b class="num" data-out="fhsaSave">$0</b></li>
+      <li><span><i class="key key-rrsp"></i>Tax saved by RRSP</span><b class="num" data-out="rrspSave">$0</b></li>
       <li class="sep"><span>Federal tax saved</span><b class="num" data-out="fedSave">$0</b></li>
       <li><span><span data-out="provName">Provincial</span> tax saved</span><b class="num" data-out="provSave">$0</b></li>
       <li class="sep"><span>Your <span data-out="year2">2026</span> income tax after contributions</span><b class="num" data-out="taxAfter">$0</b></li>
@@ -104,6 +109,7 @@ const showFhsa = focus !== 'rrsp';
       <p class="muted small">Each bar is a tax bracket. Your income fills them from the left; a deduction removes dollars from the top, where they’re taxed the most.</p>
     </div>
     <div class="ladder" data-ladder role="img" aria-label="Bracket chart"></div>
+    <p class="lad-note small" data-out="ladNote" hidden></p>
     <div class="legend small">
       <span><i class="key key-fed"></i>Federal rate</span><span><i class="key key-prov"></i><span data-out="provName2">Provincial</span> rate</span><span><i class="key key-cut"></i>Taken off by your contributions</span><span><i class="key key-empty"></i>Income you don’t have</span>
     </div>
@@ -120,7 +126,7 @@ const showFhsa = focus !== 'rrsp';
     </div>
     <div class="cta-side">
       <a class="btn" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn">Open an account with Wealthsimple <span class="arrow" aria-hidden="true">→</span></a>
-      <p class="xsmall muted">Referral link: we each get a ${REFERRAL.bonus} bonus after you deposit ${REFERRAL.minDeposit}+ within {REFERRAL.fundingDays} days (a Wealthsimple chequing account is needed to receive it). Any provider that offers RRSPs and FHSAs works for the tax savings. <a href="/disclosure/">Disclosure</a></p>
+      <p class="xsmall muted">Referral link: you and MapleSavings each get ${REFERRAL.bonus} after you deposit ${REFERRAL.minDeposit}+ within {REFERRAL.fundingDays} days. Opening is free; managed portfolios charge a yearly fee. The bonus is paid into a Wealthsimple chequing account. Any provider that offers RRSPs and FHSAs works for the tax savings. <a href="/disclosure/">Disclosure</a></p>
     </div>
   </aside>
 
@@ -154,6 +160,10 @@ const showFhsa = focus !== 'rrsp';
     box-shadow: 0 30px 60px -30px rgba(15, 26, 21, 0.55); overflow: hidden;
   }
   .r-label { color: var(--night-ink-2); font-weight: 650; font-size: var(--fs-sm); }
+  .r-owed { padding-bottom: var(--s5); margin-bottom: var(--s5); border-bottom: 1px solid rgba(255,255,255,0.14); }
+  .r-owed-num { font-size: clamp(2rem, 1.6rem + 1.6vw, 2.6rem); line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
+  .r-owed-label { font-weight: 700; color: #dbe8df; margin-top: var(--s1); }
+  .r-owed-note { font-size: var(--fs-xs); color: var(--night-ink-2); margin-top: var(--s2); max-width: 48ch; }
   .r-money { font-size: var(--fs-money); line-height: 1; margin: var(--s3) 0 var(--s3); color: #fff; }
   .r-sub { color: var(--night-ink-2); max-width: 44ch; min-height: 3.2em; }
   .r-sub b { color: #fff; }
@@ -204,6 +214,7 @@ const showFhsa = focus !== 'rrsp';
   .field-warn { font-size: var(--fs-xs); font-weight: 600; color: #8f2a19; background: var(--maple-tint); padding: 0.5rem 0.75rem; border-radius: var(--r-sm); }
 
   .mobile-peek { display: none; }
+  .calc.is-empty .calc-ladder, .calc.is-empty .calc-insights, .calc.is-empty .calc-cta, .calc.is-empty .r-owed, .calc.is-empty .r-stats, .calc.is-empty .r-split, .calc.is-empty .r-rows, .calc.is-empty .share-btn { display: none; }
 
   @media (max-width: 900px) {
     .calc-top { grid-template-columns: minmax(0, 1fr); }
@@ -216,6 +227,8 @@ const showFhsa = focus !== 'rrsp';
     }
     .mobile-peek b { color: #fff; font-size: 1.5rem; }
     .mobile-peek.show { transform: none; }
+    .calc.is-empty .mobile-peek { display: none; }
   }
   @media (max-width: 420px) { .row-2 { grid-template-columns: 1fr; } .segmented { width: 100%; } }
+  .lad-note { margin-top: var(--s3); color: var(--ink-2); max-width: 70ch; }
 </style>

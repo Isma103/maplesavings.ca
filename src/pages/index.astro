@@ -1,147 +1,221 @@
 ---
 import Base from '../layouts/Base.astro';
-import SavingsCalculator from '../components/SavingsCalculator.astro';
+import QuickEstimate from '../components/QuickEstimate.astro';
+import AccountFinder from '../components/AccountFinder.astro';
+import GettingStarted from '../components/GettingStarted.astro';
 import AccountCompare from '../components/AccountCompare.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { CALCULATORS, PROVINCE_LINKS } from '../lib/site';
-import { marginalRate, type Province } from '../lib/tax/engine';
+import { PROVINCE_LINKS } from '../lib/site';
+import { marginalRate, deductionSavings, type Province } from '../lib/tax/engine';
 import { DEADLINES } from '../lib/tax/params';
 
-const topRates = PROVINCE_LINKS.map((p) => ({
-  ...p,
-  rate: marginalRate({ year: 2026, province: p.code as Province, employmentIncome: 0, otherIncome: 400000 }),
-  at85: marginalRate({ year: 2026, province: p.code as Province, employmentIncome: 85000 }),
-}));
+const at60 = PROVINCE_LINKS.map((p) => ({ ...p, save: deductionSavings({ year: 2026, province: p.code as Province, employmentIncome: 60000 }, 5000) }));
+const ex = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 60000 }, 5000);
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 
-const faq = [
-  { q: 'How much tax does an RRSP contribution save?', a: '<p>Each dollar you deduct saves tax at your <strong>marginal rate</strong>, the combined federal and provincial rate on your last dollars of income. At $85,000 of employment income in Ontario that is 29.65%, so a $5,000 RRSP contribution cuts your 2026 tax by about $1,480. A large contribution can push you down a bracket, and the calculator above handles that dollar by dollar.</p>' },
-  { q: 'Should I use an FHSA or an RRSP first?', a: '<p>If you qualify as a first-time home buyer, the FHSA usually comes first. Contributions are deductible like an RRSP, and withdrawals for a qualifying first home are tax-free and never repaid. RRSP withdrawals under the Home Buyers’ Plan must be repaid over 15 years. You can use both for the same home.</p>' },
-  { q: 'What are the 2026 contribution deadlines?', a: `<p>FHSA contributions count for 2026 only if made by <strong>${DEADLINES.fhsa.label}</strong>. RRSP contributions count for 2026 until <strong>${DEADLINES.rrsp.label}</strong>. Your 2026 return is due ${DEADLINES.filing.label}.</p>` },
-  { q: 'Is the tax saving the same as my tax refund?', a: '<p>Not quite. The saving is how much lower your tax bill is because of the deduction. Your refund is the gap between the tax your employer already withheld and what you owe. If your withholding was about right, the refund is close to the saving. Open “Refund estimate” in the calculator and enter box 22 of your T4 to see both.</p>' },
-  { q: 'How accurate is this calculator?', a: '<p>It uses the 2026 federal, provincial and territorial brackets from the CRA and Revenu Québec, the basic personal amount (including the high-income phase-out), CPP/QPP, EI and QPIP credits, the Canada employment amount, Ontario’s surtax, health premium and LIFT credit, BC’s tax reduction and Quebec’s 16.5% abatement and deduction for workers. It doesn’t model every credit, so treat results as a close estimate. <a href="/methodology/">See the methodology</a>.</p>' },
-  { q: 'Does MapleSavings see my income?', a: '<p>No. Every calculation runs in your browser and nothing you type is sent anywhere. A shared scenario link keeps the numbers after the # in the address, which browsers never send to a web server.</p>' },
+const goals = [
+  { label: 'Pay less tax', href: '#estimate', home: 'no', icon: 'M4 17l6-6 4 4 7-7M14 8h7v7' },
+  { label: 'Save for my first home', href: '#estimate', home: 'yes', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+  { label: 'Start investing', href: '#which-account', icon: 'M12 3v18M5 10l7-7 7 7' },
+  { label: 'Check my tax refund', href: '/tax-refund/', icon: 'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5' },
+  { label: 'Know my take-home pay', href: '/take-home-pay/', icon: 'M3 7h18v10H3zM7 12h.01M17 12h.01M12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z' },
 ];
-const faqSchema = {
-  '@context': 'https://schema.org', '@type': 'FAQPage',
-  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
-};
-const appSchema = {
-  '@context': 'https://schema.org', '@type': 'WebApplication', name: 'MapleSavings RRSP and FHSA tax savings calculator',
-  applicationCategory: 'FinanceApplication', operatingSystem: 'Any', url: 'https://maplesavings.ca/',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' },
-};
+const tools = [
+  { href: '/fhsa-calculator/', t: 'Saving for a first home', d: 'Your FHSA room, carry-forward and tax saving.' },
+  { href: '/rrsp-calculator/', t: 'Lowering this year’s tax', d: 'What an RRSP contribution saves and really costs you.' },
+  { href: '/take-home-pay/', t: 'Knowing your take-home pay', d: 'Your pay after tax, CPP and EI, per cheque.' },
+  { href: '/tax-refund/', t: 'Estimating your refund', d: 'Refund or balance owing before you file.' },
+  { href: '/investment-calculator/', t: 'Watching savings grow', d: 'What regular saving adds up to over time.' },
+  { href: '/capital-gains/', t: 'Selling an investment', d: 'The tax on a gain from stocks, ETFs or property.' },
+];
+const faq = [
+  { q: 'I’ve never invested. Where do I start?', a: '<p>Start by deciding what the money is for. Saving for a first home? An FHSA usually comes first. Saving for retirement with a decent income? An RRSP lowers your tax now. Want flexibility, or your income is low? A TFSA. You don’t have to invest right away: you can open the account, put cash in, and learn as you go.</p>' },
+  { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>The amount you put in is subtracted from your income before tax is calculated, so you’re taxed as if you earned less. The saving depends on your tax rate on your last dollars of income. For example, at $60,000 a year in Ontario, putting in $5,000 lowers your 2026 tax by about ${money(ex)}.</p>` },
+  { q: 'Is the tax saving the same as a tax refund?', a: '<p>Not exactly. The saving is how much lower your tax bill is. Your refund is the difference between the tax already taken off your pay and what you owe. For most employees, an RRSP or FHSA contribution shows up as a bigger refund when they file.</p>' },
+  { q: 'What are the deadlines for the 2026 tax year?', a: `<p>FHSA: <strong>${DEADLINES.fhsa.label}</strong>. RRSP: <strong>${DEADLINES.rrsp.label}</strong>. Your 2026 return is due ${DEADLINES.filing.label}. A TFSA has no deadline.</p>` },
+  { q: 'Do I need to open an account with you?', a: '<p>No. MapleSavings is a free set of calculators; you never need an account to use them. You can open an RRSP, FHSA or TFSA at any bank or investing app. We suggest Wealthsimple because it’s easy to start online, and we earn a referral bonus if you use our link.</p>' },
+  { q: 'Does MapleSavings see my income?', a: '<p>No. Every calculation runs on your device and nothing you type is sent anywhere. We don’t use cookies or ad trackers.</p>' },
+];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'MapleSavings tax savings calculator', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', url: 'https://maplesavings.ca/', offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } };
 ---
 <Base
-  title="RRSP & FHSA Tax Savings Calculator Canada 2026 | MapleSavings"
-  description="See exactly how much tax your RRSP or FHSA contribution saves in 2026, bracket by bracket, in every province. CRA-verified rates, free, nothing leaves your browser."
+  title="How Much Tax Could You Save? RRSP & FHSA Calculator Canada 2026"
+  description="Find out in 20 seconds how much less income tax you could pay in 2026 with an FHSA, RRSP or TFSA. Free, beginner-friendly, private, for every province."
   schema={[faqSchema, appSchema]}
 >
-  <section class="hero">
+  <section class="hero" id="estimate">
     <div class="wrap">
       <div class="hero-head">
-        <p class="chip chip-maple"><span class="dot" aria-hidden="true"></span> FHSA deadline Dec 31 · RRSP deadline Mar 1</p>
-        <h1>See what your RRSP or FHSA <em>saves you</em> in tax.</h1>
-        <p class="lede">Move the sliders and watch your 2026 tax bill drop, bracket by bracket. Built on CRA and Revenu Québec rates for all 13 provinces and territories. Nothing you enter leaves your browser.</p>
+        <p class="trust-line"><span>Free</span><span>No sign-up</span><span>No investing experience needed</span></p>
+        <h1>Find out how much tax you could <em>save</em> this year.</h1>
+        <p class="lede">Answer a few simple questions. We’ll show you what you could save, which account fits, and exactly what to do next.</p>
+        <nav class="goals" aria-label="What would you like to do?">
+          <span class="goals-label">I want to…</span>
+          <ul>
+            {goals.map((g) => (
+              <li><a class="goal" href={g.href} data-goal-home={g.home ?? ''}>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={g.icon} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                {g.label}
+              </a></li>
+            ))}
+          </ul>
+        </nav>
       </div>
-      <SavingsCalculator />
+      <QuickEstimate />
     </div>
   </section>
 
-  <section class="section" aria-labelledby="accounts-h">
+  <section class="section accounts" aria-labelledby="accounts-h">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="accounts-h">Three accounts, three different jobs</h2>
-        <p class="lede">The RRSP and FHSA lower your tax now. The TFSA doesn’t, but nothing you take out is ever taxed. Here is how they compare for 2026.</p>
+        <h2 id="accounts-h">Three accounts, in plain English</h2>
+        <p class="lede">They’re all just savings accounts with a tax advantage. You can hold cash or investments in any of them.</p>
       </div>
-      <AccountCompare />
+      <div class="acc-row">
+        <div class="acc">
+          <p class="acc-name"><span class="acc-badge fhsa">FHSA</span>First Home Savings Account</p>
+          <p class="acc-one">For your first home.</p>
+          <p>Lowers your tax now, and you take the money out tax-free to buy your first home. Up to $8,000 a year.</p>
+        </div>
+        <div class="acc">
+          <p class="acc-name"><span class="acc-badge rrsp">RRSP</span>Registered Retirement Savings Plan</p>
+          <p class="acc-one">For retirement.</p>
+          <p>Lowers your tax now; you pay tax when you take it out later, usually at a lower rate. Up to 18% of last year’s income, to a maximum of $33,810 for 2026.</p>
+        </div>
+        <div class="acc">
+          <p class="acc-name"><span class="acc-badge tfsa">TFSA</span>Tax-Free Savings Account</p>
+          <p class="acc-one">For anything.</p>
+          <p>No tax break today, but growth and withdrawals are tax-free, and you can take money out any time. $7,000 for 2026.</p>
+        </div>
+      </div>
+      <details class="compare-more">
+        <summary>Compare them side by side <span aria-hidden="true">↓</span></summary>
+        <AccountCompare />
+      </details>
+    </div>
+  </section>
+
+  <section class="section finder" id="which-account" aria-labelledby="finder-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="finder-h">Not sure which one is for you?</h2>
+        <p class="lede">Three quick questions. No email, no sign-up.</p>
+      </div>
+      <AccountFinder />
+    </div>
+  </section>
+
+  <section class="section start" aria-labelledby="start-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="start-h">Never opened one before? Here’s what it looks like.</h2>
+        <p class="lede">Four steps, and most of it happens on your phone.</p>
+      </div>
+      <GettingStarted />
     </div>
   </section>
 
   <section class="section tools" aria-labelledby="tools-h">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="tools-h">Every number behind your tax return</h2>
+        <h2 id="tools-h">Free calculators for every money question</h2>
       </div>
-      <div class="grid grid-3">
-        {CALCULATORS.filter((c) => c.href !== '/').map((c, i) => (
-          <a class="card card-link tool" href={c.href}>
-            <span class="tool-n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{c.name}</h3>
-            <p class="muted">{c.blurb}</p>
-            <span class="link-arrow">Open calculator</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section provinces" aria-labelledby="prov-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">By province and territory</p>
-        <h2 id="prov-h">Your province changes what each dollar saves</h2>
-        <p class="lede">Combined marginal rate on employment income of $85,000, and the top rate, for 2026.</p>
-      </div>
-      <ul class="prov-grid">
-        {topRates.map((p) => (
-          <li>
-            <a href={p.href} class="prov">
-              <span class="prov-name">{p.name}</span>
-              <span class="prov-rate num"><b>{(p.at85 * 100).toFixed(1)}%</b> at $85k</span>
-              <span class="prov-top num">top rate {(p.rate * 100).toFixed(2)}%</span>
-            </a>
-          </li>
+      <ul class="tool-list">
+        {tools.map((t) => (
+          <li><a href={t.href}><span><b>{t.t}</b><small>{t.d}</small></span><span class="go" aria-hidden="true">→</span></a></li>
         ))}
       </ul>
     </div>
   </section>
 
-  <section class="section trust" aria-labelledby="trust-h">
-    <div class="wrap trust-grid">
-      <div>
-        <h2 id="trust-h">Every rate traced back to the CRA</h2>
-      </div>
-      <ul class="trust-list">
-        <li><b>Official sources only.</b> 2026 brackets, credits and payroll rates come from canada.ca, CRA payroll tables and Revenu Québec, checked on December 1, 2026.</li>
-        <li><b>Tested like software.</b> Hand-calculated scenarios run against the tax engine on every change, from a $40,000 Ontario salary to the top rate in Quebec.</li>
-        <li><b>Private by design.</b> No account, no cookies, no tracking of what you type. The math runs on your device.</li>
-        <li><b>Open about money.</b> We earn a referral bonus if you open a Wealthsimple account through our link. It never changes a result. <a href="/disclosure/">Read the disclosure</a>.</li>
+  <section class="section-tight provinces" aria-labelledby="prov-h">
+    <div class="wrap">
+      <h2 id="prov-h">What $5,000 saves where you live</h2>
+      <p class="muted small">Tax saved in 2026 by putting $5,000 in an RRSP or FHSA, on a $60,000 salary. Tap your province for its full calculator.</p>
+      <ul class="prov-grid">
+        {at60.map((p) => <li><a href={p.href}><span>{p.name}</span><b class="num">{money(p.save)}</b></a></li>)}
       </ul>
     </div>
   </section>
 
   <section class="section" aria-label="Frequently asked questions">
-    <div class="wrap"><Faq items={faq} /></div>
+    <div class="wrap"><Faq items={faq} title="Good questions to ask" /></div>
   </section>
 
-  <CtaBand />
+  <CtaBand title="Ready when you are" body="Open an FHSA, RRSP or TFSA online in a few minutes, keep it as cash while you learn, and claim the tax break when you file." />
 </Base>
 
+<script>
+  // Goal shortcuts: pre-answer the estimate and jump to it
+  document.querySelectorAll<HTMLAnchorElement>('[data-goal-home]').forEach((a) => {
+    const home = a.dataset.goalHome;
+    if (!home) return;
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const qe = document.querySelector<HTMLElement>('[data-qe]');
+      qe?.dispatchEvent(new CustomEvent('qe:goal', { detail: { home } }));
+      qe?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      document.querySelectorAll('[data-goal-home]').forEach((x) => x.removeAttribute('aria-current'));
+      a.setAttribute('aria-current', 'true');
+    });
+  });
+</script>
+
 <style>
-  .hero { padding-block: clamp(1.5rem, 0.75rem + 3vw, 3rem) var(--s6); background: radial-gradient(60% 50% at 85% 0%, #e7efe9 0%, transparent 70%), var(--paper); }
-  .hero-head { display: grid; gap: var(--s3); max-width: 880px; margin-bottom: clamp(1.25rem, 0.75rem + 1.5vw, 2.25rem); }
-  .hero-head .chip { justify-self: start; }
+  .hero { padding-block: clamp(1.5rem, 0.75rem + 3vw, 3.25rem) var(--s7); background: radial-gradient(55% 60% at 92% 0%, #f6e7c4 0%, transparent 65%), radial-gradient(50% 50% at 0% 10%, #e5efe8 0%, transparent 60%), var(--paper); }
+  .hero-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); max-width: 900px; margin-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
+  .trust-line { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: var(--fs-sm); font-weight: 700; color: var(--forest-deep); }
+  .trust-line span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .trust-line span::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--forest) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat; }
   .hero h1 em { font-style: italic; color: var(--forest); font-weight: 450; }
+  .goals { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: var(--s2); }
+  .goals-label { font-weight: 700; color: var(--ink-2); font-size: var(--fs-sm); }
+  .goals ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); min-width: 0; max-width: 100%; }
+  .goal { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1rem; border-radius: 99px; background: var(--card); border: 1.5px solid var(--line); color: var(--ink); font-weight: 650; font-size: var(--fs-sm); text-decoration: none; transition: border-color 140ms var(--ease), transform 140ms var(--ease), background-color 140ms var(--ease); }
+  .goal svg { color: var(--forest); flex: none; }
+  .goal:hover { border-color: var(--forest); transform: translateY(-1px); color: var(--ink); }
+  .goal[aria-current='true'] { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .goal[aria-current='true'] svg { color: #fff; }
+
   .sec-head { display: grid; gap: var(--s3); max-width: 760px; margin-bottom: var(--s6); }
-  .tools { background: var(--paper-sunk); }
-  .tool { padding: var(--s5); display: grid; gap: var(--s3); align-content: start; min-height: 220px; }
-  .tool h3 { font-size: 1.45rem; }
-  .tool-n { font-size: var(--fs-xs); font-weight: 800; color: var(--maple); letter-spacing: 0.08em; }
-  .tool .link-arrow { margin-top: auto; color: var(--forest); }
-  .prov-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-  .prov-grid li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .prov { display: grid; gap: 0.2rem; padding: var(--s4) var(--s5); text-decoration: none; color: var(--ink); min-height: 100%; transition: background-color 160ms var(--ease); }
-  .prov:hover { background: var(--card); color: var(--ink); }
-  .prov-name { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 500; }
-  .prov:hover .prov-name { color: var(--forest); }
-  .prov-rate { font-size: var(--fs-sm); color: var(--ink-2); }
-  .prov-rate b { color: var(--ink); }
-  .prov-top { font-size: var(--fs-xs); color: var(--ink-3); }
-  .trust { background: var(--card); border-block: 1px solid var(--line-soft); }
-  .trust-grid { display: grid; grid-template-columns: 0.9fr 1.4fr; gap: var(--s7); align-items: start; }
-  .trust-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
-  .trust-list li { padding: var(--s4) 0 var(--s4) var(--s5); border-left: 2px solid var(--forest); color: var(--ink-2); }
-  .trust-list b { color: var(--ink); }
-  @media (max-width: 860px) { .trust-grid { grid-template-columns: 1fr; gap: var(--s5); } }
+  .acc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+  .acc { padding: var(--s5) var(--s5) var(--s5) 0; display: grid; gap: var(--s2); align-content: start; }
+  .acc + .acc { padding-left: var(--s5); border-left: 1px solid var(--line); }
+  .acc-name { font-size: var(--fs-sm); color: var(--ink-3); font-weight: 650; display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+  .acc-badge { font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.06em; padding: 0.2rem 0.55rem; border-radius: 6px; color: #fff; }
+  .acc-badge.fhsa { background: #b97d12; } .acc-badge.rrsp { background: var(--forest); } .acc-badge.tfsa { background: #2f6f9f; }
+  .acc-one { font-family: var(--font-serif); font-size: 1.6rem; line-height: 1.15; color: var(--ink); }
+  .acc p:last-child { color: var(--ink-2); }
+  .compare-more { margin-top: var(--s5); }
+  .compare-more summary { cursor: pointer; font-weight: 700; color: var(--forest); min-height: 44px; display: inline-flex; align-items: center; }
+  .compare-more[open] summary { margin-bottom: var(--s4); }
+
+  .finder { background: var(--card); border-block: 1px solid var(--line-soft); }
+  .tool-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s6); border-top: 1px solid var(--line); }
+  .tool-list a { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s4) 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); min-height: 72px; }
+  .tool-list b { display: block; font-family: var(--font-serif); font-weight: 500; font-size: 1.3rem; }
+  .tool-list small { color: var(--ink-3); font-size: var(--fs-sm); }
+  .tool-list .go { font-size: 1.3rem; color: var(--forest); transition: transform 160ms var(--ease); }
+  .tool-list a:hover b { color: var(--forest); }
+  .tool-list a:hover .go { transform: translateX(4px); }
+  .provinces { background: var(--paper-sunk); }
+  .provinces h2 { font-size: var(--fs-xl); margin-bottom: var(--s2); }
+  .prov-grid { list-style: none; margin: var(--s5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: var(--s2); }
+  .prov-grid a { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); min-height: 48px; padding: 0 1rem; border-radius: 10px; background: var(--card); text-decoration: none; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); border: 1px solid transparent; transition: border-color 140ms var(--ease); }
+  .prov-grid a:hover { border-color: var(--forest); color: var(--ink); }
+  .prov-grid b { color: var(--forest); }
+  @media (max-width: 860px) {
+    .acc-row { grid-template-columns: minmax(0, 1fr); }
+    .acc, .acc + .acc { padding: var(--s4) 0; border-left: 0; border-bottom: 1px solid var(--line); }
+    .tool-list { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .goals { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .goals ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+    .goals li { min-width: 0; }
+    .goal { width: 100%; padding: 0.45rem 0.7rem; border-radius: 12px; font-size: var(--fs-xs); line-height: 1.25; }
+    .goals-label { width: 100%; }
+  }
 </style>

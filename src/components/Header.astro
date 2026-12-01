@@ -13,7 +13,7 @@ const path = Astro.url.pathname;
         ))}
       </ul>
     </nav>
-    <a class="btn header-cta" href="/#calculator">Calculate my savings</a>
+    <a class="btn header-cta" href="/#estimate">See my tax savings</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu">
       <span class="visually-hidden">Open menu</span>
       <span class="bars" aria-hidden="true"><span></span><span></span></span>
@@ -21,6 +21,11 @@ const path = Astro.url.pathname;
   </div>
   <div class="mobile-menu" id="mobile-menu" hidden>
     <div class="wrap mm-inner">
+      <p class="eyebrow">Start here</p>
+      <ul class="mm-list">
+        <li><a href="/#estimate">See my tax savings</a></li>
+        <li><a href="/#which-account">Which account is right for me?</a></li>
+      </ul>
       <p class="eyebrow">Calculators</p>
       <ul class="mm-list">
         {CALCULATORS.map((c) => <li><a href={c.href}>{c.name}</a></li>)}

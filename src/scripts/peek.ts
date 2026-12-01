@@ -15,5 +15,5 @@ export function mountPeek(form: Element, result: Element) {
     new IntersectionObserver(([e]) => { formIn = e.isIntersecting; update(); }).observe(form);
     new IntersectionObserver(([e]) => { resultIn = e.isIntersecting; update(); }, { threshold: 0.2 }).observe(result);
   }
-  return (l: string, v: string) => { label.textContent = l; value.textContent = v; };
+  return (l: string, v: string) => { label.textContent = l; value.textContent = v; bar.hidden = !v; };
 }

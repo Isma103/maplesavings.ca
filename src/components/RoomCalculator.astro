@@ -25,7 +25,7 @@ const { kind } = Astro.props;
       <div class="room-fields">
         <div class="field">
           <label class="field-label" for="r-earned">2025 earned income <span class="field-hint">salary, self-employment, rental</span></label>
-          <div class="money-input"><input class="input" id="r-earned" inputmode="numeric" value="95,000" autocomplete="off" /></div>
+          <div class="money-input"><input class="input" id="r-earned" inputmode="numeric" placeholder="e.g. 60,000…" autocomplete="off" /></div>
         </div>
         <div class="field">
           <label class="field-label" for="r-unused">Unused room carried forward <span class="field-hint">from your 2025 Notice of Assessment</span></label>
@@ -73,6 +73,7 @@ const { kind } = Astro.props;
           : `$8,000 for 2026${carry ? ` + ${fmt$(carry)} carried forward` : ''}. ${fmt$(lifetimeLeft)} of your $40,000 lifetime limit is left.`;
       } else {
         const earned = val('r-earned');
+        if (earned <= 0 && val('r-unused') <= 0) { big.textContent = '—'; detail.textContent = 'Enter last year’s earned income to see your new room. Most people get 18% of it.'; return; }
         const fresh = Math.max(0, Math.min(earned * 0.18, 33810) - val('r-pa'));
         const room = fresh + val('r-unused');
         big.textContent = fmt$(room);
@@ -84,6 +85,9 @@ const { kind } = Astro.props;
       el.addEventListener('change', render);
       if (el instanceof HTMLInputElement) el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
     });
+    const hi = Number(new URLSearchParams(location.hash.slice(1)).get('i'));
+    const earnedEl = root.querySelector<HTMLInputElement>('#r-earned');
+    if (earnedEl && hi > 0 && !earnedEl.value) earnedEl.value = groupDigits(hi);
     render();
   });
 </script>

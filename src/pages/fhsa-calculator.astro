@@ -24,9 +24,17 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
       <div class="hero-head">
         <p class="chip chip-maple"><span class="dot" aria-hidden="true"></span> Contributions must be in by December 31, 2026</p>
         <h1>FHSA calculator <span class="yr">2026</span></h1>
-        <p class="lede">An FHSA gives you an RRSP-style deduction now and a tax-free withdrawal for your first home later. See what this year’s contribution saves you and how much room you have.</p>
+        <p class="lede">See how much less tax you’d pay by putting money in a First Home Savings Account this year, and how much room you have.</p>
+        <div class="explain">
+          <p class="explain-h">New to the FHSA? It’s simple:</p>
+          <ul>
+            <li><b>Who can open one:</b> Canadian residents 18 or older who haven’t lived in a home they owned this year or in the past four years.</li>
+            <li><b>What you get now:</b> everything you put in lowers your income tax, like an RRSP.</li>
+            <li><b>What you get later:</b> take it out tax-free to buy your first home. Up to $8,000 a year, $40,000 in total.</li>
+          </ul>
+        </div>
       </div>
-      <SavingsCalculator focus="fhsa" rrsp={0} fhsa={8000} income={70000} />
+      <SavingsCalculator focus="fhsa" rrsp={0} fhsa={8000}  />
     </div>
   </section>
   <section class="section-tight">
@@ -40,4 +48,8 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
   .hero-head .chip { justify-self: start; }
   .yr { color: var(--forest); font-style: italic; font-weight: 450; }
+  .explain { margin-top: var(--s2); padding: var(--s4) var(--s5); border-radius: 14px; background: #fbf4e2; border: 1px solid #efe2bd; }
+  .explain-h { font-weight: 750; margin-bottom: var(--s2); }
+  .explain ul { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--s2); color: var(--ink-2); font-size: var(--fs-sm); }
+  .explain b { color: var(--ink); }
 </style>

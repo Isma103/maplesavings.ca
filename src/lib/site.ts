@@ -39,6 +39,7 @@ export const CALCULATORS = [
 ] as const;
 
 export const NAV = [
+  { href: '/#which-account', label: 'Which account?' },
   { href: '/rrsp-calculator/', label: 'RRSP' },
   { href: '/fhsa-calculator/', label: 'FHSA' },
   { href: '/take-home-pay/', label: 'Take-home pay' },

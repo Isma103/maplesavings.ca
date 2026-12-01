@@ -1,0 +1,56 @@
+---
+// "Never invested before?" timeline (adapted from the 21st.dev Vertical How-It-Works
+// timeline, @ln-dev7) plus plain answers about Wealthsimple. Every claim is from
+// Wealthsimple's published terms (checked December 1, 2026) or CRA rules.
+import { REFERRAL } from '../lib/site';
+const steps = [
+  { t: 'Open the account online', d: 'Pick the account (FHSA, RRSP or TFSA). It’s free and takes a few minutes. You’ll need your Social Insurance Number and a photo ID, because these accounts are registered with the CRA.' },
+  { t: 'Move money in from your bank', d: 'Any amount you’re comfortable with. Opening an account doesn’t cost anything, and you decide how much to add and when.' },
+  { t: 'Leave it as cash or invest it', d: 'Your tax break comes from contributing; investing is optional. You can hold cash, let Wealthsimple build a managed portfolio for you, or choose investments yourself.' },
+  { t: 'Claim the deduction when you file', d: 'You get a slip showing your RRSP or FHSA contributions. Your tax software subtracts them from your income, and the saving usually shows up as a bigger refund.' },
+];
+const faq = [
+  { q: 'What is Wealthsimple?', a: 'A Canadian online investing company with an app and website. You can open an RRSP, FHSA or TFSA there without visiting a branch.' },
+  { q: 'Is my money protected?', a: 'Investment accounts are held by Wealthsimple Investments Inc., a member of the Canadian Investment Regulatory Organization (CIRO). They’re protected by the Canadian Investor Protection Fund (CIPF), within its limits, if the firm becomes insolvent. CIPF doesn’t cover investment losses, and crypto isn’t covered.' },
+  { q: 'Do I need a lot of money or investing experience?', a: 'No. There’s no fee to open an account, you choose how much to add, and you can keep it as cash while you learn. If you want help, a managed portfolio picks and manages the investments for you, for a yearly management fee.' },
+  { q: 'How does the $25 bonus work?', a: `If you sign up through our link and deposit or transfer at least $${REFERRAL.minDeposit} from outside Wealthsimple within ${REFERRAL.fundingDays} days, you and MapleSavings each get $${REFERRAL.bonus}. It’s paid into a Wealthsimple chequing account and has to stay for 180 days. Wealthsimple’s terms apply and can change.` },
+  { q: 'Do I have to use Wealthsimple?', a: 'No. Every bank and most investing apps offer RRSPs, FHSAs and TFSAs, and the tax savings are the same wherever you open one. We point to Wealthsimple because it’s simple to start online, and we say clearly that we earn a referral bonus.' },
+];
+---
+<div class="gs">
+  <ol class="timeline">
+    {steps.map((s, i) => (
+      <li><span class="node" aria-hidden="true">{i + 1}</span><div><h3>{s.t}</h3><p>{s.d}</p></div></li>
+    ))}
+  </ol>
+  <div class="gs-side">
+    <div class="ws-faq">
+      {faq.map((f) => (
+        <details><summary>{f.q}</summary><p>{f.a}</p></details>
+      ))}
+    </div>
+    <div class="gs-cta">
+      <a class="btn btn-block" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">Open an account with Wealthsimple <span class="arrow" aria-hidden="true">→</span></a>
+      <p class="xsmall muted">Referral link: you and MapleSavings each get ${REFERRAL.bonus} after you deposit ${REFERRAL.minDeposit}+ within {REFERRAL.fundingDays} days. Opening is free; managed portfolios charge a yearly fee. <a href="/disclosure/">Disclosure</a></p>
+    </div>
+  </div>
+</div>
+<style>
+  .gs { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s7); align-items: start; }
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s5); position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 19px; top: 20px; bottom: 20px; border-left: 2px dashed #c9d8cf; }
+  .timeline li { display: grid; grid-template-columns: 40px 1fr; gap: var(--s4); position: relative; }
+  .node { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--forest); color: #fff; font-weight: 800; box-shadow: 0 0 0 6px var(--paper); }
+  .timeline h3 { font-family: var(--font-sans); font-size: 1.125rem; font-weight: 750; letter-spacing: -0.01em; margin: 0.45rem 0 0.35rem; }
+  .timeline p { color: var(--ink-2); font-size: var(--fs-sm); }
+  .gs-side { display: grid; gap: var(--s5); }
+  .ws-faq { border-top: 1px solid var(--line); }
+  .ws-faq details { border-bottom: 1px solid var(--line); }
+  .ws-faq summary { cursor: pointer; list-style: none; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); font-weight: 700; }
+  .ws-faq summary::-webkit-details-marker { display: none; }
+  .ws-faq summary::after { content: '+'; color: var(--forest); font-size: 1.3rem; transition: transform 160ms var(--ease); }
+  .ws-faq details[open] summary::after { transform: rotate(45deg); }
+  .ws-faq p { padding-bottom: var(--s4); color: var(--ink-2); font-size: var(--fs-sm); }
+  .gs-cta { display: grid; gap: var(--s3); }
+  @media (max-width: 860px) { .gs { grid-template-columns: minmax(0, 1fr); gap: var(--s6); } }
+</style>

@@ -1,4 +1,4 @@
-import { calculateTax, combinedBrackets, deductionSavings, marginalRate, PROVINCE_NAMES, type Province, type TaxInput } from '../lib/tax/engine';
+import { calculateTax, combinedBrackets, deductionSavings, marginalRate, statutoryRates, PROVINCE_NAMES, type Province, type TaxInput } from '../lib/tax/engine';
 import { DEADLINES, PARAMS, type Year } from '../lib/tax/params';
 import { bindMoney, fmt$, fmtK, fmtPct, tweenMoney } from './format';
 
@@ -63,6 +63,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     const fhsaAmt = fhsaOn ? Math.min(fhsa.get(), 16000) : 0;
     const rrspAmt = rrsp.get();
     const base: TaxInput = { year, province, employmentIncome: inc, otherIncome: oth };
+    root.classList.toggle('is-empty', inc + oth <= 0);
 
     const before = calculateTax(base);
     // FHSA first (it's the better account for buyers), then the RRSP on top of it.
@@ -89,6 +90,8 @@ export function initSavingsCalculator(root: HTMLElement) {
     setText('year', String(year));
     setText('year2', String(year));
     setText('dataYear', String(year));
+    setText('year3', String(year));
+    setText('taxBefore', fmt$(before.incomeTax));
     setText('taxAfter', fmt$(after.incomeTax));
     tweenMoney(out('savings')[0], total);
     const peek = out('peek')[0];
@@ -131,6 +134,16 @@ export function initSavingsCalculator(root: HTMLElement) {
     clearTimeout(announceTimer);
     announceTimer = window.setTimeout(() => setText('announce', `Estimated tax saved: ${fmt$(total)}. Real cost after tax: ${fmt$(contrib - total)}.`), 700);
     renderLadder(province, before.taxableIncome, contrib);
+    {
+      // The chart shows bracket rates; say so when credits or premiums make the real saving per dollar differ
+      const bracket = statutoryRates(year, province, before.taxableIncome).combined;
+      const note = root.querySelector<HTMLElement>('[data-out="ladNote"]')!;
+      const gap = mBefore - bracket;
+      note.hidden = inc + oth <= 0 || Math.abs(gap) <= 0.015;
+      note.textContent = gap > 0
+        ? `Your bracket rate is ${fmtPct(bracket)}, but your marginal rate is ${fmtPct(mBefore)}: at your income a lower taxable income also ${province === 'ON' ? 'gets you more of Ontario’s low-income tax credit (LIFT) or lowers the Ontario health premium' : 'gets you more of a credit that shrinks as income rises, or lowers a surtax or premium'}, so each dollar saves more than the bracket alone.`
+        : `Your bracket rate is ${fmtPct(bracket)}, but credits linked to your income bring your marginal rate to ${fmtPct(mBefore)}.`;
+    }
     renderInsights({ province, inc, fhsaOn, fhsaAmt, rrspAmt, base, contrib, mAfter });
     renderCta(fhsaAmt, rrspAmt, fhsaSave, rrspSave, mAfter);
   }
