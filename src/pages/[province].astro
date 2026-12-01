@@ -69,7 +69,7 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
         <p class="eyebrow">2026 brackets</p>
         <h2>{name} tax rates</h2>
         <p class="muted small">Basic personal amount: {money(sched.bpa)}. Source: CRA{code === 'QC' ? ' and Revenu Québec' : ''}, 2026.</p>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
           <table>
             <thead><tr><th scope="col">Taxable income</th><th scope="col" class="r">Rate</th></tr></thead>
             <tbody>{bracketRows.map((r) => <tr><td>{r.range}</td><td class="r">{pct(r.rate)}</td></tr>)}</tbody>
@@ -80,7 +80,7 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
         <p class="eyebrow">What you actually pay</p>
         <h2>Tax and marginal rate by income</h2>
         <p class="muted small">Employment income, 2026, combined federal and {code === 'NT' || code === 'NU' || code === 'YT' ? 'territorial' : 'provincial'}, after CPP/QPP and EI credits.</p>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
           <table>
             <thead><tr><th scope="col">Income</th><th scope="col" class="r">Income tax</th><th scope="col" class="r">Marginal</th><th scope="col" class="r">$1,000 RRSP saves</th></tr></thead>
             <tbody>{rateRows.map((r) => (
