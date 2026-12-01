@@ -32,6 +32,9 @@ describe('FHSA participation room (replayed year by year)', () => {
     expect(r.lifetimeLeft).toBe(4000);
     expect(r.room).toBeLessThanOrEqual(4000);
   });
+  it('an over-contribution not withdrawn reduces next year’s room: $10,000 in 2025 -> $6,000 for 2026', () => {
+    expect(fhsaRoom(2025, { 2025: 10000 }, 2026).room).toBe(6000);
+  });
   it('flags an over-contribution in the year it happened', () => {
     const r = fhsaRoom(2024, { 2024: 10000 }, 2026);
     expect(r.excessYear).toBe(2024);

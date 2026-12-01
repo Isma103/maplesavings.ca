@@ -69,7 +69,7 @@ const { kind } = Astro.props;
         root.querySelector<HTMLElement>('[data-fhsa-years-hint]')!.hidden = opened >= 2026;
         const r = fhsaRoom(opened, deposits, 2026);
         big.textContent = fmt$(r.room);
-        const excess = r.excessYear ? ` Your ${r.excessYear} deposits were ${fmt$(r.excessAmount)} over that year’s room. An over-contribution is taxed at 1% a month until it’s fixed, so check CRA My Account.` : '';
+        const excess = r.excessYear ? ` Your ${r.excessYear} deposits were ${fmt$(r.excessAmount)} over that year’s room. We assume it’s still in the account, which lowers this year’s room; if you withdrew it, your room is higher. An over-contribution is taxed at 1% a month until it’s fixed, so check CRA My Account.` : '';
         detail.textContent = r.lifetimeLeft === 0
           ? 'You have reached the $40,000 lifetime limit.' + excess
           : `$8,000 for 2026${r.carryForward ? ` + ${fmt$(r.carryForward)} carried forward` : ''}${r.room < 8000 + r.carryForward ? ' (capped by your lifetime limit)' : ''}. ${fmt$(r.lifetimeLeft)} of your $40,000 lifetime limit is left. Unused room carries forward, but only up to $8,000.` + excess;

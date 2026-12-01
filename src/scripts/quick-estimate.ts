@@ -95,7 +95,7 @@ export function initQuickEstimate(root: HTMLElement) {
 
     // Which account, in plain words
     const roomNote = rrspAmt > 0
-      ? `<p>This assumes you have ${fmt$(rrspAmt)} of RRSP room. Room comes from last year’s earned income (18%, up to ${fmt$(PARAMS[2026].limits.rrspDollar)}) plus any unused room, and your exact limit is on your Notice of Assessment. In your first year of work you won’t have room yet, so the RRSP part wouldn’t lower this year’s tax.</p>` : '';
+      ? `<p>This assumes you have ${fmt$(rrspAmt)} of RRSP room. Room comes from last year’s earned income (18%, up to ${fmt$(PARAMS[2026].limits.rrspDollar)}) plus any unused room, and your exact limit is on your Notice of Assessment. If you had no earned income last year, you won’t have room yet, so the RRSP part wouldn’t lower this year’s tax.</p>` : '';
     const acct = $('[data-qe-acct]');
     const tfsaRoom = `You can put in up to $7,000 for 2026, plus unused room from past years (room builds from the year you turn 18). Another ${fmt$(PUBLISHED_2027.tfsa)} of room arrives on January 1, 2027.`;
     if (plan === 'tfsa') {

@@ -32,17 +32,19 @@ export function fhsaRoom(openedYear: number, deposits: Partial<Record<number, nu
 
   let carry = 0;
   let used = 0;
+  let prevExcess = 0; // an over-contribution not withdrawn reduces next year's room
   let excessYear: number | null = null;
   let excessAmount = 0;
   for (let y = opened; y < targetYear; y++) {
-    const room = Math.min(annual + carry, Math.max(0, lifetime - used));
+    const room = Math.max(0, Math.min(annual + carry - prevExcess, lifetime - used));
     const d = Math.max(0, deposits[y] ?? 0);
     if (d > room && excessYear === null) { excessYear = y; excessAmount = d - room; }
+    prevExcess = Math.max(0, d - room);
     carry = Math.min(carryForwardMax, Math.max(0, room - d));
     used += d;
   }
   const lifetimeLeft = Math.max(0, lifetime - used);
-  const room = Math.min(annual + carry, lifetimeLeft);
+  const room = Math.max(0, Math.min(annual + carry - prevExcess, lifetimeLeft));
   return { room, carryForward: Math.min(carry, room), lifetimeLeft, excessYear, excessAmount };
 }
 

@@ -30,6 +30,8 @@ export interface TaxInput {
   /** Dividend tax credits: applied after credits and the Ontario surtax, before reductions and the Ontario health premium. */
   federalDividendCredit?: number;
   provincialDividendCredit?: number;
+  /** 65 or older at year end (PEI low-income reduction add-on) */
+  age65?: boolean;
 
 }
 
@@ -182,7 +184,7 @@ export function calculateTax(input: TaxInput): TaxResult {
   if (province === 'PE' && p.peiLowIncome) {
     // PEI low-income tax reduction (single filer, no dependants)
     const { base, threshold, rate } = p.peiLowIncome;
-    reduction = Math.min(beforeReduction, Math.max(0, base - rate * Math.max(0, netIncome - threshold)));
+    reduction = Math.min(beforeReduction, Math.max(0, base + (input.age65 ? 250 : 0) - rate * Math.max(0, netIncome - threshold)));
   }
   const provNet = beforeReduction - reduction + healthPremium;
 

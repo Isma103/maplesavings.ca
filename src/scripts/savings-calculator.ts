@@ -93,7 +93,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     const warn = $('[data-warn="rrsp"]');
     const note = $('[data-note="rrsp"]');
     note.hidden = !(rrspIn > 0 && roomLimit === null);
-    note.textContent = `This assumes you have ${fmt$(rrspIn)} of RRSP room. Room comes from last year’s earned income (18%, up to ${fmt$(limit)}), plus unused room from earlier years. In your first year of work you have none yet.`;
+    note.textContent = `This assumes you have ${fmt$(rrspIn)} of RRSP room. Room comes from last year’s earned income (18%, up to ${fmt$(limit)}), plus unused room from earlier years. If you had no earned income last year, you have none yet.`;
     const overRoom = rrspLater > 0 || (roomLimit === null && rrspIn > limit);
     warn.hidden = !overRoom;
     if (rrspLater > 0) warn.textContent = `${rrspAmt > 0 ? `Only ${fmt$(rrspAmt)} can be deducted for ${year}. You can deduct the other ${fmt$(rrspLater)}` : `None of this can be deducted for ${year}. You can deduct it`} in a later year once you have room, but more than $2,000 over your limit is taxed at 1% a month.`;

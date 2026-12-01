@@ -18,6 +18,11 @@ describe('PEI low-income tax reduction', () => {
     const r = calculateTax({ year: 2024, province: 'PE', employmentIncome: 0, otherIncome: 25000 });
     near(r.provincial.reduction, 350 - 0.05 * 3500, 0.01);
   });
+  it('2026: a PEI senior gets $250 more (reduction $600 below $23,000)', () => {
+    const r = calculateTax({ year: 2026, province: 'PE', employmentIncome: 0, otherIncome: 22000, age65: true });
+    // basic 22,000 x 9.5% = 2,090 - 15,000 x 9.5% = 665 >= 600
+    expect(r.provincial.reduction).toBe(600);
+  });
   it('2026: no reduction once net income passes $30,000', () => {
     expect(calculateTax({ year: 2026, province: 'PE', employmentIncome: 0, otherIncome: 31000 }).provincial.reduction).toBe(0);
   });

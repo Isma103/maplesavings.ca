@@ -4,7 +4,7 @@
 import { CURRENT_YEAR } from '../lib/tax/params';
 const qs = [
   { id: 'goal', q: 'What are you saving for first?', opts: [['home', 'My first home', 'Buying in the next few years'], ['retire', 'Retirement', 'The long run'], ['flex', 'Something else', 'A trip, an emergency fund, or I’m not sure yet']] },
-  { id: 'owned', q: `Since January 1, ${CURRENT_YEAR - 4}, have you lived in a home owned by you or your current partner?`, opts: [['no', 'No', 'Renting, or living with family'], ['yes', 'Yes', 'Me or my spouse or common-law partner']] },
+  { id: 'owned', q: `Since January 1, ${CURRENT_YEAR - 4}, have you lived in a home owned by you or your spouse or common-law partner?`, opts: [['no', 'No', 'Renting, or living with family'], ['yes', 'Yes', 'Me or my spouse or common-law partner']] },
   { id: 'access', q: 'Might you need this money before retirement?', opts: [['yes', 'Maybe', 'I want to be able to take it out'], ['no', 'Probably not', 'I can leave it alone']] },
 ];
 ---

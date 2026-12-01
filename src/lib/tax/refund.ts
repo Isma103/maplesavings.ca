@@ -106,10 +106,11 @@ export function estimateRefund(i: RefundInput): RefundResult {
   // Donations (federal: 14% / 29%, 33% on the part matching income in the top bracket)
   const fedB = BRACKETS[i.year].federal.brackets, provB = BRACKETS[i.year][i.province].brackets;
   const taxable = first.taxableIncome;
-  const fedDon = donationCredit(i.donations, fedB[0][1], 0.29, 0.33, fedB[fedB.length - 1][0], taxable);
+  const gifts = Math.min(Math.max(0, i.donations), 0.75 * net); // Schedule 9: up to 75% of net income
+  const fedDon = donationCredit(gifts, fedB[0][1], 0.29, 0.33, fedB[fedB.length - 1][0], taxable);
   const provTop = DONATION_TOP[i.province];
   const provDon = donationCredit(
-    i.donations,
+    gifts,
     DONATION_FIRST_200[i.province] ?? provB[0][1],
     i.province === 'PE' ? PEI_DONATION_OVER_200[i.year] : DONATION_OVER_200[i.province],
     provTop ?? null,
@@ -121,6 +122,7 @@ export function estimateRefund(i: RefundInput): RefundResult {
 
   const tax = calculateTax({
     ...base,
+    age65: i.age65,
     extraFederalCreditAmounts: shared + Math.max(0, i.tuition),
     extraProvincialCreditAmounts: shared,
     federalCreditTax: fedDon,
