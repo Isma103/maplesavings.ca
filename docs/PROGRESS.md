@@ -37,7 +37,7 @@ Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 h
 - Old `frontend-design` SKILL.md in `Downloads/Website buidling for tax calculation/` isn't installed and overlaps taste-skill. Not adopted (it conflicts with the kept brand; decision D5).
 
 ## Next actions (in order)
-1. Check the Vercel dashboard for Web Analytics pageviews (after restart, the Vercel MCP or plugin can read the project). Read Vercel build logs with `vercel inspect <deployment> --logs` (CLI is logged in).
+1. Vercel MCP is connected (team slug ws-ref, project project-9r14e) and analytics is recording. Check pageviews weekly in METRICS.md. Read Vercel build logs with `vercel inspect <deployment> --logs` (CLI is logged in).
 2. Human checks in docs/TAX-SOURCES.md (Quebec tuition 8% and donation rates, PEI page, CPP 2027 enactment). Add tax year 2027 to the engine when T4127 January 2027 publishes (tax-year-update skill).
 3. Analytics: src/scripts/analytics.ts (event allowlist, hash stripping, no amounts), Vercel Web Analytics now (already enabled on the project; script path /_vercel/insights/script.js is same-origin so the CSP allows it), Ahrefs adapter dormant until the owner shares a data-key. Update the privacy page.
 4. Playwright e2e + axe suite (`e2e/`, `npm run e2e`) and a GitHub Actions CI workflow.
