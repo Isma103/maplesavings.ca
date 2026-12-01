@@ -4,7 +4,7 @@
 // Mechanical Odometer (@cipriantitire, MIT) for rolling digits, Choicebox (@halaska-studio)
 // for answer cards, Paired Bars (@eugeneshilow) for the before/after comparison.
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
-import { REFERRAL } from '../lib/site';
+import { REFERRAL, REFERRAL_FINE_PRINT } from '../lib/site';
 interface Props { province?: string; home?: 'yes' | 'no' }
 const { province = 'ON', home } = Astro.props;
 const amounts = [1000, 2500, 5000, 8000, 10000, 15000];
@@ -88,7 +88,7 @@ const amounts = [1000, 2500, 5000, 8000, 10000, 15000];
     <div class="next-side">
       <a class="btn btn-block" data-next-btn href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">Open an account with Wealthsimple <span class="arrow" aria-hidden="true">→</span></a>
       <a class="btn btn-ghost btn-block" data-next-detail href="/fhsa-calculator/">See the detailed breakdown</a>
-      <p class="xsmall muted">You can open these accounts at any bank or investing app; the tax savings are the same. Referral link: you and MapleSavings each get ${REFERRAL.bonus} after you deposit ${REFERRAL.minDeposit}+ within {REFERRAL.fundingDays} days. Opening is free; managed portfolios charge a yearly fee. <a href="/disclosure/">How that works</a></p>
+      <p class="xsmall muted">You can open these accounts at any bank or investing app; the tax savings are the same. {REFERRAL_FINE_PRINT} <a href="/disclosure/">How that works</a></p>
     </div>
   </aside>
 </div>

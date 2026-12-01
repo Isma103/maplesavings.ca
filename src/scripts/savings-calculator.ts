@@ -1,5 +1,5 @@
 import { calculateTax, combinedBrackets, deductionSavings, marginalRate, statutoryRates, PROVINCE_NAMES, type Province, type TaxInput } from '../lib/tax/engine';
-import { DEADLINES, PARAMS, type Year } from '../lib/tax/params';
+import { DEADLINES, PARAMS, PUBLISHED_2027, type Year } from '../lib/tax/params';
 import { bindMoney, fmt$, fmtK, fmtPct, parseMoney, tweenMoney } from './format';
 import { rrspDeductible } from '../lib/fhsa';
 
@@ -246,7 +246,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     if (mRate < 0.25 && fhsaAmt === 0) {
       setText('ctaTitle', 'At your tax rate, a TFSA may serve you better this year');
       setText('ctaBody', 'Your RRSP deduction saves less than 25¢ per dollar right now. A TFSA grows tax-free and keeps your RRSP room for a higher-income year, when the deduction is worth more.');
-      steps(['Open a TFSA (a few minutes online)', 'Contribute up to $7,000 for 2026, plus unused room', 'Keep your RRSP room for later']);
+      steps(['Open a TFSA (a few minutes online)', `Contribute up to $7,000 for 2026 plus unused room (${fmt$(PUBLISHED_2027.tfsa)} more from January 1, 2027)`, 'Keep your RRSP room for later']);
       btn('Open a TFSA with Wealthsimple');
       return;
     }

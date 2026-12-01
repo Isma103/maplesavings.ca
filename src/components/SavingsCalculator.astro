@@ -1,6 +1,6 @@
 ---
 import { PROVINCES, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
-import { REFERRAL } from '../lib/site';
+import { REFERRAL, REFERRAL_FINE_PRINT } from '../lib/site';
 
 interface Props {
   province?: Province;
@@ -132,7 +132,7 @@ const showFhsa = focus !== 'rrsp';
     </div>
     <div class="cta-side">
       <a class="btn" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn">Open an account with Wealthsimple <span class="arrow" aria-hidden="true">→</span></a>
-      <p class="xsmall muted">Referral link: you and MapleSavings each get ${REFERRAL.bonus} after you deposit ${REFERRAL.minDeposit}+ within {REFERRAL.fundingDays} days. Opening is free; managed portfolios charge a yearly fee. The bonus is paid into a Wealthsimple chequing account. Any provider that offers RRSPs and FHSAs works for the tax savings. <a href="/disclosure/">Disclosure</a></p>
+      <p class="xsmall muted">{REFERRAL_FINE_PRINT} Any provider that offers RRSPs and FHSAs works for the tax savings. <a href="/disclosure/">Disclosure</a></p>
     </div>
   </aside>
 

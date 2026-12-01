@@ -14,9 +14,13 @@ export const REFERRAL = {
   bonus: 25,
   minDeposit: 100,
   fundingDays: 30,
+  holdDays: 180,
   termsUrl: 'https://help.wealthsimple.com/hc/en-ca/articles/19646567019035-Wealthsimple-Referral-Bonus-Promotion-2026',
-  termsChecked: 'November 29, 2026',
+  termsChecked: 'December 1, 2026',
 };
+
+/** One-line referral terms shown under every referral button. Source: REFERRAL.termsUrl. */
+export const REFERRAL_FINE_PRINT = `Referral link. If you’re new to Wealthsimple, you and MapleSavings each get ${REFERRAL.bonus} after you deposit ${REFERRAL.minDeposit}+ from outside Wealthsimple within ${REFERRAL.fundingDays} days. It’s paid into a Wealthsimple chequing account and must stay there ${REFERRAL.holdDays} days. Opening is free; managed portfolios charge a yearly fee.`;
 
 export const DISCLOSURE_SHORT =
   'MapleSavings earns a referral bonus if you open a Wealthsimple account through our link. It costs you nothing and never changes a calculation.';

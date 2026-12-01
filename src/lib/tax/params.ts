@@ -7,6 +7,7 @@
 //  - BC tax reduction 2026 ($690, 3.56% over $25,570): CRA T4032BC Jan 2026. Ontario LIFT: budget.ontario.ca 2026 Fall Statement.
 //  - Quebec deduction for workers max ($1,450 for 2026, $1,420 for 2025): Revenu Québec.
 //  - Manitoba BPA phase-out ($200k-$400k, from 2025) and Yukon BPA mirroring the federal phase-out: CRA T4127.
+//  - PEI low-income tax reduction ($350 single, 5% over $21,500 / $22,650 / $23,000 for 2024-26): PE428 2024-25, PEI Income Tax Act s.32.
 // 2024 and 2025 values are the published values for those years.
 
 export type Year = 2024 | 2025 | 2026;
@@ -49,6 +50,7 @@ export const PARAMS: Record<Year, YearParams> = {
     ontario: { surtax: [5554, 7108], reductionPersonal: 286 },
     bcReduction: { max: 521, threshold: 24338, rate: 0.0356 },
     quebecWorkerDeductionMax: 1380,
+    peiLowIncome: { base: 350, threshold: 21500, rate: 0.05 },
     limits: { rrspDollar: 31560, tfsa: 7000, fhsaAnnual: 8000, fhsaLifetime: 40000, fhsaCarryForwardMax: 8000 },
   },
   2025: {
@@ -60,6 +62,7 @@ export const PARAMS: Record<Year, YearParams> = {
     ontario: { surtax: [5710, 7307], reductionPersonal: 294 },
     bcReduction: { max: 562, threshold: 25020, rate: 0.0356 },
     quebecWorkerDeductionMax: 1420,
+    peiLowIncome: { base: 350, threshold: 22650, rate: 0.05 },
     limits: { rrspDollar: 32490, tfsa: 7000, fhsaAnnual: 8000, fhsaLifetime: 40000, fhsaCarryForwardMax: 8000 },
   },
   2026: {
@@ -71,6 +74,7 @@ export const PARAMS: Record<Year, YearParams> = {
     ontario: { surtax: [5818, 7446], reductionPersonal: 300 },
     bcReduction: { max: 690, threshold: 25570, rate: 0.0356 },
     quebecWorkerDeductionMax: 1450,
+    peiLowIncome: { base: 350, threshold: 23000, rate: 0.05 },
     limits: { rrspDollar: 33810, tfsa: 7000, fhsaAnnual: 8000, fhsaLifetime: 40000, fhsaCarryForwardMax: 8000 },
   },
 };
@@ -81,6 +85,10 @@ export const DEADLINES = {
   rrsp: { date: '2027-03-01', label: 'March 1, 2027' },
   filing: { date: '2027-04-30', label: 'April 30, 2027' },
 } as const;
+
+/** 2027 values CRA has published so far (checked 2026-12-01, canada.ca "MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE").
+ *  Not a full tax year: never used in 2026 calculations. Add 2027 to BRACKETS/PARAMS once provinces publish. */
+export const PUBLISHED_2027 = { tfsa: 7500, rrspDollar: 35390, ympe: 76700, yampe: 87400 } as const;
 
 /** Ontario Low-income Individuals and Families Tax (LIFT) credit, single filer */
 export const ONTARIO_LIFT = { rate: 0.0505, max: 875, threshold: 32500, reduction: 0.05 } as const;

@@ -2,7 +2,10 @@
 // Federal credit amounts (2026 from CRA TD1-26; medical threshold $2,890) and eligible-dividend
 // tax credit rates (gross-up 38%; federal 15.0198%; provincial rates for 2022-2026 per TaxTips.ca).
 // Provincial age, pension, disability and medical credits are approximated with the federal
-// amounts at each province's lowest rate; tuition is federal only. See /methodology/.
+// amounts at each province's lowest rate. Tuition: federal, plus Quebec's 8% credit; other provinces'
+// tuition credits are not modelled. Donation rates: CRA 428 forms 2024-2025, BC/PEI/AB 2026 budgets
+// (checked 2026-12-01); Quebec 20/24/25.75% still to confirm against Revenu Québec line 395.
+// Credits are applied inside calculateTax in the order of the 428 forms. See /methodology/.
 import { BRACKETS } from './brackets';
 import { calculateTax, payroll, type Province, type TaxResult } from './engine';
 import { PARAMS, type Year } from './params';
@@ -18,6 +21,24 @@ const DTC_PROV: Record<Province, number> = {
   ON: 0.1, PE: 0.105, QC: 0.117, SK: 0.11, YT: 0.1202,
 };
 const DTC_FED = 0.150198;
+
+/** Donation credit on gifts over $200 (the first $200 uses the lowest bracket rate unless overridden). */
+const DONATION_OVER_200: Record<Province, number> = {
+  AB: 0.21, BC: 0.168, MB: 0.174, NB: 0.1795, NL: 0.218, NS: 0.21, NT: 0.1405, NU: 0.115,
+  ON: 0.1116, PE: 0.2, QC: 0.24, SK: 0.145, YT: 0.128,
+};
+const DONATION_FIRST_200: Partial<Record<Province, number>> = { AB: 0.6, QC: 0.2 };
+const PEI_DONATION_OVER_200: Record<Year, number> = { 2024: 0.1875, 2025: 0.19, 2026: 0.2 };
+/** Higher rate on the part of gifts over $200 that matches taxable income in the top bracket */
+const DONATION_TOP: Partial<Record<Province, number>> = { BC: 0.205, QC: 0.2575 };
+
+/** Credit (as tax) for gifts `d`; `top` applies to min(gifts over $200, taxable income above `topFrom`). */
+function donationCredit(d: number, first: number, over: number, top: number | null, topFrom: number, taxable: number) {
+  const g = Math.max(0, d);
+  const excess = Math.max(0, g - 200);
+  const topPart = top === null ? 0 : Math.min(excess, Math.max(0, taxable - topFrom));
+  return Math.min(g, 200) * first + topPart * (top ?? 0) + (excess - topPart) * over;
+}
 const GROSS_UP = 1.38;
 
 export interface RefundInput {
@@ -80,27 +101,41 @@ export function estimateRefund(i: RefundInput): RefundResult {
   const ageAmt = i.age65 ? Math.max(0, c.age - 0.15 * Math.max(0, net - c.ageThreshold)) : 0;
   const medAmt = Math.max(0, i.medical - Math.min(0.03 * net, c.medicalThreshold));
   const shared = ageAmt + Math.min(i.pension, c.pensionMax) + (i.disability ? c.disability : 0) + medAmt + seBaseHalf;
-  const tax = calculateTax({ ...base, extraFederalCreditAmounts: shared + Math.max(0, i.tuition), extraProvincialCreditAmounts: shared });
+  const first = calculateTax(base);
 
-  // Donations: first $200 at the lowest rate, the rest at 29% federally (33% on income in the top
-  // bracket) and at the province's top rate (an approximation; some provinces use other rates)
+  // Donations (federal: 14% / 29%, 33% on the part matching income in the top bracket)
   const fedB = BRACKETS[i.year].federal.brackets, provB = BRACKETS[i.year][i.province].brackets;
-  const d = Math.max(0, i.donations);
-  const topFed = tax.taxableIncome > fedB[fedB.length - 1][0] ? 0.33 : 0.29;
-  let fedDon = Math.min(d, 200) * fedB[0][1] + Math.max(0, d - 200) * topFed;
-  let provDon = Math.min(d, 200) * provB[0][1] + Math.max(0, d - 200) * provB[provB.length - 1][1];
+  const taxable = first.taxableIncome;
+  const fedDon = donationCredit(i.donations, fedB[0][1], 0.29, 0.33, fedB[fedB.length - 1][0], taxable);
+  const provTop = DONATION_TOP[i.province];
+  const provDon = donationCredit(
+    i.donations,
+    DONATION_FIRST_200[i.province] ?? provB[0][1],
+    i.province === 'PE' ? PEI_DONATION_OVER_200[i.year] : DONATION_OVER_200[i.province],
+    provTop ?? null,
+    provB[provB.length - 1][0],
+    taxable,
+  );
+  // Quebec tuition: a separate 8% non-refundable credit (unused amounts carry forward; not modelled)
+  const qcTuition = qc && i.tuition > 100 ? 0.08 * i.tuition : 0;
 
-  // Dividend tax credits (non-refundable)
-  let fedDtc = grossedUp * DTC_FED, provDtc = grossedUp * DTC_PROV[i.province];
-  if (qc) { fedDon *= 1 - p.federal.quebecAbatement; fedDtc *= 1 - p.federal.quebecAbatement; }
-  const fedNet = Math.max(0, tax.federal.net - fedDon - fedDtc);
-  const provNet = Math.max(0, tax.provincial.net - provDon - provDtc);
+  const tax = calculateTax({
+    ...base,
+    extraFederalCreditAmounts: shared + Math.max(0, i.tuition),
+    extraProvincialCreditAmounts: shared,
+    federalCreditTax: fedDon,
+    provincialCreditTax: provDon + qcTuition,
+    federalDividendCredit: grossedUp * DTC_FED,
+    provincialDividendCredit: grossedUp * DTC_PROV[i.province],
+  });
+  const fedNet = tax.federal.net;
+  const provNet = tax.provincial.net;
   const incomeTax = fedNet + provNet;
   const totalOwed = incomeTax + selfEmployedCpp;
   return {
     tax, incomeTax, federalTax: fedNet, provincialTax: provNet, selfEmployedCpp,
-    dividendCredit: fedDtc + provDtc,
-    otherCredits: fedDon + provDon,
+    dividendCredit: tax.federal.dividendCredit + tax.provincial.dividendCredit,
+    otherCredits: fedDon * (qc ? 1 - p.federal.quebecAbatement : 1) + provDon + qcTuition,
     refund: i.withheld - totalOwed,
   };
 }
