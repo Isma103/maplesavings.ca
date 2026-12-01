@@ -662,7 +662,7 @@ const BRACKETS_2025 = {
   PE: { name: 'Prince Edward Island', personalAmount: 14650, brackets: [{ min: 0, max: 33328, rate: 0.095 }, { min: 33328, max: 64656, rate: 0.1347 }, { min: 64656, max: 105000, rate: 0.166 }, { min: 105000, max: 140000, rate: 0.1762 }, { min: 140000, max: Infinity, rate: 0.19 }]},
   QC: { name: 'Quebec', personalAmount: 18580, brackets: [{ min: 0, max: 53282, rate: 0.14 }, { min: 53282, max: 106548, rate: 0.19 }, { min: 106548, max: 129654, rate: 0.24 }, { min: 129654, max: Infinity, rate: 0.2575 }]},
   SK: { name: 'Saskatchewan', personalAmount: 19491, brackets: [{ min: 0, max: 53463, rate: 0.105 }, { min: 53463, max: 152750, rate: 0.125 }, { min: 152750, max: Infinity, rate: 0.145 }]},
-  YT: { name: 'Yukon', personalAmount: 16129, brackets: [{ min: 0, max: 57375, rate: 0.064 }, { min: 57375, max: 114750, rate: 0.09 }, { min: 114750, max: 177882, rate: 0.109 }, { min: 177882, max: 253414, rate: 0.1293 }, { min: 253414, max: 500000, rate: 0.128 }, { min: 500000, max: Infinity, rate: 0.15 }]}
+  YT: { name: 'Yukon', personalAmount: 16129, brackets: [{ min: 0, max: 57375, rate: 0.064 }, { min: 57375, max: 114750, rate: 0.09 }, { min: 114750, max: 177882, rate: 0.109 }, { min: 177882, max: 500000,   rate: 0.128  }, { min: 500000, max: Infinity, rate: 0.15 }]}
 };
 // 2026 brackets sourced from CRA and TaxTips.ca. Federal lowest bracket reduced to 14% (full year at 14% vs blended 14.5% in 2025).
 const BRACKETS_2026 = {
@@ -694,9 +694,9 @@ const BRACKETS_2026 = {
     { min: 265545, max: Infinity, rate: 0.205  }
   ]},
   MB: { name: 'Manitoba', personalAmount: 15780, brackets: [
-    { min: 0,      max: 47000,    rate: 0.108  },
-    { min: 47000,  max: 100000,   rate: 0.1275 },
-    { min: 100000, max: Infinity, rate: 0.174  }
+    { min: 0,      max: 47564,    rate: 0.108  },
+    { min: 47564,  max: 101200,   rate: 0.1275 },
+    { min: 101200, max: Infinity, rate: 0.174  }
   ]},
   NB: { name: 'New Brunswick', personalAmount: 13664, brackets: [
     { min: 0,      max: 52333,    rate: 0.094 },
@@ -744,8 +744,8 @@ const BRACKETS_2026 = {
     { min: 0,      max: 33928,    rate: 0.095  },
     { min: 33928,  max: 65820,    rate: 0.1347 },
     { min: 65820,  max: 106890,   rate: 0.166  },
-    { min: 106890, max: 142250,   rate: 0.1762 },
-    { min: 142250, max: 200000,   rate: 0.19   },
+    { min: 106890, max: 142520,   rate: 0.1762 },
+    { min: 142520, max: 200000,   rate: 0.19   },
     { min: 200000, max: Infinity, rate: 0.20   }
   ]},
   QC: { name: 'Quebec', personalAmount: 18952, brackets: [
@@ -763,8 +763,7 @@ const BRACKETS_2026 = {
     { min: 0,      max: 58523,    rate: 0.064  },
     { min: 58523,  max: 117045,   rate: 0.09   },
     { min: 117045, max: 181440,   rate: 0.109  },
-    { min: 181440, max: 258482,   rate: 0.1293 },
-    { min: 258482, max: 500000,   rate: 0.128  },
+    { min: 181440, max: 500000,   rate: 0.128  },
     { min: 500000, max: Infinity, rate: 0.15   }
   ]}
 };
