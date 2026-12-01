@@ -28,3 +28,6 @@ Vercel Hobby terms restrict use to personal or non-commercial, and a referral si
 
 ## 2026-12-01: Tax years stay separate
 Each year has its own `BRACKETS`/`PARAMS` entry. 2027 values go in only as CRA publishes them. Until then, published 2027 limits (TFSA, RRSP dollar limit, YMPE) are exposed separately and never mixed into 2026 calculations.
+
+## 2026-12-01: CSP allows inline scripts because Cloudflare injects them
+Production HTML gets Cloudflare's bot-detection snippet (`__CF$cv$params`, different on every request, so it can't be hashed) and the Cloudflare Web Analytics beacon. Blocking them would weaken bot scoring (a past Cloudflare bot rule blocked Googlebot) and disable Cloudflare analytics. So `script-src` has `'unsafe-inline'` plus `static.cloudflareinsights.com`. Our own build still emits no inline scripts (`assetsInlineLimit: 0`), and the CSP still pins third-party origins, denies framing, `object-src` and `base-uri` hijacking. Revisit if Cloudflare offers nonce support or the zone stops injecting scripts.
