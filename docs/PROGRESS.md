@@ -38,7 +38,7 @@ Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 h
 
 ## Next actions (in order)
 1. Vercel MCP is connected (team slug ws-ref, project project-9r14e) and analytics is recording. Check pageviews weekly in METRICS.md. Read Vercel build logs with `vercel inspect <deployment> --logs` (CLI is logged in).
-2. Human checks in docs/TAX-SOURCES.md (Quebec tuition 8% and donation rates, PEI page, CPP 2027 enactment). Add tax year 2027 to the engine when T4127 January 2027 publishes (tax-year-update skill).
+2. Human checks done 2026-12-01 (see TAX-SOURCES). Around 2026-12-15, re-check GSC indexing for /fhsa-calculator/ and the guides (requested 2026-12-01). Add tax year 2027 to the engine when T4127 January 2027 publishes (tax-year-update skill).
 3. Analytics: src/scripts/analytics.ts (event allowlist, hash stripping, no amounts), Vercel Web Analytics now (already enabled on the project; script path /_vercel/insights/script.js is same-origin so the CSP allows it), Ahrefs adapter dormant until the owner shares a data-key. Update the privacy page.
 4. Playwright e2e + axe suite (`e2e/`, `npm run e2e`) and a GitHub Actions CI workflow.
 5. SEO: shorten the 22 titles over 65 chars (province template first) and the 4 long meta descriptions. The seo-cro-specialist audit was interrupted last session: re-run it.
@@ -47,7 +47,7 @@ Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 h
 8. Update the outdated scheduled-task SKILL.md files in the sibling folders.
 
 ## Blocked on owner
-- **Chrome session:** cross-session messages to the `claude --chrome` session were held and expired, because the two sessions run in different permission modes. Approve them there, or start both sessions in the same mode. Needed for GSC data, Revenu Québec checks and dashboard checks.
+- **Chrome:** works in VS Code once the owner adds it with @browser; use "Browser 1" (deviceId e7fcdb75…).
 - **Ahrefs Web Analytics:** create a Web Analytics project for maplesavings.ca in Ahrefs and share the data-key (public) and project ID.
 - **Hosting:** approve the move from Vercel Hobby (non-commercial terms) to Cloudflare Pages ($0, commercial OK), or keep Vercel and accept the risk.
 - **Referral programs:** decide whether to apply for Wealthsimple Super Referrer ($75/referral) and/or the Impact affiliate program (changes the referral arrangement).

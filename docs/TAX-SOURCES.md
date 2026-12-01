@@ -18,11 +18,17 @@ Full per-parameter sources are in the header of `src/lib/tax/params.ts`. This fi
 | 2027 federal (published, not yet in engine) | indexation 2.6%; brackets 60,044 / 120,088 / 186,157 / 265,203; BPA 16,879 max / 15,214 min; CEA $1,540 | …/adjustment-personal-income-tax-benefit-amounts.html |
 | 2027 CPP / EI (not yet in engine) | CPP 5.75% (announced intention; confirm enactment), max $4,209; EI 1.64%, MIE $70,800 (QC 1.29%) | canada.ca CPP and EI rate pages |
 
-## Needs a human browser check (Revenu Québec / PEI block automated fetches)
-- Revenu Québec line 398 / Schedule T: confirm the 8% tuition rate.
-- Revenu Québec line 395: Quebec donation rates (engine uses 20% / 24% / 25.75% top split, unverified).
-- CPP2 2027 rate and maximum (expected 4% / $428); whether the 2027 CPP rate cut is enacted.
-- PEI Finance personal income tax page: 2026 low-income reduction amounts.
+## Verified in the owner's Chrome, 2026-12-01
+| Item | Result | Source |
+|---|---|---|
+| Quebec tuition credit | 8% for fees from 2013 on (20% for older fees); fees must exceed $100/year; carry-forward allowed | revenuquebec.ca line 398 |
+| Quebec donations | 20% on the first $200, then 24% or 25.75%; 5-year carry-forward | revenuquebec.ca line 395 |
+| PEI 2026 | brackets 33,928 / 65,820 / 106,890 / 142,520 / 200,000 at 9.5 / 13.47 / 16.6 / 17.62 / 19 / 20%; BPA $15,000; low-income reduction threshold $23,000; law via Bill 23. Age amount $6,510 (engine approximates provincial age amounts with federal ones) | princeedwardisland.ca provincial personal income tax |
+| CPP 2027 | YMPE $76,700, exemption $3,500, rate 5.75%, max $4,209.00 (self-employed $8,418), shown by CRA without a "proposed" qualifier | canada.ca CPP contribution rates |
+| CPP2 2027 | YAMPE $87,400, 4%, max $428 | canada.ca second additional CPP |
+| Wealthsimple referral terms | $25 each; new clients; $100+ external within 30 days; chequing payout (90 days to open); 180-day hold; referrer needs $100 net deposits; no friends-only clause in adult terms. Page updated Nov 29, 2026 (terms last updated Sep 11, 2026) | help.wealthsimple.com article 19646567019035 |
+
+Nothing still needs a human check, apart from re-checking the Wealthsimple terms monthly.
 
 ## Before adding tax year 2027 to the engine
 Wait for all provincial 2027 indexation (T4127 January 2027), then follow the `tax-year-update` skill. Note BC has paused indexation for 2027–2030.
