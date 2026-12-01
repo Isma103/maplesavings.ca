@@ -10,7 +10,7 @@
 - **FHSA eligibility copy:** now includes a current spouse's or partner's home (calculators, FAQs, guides, account finder).
 - **TFSA guidance:** mentions the $7,500 of new room on January 1, 2027.
 - **Referral fine print:** unified in one place, and now states new clients only, the chequing payout and the 180-day hold.
-- **Security headers:** strict CSP (no inline scripts), nosniff, Referrer-Policy, Permissions-Policy, frame denial; immutable caching for hashed assets.
+- **Security headers:** CSP pinning script origins (inline allowed only because Cloudflare injects bot detection; our build emits none), nosniff, Referrer-Policy, Permissions-Policy, frame denial; immutable caching for hashed assets.
 - **Release gate:** Vercel now builds with `npm run verify`.
 - **Reviewer follow-ups:** PEI +$250 for seniors; an FHSA over-contribution reduces next year's room; donations capped at 75% of net income.
 - **Analytics:** cookieless Vercel Web Analytics (path only); privacy page updated.
