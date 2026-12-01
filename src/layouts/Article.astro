@@ -22,7 +22,7 @@ if (faq.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPag
 <Base title={title} description={description} schema={schema}>
   <article>
     <header class="art-head">
-      <div class="wrap wrap-narrow">
+      <div class="wrap wrap-narrow" data-enter>
         <nav class="crumbs xsmall" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> {path.startsWith('/blog/') ? <><a href="/blog/">Guides</a> <span aria-hidden="true">/</span></> : null} <span>{eyebrow}</span></nav>
         <h1>{h1}</h1>
         <p class="meta xsmall">Updated {updated}{path.startsWith('/blog/') ? ' · Figures from the CRA and Revenu Québec' : ''}</p>
@@ -43,12 +43,12 @@ if (faq.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPag
   {cta && <CtaBand />}
 </Base>
 <style>
-  .art-head { padding-block: clamp(2rem, 1rem + 4vw, 4.5rem) var(--s5); border-bottom: 1px solid var(--line-soft); background: radial-gradient(60% 80% at 90% 0%, #e7efe9, transparent 70%); }
+  .art-head { padding-block: clamp(2rem, 1rem + 4vw, 4.5rem) var(--s5); border-bottom: 1px solid var(--line-soft); background: linear-gradient(180deg, var(--sky-top), var(--paper)); }
   .crumbs { color: var(--ink-3); margin-bottom: var(--s4); }
   .crumbs a { color: var(--ink-2); }
   .art-head h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.4rem); }
   .meta { color: var(--ink-3); margin-top: var(--s4); }
   .art-body { padding-block: var(--s6) var(--s7); }
-  .calc-callout { margin-top: var(--s7); padding: var(--s5); display: flex; gap: var(--s5); align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--forest-tint); border-color: #cfe0d5; }
+  .calc-callout { margin-top: var(--s7); padding: var(--s5); display: flex; gap: var(--s5); align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--forest-tint); border-color: var(--line); }
   .callout-h { font-family: var(--font-serif); font-size: 1.35rem; margin-top: var(--s2); max-width: 28ch; line-height: 1.25; }
 </style>

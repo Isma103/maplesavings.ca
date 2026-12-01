@@ -33,11 +33,20 @@ export function bindMoney(input: HTMLInputElement, range: HTMLInputElement | nul
   };
 }
 
-/** Animate a money figure from its current value; instant under reduced motion. */
-export async function tweenMoney(el: HTMLElement, to: number, format: (n: number) => string = fmt$) {
+/** Animate a money figure from its current value (ease-out, ~350 ms); instant under reduced motion.
+ *  A few lines of requestAnimationFrame instead of a 60 KB animation library. */
+const tweens = new WeakMap<HTMLElement, number>();
+export function tweenMoney(el: HTMLElement, to: number, format: (n: number) => string = fmt$) {
   const from = Number(el.dataset.value ?? 0);
   el.dataset.value = String(to);
+  cancelAnimationFrame(tweens.get(el) ?? 0);
   if (prefersReducedMotion() || Math.abs(to - from) < 1) { el.textContent = format(to); return; }
-  const { animate } = await import('motion');
-  animate(from, to, { duration: 0.35, ease: [0.2, 0.7, 0.2, 1], onUpdate: (v: number) => { el.textContent = format(v); } });
+  const start = performance.now(), dur = 350;
+  const step = (now: number) => {
+    const t = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - t, 3);
+    el.textContent = format(from + (to - from) * e);
+    if (t < 1) tweens.set(el, requestAnimationFrame(step));
+  };
+  tweens.set(el, requestAnimationFrame(step));
 }

@@ -16,7 +16,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <Base title="RRSP Calculator Canada 2026: Tax Savings & Limit" description="Free RRSP calculator for 2026: what your contribution saves in tax in any province, your real cost after tax, and your deduction limit. Deadline March 1, 2027." schema={[faqSchema]}>
   <section class="hero">
     <div class="wrap">
-      <div class="hero-head">
+      <div class="hero-head" data-enter>
         <p class="chip"><span class="dot" aria-hidden="true"></span> Counts for 2026 until March 1, 2027</p>
         <h1>RRSP calculator <span class="yr">2026</span></h1>
         <p class="lede">A Registered Retirement Savings Plan (RRSP) is a savings account for retirement: whatever you put in is subtracted from your taxable income this year. See how much tax that saves you, what it really costs, and how much you can put in.</p>
@@ -34,5 +34,5 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
   .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
   .hero-head .chip { justify-self: start; }
-  .yr { color: var(--forest); font-style: italic; font-weight: 450; }
+  .yr { color: var(--maple); font-style: normal; font-weight: inherit; }
 </style>

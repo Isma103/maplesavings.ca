@@ -2,18 +2,41 @@
 import Logo from './Logo.astro';
 import { NAV, CALCULATORS, PROVINCE_LINKS } from '../lib/site';
 const path = Astro.url.pathname;
+const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.href)) || PROVINCE_LINKS.some((p) => path === p.href);
 ---
 <header class="site-header">
   <div class="wrap bar">
     <a href="/" class="brand" aria-label="MapleSavings home"><Logo /></a>
     <nav class="desktop-nav" aria-label="Main">
       <ul>
+        <li class="has-menu">
+          <button class="nav-btn" type="button" aria-expanded="false" aria-controls="calc-menu" data-current={calcActive ? 'true' : undefined}>
+            Calculators
+            <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div class="mega" id="calc-menu" hidden>
+            <div class="mega-calcs">
+              <p class="eyebrow">Calculators</p>
+              <ul>
+                {CALCULATORS.map((c) => (
+                  <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span><span><b>{c.name}</b><small>{c.blurb}</small></span></a></li>
+                ))}
+              </ul>
+            </div>
+            <div class="mega-prov">
+              <p class="eyebrow">By province and territory</p>
+              <ul>
+                {PROVINCE_LINKS.map((p) => <li><a href={p.href} aria-current={path === p.href ? 'page' : undefined}>{p.name}</a></li>)}
+              </ul>
+            </div>
+          </div>
+        </li>
         {NAV.map((item) => (
-          <li><a href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a></li>
+          <li><a class="nav-link" href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a></li>
         ))}
       </ul>
     </nav>
-    <a class="btn header-cta" href="/#estimate">See my tax savings</a>
+    <a class="btn header-cta" href="/#plan">Build my plan</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu">
       <span class="visually-hidden">Open menu</span>
       <span class="bars" aria-hidden="true"><span></span><span></span></span>
@@ -21,14 +44,10 @@ const path = Astro.url.pathname;
   </div>
   <div class="mobile-menu" id="mobile-menu" hidden>
     <div class="wrap mm-inner">
-      <p class="eyebrow">Start here</p>
-      <ul class="mm-list">
-        <li><a href="/#estimate">See my tax savings</a></li>
-        <li><a href="/#which-account">Which account is right for me?</a></li>
-      </ul>
+      <a class="btn btn-lg btn-block" href="/#plan">Build my plan <span class="arrow" aria-hidden="true">→</span></a>
       <p class="eyebrow">Calculators</p>
       <ul class="mm-list">
-        {CALCULATORS.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+        {CALCULATORS.map((c) => <li><a href={c.href}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span>{c.name}</a></li>)}
       </ul>
       <p class="eyebrow">By province</p>
       <ul class="mm-provinces">
@@ -36,6 +55,7 @@ const path = Astro.url.pathname;
       </ul>
       <p class="eyebrow">Learn</p>
       <ul class="mm-list">
+        <li><a href="/#which-account">Which account is right for me?</a></li>
         <li><a href="/blog/">Guides</a></li>
         <li><a href="/methodology/">How we calculate</a></li>
         <li><a href="/about/">About</a></li>
@@ -45,6 +65,8 @@ const path = Astro.url.pathname;
 </header>
 
 <script>
+  const header = document.querySelector<HTMLElement>('.site-header');
+  // Mobile full-screen menu
   const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
   const menu = document.getElementById('mobile-menu');
   if (btn && menu) {
@@ -58,29 +80,64 @@ const path = Astro.url.pathname;
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
     menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
   }
+  // Desktop "Calculators" disclosure menu: click or keyboard opens it; Escape, outside click or leaving it closes it.
+  const navBtn = document.querySelector<HTMLButtonElement>('.nav-btn');
+  const mega = document.getElementById('calc-menu');
+  if (navBtn && mega) {
+    const item = navBtn.parentElement!;
+    const set = (open: boolean) => { navBtn.setAttribute('aria-expanded', String(open)); mega.hidden = !open; };
+    navBtn.addEventListener('click', () => set(mega.hidden));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mega.hidden) { set(false); navBtn.focus(); } });
+    document.addEventListener('click', (e) => { if (!item.contains(e.target as Node)) set(false); });
+    item.addEventListener('focusout', (e) => { if (!item.contains(e.relatedTarget as Node | null)) set(false); });
+  }
+  // A hairline under the bar once the page scrolls
+  if (header) {
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
 </script>
 
 <style>
-  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(247, 245, 240, 0.97); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line-soft); }
-  .bar { display: flex; align-items: center; gap: var(--s5); min-height: 68px; }
+  .site-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: saturate(1.5) blur(14px); -webkit-backdrop-filter: saturate(1.5) blur(14px); border-bottom: 1px solid transparent; transition: border-color 200ms var(--ease); }
+  .site-header.scrolled { border-bottom-color: var(--line-soft); }
+  .bar { display: flex; align-items: center; gap: var(--s5); min-height: 72px; }
   .brand { text-decoration: none; margin-right: auto; display: inline-flex; min-height: 44px; align-items: center; }
-  .desktop-nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
-  .desktop-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.8rem; border-radius: var(--r-sm); color: var(--ink-2); font-weight: 650; font-size: var(--fs-sm); text-decoration: none; transition: color 140ms, background-color 140ms; }
-  .desktop-nav a:hover { color: var(--ink); background: var(--paper-sunk); }
-  .desktop-nav a[aria-current='page'] { color: var(--forest); }
+  .desktop-nav > ul { display: flex; gap: 0.15rem; list-style: none; margin: 0; padding: 0; align-items: center; }
+  .nav-link, .nav-btn { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.85rem; border: 0; background: none; border-radius: 999px; color: var(--ink-2); font: 600 var(--fs-sm)/1 var(--font-sans); text-decoration: none; cursor: pointer; transition: color 140ms var(--ease), background-color 140ms var(--ease); }
+  .nav-link:hover, .nav-btn:hover, .nav-btn[aria-expanded='true'] { color: var(--ink); background: var(--paper-sunk); }
+  .nav-link[aria-current='page'], .nav-btn[data-current] { color: var(--ink); }
+  .nav-link[aria-current='page']::after, .nav-btn[data-current]::after { content: ''; position: absolute; left: 0.85rem; right: 0.85rem; bottom: 6px; height: 2px; border-radius: 2px; background: var(--maple); }
+  .nav-btn svg { transition: transform 200ms var(--ease-out); }
+  .nav-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .has-menu { position: relative; }
+  .mega { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-38%); width: min(860px, 92vw); display: grid; grid-template-columns: 1.35fr 1fr; gap: var(--s6); padding: var(--s6); background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r-lg); box-shadow: 0 30px 60px -24px rgba(28, 23, 19, 0.35); animation: mega-in 220ms var(--ease-out); }
+  @keyframes mega-in { from { opacity: 0; transform: translate(-38%, -6px); } to { opacity: 1; transform: translate(-38%, 0); } }
+  .mega ul { list-style: none; margin: var(--s3) 0 0; padding: 0; }
+  .mega-calcs a { display: flex; gap: var(--s3); align-items: flex-start; padding: 0.6rem 0.75rem; margin-inline: -0.75rem; border-radius: var(--r-sm); text-decoration: none; color: var(--ink); transition: background-color 140ms var(--ease); }
+  .mega-calcs a:hover, .mega-calcs a[aria-current='page'] { background: var(--paper); color: var(--ink); }
+  .mega-calcs b { display: block; font-weight: 650; font-size: var(--fs-sm); }
+  .mega-calcs small { display: block; color: var(--ink-3); font-size: var(--fs-xs); line-height: 1.45; }
+  .mega-prov ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
+  .mega-prov a { display: flex; align-items: center; min-height: 36px; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 550; text-decoration: none; }
+  .mega-prov a:hover { color: var(--maple-ink); }
+  .mdot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 0.4rem; }
+  .mdot-maple { background: var(--maple); } .mdot-rrsp { background: var(--rrsp); } .mdot-fhsa { background: var(--fhsa); } .mdot-tfsa { background: var(--tfsa); }
   .header-cta { min-height: 44px; padding-block: 0.5rem; }
-  .menu-btn { display: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); cursor: pointer; align-items: center; justify-content: center; }
+  .menu-btn { display: none; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); cursor: pointer; align-items: center; justify-content: center; }
   .bars { display: grid; gap: 6px; width: 18px; }
-  .bars span { display: block; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 200ms var(--ease); }
+  .bars span { display: block; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 220ms var(--ease-out); }
   .menu-btn[aria-expanded='true'] .bars span:first-child { transform: translateY(4px) rotate(45deg); }
   .menu-btn[aria-expanded='true'] .bars span:last-child { transform: translateY(-4px) rotate(-45deg); }
-  .mobile-menu { position: fixed; inset: 68px 0 0 0; background: var(--paper); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line-soft); }
+  .mobile-menu { position: fixed; inset: 72px 0 0 0; background: var(--paper); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line-soft); }
   .mm-inner { padding-block: var(--s5) var(--s8); display: grid; gap: var(--s3); }
-  .mm-inner .eyebrow { margin-top: var(--s4); }
+  .mm-inner .eyebrow { margin-top: var(--s5); }
   .mm-list, .mm-provinces { list-style: none; margin: 0; padding: 0; }
-  .mm-list a { display: flex; align-items: center; min-height: 48px; font-family: var(--font-serif); font-size: 1.35rem; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-soft); }
+  .mm-list a { display: flex; align-items: center; gap: var(--s3); min-height: 52px; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: 1.3rem; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-soft); }
+  .mm-list .mdot { margin-top: 0; }
   .mm-provinces { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
-  .mm-provinces a { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-weight: 600; text-decoration: none; }
+  .mm-provinces a { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-weight: 550; text-decoration: none; }
   @media (max-width: 960px) {
     .desktop-nav { display: none; }
     .menu-btn { display: inline-flex; }

@@ -33,20 +33,17 @@ export const PROVINCE_SLUGS: Record<Province, string> = {
 export const PROVINCE_LINKS = PROVINCES.map((code) => ({ code, name: PROVINCE_NAMES[code], href: `/${PROVINCE_SLUGS[code]}/` }));
 
 export const CALCULATORS = [
-  { href: '/', name: 'RRSP + FHSA tax savings', short: 'Tax savings', blurb: 'See what this year’s contributions take off your tax bill, bracket by bracket.' },
-  { href: '/rrsp-calculator/', name: 'RRSP calculator', short: 'RRSP', blurb: 'Your RRSP deduction limit, tax refund and the cost of each contribution after tax.' },
-  { href: '/fhsa-calculator/', name: 'FHSA calculator', short: 'FHSA', blurb: 'Contribution room, carry-forward and the tax your FHSA deduction saves.' },
-  { href: '/take-home-pay/', name: 'Take-home pay', short: 'Take-home pay', blurb: 'Net pay after tax, CPP or QPP, EI and QPIP, per year, month and pay cheque.' },
-  { href: '/tax-refund/', name: 'Tax refund estimator', short: 'Tax refund', blurb: 'Estimate your refund or balance owing with income, deductions and credits.' },
-  { href: '/capital-gains/', name: 'Capital gains tax', short: 'Capital gains', blurb: 'Tax on a gain from stocks, ETFs, crypto or property at the 50% inclusion rate.' },
-  { href: '/investment-calculator/', name: 'Investment growth', short: 'Investment growth', blurb: 'Compound growth with regular contributions, and what a target takes.' },
+  { href: '/', name: 'RRSP + FHSA tax savings', short: 'Tax savings', tag: 'maple', blurb: 'See what this year’s contributions take off your tax bill, bracket by bracket.' },
+  { href: '/rrsp-calculator/', name: 'RRSP calculator', short: 'RRSP', tag: 'rrsp', blurb: 'Your RRSP deduction limit, tax refund and the cost of each contribution after tax.' },
+  { href: '/fhsa-calculator/', name: 'FHSA calculator', short: 'FHSA', tag: 'fhsa', blurb: 'Contribution room, carry-forward and the tax your FHSA deduction saves.' },
+  { href: '/take-home-pay/', name: 'Take-home pay', short: 'Take-home pay', tag: 'maple', blurb: 'Net pay after tax, CPP or QPP, EI and QPIP, per year, month and pay cheque.' },
+  { href: '/tax-refund/', name: 'Tax refund estimator', short: 'Tax refund', tag: 'maple', blurb: 'Estimate your refund or balance owing with income, deductions and credits.' },
+  { href: '/capital-gains/', name: 'Capital gains tax', short: 'Capital gains', tag: 'tfsa', blurb: 'Tax on a gain from stocks, ETFs, crypto or property at the 50% inclusion rate.' },
+  { href: '/investment-calculator/', name: 'Investment growth', short: 'Investment growth', tag: 'tfsa', blurb: 'Compound growth with regular contributions, and what a target takes.' },
 ] as const;
 
 export const NAV = [
   { href: '/#which-account', label: 'Which account?' },
-  { href: '/rrsp-calculator/', label: 'RRSP' },
-  { href: '/fhsa-calculator/', label: 'FHSA' },
-  { href: '/take-home-pay/', label: 'Take-home pay' },
-  { href: '/tax-refund/', label: 'Tax refund' },
   { href: '/blog/', label: 'Guides' },
+  { href: '/methodology/', label: 'How we calculate' },
 ];

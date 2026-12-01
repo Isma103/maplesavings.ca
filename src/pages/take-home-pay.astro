@@ -18,7 +18,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <Base title="Take-Home Pay Calculator Canada 2026" description="Free 2026 take-home pay calculator for every province: net salary after federal and provincial tax, CPP or QPP, EI and QPIP, per year, month and pay cheque." schema={[faqSchema]}>
   <section class="hero">
     <div class="wrap">
-      <div class="hero-head">
+      <div class="hero-head" data-enter>
         <h1>Take-home pay calculator <span class="yr">2026</span></h1>
         <p class="lede">What actually lands in your account, after income tax, CPP or QPP, EI and QPIP. Uses 2026 CRA and Revenu Québec rates for every province and territory.</p>
       </div>
@@ -108,25 +108,25 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <style>
   .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
   .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
-  .yr { color: var(--forest); font-style: italic; font-weight: 450; }
+  .yr { color: var(--maple); font-style: normal; font-weight: inherit; }
   .thp { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--s5); align-items: start; }
   .thp-in { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s5); }
-  .thp-out { background: radial-gradient(120% 90% at 100% 0%, #1d3a2c 0%, var(--night) 60%); color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
+  .thp-out { background: radial-gradient(120% 90% at 100% 0%, var(--night-glow) 0%, var(--night) 60%); color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
   .r-label { color: var(--night-ink-2); font-weight: 650; font-size: var(--fs-sm); }
   .big { font-size: var(--fs-money); line-height: 1; margin: var(--s3) 0 var(--s5); color: #fff; }
-  .periods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #2a3d33; border: 1px solid #2a3d33; border-radius: var(--r-md); overflow: hidden; margin-bottom: var(--s5); }
+  .periods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--night-line-solid); border: 1px solid var(--night-line-solid); border-radius: var(--r-md); overflow: hidden; margin-bottom: var(--s5); }
   .periods div { background: var(--night-2); padding: var(--s3) var(--s4); display: grid; }
   .periods span { font-size: var(--fs-xs); color: var(--night-ink-2); font-weight: 600; }
   .periods b { color: #fff; font-size: var(--fs-lg); }
-  .where { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #2a3d33; }
+  .where { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--night-line-solid); }
   .where span { display: block; height: 100%; transition: width 450ms var(--ease); }
-  .w-net, .k-net { background: #9fd2b4; } .w-fed, .k-fed { background: #e8b04a; } .w-prov, .k-prov { background: #e07a5f; } .w-pay, .k-pay { background: #7c9cbf; }
+  .w-net, .k-net { background: var(--night-good); } .w-fed, .k-fed { background: var(--fhsa); } .w-prov, .k-prov { background: var(--night-accent); } .w-pay, .k-pay { background: var(--night-sky); }
   .rows { list-style: none; margin: var(--s4) 0 0; padding: 0; font-size: var(--fs-sm); }
-  .rows li { display: flex; justify-content: space-between; gap: var(--s3); padding: 0.55rem 0; border-bottom: 1px solid #23342b; color: var(--night-ink-2); }
+  .rows li { display: flex; justify-content: space-between; gap: var(--s3); padding: 0.55rem 0; border-bottom: 1px solid var(--night-line); color: var(--night-ink-2); }
   .rows b { color: #fff; }
   .rows .sum { border-bottom: 0; color: #fff; font-weight: 650; }
   .k { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.55rem; }
   .fine { font-size: var(--fs-xs); color: var(--night-ink-2); margin-top: var(--s3); }
-  .fine a { color: #9fd2b4; }
+  .fine a { color: var(--night-good); }
   @media (max-width: 900px) { .thp { grid-template-columns: minmax(0, 1fr); } .periods { grid-template-columns: 1fr 1fr; } }
 </style>

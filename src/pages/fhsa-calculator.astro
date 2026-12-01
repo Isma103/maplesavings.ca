@@ -21,7 +21,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <Base title="FHSA Calculator 2026: Room & Tax Savings" description="Free FHSA calculator for 2026: your contribution room with carry-forward, lifetime room left, and the tax your deduction saves. Deadline December 31." schema={[faqSchema]}>
   <section class="hero">
     <div class="wrap">
-      <div class="hero-head">
+      <div class="hero-head" data-enter>
         <p class="chip chip-maple"><span class="dot" aria-hidden="true"></span> Contributions must be in by December 31, 2026</p>
         <h1>FHSA calculator <span class="yr">2026</span></h1>
         <p class="lede">See how much less tax you’d pay by putting money in a First Home Savings Account this year, and how much room you have.</p>
@@ -47,8 +47,8 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
   .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
   .hero-head .chip { justify-self: start; }
-  .yr { color: var(--forest); font-style: italic; font-weight: 450; }
-  .explain { margin-top: var(--s2); padding: var(--s4) var(--s5); border-radius: 14px; background: #fbf4e2; border: 1px solid #efe2bd; }
+  .yr { color: var(--maple); font-style: normal; font-weight: inherit; }
+  .explain { margin-top: var(--s2); padding: var(--s4) var(--s5); border-radius: 14px; background: var(--fhsa-tint); border: 1px solid #f3dcae; }
   .explain-h { font-weight: 750; margin-bottom: var(--s2); }
   .explain ul { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--s2); color: var(--ink-2); font-size: var(--fs-sm); }
   .explain b { color: var(--ink); }

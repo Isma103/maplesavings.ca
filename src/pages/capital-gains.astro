@@ -14,7 +14,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <Base title="Capital Gains Tax Calculator Canada 2026" description="Estimate the tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026 at the 50% inclusion rate, and how an RRSP deduction offsets it." schema={[faqSchema]}>
   <section class="hero">
     <div class="wrap">
-      <div class="hero-head">
+      <div class="hero-head" data-enter>
         <h1>Capital gains tax calculator <span class="yr">2026</span></h1>
         <p class="lede">Half of your gain is taxed, at your own marginal rate. Enter your gain and your other income to see the tax, what you keep, and how an RRSP contribution changes it.</p>
       </div>
@@ -78,17 +78,17 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <style>
   .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
   .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
-  .yr { color: var(--forest); font-style: italic; font-weight: 450; }
+  .yr { color: var(--maple); font-style: normal; font-weight: inherit; }
   .cg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
   .cg-in { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s5); }
-  .cg-out { background: radial-gradient(120% 90% at 100% 0%, #1d3a2c 0%, var(--night) 60%); color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
+  .cg-out { background: radial-gradient(120% 90% at 100% 0%, var(--night-glow) 0%, var(--night) 60%); color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
   .r-label { color: var(--night-ink-2); font-weight: 650; font-size: var(--fs-sm); }
   .big { font-size: var(--fs-money); line-height: 1; margin: var(--s3) 0; color: #fff; }
   .r-sub { color: var(--night-ink-2); margin-bottom: var(--s4); }
   .rows { list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); }
-  .rows li { display: flex; justify-content: space-between; gap: var(--s3); padding: 0.55rem 0; border-bottom: 1px solid #23342b; color: var(--night-ink-2); }
+  .rows li { display: flex; justify-content: space-between; gap: var(--s3); padding: 0.55rem 0; border-bottom: 1px solid var(--night-line); color: var(--night-ink-2); }
   .rows b { color: #fff; }
   .fine { font-size: var(--fs-xs); color: var(--night-ink-2); margin-top: var(--s3); }
-  .fine a { color: #9fd2b4; }
+  .fine a { color: var(--night-good); }
   @media (max-width: 860px) { .cg { grid-template-columns: minmax(0, 1fr); } }
 </style>
