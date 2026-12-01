@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 2026-12-01: Financial accuracy fixes (Codex audit + independent validation)
+## 2026-12-01: Financial accuracy fixes (Codex audit + independent validation), live at 680f9cc
 - **FHSA room calculator:** replays each year, with the $8,000 carry-forward cap and RRSP transfers counted. Previously a lifetime total could restore expired room and invite an $8,000 over-contribution. It now flags a past over-contribution.
 - **RRSP savings:** an optional deduction-limit field caps the deduction. Without it, savings are labelled "if you have the RRSP room", with a first-job warning. The homepage estimate explains the same thing.
 - **Credit ordering:** Ontario's dividend and donation credits can no longer erase the health premium. The order is credits → surtax → dividend credit → reductions → premium.
@@ -12,7 +12,10 @@
 - **Referral fine print:** unified in one place, and now states new clients only, the chequing payout and the 180-day hold.
 - **Security headers:** strict CSP (no inline scripts), nosniff, Referrer-Policy, Permissions-Policy, frame denial; immutable caching for hashed assets.
 - **Release gate:** Vercel now builds with `npm run verify`.
-- **Tests:** 35 → 54. Two tests that had endorsed wrong results were replaced.
+- **Reviewer follow-ups:** PEI +$250 for seniors; an FHSA over-contribution reduces next year's room; donations capped at 75% of net income.
+- **Analytics:** cookieless Vercel Web Analytics (path only); privacy page updated.
+- **SEO:** titles shortened (26 → 2 length warnings).
+- **Tests:** 35 → 56. Two tests that had endorsed wrong results were replaced.
 
 ## 2026-12-01: Claude Code operating setup (2fb67f7)
 CLAUDE.md, subagents, skills, hooks and the `check-dist` gate.

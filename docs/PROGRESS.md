@@ -2,10 +2,13 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
-## Current state (2026-12-01, session 2)
-- Codex financial audit (`../maplesavings-site-audit/CODEX-TAX-REVIEW.md`): all 7 findings independently validated (6 confirmed, PEI partly) and fixed, plus 2 new ones (BC 2025 brackets, federal 33% donation split). See CHANGELOG.md, DECISIONS.md and docs/TAX-SOURCES.md. Tests: 54 passing.
-- Also done: referral fine print centralized (`REFERRAL_FINE_PRINT`), CSP and security headers in vercel.json (scripts are never inlined: `assetsInlineLimit: 0`), Vercel build command is now `npm run verify`.
-- Deploy status: see the latest CHANGELOG entry and git log. If the last commit is not on origin/main, run the deploy-maplesavings skill.
+## Current state (2026-12-01, session 2, all live at 680f9cc)
+- Codex audit: all 7 findings validated against official sources and fixed, plus 2 the reviewer found (BC 2025 brackets, federal 33% donation split) and its follow-up notes (PEI senior add-on, FHSA room after an over-contribution, 75% donation cap). The tax reviewer gave PASS WITH NOTES; those notes are now fixed. 56 tests.
+- Live and verified on production (2026-12-01): all pages 200, 0 console errors on 8 pages, FHSA ledger $8,000 (Codex case), ON dividends $0/$300, referral rel=sponsored, security headers present.
+- Analytics: Vercel Web Analytics script loads (same-origin; URL reduced to path). Cloudflare Web Analytics is also on (zone auto-injection); its beacon already strips the query and hash. Vercel sends no pageview under Playwright (automation detected); confirm in the Vercel dashboard after real visits.
+- CSP: Cloudflare injects a per-request bot snippet, so script-src needs 'unsafe-inline' (DECISIONS.md).
+- Vercel build command = npm run verify (typecheck now runs astro sync first; the first deploy failed on a clean checkout and production correctly kept the old build).
+- Vercel tooling for the owner: CLI 68.2.0 logged in as contactismailchahdi-1888; vercel-plugin installed (Claude Code + VS Code, loads after restart); Vercel MCP added at user scope (needs /mcp authentication).
 
 ## Key findings (verified 2026-12-01, don't redo)
 - **Hosting risk:** Vercel Terms §4 restrict Hobby to "personal or non-commercial use" and allow projects to be shut down without notice. A referral-income site is commercial. The $0 fix is to move to Cloudflare Pages/Workers (commercial use allowed). The owner must authorize this (Cloudflare Git connection plus DNS).
@@ -34,7 +37,7 @@ Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 h
 - Old `frontend-design` SKILL.md in `Downloads/Website buidling for tax calculation/` isn't installed and overlaps taste-skill. Not adopted (it conflicts with the kept brand; decision D5).
 
 ## Next actions (in order)
-1. If not yet done: push, verify production (headers present, CSP shows no console errors, calculators work). Roll back with git revert if the CSP breaks anything.
+1. Check the Vercel dashboard for Web Analytics pageviews (after restart, the Vercel MCP or plugin can read the project). Read Vercel build logs with `vercel inspect <deployment> --logs` (CLI is logged in).
 2. Human checks in docs/TAX-SOURCES.md (Quebec tuition 8% and donation rates, PEI page, CPP 2027 enactment). Add tax year 2027 to the engine when T4127 January 2027 publishes (tax-year-update skill).
 3. Analytics: src/scripts/analytics.ts (event allowlist, hash stripping, no amounts), Vercel Web Analytics now (already enabled on the project; script path /_vercel/insights/script.js is same-origin so the CSP allows it), Ahrefs adapter dormant until the owner shares a data-key. Update the privacy page.
 4. Playwright e2e + axe suite (`e2e/`, `npm run e2e`) and a GitHub Actions CI workflow.
