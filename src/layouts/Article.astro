@@ -13,6 +13,8 @@ interface Props {
   eyebrow?: string;
   /** The day the text last changed, as YYYY-MM-DD. Shown under the headline and given to search engines. */
   updated?: string;
+  /** The day the page first went up, as YYYY-MM-DD, when it is known for certain. */
+  published?: string;
   faq?: { q: string; a: string }[];
   path: string;
   cta?: boolean;
@@ -21,15 +23,16 @@ interface Props {
   /** The side box: which tool this page hands the reader to. Defaults to the home planner. */
   callout?: { title: string; body: string; href: string; label: string };
 }
-const { title, description, h1, eyebrow = 'Guide', faq = [], path, cta = true, when } = Astro.props;
+const { title, description, h1, eyebrow = 'Guide', faq = [], path, cta = true, when, published } = Astro.props;
 const callout = Astro.props.callout ?? { title: 'See what this means for you', body: 'One sentence about you, and the plan that follows: which account to use first and what it does to your tax.', href: '/#plan', label: 'Make my plan' };
 const updated = Astro.props.updated ?? UPDATED[path];
 if (!updated) throw new Error(`${path}: no updated date (give one, or add the page to src/lib/updated.ts)`);
 const updatedLong = longDate(updated);
 const url = `https://maplesavings.ca${path}`;
 const guide = path.startsWith('/blog/');
-const schema: object[] = [
-  { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description, dateModified: updated, image: 'https://maplesavings.ca/og-image.png', author: { '@type': 'Organization', name: 'MapleSavings', url: 'https://maplesavings.ca/about/' }, publisher: { '@type': 'Organization', name: 'MapleSavings', logo: { '@type': 'ImageObject', url: 'https://maplesavings.ca/favicon.svg' } }, mainEntityOfPage: url },
+// Guides are articles; the about, method and legal pages are plain web pages (Base gives them a WebPage node)
+const schema: object[] = !guide ? [] : [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description, ...(published ? { datePublished: published } : {}), dateModified: updated, image: 'https://maplesavings.ca/og-image.png', author: { '@type': 'Organization', name: 'MapleSavings', url: 'https://maplesavings.ca/about/' }, publisher: { '@type': 'Organization', name: 'MapleSavings', logo: { '@type': 'ImageObject', url: 'https://maplesavings.ca/favicon.svg' } }, mainEntityOfPage: url },
 ];
 if (faq.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) });
 const crumbs = [{ href: '/', label: 'Home' }, ...(guide ? [{ href: '/blog/', label: 'Guides' }] : []), { label: eyebrow }];

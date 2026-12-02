@@ -362,6 +362,23 @@ test('the plan leads to one next step: the button sits under the first step, bef
   await expect(page.locator('.plan-ws')).toContainText('Is my money protected?');
 });
 
+test('a room figure that changes the account says so where it was typed, and the field stays to correct it', async ({ page }) => {
+  await page.goto('/');
+  const note = page.locator('[data-s="roomSwitch"]');
+  await expect(note).toBeHidden();
+  await say(page, '#r-fhsa', '0');
+  await expect(note).toBeVisible();
+  await expect(note).toContainText('now starts with a TFSA');
+  await expect(note.locator('a[href="#plan"]')).toBeVisible();
+  await expect(page.locator('#r-fhsa')).toBeVisible();
+  // Clearing it brings the FHSA back, and the note follows
+  await say(page, '#r-fhsa', '');
+  await expect(note).toContainText('now starts with an FHSA');
+  // Any other change takes the note away
+  await page.locator('#s-province').selectOption('AB');
+  await expect(note).toBeHidden();
+});
+
 test('no beginner is greeted by a $0 headline, and flexible money is not steered to an RRSP', async ({ page }) => {
   await page.goto('/');
   // A student with no income saving for anything: the headline is what goes in, not "$0"
@@ -486,7 +503,7 @@ test.describe('wording that depends on the date', () => {
   test('the deadline guides follow the calendar like the calculators', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-02T10:00:00'));
     await page.goto('/blog/fhsa-deadline/');
-    await expect(page.locator('.masthead .chip')).toHaveText(/Deposits for 2026 must be in by December 31, 2026/);
+    await expect(page.locator('.masthead .chip')).toHaveText(/2026 deposits due by December 31/);
     await expect(page.locator('.art-body blockquote')).toContainText('has to be in the account by December 31, 2026');
     await page.goto('/blog/rrsp-tfsa-fhsa-limits/');
     await expect(page.locator('.art-body > .prose')).toContainText('can go on your 2026 return, up to your deduction limit. Bank transfers');
@@ -753,7 +770,7 @@ test('the phone menu works on a small, short phone too @webkit', async ({ page, 
   await page.locator('.menu-btn').click();
   const menu = (await page.locator('#mobile-menu').boundingBox())!;
   expect(menu.y + menu.height).toBeGreaterThanOrEqual(478);
-  expect(await reachable(page, '#mobile-menu a[href="/"]')).toBe(true);
+  expect(await reachable(page, '#mobile-menu a[href="/#plan"]')).toBe(true);
   await page.locator('#mobile-menu a[href="/yukon/"]').scrollIntoViewIfNeeded();
   expect(await reachable(page, '#mobile-menu a[href="/yukon/"]')).toBe(true);
   // The button closes it again

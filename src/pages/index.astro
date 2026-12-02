@@ -146,7 +146,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   </section>
 
   <section class="section" aria-label="Frequently asked questions">
-    <div class="wrap"><Faq items={faq} title="Good questions to ask" /></div>
+    <div class="wrap"><Faq items={faq} title="Good questions to ask" more={[{ href: '/blog/fhsa-deadline/', label: 'The FHSA deadline, explained' }, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' }, { href: '/blog/', label: 'All guides' }]} /></div>
   </section>
 
   <CtaBand title="Ready when you are" body="Open an FHSA, RRSP or TFSA online in a few minutes, keep it as cash while you learn, and claim the tax break when you file." />
@@ -270,6 +270,8 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     .acc dl div:nth-child(3) { display: none; }
     /* Provinces: two columns of name and figure */
     .prov-grid { grid-template-columns: 1fr 1fr; }
+    .prov-grid li { display: flex; }
+    .prov-grid a { flex: 1; align-content: space-between; }
     .prov-grid a { min-height: 52px; padding: 0.5rem 0.75rem; font-size: var(--fs-xs); }
   }
   @media (max-width: 560px) {

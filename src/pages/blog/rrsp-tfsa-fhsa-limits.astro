@@ -32,6 +32,7 @@ const r = pick(rrspNow);
 const f = pick(fhsaNow);
 
 const faq = [
+  { q: `What is the RRSP limit for ${Y}?`, a: `<p>${money(L.rrspDollar)}. That’s the most new RRSP room anyone gets for ${Y}. Your own new room is 18% of your ${Y - 1} earned income, up to that figure, minus any pension adjustment from a workplace plan. Room you didn’t use before is added on top. For ${N} the limit is ${money(rrspNext)}.</p>` },
   { q: `What is the RRSP limit for ${N}?`, a: `<p>${money(rrspNext)}. That’s the most new RRSP room anyone can get for ${N}. Your own new room is 18% of your ${Y} earned income, up to that figure, minus any pension adjustment from a workplace plan. Room you didn’t use before is added on top.</p>` },
   { q: `What is the TFSA limit for ${N}?`, a: `<p>${money(tfsaNext)}, up from ${money(L.tfsa)} in ${Y}. It’s added to your room on January 1, ${N}, on top of any room you haven’t used.</p>` },
   { q: `What is the RRSP deadline for the ${Y} tax year?`, a: `<p>${D.rrsp.label}. Contributions made from January 1, ${Y} to that day that you haven’t already deducted on your ${Y - 1} return can go on your ${Y} return, up to your deduction limit.</p>` },
@@ -40,26 +41,28 @@ const faq = [
 ];
 ---
 <Article
-  title={`RRSP & TFSA Limits ${N}: ${money(rrspNext)} and ${money(tfsaNext)}`}
-  description={`The ${N} RRSP limit is ${money(rrspNext)} and the TFSA limit ${money(tfsaNext)}. Plus the FHSA limits and the deadlines for the ${Y} tax year, in plain English.`}
+  title={`RRSP, TFSA & FHSA Limits for ${Y} and ${N}`}
+  description={`RRSP limit: ${money(L.rrspDollar)} for ${Y}, ${money(rrspNext)} for ${N}. TFSA: ${money(L.tfsa)} for ${Y}, ${money(tfsaNext)} for ${N}. Plus the FHSA limits and the ${Y} deadlines.`}
+  published="2026-12-02"
   h1={`RRSP, TFSA and FHSA limits for ${Y} and ${N}`}
   path="/blog/rrsp-tfsa-fhsa-limits/"
   eyebrow="Limits and deadlines"
   faq={faq}
   callout={{ title: 'Which account first?', body: 'Limits tell you the most you can put in. The plan on the home page tells you where your money does the most, from one sentence about you.', href: '/#plan', label: 'Make my plan' }}
 >
-  <p>Each of the three registered accounts has a yearly limit, set by the federal government. The RRSP limit rises with average wages and the TFSA limit with inflation (in $500 steps); the FHSA’s never changes. Here are the figures the Canada Revenue Agency has published, with what each one means for you.</p>
+  <p>Each of the three registered accounts has a yearly limit, set by the federal government. For {Y} the RRSP limit is {money(L.rrspDollar)} and the TFSA limit {money(L.tfsa)}; for {N} they are {money(rrspNext)} and {money(tfsaNext)}. The RRSP limit rises with average wages and the TFSA limit with inflation (in $500 steps); the FHSA’s never changes. Here are the figures the Canada Revenue Agency has published, with what each one means for you.</p>
 
   <div class="table-wrap" tabindex="0" role="region" aria-label="Limits by year">
     <table>
-      <thead><tr><th scope="col">Account</th><th scope="col">{Y}</th><th scope="col">{N}</th><th scope="col">Deadline for {Y}</th></tr></thead>
+      <thead><tr><th scope="col">Account</th><th scope="col">{Y}</th><th scope="col">{N}</th></tr></thead>
       <tbody>
-        <tr><td>RRSP (most new room anyone gets)</td><td>{money(L.rrspDollar)}</td><td>{money(rrspNext)}</td><td>{D.rrsp.label}</td></tr>
-        <tr><td>TFSA (new room each year)</td><td>{money(L.tfsa)}</td><td>{money(tfsaNext)}</td><td>None</td></tr>
-        <tr><td>FHSA (each year; {money(L.fhsaLifetime)} in total)</td><td>{money(L.fhsaAnnual)}</td><td>{money(L.fhsaAnnual)}</td><td>{D.fhsa.label}</td></tr>
+        <tr><td>RRSP (most new room anyone gets)</td><td>{money(L.rrspDollar)}</td><td>{money(rrspNext)}</td></tr>
+        <tr><td>TFSA (new room each year)</td><td>{money(L.tfsa)}</td><td>{money(tfsaNext)}</td></tr>
+        <tr><td>FHSA (each year; {money(L.fhsaLifetime)} in total)</td><td>{money(L.fhsaAnnual)}</td><td>{money(L.fhsaAnnual)}</td></tr>
       </tbody>
     </table>
   </div>
+  <p>Deadlines for the {Y} tax year: FHSA deposits by {D.fhsa.label}, RRSP deposits by {D.rrsp.label}. A TFSA has no deadline.</p>
 
   <h2>RRSP: your new room is probably less than {money(rrspNext)}</h2>
   <p>The RRSP figure is a ceiling on the new room each year. Your new room is 18% of your earned income from the year before (mostly pay from work), so you only get the full {money(rrspNext)} of new room with about {money(fullRoomIncome)} of earned income in {Y}. On a $60,000 salary, the year’s new room is {money(rrsp60)}. Room you didn’t use in earlier years carries forward with no time limit, and a workplace pension plan lowers it (the “pension adjustment”).</p>

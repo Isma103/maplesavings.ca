@@ -49,8 +49,8 @@ const crumbs = [{ href: '/', label: 'Home' }, { label: name }];
 const titleName = code === 'NL' ? 'Newfoundland' : name.replace(' and ', ' & ');
 ---
 <Base
-  title={`${titleName} Income Tax Calculator 2026`}
-  description={`${name.replace(' and ', ' & ')} 2026 income tax calculator: your tax, marginal rate (${pct(at75.marginal, 1)} at $75k) and what an RRSP or FHSA contribution saves. CRA-verified brackets.`}
+  title={`${titleName} ${titleName.length > 18 ? 'Tax' : 'Income Tax'} Calculator 2026`}
+  description={`${name.replace(' and ', ' & ')} 2026 income tax calculator: your tax, marginal rate (${pct(at75.marginal, 1)} at $75k) and what an RRSP or FHSA saves you. CRA-checked brackets.`}
   schema={[faqSchema]}
   crumbs={crumbs}
   updated={PROVINCE_PAGES_UPDATED}

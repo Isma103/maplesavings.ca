@@ -34,9 +34,9 @@ const faq = [
   { q: 'Should I use an RRSP or a TFSA?', a: '<p>If your marginal rate today is higher than you expect in retirement, the RRSP usually wins: you deduct at a high rate and withdraw at a lower one. If your rate is low now, a TFSA is often better, and you can save RRSP room for higher-income years.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const APP_DESC = "Free RRSP calculator for 2026: what your contribution saves in tax in any province, your real cost after tax, and your deduction limit. Deadline March 1, 2027.";
+const APP_DESC = "Free RRSP calculator for 2026: the tax your contribution saves in any province, what it really costs you, and your deduction limit. Deadline March 1, 2027.";
 ---
-<Base title="RRSP Calculator Canada 2026: Tax Saved & Limit" description={APP_DESC} schema={[faqSchema, appLd('RRSP calculator', '/rrsp-calculator/', APP_DESC)]} crumbs={calcCrumbs('RRSP calculator')} world="pine">
+<Base title="RRSP Calculator 2026: Tax Saved and Limit" description={APP_DESC} schema={[faqSchema, appLd('RRSP calculator', '/rrsp-calculator/', APP_DESC)]} crumbs={calcCrumbs('RRSP calculator')} world="pine">
   <Masthead crumbs={calcCrumbs('RRSP calculator')} when={chip}>
     <Fragment slot="title">RRSP calculator <span class="yr">2026</span></Fragment>
     A Registered Retirement Savings Plan (RRSP) is a savings account for retirement. Whatever you put in comes off your taxable income this year. See how much tax that saves you and what it costs you after tax.

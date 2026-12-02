@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { buildPlan } from '../src/lib/plan';
 import { calculateTax, deductionSavings } from '../src/lib/tax/engine';
-import { REFERRAL_FINE_PRINT, REFERRAL_LEAD, REFERRAL_CONDITIONS } from '../src/lib/site';
+import { REFERRAL_FINE_PRINT, REFERRAL_LEAD, REFERRAL_CONDITIONS, WEALTHSIMPLE_FAQ } from '../src/lib/site';
+import plannerSrc from '../src/components/Planner.astro?raw';
 
 describe('plan builder', () => {
   it('first-home saver who has not owned: FHSA, saving equals the engine deduction saving', () => {
@@ -67,6 +68,19 @@ describe('plan builder', () => {
   });
   it('hero example: $5,000 at $60,000 in Ontario saves $1,216.78 (hand-checked)', () => {
     expect(deductionSavings({ year: 2026, province: 'ON', employmentIncome: 60000 }, 5000)).toBeCloseTo(1216.78, 2);
+  });
+});
+
+describe('Wealthsimple answers and eligibility wording (tax review 2026-12-02)', () => {
+  it('cash in a Registered Savings Account is CDIC-covered, not CIPF', () => {
+    const protectedA = WEALTHSIMPLE_FAQ.find((f) => f.q === 'Is my money protected?')!.a;
+    expect(protectedA).toContain('CIPF');
+    expect(protectedA).toContain('CDIC');
+  });
+  it('the first-home line says a co-owned home counts and never says "family" (a spouse is family)', () => {
+    const fine = plannerSrc.match(/<span class="say-fine">([^<]*)<\/span>/)![1];
+    expect(fine).toContain('Co-owned counts');
+    expect(fine).not.toMatch(/family/i);
   });
 });
 

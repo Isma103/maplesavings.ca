@@ -18,7 +18,7 @@ const save90 = deductionSavings({ year: Y, province: 'ON', employmentIncome: 900
 const twoYears = L.fhsaAnnual + L.fhsaCarryForwardMax;
 
 const chip: DatedText[] = [
-  { until: due.date, text: `Deposits for ${Y} must be in by ${due.label}`, urgent: true },
+  { until: due.date, text: `${Y} deposits due by ${due.label.replace(/, \d{4}$/, '')}`, urgent: true },
   { from: dayAfter(due.date), until: nextEnd, text: `Deposits made now count for ${next}` },
 ];
 const short: DatedText[] = [
@@ -43,7 +43,8 @@ const faq = [
 ];
 ---
 <Article
-  title={`FHSA Deadline ${Y}: What Counts by December 31`}
+  title={`FHSA Deadline ${Y}: What Counts by Dec 31`}
+  published="2026-12-02"
   description={`The FHSA deadline for ${Y} is December 31, with no grace period. What counts, how opening early gives you room, and what happens if you miss it.`}
   h1="FHSA deadline: what counts by December 31"
   path="/blog/fhsa-deadline/"

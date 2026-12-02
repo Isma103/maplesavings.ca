@@ -214,10 +214,18 @@ export function initPlanner(root: HTMLElement) {
   }
 
   let first = true;
-  function update() {
+  let lastCode = '';
+  function update(fromRoom = false) {
     const v = planView(input());
     render(v, first);
     first = false;
+    // A room figure can move the plan to another account, out of sight above: say so where it was typed
+    const note = slot('roomSwitch');
+    if (fromRoom && lastCode && v.code !== lastCode) {
+      note.innerHTML = `That changes your plan: it now starts with ${v.code === 'TFSA' ? 'a' : 'an'} ${v.code}. <a href="#plan">See the new plan</a>`;
+      note.hidden = false;
+    } else if (!fromRoom) note.hidden = true;
+    lastCode = v.code;
     if (touched) {
       writeProfile({ goal: s.goal, owned: s.owned, income: s.income, province: s.province, amount: s.entered, cadence: s.cadence, fhsaRoom: s.fhsaRoom, rrspRoom: s.rrspRoom, birthYear: s.birthYear });
     }
@@ -276,7 +284,7 @@ export function initPlanner(root: HTMLElement) {
     const known = () => (year ? el.value.replace(/\D/g, '').length === 4 : /\d/.test(el.value));
     const commit = () => {
       set(known() ? (year ? Number(el.value.replace(/\D/g, '')) : parseAmount(el.value)) : undefined);
-      update();
+      update(true);
     };
     el.addEventListener('input', () => { touch(); clearTimeout(timer); timer = window.setTimeout(commit, 280); });
     el.addEventListener('blur', () => {

@@ -120,7 +120,9 @@ export function planView(input: ViewInput): PlanView {
     const deadline = lead === 'fhsa' ? DEADLINES.fhsa.label : DEADLINES.rrsp.label;
     const ifRoom = known ? '' : ', if you have the room';
     why = lead === 'fhsa'
-      ? 'It’s the one account that lowers your tax when you put money in and lets you take it out tax-free for your first home.'
+      ? plan.noTax
+        ? 'It’s the one account whose deposits can lower your tax, now or in a later year, and that lets you take the money out tax-free for your first home.'
+        : 'It’s the one account that lowers your tax when you put money in and lets you take it out tax-free for your first home.'
       : `At your income, money you put in takes about ${cents(plan.leadPerDollar)} per dollar off this year’s tax. You pay tax when you take it out in retirement, often at a lower rate.`;
     // "for 2026" is only said while a deposit can still count for 2026.
     bigLabel = monthly ? 'Income tax you’d no longer pay each year' : open ? `Income tax you’d no longer pay for ${Y}` : 'Income tax you’d no longer pay in a year';
@@ -128,7 +130,7 @@ export function planView(input: ViewInput): PlanView {
     bigValue = plan.noTax && leadAmt > 0 ? leadAmt : leadSave;
     big = money(bigValue);
     bigNote = plan.noTax
-      ? `You don’t pay income tax for ${Y}, so there’s nothing to lower yet. You can claim it in a later year, when you do.`
+      ? `You don’t pay income tax for ${Y}, so there’s nothing to lower yet. File your ${Y} return anyway, with ${lead === 'fhsa' ? 'Schedule 15' : 'Schedule 7'}, and claim it in a later year.`
       : monthly
         ? `Estimated at ${Y} tax rates for ${money(leadAmt)} a year${known ? '' : ', if you have that much RRSP room'}.`
         : open
@@ -137,7 +139,7 @@ export function planView(input: ViewInput): PlanView {
     sum = [
       // When room caps the deposit, the row is named for what goes in, so it can't contradict the sentence above it.
       { label: leadAmt < A ? `Into your ${code} this year` : putIn, value: money(leadAmt) },
-      { label: 'Income tax you no longer pay', value: minus(leadSave), tone: 'mark' },
+      { label: 'Income tax you no longer pay', value: minus(leadSave), tone: leadSave > 0 ? 'mark' : undefined },
       { label: 'What it costs you after tax', value: money(leadAmt - leadSave), tone: 'total' },
     ];
     timing = leadAmt <= 0
@@ -172,6 +174,8 @@ export function planView(input: ViewInput): PlanView {
         title: `The other ${money(plan.restAmt)}`,
         text: plan.rrspAmt <= 0
           ? `${roomSaid}. With no RRSP room, the rest can go in a TFSA: no tax break, but you can take it out any time.${tfsaRoomToo(plan.restAmt)}`
+          : plan.rrspSave <= 0
+            ? `${roomSaid}. The rest can go in a TFSA, which has no tax break but stays flexible.${tfsaRoomToo(plan.restAmt)}`
           : plan.rrspRoomKnown && tfsaLeft > 0
             ? `${roomSaid}. Your RRSP limit covers ${money(plan.rrspAmt)} of the rest, which would take about ${money(plan.rrspSave)} more off your tax.${alsoZero} The other ${money(tfsaLeft)} can go in a TFSA, which has no tax break but stays flexible.${tfsaRoomToo(tfsaLeft)}`
             : `${roomSaid}. The rest can go in an RRSP${plan.rrspRoomKnown ? '' : ' if you have the room'}, which would take about ${money(plan.rrspSave)} more off your tax, or in a TFSA, which has no tax break but stays flexible.${alsoZero}${tfsaRoomToo(plan.restAmt)}`,
@@ -211,9 +215,9 @@ export function planView(input: ViewInput): PlanView {
       : 'No tax break today. What it earns isn’t taxed in Canada, while it grows or when you take it out, as long as you stay within your room.';
     sum = [
       { label: held ? 'Into your TFSA this year' : putIn, value: money(leadAmt) },
-      { label: 'Tax break today', value: '$0' },
-      { label: 'Canadian tax on what it earns', value: '$0', tone: 'mark' },
-      { label: 'Tax when you take it out', value: '$0' },
+      { label: 'Tax break today', value: 'None' },
+      { label: 'Canadian tax on what it earns', value: 'None', tone: 'mark' },
+      { label: 'Tax when you take it out', value: 'None' },
     ];
     if (under18) title = 'Start with a TFSA when you turn 18';
     timing = 'A TFSA doesn’t lower your tax today. Its advantage comes later: what your savings earn stays yours.';
@@ -255,6 +259,8 @@ export function planView(input: ViewInput): PlanView {
   // Route: the same journey for everyone with this account, with the real dates.
   const quebec = input.province === 'QC' ? ' In Quebec you claim it on your provincial return as well.' : '';
   const arrives = leadSave > 0 ? 'That’s when the saving shows up.' : 'You can claim the deduction then, or keep it for a later year when it lowers your tax.';
+  // No income tax this year: the deduction is kept for later, but only if it is reported now
+  const keepIt = plan.noTax && leadAmt > 0;
   let route: Stop[];
   if (lead === 'fhsa') {
     route = [
@@ -262,7 +268,9 @@ export function planView(input: ViewInput): PlanView {
       fhsaOpen
         ? { kind: 'date', when: `By ${shortDate(DEADLINES.fhsa.date)}`, title: !monthly ? `Put in ${money(leadAmt)}` : held ? `Put in up to ${money(leadAmt)} for ${Y}` : `Put in what you can for ${Y}`, text: `Only what’s in by ${DEADLINES.fhsa.label} counts on your ${Y} return. The FHSA has no extra time in the new year${monthly ? '; later deposits count for the year after' : ''}.` }
         : { kind: 'date', when: 'This year', title: monthly && !held ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: 'Deposits count for the calendar year they’re made in. The FHSA has no extra time in the new year.' },
-      { kind: 'date', when: 'At tax time', title: 'Claim it when you file', text: `Line 20805 of your return; tax software asks for it. ${arrives}${quebec}` },
+      keepIt
+        ? { kind: 'date', when: 'At tax time', title: 'Report it when you file', text: `Report it on Schedule 15 when you file, even with no income. Claim it on line 20805 in a year it lowers your tax.${quebec}` }
+        : { kind: 'date', when: 'At tax time', title: 'Claim it when you file', text: `Line 20805 of your return; tax software asks for it. ${arrives}${quebec}` },
       { kind: 'dest', when: 'When you buy', title: 'Take it out tax-free', text: 'For a qualifying first home, the money and everything it earned come out with no tax and nothing to repay.' },
     ];
   } else if (lead === 'rrsp') {
@@ -271,7 +279,9 @@ export function planView(input: ViewInput): PlanView {
       rrspOpen
         ? { kind: 'date', when: `By ${shortDate(DEADLINES.rrsp.date)}`, title: monthly && !held ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: `Deposits made up to ${DEADLINES.rrsp.label} can be claimed on your ${Y} return.` }
         : { kind: 'date', when: 'This year', title: monthly && !held ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: 'Deposits in the first 60 days of a year can be claimed on the previous year’s return.' },
-      { kind: 'date', when: rrspOpen ? `By ${shortDate(DEADLINES.filing.date)}` : 'At tax time', title: 'Claim it when you file', text: `Line 20800 of your return. ${arrives}${quebec}` },
+      keepIt
+        ? { kind: 'date', when: rrspOpen ? `By ${shortDate(DEADLINES.filing.date)}` : 'At tax time', title: 'Report it when you file', text: `Report it on Schedule 7 when you file, even with no income. Claim it on line 20800 in a year it lowers your tax.${quebec}` }
+        : { kind: 'date', when: rrspOpen ? `By ${shortDate(DEADLINES.filing.date)}` : 'At tax time', title: 'Claim it when you file', text: `Line 20800 of your return. ${arrives}${quebec}` },
       { kind: 'dest', when: 'In retirement', title: 'Take it out as income', text: 'Withdrawals are taxed as income then, often at a lower rate than the one you’re saving at today.' },
     ];
   } else {
@@ -318,7 +328,7 @@ export function planView(input: ViewInput): PlanView {
     sumTitle: lead === 'tfsa' ? 'How a TFSA is taxed' : 'What it costs you', sum, timing, work, workNote, extras, room, route, routeNote, growth,
     cta: under18
       ? { open: false, title: 'Nothing to open yet', button: `Open ${an} ${code} at Wealthsimple`, lead: `You can open a TFSA once you’re 18 (19 in some provinces), and your room starts in ${plan.tfsaSince}. Until then a regular savings account can hold what you save.` }
-      : { open: true, title: 'Open the account', button: `Open ${an} ${code} at Wealthsimple`, lead: `We suggest Wealthsimple. The tax rules are the same at any bank or investing app, so choose the one that suits you.` },
+      : { open: true, title: 'Open the account', button: `Open ${an} ${code} at Wealthsimple`, lead: `We suggest Wealthsimple. For tax, any bank or app works the same.` },
     detail,
     announce: lead === 'tfsa'
       ? `Your plan: ${title}. ${why}`

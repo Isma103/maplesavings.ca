@@ -50,7 +50,7 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
       <div class="mm-group">
         <p class="eyebrow">Calculators</p>
         <ul class="mm-list">
-          {CALCULATORS.map((c) => <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span>{c.name}</a></li>)}
+          {CALCULATORS.filter((c) => c.href !== '/').map((c) => <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span>{c.name}</a></li>)}
         </ul>
       </div>
       <div class="mm-group">

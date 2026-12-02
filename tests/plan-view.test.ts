@@ -65,6 +65,14 @@ describe('plan view: every sum on screen adds up to the dollar', () => {
 });
 
 describe('plan view: what the headline promises', () => {
+  it('no tax to lower: the deduction is kept for later, reported on Schedule 15, and no $0 RRSP saving is offered (tax review 2026-12-02)', () => {
+    const v = planView({ goal: 'home', ownedRecently: false, income: 0, province: 'ON', amount: 20000, cadence: 'year', entered: 20000, now: new Date('2026-12-02T12:00:00') });
+    expect(v.code).toBe('FHSA');
+    expect(v.big).toBe('$8,000');
+    expect(v.bigNote).toContain('Schedule 15');
+    expect(v.route.map((r) => r.text).join(' ')).toContain('Schedule 15');
+    for (const e of v.extras) expect(e.text).not.toMatch(/\$0 more off/);
+  });
   it('the example: $200 a month at $60,000 in Ontario leads with an FHSA and the engine’s saving on $2,400', () => {
     const v = view();
     expect(v.code).toBe('FHSA');
@@ -126,10 +134,12 @@ describe('plan view: what the headline promises', () => {
     // Not a bare $0: the headline is the deduction the saver keeps for a later year
     expect(v.bigLabel).toBe('A deduction you can keep for a later year');
     expect(v.big).toBe('$600');
-    expect(v.bigNote).toContain('You can claim it in a later year');
+    expect(v.bigNote).toContain('Schedule 15'); // kept for later only if reported (tax review 2026-12-02)
+    expect(v.bigNote).toContain('claim it in a later year');
     expect(v.timing).toContain('don’t pay income tax');
     expect(v.extras[0].title).toBe('Want to keep the money flexible?');
-    expect(v.route[2].text).toContain('keep it for a later year');
+    expect(v.route[2].title).toBe('Report it when you file');
+    expect(v.route[2].text).toContain('in a year it lowers your tax');
     const retire = view({ goal: 'retire', ownedRecently: undefined, income: 12000, amount: 600, entered: 50 });
     expect(retire.code).toBe('TFSA');
     // The advice no longer flips between neighbouring incomes around the point where tax starts
