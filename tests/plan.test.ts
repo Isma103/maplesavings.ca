@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildPlan } from '../src/lib/plan';
 import { calculateTax, deductionSavings } from '../src/lib/tax/engine';
-import { REFERRAL_FINE_PRINT } from '../src/lib/site';
+import { REFERRAL_FINE_PRINT, REFERRAL_LEAD, REFERRAL_CONDITIONS } from '../src/lib/site';
 
 describe('plan builder', () => {
   it('first-home saver who has not owned: FHSA, saving equals the engine deduction saving', () => {
@@ -65,5 +65,10 @@ describe('referral fine print', () => {
   it('shows dollar amounts with dollar signs', () => {
     expect(REFERRAL_FINE_PRINT).toContain('$25');
     expect(REFERRAL_FINE_PRINT).toContain('$100');
+  });
+  it('the short line shown beside every referral button also has them, and says where the deposit must come from', () => {
+    expect(REFERRAL_LEAD).toContain('deposit $100 or more from outside Wealthsimple within 30 days');
+    expect(REFERRAL_LEAD).toContain('each get $25');
+    expect(REFERRAL_CONDITIONS.join(' ')).toContain('The $25 is paid into a Wealthsimple chequing account');
   });
 });

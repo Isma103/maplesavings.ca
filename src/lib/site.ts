@@ -28,7 +28,7 @@ export const REFERRAL = {
 export const REFERRAL_FINE_PRINT = `Referral link. If you’re new to Wealthsimple, you and MapleSavings each get $${REFERRAL.bonus} after you deposit $${REFERRAL.minDeposit} or more from outside Wealthsimple within ${REFERRAL.fundingDays} days. It’s paid into a Wealthsimple chequing account and must stay there ${REFERRAL.holdDays} days. Opening is free; managed portfolios charge a yearly fee.`;
 
 /** The same terms in two parts: the sentence everyone should read before the click, then the conditions. */
-export const REFERRAL_LEAD = `This is our referral link. If you’re new to Wealthsimple and deposit ${REFERRAL.minDeposit} or more from outside Wealthsimple within ${REFERRAL.fundingDays} days, you and MapleSavings each get ${REFERRAL.bonus}.`;
+export const REFERRAL_LEAD = `This is our referral link. If you’re new to Wealthsimple and deposit $${REFERRAL.minDeposit} or more from outside Wealthsimple within ${REFERRAL.fundingDays} days, you and MapleSavings each get $${REFERRAL.bonus}.`;
 export const REFERRAL_CONDITIONS = [
   'You need to be new to Wealthsimple, a Canadian resident and the age of majority in your province.',
   `The ${REFERRAL.fundingDays} days start when you sign up with the link.`,
