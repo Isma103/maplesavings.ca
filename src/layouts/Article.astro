@@ -44,7 +44,7 @@ const crumbs = [{ href: '/', label: 'Home' }, ...(guide ? [{ href: '/blog/', lab
 <style>
   article :global(.masthead h1) { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.4rem); max-width: 22ch; }
   article :global(.masthead .lede) { font-size: var(--fs-sm); }
-  .art-body { display: grid; grid-template-columns: minmax(0, 62ch) minmax(0, 20rem); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.5rem) clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .art-body { display: grid; grid-template-columns: minmax(0, 62ch) minmax(0, 20rem); justify-content: space-between; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.5rem) clamp(3rem, 2rem + 4vw, 5.5rem); }
   .calc-callout { position: sticky; top: 96px; display: grid; gap: var(--s3); justify-items: start; padding: var(--s5); background: var(--paper-sunk); border: 1px solid var(--line); border-radius: var(--r-lg); }
   .callout-h { font-family: var(--font-display); font-weight: 580; font-size: 1.45rem; letter-spacing: -0.02em; line-height: 1.15; }
   .calc-callout .muted { font-size: var(--fs-sm); }
