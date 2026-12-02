@@ -24,14 +24,14 @@ const onSave = deductionSavings({ year, province: 'ON', employmentIncome: 120000
 <p>Canada taxes income in brackets: each rate applies only to the slice of income inside its band, never to your whole income. Federal tax is calculated first, then your province or territory adds its own brackets on top. Here are all the {year} rates, checked against the CRA{year >= 2026 ? ' and Revenu Québec' : ''}.</p>
 
 <h2>{year} federal tax brackets</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label={`${year} federal tax brackets`}><table>
   <thead><tr><th scope="col">Taxable income</th><th scope="col" class="r">Federal rate</th></tr></thead>
   <tbody>{rows(fed.brackets).map((r) => <tr><td>{r.range}</td><td class="r">{pct(r.rate)}</td></tr>)}</tbody>
 </table></div>
 <p>The federal basic personal amount for {year} is <strong>{money(PARAMS[year].federal.bpaMax)}</strong>. It is a credit worth {pct(fed.brackets[0][1])} of that amount, so the first {money(PARAMS[year].federal.bpaMax)} of income is effectively tax-free federally. It shrinks to {money(PARAMS[year].federal.bpaMin)} for net income between {money(PARAMS[year].federal.bpaPhaseOut[0])} and {money(PARAMS[year].federal.bpaPhaseOut[1])}.</p>
 
 <h2>How the brackets work: $100,000 of taxable income</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Federal tax on $100,000"><table>
   <tbody>
     <tr><td>First {money(t1)} × {pct(fed.brackets[0][1])}</td><td class="r">{money(t1 * fed.brackets[0][1])}</td></tr>
     <tr><td>Next {money(100000 - t1)} × {pct(fed.brackets[1][1])}</td><td class="r">{money((100000 - t1) * fed.brackets[1][1])}</td></tr>
@@ -43,7 +43,7 @@ const onSave = deductionSavings({ year, province: 'ON', employmentIncome: 120000
 {fedPrev && (
   <>
     <h2>What changed from {prev} to {year}</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
+    <div class="table-wrap" tabindex="0" role="region" aria-label={`What changed from ${prev} to ${year}`}><table>
       <thead><tr><th scope="col"></th><th scope="col" class="r">{prev}</th><th scope="col" class="r">{year}</th></tr></thead>
       <tbody>
         <tr><td>Lowest federal rate</td><td class="r">{pct(fedPrev.brackets[0][1])}</td><td class="r">{pct(fed.brackets[0][1])}</td></tr>
@@ -57,7 +57,7 @@ const onSave = deductionSavings({ year, province: 'ON', employmentIncome: 120000
 
 <h2>Provincial and territorial rates for {year}</h2>
 <p>The top combined rate adds the top federal rate (33%) to the province’s own, including Ontario’s surtax and Quebec’s 16.5% federal abatement.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label={`Provincial and territorial rates for ${year}`}><table>
   <thead><tr><th scope="col">Province or territory</th><th scope="col" class="r">Lowest rate</th><th scope="col" class="r">Top rate</th><th scope="col" class="r">Top rate starts</th><th scope="col" class="r">Top combined</th></tr></thead>
   <tbody>{provRows.map((r) => (
     <tr><td><a href={`/${PROVINCE_SLUGS[r.p]}/`}>{r.name}</a></td><td class="r">{pct(r.low)}</td><td class="r">{pct(r.top)}</td><td class="r">{money(r.topFrom)}</td><td class="r"><strong>{pct(r.combinedTop)}</strong></td></tr>

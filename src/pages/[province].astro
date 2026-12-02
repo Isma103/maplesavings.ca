@@ -67,7 +67,7 @@ const titleName = code === 'NL' ? 'Newfoundland' : name.replace(' and ', ' & ');
       <div>
         <h2>{name} tax rates for 2026</h2>
         <p class="muted small">Basic personal amount: {money(sched.bpa)}. Source: CRA{code === 'QC' ? ' and Revenu Québec' : ''}, 2026.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
+        <div class="table-wrap" tabindex="0" role="region" aria-label={`${name} tax rates for 2026`}>
           <table>
             <thead><tr><th scope="col">Taxable income</th><th scope="col" class="r">Rate</th></tr></thead>
             <tbody>{bracketRows.map((r) => <tr><td>{r.range}</td><td class="r">{pct(r.rate)}</td></tr>)}</tbody>
@@ -77,7 +77,7 @@ const titleName = code === 'NL' ? 'Newfoundland' : name.replace(' and ', ' & ');
       <div>
         <h2>Tax and marginal rate by income</h2>
         <p class="muted small">Employment income, 2026, combined federal and {code === 'NT' || code === 'NU' || code === 'YT' ? 'territorial' : 'provincial'}, after CPP/QPP and EI credits.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tax and marginal rate by income">
           <table>
             <thead><tr><th scope="col">Income</th><th scope="col" class="r">Income tax</th><th scope="col" class="r">Marginal</th><th scope="col" class="r">$1,000 RRSP saves</th></tr></thead>
             <tbody>{rateRows.map((r) => (

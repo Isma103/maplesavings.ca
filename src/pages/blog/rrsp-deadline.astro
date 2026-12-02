@@ -107,8 +107,8 @@ const faq = [
 >
   <blockquote data-dated-group hidden={!sa}><strong>The short answer.</strong> <span data-dated={JSON.stringify(shortAnswer)}>{sa?.text}</span></blockquote>
 
-  <h2>The deadline is {weekday}, {due.label}</h2>
-  <p>The RRSP deadline is the 60th day of the new year. In {next} that is {weekday}, {dayMonth}. Everything you put into your RRSP from {windowStart} to {due.label} can go on your {Y} tax return, up to your deduction limit. Money you put in before {windowStart} counted for {Y - 1} or an earlier year; if you never deducted it, you can still claim it for {Y} or a later year.</p>
+  <h2>Deadline for the {Y} tax year: {weekday}, {due.label}</h2>
+  <p>The RRSP deadline is the 60th day of the new year. In {next} the 60th day falls on {weekday}, {dayMonth}. Everything you put into your RRSP from {windowStart} to {due.label} can go on your {Y} tax return, up to your deduction limit. Money you put in before {windowStart} counted for {Y - 1} or an earlier year; if you never deducted it, you can still claim it for {Y} or a later year.</p>
   {prevMoved && <p>Why do some sites say March 2? Last year the 60th day, {longDate(prevDay60)}, was a {weekdayOf(prevDay60)}, so the deadline moved to {weekdayOf(prevDue)}, {longDate(prevDue)}. Some sites copied that date forward.</p>}
   <p data-dated-group hidden={!a71}><span data-dated={JSON.stringify(age71)}>{a71?.text}</span></p>
 
