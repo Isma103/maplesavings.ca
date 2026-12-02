@@ -1,7 +1,7 @@
 # CHANGELOG
 
 ## 2026-12-02: v5, a shorter home page with one next step, two seasonal guides, and search basics
-Branch `v5-beginner-seo` (e13a64c to the release commit), built on v4.2. Measurements in docs/METRICS.md ("v5 versus v4.2"); the reasons in docs/DECISIONS.md (four entries marked v5).
+Branch `v5-beginner-seo` (e13a64c to 94402a0), built on v4.2; live on `main` at 94402a0 on 2026-12-02 (checks in docs/PROGRESS.md). Measurements in docs/METRICS.md ("v5 versus v4.2"); the reasons in docs/DECISIONS.md (four entries marked v5).
 
 **Home: one next step, said once**
 - "Your next steps" is the first card of the plan. Step 1 ("Open an FHSA") holds the Wealthsimple button, the referral sentence, the full conditions and the questions beginners ask about Wealthsimple; steps 2 to 4 follow with their dates. On a phone the button is right under the plan's heading.

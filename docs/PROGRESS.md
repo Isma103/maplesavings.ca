@@ -2,7 +2,14 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
-## v5: beginner simplification + search (built and reviewed 2026-12-02; preview pushed, production waits for the owner)
+## v5: beginner simplification + search (LIVE on 2026-12-02 at 94402a0)
+**Production deploy, 2026-12-02 (19:07 UTC, 14:07 Toronto time), on the owner's instruction ("Merge V5 to main"):** `main` fast-forwarded 4fea975 to 94402a0 (v4.2 and v5 together; no force-push). Vercel production deployment `dpl_5AkL5A9URiFZzAg3ZsLe9Fc7ann5` READY about a minute after the push. Before the push: `npm run verify` on 94402a0, the browser suite on b7cdee9 (only docs changed after it), a clean `npm ci` at b3a5014 (no dependency change since), GitHub CI on b3a5014 and b7cdee9 (passed). Checked live:
+- 19 URLs return 200 (home, the eight calculators, two provinces, the guide index, the three v5-touched guides, disclosure, privacy, sitemap, robots, social image); an unknown path returns 404.
+- The home page has the v5 text ("Your next steps", "Co-owned counts", the CDIC answer, the new title) and the gated closing band. The referral link is the one disclosed link (twice), each `rel="sponsored noopener noreferrer"`, `target="_blank"`. No `noindex`. Sitemap: 34 URLs with per-page `lastmod` (29 on 2026-12-02, 5 on 2026-12-01). CSP, nosniff, referrer-policy and HSTS headers present.
+- Real browsers (Chromium at 390 and 1440, WebKit at 390) on /, the FHSA, RRSP and TFSA calculators, both new guides and /ontario/: one H1 each, no sideways scroll, no console errors or failed requests, every referral link sponsored and opening a new tab. The default plan shows "$615"; a student (income 0, flexible) gets "Start with a TFSA", "Into your TFSA each year", "$2,400".
+- Not checked: a physical iPhone; anything about clicks, sign-ups or rankings (0 referral sign-ups before the deploy, owner's count).
+Rollback target if ever needed: Vercel `dpl_LxRTfqS5aQkkN2xPUBS4qU3Whij9` (commit 4fea975), or `git revert` and push.
+
 Worktree `../maplesavings-v4`, branch `v5-beginner-seo`, off `v4.2-dates-design` @ 0181800. v4.2 was never pushed on its own: v5 contains it, so the production deploy of v5 also ships v4.2. Production is still 4fea975 (v4.1). What changed: CHANGELOG.md (top entry); why: DECISIONS.md (four entries marked v5); numbers: METRICS.md ("v5 versus v4.2").
 
 **State**
@@ -107,7 +114,7 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 - Old `frontend-design` SKILL.md in `Downloads/Website buidling for tax calculation/` isn't installed and overlaps taste-skill. Not adopted (it conflicts with the kept brand; decision D5).
 
 ## Next actions (in order)
-1. **Ship v5 once the owner approves** (it also ships v4.2): fast-forward `main` to the branch, then the `deploy-maplesavings` checks. The preview and its QA are recorded under v5 above.
+1. **Done 2026-12-02: v5 is live** (with v4.2). New work starts from `origin/main` (94402a0 or later).
 2. **The next dated page: an RRSP deadline 2027 guide, live by about January 5** (the deadline is Monday, March 1, 2027; some sites print March 2). The keyword report in `../maplesavings-site-audit/notes/next-cluster-research.md` also suggests "how much refund from an RRSP" and "first job taxes"; its demand evidence is thin (no volumes) and its figures need the tax reviewer. Same pattern as `/blog/fhsa-deadline/`: dated versions, engine figures, a "Keep going" link from the RRSP calculator. The search basics (dates, breadcrumbs, markup, titles) were done in v5.
 3. **Calculator panels on a phone** (UX report items 11 and 12): the FHSA and RRSP results start about 1,400px down below seven controls; move "Tax year" and the other account's field into "More options" and fold the tax breakdown. TFSA calculator: lead with "Add your birth year" until it is given.
 4. **Measure the funnel, once there is a free way to.** Custom events are not readable on Vercel Hobby (METRICS, "What cannot be measured"). Until the owner opens one of the free routes (see "Blocked on owner"), conversion changes are judged by review, not data, and no change may be described as having improved clicks.
