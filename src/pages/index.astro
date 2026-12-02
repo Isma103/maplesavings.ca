@@ -20,7 +20,7 @@ const maxSave = at60[0].save;
 const accounts = [
   { id: 'fhsa', letter: 'F', name: 'FHSA', full: 'First Home Savings Account', one: 'For your first home', facts: [['When you put money in', 'It lowers your income tax'], ['When you take it out', 'No tax, for a first home'], ['How much', `${money(L.fhsaAnnual)} a year, ${money(L.fhsaLifetime)} in total`], [`To count for ${CURRENT_YEAR}`, `In by ${DEADLINES.fhsa.label}`]], href: '/fhsa-calculator/', link: 'FHSA calculator' },
   { id: 'rrsp', letter: 'R', name: 'RRSP', full: 'Registered Retirement Savings Plan', one: 'For retirement', facts: [['When you put money in', 'It lowers your income tax'], ['When you take it out', 'Taxed as income, usually at a lower rate'], ['How much', `18% of last year’s income, up to ${money(L.rrspDollar)}`], [`To count for ${CURRENT_YEAR}`, `In by ${DEADLINES.rrsp.label}`]], href: '/rrsp-calculator/', link: 'RRSP calculator' },
-  { id: 'tfsa', letter: 'T', name: 'TFSA', full: 'Tax-Free Savings Account', one: 'For anything', facts: [['When you put money in', 'No tax break'], ['When you take it out', 'No tax, any time, for anything'], ['How much', `${money(L.tfsa)} for ${CURRENT_YEAR}, plus room you haven’t used`], [`To count for ${CURRENT_YEAR}`, 'No deadline']], href: '/investment-calculator/', link: 'Growth calculator' },
+  { id: 'tfsa', letter: 'T', name: 'TFSA', full: 'Tax-Free Savings Account', one: 'For anything', facts: [['When you put money in', 'No tax break'], ['When you take it out', 'No tax, any time, for anything'], ['How much', `${money(L.tfsa)} for ${CURRENT_YEAR}, plus room you haven’t used`], [`To count for ${CURRENT_YEAR}`, 'No deadline']], href: '/tfsa-calculator/', link: 'TFSA room calculator' },
 ];
 const tools = CALCULATORS.filter((c) => c.href !== '/');
 const letter = { rrsp: 'R', fhsa: 'F', tfsa: 'T', maple: '' } as const;
@@ -107,7 +107,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
         <ul class="tool-list">
           {tools.map((t) => (
             <li><a href={t.href}>
-              <span class={`bullet bullet-${t.tag}`} aria-hidden="true">{letter[t.tag]}</span>
+              {t.tag === 'maple' ? <span class="bullet-gap" aria-hidden="true"></span> : <span class={`bullet bullet-${t.tag}`} aria-hidden="true">{letter[t.tag]}</span>}
               <span><b>{t.name}</b><small>{t.blurb}</small></span>
             </a></li>
           ))}
@@ -180,7 +180,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .tool-list b { display: block; font-weight: 650; }
   .tool-list small { display: block; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.45; }
   .tool-list .bullet { margin-top: 0.15rem; font-size: 0.7rem; }
-  .tool-list .bullet-maple { width: 0.6rem; height: 0.6rem; margin: 0.5rem 0.33rem 0; }
+  .bullet-gap { flex: none; width: 1.2rem; }
   .prov-note { margin-top: calc(-1 * var(--s2)); margin-bottom: var(--s3); max-width: 52ch; }
   .prov-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   .prov-list a { display: grid; grid-template-columns: minmax(0, 11.5rem) minmax(2rem, 1fr) 3.6rem; align-items: center; gap: var(--s3); min-height: 44px; padding: 0.25rem var(--s2); border-bottom: 1px solid var(--line-soft); text-decoration: none; font-size: var(--fs-sm); font-weight: 550; transition: background-color 140ms var(--ease); }

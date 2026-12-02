@@ -2,6 +2,26 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-01: v4 "Waymark" replaces the v3 "Maple Hills" look (supersedes "Brand kept")
+Context: the owner asked for an ambitious redesign and authorised changing the identity. Evidence against the v3 look: the Codex audit and two linters named the same templated motifs (hills and sun, check-mark pills, a label above every heading, the cream ground), the first question sat at y=679 on a 390px phone, and 15 pages opened on an empty $0.
+Decision: colour carries meaning instead of decoration. One solid colour per account (sun FHSA, pine RRSP, lake TFSA), maple for tax tools, paper for reading, set once by `<body data-world>`. The maple mark and red, the three account hues, the ink and the plain-language tone are kept. Fraunces returns (it was the v2 face) with Hanken Grotesk for interface and figures.
+Why: a beginner has to learn three accounts; one colour each, everywhere, is a memory aid a gradient can't be. Revisit with real usage data (completion of the sentence, clicks on the plan) once analytics events exist.
+
+## 2026-12-01: The home page is one sentence, not a wizard
+A five-step wizard hid the answer behind four screens and made every "what if" a trip backwards. The sentence shows all four facts at once, opens on a labelled example so the plan is visible before any typing, and recalculates on every change. The first-time-buyer test stays a separate clause that appears only for the home goal. Province starts from the device's time zone and language, on the device, because Ontario was silently wrong for most of the country. Revisit if beginners in testing miss that the white words are editable.
+
+## 2026-12-01: The headline counts only the account the plan leads with
+An FHSA plan no longer adds a hypothetical RRSP top-up into its headline saving: the RRSP part is shown separately as conditional on room (`leadSave` in `src/lib/plan.ts`). Room can be entered (FHSA room left, RRSP limit) and then caps the plan; a full FHSA or a nil RRSP limit moves the plan to a TFSA. This answers the Codex audit's first priority.
+
+## 2026-12-01: Every sum on screen is built from its rounded lines
+Totals are derived from the rounded figures displayed above them (plan, RRSP/FHSA calculator, pay stub, refund, growth), so nothing is ever off by a dollar. `tests/plan-view.test.ts` checks the plan across 4,992 input combinations.
+
+## 2026-12-01: A visitor's numbers follow them for the visit, in session storage
+`src/lib/profile.ts` keeps income, province and plan answers in `sessionStorage` so calculators open pre-filled. Session storage is per tab, never sent, and erased when the tab closes, which is why it was chosen over local storage. /privacy/ describes it, and "Start over" / "Forget it" clear it. Province pages keep their own province.
+
+## 2026-12-01: No animation library
+The one authored moment (the colour spreading from the word that changed the account) uses the browser's View Transition API, and page-to-page navigation uses cross-document view transitions; everything else is CSS. Motion's docs were consulted: its `animateView` wraps the same API, so the package was removed. Add it back only for something CSS and view transitions can't do.
+
 ## 2026-12-01: Astro static + one tax engine (supersedes v1 D1/D2/D11)
 All calculators and guides read `src/lib/tax/`. A data fix propagates everywhere and is covered by vitest. Revisit only if the site needs server features.
 

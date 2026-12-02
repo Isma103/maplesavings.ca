@@ -51,10 +51,11 @@ export const CALCULATORS = [
   { href: '/', name: 'Your savings plan', short: 'Savings plan', tag: 'maple', blurb: 'One sentence about you: which account to use first, and what it does to your tax.' },
   { href: '/rrsp-calculator/', name: 'RRSP calculator', short: 'RRSP', tag: 'rrsp', blurb: 'What an RRSP contribution takes off your tax, and how much room you have.' },
   { href: '/fhsa-calculator/', name: 'FHSA calculator', short: 'FHSA', tag: 'fhsa', blurb: 'Your FHSA room with carry-forward, and the tax your contribution saves.' },
+  { href: '/tfsa-calculator/', name: 'TFSA room calculator', short: 'TFSA', tag: 'tfsa', blurb: 'The room you have built up since you turned 18, and what a withdrawal gives back.' },
   { href: '/take-home-pay/', name: 'Take-home pay', short: 'Take-home pay', tag: 'maple', blurb: 'What lands in your account after tax, CPP or QPP and EI, per year, month and pay cheque.' },
   { href: '/tax-refund/', name: 'Tax refund estimator', short: 'Tax refund', tag: 'maple', blurb: 'Whether you get money back or owe, from what’s on your slips.' },
   { href: '/capital-gains/', name: 'Capital gains tax', short: 'Capital gains', tag: 'maple', blurb: 'Tax on a gain from stocks, ETFs, crypto or property.' },
-  { href: '/investment-calculator/', name: 'Investment growth', short: 'Investment growth', tag: 'tfsa', blurb: 'What regular savings could grow into, or what a goal takes.' },
+  { href: '/investment-calculator/', name: 'Investment growth', short: 'Investment growth', tag: 'maple', blurb: 'What regular savings could grow into, or what a goal takes.' },
 ] as const;
 
 export const NAV = [

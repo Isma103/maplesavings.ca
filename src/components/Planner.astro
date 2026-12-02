@@ -14,7 +14,7 @@ const lookback = CURRENT_YEAR - 4;
 const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'anything else']] as const;
 ---
 <section class="planner" data-planner>
-  <div class="planner-field field">
+  <div class="planner-field">
     <div class="field-in">
       <h1>FHSA, RRSP or TFSA: where should your savings go first?</h1>
       <form class="say" novalidate data-say aria-label="About you, in one sentence">
@@ -103,6 +103,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
           <input class="input" id="r-born" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="For example 1998" />
         </div>
         <p class="note" data-s="tfsaRoom" hidden></p>
+        <p class="xsmall muted">Already put money in, or taken some out? <a href="/tfsa-calculator/">Work out your exact room</a></p>
       </div>
     </section>
 
@@ -148,6 +149,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
       <div class="plan-links">
         <a class="link-arrow" data-s="detail" data-r-detail href={v.detail.href.split('#')[0]}>{v.detail.label}</a>
         <button type="button" class="plan-copy" data-copy>Copy a link to this plan</button>
+        <button type="button" class="plan-copy" data-print>Print or save it</button>
       </div>
       <p class="xsmall muted">An estimate to help you decide, not advice or a promise. Your Notice of Assessment has the final numbers.</p>
     </section>
@@ -261,10 +263,34 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   .plan-copy { min-height: 44px; border: 0; background: none; padding: 0; font: 650 var(--fs-base) var(--font-sans); color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); cursor: pointer; }
   .plan-copy:hover { text-decoration-color: currentColor; }
 
+  /* Phone: the answer stays in reach while the plan is read */
+  .plan-peek { pointer-events: auto; gap: var(--s3); }
+  .plan-peek span { margin-right: auto; }
+  .plan-peek button { min-height: 44px; margin: -0.35rem -0.6rem -0.35rem 0; padding: 0 0.9rem; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: var(--r-1); background: none; color: #fff; font: 650 var(--fs-sm) var(--font-sans); cursor: pointer; }
+  .plan-peek:not(.show) { visibility: hidden; }
+  @media (min-width: 1001px) { .plan-peek { display: none; } }
+
   /* The colour spreads from the word you changed */
   html.world-wipe::view-transition-old(root) { animation: none; }
   html.world-wipe::view-transition-new(root) { animation: world-wipe 620ms var(--ease-out) both; }
   @keyframes world-wipe { from { clip-path: circle(0 at var(--wipe-x, 30%) var(--wipe-y, 30%)); } to { clip-path: circle(160vmax at var(--wipe-x, 30%) var(--wipe-y, 30%)); } }
+
+  /* On paper: the sentence as plain words, then the plan, in ink */
+  @media print {
+    .tok select { background-image: none; }
+    .site-header, .site-footer, .skip-link, main > :not(.planner), .plan-toc, .say-hint, .plan-try, .plan-links, .plan-room, [data-horizons], .plan-act .btn, .plan-act details { display: none !important; }
+    .planner { display: block; }
+    .planner-field { background: none !important; color: #000 !important; }
+    .planner .field-in { position: static; min-height: 0; padding: 0 0 1rem; }
+    .planner h1 { color: #000; }
+    .say-main { font-size: 1.5rem; }
+    .tok { background: none; box-shadow: none; padding: 0; margin: 0 0.2em; text-decoration: underline; }
+    .tok input, .tok select { width: auto !important; field-sizing: content; padding-right: 0; }
+    .plan-work:not([open]) { display: none; }
+    .planner-plan { padding: 0; gap: 1rem; }
+    .plan-sec, .plan-answer { break-inside: avoid; }
+    .split-back, .g-band, .stop::after, .extra, .sum-row.is-mark > :last-child { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
 
   @media (max-width: 1000px) {
     .planner { grid-template-columns: minmax(0, 1fr); }

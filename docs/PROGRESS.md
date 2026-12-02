@@ -2,6 +2,19 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
+## v4 "Waymark" (branch `v4-fable`, worktree `../maplesavings-v4`): NOT in production
+Started 2026-12-01 from `v3-reinvention` @ a4688f4 plus a snapshot of that checkout's uncommitted fixes (first commit on the branch). Production (`main`) and the `v3-reinvention` checkout were not touched. Merge or deploy only with the owner's approval.
+
+What v4 is (details in DECISIONS.md and CHANGELOG.md):
+- **Design system** (`src/styles/global.css`): solid colour worlds set by `<body data-world>` (sun = FHSA, pine = RRSP, lake = TFSA, maple = tax tools, paper = reading), Fraunces + Hanken Grotesk, white "plates" for editable things, `.slip` + `.sum` for results written as worked sums, `.tool` layout, `Masthead.astro` on every page.
+- **Home** (`Planner.astro`, `src/scripts/planner.ts`, `src/lib/plan-view.ts`): one editable sentence, live plan, room fields, dated route, growth range, referral block. The example is rendered at build time by the same `planView()` the browser uses.
+- **Plan logic** (`src/lib/plan.ts`): room-aware (`fhsaRoom`, `rrspRoom`); the headline counts only the lead account (`leadSave`). `projectSavings()` for the growth range.
+- **Session profile** (`src/lib/profile.ts`): income, province and plan answers in `sessionStorage` (key `ms:you:1`), read by every calculator. Disclosed on /privacy/.
+- **Tests**: `npm test` (94), `E2E_PORT=4335 npx playwright test` (61 pass; the port variable avoids another checkout's server).
+- Dev server for this worktree runs on 4322 when 4321 is taken by another session.
+
+Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
+
 ## Current state (2026-12-01, session 2, all live at 680f9cc)
 - Codex audit: all 7 findings validated against official sources and fixed, plus 2 the reviewer found (BC 2025 brackets, federal 33% donation split) and its follow-up notes (PEI senior add-on, FHSA room after an over-contribution, 75% donation cap). The tax reviewer gave PASS WITH NOTES; those notes are now fixed. 56 tests.
 - Live and verified on production (2026-12-01): all pages 200, 0 console errors on 8 pages, FHSA ledger $8,000 (Codex case), ON dividends $0/$300, referral rel=sponsored, security headers present.

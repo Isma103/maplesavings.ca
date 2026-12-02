@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { planView, type ViewInput } from '../src/lib/plan-view';
 
 const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
-const PAGES = ['/', '/rrsp-calculator/', '/fhsa-calculator/', '/ontario/', '/quebec/', '/take-home-pay/', '/tax-refund/', '/capital-gains/', '/investment-calculator/', '/blog/', '/blog/rrsp-vs-fhsa/', '/methodology/', '/disclosure/', '/privacy/'];
+const PAGES = ['/', '/rrsp-calculator/', '/fhsa-calculator/', '/tfsa-calculator/', '/ontario/', '/quebec/', '/take-home-pay/', '/tax-refund/', '/capital-gains/', '/investment-calculator/', '/blog/', '/blog/rrsp-vs-fhsa/', '/methodology/', '/disclosure/', '/privacy/'];
 const EXAMPLE: ViewInput = { goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200 };
 
 /** Type into one of the sentence's money words and leave it, the way a visitor would. */
@@ -152,6 +152,30 @@ test('calculators open on a worked example, not an empty slip', async ({ page })
   }
   await page.goto('/take-home-pay/');
   await expect(page.locator('[data-t="net"]')).not.toHaveText('$0');
+});
+
+test('TFSA room: limits since 18, withdrawals added back, contributions taken off', async ({ page }) => {
+  await page.goto('/tfsa-calculator/');
+  await expect(page.locator('[data-o="room"]')).toHaveText('$109,000'); // the most anyone can have for 2026
+  await page.locator('#x-born').fill('1996');
+  await page.locator('#x-in').fill('24000');
+  await page.locator('#x-out').fill('5000');
+  await page.locator('#x-out').blur();
+  await expect(page.locator('[data-o="room"]')).toHaveText('$64,500');
+  await expect(page.locator('[data-o="sum"] dd').first()).toHaveText('$83,500');
+  await page.locator('#x-in').fill('120000');
+  await page.locator('#x-in').blur();
+  await expect(page.locator('[data-o="label"]')).toContainText('over your TFSA limit');
+});
+
+test('on a phone, the answer stays in reach while the plan is read', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  await page.goto('/');
+  await expect(page.locator('.plan-peek')).toBeHidden();
+  await page.locator('#grow-h').scrollIntoViewIfNeeded(); // far enough that the answer itself has left the screen
+  await expect(page.locator('.plan-peek')).toBeVisible();
+  await page.locator('.plan-peek button').click();
+  await expect(page.locator('#s-income')).toBeFocused();
 });
 
 test('the RRSP room estimate can be sent up to the calculator', async ({ page }) => {

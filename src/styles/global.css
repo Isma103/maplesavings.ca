@@ -33,6 +33,7 @@
   --accent-ink: var(--maple-ink);
   --accent-tint: var(--maple-tint);
   --mark: var(--maple-mark);
+  --field-ring: var(--ink);
   --ring: var(--ink);
 
   /* Type */
@@ -72,11 +73,11 @@
   --data-prov: #9a938a;
 }
 
-[data-world='sun']   { --field: var(--sun);   --on-field: var(--ink); --on-field-2: #3d2f08; --accent: var(--sun);   --accent-ink: var(--sun-ink);   --accent-tint: var(--sun-tint);   --mark: var(--sun-mark);   --ring: var(--ink); }
-[data-world='pine']  { --field: var(--pine);  --on-field: #fff;       --on-field-2: #d5eadf; --accent: var(--pine);  --accent-ink: var(--pine-ink);  --accent-tint: var(--pine-tint);  --mark: var(--pine-mark);  --ring: #fff; }
-[data-world='lake']  { --field: var(--lake);  --on-field: #fff;       --on-field-2: #dbe5fb; --accent: var(--lake);  --accent-ink: var(--lake-ink);  --accent-tint: var(--lake-tint);  --mark: var(--lake-mark);  --ring: #fff; }
-[data-world='maple'] { --field: var(--maple-field); --on-field: #fff; --on-field-2: #ffe4dc; --accent: var(--maple); --accent-ink: var(--maple-ink); --accent-tint: var(--maple-tint); --mark: var(--maple-mark); --ring: #fff; }
-[data-world='paper'] { --field: var(--paper-2); --on-field: var(--ink); --on-field-2: var(--ink-2); --ring: var(--ink); }
+[data-world='sun']   { --field: var(--sun);   --on-field: var(--ink); --on-field-2: #3d2f08; --accent: var(--sun);   --accent-ink: var(--sun-ink);   --accent-tint: var(--sun-tint);   --mark: var(--sun-mark);   --field-ring: var(--ink); }
+[data-world='pine']  { --field: var(--pine);  --on-field: #fff;       --on-field-2: #d5eadf; --accent: var(--pine);  --accent-ink: var(--pine-ink);  --accent-tint: var(--pine-tint);  --mark: var(--pine-mark);  --field-ring: #fff; }
+[data-world='lake']  { --field: var(--lake);  --on-field: #fff;       --on-field-2: #dbe5fb; --accent: var(--lake);  --accent-ink: var(--lake-ink);  --accent-tint: var(--lake-tint);  --mark: var(--lake-mark);  --field-ring: #fff; }
+[data-world='maple'] { --field: var(--maple-field); --on-field: #fff; --on-field-2: #ffe4dc; --accent: var(--maple); --accent-ink: var(--maple-ink); --accent-tint: var(--maple-tint); --mark: var(--maple-mark); --field-ring: #fff; }
+[data-world='paper'] { --field: var(--paper-2); --on-field: var(--ink); --on-field-2: var(--ink-2); --field-ring: var(--ink); }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -101,8 +102,9 @@ img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color 140ms var(--ease), color 140ms var(--ease); }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 4px; }
-/* White surfaces inside a coloured page keep an ink ring */
-.slip, .on-paper, main > :not(.masthead):not(.field) { --ring: var(--ink); }
+/* Focus rings are ink, except on a colour field, where they take the field's own ring colour */
+.site-header, .masthead, .planner-field, .cta-band { --ring: var(--field-ring); }
+.on-paper { --ring: var(--ink); }
 ::selection { background: var(--mark); color: var(--ink); }
 * { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
 
@@ -309,7 +311,7 @@ tr:last-child td { border-bottom: 0; }
 td.r, th.r { text-align: right; }
 
 /* Prose (guides, legal) */
-.prose { font-size: 1.0625rem; line-height: 1.7; color: var(--ink-2); max-width: 68ch; }
+.prose { font-size: 1.0625rem; line-height: 1.7; color: var(--ink-2); max-width: 62ch; }
 .prose > * + * { margin-top: 1.1em; }
 .prose h2 { font-size: var(--fs-xl); color: var(--ink); margin-top: 2.1em; }
 .prose h3 { font-size: var(--fs-lg); color: var(--ink); margin-top: 1.7em; font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.01em; }

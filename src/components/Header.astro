@@ -22,7 +22,7 @@ const letter = { rrsp: 'R', fhsa: 'F', tfsa: 'T', maple: '' } as const;
               <p class="mega-h">Calculators</p>
               <ul>
                 {CALCULATORS.map((c) => (
-                  <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}><span class={`bullet bullet-${c.tag}`} aria-hidden="true">{letter[c.tag]}</span><span><b>{c.name}</b><small>{c.blurb}</small></span></a></li>
+                  <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}>{c.tag === 'maple' ? <span class="bullet-gap" aria-hidden="true"></span> : <span class={`bullet bullet-${c.tag}`} aria-hidden="true">{letter[c.tag]}</span>}<span><b>{c.name}</b><small>{c.blurb}</small></span></a></li>
                 ))}
               </ul>
             </div>
@@ -47,7 +47,7 @@ const letter = { rrsp: 'R', fhsa: 'F', tfsa: 'T', maple: '' } as const;
       <a class="btn btn-lg btn-block" href="/#plan">See my plan</a>
       <p class="mm-h">Calculators</p>
       <ul class="mm-list">
-        {CALCULATORS.filter((c) => c.href !== '/').map((c) => <li><a href={c.href}><span class={`bullet bullet-${c.tag}`} aria-hidden="true">{letter[c.tag]}</span>{c.name}</a></li>)}
+        {CALCULATORS.filter((c) => c.href !== '/').map((c) => <li><a href={c.href}>{c.tag === 'maple' ? <span class="bullet-gap" aria-hidden="true"></span> : <span class={`bullet bullet-${c.tag}`} aria-hidden="true">{letter[c.tag]}</span>}{c.name}</a></li>)}
       </ul>
       <p class="mm-h">Learn</p>
       <ul class="mm-list">
@@ -113,7 +113,7 @@ const letter = { rrsp: 'R', fhsa: 'F', tfsa: 'T', maple: '' } as const;
   .mega-calcs b { display: block; font-weight: 650; font-size: var(--fs-sm); }
   .mega-calcs small { display: block; color: var(--ink-3); font-size: var(--fs-xs); line-height: 1.45; }
   .mega-calcs .bullet { margin-top: 0.05rem; font-size: 0.68rem; }
-  .mega-calcs .bullet-maple { width: 0.6rem; height: 0.6rem; margin: 0.45rem 0.33rem 0; }
+  .bullet-gap { flex: none; width: 1.16rem; }
   .mega-prov ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
   .mega-prov a { display: flex; align-items: center; min-height: 36px; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 550; text-decoration: none; }
   .mega-prov a:hover { color: var(--ink); text-decoration: underline; }
@@ -130,7 +130,6 @@ const letter = { rrsp: 'R', fhsa: 'F', tfsa: 'T', maple: '' } as const;
   .mm-list, .mm-provinces { list-style: none; margin: 0; padding: 0; }
   .mm-list a { display: flex; align-items: center; gap: var(--s3); min-height: 54px; font-family: var(--font-display); font-weight: 560; letter-spacing: -0.015em; font-size: 1.3rem; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-soft); }
   .mm-list .bullet { font-size: 0.7rem; }
-  .mm-list .bullet-maple { width: 0.6rem; height: 0.6rem; margin-inline: 0.33rem; }
   .mm-provinces { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
   .mm-provinces a { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-weight: 550; text-decoration: none; }
   @media (max-width: 960px) {

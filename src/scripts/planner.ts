@@ -174,6 +174,9 @@ export function initPlanner(root: HTMLElement) {
     tryEl.value = String(Math.min(s.entered, r.max));
     tryEl.style.setProperty('--pct', `${(Math.min(s.entered, r.max) / r.max) * 100}%`);
 
+    peek.querySelector('[data-peek-label]')!.textContent = v.plan.lead === 'tfsa' ? `${v.code} first` : `${v.code} first, less tax`;
+    peek.querySelector('[data-peek-value]')!.textContent = v.plan.lead === 'tfsa' ? '' : v.big;
+
     clearTimeout(announceTimer);
     announceTimer = window.setTimeout(() => text('announce', v.announce), 800);
   }
@@ -266,6 +269,8 @@ export function initPlanner(root: HTMLElement) {
     window.setTimeout(() => { copyBtn.textContent = 'Copy a link to this plan'; }, 3600);
   });
 
+  $('[data-print]').addEventListener('click', () => window.print());
+
   $('[data-reset]').addEventListener('click', () => {
     clearProfile();
     touched = false;
@@ -274,6 +279,23 @@ export function initPlanner(root: HTMLElement) {
     update(tok(goalEl));
     incomeEl.focus();
   });
+
+  // Phone: once the sentence has scrolled away, a slim bar keeps the answer in view and leads back to it.
+  const peek = document.createElement('div');
+  peek.className = 'peek-bar plan-peek';
+  peek.innerHTML = '<span data-peek-label></span><b class="money" data-peek-value></b><button type="button">Change</button>';
+  document.body.appendChild(peek);
+  peek.querySelector('button')!.addEventListener('click', () => {
+    root.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    incomeEl.focus({ preventScroll: true });
+  });
+  if ('IntersectionObserver' in window) {
+    let fieldIn = true, topIn = true, planIn = false;
+    const show = () => peek.classList.toggle('show', planIn && !fieldIn && !topIn);
+    new IntersectionObserver(([e]) => { planIn = e.isIntersecting; show(); }).observe($('[data-plan]'));
+    new IntersectionObserver(([e]) => { fieldIn = e.isIntersecting; show(); }).observe($('.planner-field'));
+    new IntersectionObserver(([e]) => { topIn = e.isIntersecting; show(); }).observe($('.plan-answer'));
+  }
 
   // The list on the field marks the part of the plan being read.
   const tocLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-toc-for]')];
