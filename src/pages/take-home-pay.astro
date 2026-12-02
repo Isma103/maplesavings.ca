@@ -38,6 +38,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
           <div class="field">
             <label class="field-label" for="t-rrsp">Going into an RRSP this year <span class="field-hint">optional, lowers income tax</span></label>
             <div class="money-input"><input class="input" id="t-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+            <p class="field-note" data-rrsp-note hidden></p>
           </div>
         </form>
         <section class="slip tool-out thp-out" aria-live="polite" aria-label="Your take-home pay">
@@ -77,6 +78,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 
 <script>
   import { calculateTax, marginalRate, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
+  import { PARAMS } from '../lib/tax/params';
   import { bindMoney, fmt$, fmtPct, tweenMoney } from '../scripts/format';
   import { mountPeek } from '../scripts/peek';
   import { readProfile, writeProfile } from '../lib/profile';
@@ -120,6 +122,13 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     set('pensionName', province === 'QC' ? 'QPP' : 'CPP'); set('cpp', neg(cpp)); set('ei', neg(ei)); set('qpip', neg(qpip));
     q('[data-qpip]').hidden = province !== 'QC';
     q('[data-rrsp-row]').hidden = put <= 0; set('rrsp', neg(put));
+    // The saving only exists if there is RRSP room for the deposit; one year adds the yearly maximum at most
+    const max = PARAMS[2026].limits.rrspDollar;
+    const rrspNote = q('[data-rrsp-note]');
+    rrspNote.hidden = put <= 0;
+    rrspNote.textContent = put > max
+      ? `This assumes you have ${fmt$(put)} of RRSP room. One year adds ${fmt$(max)} at most, so that much only fits with room you haven’t used from earlier years.`
+      : `This assumes you have ${fmt$(put)} of RRSP room. Your limit is on your Notice of Assessment.`;
     set('avg', s ? fmtPct((fed + pr + cpp + ei + qpip) / s) : '0%');
     set('marg', fmtPct(marginalRate({ ...input, otherIncome: 0 })));
     const tot = s || 1;

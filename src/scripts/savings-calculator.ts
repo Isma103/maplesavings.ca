@@ -138,6 +138,8 @@ export function initSavingsCalculator(root: HTMLElement) {
     if (rrspLater > 0) warn.textContent = `${rrspAmt > 0 ? `Only ${fmt$(rrspAmt)} can be deducted for ${year}. You can deduct the other ${fmt$(rrspLater)}` : `None of this can be deducted for ${year}. You can deduct it`} in a later year once you have room, but more than $2,000 over your limit is taxed at 1% a month.`;
     else if (overRoom) warn.textContent = `More than the ${fmt$(limit)} yearly maximum. That only works if you have unused room from earlier years; check your Notice of Assessment.`;
     $('[data-warn="fhsa"]').hidden = !(fhsaOn && fhsa.get() > 16000);
+    // A new FHSA has one year of room; anything above it needs room carried forward from an earlier year
+    $('[data-note="fhsa"]').hidden = !(fhsaOn && fhsaAmt > PARAMS[year].limits.fhsaAnnual);
     const overIncome = contrib > inc + oth && inc + oth > 0;
 
     for (const k of ['year', 'year3', 'dataYear']) setText(k, String(year));

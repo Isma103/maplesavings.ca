@@ -25,7 +25,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
           <div class="field"><label class="field-label" for="g-gain">Your gain <span class="field-hint">sale price minus what you paid and selling fees</span></label><div class="money-input"><input class="input" id="g-gain" inputmode="numeric" value="20,000" autocomplete="off" /></div></div>
           <div class="field"><label class="field-label" for="g-income">Your other income this year <span class="field-hint">salary and other taxable income</span></label><div class="money-input"><input class="input" id="g-income" inputmode="numeric" value="80,000" autocomplete="off" /></div></div>
           <div class="field"><label class="field-label" for="g-province">Province or territory</label><select class="select" id="g-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select></div>
-          <div class="field"><label class="field-label" for="g-rrsp">Going into an RRSP or FHSA <span class="field-hint">optional</span></label><div class="money-input"><input class="input" id="g-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+          <div class="field"><label class="field-label" for="g-rrsp">Going into an RRSP or FHSA <span class="field-hint">optional</span></label><div class="money-input"><input class="input" id="g-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div><p class="field-note" data-rrsp-note hidden>This assumes you have room for it. An FHSA takes $8,000 a year (up to $16,000 with unused room), and your RRSP limit is on your Notice of Assessment.</p></div>
         </form>
         <section class="slip tool-out cg-out" aria-live="polite" aria-label="Tax on your gain">
           <p class="slip-label">Tax on your gain</p>
@@ -85,6 +85,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     set('keep', fmt$(gain - tax));
     set('sub', gain ? `About ${Math.round((tax / gain) * 100)}¢ of every dollar of gain goes to tax at your income. Inside a TFSA, RRSP or FHSA the same gain would not be taxed when you make it.` : 'Enter a gain to see the tax.');
     q('[data-o-row="rrsp"]').hidden = rrsp <= 0;
+    q('[data-rrsp-note]').hidden = rrsp <= 0;
     if (rrsp > 0) set('rrspSave', fmt$(deductionSavings({ ...base, deductions: 0, capitalGains: gain }, rrsp)));
   }
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {

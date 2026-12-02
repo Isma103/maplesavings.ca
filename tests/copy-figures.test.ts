@@ -1,0 +1,86 @@
+// The guides are hand-written text with figures in them. These tests pin every worked example to
+// the engine, and hold each example inside the room its own salary creates, so a guide can never
+// again describe a deposit the account could not take (owner's report, 2026-12-02).
+import { describe, expect, it } from 'vitest';
+import rrspVsFhsa from '../src/content/pages/blog__rrsp-vs-fhsa.json';
+import marginalGuide from '../src/content/pages/blog__marginal-tax-rate-explained.json';
+import reduceGuide from '../src/content/pages/blog__how-to-reduce-taxes-canada.json';
+import { calculateTax, deductionSavings, marginalRate, type Province } from '../src/lib/tax/engine';
+import { PARAMS } from '../src/lib/tax/params';
+import { REFERRAL, REFERRAL_FINE_PRINT, REFERRAL_LEAD } from '../src/lib/site';
+
+/** A guide's text as a reader sees it: tags removed, spaces collapsed. */
+const guide = (j: { body: string; faq: { q: string; a: string }[] }) =>
+  `${j.body} ${j.faq.map((f) => `${f.q} ${f.a}`).join(' ')}`.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+const emp = (province: Province, income: number) => ({ year: 2026 as const, province, employmentIncome: income });
+const L = PARAMS[2026].limits;
+
+describe('guide: RRSP vs FHSA', () => {
+  const text = guide(rrspVsFhsa);
+  it('the worked example is the engine’s figure and fits the room a $90,000 salary creates', () => {
+    const fhsa = 8000, rrsp = 16000;
+    expect(rrsp).toBeLessThanOrEqual(0.18 * 90000);
+    expect(fhsa).toBeLessThanOrEqual(L.fhsaAnnual);
+    expect(text).toContain(`An Ontario employee earning $90,000 who puts ${money(fhsa)} into an FHSA and ${money(rrsp)} into an RRSP for 2026 lowers their taxable income by ${money(fhsa + rrsp)}.`);
+    expect(text).toContain(`That saves about ${money(deductionSavings(emp('ON', 90000), fhsa + rrsp))} in income tax.`);
+    expect(text).toContain(`A $90,000 salary the year before creates ${money(0.18 * 90000)}.`);
+  });
+  it('quotes the limits the engine uses', () => {
+    expect(text).toContain(`up to ${money(L.rrspDollar)}`);
+    expect(text).toContain(`${money(L.fhsaAnnual)} a year`);
+    expect(text).toContain(`${money(L.fhsaLifetime)}`);
+    expect(text).toContain(`as much as ${money(L.fhsaAnnual + L.fhsaCarryForwardMax)} in one year`);
+    expect(text).toContain(`a 2026 limit of ${money(L.tfsa)}`);
+  });
+});
+
+describe('guide: marginal tax rate', () => {
+  const text = guide(marginalGuide);
+  it('the $85,000 examples are the engine’s figures and fit one year of room', () => {
+    expect(15000).toBeLessThanOrEqual(0.18 * 85000);
+    expect(text).toContain(`$15,000 RRSP contribution in Ontario: about ${money(deductionSavings(emp('ON', 85000), 15000))} saved`);
+    expect(text).toContain(`$15,000 RRSP contribution in Quebec: about ${money(deductionSavings(emp('QC', 85000), 15000))} saved`);
+    expect(text).toContain(`$8,000 FHSA contribution in Ontario: about ${money(deductionSavings(emp('ON', 85000), 8000))} saved`);
+    expect(text).toContain(`an $85,000 salary adds ${money(0.18 * 85000)} of RRSP room`);
+    expect(text).toContain(`A $10,000 RRSP contribution at a 29.65% marginal rate saves about ${money(deductionSavings(emp('ON', 85000), 10000))}`);
+    // "A bit more than 29.65%": the Ontario Health Premium drops a step as well
+    expect(deductionSavings(emp('ON', 85000), 15000)).toBeGreaterThan(0.2965 * 15000);
+  });
+  it('the table of marginal rates at $85,000 matches the engine', () => {
+    const rows: [string, Province][] = [['British Columbia', 'BC'], ['Ontario', 'ON'], ['Alberta', 'AB'], ['Saskatchewan', 'SK'], ['Manitoba', 'MB'], ['Quebec', 'QC']];
+    for (const [name, code] of rows) expect(text).toContain(`${name} about ${(marginalRate(emp(code, 85000)) * 100).toFixed(2)}%`);
+    const on = calculateTax(emp('ON', 85000));
+    expect(Math.round((on.incomeTax / 85000) * 100)).toBe(18);
+    expect((marginalRate(emp('ON', 40000)) * 100).toFixed(2)).toBe('24.05');
+  });
+});
+
+describe('guide: how to reduce your income tax', () => {
+  const text = guide(reduceGuide);
+  it('both worked examples are the engine’s figures and fit one year of room', () => {
+    expect(5000).toBeLessThanOrEqual(0.18 * 75000);
+    expect(10000).toBeLessThanOrEqual(0.18 * 85000);
+    // $1,632.50 is written as "about $1,632"
+    expect(deductionSavings(emp('ON', 75000), 5000)).toBeCloseTo(1632.5, 2);
+    expect(text).toContain('who contributes $5,000 to an RRSP saves about $1,632 in tax for 2026');
+    expect(text).toContain(`saves about ${money(deductionSavings(emp('ON', 85000), 10000))} in 2026 tax with a $10,000 RRSP contribution`);
+  });
+  it('quotes the limits and the basic personal amount the engine uses', () => {
+    expect(text).toContain(`up to a maximum of ${money(L.rrspDollar)}`);
+    expect(text).toContain(`2026 contribution limit: ${money(L.tfsa)}`);
+    expect(text).toContain(`${money(PARAMS[2026].federal.bpaMax)}`);
+    expect(text).toContain(`about ${money(PARAMS[2026].federal.bpaMax * 0.14)}`);
+  });
+});
+
+describe('referral line', () => {
+  it('every amount in the terms shown beside a referral button has its dollar sign', () => {
+    for (const line of [REFERRAL_FINE_PRINT, REFERRAL_LEAD]) {
+      expect(line).toContain(`$${REFERRAL.bonus}`);
+      expect(line).toContain(`$${REFERRAL.minDeposit}`);
+      // No bare amount: every number that is one of the two money figures is preceded by "$"
+      for (const n of [REFERRAL.bonus, REFERRAL.minDeposit]) expect(line).not.toMatch(new RegExp(`(^|[^$\\d])${n}(?!\\d| days)`));
+    }
+  });
+});

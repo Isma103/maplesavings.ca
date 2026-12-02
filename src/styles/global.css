@@ -198,6 +198,7 @@ a.card-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift);
 .range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 3px 8px rgba(28, 23, 19, 0.22); }
 .range:hover::-webkit-slider-thumb { transform: scale(1.08); }
 .range:active::-webkit-slider-thumb { transform: scale(1.16); }
+@media (pointer: coarse) { .range { height: 44px; margin-block: -7px; } }
 .range:focus-visible { outline: none; }
 .range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(47, 108, 196, 0.45); }
 .range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px rgba(47, 108, 196, 0.45); }
@@ -351,7 +352,7 @@ main:has(> .masthead:first-child) { background: linear-gradient(180deg, var(--sk
 .masthead .chip { justify-self: start; }
 .masthead-flat { border-bottom: 1px solid var(--line-soft); background: linear-gradient(180deg, var(--sky-top), var(--paper)); }
 .crumbs { font-size: var(--fs-xs); color: var(--ink-3); }
-.crumbs a { color: var(--ink-2); }
+.crumbs a { color: var(--ink-2); display: inline-block; padding: 0.85rem 0.3rem; margin: -0.85rem -0.3rem; }
 .lifted { margin-top: 0; }
 
 /* A tool: what you enter beside the result it produces. On a phone the result follows the form. */

@@ -272,6 +272,63 @@ test('an amount above the room is named for what goes in, and switching the unit
   await expect(page.locator('#s-income')).toHaveValue('5,000,000');
 });
 
+// The same class of mistake as the FHSA growth picture, on the calculators: a deposit bigger than
+// an account takes in a year is never shown as a plain saving. It says what room it needs.
+test('calculators say what a deposit needs when it is more than a year of room', async ({ page }) => {
+  const type = async (sel: string, value: string) => { await page.locator(sel).fill(value); await page.locator(sel).blur(); };
+  // FHSA: $8,000 for a new account, $16,000 at most with carried-forward room
+  await page.goto('/fhsa-calculator/');
+  await expect(page.locator('[data-note="fhsa"]')).toBeHidden();
+  await type('#c-fhsa', '12000');
+  await expect(page.locator('[data-note="fhsa"]')).toContainText('More than $8,000 only fits if your FHSA was open before this year');
+  await expect(page.locator('[data-warn="fhsa"]')).toBeHidden();
+  await page.locator('#c-fhsa').fill('20000');
+  await expect(page.locator('[data-warn="fhsa"]')).toContainText('The most you can put in an FHSA in one year is $16,000');
+  await page.locator('#c-fhsa').blur();
+  await expect(page.locator('#c-fhsa')).toHaveValue('16,000');
+  await expect(page.locator('[data-out="fhsaIn"]')).toHaveText('$16,000');
+  // Take-home pay: the RRSP line assumes room, and says when one year cannot create that much
+  await page.goto('/take-home-pay/');
+  await expect(page.locator('[data-rrsp-note]')).toBeHidden();
+  await type('#t-salary', '150000');
+  await type('#t-rrsp', '5000');
+  await expect(page.locator('[data-rrsp-note]')).toHaveText('This assumes you have $5,000 of RRSP room. Your limit is on your Notice of Assessment.');
+  await type('#t-rrsp', '50000');
+  await expect(page.locator('[data-rrsp-note]')).toContainText('One year adds $33,810 at most');
+  // Refund estimator: FHSA above a year of room, and never more than the lifetime limit
+  await page.goto('/tax-refund/');
+  await page.locator('summary', { hasText: 'Deductions' }).click();
+  await type('[data-f="fhsa"]', '12000');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 needs unused FHSA room carried forward');
+  const owedAt40k = async () => { await type('[data-f="fhsa"]', '40000'); return page.locator('[data-o="owed"]').textContent(); };
+  const capped = await owedAt40k();
+  await type('[data-f="fhsa"]', '90000');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('An FHSA takes $40,000 in a lifetime');
+  await expect(page.locator('[data-o="owed"]')).toHaveText(capped!);
+  await type('[data-f="rrsp"]', '40000');
+  await expect(page.locator('[data-n="rrsp"]')).toContainText('More than the $33,810 one year adds');
+  // Capital gains: the combined RRSP or FHSA field
+  await page.goto('/capital-gains/');
+  await expect(page.locator('[data-rrsp-note]')).toBeHidden();
+  await type('#g-rrsp', '5000');
+  await expect(page.locator('[data-rrsp-note]')).toContainText('This assumes you have room for it');
+  // The growth calculator says it does not check room
+  await page.goto('/investment-calculator/');
+  await expect(page.locator('.inv-out .slip-fine')).toContainText('It doesn’t check how much a TFSA, RRSP or FHSA has room for');
+});
+
+test('a saver who is not 18 yet is not told to open a TFSA or put money in now', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#s-goal').selectOption('flex');
+  await say(page, '#r-born', '2010');
+  await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA when you turn 18');
+  await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$0');
+  await expect(page.locator('[data-s="roomText"]')).toHaveText('Your TFSA room starts in 2028, the year you turn 18.');
+  await expect(page.locator('[data-s="route"]')).toContainText('In 2028');
+  await expect(page.locator('[data-s="route"]')).not.toContainText('$7,000 for 2026');
+  await expect(page.locator('[data-s="extras"]')).toContainText('Not 18 yet');
+});
+
 test('the growth calculator never shows a negative return or negative growth', async ({ page }) => {
   await page.goto('/investment-calculator/');
   await page.locator('[data-mode="returnrate"]').click();

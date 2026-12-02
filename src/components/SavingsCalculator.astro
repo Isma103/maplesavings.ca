@@ -48,6 +48,7 @@ const fhsaOn = focus === 'fhsa';
           <label class="field-label" for="c-fhsa">Into your FHSA <span class="field-hint">$8,000 a year, up to $16,000 with unused room</span></label>
           <div class="money-input"><input class="input" id="c-fhsa" name="fhsa" inputmode="numeric" autocomplete="off" /></div>
           <input class="range" type="range" min="0" max="16000" step="250" aria-label="FHSA contribution slider" data-for="c-fhsa" />
+          <p class="field-note" data-note="fhsa" hidden>More than $8,000 only fits if your FHSA was open before this year and has unused room carried forward. A new FHSA has $8,000 of room.</p>
           <p class="field-warn" data-warn="fhsa" role="status" hidden>The most you can put in an FHSA in one year is $16,000 ($8,000 plus up to $8,000 carried forward). We’ve used $16,000.</p>
         </div>
       </div>

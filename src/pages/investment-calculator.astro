@@ -3,6 +3,9 @@ import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import { CURRENT_YEAR, PARAMS } from '../lib/tax/params';
+const L = PARAMS[CURRENT_YEAR].limits;
+const money = (n: number) => '$' + Math.round(n).toLocaleString('en-CA');
 const modes = [
   ['endamount', 'What it grows to'], ['contributeamount', 'How much to put in'], ['investlength', 'How long it takes'],
   ['returnrate', 'The return I’d need'], ['startingamount', 'What to start with'],
@@ -11,6 +14,7 @@ const faq = [
   { q: 'How does compound growth work?', a: '<p>Your returns earn returns of their own. With a 6% yearly return, $10,000 grows to about $17,900 in 10 years and $32,100 in 20, without adding anything. Regular contributions speed this up because each one starts compounding the day it goes in.</p>' },
   { q: 'What return should I assume?', a: '<p>No return is guaranteed. Long-run balanced portfolios have often been modelled at 4% to 6% a year before fees, and all-equity portfolios higher with more ups and downs. Try a few rates to see the range; this calculator does not predict markets.</p>' },
   { q: 'Does this include tax?', a: '<p>No. In a TFSA, growth is never taxed. In an RRSP or FHSA it is tax-sheltered while invested. In a regular account you may owe tax on interest, dividends and capital gains each year, which would lower the result.</p>' },
+  { q: 'Can I put this much into a TFSA, RRSP or FHSA?', a: '<p>Only up to your room, and this calculator doesn’t check it. A TFSA gets ' + money(L.tfsa) + ' of new room for ' + CURRENT_YEAR + ', plus room you haven’t used since you turned 18. An FHSA takes ' + money(L.fhsaAnnual) + ' a year and ' + money(L.fhsaLifetime) + ' in a lifetime. An RRSP takes 18% of what you earned the year before, up to ' + money(L.rrspDollar) + ' for ' + CURRENT_YEAR + ', plus unused room. <a href="/#plan">Your plan</a> counts only what fits, and the <a href="/tfsa-calculator/">TFSA</a>, <a href="/fhsa-calculator/">FHSA</a> and <a href="/rrsp-calculator/">RRSP</a> calculators work out your room.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
@@ -55,7 +59,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
             <dl class="sum" data-o="sum"></dl>
             <div class="chart" data-chart aria-hidden="true"></div>
             <div class="legend small"><span><i class="key k-start"></i>What you started with</span><span><i class="key k-contrib"></i>What you added</span><span><i class="key k-growth"></i>Growth</span></div>
-            <p class="slip-fine">An illustration at a steady return. Real investments go up and down, can lose value, and are never guaranteed.</p>
+            <p class="slip-fine">An illustration at a steady return. Real investments go up and down, can lose value, and are never guaranteed. It doesn’t check how much a TFSA, RRSP or FHSA has room for; <a href="/#plan">your plan</a> does.</p>
           </section>
         </div>
         <details class="reveal sched">
@@ -66,7 +70,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title="Investing questions" /></div></section>
-  <CtaBand title="Let it grow without tax" body="A TFSA shelters all of this growth from tax for good, and an RRSP or FHSA also gives you a deduction on the way in." />
+  <CtaBand title="Let it grow without tax" body="Inside a TFSA, growth like this isn’t taxed in Canada, as long as what you put in fits your room. An RRSP or FHSA also gives you a deduction on the way in." />
 </Base>
 
 <script>

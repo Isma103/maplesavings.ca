@@ -17,8 +17,8 @@ const groups = [
     money('Capital gains', 'capitalGains', 'the full gain; half is taxed'),
   ] },
   { title: 'Deductions', fields: [
-    money('RRSP contributions', 'rrsp', 'for this tax year'),
-    money('FHSA contributions', 'fhsa'),
+    money('RRSP contributions', 'rrsp', 'up to your deduction limit'),
+    money('FHSA contributions', 'fhsa', '$8,000 a year, up to $16,000 with unused room'),
     money('Union dues, child care and moving expenses', 'otherDeductions'),
   ] },
   { title: 'Credits', fields: [
@@ -71,6 +71,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
                   <div class="field">
                     <label class="field-label" for={`f-${f.id}`}>{f.label} {f.hint && <span class="field-hint">{f.hint}</span>}</label>
                     <div class="money-input"><input class="input" id={`f-${f.id}`} data-f={f.id} inputmode="numeric" placeholder={f.ph} autocomplete="off" /></div>
+                    {(f.id === 'rrsp' || f.id === 'fhsa') && <p class="field-note" data-n={f.id} hidden></p>}
                   </div>
                 ))}
                 {g.title === 'Credits' && (
@@ -114,7 +115,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <script>
   import { estimateRefund, type RefundInput } from '../lib/tax/refund';
   import { marginalRate, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
-  import type { Year } from '../lib/tax/params';
+  import { PARAMS, type Year } from '../lib/tax/params';
   import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
   import { mountPeek } from '../scripts/peek';
   import { readProfile, writeProfile } from '../lib/profile';
@@ -148,10 +149,16 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
       year, province,
       employment: num('employment'), selfEmployment: num('selfEmployment'), pension: num('pension'), governmentBenefits: num('governmentBenefits'),
       rrspWithdrawals: num('rrspWithdrawals'), interestOther: num('interestOther'), rental: num('rental'), eligibleDividends: num('eligibleDividends'),
-      capitalGains: num('capitalGains'), rrsp: num('rrsp'), fhsa: num('fhsa'), otherDeductions: num('otherDeductions'),
+      capitalGains: num('capitalGains'), rrsp: num('rrsp'), fhsa: Math.min(num('fhsa'), PARAMS[year].limits.fhsaLifetime), otherDeductions: num('otherDeductions'),
       age65: q<HTMLInputElement>('[data-c="age65"]').checked, disability: q<HTMLInputElement>('[data-c="disability"]').checked,
       tuition: num('tuition'), medical: num('medical'), donations: num('donations'), withheld: num('withheld'),
     };
+    // What the two deduction fields can hold. A deduction that has no room behind it would show a refund that never arrives.
+    const lim = PARAMS[year].limits;
+    const note = (id: string, text: string) => { const el = q(`[data-n="${id}"]`); el.hidden = !text; el.textContent = text; };
+    note('rrsp', input.rrsp > lim.rrspDollar ? `More than the ${fmt$(lim.rrspDollar)} one year adds. It only counts if your deduction limit includes unused room from earlier years.` : '');
+    note('fhsa', num('fhsa') > lim.fhsaLifetime ? `An FHSA takes ${fmt$(lim.fhsaLifetime)} in a lifetime, so that is the most that can ever be deducted. We’ve used ${fmt$(lim.fhsaLifetime)}.`
+      : input.fhsa > lim.fhsaAnnual ? `More than ${fmt$(lim.fhsaAnnual)} needs unused FHSA room carried forward from an earlier year (up to ${fmt$(lim.fhsaAnnual + lim.fhsaCarryForwardMax)} in one year), or deposits from earlier years that you haven’t claimed yet.` : '');
     const r = estimateRefund(input);
     // Round each line once; every total on the slip is the sum of the rounded lines above it.
     const fed = Math.round(r.federalTax), prov = Math.round(r.provincialTax), se = Math.round(r.selfEmployedCpp);
