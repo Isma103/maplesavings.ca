@@ -1,7 +1,7 @@
 // Wording tied to a date must change on the right day (src/lib/dated.ts): a deadline is still
 // "ahead" on the day itself, and gone the morning after.
 import { describe, expect, it } from 'vitest';
-import { dayAfter, daysLeft, inWindow, localDay, phase, pick, shortDay, sixtiethDay, type DatedText } from '../src/lib/dated';
+import { countdown, dayAfter, daysLeft, inWindow, localDay, phase, pick, shortDay, sixtiethDay, type DatedText } from '../src/lib/dated';
 import { DEADLINES } from '../src/lib/tax/params';
 
 const at = (iso: string) => new Date(`${iso}`); // local time, as a visitor's clock reads
@@ -50,6 +50,15 @@ describe('dated wording', () => {
     expect(daysLeft('2026-12-31', at('2026-12-31T23:50:00'))).toBe(1);
     expect(daysLeft('2026-12-31', at('2027-01-01T00:10:00'))).toBe(0);
     expect(daysLeft('2027-03-01', at('2027-06-01T12:00:00'))).toBe(0);
+  });
+  it('the countdown reads the way people count: 29 days left on December 2, 1 day left on the 30th', () => {
+    expect(countdown('2026-12-31', at('2026-12-02T10:00:00'))).toBe('29 days left');
+    expect(countdown('2026-12-31', at('2026-12-29T10:00:00'))).toBe('2 days left');
+    expect(countdown('2026-12-31', at('2026-12-30T23:30:00'))).toBe('1 day left');
+    expect(countdown('2026-12-31', at('2026-12-31T00:05:00'))).toBe('today is the last day');
+    expect(countdown('2026-12-31', at('2026-12-31T23:55:00'))).toBe('today is the last day');
+    expect(countdown('2026-12-31', at('2027-01-01T00:05:00'))).toBeNull();
+    expect(countdown('2027-03-01', at('2026-12-31T12:00:00'))).toBe('60 days left');
   });
   it('day 60 of a year is March 1, or February 29 in a leap year', () => {
     expect(sixtiethDay(2027)).toBe(DEADLINES.rrsp.date);

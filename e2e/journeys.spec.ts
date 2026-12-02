@@ -376,7 +376,7 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('.masthead .chip')).toHaveText(/Contributions must be in by December 31, 2026/);
     await expect(page.locator('.masthead .chip')).toHaveClass(/chip-maple/);
     await expect(page.locator('.cta-band h2')).toHaveText('Open your FHSA by December 31');
-    await expect(page.locator('[data-insights]')).toContainText('FHSA: 30 days left to count for 2026');
+    await expect(page.locator('[data-insights]')).toContainText('FHSA: 29 days left to count for 2026');
     await expect(page.locator('[data-out="ctaTitle"]')).toContainText('Open your FHSA by December 31 to claim');
     await expect(page.locator('[data-out="ctaSteps"]')).toContainText('Contribute $8,000 by December 31, 2026');
     // More than a year of new room: the steps no longer read as if a new account could take it
@@ -391,6 +391,9 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('.fact')).toContainText('Dec 31');
   });
   test('on December 31 it is "today is the last day", not "1 days left"', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-30T21:00:00'));
+    await page.goto('/fhsa-calculator/');
+    await expect(page.locator('[data-insights]')).toContainText('FHSA: 1 day left to count for 2026');
     await page.clock.setFixedTime(new Date('2026-12-31T09:00:00'));
     await page.goto('/fhsa-calculator/');
     await expect(page.locator('[data-insights]')).toContainText('FHSA: today is the last day to count for 2026');

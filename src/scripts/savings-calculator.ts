@@ -3,11 +3,9 @@ import { DEADLINES, PARAMS, PUBLISHED_2027, type Year } from '../lib/tax/params'
 import { bindMoney, fmt$, fmtK, fmtPct, parseMoney, tweenMoney } from './format';
 import { rrspDeductible } from '../lib/fhsa';
 import { readProfile, writeProfile } from '../lib/profile';
-import { daysLeft, inWindow, phase, sixtiethDay } from '../lib/dated';
+import { countdown, daysLeft, inWindow, phase, sixtiethDay } from '../lib/dated';
 import { filledNote } from './you-note';
 
-/** "12 days left", "today is the last day", or null once the day has passed. */
-const countdown = (iso: string) => { const n = daysLeft(iso); return n === 0 ? null : n === 1 ? 'today is the last day' : `${n} days left`; };
 // "Deposits made now count for 2027" stops being true as well: for an FHSA when 2027 ends, for an RRSP on
 // day 60 of 2028 (the CRA has not published that deadline, so it is never shown: it only ends the wording).
 const NEXT_ENDS = {

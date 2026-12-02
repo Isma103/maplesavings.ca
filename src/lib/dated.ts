@@ -51,6 +51,15 @@ export function daysLeft(iso: string, now: Date = new Date()): number {
 }
 
 /**
+ * "29 days left", "1 day left", "today is the last day", or null once the day has passed.
+ * Counted the way people read it: the days after today, so the day before a deadline is "1 day left".
+ */
+export function countdown(iso: string, now: Date = new Date()): string | null {
+  const after = daysLeft(iso, now) - 1;
+  return after < 0 ? null : after === 0 ? 'today is the last day' : after === 1 ? '1 day left' : `${after} days left`;
+}
+
+/**
  * Day 60 of a year: the last day an RRSP deposit can count for the year before (March 1, or
  * February 29 in a leap year). When it lands on a weekend the CRA moves the deadline to the
  * Monday, so this is the earliest the real date can be. Use it to stop saying something, never
