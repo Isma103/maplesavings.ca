@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { NAV, CALCULATORS, PROVINCE_LINKS } from '../lib/site';
+import { NAV, CALCULATORS, ACCOUNT_TOOLS, PROVINCE_LINKS } from '../lib/site';
 const path = Astro.url.pathname;
 const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.href)) || PROVINCE_LINKS.some((p) => path === p.href);
 ---
@@ -15,14 +15,16 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
             <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
           <div class="mega" id="calc-menu" hidden>
-            <div class="mega-calcs">
-              <p class="eyebrow">Calculators</p>
-              <ul>
-                {CALCULATORS.map((c) => (
-                  <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span><span><b>{c.name}</b><small>{c.blurb}</small></span></a></li>
-                ))}
-              </ul>
-            </div>
+            {[['Plan and accounts', CALCULATORS.slice(0, ACCOUNT_TOOLS)], ['Pay, tax and growth', CALCULATORS.slice(ACCOUNT_TOOLS)]].map(([label, items]) => (
+              <div class="mega-calcs">
+                <p class="eyebrow">{label}</p>
+                <ul>
+                  {(items as typeof CALCULATORS[number][]).map((c) => (
+                    <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span><span><b>{c.name}</b><small>{c.blurb}</small></span></a></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
             <div class="mega-prov">
               <p class="eyebrow">By province and territory</p>
               <ul>
@@ -45,21 +47,25 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
   <div class="mobile-menu" id="mobile-menu" hidden>
     <div class="wrap mm-inner">
       <a class="btn btn-lg btn-block" href="/#plan">Build my plan <span class="arrow" aria-hidden="true">→</span></a>
-      <p class="eyebrow">Calculators</p>
-      <ul class="mm-list">
-        {CALCULATORS.map((c) => <li><a href={c.href}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span>{c.name}</a></li>)}
-      </ul>
-      <p class="eyebrow">By province</p>
-      <ul class="mm-provinces">
-        {PROVINCE_LINKS.map((p) => <li><a href={p.href}>{p.name}</a></li>)}
-      </ul>
-      <p class="eyebrow">Learn</p>
-      <ul class="mm-list">
-        <li><a href="/#which-account">Which account is right for me?</a></li>
-        <li><a href="/blog/">Guides</a></li>
-        <li><a href="/methodology/">How we calculate</a></li>
-        <li><a href="/about/">About</a></li>
-      </ul>
+      <div class="mm-group">
+        <p class="eyebrow">Calculators</p>
+        <ul class="mm-list">
+          {CALCULATORS.map((c) => <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span>{c.name}</a></li>)}
+        </ul>
+      </div>
+      <div class="mm-group">
+        <p class="eyebrow">Learn</p>
+        <ul class="mm-list">
+          <li><a href="/#which-account">The three accounts</a></li>
+          <li><a href="/blog/" aria-current={path === '/blog/' ? 'page' : undefined}>Guides</a></li>
+          <li><a href="/methodology/" aria-current={path === '/methodology/' ? 'page' : undefined}>How we calculate</a></li>
+          <li><a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a></li>
+        </ul>
+        <p class="eyebrow">By province and territory</p>
+        <ul class="mm-provinces">
+          {PROVINCE_LINKS.map((p) => <li><a href={p.href} aria-current={path === p.href ? 'page' : undefined}>{p.name}</a></li>)}
+        </ul>
+      </div>
     </div>
   </div>
 </header>
@@ -125,16 +131,24 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
   /* The panel hangs under the bar, centred on the page. The calculators sit in two columns so all
      eight fit a laptop screen, and on anything shorter the panel scrolls inside itself instead of
      running off the bottom of the window (reported 2026-12-02). */
-  .mega { position: absolute; top: calc(100% - 4px); left: 50%; transform: translateX(-50%); width: min(1040px, calc(100vw - 2rem)); max-height: calc(100dvh - 84px); overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: var(--s5) var(--s6); padding: var(--s5) var(--s6); background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r-lg); box-shadow: 0 30px 60px -24px rgba(28, 23, 19, 0.35); animation: mega-in 220ms var(--ease-out); }
+  .mega { position: absolute; top: calc(100% - 4px); left: 50%; transform: translateX(-50%); width: min(1040px, calc(100vw - 2rem)); max-height: calc(100dvh - 84px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--s5) var(--s6); padding: var(--s5) var(--s6); border: 1px solid var(--line-soft); border-radius: var(--r-lg); box-shadow: 0 30px 60px -24px rgba(28, 23, 19, 0.35); animation: mega-in 220ms var(--ease-out); }
+  /* On a window too short for it, soft shadows at the cut edge say there is more to scroll to (they
+     ride with the content and vanish at either end; nothing shows when the whole panel fits). */
+  .mega { background: linear-gradient(var(--card) 40%, transparent) top / 100% 36px no-repeat local, linear-gradient(transparent, var(--card) 60%) bottom / 100% 36px no-repeat local, radial-gradient(farthest-side at 50% 0, rgba(28, 23, 19, 0.16), transparent) top / 100% 12px no-repeat scroll, radial-gradient(farthest-side at 50% 100%, rgba(28, 23, 19, 0.16), transparent) bottom / 100% 12px no-repeat scroll, var(--card); }
   @keyframes mega-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
   .mega ul { list-style: none; margin: var(--s2) 0 0; padding: 0; }
-  .mega-calcs ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s5); }
   .mega-calcs a { display: flex; gap: var(--s3); align-items: flex-start; height: 100%; padding: 0.55rem 0.75rem; margin-inline: -0.75rem; border-radius: var(--r-sm); text-decoration: none; color: var(--ink); transition: background-color 140ms var(--ease); }
-  .mega-calcs a:hover, .mega-calcs a[aria-current='page'] { background: var(--paper); color: var(--ink); }
+  .mega-calcs a:hover { background: var(--paper); color: var(--ink); }
+  /* The page you are on: a firmer ground and a maple rule under its name, so it does not read as a hover */
+  .mega-calcs a[aria-current='page'] { background: var(--paper-sunk); color: var(--ink); }
+  .mega-calcs a[aria-current='page'] b { text-decoration: underline 2px var(--maple); text-underline-offset: 0.3em; }
   .mega-calcs b { display: block; font-weight: 650; font-size: var(--fs-sm); }
   .mega-calcs small { display: block; color: var(--ink-3); font-size: var(--fs-xs); line-height: 1.4; }
   .mega-prov ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
-  .mega-prov a { display: flex; align-items: center; min-height: 36px; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 550; text-decoration: none; }
+  .mega-prov a { display: flex; align-items: center; min-height: 36px; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 550; text-decoration: none; white-space: nowrap; }
+  .mega-prov a[aria-current='page'] { color: var(--ink); text-decoration: underline 2px var(--maple); text-underline-offset: 0.3em; }
+  /* The one name too long for half the column gets a row to itself instead of wrapping */
+  .mega-prov li:has(a[href='/newfoundland/']), .mm-provinces li:has(a[href='/newfoundland/']) { grid-column: 1 / -1; }
   .mega-prov a:hover { color: var(--maple-ink); }
   .mdot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 0.4rem; }
   .mdot-maple { background: var(--maple); } .mdot-rrsp { background: var(--rrsp); } .mdot-fhsa { background: var(--fhsa); } .mdot-tfsa { background: var(--tfsa); }
@@ -148,12 +162,22 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
      viewport: a fixed box is at the mercy of any ancestor that creates a containing block. */
   .mobile-menu { position: absolute; top: 100%; left: 0; right: 0; height: calc(100dvh - 100%); background: var(--paper); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--line-soft); }
   .mm-inner { padding-block: var(--s5) var(--s8); display: grid; gap: var(--s3); }
+  .mm-group { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
   .mm-inner .eyebrow { margin-top: var(--s5); }
   .mm-list, .mm-provinces { list-style: none; margin: 0; padding: 0; }
   .mm-list a { display: flex; align-items: center; gap: var(--s3); min-height: 52px; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: 1.3rem; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-soft); }
   .mm-list .mdot { margin-top: 0; }
   .mm-provinces { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
-  .mm-provinces a { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-weight: 550; text-decoration: none; }
+  .mm-provinces a { display: flex; align-items: center; min-height: 44px; padding-block: 0.55rem; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 550; line-height: 1.3; text-decoration: none; }
+  .mm-list a[aria-current='page'], .mm-provinces a[aria-current='page'] { color: var(--ink); text-decoration: underline 2px var(--maple); text-underline-offset: 0.3em; }
+  /* A phone: the bar's own "Build my plan" would sit right above the menu's, so it steps aside while the menu is open */
+  @media (max-width: 699px) { :global(html.menu-open) .header-cta { visibility: hidden; } }
+  /* A tablet gets two columns instead of a stretched phone list, and keeps the bar's button */
+  @media (min-width: 700px) {
+    .mm-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s7); align-items: start; }
+    .mm-inner > .btn { display: none; }
+    .mm-group > .eyebrow:first-child { margin-top: var(--s2); }
+  }
   /* Browsers without dynamic viewport units. (A plain vh line before the dvh one would be dropped
      by the build as a duplicate, so the fallback lives here.) */
   @supports not (height: 100dvh) {

@@ -45,12 +45,14 @@ export const PROVINCE_SLUGS: Record<Province, string> = {
 
 export const PROVINCE_LINKS = PROVINCES.map((code) => ({ code, name: PROVINCE_NAMES[code], href: `/${PROVINCE_SLUGS[code]}/` }));
 
+/** The first four are the plan and the three accounts; the rest are about pay, tax and growth. The header groups them that way. */
+export const ACCOUNT_TOOLS = 4;
 export const CALCULATORS = [
   { href: '/', name: 'Your savings plan', short: 'Savings plan', tag: 'maple', blurb: 'One sentence about you: which account to use first, and what it does to your tax.' },
-  { href: '/rrsp-calculator/', name: 'RRSP calculator', short: 'RRSP', tag: 'rrsp', blurb: 'What an RRSP contribution takes off your tax, and how much room you have.' },
   { href: '/fhsa-calculator/', name: 'FHSA calculator', short: 'FHSA', tag: 'fhsa', blurb: 'Your FHSA room with carry-forward, and the tax your contribution saves.' },
-  { href: '/tfsa-calculator/', name: 'TFSA room calculator', short: 'TFSA', tag: 'tfsa', blurb: 'The room you have built up since you turned 18, and what a withdrawal gives back.' },
-  { href: '/take-home-pay/', name: 'Take-home pay', short: 'Take-home pay', tag: 'maple', blurb: 'What lands in your account after tax, CPP or QPP and EI, per year, month and pay cheque.' },
+  { href: '/rrsp-calculator/', name: 'RRSP calculator', short: 'RRSP', tag: 'rrsp', blurb: 'What an RRSP contribution takes off your tax, and how much room you have.' },
+  { href: '/tfsa-calculator/', name: 'TFSA room calculator', short: 'TFSA', tag: 'tfsa', blurb: 'Your room since you turned 18, and what a withdrawal gives back.' },
+  { href: '/take-home-pay/', name: 'Take-home pay', short: 'Take-home pay', tag: 'maple', blurb: 'What lands in your account after tax, CPP or QPP, and EI.' },
   { href: '/tax-refund/', name: 'Tax refund estimator', short: 'Tax refund', tag: 'maple', blurb: 'Whether you get money back or owe, from what’s on your slips.' },
   { href: '/capital-gains/', name: 'Capital gains tax', short: 'Capital gains', tag: 'maple', blurb: 'Tax on a gain from stocks, ETFs, crypto or property.' },
   { href: '/investment-calculator/', name: 'Investment growth', short: 'Investment growth', tag: 'maple', blurb: 'What regular savings could grow into, or what a goal takes.' },

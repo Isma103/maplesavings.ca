@@ -138,15 +138,18 @@ export function initSavingsCalculator(root: HTMLElement) {
     const limit = PARAMS[year].limits.rrspDollar;
     const warn = $('[data-warn="rrsp"]');
     const note = $('[data-note="rrsp"]');
+    // One box per field. Grey when the figure rests on room we can't see; red only when a limit the
+    // visitor gave is passed (a penalty can follow) or we changed their number.
     note.hidden = !(rrspIn > 0 && roomLimit === null);
-    note.textContent = `This assumes you have ${fmt$(rrspIn)} of RRSP room. Room comes from last year’s earned income (18%, up to ${fmt$(limit)}), plus unused room from earlier years. If you had no earned income last year, you have none yet.`;
-    const overRoom = rrspLater > 0 || (roomLimit === null && rrspIn > limit);
-    warn.hidden = !overRoom;
+    note.textContent = rrspIn > limit
+      ? `This assumes you have ${fmt$(rrspIn)} of RRSP room. One year adds ${fmt$(limit)} at most, so that much only fits with room you haven’t used from earlier years.`
+      : `This assumes you have ${fmt$(rrspIn)} of RRSP room. Room comes from last year’s earned income (18%, up to ${fmt$(limit)}), plus unused room from earlier years. If you had no earned income last year, you have none yet.`;
+    warn.hidden = rrspLater <= 0;
     if (rrspLater > 0) warn.textContent = `${rrspAmt > 0 ? `Only ${fmt$(rrspAmt)} can be deducted for ${year}. You can deduct the other ${fmt$(rrspLater)}` : `None of this can be deducted for ${year}. You can deduct it`} in a later year once you have room, but more than $2,000 over your limit is taxed at 1% a month.`;
-    else if (overRoom) warn.textContent = `More than the ${fmt$(limit)} yearly maximum. That only works if you have unused room from earlier years; check your Notice of Assessment.`;
-    $('[data-warn="fhsa"]').hidden = !(fhsaOn && (fhsa.get() > 16000 || fhsaCut));
+    const fhsaWarned = fhsaOn && (fhsa.get() > 16000 || fhsaCut);
+    $('[data-warn="fhsa"]').hidden = !fhsaWarned;
     // A new FHSA has one year of room; anything above it needs room carried forward from an earlier year
-    $('[data-note="fhsa"]').hidden = !(fhsaOn && fhsaAmt > PARAMS[year].limits.fhsaAnnual);
+    $('[data-note="fhsa"]').hidden = fhsaWarned || !(fhsaOn && fhsaAmt > PARAMS[year].limits.fhsaAnnual);
     const overIncome = contrib > inc + oth && inc + oth > 0;
 
     for (const k of ['year', 'year3', 'dataYear']) setText(k, String(year));

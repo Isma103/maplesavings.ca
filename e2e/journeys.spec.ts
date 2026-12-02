@@ -293,6 +293,7 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await expect(page.locator('[data-warn="fhsa"]')).toBeHidden();
   await page.locator('#c-fhsa').fill('20000');
   await expect(page.locator('[data-warn="fhsa"]')).toContainText('The most you can put in an FHSA in one year is $16,000');
+  await expect(page.locator('[data-note="fhsa"]')).toBeHidden(); // one box per field: the warning replaces the note
   await page.locator('#c-fhsa').blur();
   await expect(page.locator('#c-fhsa')).toHaveValue('16,000');
   await expect(page.locator('[data-out="fhsaIn"]')).toHaveText('$16,000');
@@ -322,12 +323,14 @@ test('calculators say what a deposit needs when it is more than a year of room',
   const capped = await page.locator('[data-o="owed"]').textContent();
   await type('[data-f="fhsa"]', '90000');
   await expect(page.locator('[data-n="fhsa"]')).toContainText('no one can have put more than $32,000 into one by the end of 2026');
+  await expect(page.locator('[data-n="fhsa"]')).toHaveClass(/field-warn/); // red: we changed the number that was typed
   await expect(page.locator('[data-o="owed"]')).toHaveText(capped!);
   await page.locator('#f-year').selectOption('2025');
   await expect(page.locator('[data-n="fhsa"]')).toContainText('more than $24,000 into one by the end of 2025');
   await page.locator('#f-year').selectOption('2026');
   await type('[data-f="rrsp"]', '40000');
-  await expect(page.locator('[data-n="rrsp"]')).toContainText('More than the $33,810 one year adds');
+  await expect(page.locator('[data-n="rrsp"]')).toContainText('One year adds $33,810 at most');
+  await expect(page.locator('[data-n="rrsp"]')).toHaveClass(/field-note/); // grey: it rests on room we can't see
   // Capital gains: the combined RRSP or FHSA field
   await page.goto('/capital-gains/');
   await expect(page.locator('[data-rrsp-note]')).toBeHidden();
@@ -610,9 +613,9 @@ test('the phone menu covers the screen, scrolls to its last link and closes @web
     expect(await reachable(page, '#mobile-menu a[href="/fhsa-calculator/"]'), `${path}: a link can be tapped`).toBe(true);
     // The page behind is out of reach while the menu is open
     expect(await page.evaluate(() => document.querySelector('main')!.hasAttribute('inert'))).toBe(true);
-    // The last link is reachable by scrolling inside the menu
-    await page.locator('#mobile-menu a[href="/about/"]').scrollIntoViewIfNeeded();
-    expect(await reachable(page, '#mobile-menu a[href="/about/"]'), `${path}: the last link`).toBe(true);
+    // The last link (the last province) is reachable by scrolling inside the menu
+    await page.locator('#mobile-menu a[href="/yukon/"]').scrollIntoViewIfNeeded();
+    expect(await reachable(page, '#mobile-menu a[href="/yukon/"]'), `${path}: the last link`).toBe(true);
     await page.keyboard.press('Escape');
     await expect(page.locator('#mobile-menu')).toBeHidden();
     expect(await page.evaluate(() => document.querySelector('main')!.hasAttribute('inert') || document.documentElement.classList.contains('menu-open'))).toBe(false);
@@ -622,6 +625,11 @@ test('the phone menu covers the screen, scrolls to its last link and closes @web
   await page.locator('#mobile-menu a[href="/tfsa-calculator/"]').click();
   await expect(page).toHaveURL(/\/tfsa-calculator\/$/);
   await expect(page.locator('#mobile-menu')).toBeHidden();
+  // While the menu is open on a phone its own button is the only "Build my plan" on screen
+  await page.locator('.menu-btn').click();
+  expect(await page.locator('.header-cta').evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
+  await page.keyboard.press('Escape');
+  expect(await page.locator('.header-cta').evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
 });
 
 test('the phone menu works on a small, short phone too @webkit', async ({ page, isMobile }) => {
@@ -632,8 +640,8 @@ test('the phone menu works on a small, short phone too @webkit', async ({ page, 
   const menu = (await page.locator('#mobile-menu').boundingBox())!;
   expect(menu.y + menu.height).toBeGreaterThanOrEqual(478);
   expect(await reachable(page, '#mobile-menu a[href="/"]')).toBe(true);
-  await page.locator('#mobile-menu a[href="/about/"]').scrollIntoViewIfNeeded();
-  expect(await reachable(page, '#mobile-menu a[href="/about/"]')).toBe(true);
+  await page.locator('#mobile-menu a[href="/yukon/"]').scrollIntoViewIfNeeded();
+  expect(await reachable(page, '#mobile-menu a[href="/yukon/"]')).toBe(true);
   // The button closes it again
   await page.locator('.menu-btn').click();
   await expect(page.locator('#mobile-menu')).toBeHidden();
