@@ -30,6 +30,7 @@ export function initSavingsCalculator(root: HTMLElement) {
   const fhsaToggle = $<HTMLInputElement>('input[name="fhsaOn"]');
   const fhsaWrap = $('[data-fhsa-wrap]');
   const youNote = $('[data-you]');
+  const moreEl = $<HTMLDetailsElement>('[data-more]');
   const range = (id: string) => root.querySelector<HTMLInputElement>(`input[type=range][data-for="${id}"]`);
   const schedule = () => requestAnimationFrame(render);
   // What the visitor types here follows them to the other calculators for the rest of the visit.
@@ -60,6 +61,7 @@ export function initSavingsCalculator(root: HTMLElement) {
   document.addEventListener('ms:rrsp-room', (e) => {
     roomEl.value = Math.round((e as CustomEvent<number>).detail).toLocaleString('en-CA');
     if (rrsp.get() <= 0) rrsp.set(Math.min(5000, (e as CustomEvent<number>).detail));
+    moreEl.open = true; // the limit field lives under "More options": show where the figure went
     remember();
     render();
     root.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -90,11 +92,17 @@ export function initSavingsCalculator(root: HTMLElement) {
     income.set(Number(hash.get('i')));
     rrsp.set(Number(hash.get('r') ?? 0));
     const f = Number(hash.get('f') ?? 0);
-    fhsaToggle.checked = f > 0;
+    // The FHSA calculator is about the FHSA: it has no switch to turn the account off
+    fhsaToggle.checked = f > 0 || focus === 'fhsa';
     if (f) fhsa.set(f);
     if (hash.get('y') === '2025') year = 2025;
     youNote.hidden = true;
   }
+  // Anything under "More options" that already changes the answer (from a shared link or earlier in
+  // the visit) is shown, so the figure never rests on a setting the visitor can't see.
+  if (year !== 2026 || roomEl.value.trim() !== ''
+    || (focus === 'fhsa' ? rrsp.get() > 0 : fhsaToggle.checked)
+    || (provincePage && provinceSel.value !== root.dataset.province)) moreEl.open = true;
 
   root.querySelectorAll<HTMLButtonElement>('[data-year]').forEach((b) => {
     b.setAttribute('aria-pressed', String(Number(b.dataset.year) === year));
@@ -147,7 +155,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     note.hidden = !(rrspIn > 0 && roomLimit === null);
     note.textContent = rrspIn > limit
       ? `This assumes you have ${fmt$(rrspIn)} of RRSP room. One year adds ${fmt$(limit)} at most, so that much only fits with room you haven’t used from earlier years.`
-      : `This assumes you have ${fmt$(rrspIn)} of RRSP room. Room comes from last year’s earned income (18%, up to ${fmt$(limit)}), plus unused room from earlier years. If you had no earned income last year, you have none yet.`;
+      : `This assumes you have ${fmt$(rrspIn)} of RRSP room. New room is 18% of last year’s earned income, up to ${fmt$(limit)}, so there’s none if you earned nothing last year.`;
     warn.hidden = rrspLater <= 0;
     if (rrspLater > 0) warn.textContent = `${rrspAmt > 0 ? `Only ${fmt$(rrspAmt)} can be deducted for ${year}. You can deduct the other ${fmt$(rrspLater)}` : `None of this can be deducted for ${year}. You can deduct it`} in a later year once you have room, but more than $2,000 over your limit is taxed at 1% a month.`;
     const fhsaWarned = fhsaOn && (fhsa.get() > 16000 || fhsaCut);

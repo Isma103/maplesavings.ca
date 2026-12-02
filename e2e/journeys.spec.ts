@@ -625,6 +625,33 @@ test('calculators open on a worked example, not an empty slip', async ({ page })
   await expect(page.locator('[data-t="net"]')).not.toHaveText('$0');
 });
 
+// v6: a beginner sees the two or three fields that change the answer; the rest wait under "More
+// options", which opens by itself when a link or the visit has already set something inside it.
+test('the savings calculators show the few fields that matter and keep the rest under More options', async ({ page }) => {
+  await page.goto('/rrsp-calculator/');
+  for (const shown of ['#c-income', '#c-rrsp', '#c-province']) await expect(page.locator(shown), shown).toBeVisible();
+  for (const kept of ['[data-year="2025"]', 'input[name="fhsaOn"]', '#c-other', '#c-withheld']) await expect(page.locator(kept), kept).toBeHidden();
+  await expect(page.locator('[data-more] summary')).toContainText('More options');
+  await expect(page.locator('[data-out="taxBefore"]')).toBeHidden(); // the breakdown is folded under the answer
+  await page.locator('[data-more] summary').click();
+  await expect(page.locator('input[name="fhsaOn"]')).toBeVisible();
+  // A province page is about its province: the picker waits under More options, and the tax leads
+  await page.goto('/ontario/');
+  await expect(page.locator('#c-province')).toBeHidden();
+  await expect(page.locator('#c-rrsp')).toBeVisible();
+  await expect(page.locator('[data-out="taxBefore"]')).toBeVisible();
+  // The FHSA page has no switch that turns the FHSA off
+  await page.goto('/fhsa-calculator/');
+  await expect(page.locator('#c-fhsa')).toBeVisible();
+  await expect(page.locator('input[name="fhsaOn"]')).toBeHidden();
+  await expect(page.locator('#c-rrsp')).toBeHidden();
+  // A shared scenario that uses a setting under More options opens it, so nothing it counts is out of sight
+  await page.goto('/rrsp-calculator/#p=ON&i=80000&r=5000&f=8000&y=2025');
+  await expect(page.locator('[data-more]')).toHaveAttribute('open', '');
+  await expect(page.locator('#c-fhsa')).toBeVisible();
+  await expect(page.locator('[data-year="2025"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('TFSA room: limits since 18, withdrawals added back, contributions taken off', async ({ page }) => {
   await page.goto('/tfsa-calculator/');
   await expect(page.locator('[data-o="room"]')).toHaveText('$109,000'); // the most anyone can have for 2026
@@ -654,6 +681,7 @@ test('the RRSP room estimate can be sent up to the calculator', async ({ page })
   await page.locator('#r-earned').fill('50000');
   await page.locator('[data-room-use]').click();
   await expect(page.locator('#c-room')).toHaveValue('9,000');
+  await expect(page.locator('#c-room')).toBeVisible(); // More options opens to show where the figure went
 });
 
 test('header calculators menu opens and closes from the keyboard', async ({ page, isMobile }) => {

@@ -1,0 +1,82 @@
+---
+// One input of the savings calculator. The calculator shows a beginner the two or three fields that
+// change the answer most and keeps the rest under "More options", in an order that depends on the
+// page (SavingsCalculator.astro); each field is written once here so both places stay identical.
+import { PROVINCES, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
+interface Props {
+  name: 'income' | 'rrsp' | 'room' | 'fhsa' | 'province' | 'year' | 'other' | 'withheld';
+  province?: Province;
+  /** FHSA field: on the FHSA calculator the account is the page's subject, so it has no on/off switch. */
+  fixed?: boolean;
+  fhsaOn?: boolean;
+}
+const { name, province = 'ON', fixed = false, fhsaOn = false } = Astro.props;
+---
+{name === 'income' && (
+  <div class="field">
+    <label class="field-label" for="c-income">What you earn in a year <span class="field-hint">from a job, before tax</span></label>
+    <div class="money-input"><input class="input" id="c-income" name="income" inputmode="numeric" autocomplete="off" placeholder="For example 60,000" /></div>
+    <input class="range" type="range" min="0" max="300000" step="1000" aria-label="Income slider" data-for="c-income" />
+  </div>
+)}
+{name === 'rrsp' && (
+  <div class="field">
+    <label class="field-label" for="c-rrsp">Into your RRSP <span class="field-hint" data-rrsp-hint>up to your deduction limit</span></label>
+    <div class="money-input"><input class="input" id="c-rrsp" name="rrsp" inputmode="numeric" autocomplete="off" /></div>
+    <input class="range" type="range" min="0" max="35000" step="250" aria-label="RRSP contribution slider" data-for="c-rrsp" />
+    <p class="field-note" data-note="rrsp" role="status" hidden></p>
+    <p class="field-warn" data-warn="rrsp" role="status" hidden></p>
+  </div>
+)}
+{name === 'room' && (
+  <div class="field" data-room-wrap hidden>
+    <label class="field-label" for="c-room">Your RRSP deduction limit <span class="field-hint">if you know it</span></label>
+    <div class="money-input"><input class="input" id="c-room" name="rrspRoom" inputmode="numeric" autocomplete="off" placeholder="On your Notice of Assessment" /></div>
+  </div>
+)}
+{name === 'fhsa' && (
+  <div class:list={['field fhsa-field', { 'fhsa-fixed': fixed }]} data-fhsa-wrap>
+    <label class="switch" hidden={fixed}><input type="checkbox" name="fhsaOn" checked={fhsaOn} /> I’m saving for a first home (FHSA)</label>
+    <div class="fhsa-inner">
+      <label class="field-label" for="c-fhsa">Into your FHSA <span class="field-hint">$8,000 a year, up to $16,000 with unused room</span></label>
+      <div class="money-input"><input class="input" id="c-fhsa" name="fhsa" inputmode="numeric" autocomplete="off" /></div>
+      <input class="range" type="range" min="0" max="16000" step="250" aria-label="FHSA contribution slider" data-for="c-fhsa" />
+      <p class="field-note" data-note="fhsa" role="status" hidden>More than $8,000 only fits if your FHSA was open before this year and has unused room carried forward. A new FHSA has $8,000 of room.</p>
+      <p class="field-warn" data-warn="fhsa" role="status" hidden>The most you can put in an FHSA in one year is $16,000 ($8,000 plus up to $8,000 carried forward). We’ve used $16,000.</p>
+    </div>
+  </div>
+)}
+{name === 'province' && (
+  <div class="field">
+    <label class="field-label" for="c-province">Province or territory</label>
+    <select class="select" id="c-province" name="province">
+      {PROVINCES.map((p) => <option value={p} selected={p === province}>{PROVINCE_NAMES[p]}</option>)}
+    </select>
+  </div>
+)}
+{name === 'year' && (
+  <div class="field">
+    <span class="field-label" id="c-year-label">Tax year</span>
+    <div class="segmented" role="group" aria-labelledby="c-year-label">
+      <button type="button" data-year="2026" aria-pressed="true">2026</button>
+      <button type="button" data-year="2025" aria-pressed="false">2025</button>
+    </div>
+  </div>
+)}
+{name === 'other' && (
+  <div class="field">
+    <label class="field-label" for="c-other">Other taxable income <span class="field-hint">interest, rental, side work</span></label>
+    <div class="money-input"><input class="input" id="c-other" name="other" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+  </div>
+)}
+{name === 'withheld' && (
+  <div class="field">
+    <label class="field-label" for="c-withheld">Income tax already taken off your pay <span class="field-hint">box 22 of your T4, to see your refund</span></label>
+    <div class="money-input"><input class="input" id="c-withheld" name="withheld" inputmode="numeric" autocomplete="off" placeholder="Optional" /></div>
+  </div>
+)}
+<style>
+  .fhsa-field { gap: var(--s3); }
+  .fhsa-inner { display: grid; gap: var(--s2); }
+  .fhsa-field:global(.off) .fhsa-inner { display: none; }
+</style>

@@ -362,7 +362,7 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .tool-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--s4); align-items: end; }
 .tool-more { border-top: 1px solid var(--line-soft); }
 .tool-more > div { display: grid; gap: var(--s4); padding-top: var(--s1); }
-.you-note { font-size: var(--fs-xs); color: var(--ink-2); background: var(--paper-sunk); padding: 0.5rem 0.75rem; border-radius: var(--r-sm); }
+.you-note { font-size: var(--fs-xs); color: var(--ink-2); }
 .you-note button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 @media (max-width: 900px) {
   div.tool { grid-template-columns: minmax(0, 1fr); }
