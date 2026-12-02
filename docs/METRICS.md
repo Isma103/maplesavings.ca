@@ -32,6 +32,8 @@ Vercel Web Analytics live since 2026-12-01 (project project-9r14e, team ws-ref; 
 | Both days | 7 | 66 | 2 visitors, 6 pageviews | phone 4 visitors / 15 views, desktop 3 / 51; Canada 5 visitors, US 2 | same, by referrer, device and country |
 | 2026-12-02, re-read in the afternoon (v5 session) | 4 | 52 | google.com still 2 visitors / 6 views over both days; vercel.com 1 / 1 | | same |
 
+**Referral sign-ups:** 0 as of 2026-12-02 (the owner, from the Wealthsimple app, before the v5 deploy). This is the only count of sign-ups; the owner checks it by hand.
+
 Read this as "almost no traffic yet", not as a trend: two days, and most of the 66 views are one or two desktop visitors (45 views from 2 Canadian desktop visitors, very likely the owner and people checking the launch). Automated Playwright visits are not counted by Vercel. Pages seen: / 41 views, /blog 6, the four guides 2 to 3 each, /fhsa-calculator 2, /tfsa-calculator 2.
 
 **What cannot be measured at $0 today (2026-12-02)**
