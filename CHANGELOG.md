@@ -1,7 +1,7 @@
 # CHANGELOG
 
-## 2026-12-01: v4 (branch `v4-fable`, Vercel preview only, NOT in production)
-New mechanics inside the v3 "Maple Hills" design, which the owner asked to keep. Nothing here is live until the owner approves a merge to `main`. An earlier v4 build with a different look ("Waymark") was retired the same day; see DECISIONS.md.
+## 2026-12-02: v4, merged to `main` and live on https://maplesavings.ca (built 2026-12-01 on branch `v4-fable`)
+New mechanics inside the v3 "Maple Hills" design, which the owner asked to keep. Merged to `main` on 2026-12-02 on the owner's instruction (a fast-forward; nothing was force-pushed). An earlier v4 build with a different look ("Waymark") was retired the same day; see DECISIONS.md.
 
 **What a visitor sees**
 - **Home page:** the five-step wizard in the hero card is replaced by one editable sentence ("I earn $60,000 a year in Ontario and can put aside $200 a month for a first home") with the answer under it in the same card: the account, the yearly tax figure, and a bar that splits the deposit into your cost and what comes back at tax time. It opens on a labelled example, so the answer is on screen before any typing. The first screen keeps the hills, on desktop and on a 390px phone (tested).
@@ -38,7 +38,8 @@ New mechanics inside the v3 "Maple Hills" design, which the owner asked to keep.
 - Tests: 75 → 102 unit tests (the plan view is checked across 4,992 input combinations); browser tests 39 → 76 passing (6 more are skipped by viewport): planner, session profile, TFSA, the first screen on desktop and phone, long province names, room fields, axe on 15 pages and for all three accounts, 320px.
 
 **Open items**
-- Referral terms could not be re-read by an automated fetch (403). The figures match the owner's Chrome check recorded on 2026-12-01; re-read them before merging.
+- Two defects the owner reported after reviewing the preview shipped with the merge and are not fixed yet: the FHSA growth picture shows $80,000 of deposits against a $40,000 lifetime limit, and the Calculators menu is cut off at the bottom of short screens. Details in docs/PROGRESS.md.
+- Referral terms could not be re-read by an automated fetch (403). The figures match the owner's Chrome check recorded on 2026-12-01; re-read them.
 - Quebec's line number for the FHSA and RRSP deduction on the TP-1 is not cited (the copy only says the provincial return also takes it).
 - No analytics events for the planner yet (starts, edits, referral clicks); nothing about conversion is claimed.
 - The home page is longer than v3's first view (14,800px on a 390px phone against 10,918px) because the plan is always on the page. The v3 sections under it were kept as they were; some now repeat the plan (the four-step "Never opened one?" timeline and the route).

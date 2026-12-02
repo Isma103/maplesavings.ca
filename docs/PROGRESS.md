@@ -2,8 +2,12 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
-## v4 (branch `v4-fable`, worktree `../maplesavings-v4`): NOT in production
-Started 2026-12-01 from `v3-reinvention` @ a4688f4 plus a snapshot of that checkout's uncommitted fixes (first commit on the branch). Production (`main`) and the `v3-reinvention` checkout were not touched. Merge or deploy only with the owner's approval.
+## v4: merged to `main` on 2026-12-02 (worktree `../maplesavings-v4`, branch `v4-fable`, identical to `main` at the merge)
+Started 2026-12-01 from `v3-reinvention` @ a4688f4 plus a snapshot of that checkout's uncommitted fixes (first commit on the branch). It was merged to `main` on 2026-12-02 on the owner's instruction (fast-forward, no force-push). The `v3-reinvention` checkout (`../maplesavings.ca`) was never touched: it still holds another session's four uncommitted files (CLAUDE.md, src/lib/plan.ts, src/lib/site.ts, tests/plan.test.ts), which are byte-identical to the first v4 commit and superseded by `main`, and it is behind `main`. Work in a git worktree off `origin/main`, not in that checkout, and read the repo manual from the worktree (the copy imported by the companion folder is stale). Note the push gate (`.claude/hooks/pre-bash-gate.mjs`) verifies the repo that holds the hooks, which for a session started in the companion folder is that stale checkout, so run `npm run verify` and the browser suite in your own worktree before every push.
+
+**Known defects, reported by the owner on 2026-12-02 (shipped with this merge; fix first):**
+1. **The FHSA growth picture ignores the $40,000 lifetime limit.** Home page plan, FHSA, 10 years: "$8,000 a year for 10 years is $80,000 from you. If it earned 5% a year it would be about $100,623…". The account cannot hold $80,000 of deposits. Code: `projectSavings` in `src/lib/plan.ts` and the growth text in `src/lib/plan-view.ts` (the `overLifetime` caveat exists, but the figures do not stop at the cap). Look for the same class of error elsewhere (RRSP above its limit, TFSA above its room).
+2. **The "Calculators" menu in the header is cut off at the bottom of the screen**, so the last item (Investment growth) cannot be reached on laptop-height windows. `.mega` in `src/components/Header.astro` hangs under the sticky header and grows with its eight items; it needs a maximum height with its own scroll, or a denser layout.
 
 **The owner's steer (2026-12-01): keep the v3 "Maple Hills" design.** v4's first build changed the identity ("Waymark"). The owner pointed at the v3 preview and said that is the design to work from. The look was restored, and v4 is now new mechanics inside it. Ask before changing the identity (DECISIONS.md). The retired look exists only as the local tag `v4-waymark-look`.
 
@@ -13,7 +17,7 @@ What v4 is (details in DECISIONS.md and CHANGELOG.md):
 - **Plan logic** (`src/lib/plan.ts`): room-aware (`fhsaRoom`, `rrspRoom`); the headline counts only the lead account (`leadSave`). `projectSavings()` for the growth range.
 - **Session profile** (`src/lib/profile.ts`): income, province and plan answers in `sessionStorage` (key `ms:you:1`), read by every calculator, each with "Forget it" (`src/scripts/you-note.ts`). Disclosed on /privacy/.
 - **Tests**: `npm test` (102), `E2E_PORT=4335 npx playwright test` (76 pass, 6 skipped by viewport; the port variable avoids another checkout's server). CI on GitHub runs both on every push to the branch.
-- **Preview**: Vercel builds every push to `v4-fable`; the alias `project-9r14e-git-v4-fable-ws-ref.vercel.app` always points at the latest (behind Vercel login).
+- **Preview**: Vercel builds every push to a branch; the alias `project-9r14e-git-<branch>-ws-ref.vercel.app` points at the latest (behind Vercel login, `noindex`). Production is `main`.
 - **Reviews (2026-12-01)**: tax accuracy (findings applied), QA (pass with notes, all applied), design (6.5 to 8 out of 10 before its eight findings were applied; details in the v4 CHANGELOG entry). None of the three has re-reviewed the final build.
 - **Before/after screenshots**: `../maplesavings-site-audit/notes/v4-transformation/before` and `after`.
 - Dev server for this worktree runs on 4322 when 4321 is taken by another session.
