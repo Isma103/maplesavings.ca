@@ -65,6 +65,10 @@ describe('plan view: every sum on screen adds up to the dollar', () => {
 });
 
 describe('plan view: what the headline promises', () => {
+  it('an amount of 0 asks for an amount instead of estimating tax on $0 (QA 2026-12-02)', () => {
+    const v = planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 0, cadence: 'month', entered: 0, now: new Date('2026-12-02T12:00:00') });
+    expect(v.bigNote).toBe('Type an amount you could put aside to see what it takes off your tax.');
+  });
   it('no tax to lower: the deduction is kept for later, reported on Schedule 15, and no $0 RRSP saving is offered (tax review 2026-12-02)', () => {
     const v = planView({ goal: 'home', ownedRecently: false, income: 0, province: 'ON', amount: 20000, cadence: 'year', entered: 20000, now: new Date('2026-12-02T12:00:00') });
     expect(v.code).toBe('FHSA');

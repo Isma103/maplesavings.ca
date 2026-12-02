@@ -418,10 +418,12 @@ test('a saver who is not 18 yet is not told to open a TFSA or put money in now',
   await expect(page.locator('.plan-act p[data-act-open]')).toBeHidden(); // the referral sentence leaves with its button
   await expect(page.locator('.plan-act details').first()).toBeHidden();
   await expect(page.locator('.plan-act details').last()).toBeHidden();
+  await expect(page.locator('.cta-band')).toBeHidden(); // nor the closing band's sign-up link (QA 2026-12-02)
   // An adult gets the button back, under the first step, with its disclosure beside it
   await say(page, '#r-born', '1998');
   await expect(page.locator('.plan-act')).toBeVisible();
   await expect(page.locator('[data-r-cta]')).toBeVisible();
+  await expect(page.locator('.cta-band')).toBeVisible();
   await expect(page.locator('.plan-act p[data-act-open]')).toBeVisible();
   await expect(page.locator('.plan-act p[data-act-open]')).toContainText('This is our referral link');
   await expect(page.locator('.plan-act a[href="/disclosure/"]')).toBeVisible();

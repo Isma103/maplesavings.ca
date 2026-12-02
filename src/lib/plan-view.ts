@@ -129,7 +129,9 @@ export function planView(input: ViewInput): PlanView {
     if (plan.noTax && leadAmt > 0) bigLabel = 'A deduction you can keep for a later year';
     bigValue = plan.noTax && leadAmt > 0 ? leadAmt : leadSave;
     big = money(bigValue);
-    bigNote = plan.noTax
+    bigNote = leadAmt <= 0
+      ? 'Type an amount you could put aside to see what it takes off your tax.'
+      : plan.noTax
       ? `You don’t pay income tax for ${Y}, so there’s nothing to lower yet. File your ${Y} return anyway, with ${lead === 'fhsa' ? 'Schedule 15' : 'Schedule 7'}, and claim it in a later year.`
       : monthly
         ? `Estimated at ${Y} tax rates for ${money(leadAmt)} a year${known ? '' : ', if you have that much RRSP room'}.`

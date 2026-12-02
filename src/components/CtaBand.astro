@@ -2,15 +2,17 @@
 import { REFERRAL, REFERRAL_FINE_PRINT } from '../lib/site';
 import { pick, type DatedText } from '../lib/dated';
 /** A list for `title` or `body` is wording that depends on the day (a deadline, then what follows it). */
-interface Props { title?: string | DatedText[]; body?: string | DatedText[] }
+/** `gated`: on the home page the planner hides the band when no account can be opened yet (under 18). */
+interface Props { title?: string | DatedText[]; body?: string | DatedText[]; gated?: boolean }
 const {
   title = 'Ready to put the deduction to work?',
   body = 'Open an RRSP, FHSA or TFSA online in a few minutes. Opening an account at Wealthsimple is free, and you can hold cash or invest inside it.',
+  gated = false,
 } = Astro.props;
 const now = (v: string | DatedText[]) => (Array.isArray(v) ? pick(v)?.text ?? v[v.length - 1].text : v);
 const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) : undefined);
 ---
-<section class="cta-band">
+<section class="cta-band" data-act-open={gated ? '' : undefined}>
   <div class="wrap">
     <div class="inner">
       <svg class="hills" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
