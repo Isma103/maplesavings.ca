@@ -137,7 +137,7 @@ const fhsaOn = focus === 'fhsa';
       <ol class="cta-steps" data-out="ctaSteps"></ol>
     </div>
     <div class="cta-side">
-      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn">Open an account at Wealthsimple</a>
+      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn">Open a Wealthsimple account</a>
       <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts gives the same tax saving. <a href="/disclosure/">How the referral works</a></p>
     </div>
   </aside>
@@ -175,7 +175,7 @@ const fhsaOn = focus === 'fhsa';
   .key-cut { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--ink); }
   .key-empty { background: var(--paper-3); }
   .marg-arrow { color: var(--ink-3); }
-  .share-btn { width: 100%; min-height: 48px; border-radius: var(--r-2); border: 1.5px solid var(--line); background: transparent; color: var(--ink); font: 650 var(--fs-sm) var(--font-sans); cursor: pointer; transition: background-color 140ms var(--ease), border-color 140ms var(--ease); }
+  .share-btn { width: 100%; min-height: 48px; border-radius: var(--r-2); border: 1.5px solid var(--line); background: transparent; color: var(--ink); font: 600 var(--fs-sm) var(--font-sans); cursor: pointer; transition: background-color 140ms var(--ease), border-color 140ms var(--ease); }
   .share-btn:hover { background: var(--paper-2); border-color: var(--ink); }
   .share-btn:active { transform: scale(0.99); }
   .slip-fine { margin-top: 0; }
@@ -200,7 +200,7 @@ const fhsaOn = focus === 'fhsa';
   .cta-steps { margin: var(--s4) 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: var(--s2); }
   .cta-steps:empty { display: none; }
   .cta-steps :global(li) { counter-increment: s; display: flex; gap: var(--s3); align-items: baseline; font-weight: 600; font-size: var(--fs-sm); }
-  .cta-steps :global(li)::before { content: counter(s); display: inline-grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: var(--fs-xs); font-weight: 800; }
+  .cta-steps :global(li)::before { content: counter(s); display: inline-grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
 
   .mobile-peek { display: none; }
   .calc.is-empty .calc-ladder, .calc.is-empty .calc-insights, .calc.is-empty .calc-cta, .calc.is-empty .res-tax, .calc.is-empty .res-detail, .calc.is-empty .split, .calc.is-empty .res-save .sum, .calc.is-empty .share-btn { display: none; }
@@ -210,7 +210,7 @@ const fhsaOn = focus === 'fhsa';
     .cta-side .btn { width: 100%; }
     .mobile-peek {
       position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; display: flex; justify-content: space-between; align-items: center;
-      padding: 0.7rem 1.1rem; border-radius: var(--r-2); background: var(--ink); color: #d9d3ca; font-size: var(--fs-sm); font-weight: 650;
+      padding: 0.7rem 1.1rem; border-radius: var(--r-2); background: var(--ink); color: #d9d3ca; font-size: var(--fs-sm); font-weight: 600;
       box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55); transform: translateY(140%); transition: transform 260ms var(--ease-out);
     }
     .mobile-peek b { color: #fff; font-size: 1.45rem; }

@@ -258,7 +258,9 @@ export function initSavingsCalculator(root: HTMLElement) {
       cards.push({ title: 'Buying a first home? An FHSA gives the same deduction, then tax-free withdrawals', body: 'If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: $8,000 a year, $40,000 in total.' });
     }
     if (s.mAfter < 0.25 && s.contrib > 0) {
-      cards.push({ title: 'You could get more by claiming later', body: 'At your rate each dollar saves less than 25¢. You can contribute now and claim the deduction in a year your income is higher; a TFSA may suit you better this year.' });
+      cards.push({ title: 'You could get more by claiming later', body: s.fhsaAmt > 0
+        ? 'At your rate each dollar saves less than 25¢. With an FHSA you can put the money in now and claim the deduction in a later year, when your income is higher.'
+        : 'At your rate each dollar saves less than 25¢. You can contribute now and claim the deduction in a year your income is higher; a TFSA may suit you better this year.' });
     }
     const rrspLimit = PARAMS[year].limits.rrspDollar;
     if (s.rrspAmt > 0 && roomEl.value.trim() === '') {
@@ -280,7 +282,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     if (year !== 2026) {
       setText('ctaTitle', 'Planning ahead? Switch to 2026 to see this year’s savings');
       setText('ctaBody', `The ${year} contribution deadlines have passed. The same accounts work for 2026: FHSA by ${DEADLINES.fhsa.label}, RRSP by ${DEADLINES.rrsp.label}.`);
-      steps([]); btn('Open an account at Wealthsimple');
+      steps([]); btn('Open a Wealthsimple account');
       return;
     }
     if (mRate < 0.25 && fhsaAmt === 0) {
@@ -305,7 +307,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     } else {
       setText('ctaTitle', 'Open the account, then contribute before the deadline');
       setText('ctaBody', 'The deduction only exists once the money is in a registered account.');
-      steps([]); btn('Open an account at Wealthsimple');
+      steps([]); btn('Open a Wealthsimple account');
     }
   }
 

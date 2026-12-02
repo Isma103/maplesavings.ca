@@ -1,13 +1,14 @@
 # MapleSavings
 
-Free Canadian tax calculators: RRSP and FHSA tax savings, take-home pay, tax refund, capital gains and investment growth, for all 13 provinces and territories. Live at https://maplesavings.ca.
+Free Canadian savings and tax calculators for people who are new to investing: a one-sentence savings plan (FHSA, RRSP or TFSA first), RRSP, FHSA and TFSA calculators, take-home pay, tax refund, capital gains and investment growth, for all 13 provinces and territories. Live at https://maplesavings.ca.
 
 ## Stack
 
 - [Astro](https://astro.build) static site (`npm run build` → `dist/`), deployed by Vercel on every push to `main`, behind Cloudflare.
-- TypeScript; small vanilla scripts for interactivity; [Motion](https://motion.dev) for number animation.
-- Self-hosted fonts: Manrope (interface) and Fraunces (headlines, money).
-- Design tokens and components: `src/styles/global.css`.
+- TypeScript; small vanilla scripts for interactivity; no UI framework and no animation library (CSS transitions and the browser's View Transition API).
+- Self-hosted fonts: Fraunces (sentences, headlines, money) and Hanken Grotesk (interface, figures).
+- Design system "Waymark": tokens and components in `src/styles/global.css`; one colour per account, set by `<body data-world>`.
+- The home page plan is one pure function, `planView()` in `src/lib/plan-view.ts`, rendered at build time and in the browser.
 
 ## Tax engine
 
@@ -26,7 +27,9 @@ When rates change each year: update `brackets.ts` and `params.ts` from CRA and R
 ```bash
 npm install
 npm run dev      # local dev server
-npm test         # vitest: hand-calculated tax scenarios
+npm test         # vitest: hand-calculated tax scenarios and the plan view
+npm run verify   # typecheck, tests, build and the dist checks (the release gate)
+npm run e2e      # Playwright journeys and accessibility checks
 npm run build    # static build into dist/
 ```
 

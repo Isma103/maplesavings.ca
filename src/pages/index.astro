@@ -99,7 +99,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
         <ul class="tool-list">
           {tools.map((t) => (
             <li><a href={t.href}>
-              {t.tag === 'maple' ? <span class="bullet-gap" aria-hidden="true"></span> : <span class={`bullet bullet-${t.tag}`} aria-hidden="true">{letter[t.tag]}</span>}
+              {t.tag === 'maple' ? <span class="lead-gap" aria-hidden="true"></span> : <span class={`bullet bullet-${t.tag}`} aria-hidden="true">{letter[t.tag]}</span>}
               <span><b>{t.name}</b><small>{t.blurb}</small></span>
             </a></li>
           ))}
@@ -126,7 +126,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
       <Faq items={faq} title="Good questions before you start">
         <div class="ready">
           <p class="lede">Opening an account takes a few minutes online, and you don’t have to invest on day one.</p>
-          <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">Open an account at Wealthsimple</a>
+          <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">Open a Wealthsimple account</a>
           <p class="small">{REFERRAL_LEAD} It’s paid into a Wealthsimple chequing account and has to stay there {REFERRAL.holdDays} days. <a href="/disclosure/">How the referral works</a></p>
         </div>
       </Faq>
@@ -152,7 +152,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .cut-bar { display: flex; gap: 4px; height: 76px; align-items: stretch; }
   .cut-kept { flex: 55 0 0; display: flex; align-items: center; padding-inline: var(--s4); background: var(--ink); color: #fff; border-radius: var(--r-1) 0 0 var(--r-1); font-size: var(--fs-sm); white-space: nowrap; gap: 0.4em; min-width: 0; }
   .cut-off { flex: 5 0 0; min-width: 4.6rem; display: grid; place-items: center; background: var(--sun); color: var(--ink); border-radius: 0 var(--r-1) var(--r-1) 0; box-shadow: inset 0 0 0 2px var(--ink); font-size: var(--fs-sm); transition: transform 700ms var(--ease-out) 150ms; }
-  .cut-bar b { font-weight: 750; font-size: 1.05rem; font-variant-numeric: tabular-nums lining-nums; }
+  .cut-bar b { font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums lining-nums; }
   .cut.armed .cut-off { transform: none; }
   .cut.armed.in .cut-off, .cut:not(.armed) .cut-off { transform: translateY(-14px) rotate(3deg); }
   .cut-key { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--ink-3); font-weight: 600; }
@@ -165,11 +165,11 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .acc-rrsp .acc-head { background: var(--pine); color: #fff; }
   .acc-tfsa .acc-head { background: var(--lake); color: #fff; }
   .acc-code { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.4rem, 1.8rem + 2.2vw, 3.6rem); letter-spacing: -0.03em; line-height: 1; }
-  .acc-one { font-family: var(--font-display); font-weight: 520; font-size: 1.3rem; letter-spacing: -0.015em; }
+  .acc-one { font-family: var(--font-display); font-weight: 580; font-size: 1.3rem; letter-spacing: -0.015em; }
   .acc-full { font-size: var(--fs-sm); opacity: 0.92; }
   .acc-fact { padding: 0.8rem var(--s2); border-bottom: 1px solid var(--line); display: grid; gap: 2px; align-content: start; }
   .acc-k { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 600; }
-  .acc-v { font-weight: 650; }
+  .acc-v { font-weight: 600; }
   .acc .link-arrow { padding-inline: var(--s2); margin-top: var(--s2); justify-self: start; }
 
   .ready { display: grid; gap: var(--s4); justify-items: start; margin-top: var(--s4); }
@@ -179,13 +179,13 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .tool-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   .tool-list a { display: flex; gap: var(--s3); align-items: flex-start; padding: 0.9rem var(--s2); border-bottom: 1px solid var(--line); text-decoration: none; transition: background-color 140ms var(--ease); }
   .tool-list a:hover { background: var(--paper); }
-  .tool-list b { display: block; font-weight: 650; }
+  .tool-list b { display: block; font-weight: 600; }
   .tool-list small { display: block; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.45; }
   .tool-list .bullet { margin-top: 0.15rem; font-size: 0.7rem; }
-  .bullet-gap { flex: none; width: 1.2rem; }
+  .lead-gap { flex: none; width: 1.2rem; }
   .prov-note { margin-top: calc(-1 * var(--s2)); margin-bottom: var(--s3); max-width: 52ch; }
   .prov-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .prov-list a { display: grid; grid-template-columns: minmax(0, 11.5rem) minmax(2rem, 1fr) 3.6rem; align-items: center; gap: var(--s3); min-height: 44px; padding: 0.25rem var(--s2); border-bottom: 1px solid var(--line-soft); text-decoration: none; font-size: var(--fs-sm); font-weight: 550; transition: background-color 140ms var(--ease); }
+  .prov-list a { display: grid; grid-template-columns: minmax(0, 11.5rem) minmax(2rem, 1fr) 3.6rem; align-items: center; gap: var(--s3); min-height: 44px; padding: 0.25rem var(--s2); border-bottom: 1px solid var(--line-soft); text-decoration: none; font-size: var(--fs-sm); font-weight: 600; transition: background-color 140ms var(--ease); }
   .prov-list a:hover { background: var(--paper); }
   .prov-list b { font-weight: 700; text-align: right; }
   .pbar { height: 10px; background: var(--paper-3); border-radius: 2px; overflow: hidden; }

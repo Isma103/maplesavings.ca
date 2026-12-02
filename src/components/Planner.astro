@@ -171,20 +171,20 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   /* The sentence */
   .say { display: grid; gap: var(--s4); }
   .say-main { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.72rem, 1.05rem + 2.1vw, 2.85rem); line-height: 1.36; letter-spacing: -0.022em; font-optical-sizing: auto; }
-  .say-more { font-family: var(--font-display); font-weight: 520; font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.35rem); line-height: 1.5; letter-spacing: -0.01em; color: var(--on-field); max-width: 30ch; }
-  .tok { display: inline-flex; align-items: baseline; vertical-align: baseline; margin: 0 0.02em; padding: 0 0.24em 0.04em; border-radius: 0.2em; background: #fff; color: var(--ink); line-height: 1.16; box-shadow: 0 0.06em 0 rgba(23, 19, 15, 0.2); cursor: text; transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease); }
+  .say-more { font-family: var(--font-display); font-weight: 580; font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.35rem); line-height: 1.5; letter-spacing: -0.01em; color: var(--on-field); max-width: 30ch; }
+  .tok { display: inline-flex; align-items: baseline; vertical-align: baseline; margin: 0 0.02em; padding: 0.03em 0.28em 0.07em; border-radius: 0.2em; background: #fff; color: var(--ink); line-height: 1.16; box-shadow: 0 0.04em 0.1em rgba(23, 19, 15, 0.28); cursor: text; transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease); }
   .tok { position: relative; max-width: 100%; }
   .tok-mirror { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; pointer-events: none; }
   .tok-pick { cursor: pointer; }
-  .tok:hover { transform: translateY(-0.03em); box-shadow: 0 0.1em 0 rgba(23, 19, 15, 0.26); }
+  .tok:hover { transform: translateY(-0.03em); box-shadow: 0 0.09em 0.2em rgba(23, 19, 15, 0.3); }
   .tok:focus-within { outline: 3px solid var(--ring); outline-offset: 3px; }
   .tok input, .tok select { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; outline: none; min-width: 1ch; max-width: 100%; }
   .tok input { font-variant-numeric: lining-nums; }
   .tok select { appearance: none; cursor: pointer; padding-right: 0.62em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75 6 6.25l4.5-4.5' stroke='%2317130f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 0.05em center / 0.42em auto no-repeat; text-overflow: ellipsis; }
-  .tok select option { font: 500 1rem var(--font-sans); color: #17130f; }
+  .tok select option { font: 400 1rem var(--font-sans); color: #17130f; }
   .tok-sign { margin-right: 0.02em; }
   .say-hint { font-size: var(--fs-sm); color: var(--on-field-2); max-width: 44ch; }
-  .say-reset { font: inherit; font-weight: 650; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; min-height: 24px; }
+  .say-reset { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; min-height: 24px; }
 
   /* What the plan holds: a quiet list at the foot of the field that follows your reading */
   .plan-toc { align-self: end; display: grid; justify-items: start; gap: 0; padding-top: var(--s5); font-size: var(--fs-sm); font-weight: 600; }
@@ -192,12 +192,12 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   .plan-toc a::before { content: ''; position: absolute; left: 0; top: 50%; width: 0.6rem; height: 2px; background: currentColor; opacity: 0.55; transition: width 220ms var(--ease-out), opacity 160ms var(--ease); }
   .plan-toc a:hover, .plan-toc a[aria-current] { color: var(--on-field); }
   .plan-toc a[aria-current]::before { width: 1rem; opacity: 1; }
-  .plan-toc a[aria-current] { font-weight: 750; }
+  .plan-toc a[aria-current] { font-weight: 700; }
 
   /* The plan */
   .planner-plan { --ring: var(--ink); min-width: 0; display: grid; gap: var(--s6); align-content: start; padding: clamp(1.5rem, 0.75rem + 2.6vw, 3rem) var(--edge) var(--s8) clamp(1.5rem, 0.5rem + 3vw, 3.75rem); background: var(--paper); scroll-margin-top: 0; }
   .plan-top { display: grid; gap: var(--s3); }
-  .plan-acct { display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem; font-size: var(--fs-sm); font-weight: 650; color: var(--ink-2); }
+  .plan-acct { display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); }
   .plan-stamp { margin-left: auto; padding: 0.12rem 0.5rem; border: 1.5px solid var(--ink); border-radius: var(--r-1); font-size: var(--fs-xs); font-weight: 700; color: var(--ink); }
   .plan-top h2 { font-size: clamp(1.9rem, 1.4rem + 1.9vw, 2.85rem); }
   .plan-why { color: var(--ink-2); max-width: 52ch; }
@@ -209,12 +209,12 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   .split-bar i { display: block; height: 100%; min-width: 0; transition: width 420ms var(--ease-out); }
   .split-you { background: var(--ink); border-radius: var(--r-1) 0 0 var(--r-1); }
   .split-back { background: var(--accent); border-radius: 0 var(--r-1) var(--r-1) 0; box-shadow: inset 0 0 0 1.5px var(--ink); transition: width 420ms var(--ease-out), background-color 420ms var(--ease); }
-  .split-key { display: flex; justify-content: space-between; gap: var(--s4); font-size: var(--fs-sm); font-weight: 650; }
+  .split-key { display: flex; justify-content: space-between; gap: var(--s4); font-size: var(--fs-sm); font-weight: 600; }
   .split-key span:last-child { text-align: right; color: var(--accent-ink); }
   .plan-answer .sum { margin-top: var(--s2); }
   .plan-timing { color: var(--ink-2); font-size: var(--fs-sm); max-width: 52ch; }
   .plan-try { display: grid; gap: 0; margin-top: var(--s2); }
-  .plan-try label { font-size: var(--fs-sm); font-weight: 650; }
+  .plan-try label { font-size: var(--fs-sm); font-weight: 600; }
   .plan-work > .sum { margin-bottom: var(--s3); }
   .plan-work p + p { margin-top: var(--s2); }
   .plan-work p { color: var(--ink-2); max-width: 56ch; }
@@ -249,9 +249,10 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   .g-band { fill: var(--mark) !important; stroke: none; transition: d 420ms var(--ease-out), fill 420ms var(--ease) !important; }
   .g-mid { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
   .g-deposits { stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 5 4; }
-  .grow-key { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: var(--fs-sm); color: var(--ink-2); }
-  .grow-key span { display: inline-flex; align-items: center; gap: 0.45rem; }
-  .grow-key b { color: var(--ink); font-weight: 650; }
+  .grow-key { display: grid; gap: var(--s1); font-size: var(--fs-sm); color: var(--ink-2); }
+  .grow-key span { display: flex; align-items: center; gap: 0.45rem; }
+  .grow-key b { margin-left: auto; }
+  .grow-key b { color: var(--ink); font-weight: 600; }
   .k { display: inline-block; flex: none; width: 1.3rem; height: 0; }
   .k-deposits { border-top: 2px dashed var(--ink-3); }
   .k-mid { border-top: 3px solid var(--ink); }
@@ -261,13 +262,13 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   .plan-act .btn { justify-self: start; margin-top: var(--s2); }
   .plan-terms { margin: 0; padding-left: 1.2em; color: var(--ink-2); display: grid; gap: 0.3rem; }
   .plan-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); }
-  .plan-copy { min-height: 44px; border: 0; background: none; padding: 0; font: 650 var(--fs-base) var(--font-sans); color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); cursor: pointer; }
+  .plan-copy { min-height: 44px; border: 0; background: none; padding: 0; font: 600 var(--fs-base) var(--font-sans); color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); cursor: pointer; }
   .plan-copy:hover { text-decoration-color: currentColor; }
 
   /* Phone: the answer stays in reach while the plan is read */
   .plan-peek { pointer-events: auto; gap: var(--s3); }
   .plan-peek span { margin-right: auto; }
-  .plan-peek button { min-height: 44px; margin: -0.35rem -0.6rem -0.35rem 0; padding: 0 0.9rem; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: var(--r-1); background: none; color: #fff; font: 650 var(--fs-sm) var(--font-sans); cursor: pointer; }
+  .plan-peek button { min-height: 44px; margin: -0.35rem -0.6rem -0.35rem 0; padding: 0 0.9rem; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: var(--r-1); background: none; color: #fff; font: 600 var(--fs-sm) var(--font-sans); cursor: pointer; }
   .plan-peek:not(.show) { visibility: hidden; }
   @media (min-width: 1001px) { .plan-peek { display: none; } }
 

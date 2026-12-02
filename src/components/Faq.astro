@@ -20,7 +20,7 @@ const { items, title = 'Questions people ask' } = Astro.props;
   .faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: clamp(1.5rem, 1rem + 3vw, 4.5rem); align-items: start; }
   .faq-list { border-bottom: 1px solid var(--line); }
   .faq-item { border-top-color: var(--line); }
-  summary h3 { font-family: var(--font-sans); font-size: 1.0625rem; font-weight: 650; letter-spacing: 0; line-height: 1.4; text-wrap: pretty; }
+  summary h3 { font-family: var(--font-sans); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; line-height: 1.4; text-wrap: balance; }
   .faq-a { font-size: 1rem; }
   @media (max-width: 860px) { .faq { grid-template-columns: minmax(0, 1fr); gap: var(--s5); } }
 </style>

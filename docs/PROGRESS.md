@@ -10,7 +10,9 @@ What v4 is (details in DECISIONS.md and CHANGELOG.md):
 - **Home** (`Planner.astro`, `src/scripts/planner.ts`, `src/lib/plan-view.ts`): one editable sentence, live plan, room fields, dated route, growth range, referral block. The example is rendered at build time by the same `planView()` the browser uses.
 - **Plan logic** (`src/lib/plan.ts`): room-aware (`fhsaRoom`, `rrspRoom`); the headline counts only the lead account (`leadSave`). `projectSavings()` for the growth range.
 - **Session profile** (`src/lib/profile.ts`): income, province and plan answers in `sessionStorage` (key `ms:you:1`), read by every calculator. Disclosed on /privacy/.
-- **Tests**: `npm test` (94), `E2E_PORT=4335 npx playwright test` (61 pass; the port variable avoids another checkout's server).
+- **Tests**: `npm test` (98), `E2E_PORT=4335 npx playwright test` (66 pass, 4 skipped by viewport; the port variable avoids another checkout's server). CI on GitHub runs both on every push to the branch.
+- **Preview**: Vercel builds every push to `v4-fable`; the alias `project-9r14e-git-v4-fable-ws-ref.vercel.app` always points at the latest (behind Vercel login). Reviews: tax accuracy (fixes applied, report in the v4 CHANGELOG entry), design and QA (see the end of this section).
+- **Before/after screenshots**: `../maplesavings-site-audit/notes/v4-transformation/before` and `after`.
 - Dev server for this worktree runs on 4322 when 4321 is taken by another session.
 
 Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
