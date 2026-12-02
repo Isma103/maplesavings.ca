@@ -34,6 +34,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
           <label class="tok tok-pick"><span class="visually-hidden">Whether you have lived in a home that you or your spouse or partner owned since January 1, {lookback}</span><select id="s-owned" name="owned" style="width:4.9em"><option value="no" selected>have not</option><option value="yes">have</option></select></label>
           lived in a home that I or my partner owned.
         </p>
+        <p class="say-hint say-owned-hint" data-owned-hint>Your main home, in Canada or abroad. Partner means your current spouse or common-law partner.</p>
       </form>
       <p class="say-hint" data-hint>This is an example. Change any white word and the plan follows. Nothing you type leaves this device.</p>
       <p class="say-hint" data-hint-yours hidden>Your numbers stay on this device and are forgotten when you close this tab. <button type="button" class="say-reset" data-reset>Start over</button></p>
@@ -85,17 +86,17 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
       <p data-s="roomText">{v.room.text}</p>
       <div class="plan-room" data-room="fhsa" hidden={v.room.kind !== 'fhsa'}>
         <div class="field">
-          <label class="field-label" for="r-fhsa">Already have an FHSA? Room left for {CURRENT_YEAR} <span class="field-hint">optional</span></label>
+          <label class="field-label" for="r-fhsa">Already have an FHSA? Room left for {CURRENT_YEAR}, after what you’ve put in this year <span class="field-hint">optional</span></label>
           <div class="money-input"><input class="input" id="r-fhsa" inputmode="numeric" autocomplete="off" placeholder="From CRA My Account" /></div>
         </div>
-        <p class="xsmall muted">You also need to be a resident of Canada aged 18 to 71 (19 in some provinces). <a href="/fhsa-calculator/#room">Work out your room from past deposits</a></p>
+        <p class="xsmall muted">You also need to be a resident of Canada, at least 18 (19 in some provinces), and no older than 71 at the end of the year you open it. <a href="/fhsa-calculator/#room">Work out your room from past deposits</a></p>
       </div>
       <div class="plan-room" data-room="rrsp" hidden={v.room.kind !== 'rrsp'}>
         <div class="field">
           <label class="field-label" for="r-rrsp">Your RRSP deduction limit <span class="field-hint">optional</span></label>
           <div class="money-input"><input class="input" id="r-rrsp" inputmode="numeric" autocomplete="off" placeholder="On your Notice of Assessment" /></div>
         </div>
-        <p class="xsmall muted">New room is 18% of last year’s earned income, up to a yearly maximum, plus room you haven’t used. <a href="/rrsp-calculator/#room">Estimate it</a></p>
+        <p class="xsmall muted">New room is 18% of last year’s earned income, up to a yearly maximum, less any workplace pension adjustment, plus room you haven’t used. <a href="/rrsp-calculator/#room">Estimate it</a></p>
       </div>
       <div class="plan-room" data-room="tfsa" hidden={v.room.kind !== 'tfsa'}>
         <div class="field">
@@ -294,7 +295,8 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
 
   @media (max-width: 1000px) {
     .planner { grid-template-columns: minmax(0, 1fr); }
-    .planner .field-in { position: static; min-height: 0; grid-template-rows: none; padding: var(--s3) var(--gutter) var(--s6); gap: var(--s4); }
+    .planner .field-in { position: static; min-height: 0; grid-template-rows: none; padding: var(--s2) var(--gutter) var(--s5); gap: var(--s3); }
+    .say { gap: var(--s3); }
     .plan-toc { display: none; }
     .planner-plan { padding: var(--s5) var(--gutter) var(--s7); gap: var(--s5); }
     .planner h1 { max-width: 30ch; }

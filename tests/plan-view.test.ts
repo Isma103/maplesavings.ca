@@ -27,19 +27,28 @@ describe('plan view: every sum on screen adds up to the dollar', () => {
           // You put in - tax you no longer pay = cost after tax
           const [put, saved, cost] = v.sum.map((r) => dollars(r.value));
           expect(put + saved).toBe(cost);
-          expect(-saved).toBe(v.plan.leadSave);
-          // Tax before - tax after = the difference, and the headline is that difference
-          const figures = v.work.filter((r) => r.tone !== 'head').map((r) => dollars(r.value));
-          const [inc, taxBefore, taxedAs, taxAfter, diff] = figures;
-          expect(inc).toBe(income);
-          expect(taxedAs).toBe(Math.max(0, income - put)); // never a negative income, even when more goes in than was earned
-          expect(taxBefore - taxAfter).toBe(diff);
-          expect(diff).toBe(v.plan.leadSave);
+          expect(Math.abs(saved)).toBe(v.plan.leadSave);
           expect(dollars(v.big)).toBe(v.plan.leadSave);
-          // The federal and provincial parts quoted in the note add up to the saving
-          const parts = [...v.workNote.matchAll(/\$[\d,]+/g)].map((m) => dollars(m[0]));
-          expect(parts[1] + parts[2]).toBe(parts[0]);
-          expect(v.split === null || Math.abs(v.split.you + v.split.back - 100) < 1e-9).toBe(true);
+          if (v.plan.leadSave > 0) {
+            // Tax before - tax after = the difference, and the headline is that difference
+            const figures = v.work.filter((r) => r.tone !== 'head').map((r) => dollars(r.value));
+            const [inc, taxBefore, lessDeduction, taxAfter, diff] = figures;
+            expect(inc).toBe(income);
+            expect(lessDeduction).toBe(Math.max(0, income - put)); // never a negative income, even when more goes in than was earned
+            expect(taxBefore - taxAfter).toBe(diff);
+            expect(diff).toBe(v.plan.leadSave);
+            // The federal and provincial parts quoted in the note add up to the saving
+            const parts = [...v.workNote.matchAll(/\$[\d,]+/g)].map((m) => dollars(m[0]));
+            expect(parts[1] + parts[2]).toBe(parts[0]);
+            expect(Math.abs(v.split!.you + v.split!.back - 100)).toBeLessThan(1e-9);
+          } else {
+            // Nothing to show the work for: no tax to lower, or an amount too small to move it
+            expect(v.work).toEqual([]);
+            expect(v.split).toBeNull();
+          }
+          // A note about unused deduction never contradicts the figures it sits under (tax review M1)
+          const zeroNote = v.extras.some((e) => e.title === 'More deduction than you can use this year');
+          if (zeroNote) expect(Math.round(v.plan.taxBefore) - v.plan.leadSave).toBeLessThanOrEqual(1);
         } else {
           expect(v.big).toBe('$0');
           expect(v.work).toEqual([]);
@@ -96,11 +105,40 @@ describe('plan view: what the headline promises', () => {
     expect(v.extras.some((e) => e.title === 'More than $7,000 a year?')).toBe(true);
     expect(v.extras.find((e) => e.title.includes('tax break'))?.text).toContain('if you have the room');
   });
-  it('someone who pays no income tax gets a TFSA, and a first-home saver is told the FHSA is still worth opening', () => {
+  // Tax review 2026-12-01 (M5): an eligible first-home saver starts with the FHSA even with no tax to
+  // lower, because the room only starts once the account is open and the deduction carries forward
+  // (CRA, "Tax deductions for FHSA contributions"). Everyone else with no tax gets a TFSA.
+  it('with no income tax to lower: a first-home saver still starts with the FHSA and keeps the deduction for later', () => {
     const v = view({ income: 12000, amount: 600, entered: 50 });
     expect(v.plan.noTax).toBe(true);
-    expect(v.code).toBe('TFSA');
-    expect(v.extras[0].title).toBe('Saving for a first home?');
+    expect(v.code).toBe('FHSA');
+    expect(v.big).toBe('$0');
+    expect(v.bigNote).toContain('Keep the deduction for a later year');
+    expect(v.timing).toContain('don’t pay income tax');
+    expect(v.extras[0].title).toBe('Want to keep the money flexible?');
+    expect(v.route[2].text).toContain('keep it for a later year');
+    const retire = view({ goal: 'retire', ownedRecently: undefined, income: 12000, amount: 600, entered: 50 });
+    expect(retire.code).toBe('TFSA');
+    // The advice no longer flips between neighbouring incomes around the point where tax starts
+    for (const income of [18000, 19200, 19400, 21000]) expect(view({ income, amount: 600, entered: 50 }).code).toBe('FHSA');
+  });
+  it('a deduction bigger than the tax it can lower says so, and only when the figures above agree (tax review M1)', () => {
+    // $30,000 for a first home at $35,000 in Ontario: the FHSA part alone leaves tax to pay, so no "zero" note
+    const part = view({ income: 35000, amount: 30000, cadence: 'year', entered: 30000 });
+    expect(part.plan.leadUnused).toBe(false);
+    expect(part.extras.some((e) => e.title === 'More deduction than you can use this year')).toBe(false);
+    expect(part.plan.restUnused).toBe(true);
+    expect(part.extras[0].text).toContain('bring your income tax to zero');
+    // $8,000 at $22,000 in Ontario: the FHSA alone wipes out the tax
+    const all = view({ income: 22000, amount: 8000, cadence: 'year', entered: 8000 });
+    expect(all.plan.leadUnused).toBe(true);
+    expect(all.extras.some((e) => e.title === 'More deduction than you can use this year')).toBe(true);
+  });
+  it('an existing FHSA with partial room and a known RRSP limit: each part of the overflow is named with its own figure', () => {
+    const v = view({ income: 75000, amount: 16000, cadence: 'year', entered: 16000, rrspRoom: 1000 });
+    expect(v.plan.leadAmt).toBe(8000);
+    expect(v.extras[0].text).toContain('Your RRSP limit covers $1,000 of the rest');
+    expect(v.extras[0].text).toContain('The other $7,000 can go in a TFSA');
   });
   it('a low-bracket retirement saver is led to a TFSA with the RRSP shown second', () => {
     const v = view({ goal: 'retire', ownedRecently: undefined, income: 30000, province: 'AB', amount: 2000, cadence: 'year', entered: 2000 });
@@ -113,6 +151,23 @@ describe('plan view: what the headline promises', () => {
     const late = planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000, now: new Date('2027-06-01T12:00:00') });
     expect(JSON.stringify(late.route)).not.toContain('Dec 31, 2026');
     expect(late.bigNote).not.toContain('December 31, 2026');
+    // Tax review M2: after the deadline the headline no longer says the deposit lowers 2026 tax
+    expect(late.bigLabel).toBe('Income tax you’d no longer pay in a year');
+    expect(late.bigNote).toContain('count on your 2027 return');
+    const lateRrsp = planView({ goal: 'retire', income: 120000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000, now: new Date('2027-06-01T12:00:00') });
+    expect(lateRrsp.bigLabel).toBe('Income tax you’d no longer pay in a year');
+    expect(lateRrsp.route[2].when).toBe('At tax time');
+    expect(JSON.stringify(lateRrsp.route)).not.toContain('2027');
+    const onTime = planView({ goal: 'retire', income: 120000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000, now: new Date('2027-02-01T12:00:00') });
+    expect(onTime.bigLabel).toBe('Income tax you’d no longer pay for 2026');
+    expect(onTime.route[1].when).toBe('By Mar 1, 2027');
+  });
+  it('a TFSA plan says "Canadian tax" and names the condition (tax review m1), and Quebec savers are told about the provincial return', () => {
+    const v = view({ goal: 'flex', ownedRecently: undefined, income: 50000, amount: 2400, entered: 200 });
+    expect(v.bigLabel).toBe('Canadian tax on what your savings earn');
+    expect(v.bigNote).toContain('as long as you stay within your room');
+    expect(view({ province: 'QC' }).route[2].text).toContain('In Quebec you claim it on your provincial return as well');
+    expect(view({ province: 'ON' }).route[2].text).not.toContain('Quebec');
   });
 });
 

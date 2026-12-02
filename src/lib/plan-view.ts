@@ -4,7 +4,7 @@
 import { buildPlan, projectSavings, GROWTH_RATES, type Cadence, type Goal, type Plan, type PlanInput, type Projection } from './plan';
 import { PROVINCE_NAMES } from './tax/engine';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from './tax/params';
-import { tfsaRoom } from './tfsa';
+import { tfsaRoom, TFSA_FIRST_YEAR } from './tfsa';
 
 export type AccountWorld = 'sun' | 'pine' | 'lake';
 
@@ -52,7 +52,7 @@ export interface PlanView {
 
 export const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 const cents = (rate: number) => `${Math.round(rate * 100)}¢`;
-const minus = (n: number) => `−${money(n)}`;
+const minus = (n: number) => (Math.round(n) === 0 ? money(0) : `−${money(n)}`);
 
 export const HORIZONS: Record<Goal, { options: number[]; start: number }> = {
   home: { options: [3, 5, 10], start: 5 },
@@ -107,93 +107,108 @@ export function planView(input: ViewInput): PlanView {
     const taxAfter = taxBefore - leadSave; // derived, so the work shown always adds up to the dollar
     const provSave = leadSave - plan.leadFedSave;
     const known = lead === 'fhsa' || plan.rrspRoomKnown;
+    const open = lead === 'fhsa' ? fhsaOpen : rrspOpen;
+    const deadline = lead === 'fhsa' ? DEADLINES.fhsa.label : DEADLINES.rrsp.label;
+    const ifRoom = known ? '' : ', if you have the room';
     why = lead === 'fhsa'
       ? 'It’s the one account that lowers your tax when you put money in and lets you take it out tax-free for your first home.'
-      : `At your income, money you put in takes about ${cents(plan.leadPerDollar)} per dollar off this year’s tax. You pay tax when you take it out in retirement, usually at a lower rate.`;
-    bigLabel = monthly ? 'Income tax you’d no longer pay each year' : `Income tax you’d no longer pay for ${Y}`;
+      : `At your income, money you put in takes about ${cents(plan.leadPerDollar)} per dollar off this year’s tax. You pay tax when you take it out in retirement, often at a lower rate.`;
+    // "for 2026" is only said while a deposit can still count for 2026.
+    bigLabel = monthly ? 'Income tax you’d no longer pay each year' : open ? `Income tax you’d no longer pay for ${Y}` : 'Income tax you’d no longer pay in a year';
     big = money(leadSave);
-    bigNote = monthly
-      ? `Estimated at ${Y} tax rates for ${money(leadAmt)} a year${known ? '' : ', if you have that much RRSP room'}.`
-      : lead === 'fhsa'
-        ? `Estimated, ${fhsaOpen ? `if it’s in your FHSA by ${DEADLINES.fhsa.label}` : `at ${Y} tax rates`}.`
-        : `Estimated, ${rrspOpen ? `if it’s in by ${DEADLINES.rrsp.label}` : `at ${Y} tax rates`}${known ? '' : ' and you have the RRSP room'}.`;
+    bigNote = plan.noTax
+      ? `You don’t pay income tax for ${Y}, so there is nothing to lower yet. Keep the deduction for a later year, when you do.`
+      : monthly
+        ? `Estimated at ${Y} tax rates for ${money(leadAmt)} a year${known ? '' : ', if you have that much RRSP room'}.`
+        : open
+          ? `Estimated, if it’s in ${lead === 'fhsa' ? 'your FHSA ' : ''}by ${deadline}${known ? '' : ' and you have the RRSP room'}.`
+          : `Estimated at ${Y} tax rates. Deposits made now count on your ${Y + 1} return${known ? '' : ', if you have the RRSP room'}.`;
     sum = [
       { label: putIn, value: money(leadAmt) },
       { label: 'Income tax you no longer pay', value: minus(leadSave), tone: 'mark' },
       { label: 'What it costs you after tax', value: money(leadAmt - leadSave), tone: 'total' },
     ];
-    timing = leadSave > 0
-      ? `You still put in the full ${money(leadAmt)}. The ${money(leadSave)} comes back when you file your tax return, as a bigger refund or a smaller bill.`
-      : 'Add an amount to see what it takes off your tax.';
-    if (leadAmt > 0) {
+    timing = leadAmt <= 0
+      ? 'Add an amount to see what it takes off your tax.'
+      : plan.noTax
+        ? `At ${money(income)} a year in ${prov} you don’t pay income tax for ${Y}. You don’t have to claim an FHSA deduction in the year you put the money in, so it can wait for a year when it lowers your tax.`
+        : leadSave <= 0
+          ? 'An amount this small doesn’t change your tax by a full dollar.'
+          : monthly
+            ? `You still put in the full ${money(leadAmt)} over the year. The ${money(leadSave)} comes back when you file your return for that year, as a bigger refund or a smaller bill${ifRoom}.`
+            : `You still put in the full ${money(leadAmt)}. The ${money(leadSave)} comes back when you file your tax return, as a bigger refund or a smaller bill${ifRoom}.`;
+    if (leadAmt > 0 && leadSave > 0) {
       const back = Math.max(0, Math.min(100, (leadSave / leadAmt) * 100));
       split = { you: 100 - back, back, youLabel: `${money(leadAmt - leadSave)} from you`, backLabel: `${money(leadSave)} back at tax time` };
+      work = [
+        { label: `Without the ${code}`, value: '', tone: 'head' },
+        { label: 'Your income', value: money(income) },
+        { label: `Income tax, federal and ${prov}`, value: money(taxBefore) },
+        { label: `With ${money(leadAmt)} in the ${code}`, value: '', tone: 'head' },
+        { label: `Your income, less the ${money(leadAmt)}`, value: money(Math.max(0, income - leadAmt)) },
+        { label: 'Income tax', value: money(taxAfter) },
+        { label: 'The difference', value: money(leadSave), tone: 'total' },
+      ];
+      workNote = `Of the ${money(leadSave)}, ${money(plan.leadFedSave)} is federal tax and ${money(provSave)} is ${prov} tax. That is about ${cents(plan.leadPerDollar)} back for each dollar you put in. It assumes your income comes from a job and that you file on your own.`;
     }
-    work = [
-      { label: `Without the ${code}`, value: '', tone: 'head' },
-      { label: 'Your income', value: money(income) },
-      { label: `Income tax, federal and ${prov}`, value: money(taxBefore) },
-      { label: `With ${money(leadAmt)} in the ${code}`, value: '', tone: 'head' },
-      { label: 'You’re taxed as if you earned', value: money(Math.max(0, income - leadAmt)) },
-      { label: 'Income tax', value: money(taxAfter) },
-      { label: 'The difference', value: money(leadSave), tone: 'total' },
-    ];
-    workNote = `Of the ${money(leadSave)}, ${money(plan.leadFedSave)} is federal tax and ${money(provSave)} is ${prov} tax. That is about ${cents(plan.leadPerDollar)} back for each dollar you put in. It assumes your income comes from a job and that you file on your own.`;
 
     if (plan.restAmt > 0 && lead === 'fhsa') {
       const roomSaid = input.fhsaRoom === undefined ? `A new FHSA has ${money(L.fhsaAnnual)} of room a year` : `Your FHSA has room for ${money(leadAmt)}`;
+      const alsoZero = plan.restUnused ? ' That would bring your income tax to zero with some deduction left over, which you could claim in a later year.' : '';
+      const tfsaLeft = plan.restAmt - plan.rrspAmt;
       extras.push({
         title: `The other ${money(plan.restAmt)}`,
-        text: plan.rrspAmt > 0
-          ? `${roomSaid}. The rest can go in an RRSP if you have the room, which would take about ${money(plan.rrspSave)} more off your tax, or in a TFSA, which has no tax break but stays flexible.`
-          : `${roomSaid}. With no RRSP room, the rest can go in a TFSA: no tax break, but what it earns is never taxed.`,
+        text: plan.rrspAmt <= 0
+          ? `${roomSaid}. With no RRSP room, the rest can go in a TFSA: no tax break, but you can take it out any time.`
+          : plan.rrspRoomKnown && tfsaLeft > 0
+            ? `${roomSaid}. Your RRSP limit covers ${money(plan.rrspAmt)} of the rest, which would take about ${money(plan.rrspSave)} more off your tax.${alsoZero} The other ${money(tfsaLeft)} can go in a TFSA, which has no tax break but stays flexible.`
+            : `${roomSaid}. The rest can go in an RRSP${plan.rrspRoomKnown ? '' : ' if you have the room'}, which would take about ${money(plan.rrspSave)} more off your tax, or in a TFSA, which has no tax break but stays flexible.${alsoZero}`,
       });
     }
     if (plan.restAmt > 0 && lead === 'rrsp') {
-      extras.push({ title: `The other ${money(plan.restAmt)}`, text: `Your RRSP limit covers ${money(leadAmt)}. The rest can go in a TFSA: no tax break, but what it earns is never taxed.` });
+      extras.push({ title: `The other ${money(plan.restAmt)}`, text: `Your RRSP limit covers ${money(leadAmt)}. The rest can go in a TFSA: no tax break, but you can take it out any time.` });
     }
-    if (plan.unusedDeduction) {
-      extras.push({ title: 'More deduction than you can use this year', text: 'This brings your income tax to zero with some deduction left over. You don’t lose it: you can claim the rest in a later year.' });
+    if (plan.noTax && leadAmt > 0) {
+      extras.push({ title: 'Want to keep the money flexible?', text: 'A TFSA has no deduction to save for later, but you can take money out any time, for anything. The FHSA is the better fit when a first home is the goal: it can stay open for 15 years, and if you don’t buy, it can move into an RRSP without using RRSP room.' });
+    } else if (plan.leadUnused) {
+      extras.push({ title: 'More deduction than you can use this year', text: `Your ${code} deduction brings your income tax to zero with some left over. You don’t lose it: you can claim the rest in a later year.` });
     }
   } else {
     // A TFSA: no deduction, so the figures are about what is never taxed.
     const rrspPer = plan.rrspAmt > 0 ? plan.rrspSave / plan.rrspAmt : 0;
-    if (plan.noTax) {
-      why = `At ${money(income)} a year in ${prov} you don’t pay income tax for ${Y}, so an RRSP or FHSA deduction has nothing to lower. A TFSA still shelters everything your savings earn.`;
-      if (input.goal === 'home' && input.ownedRecently === false) {
-        extras.push({ title: 'Saving for a first home?', text: 'An FHSA can still be worth opening. Your room starts the year you open it, and you can claim the deduction in a later year, when you do pay tax.' });
-      }
-    } else if (plan.fhsaBlocked) {
-      why = `Because you’ve lived in a home that you or your partner owned since January 1, ${lookback}, the FHSA isn’t open to you right now. A TFSA works well for a down payment: what it earns isn’t taxed, and you can take it out any time.`;
+    if (plan.fhsaBlocked) {
+      why = `Because you’ve lived in a home that you or your partner owned since January 1, ${lookback}, the FHSA isn’t open to you right now. A TFSA works well for a down payment: what it earns isn’t taxed in Canada, and you can take it out any time.`;
     } else if (plan.fhsaFull) {
-      why = `Your FHSA has no room left for ${Y}, and new room arrives on January 1. Until then a TFSA keeps the down payment growing without tax.`;
+      why = `Your FHSA has no room left for ${Y}. Unless you’ve reached the ${money(L.fhsaLifetime)} lifetime limit, ${money(L.fhsaAnnual)} of new room arrives on January 1, ${Y + 1}. Until then a TFSA keeps the down payment growing.`;
       extras.push({ title: 'What about an RRSP?', text: 'The Home Buyers’ Plan lets you take up to $60,000 out of an RRSP for a first home and repay it over 15 years. It suits you if you have RRSP room and a higher income.' });
+    } else if (plan.noTax) {
+      why = `At ${money(income)} a year in ${prov} you don’t pay income tax for ${Y}, so an RRSP deduction has nothing to lower. A TFSA still shelters what your savings earn.`;
     } else if (plan.rrspFull) {
-      why = 'You have no RRSP room yet. It builds from the income you earn this year, so a TFSA is the place to start in the meantime.';
+      why = `You have no RRSP room left for ${Y}. New room comes from what you earn this year (18%, up to the yearly maximum), so a TFSA is the place to start in the meantime.`;
     } else if (plan.kind === 'compare') {
       title = 'Start with a TFSA, and keep your RRSP room for later';
-      why = `At your income an RRSP would take about ${cents(rrspPer)} per dollar off your tax. A TFSA keeps your savings flexible instead, and RRSP room you don’t use carries forward to a year when your income, and the saving, is higher.`;
+      why = `At your income an RRSP would take about ${cents(rrspPer)} per dollar off your tax. A TFSA keeps your savings flexible instead, and RRSP room you don’t use carries forward to a year when your income, and the saving, may be higher.`;
     } else {
-      why = 'It’s the flexible one. Put money in, take it out any time for anything, and never pay tax on what it earned.';
+      why = 'It’s the flexible one. Put money in, take it out any time for anything, and never pay Canadian tax on what it earned.';
     }
-    bigLabel = 'Tax on what your savings earn';
+    bigLabel = 'Canadian tax on what your savings earn';
     big = '$0';
-    bigNote = 'Not while they grow, and not when you take them out.';
+    bigNote = 'None while they grow and none when you take them out, as long as you stay within your room.';
     sum = [
       { label: putIn, value: money(A) },
       { label: 'Tax break today', value: '$0' },
-      { label: 'Tax on what it earns', value: '$0', tone: 'mark' },
+      { label: 'Canadian tax on what it earns', value: '$0', tone: 'mark' },
       { label: 'Tax when you take it out', value: '$0' },
     ];
-    timing = 'A TFSA doesn’t lower your tax today. Its advantage comes later: every dollar your savings earn is yours.';
+    timing = 'A TFSA doesn’t lower your tax today. Its advantage comes later: what your savings earn stays yours.';
     if (!plan.noTax && !plan.rrspFull && plan.rrspSave > 0) {
       extras.push({
         title: plan.kind === 'compare' ? 'What an RRSP would do instead' : 'Want a tax break today instead?',
-        text: `Putting the same ${money(plan.rrspAmt)} in an RRSP would take about ${money(plan.rrspSave)} off this year’s tax${plan.rrspRoomKnown ? '' : ', if you have the room'}. The trade: that money is meant for retirement and is taxed when it comes out.`,
+        text: `${plan.rrspAmt < A ? `Putting ${money(plan.rrspAmt)} of it in an RRSP (your limit)` : `Putting the same ${money(plan.rrspAmt)} in an RRSP`} would take about ${money(plan.rrspSave)} off this year’s tax${plan.rrspRoomKnown ? '' : ', if you have the room'}. The trade: that money is meant for retirement and is taxed when it comes out.`,
       });
     }
     if (A > L.tfsa) {
-      extras.push({ title: `More than ${money(L.tfsa)} a year?`, text: `A TFSA gets ${money(L.tfsa)} of new room for ${Y}. You can put in more only if you have unused room from earlier years, which has been building since you turned 18.` });
+      extras.push({ title: `More than ${money(L.tfsa)} a year?`, text: `A TFSA gets ${money(L.tfsa)} of new room for ${Y}. You can put in more only if you have unused room from earlier years, which has been building since ${TFSA_FIRST_YEAR} or the year you turned 18, whichever is later.` });
     }
   }
 
@@ -202,9 +217,11 @@ export function planView(input: ViewInput): PlanView {
     ? { kind: 'fhsa', text: input.fhsaRoom === undefined ? `This assumes a new FHSA, which has ${money(L.fhsaAnnual)} of room for ${Y}.` : `Using the ${money(Math.min(input.fhsaRoom, L.fhsaAnnual + L.fhsaCarryForwardMax))} of FHSA room you entered.` }
     : lead === 'rrsp'
       ? { kind: 'rrsp', text: plan.rrspRoomKnown ? `Using the RRSP limit you entered.` : `This assumes you have ${money(leadAmt)} of RRSP room. In a first job you may have none yet.` }
-      : { kind: 'tfsa', text: `You can put in ${money(L.tfsa)} for ${Y}, plus any room you haven’t used since you turned 18.` };
+      : { kind: 'tfsa', text: `You can put in ${money(L.tfsa)} for ${Y}, plus any room you haven’t used since ${TFSA_FIRST_YEAR} or the year you turned 18, whichever is later.` };
 
   // Route: the same journey for everyone with this account, with the real dates.
+  const quebec = input.province === 'QC' ? ' In Quebec you claim it on your provincial return as well.' : '';
+  const arrives = leadSave > 0 ? `That’s when the ${money(leadSave)} shows up, as a bigger refund or a smaller bill.` : 'You can claim the deduction then, or keep it for a later year when it lowers your tax.';
   let route: Stop[];
   if (lead === 'fhsa') {
     route = [
@@ -212,7 +229,7 @@ export function planView(input: ViewInput): PlanView {
       fhsaOpen
         ? { kind: 'date', when: `By ${shortDate(DEADLINES.fhsa.date)}`, title: monthly ? `Put in what you can for ${Y}` : `Put in ${money(leadAmt)}`, text: `Only what’s in by ${DEADLINES.fhsa.label} counts on your ${Y} return. The FHSA has no extra time in the new year${monthly ? '; later deposits count for the year after' : ''}.` }
         : { kind: 'date', when: 'This year', title: monthly ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: 'Deposits count for the calendar year they’re made in. The FHSA has no extra time in the new year.' },
-      { kind: 'date', when: 'At tax time', title: 'Claim it when you file', text: `Line 20805 of your return; tax software asks for it. That’s when the ${money(leadSave)} shows up, as a bigger refund or a smaller bill.` },
+      { kind: 'date', when: 'At tax time', title: 'Claim it when you file', text: `Line 20805 of your return; tax software asks for it. ${arrives}${quebec}` },
       { kind: 'dest', when: 'When you buy', title: 'Take it out tax-free', text: 'For a qualifying first home, the money and everything it earned come out with no tax and nothing to repay.' },
     ];
   } else if (lead === 'rrsp') {
@@ -221,8 +238,8 @@ export function planView(input: ViewInput): PlanView {
       rrspOpen
         ? { kind: 'date', when: `By ${shortDate(DEADLINES.rrsp.date)}`, title: monthly ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: `Deposits made up to ${DEADLINES.rrsp.label} can be claimed on your ${Y} return.` }
         : { kind: 'date', when: 'This year', title: monthly ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: 'Deposits in the first 60 days of a year can be claimed on the previous year’s return.' },
-      { kind: 'date', when: `By ${shortDate(DEADLINES.filing.date)}`, title: 'Claim it when you file', text: `Line 20800 of your return. That’s when the ${money(leadSave)} shows up, as a bigger refund or a smaller bill.` },
-      { kind: 'dest', when: 'In retirement', title: 'Take it out as income', text: 'Withdrawals are taxed as income then, usually at a lower rate than the one you’re saving at today.' },
+      { kind: 'date', when: rrspOpen ? `By ${shortDate(DEADLINES.filing.date)}` : 'At tax time', title: 'Claim it when you file', text: `Line 20800 of your return. ${arrives}${quebec}` },
+      { kind: 'dest', when: 'In retirement', title: 'Take it out as income', text: 'Withdrawals are taxed as income then, often at a lower rate than the one you’re saving at today.' },
     ];
   } else {
     route = [
@@ -244,7 +261,7 @@ export function planView(input: ViewInput): PlanView {
     text: A > 0
       ? `${each} for ${horizon} years is ${money(projection.deposits)} from you. If it earned ${pct(GROWTH_RATES.mid)} a year it would be about ${money(projection.mid)}. At ${pct(GROWTH_RATES.low)} it would be ${money(projection.low)}, and at ${pct(GROWTH_RATES.high)}, ${money(projection.high)}.`
       : 'Add an amount to see what it could become.',
-    caveat: `These rates are examples, not a forecast. Investments can lose value, and returns are never guaranteed.${overLifetime ? ` An FHSA holds at most ${money(L.fhsaLifetime)} of deposits in total, so later deposits would go in another account.` : ''}`,
+    caveat: `These rates are examples, before fees and inflation, not a forecast. Investments can lose value, and returns are never guaranteed.${input.goal === 'home' ? ' Money needed within a few years is often kept somewhere steadier, like a savings account or a GIC, which earns less.' : ''}${overLifetime ? ` An FHSA holds at most ${money(L.fhsaLifetime)} of deposits in total, so later deposits would go in another account.` : ''}`,
     horizons: horizons.options,
     horizon,
     projection,
@@ -261,7 +278,9 @@ export function planView(input: ViewInput): PlanView {
     detail,
     announce: lead === 'tfsa'
       ? `Your plan: ${title}. ${why}`
-      : `Your plan: ${title}. Estimated income tax you would no longer pay: ${money(leadSave)}${lead === 'rrsp' && !plan.rrspRoomKnown ? ', if you have the RRSP room' : ''}.`,
+      : plan.noTax
+        ? `Your plan: ${title}. You don’t pay income tax this year, so the deduction can wait for a later year.`
+        : `Your plan: ${title}. Estimated income tax you would no longer pay: ${money(leadSave)}${lead === 'rrsp' && !plan.rrspRoomKnown ? ', if you have the RRSP room' : ''}.`,
   };
 }
 

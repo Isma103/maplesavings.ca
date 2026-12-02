@@ -3,7 +3,10 @@ interface Props { items: { q: string; a: string }[]; title?: string }
 const { items, title = 'Questions people ask' } = Astro.props;
 ---
 <div class="faq">
-  <h2>{title}</h2>
+  <div class="faq-head">
+    <h2>{title}</h2>
+    <slot />
+  </div>
   <div class="faq-list">
     {items.map((it) => (
       <details class="reveal faq-item">

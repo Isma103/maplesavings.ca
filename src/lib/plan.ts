@@ -70,6 +70,10 @@ export interface Plan {
   leadFedSave: number;
   /** What is left of the amount once the lead account's room is used. */
   restAmt: number;
+  /** The lead account's deduction alone brings income tax to zero (or there was none to begin with), so part of it waits for a later year. */
+  leadUnused: boolean;
+  /** An RRSP top-up after the FHSA would bring income tax to zero with deduction left over. */
+  restUnused: boolean;
 
   /** Illustration: the amount saved at each year end for 10 years at a hypothetical 5% return. */
   growth: { years: number; rate: number; deposits: number; value: number };
@@ -114,8 +118,11 @@ export function buildPlan(input: PlanInput): Plan {
   const perDollar = amount > 0 ? taxSaved / amount : 0;
   const rrspFull = input.goal === 'retire' && rrspRoomKnown && rrspRoom <= 0;
   let kind: PlanKind;
-  if (noTax) kind = 'tfsa';
-  else if (fhsaEligible && !fhsaFull) kind = 'fhsa';
+  // An eligible first-home saver starts with the FHSA even with no tax to lower this year: its room
+  // only starts once the account is open, and the deduction can be claimed in a later year (tax
+  // review 2026-12-01; CRA, "Tax deductions for FHSA contributions").
+  if (fhsaEligible && !fhsaFull) kind = 'fhsa';
+  else if (noTax) kind = 'tfsa';
   else if (input.goal === 'flex' || fhsaBlocked || fhsaFull || rrspFull) kind = 'tfsa';
   else kind = bracket < 0.25 ? 'compare' : 'rrsp';
   const taxAfter = Math.max(0, before.incomeTax - taxSaved);
@@ -145,6 +152,8 @@ export function buildPlan(input: PlanInput): Plan {
     taxAfterLead: Math.max(0, before.incomeTax - leadSave),
     leadFedSave,
     restAmt: amount - leadAmt,
+    leadUnused: lead !== 'tfsa' && leadAmt > 0 && before.incomeTax - leadSave < 1,
+    restUnused: lead === 'fhsa' && rrspAmt > 0 && taxAfter < 1,
     growth: { years: GROWTH_ILLUSTRATION.years, rate: GROWTH_ILLUSTRATION.rate, deposits: sim.totalContributions, value: sim.endBalance },
   };
 }

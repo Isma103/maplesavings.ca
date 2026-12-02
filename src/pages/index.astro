@@ -1,9 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Planner from '../components/Planner.astro';
-import GettingStarted from '../components/GettingStarted.astro';
 import Faq from '../components/Faq.astro';
-import { PROVINCE_LINKS, CALCULATORS } from '../lib/site';
+import { PROVINCE_LINKS, CALCULATORS, REFERRAL, REFERRAL_LEAD } from '../lib/site';
 import { calculateTax, deductionSavings, type Province } from '../lib/tax/engine';
 import { DEADLINES, PARAMS, CURRENT_YEAR } from '../lib/tax/params';
 
@@ -19,7 +18,7 @@ const maxSave = at60[0].save;
 
 const accounts = [
   { id: 'fhsa', letter: 'F', name: 'FHSA', full: 'First Home Savings Account', one: 'For your first home', facts: [['When you put money in', 'It lowers your income tax'], ['When you take it out', 'No tax, for a first home'], ['How much', `${money(L.fhsaAnnual)} a year, ${money(L.fhsaLifetime)} in total`], [`To count for ${CURRENT_YEAR}`, `In by ${DEADLINES.fhsa.label}`]], href: '/fhsa-calculator/', link: 'FHSA calculator' },
-  { id: 'rrsp', letter: 'R', name: 'RRSP', full: 'Registered Retirement Savings Plan', one: 'For retirement', facts: [['When you put money in', 'It lowers your income tax'], ['When you take it out', 'Taxed as income, usually at a lower rate'], ['How much', `18% of last year’s income, up to ${money(L.rrspDollar)}`], [`To count for ${CURRENT_YEAR}`, `In by ${DEADLINES.rrsp.label}`]], href: '/rrsp-calculator/', link: 'RRSP calculator' },
+  { id: 'rrsp', letter: 'R', name: 'RRSP', full: 'Registered Retirement Savings Plan', one: 'For retirement', facts: [['When you put money in', 'It lowers your income tax'], ['When you take it out', 'Taxed as income, often at a lower rate'], ['How much', `18% of last year’s earned income, up to ${money(L.rrspDollar)}`], [`To count for ${CURRENT_YEAR}`, `In by ${DEADLINES.rrsp.label}`]], href: '/rrsp-calculator/', link: 'RRSP calculator' },
   { id: 'tfsa', letter: 'T', name: 'TFSA', full: 'Tax-Free Savings Account', one: 'For anything', facts: [['When you put money in', 'No tax break'], ['When you take it out', 'No tax, any time, for anything'], ['How much', `${money(L.tfsa)} for ${CURRENT_YEAR}, plus room you haven’t used`], [`To count for ${CURRENT_YEAR}`, 'No deadline']], href: '/tfsa-calculator/', link: 'TFSA room calculator' },
 ];
 const tools = CALCULATORS.filter((c) => c.href !== '/');
@@ -27,10 +26,13 @@ const letter = { rrsp: 'R', fhsa: 'F', tfsa: 'T', maple: '' } as const;
 
 const faq = [
   { q: 'I’ve never invested. Where do I start?', a: '<p>Start with what the money is for. Saving for a first home? An FHSA usually comes first. Saving for retirement on a decent income? An RRSP lowers your tax now. Want flexibility, or your income is low? A TFSA. You don’t have to invest right away: you can open the account, keep cash in it, and learn as you go.</p>' },
-  { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>The amount you put in is subtracted from your income before tax is worked out, so you’re taxed as if you earned less. The saving depends on the tax rate on your last dollars of income. For example, at $60,000 a year in Ontario, putting in $5,000 lowers your ${CURRENT_YEAR} tax by about ${money(ex)}.</p>` },
+  { q: 'What do I need to open an account?', a: '<p>Your Social Insurance Number and a photo ID, because these accounts are registered with the CRA. Opening one is free, online, and takes a few minutes. You decide how much to add and when.</p>' },
+  { q: 'Do I have to invest the money?', a: '<p>No. The tax break comes from putting money in the account, not from investing it. You can hold cash, let a managed portfolio pick investments for you, or choose your own, and change your mind later.</p>' },
+  { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>The amount you put in is subtracted from your income before tax is worked out, so you’re taxed on less. The saving depends on the tax rate on your last dollars of income. For example, at $60,000 a year in Ontario, putting in $5,000 lowers your ${CURRENT_YEAR} tax by about ${money(ex)}.</p>` },
   { q: 'Is the tax saving the same as a tax refund?', a: '<p>Not exactly. The saving is how much lower your tax bill is. Your refund is the difference between the tax already taken off your pay and what you owe. For most employees, an RRSP or FHSA contribution shows up as a bigger refund when they file.</p>' },
   { q: `What are the deadlines for the ${CURRENT_YEAR} tax year?`, a: `<p>FHSA: <strong>${DEADLINES.fhsa.label}</strong>. RRSP: <strong>${DEADLINES.rrsp.label}</strong>. Your ${CURRENT_YEAR} return is due ${DEADLINES.filing.label}. A TFSA has no deadline.</p>` },
-  { q: 'Do I need to open an account with you?', a: '<p>No. MapleSavings is a free set of calculators; you never need an account to use them. You can open an RRSP, FHSA or TFSA at any bank or investing app. We suggest Wealthsimple because it’s easy to start online, and we earn a referral bonus if you use our link.</p>' },
+  { q: 'Do I need to open an account with you, or with Wealthsimple?', a: '<p>No. MapleSavings is a free set of calculators; you never need an account to use them. Every bank and most investing apps offer RRSPs, FHSAs and TFSAs, and the tax savings are the same wherever you open one. We suggest Wealthsimple, a Canadian online investing company, because it’s easy to start online, and we earn a referral bonus if you use our link.</p>' },
+  { q: 'Is my money protected at Wealthsimple?', a: '<p>Investment accounts are held by Wealthsimple Investments Inc., a member of the Canadian Investment Regulatory Organization (CIRO). They’re protected by the Canadian Investor Protection Fund (CIPF), within its limits, if the firm becomes insolvent. CIPF doesn’t cover investment losses, and crypto isn’t covered.</p>' },
   { q: 'Does MapleSavings see my income?', a: '<p>No. Every calculation runs on your device and nothing you type is sent anywhere. We don’t use cookies or ad trackers.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
@@ -59,7 +61,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
         <figcaption>
           <dl class="sum">
             <div class="sum-row"><dt>Income tax on $60,000 in Ontario</dt><dd>{money(exBefore)}</dd></div>
-            <div class="sum-row"><dt>Income tax on $55,000</dt><dd>{money(exBefore - ex)}</dd></div>
+            <div class="sum-row"><dt>Income tax with the $5,000 deducted</dt><dd>{money(exBefore - ex)}</dd></div>
             <div class="sum-row is-total is-mark"><dt>Less tax for {CURRENT_YEAR}</dt><dd>{money(ex)}</dd></div>
           </dl>
           <p class="small muted">The $5,000 is still yours, in your account. A TFSA works the other way round: no tax break going in, no tax coming out.</p>
@@ -90,17 +92,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     </div>
   </section>
 
-  <section class="section sunk start" aria-labelledby="start-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 id="start-h">Never opened an account like this?</h2>
-        <p class="lede">It takes a few minutes online, and you don’t have to invest on day one. The questions people ask before their first one:</p>
-      </div>
-      <GettingStarted />
-    </div>
-  </section>
-
-  <section class="section more" aria-labelledby="tools-h">
+  <section class="section sunk more" aria-labelledby="tools-h">
     <div class="wrap more-grid">
       <div>
         <h2 id="tools-h">More to work out</h2>
@@ -129,8 +121,16 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     </div>
   </section>
 
-  <section class="section sunk" aria-label="Frequently asked questions">
-    <div class="wrap"><Faq items={faq} title="Good questions to ask" /></div>
+  <section class="section" aria-label="Frequently asked questions">
+    <div class="wrap">
+      <Faq items={faq} title="Good questions before you start">
+        <div class="ready">
+          <p class="lede">Opening an account takes a few minutes online, and you don’t have to invest on day one.</p>
+          <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">Open an account at Wealthsimple</a>
+          <p class="small">{REFERRAL_LEAD} It’s paid into a Wealthsimple chequing account and has to stay there {REFERRAL.holdDays} days. <a href="/disclosure/">How the referral works</a></p>
+        </div>
+      </Faq>
+    </div>
   </section>
 </Base>
 
@@ -172,11 +172,13 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .acc-v { font-weight: 650; }
   .acc .link-arrow { padding-inline: var(--s2); margin-top: var(--s2); justify-self: start; }
 
+  .ready { display: grid; gap: var(--s4); justify-items: start; margin-top: var(--s4); }
+  .ready .small { color: var(--ink-2); max-width: 44ch; }
   .more-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
   .more h2 { font-size: var(--fs-xl); margin-bottom: var(--s4); }
   .tool-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   .tool-list a { display: flex; gap: var(--s3); align-items: flex-start; padding: 0.9rem var(--s2); border-bottom: 1px solid var(--line); text-decoration: none; transition: background-color 140ms var(--ease); }
-  .tool-list a:hover { background: var(--paper-2); }
+  .tool-list a:hover { background: var(--paper); }
   .tool-list b { display: block; font-weight: 650; }
   .tool-list small { display: block; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.45; }
   .tool-list .bullet { margin-top: 0.15rem; font-size: 0.7rem; }
@@ -184,7 +186,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .prov-note { margin-top: calc(-1 * var(--s2)); margin-bottom: var(--s3); max-width: 52ch; }
   .prov-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   .prov-list a { display: grid; grid-template-columns: minmax(0, 11.5rem) minmax(2rem, 1fr) 3.6rem; align-items: center; gap: var(--s3); min-height: 44px; padding: 0.25rem var(--s2); border-bottom: 1px solid var(--line-soft); text-decoration: none; font-size: var(--fs-sm); font-weight: 550; transition: background-color 140ms var(--ease); }
-  .prov-list a:hover { background: var(--paper-2); }
+  .prov-list a:hover { background: var(--paper); }
   .prov-list b { font-weight: 700; text-align: right; }
   .pbar { height: 10px; background: var(--paper-3); border-radius: 2px; overflow: hidden; }
   .pbar i { display: block; height: 100%; background: var(--ink); }

@@ -10,9 +10,9 @@ const s60 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 600
 const s100 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 100000 }, 8000);
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 const basics = [
-  ['Who can open one', 'Canadian residents aged 18 to 71 who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.'],
-  ['What you get now', 'Everything you put in comes off your taxable income, like an RRSP. Up to $8,000 a year, $40,000 in total.'],
-  ['What you get later', 'Take it out, with everything it earned, tax-free to buy your first home. Nothing to repay.'],
+  ['Who can open one', 'Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it, and who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.'],
+  ['What you get now', 'What you put in can be deducted from your taxable income, like an RRSP. Up to $8,000 a year, $40,000 in total.'],
+  ['What you get later', 'Take it out, with everything it earned, tax-free for a qualifying first home. Nothing to repay.'],
 ];
 const faq = [
   { q: 'How much can I contribute to an FHSA in 2026?', a: '<p>$8,000 for 2026, plus up to $8,000 of unused room carried forward from earlier years, so at most $16,000. The lifetime limit is $40,000. Room only starts building the year you open your first FHSA, so opening one now, even with $0, starts your room.</p>' },
