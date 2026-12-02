@@ -1,7 +1,7 @@
 # CHANGELOG
 
 ## 2026-12-02: v4, merged to `main` and live on https://maplesavings.ca (built 2026-12-01 on branch `v4-fable`)
-New mechanics inside the v3 "Maple Hills" design, which the owner asked to keep. Merged to `main` on 2026-12-02 on the owner's instruction (a fast-forward; nothing was force-pushed). An earlier v4 build with a different look ("Waymark") was retired the same day; see DECISIONS.md.
+New mechanics inside the v3 "Maple Hills" design, which the owner asked to keep. Merged to `main` on 2026-12-02 on the owner's instruction (a fast-forward; nothing was force-pushed) and checked live the same day (the checks are in docs/PROGRESS.md). An earlier v4 build with a different look ("Waymark") was retired the same day; see DECISIONS.md.
 
 **What a visitor sees**
 - **Home page:** the five-step wizard in the hero card is replaced by one editable sentence ("I earn $60,000 a year in Ontario and can put aside $200 a month for a first home") with the answer under it in the same card: the account, the yearly tax figure, and a bar that splits the deposit into your cost and what comes back at tax time. It opens on a labelled example, so the answer is on screen before any typing. The first screen keeps the hills, on desktop and on a 390px phone (tested).
