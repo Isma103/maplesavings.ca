@@ -1,5 +1,7 @@
 ---
-// The planner: one sentence about you on the colour field, and the plan it produces beside it.
+// The planner, in two parts that one script (src/scripts/planner.ts) keeps in step:
+//   part="card"  the sentence about you and the answer, in the hero card
+//   part="plan"  the plan that follows from it: what it costs, room, route, growth, opening the account
 // The example is rendered at build time from the same view function the browser uses
 // (src/lib/plan-view.ts), so the page is complete without JavaScript and never shifts when it loads.
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
@@ -7,155 +9,165 @@ import { CURRENT_YEAR } from '../lib/tax/params';
 import { REFERRAL, REFERRAL_LEAD, REFERRAL_CONDITIONS } from '../lib/site';
 import { planView, rowsHtml, routeHtml, extrasHtml, growthPaths, money, type ViewInput } from '../lib/plan-view';
 
-export const EXAMPLE: ViewInput = { goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200 };
+interface Props { part: 'card' | 'plan' }
+const { part } = Astro.props;
+
+const EXAMPLE: ViewInput = { goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200 };
 const v = planView(EXAMPLE);
 const g = growthPaths(v.growth.projection);
 const lookback = CURRENT_YEAR - 4;
 const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'anything else']] as const;
 ---
-<section class="planner" data-planner>
-  <div class="planner-field">
-    <div class="field-in">
-      <h1>FHSA, RRSP or TFSA: where should your savings go first?</h1>
-      <form class="say" novalidate data-say aria-label="About you, in one sentence">
-        <p class="say-main">
-          I earn
-          <label class="tok tok-money"><span class="visually-hidden">Your income for the year, before tax</span><span class="tok-sign" aria-hidden="true">$</span><input id="s-income" name="income" inputmode="numeric" autocomplete="off" value="60,000" style="width:3.35em" /></label>
-          a year in
-          <label class="tok tok-pick"><span class="visually-hidden">Province or territory</span><select id="s-province" name="province" style="width:4.3em">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select></label>
-          and can put aside
-          <label class="tok tok-money"><span class="visually-hidden">How much you can put aside</span><span class="tok-sign" aria-hidden="true">$</span><input id="s-amount" name="amount" inputmode="numeric" autocomplete="off" value="200" style="width:1.75em" /></label>
-          <label class="tok tok-pick"><span class="visually-hidden">How often</span><select id="s-cadence" name="cadence" style="width:4.6em"><option value="month" selected>a month</option><option value="year">a year</option></select></label>
-          for
-          <label class="tok tok-pick"><span class="visually-hidden">What you are saving for</span><select id="s-goal" name="goal" style="width:6.2em">{goals.map(([val, label]) => <option value={val} selected={val === 'home'}>{label}</option>)}</select></label>.
-        </p>
-        <p class="say-more" data-owned>
-          Since January 1, {lookback}, I
-          <label class="tok tok-pick"><span class="visually-hidden">Whether you have lived in a home that you or your spouse or partner owned since January 1, {lookback}</span><select id="s-owned" name="owned" style="width:4.9em"><option value="no" selected>have not</option><option value="yes">have</option></select></label>
-          lived in a home that I or my partner owned.
-        </p>
-        <p class="say-hint say-owned-hint" data-owned-hint>Your main home, in Canada or abroad. Partner means your current spouse or common-law partner.</p>
-      </form>
-      <p class="say-hint" data-hint>This is an example. Change any white word and the plan follows. Nothing you type leaves this device.</p>
-      <p class="say-hint" data-hint-yours hidden>Your numbers stay on this device and are forgotten when you close this tab. <button type="button" class="say-reset" data-reset>Start over</button></p>
-      <nav class="plan-toc" aria-label="In your plan" data-toc>
-        <a href="#plan" data-toc-for="plan-top">The answer and the math</a>
-        <a href="#room-h" data-toc-for="room-h">Your room</a>
-        <a href="#route-h" data-toc-for="route-h">Your route, with dates</a>
-        <a href="#grow-h" data-toc-for="grow-h">What it could become</a>
-        <a href="#act-h" data-toc-for="act-h">Opening the account</a>
-      </nav>
+{part === 'card' && (
+  <section class="pb" data-planner data-world={v.world} id="plan" aria-label="Your savings plan, from one sentence">
+    <form class="say" novalidate data-say aria-label="About you, in one sentence">
+      <p class="say-main">
+        I earn
+        <label class="tok tok-money"><span class="visually-hidden">Your income for the year, before tax</span><span class="tok-sign" aria-hidden="true">$</span><input id="s-income" name="income" inputmode="numeric" autocomplete="off" value="60,000" style="width:3.35em" /></label>
+        a year in
+        <label class="tok tok-pick"><span class="visually-hidden">Province or territory</span><select id="s-province" name="province" style="width:4.3em">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select></label>
+        and can put aside
+        <label class="tok tok-money"><span class="visually-hidden">How much you can put aside</span><span class="tok-sign" aria-hidden="true">$</span><input id="s-amount" name="amount" inputmode="numeric" autocomplete="off" value="200" style="width:1.75em" /></label>
+        <label class="tok tok-pick"><span class="visually-hidden">How often</span><select id="s-cadence" name="cadence" style="width:4.6em"><option value="month" selected>a month</option><option value="year">a year</option></select></label>
+        for
+        <label class="tok tok-pick"><span class="visually-hidden">What you are saving for</span><select id="s-goal" name="goal" style="width:6.2em">{goals.map(([val, label]) => <option value={val} selected={val === 'home'}>{label}</option>)}</select></label>.
+      </p>
+      <p class="say-more" data-owned>
+        Since January 1, {lookback}, I
+        <label class="tok tok-pick"><span class="visually-hidden">Whether you have lived in a home that you or your spouse or partner owned since January 1, {lookback}</span><select id="s-owned" name="owned" style="width:4.9em"><option value="no" selected>have not</option><option value="yes">have</option></select></label>
+        lived in a home that I or my partner owned.
+        <span class="say-fine">Main home, in Canada or abroad. Partner: your current spouse or common-law partner.</span>
+      </p>
+    </form>
+    <p class="say-hint" data-hint>An example. Change any underlined word and the plan follows.</p>
+    <p class="say-hint" data-hint-yours hidden>Your numbers stay on this device until you close this tab. <button type="button" class="say-reset" data-reset>Start over</button></p>
+
+    <div class="pb-answer">
+      <p class="visually-hidden" aria-live="polite" data-s="announce"></p>
+      <p class="plan-acct"><span data-s="acct">{v.code} · {v.full}</span><span class="plan-stamp" data-stamp>Example</span></p>
+      <h2 data-s="title" tabindex="-1">{v.title}</h2>
+      <div class="plan-answer night">
+        <p class="slip-label" data-s="bigLabel">{v.bigLabel}</p>
+        <p class="slip-big" data-s="big">{v.big}</p>
+        <p class="plan-bignote" data-s="bigNote">{v.bigNote}</p>
+        <div class="split" data-split hidden={!v.split}>
+          <div class="split-bar" aria-hidden="true"><i class="split-you" data-split-you style={`width:${v.split?.you ?? 100}%`}></i><i class="split-back" data-split-back style={`width:${v.split?.back ?? 0}%`}></i></div>
+          <p class="split-key"><span data-s="youLabel">{v.split?.youLabel}</span><span data-s="backLabel">{v.split?.backLabel}</span></p>
+        </div>
+      </div>
+      <a class="btn btn-block pb-more" href="#your-plan">See the full plan <span class="pb-more-arrow" aria-hidden="true">↓</span></a>
     </div>
-  </div>
+  </section>
+)}
 
-  <div class="planner-plan" id="plan" data-plan>
-    <p class="visually-hidden" aria-live="polite" data-s="announce"></p>
+{part === 'plan' && (
+  <section class="section plan" id="your-plan" data-plan data-world={v.world} aria-labelledby="plan-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="plan-h" data-s="planTitle" tabindex="-1">{v.planTitle}</h2>
+        <p class="lede" data-s="why">{v.why}</p>
+      </div>
 
-    <div class="plan-top" id="plan-top">
-      <p class="plan-acct"><span class={`bullet bullet-${v.code.toLowerCase()}`} data-s="bullet" aria-hidden="true">{v.letter}</span><span data-s="acct">{v.code} · {v.full}</span><span class="plan-stamp" data-stamp>Example</span></p>
-      <h2 data-s="title">{v.title}</h2>
-      <p class="plan-why" data-s="why">{v.why}</p>
+      <div class="plan-grid">
+        <div class="plan-col">
+          <section class="plan-cost night" aria-labelledby="cost-h">
+            <h3 id="cost-h" data-s="sumTitle">{v.sumTitle}</h3>
+            <dl class="sum" data-s="sum" set:html={rowsHtml(v.sum)} />
+            <p class="plan-timing" data-s="timing">{v.timing}</p>
+            <div class="plan-try">
+              <label for="p-try">Try another amount</label>
+              <input class="range" id="p-try" type="range" min="0" max="1500" step="25" value="200" style="--pct:13.33%" />
+            </div>
+            <details class="reveal plan-work" data-work hidden={v.work.length === 0}>
+              <summary>How is this worked out?</summary>
+              <dl class="sum" data-s="work" set:html={rowsHtml(v.work)} />
+              <p class="small" data-s="workNote">{v.workNote}</p>
+              <p class="small"><a href="/methodology/">How we calculate, and our sources</a></p>
+            </details>
+          </section>
+
+          <div class="plan-extras" data-s="extras" set:html={extrasHtml(v.extras)} />
+
+          <section class="plan-card" aria-labelledby="room-h">
+            <h3 id="room-h">Check your room first</h3>
+            <p data-s="roomText">{v.room.text}</p>
+            <div class="plan-room" data-room="fhsa" hidden={v.room.kind !== 'fhsa'}>
+              <div class="field">
+                <label class="field-label" for="r-fhsa">Already have an FHSA? Room left for {CURRENT_YEAR}, after what you’ve put in this year <span class="field-hint">optional</span></label>
+                <div class="money-input"><input class="input" id="r-fhsa" inputmode="numeric" autocomplete="off" placeholder="From CRA My Account" /></div>
+              </div>
+              <p class="xsmall muted">You also need to be a resident of Canada, at least 18 (19 in some provinces), and no older than 71 at the end of the year you open it. <a href="/fhsa-calculator/#room">Work out your room from past deposits</a></p>
+            </div>
+            <div class="plan-room" data-room="rrsp" hidden={v.room.kind !== 'rrsp'}>
+              <div class="field">
+                <label class="field-label" for="r-rrsp">Your RRSP deduction limit <span class="field-hint">optional</span></label>
+                <div class="money-input"><input class="input" id="r-rrsp" inputmode="numeric" autocomplete="off" placeholder="On your Notice of Assessment" /></div>
+              </div>
+              <p class="xsmall muted">New room is 18% of last year’s earned income, up to a yearly maximum, less any workplace pension adjustment, plus room you haven’t used. <a href="/rrsp-calculator/#room">Estimate it</a></p>
+            </div>
+            <div class="plan-room" data-room="tfsa" hidden={v.room.kind !== 'tfsa'}>
+              <div class="field">
+                <label class="field-label" for="r-born">The year you were born <span class="field-hint">optional</span></label>
+                <input class="input" id="r-born" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="For example 1998" />
+              </div>
+              <p class="note" data-s="tfsaRoom" hidden></p>
+              <p class="xsmall muted">Already put money in, or taken some out? <a href="/tfsa-calculator/">Work out your exact room</a></p>
+            </div>
+          </section>
+        </div>
+
+        <section class="plan-card plan-route" aria-labelledby="route-h">
+          <h3 id="route-h">Your route</h3>
+          <ol class="route" data-s="route" set:html={routeHtml(v.route)} />
+          <p class="small muted" data-s="routeNote">{v.routeNote}</p>
+        </section>
+
+        <section class="plan-card plan-grow" aria-labelledby="grow-h">
+          <div class="grow-head">
+            <h3 id="grow-h" data-s="growTitle">{v.growth.title}</h3>
+            <div class="segmented" role="group" aria-label="Years to look ahead" data-horizons>
+              {v.growth.horizons.map((h) => <button type="button" data-h={h} aria-pressed={h === v.growth.horizon ? 'true' : 'false'}>{h} years</button>)}
+            </div>
+          </div>
+          <p data-s="growText">{v.growth.text}</p>
+          <figure class="grow">
+            <div class="grow-plot">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Chart: what you put in, and the range it could grow to" data-chart>
+                <path class="g-band" data-g="band" d={g.band} />
+                <path class="g-deposits" data-g="deposits" d={g.deposits} />
+                <path class="g-mid" data-g="mid" d={g.mid} />
+              </svg>
+            </div>
+            <figcaption class="grow-key">
+              <span><i class="k k-deposits"></i>What you put in <b class="num" data-s="gDeposits">{money(v.growth.projection.deposits)}</b></span>
+              <span><i class="k k-mid"></i>At 5% a year <b class="num" data-s="gMid">{money(v.growth.projection.mid)}</b></span>
+              <span><i class="k k-band"></i>3% to 7% <b class="num" data-s="gRange">{money(v.growth.projection.low)} to {money(v.growth.projection.high)}</b></span>
+            </figcaption>
+          </figure>
+          <p class="xsmall muted" data-s="growCaveat">{v.growth.caveat}</p>
+        </section>
+
+        <section class="plan-card plan-act" aria-labelledby="act-h">
+          <h3 id="act-h">Open the account</h3>
+          <p data-s="ctaLead">{v.cta.lead}</p>
+          <a class="btn btn-lg" data-s="cta" data-r-cta href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">{v.cta.button}</a>
+          <p class="small">{REFERRAL_LEAD} The link opens Wealthsimple’s sign-up page, and you choose the account there. <a href="/disclosure/">How the referral works</a></p>
+          <details class="reveal">
+            <summary>The conditions, in full</summary>
+            <ul class="small plan-terms">{REFERRAL_CONDITIONS.map((c) => <li>{c}</li>)}</ul>
+            <p class="xsmall muted">Checked against Wealthsimple’s published terms on {REFERRAL.termsChecked}. They can change: <a href={REFERRAL.termsUrl} rel="noopener noreferrer" target="_blank">read Wealthsimple’s terms</a>.</p>
+          </details>
+          <div class="plan-links">
+            <a class="link-arrow" data-s="detail" data-r-detail href={v.detail.href.split('#')[0]}>{v.detail.label}</a>
+            <button type="button" class="plan-copy" data-copy>Copy a link to this plan</button>
+            <button type="button" class="plan-copy" data-print>Print or save it</button>
+          </div>
+          <p class="xsmall muted">An estimate to help you decide, not advice or a promise. Your Notice of Assessment has the final numbers.</p>
+        </section>
+      </div>
     </div>
-
-    <div class="plan-answer">
-      <p class="slip-label" data-s="bigLabel">{v.bigLabel}</p>
-      <p class="slip-big" data-s="big">{v.big}</p>
-      <p class="plan-bignote" data-s="bigNote">{v.bigNote}</p>
-      <div class="split" data-split hidden={!v.split}>
-        <div class="split-bar" aria-hidden="true"><i class="split-you" data-split-you style={`width:${v.split?.you ?? 100}%`}></i><i class="split-back" data-split-back style={`width:${v.split?.back ?? 0}%`}></i></div>
-        <p class="split-key"><span data-s="youLabel">{v.split?.youLabel}</span><span data-s="backLabel">{v.split?.backLabel}</span></p>
-      </div>
-      <dl class="sum" data-s="sum" set:html={rowsHtml(v.sum)} />
-      <p class="plan-timing" data-s="timing">{v.timing}</p>
-      <div class="plan-try">
-        <label for="p-try">Try another amount</label>
-        <input class="range" id="p-try" type="range" min="0" max="1500" step="25" value="200" style="--pct:13.33%" />
-      </div>
-      <details class="reveal plan-work" data-work hidden={v.work.length === 0}>
-        <summary>How is this worked out?</summary>
-        <dl class="sum" data-s="work" set:html={rowsHtml(v.work)} />
-        <p class="small" data-s="workNote">{v.workNote}</p>
-        <p class="small"><a href="/methodology/">How we calculate, and our sources</a></p>
-      </details>
-    </div>
-
-    <div class="plan-extras" data-s="extras" set:html={extrasHtml(v.extras)} />
-
-    <section class="plan-sec" aria-labelledby="room-h">
-      <h3 id="room-h">Check your room first</h3>
-      <p data-s="roomText">{v.room.text}</p>
-      <div class="plan-room" data-room="fhsa" hidden={v.room.kind !== 'fhsa'}>
-        <div class="field">
-          <label class="field-label" for="r-fhsa">Already have an FHSA? Room left for {CURRENT_YEAR}, after what you’ve put in this year <span class="field-hint">optional</span></label>
-          <div class="money-input"><input class="input" id="r-fhsa" inputmode="numeric" autocomplete="off" placeholder="From CRA My Account" /></div>
-        </div>
-        <p class="xsmall muted">You also need to be a resident of Canada, at least 18 (19 in some provinces), and no older than 71 at the end of the year you open it. <a href="/fhsa-calculator/#room">Work out your room from past deposits</a></p>
-      </div>
-      <div class="plan-room" data-room="rrsp" hidden={v.room.kind !== 'rrsp'}>
-        <div class="field">
-          <label class="field-label" for="r-rrsp">Your RRSP deduction limit <span class="field-hint">optional</span></label>
-          <div class="money-input"><input class="input" id="r-rrsp" inputmode="numeric" autocomplete="off" placeholder="On your Notice of Assessment" /></div>
-        </div>
-        <p class="xsmall muted">New room is 18% of last year’s earned income, up to a yearly maximum, less any workplace pension adjustment, plus room you haven’t used. <a href="/rrsp-calculator/#room">Estimate it</a></p>
-      </div>
-      <div class="plan-room" data-room="tfsa" hidden={v.room.kind !== 'tfsa'}>
-        <div class="field">
-          <label class="field-label" for="r-born">The year you were born <span class="field-hint">optional</span></label>
-          <input class="input" id="r-born" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="For example 1998" />
-        </div>
-        <p class="note" data-s="tfsaRoom" hidden></p>
-        <p class="xsmall muted">Already put money in, or taken some out? <a href="/tfsa-calculator/">Work out your exact room</a></p>
-      </div>
-    </section>
-
-    <section class="plan-sec" aria-labelledby="route-h">
-      <h3 id="route-h">Your route</h3>
-      <ol class="route" data-s="route" set:html={routeHtml(v.route)} />
-      <p class="small muted" data-s="routeNote">{v.routeNote}</p>
-    </section>
-
-    <section class="plan-sec" aria-labelledby="grow-h">
-      <div class="grow-head">
-        <h3 id="grow-h" data-s="growTitle">{v.growth.title}</h3>
-        <div class="segmented" role="group" aria-label="Years to look ahead" data-horizons>
-          {v.growth.horizons.map((h) => <button type="button" data-h={h} aria-pressed={h === v.growth.horizon ? 'true' : 'false'}>{h} years</button>)}
-        </div>
-      </div>
-      <p data-s="growText">{v.growth.text}</p>
-      <figure class="grow">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Chart: what you put in, and the range it could grow to" data-chart>
-          <path class="g-band" data-g="band" d={g.band} />
-          <path class="g-deposits" data-g="deposits" d={g.deposits} />
-          <path class="g-mid" data-g="mid" d={g.mid} />
-        </svg>
-        <figcaption class="grow-key">
-          <span><i class="k k-deposits"></i>What you put in <b class="num" data-s="gDeposits">{money(v.growth.projection.deposits)}</b></span>
-          <span><i class="k k-mid"></i>At 5% a year <b class="num" data-s="gMid">{money(v.growth.projection.mid)}</b></span>
-          <span><i class="k k-band"></i>3% to 7% <b class="num" data-s="gRange">{money(v.growth.projection.low)} to {money(v.growth.projection.high)}</b></span>
-        </figcaption>
-      </figure>
-      <p class="xsmall muted" data-s="growCaveat">{v.growth.caveat}</p>
-    </section>
-
-    <section class="plan-sec plan-act" aria-labelledby="act-h">
-      <h3 id="act-h">Open the account</h3>
-      <p data-s="ctaLead">{v.cta.lead}</p>
-      <a class="btn btn-lg" data-s="cta" data-r-cta href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">{v.cta.button}</a>
-      <p class="small">{REFERRAL_LEAD} The link opens Wealthsimple’s sign-up page, and you choose the account there. <a href="/disclosure/">How the referral works</a></p>
-      <details class="reveal">
-        <summary>The conditions, in full</summary>
-        <ul class="small plan-terms">{REFERRAL_CONDITIONS.map((c) => <li>{c}</li>)}</ul>
-        <p class="xsmall muted">Checked against Wealthsimple’s published terms on {REFERRAL.termsChecked}. They can change: <a href={REFERRAL.termsUrl} rel="noopener noreferrer" target="_blank">read Wealthsimple’s terms</a>.</p>
-      </details>
-      <div class="plan-links">
-        <a class="link-arrow" data-s="detail" data-r-detail href={v.detail.href.split('#')[0]}>{v.detail.label}</a>
-        <button type="button" class="plan-copy" data-copy>Copy a link to this plan</button>
-        <button type="button" class="plan-copy" data-print>Print or save it</button>
-      </div>
-      <p class="xsmall muted">An estimate to help you decide, not advice or a promise. Your Notice of Assessment has the final numbers.</p>
-    </section>
-  </div>
-</section>
+  </section>
+)}
 
 <script>
   import { initPlanner } from '../scripts/planner';
@@ -163,148 +175,160 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
 </script>
 
 <style is:global>
-  .planner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; --edge: max(var(--gutter), calc((100vw - var(--wrap)) / 2 - 8px)); }
-  .planner-field { background: var(--field); color: var(--on-field); transition: background-color 420ms var(--ease), color 300ms var(--ease); }
-  .planner .field-in { position: sticky; top: 0; min-height: calc(100svh - 68px); display: grid; grid-template-rows: auto auto auto 1fr; gap: var(--s5); align-content: start; padding: clamp(1.25rem, 0.5rem + 2.4vw, 2.75rem) clamp(1.5rem, 0.5rem + 2vw, 2.75rem) var(--s8) var(--edge); }
-  .planner h1 { font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.8rem); font-weight: 480; letter-spacing: -0.012em; line-height: 1.18; max-width: 22ch; color: var(--on-field-2); }
-
-  /* The sentence */
-  .say { display: grid; gap: var(--s4); }
-  .say-main { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.72rem, 1.05rem + 2.1vw, 2.85rem); line-height: 1.36; letter-spacing: -0.022em; font-optical-sizing: auto; }
-  .say-more { font-family: var(--font-display); font-weight: 580; font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.35rem); line-height: 1.5; letter-spacing: -0.01em; color: var(--on-field); max-width: 30ch; }
-  .tok { display: inline-flex; align-items: baseline; vertical-align: baseline; margin: 0 0.02em; padding: 0.03em 0.28em 0.07em; border-radius: 0.2em; background: #fff; color: var(--ink); line-height: 1.16; box-shadow: 0 0.04em 0.1em rgba(23, 19, 15, 0.28); cursor: text; transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease); }
-  .tok { position: relative; max-width: 100%; }
-  .tok-mirror { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; pointer-events: none; }
+  /* The hero card: one sentence about you and the answer. Same card as the old question wizard
+     (white, large radius, deep warm shadow), sitting in the hero's landscape. */
+  .pb { position: relative; background: var(--card); border-radius: var(--r-xl); box-shadow: 0 2px 0 rgba(28, 23, 19, 0.04), 0 40px 80px -36px rgba(80, 30, 10, 0.45); padding: clamp(1.25rem, 0.8rem + 1.8vw, 2.25rem); display: grid; gap: var(--s3); min-width: 0; scroll-margin-top: 90px; }
+  .pb > *, .say > * { min-width: 0; }
+  .say { display: grid; gap: var(--s3); }
+  .say-main { font-family: var(--font-display); font-weight: 650; font-size: clamp(1.45rem, 1.12rem + 1.1vw, 1.75rem); line-height: 1.5; letter-spacing: -0.03em; color: var(--ink); }
+  .say-more { font-size: 0.9688rem; line-height: 1.62; font-weight: 550; color: var(--ink-2); }
+  .say-fine { display: block; margin-top: 0.15rem; font-size: var(--fs-xs); font-weight: 450; line-height: 1.5; color: var(--ink-3); }
+  /* Words you can change: a soft plate with a maple underline */
+  .tok { position: relative; display: inline-flex; align-items: baseline; max-width: 100%; margin: 0 0.04em; padding: 0.06em 0.32em 0.09em; border-radius: 10px; background: var(--paper-sunk); box-shadow: inset 0 -2px 0 var(--maple); color: var(--ink); line-height: 1.25; cursor: text; transition: background-color 160ms var(--ease), transform 180ms var(--ease-out); }
+  .say-more .tok { padding-block: 0.22em 0.26em; }
   .tok-pick { cursor: pointer; }
-  .tok:hover { transform: translateY(-0.03em); box-shadow: 0 0.09em 0.2em rgba(23, 19, 15, 0.3); }
-  .tok:focus-within { outline: 3px solid var(--ring); outline-offset: 3px; }
+  .tok:hover { background: var(--maple-tint); transform: translateY(-1px); }
+  .tok:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; background: var(--card); }
+  .tok-mirror { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; pointer-events: none; }
   .tok input, .tok select { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; outline: none; min-width: 1ch; max-width: 100%; }
   .tok input { font-variant-numeric: lining-nums; }
-  .tok select { appearance: none; cursor: pointer; padding-right: 0.62em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75 6 6.25l4.5-4.5' stroke='%2317130f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 0.05em center / 0.42em auto no-repeat; text-overflow: ellipsis; }
-  .tok select option { font: 400 1rem var(--font-sans); color: #17130f; }
+  .tok select { appearance: none; cursor: pointer; padding-right: 0.7em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75 6 6.25l4.5-4.5' stroke='%231c1713' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 0.08em center / 0.42em auto no-repeat; text-overflow: ellipsis; }
+  .tok select option { font: 500 1rem var(--font-sans); color: #1c1713; }
   .tok-sign { margin-right: 0.02em; }
-  .say-hint { font-size: var(--fs-sm); color: var(--on-field-2); max-width: 44ch; }
-  .say-reset { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; min-height: 24px; }
+  .say-hint { font-size: var(--fs-xs); color: var(--ink-3); }
+  .say-reset { font: inherit; font-weight: 650; color: var(--ink-2); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; min-height: 24px; }
+  .say-reset:hover { color: var(--maple-ink); }
 
-  /* What the plan holds: a quiet list at the foot of the field that follows your reading */
-  .plan-toc { align-self: end; display: grid; justify-items: start; gap: 0; padding-top: var(--s5); font-size: var(--fs-sm); font-weight: 600; }
-  .plan-toc a { position: relative; display: inline-flex; align-items: center; min-height: 32px; padding-left: 1.4rem; color: var(--on-field-2); text-decoration: none; transition: color 160ms var(--ease); }
-  .plan-toc a::before { content: ''; position: absolute; left: 0; top: 50%; width: 0.6rem; height: 2px; background: currentColor; opacity: 0.55; transition: width 220ms var(--ease-out), opacity 160ms var(--ease); }
-  .plan-toc a:hover, .plan-toc a[aria-current] { color: var(--on-field); }
-  .plan-toc a[aria-current]::before { width: 1rem; opacity: 1; }
-  .plan-toc a[aria-current] { font-weight: 700; }
+  /* The answer, in the card */
+  .pb-answer { display: grid; gap: var(--s3); min-width: 0; padding-top: var(--s3); border-top: 1px solid var(--line-soft); }
+  .pb-answer > * { min-width: 0; }
+  .plan-acct { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+  .plan-acct [data-s='acct'] { padding: 0.22rem 0.6rem; border-radius: 999px; font-size: var(--fs-xs); font-weight: 750; letter-spacing: 0.02em; line-height: 1.3; background: var(--accent-tint); color: var(--accent-ink); transition: background-color 300ms var(--ease), color 300ms var(--ease); }
+  .plan-stamp { padding: 0.22rem 0.6rem; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; background: var(--paper-sunk); color: var(--ink-2); }
+  .pb-answer h2 { font-size: clamp(1.55rem, 1.2rem + 1.25vw, 2.1rem); }
+  .pb-answer h2:focus { outline: none; }
+  .plan-answer { display: grid; gap: var(--s2); padding: clamp(1.1rem, 0.85rem + 1vw, 1.5rem); }
+  .plan-answer .slip-big { margin: 0; font-size: clamp(3rem, 2.3rem + 2.8vw, 4.1rem); }
+  .plan-bignote { font-size: var(--fs-sm); color: var(--ink-2); }
+  .pb-more-arrow { display: inline-block; transition: transform 180ms var(--ease-out); }
+  .pb-more:hover .pb-more-arrow { transform: translateY(3px); }
 
-  /* The plan */
-  .planner-plan { --ring: var(--ink); min-width: 0; display: grid; gap: var(--s6); align-content: start; padding: clamp(1.5rem, 0.75rem + 2.6vw, 3rem) var(--edge) var(--s8) clamp(1.5rem, 0.5rem + 3vw, 3.75rem); background: var(--paper); scroll-margin-top: 0; }
-  .plan-top { display: grid; gap: var(--s3); }
-  .plan-acct { display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); }
-  .plan-stamp { margin-left: auto; padding: 0.12rem 0.5rem; border: 1.5px solid var(--ink); border-radius: var(--r-1); font-size: var(--fs-xs); font-weight: 700; color: var(--ink); }
-  .plan-top h2 { font-size: clamp(1.9rem, 1.4rem + 1.9vw, 2.85rem); }
-  .plan-why { color: var(--ink-2); max-width: 52ch; }
-  .plan-answer { display: grid; gap: var(--s3); padding-top: var(--s5); border-top: 2px solid var(--ink); }
-  .plan-answer .slip-big { margin: 0; }
-  .plan-bignote { color: var(--ink-2); font-size: var(--fs-sm); max-width: 48ch; }
-  .split { display: grid; gap: var(--s2); margin-top: var(--s2); }
-  .split-bar { display: flex; gap: 3px; height: 26px; }
-  .split-bar i { display: block; height: 100%; min-width: 0; transition: width 420ms var(--ease-out); }
-  .split-you { background: var(--ink); border-radius: var(--r-1) 0 0 var(--r-1); }
-  .split-back { background: var(--accent); border-radius: 0 var(--r-1) var(--r-1) 0; box-shadow: inset 0 0 0 1.5px var(--ink); transition: width 420ms var(--ease-out), background-color 420ms var(--ease); }
-  .split-key { display: flex; justify-content: space-between; gap: var(--s4); font-size: var(--fs-sm); font-weight: 600; }
-  .split-key span:last-child { text-align: right; color: var(--accent-ink); }
-  .plan-answer .sum { margin-top: var(--s2); }
-  .plan-timing { color: var(--ink-2); font-size: var(--fs-sm); max-width: 52ch; }
-  .plan-try { display: grid; gap: 0; margin-top: var(--s2); }
-  .plan-try label { font-size: var(--fs-sm); font-weight: 600; }
-  .plan-work > .sum { margin-bottom: var(--s3); }
+  /* The plan that follows: its own section under the hero */
+  .plan { padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem); }
+  .plan .sec-head { margin-bottom: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); }
+  .plan .sec-head h2:focus { outline: none; }
+  .plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto; gap: var(--s5); align-items: start; }
+  .plan-col { grid-column: 1; grid-row: 1 / span 2; }
+  .plan-route { grid-column: 2; grid-row: 1; }
+  .plan-grow { grid-column: 2; grid-row: 2 / span 2; }
+  .plan-act { grid-column: 1; grid-row: 3; }
+  .plan-col { display: grid; gap: var(--s5); min-width: 0; align-self: stretch; align-content: start; }
+  .plan-card { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: clamp(1.25rem, 0.9rem + 1.6vw, 2rem); display: grid; gap: var(--s3); align-content: start; min-width: 0; }
+  .plan-card > *, .plan-cost > * { min-width: 0; }
+  .plan-grid > .plan-card { align-self: stretch; }
+  /* The growth card keeps its height and follows the page down its column when the other column is longer */
+  .plan-grid > .plan-grow { align-self: start; position: sticky; top: 96px; }
+  .plan-card h3, .plan-cost h3 { font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem); }
+  .plan-card > p { color: var(--ink-2); }
+  .plan-cost { display: grid; gap: var(--s3); box-shadow: 0 30px 60px -30px rgba(31, 24, 19, 0.5); }
+  .plan-cost .sum { font-size: var(--fs-base); }
+  .plan-timing { color: var(--ink-2); font-size: var(--fs-sm); }
+  .plan-try { display: grid; margin-top: var(--s1); }
+  .plan-try label { font-size: var(--fs-sm); font-weight: 650; }
+  .plan-work { font-size: var(--fs-sm); margin-bottom: calc(var(--s3) * -1); }
+  .plan-work > .sum { margin-bottom: var(--s3); font-size: var(--fs-sm); }
   .plan-work p + p { margin-top: var(--s2); }
-  .plan-work p { color: var(--ink-2); max-width: 56ch; }
+  .plan-work p { color: var(--ink-2); }
   .plan-extras { display: grid; gap: var(--s3); }
   .plan-extras:empty { display: none; }
-  .extra { padding: var(--s4) var(--s4) var(--s4); border-radius: var(--r-2); background: var(--accent-tint); display: grid; gap: var(--s1); transition: background-color 420ms var(--ease); }
-  .extra h4 { font-size: 1rem; }
-  .extra p { font-size: var(--fs-sm); color: var(--ink-2); max-width: 58ch; }
-  .plan-sec { display: grid; gap: var(--s3); padding-top: var(--s5); border-top: 1px solid var(--line); }
-  .plan-sec > p { color: var(--ink-2); max-width: 56ch; }
-  .plan-room { display: grid; gap: var(--s2); max-width: 26rem; }
+  .extra { padding: var(--s4) var(--s5); border-radius: var(--r-lg); background: var(--accent-tint); display: grid; gap: var(--s1); transition: background-color 300ms var(--ease); }
+  .extra h4 { font-size: 1.05rem; }
+  .extra p { font-size: var(--fs-sm); color: var(--ink-2); }
+  .plan-room { display: grid; gap: var(--s2); }
 
-  /* Route: a line with stops, like the map on a train door */
+  /* Route: a line with stops and the real dates */
   .route { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; }
-  .stop { position: relative; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--s4); row-gap: 0.3rem; padding-bottom: var(--s5); }
-  .stop::before { content: ''; grid-column: 1; grid-row: 1 / span 2; justify-self: center; position: relative; z-index: 1; margin-top: 0.3rem; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: #fff; border: 3.5px solid var(--ink); }
-  .stop::after { content: ''; position: absolute; left: calc(0.75rem - 4px); top: 0.9rem; bottom: -0.4rem; width: 8px; background: var(--accent); box-shadow: inset 1.5px 0 0 var(--ink), inset -1.5px 0 0 var(--ink); transition: background-color 420ms var(--ease); }
+  .stop { position: relative; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--s3); row-gap: 0.3rem; padding-bottom: var(--s5); }
+  .stop::before { content: ''; grid-column: 1; grid-row: 1 / span 2; justify-self: center; position: relative; z-index: 1; margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--card); border: 3px solid var(--ink); }
+  .stop::after { content: ''; position: absolute; left: calc(0.75rem - 3px); top: 0.9rem; bottom: -0.4rem; width: 6px; border-radius: 3px; background: var(--accent); transition: background-color 300ms var(--ease); }
   .stop:last-child { padding-bottom: 0; }
   .stop:last-child::after { display: none; }
   .stop-now::before { background: var(--accent); }
-  .stop-dest::before { background: var(--ink); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink); }
-  .stop-when { grid-column: 2; justify-self: start; padding: 0.1rem 0.5rem; border-radius: var(--r-1); background: var(--ink); color: #fff; font-size: var(--fs-xs); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
-  .stop > div { grid-column: 2; display: grid; gap: 0.15rem; }
-  .stop h4 { font-size: 1.0625rem; }
-  .stop p { color: var(--ink-2); font-size: var(--fs-sm); max-width: 54ch; }
+  .stop-dest::before { background: var(--ink); }
+  .stop-when { grid-column: 2; justify-self: start; padding: 0.12rem 0.55rem; border-radius: 999px; background: var(--paper-sunk); color: var(--ink); font-size: var(--fs-xs); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+  .stop > div { grid-column: 2; display: grid; gap: 0.2rem; }
+  .stop h4 { font-size: 1.05rem; font-weight: 650; }
+  .stop p { color: var(--ink-2); font-size: var(--fs-sm); }
 
   /* Growth picture */
   .grow-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
   .grow { margin: var(--s2) 0 0; display: grid; gap: var(--s3); }
-  .grow svg { width: 100%; height: clamp(150px, 22vw, 210px); overflow: visible; border-bottom: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+  .grow-plot { position: relative; height: clamp(150px, 17vw, 240px); border-bottom: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+  .grow svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .grow path { vector-effect: non-scaling-stroke; fill: none; transition: d 420ms var(--ease-out); }
-  .g-band { fill: var(--mark) !important; stroke: none; transition: d 420ms var(--ease-out), fill 420ms var(--ease) !important; }
+  .g-band { fill: var(--mark) !important; stroke: none; }
   .g-mid { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
   .g-deposits { stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 5 4; }
   .grow-key { display: grid; gap: var(--s1); font-size: var(--fs-sm); color: var(--ink-2); }
   .grow-key span { display: flex; align-items: center; gap: 0.45rem; }
-  .grow-key b { margin-left: auto; }
-  .grow-key b { color: var(--ink); font-weight: 600; }
+  .grow-key b { margin-left: auto; color: var(--ink); font-weight: 650; }
   .k { display: inline-block; flex: none; width: 1.3rem; height: 0; }
   .k-deposits { border-top: 2px dashed var(--ink-3); }
   .k-mid { border-top: 3px solid var(--ink); }
-  .k-band { height: 0.75rem; border-radius: 2px; background: var(--mark); box-shadow: inset 0 0 0 1px rgba(23, 19, 15, 0.25); }
+  .k-band { height: 0.75rem; border-radius: 3px; background: var(--mark); }
 
-  /* Act */
-  .plan-act .btn { justify-self: start; margin-top: var(--s2); }
+  /* Act: the account's own tint, like the account cards further down the page */
+  .plan-act { background: var(--accent-tint); border-color: transparent; box-shadow: none; transition: background-color 300ms var(--ease); }
+  .plan-act > p { color: var(--ink); }
+  .plan-act .btn { width: 100%; margin-top: var(--s1); }
+  .plan-act .reveal { border-top-color: rgba(28, 23, 19, 0.14); }
+  .plan-act .muted { color: var(--ink-2); }
   .plan-terms { margin: 0; padding-left: 1.2em; color: var(--ink-2); display: grid; gap: 0.3rem; }
-  .plan-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); }
-  .plan-copy { min-height: 44px; border: 0; background: none; padding: 0; font: 600 var(--fs-base) var(--font-sans); color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); cursor: pointer; }
-  .plan-copy:hover { text-decoration-color: currentColor; }
+  .plan-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s5); }
+  .plan-links .link-arrow { flex-basis: 100%; }
+  .plan-copy { min-height: 44px; border: 0; background: none; padding: 0; font: 600 var(--fs-sm) var(--font-sans); color: var(--ink-2); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .plan-copy:hover { color: var(--maple-ink); }
 
   /* Phone: the answer stays in reach while the plan is read */
   .plan-peek { pointer-events: auto; gap: var(--s3); }
   .plan-peek span { margin-right: auto; }
-  .plan-peek button { min-height: 44px; margin: -0.35rem -0.6rem -0.35rem 0; padding: 0 0.9rem; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: var(--r-1); background: none; color: #fff; font: 600 var(--fs-sm) var(--font-sans); cursor: pointer; }
+  .plan-peek button { min-height: 44px; margin: -0.35rem -0.6rem -0.35rem 0; padding: 0 0.9rem; border: 1.5px solid rgba(255, 255, 255, 0.5); border-radius: 999px; background: none; color: #fff; font: 650 var(--fs-sm) var(--font-sans); cursor: pointer; }
   .plan-peek:not(.show) { visibility: hidden; }
-  @media (min-width: 1001px) { .plan-peek { display: none; } }
 
-  /* The colour spreads from the word you changed */
-  html.world-wipe::view-transition-old(root) { animation: none; }
-  html.world-wipe::view-transition-new(root) { animation: world-wipe 620ms var(--ease-out) both; }
-  @keyframes world-wipe { from { clip-path: circle(0 at var(--wipe-x, 30%) var(--wipe-y, 30%)); } to { clip-path: circle(160vmax at var(--wipe-x, 30%) var(--wipe-y, 30%)); } }
-
-  /* On paper: the sentence as plain words, then the plan, in ink */
-  @media print {
-    .tok select { background-image: none; }
-    .site-header, .site-footer, .skip-link, main > :not(.planner), .plan-toc, .say-hint, .plan-try, .plan-links, .plan-room, [data-horizons], .plan-act .btn, .plan-act details { display: none !important; }
-    .planner { display: block; }
-    .planner-field { background: none !important; color: #000 !important; }
-    .planner .field-in { position: static; min-height: 0; padding: 0 0 1rem; }
-    .planner h1 { color: #000; }
-    .say-main { font-size: 1.5rem; }
-    .tok { background: none; box-shadow: none; padding: 0; margin: 0 0.2em; text-decoration: underline; }
-    .tok input, .tok select { width: auto !important; field-sizing: content; padding-right: 0; }
-    .plan-work:not([open]) { display: none; }
-    .planner-plan { padding: 0; gap: 1rem; }
-    .plan-sec, .plan-answer { break-inside: avoid; }
-    .split-back, .g-band, .stop::after, .extra, .sum-row.is-mark > :last-child { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  @media (max-width: 900px) {
+    .plan-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .plan-col, .plan-route, .plan-grow, .plan-act { grid-column: auto; grid-row: auto; }
+    .plan-grid > .plan-grow { position: static; }
   }
-
-  @media (max-width: 1000px) {
-    .planner { grid-template-columns: minmax(0, 1fr); }
-    .planner .field-in { position: static; min-height: 0; grid-template-rows: none; padding: var(--s2) var(--gutter) var(--s5); gap: var(--s3); }
-    .say { gap: var(--s3); }
-    .plan-toc { display: none; }
-    .planner-plan { padding: var(--s5) var(--gutter) var(--s7); gap: var(--s5); }
-    .planner h1 { max-width: 30ch; }
-    .say-more { max-width: 40ch; }
-  }
+  @media (max-width: 480px) { .plan-stamp { display: none; } }
   @media (max-width: 420px) {
-    .plan-act .btn { justify-self: stretch; }
     .grow-head .segmented { width: 100%; }
+    .say, .pb { gap: var(--s2); }
+    .pb-answer { padding-top: var(--s3); gap: var(--s2); }
+  }
+
+  /* On paper: the sentence as plain words, then the plan, in ink on white */
+  @media print {
+    .site-header, .site-footer, .skip-link, main > :not(.hero):not(.plan), .hero-copy, .scene, .say-hint, .say-fine, .pb-more, .plan-stamp, .plan-try, .plan-links, .plan-room .field, [data-horizons], .plan-act .btn, .plan-act details, .plan-peek { display: none !important; }
+    .hero, .plan { padding: 0 !important; }
+    .frame { background: none !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; border-radius: 0 !important; }
+    .hero-grid { display: block !important; }
+    .pb { box-shadow: none; padding: 0; border-radius: 0; }
+    .pb::before { content: 'MapleSavings.ca: your savings plan'; font: 700 0.8rem var(--font-sans); color: #463e38; }
+    .say-main { font-size: 1.4rem; }
+    .tok { background: none; box-shadow: none; padding: 0; margin: 0 0.2em; text-decoration: underline; }
+    .tok select { background-image: none; }
+    .tok input, .tok select { width: auto !important; field-sizing: content; padding-right: 0; font-size: inherit !important; }
+    .night { --ink: #1c1713; --ink-2: #463e38; --ink-3: #685e56; --line: #cfc6b8; --line-soft: #e4dbce; --accent-ink: #1c1713; background: none !important; color: #1c1713; border: 1.5px solid #1c1713; box-shadow: none !important; }
+    .split-you { background: #1c1713; }
+    .split-back { background: #8a8078; }
+    .split-key span:last-child { color: #1c1713; }
+    .plan-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 1rem; }
+    .plan-col, .plan-route, .plan-grow, .plan-act { grid-column: auto; grid-row: auto; }
+    .plan-grid > .plan-grow { position: static; }
+    .plan-card, .plan-act, .extra { box-shadow: none; background: none; border: 1px solid #cfc6b8; }
+    .plan-work:not([open]) { display: none; }
+    .plan-card, .plan-cost, .plan-answer { break-inside: avoid; }
+    .split-you, .split-back, .g-band, .stop::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   }
 </style>

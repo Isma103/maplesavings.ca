@@ -72,9 +72,11 @@ export function solve(mode: Mode, p: InvestParams): Solved {
     return s === null ? { achievable: false } : { ...run({ contributionAmount: s }), totalMonths: months, solvedValue: s, achievable: true };
   }
   if (mode === 'returnrate') {
-    const lo = -0.99;
-    const s = bisect((r) => run({ annualRate: r }).endBalance, lo, 1, p.targetAmount, 0.5, 100, 10);
-    return s === null ? { achievable: false } : { ...run({ annualRate: s }), totalMonths: months, solvedValue: s, achievable: true, alreadyMet: s <= lo };
+    // If the deposits reach the goal with no growth at all, no return is needed and none is invented.
+    const flat = run({ annualRate: 0 });
+    if (flat.endBalance >= p.targetAmount) return { ...flat, totalMonths: months, solvedValue: 0, achievable: true, alreadyMet: true };
+    const s = bisect((r) => run({ annualRate: r }).endBalance, 0, 1, p.targetAmount, 0.5, 100, 10);
+    return s === null ? { achievable: false } : { ...run({ annualRate: s }), totalMonths: months, solvedValue: s, achievable: true };
   }
   if (mode === 'startingamount') {
     const s = bisect((x) => run({ startingAmount: x }).endBalance, 0, Math.max(1000, p.targetAmount), p.targetAmount, 0.5, 100, 1e9);

@@ -267,3 +267,21 @@ describe('session profile', () => {
     expect(guessProvince('Europe/Paris', 'en-GB')).toBe('ON');
   });
 });
+
+describe('plan view: the card and the plan section', () => {
+  it('names the plan and its sum for the account it leads with', () => {
+    expect(view().planTitle).toBe('Your FHSA plan, step by step');
+    expect(view().sumTitle).toBe('What it costs you');
+    expect(view({ goal: 'retire', ownedRecently: undefined, income: 120000 }).planTitle).toBe('Your RRSP plan, step by step');
+    const tfsa = view({ goal: 'flex', ownedRecently: undefined });
+    expect(tfsa.planTitle).toBe('Your TFSA plan, step by step');
+    expect(tfsa.sumTitle).toBe('How a TFSA is taxed');
+  });
+  it('when room caps the deposit, the first row says what goes in instead of repeating the sentence (QA 3)', () => {
+    const capped = view({ amount: 12000, entered: 1000 });
+    expect(capped.sum[0]).toEqual({ label: 'Into your FHSA this year', value: '$8,000' });
+    expect(capped.extras[0].title).toBe('The other $4,000');
+    expect(view().sum[0].label).toBe('You put in ($200 a month)');
+    expect(view({ cadence: 'year', amount: 5000, entered: 5000 }).sum[0].label).toBe('You put in');
+  });
+});

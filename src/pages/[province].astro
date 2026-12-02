@@ -55,7 +55,7 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
   world="maple"
 >
   <Masthead crumbs={[{ href: '/', label: 'Home' }, { label: name }]}>
-    <Fragment slot="title">{name} income tax calculator 2026</Fragment>
+    <Fragment slot="title">{name} income tax calculator <span class="yr">2026</span></Fragment>
     {note.intro}
   </Masthead>
   <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator province={code} lead="tax" /></div></section>
@@ -116,7 +116,7 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
   .notes li { padding: var(--s3) 0; border-top: 1px solid var(--line); color: var(--ink-2); }
   .others-h { font-size: var(--fs-xl); margin-bottom: var(--s4); }
   .others-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
-  .others-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1.5px solid var(--line); border-radius: var(--r-2); text-decoration: none; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); background: var(--paper); transition: border-color 140ms var(--ease), transform 140ms var(--ease-out); }
+  .others-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1.5px solid var(--line); border-radius: var(--r-2); text-decoration: none; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); background: var(--card); transition: border-color 140ms var(--ease), transform 140ms var(--ease-out); }
   .others-list a:hover { border-color: var(--ink); transform: translateY(-1px); }
   @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
 </style>

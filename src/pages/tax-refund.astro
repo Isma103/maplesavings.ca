@@ -37,7 +37,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 ---
 <Base title="Tax Refund Calculator Canada 2026" description="Estimate your 2026 tax refund or balance owing in any province: job, self-employment, pension and investment income, plus RRSP, FHSA and common credits." schema={[faqSchema]} world="maple">
   <Masthead>
-    <Fragment slot="title">Tax refund estimator 2026</Fragment>
+    <Fragment slot="title">Tax refund estimator <span class="yr">2026</span></Fragment>
     Enter what’s on your slips and see whether you’re getting money back or owe a balance, before you file. Start with your pay and the tax already taken off it; add the rest only if it applies to you.
   </Masthead>
   <section class="tool-sec">
@@ -118,6 +118,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
   import { mountPeek } from '../scripts/peek';
   import { readProfile, writeProfile } from '../lib/profile';
+  import { filledNote } from '../scripts/you-note';
   const root = document.querySelector<HTMLElement>('[data-refund]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
@@ -129,7 +130,12 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   if (you.income !== undefined) {
     q<HTMLInputElement>('[data-f="employment"]').value = groupDigits(you.income) || '0';
     if (you.province) provEl.value = you.province;
-    youNote.textContent = 'Your income and province are filled in from earlier in this visit. Add the tax already taken off your pay to see your refund.';
+    filledNote(youNote, 'Your income and province are filled in from earlier in this visit. Add the tax already taken off your pay to see your refund.', () => {
+      q<HTMLInputElement>('[data-f="employment"]').value = '75,000';
+      q<HTMLInputElement>('[data-f="withheld"]').value = '14,000';
+      provEl.value = 'ON';
+      ready = false; render(); ready = true; // show the example without saving it as theirs
+    });
   } else {
     q<HTMLInputElement>('[data-f="employment"]').value = '75,000';
     q<HTMLInputElement>('[data-f="withheld"]').value = '14,000';

@@ -1,11 +1,11 @@
-// The home page planner: a sentence with editable words, and the plan that follows it.
-// Everything is computed on the device by src/lib/plan-view.ts; nothing typed here is sent anywhere.
+// The home page planner: a sentence with editable words in the hero card, and the plan that
+// follows it in the section below. Everything is computed on the device by src/lib/plan-view.ts;
+// nothing typed here is sent anywhere.
 import { planView, rowsHtml, routeHtml, extrasHtml, growthPaths, money, tfsaRoomFromBirthYear, type PlanView, type ViewInput } from '../lib/plan-view';
 import { PROVINCE_NAMES, type Province } from '../lib/tax/engine';
 import { CURRENT_YEAR } from '../lib/tax/params';
 import type { Cadence, Goal } from '../lib/plan';
 import { clearProfile, guessProvince, readProfile, writeProfile } from '../lib/profile';
-import { WORLD_COLOURS } from '../lib/site';
 import { groupDigits, parseAmount, prefersReducedMotion, setMoney, tweenMoney } from './format';
 
 interface State {
@@ -13,14 +13,18 @@ interface State {
   fhsaRoom?: number; rrspRoom?: number; birthYear?: number; horizon?: number;
 }
 type Control = HTMLInputElement | HTMLSelectElement;
-type ViewTransitionDoc = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
 
 const EXAMPLE: State = { goal: 'home', owned: 'no', income: 60000, province: 'ON', entered: 200, cadence: 'month' };
 const RANGE = { month: { max: 1500, step: 25 }, year: { max: 18000, step: 250 } } as const;
+const MAX_INCOME = 5_000_000;
+const MAX_AMOUNT = 1_000_000;
 
 export function initPlanner(root: HTMLElement) {
-  const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-  const slot = (name: string) => root.querySelector<HTMLElement>(`[data-s="${name}"]`)!;
+  // The card (root) holds the sentence and the answer; the plan is a separate section of the same page.
+  const page: ParentNode = root.closest('main') ?? document.body;
+  const $ = <T extends Element = HTMLElement>(sel: string) => page.querySelector<T>(sel)!;
+  const slot = (name: string) => page.querySelector<HTMLElement>(`[data-s="${name}"]`)!;
+  const planEl = $('[data-plan]');
   const incomeEl = $<HTMLInputElement>('#s-income');
   const provEl = $<HTMLSelectElement>('#s-province');
   const amountEl = $<HTMLInputElement>('#s-amount');
@@ -36,17 +40,17 @@ export function initPlanner(root: HTMLElement) {
   // Starting point: a shared link wins, then what this visitor entered earlier in the visit, then the example.
   const saved = readProfile();
   const hash = new URLSearchParams(location.hash.slice(1));
-  const shared = hash.has('g') && hash.has('i');
+  const hashGoal = hash.get('g');
+  const shared = (hashGoal === 'home' || hashGoal === 'retire' || hashGoal === 'flex') && /^\d+$/.test(hash.get('i') ?? '');
   let touched = shared || saved.income !== undefined || saved.goal !== undefined;
   const s: State = { ...EXAMPLE };
   if (shared) {
-    const g = hash.get('g');
-    if (g === 'home' || g === 'retire' || g === 'flex') s.goal = g;
+    s.goal = hashGoal as Goal;
     s.owned = hash.get('o') === 'yes' ? 'yes' : 'no';
-    s.income = clampNum(Number(hash.get('i')), 5_000_000);
+    s.income = clampNum(Number(hash.get('i')), MAX_INCOME);
     const p = hash.get('p');
     if (p && p in PROVINCE_NAMES) s.province = p as Province;
-    s.entered = clampNum(Number(hash.get('a')), 1_000_000);
+    s.entered = clampNum(Number(hash.get('a')), MAX_AMOUNT);
     s.cadence = hash.get('c') === 'year' ? 'year' : 'month';
   } else if (touched) {
     Object.assign(s, {
@@ -68,9 +72,23 @@ export function initPlanner(root: HTMLElement) {
   }
   function fit(el: Control) {
     const m = mirrors.get(el)!;
+    const tok = el.parentElement!;
     m.textContent = el instanceof HTMLSelectElement ? el.options[el.selectedIndex]?.text ?? '' : el.value || '0';
-    const extra = el instanceof HTMLSelectElement ? parseFloat(getComputedStyle(el).fontSize) * 0.62 : 2;
-    el.style.width = `${Math.ceil(m.getBoundingClientRect().width + extra)}px`;
+    el.style.fontSize = '';
+    const extra = el instanceof HTMLSelectElement ? parseFloat(getComputedStyle(el).paddingRight) + 4 : 3;
+    let width = m.getBoundingClientRect().width + extra;
+    // A word longer than the line (Newfoundland and Labrador on a phone) is set smaller, never cut off.
+    const cs = getComputedStyle(tok);
+    const sign = tok.querySelector<HTMLElement>('.tok-sign');
+    const around = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight) + (sign ? sign.getBoundingClientRect().width + 1 : 0);
+    const room = (tok.parentElement?.clientWidth ?? 0) - around;
+    if (room > 60 && width > room) {
+      const scale = Math.max(0.6, room / width);
+      el.style.fontSize = `${(scale * 100).toFixed(1)}%`;
+      el.style.width = `${Math.floor(Math.min(room, width * scale))}px`;
+      return;
+    }
+    el.style.width = `${Math.ceil(width)}px`;
   }
   const fitAll = () => controls.forEach(fit);
 
@@ -95,17 +113,22 @@ export function initPlanner(root: HTMLElement) {
     };
   }
 
+  // A room figure the visitor typed stays on screen even when it moves the plan to another account,
+  // so "0" can always be corrected where it was entered.
+  const keepRoom = (kind?: string) =>
+    (kind === 'fhsa' && s.goal === 'home' && s.owned === 'no' && s.fhsaRoom !== undefined) ||
+    (kind === 'rrsp' && s.goal === 'retire' && s.rrspRoom !== undefined);
+
   let announceTimer = 0;
   function render(v: PlanView, instant: boolean) {
     const text = (name: string, value: string) => { slot(name).textContent = value; };
-    document.body.dataset.world = v.world;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', WORLD_COLOURS[v.world]);
+    // The account sets the accent colour of the card and of the plan
+    root.dataset.world = v.world;
+    planEl.dataset.world = v.world;
 
-    const bullet = slot('bullet');
-    bullet.className = `bullet bullet-${v.code.toLowerCase()}`;
-    bullet.textContent = v.letter;
     text('acct', `${v.code} · ${v.full}`);
     text('title', v.title);
+    text('planTitle', v.planTitle);
     text('why', v.why);
     text('bigLabel', v.bigLabel);
     const big = slot('big');
@@ -120,6 +143,7 @@ export function initPlanner(root: HTMLElement) {
       text('youLabel', v.split.youLabel);
       text('backLabel', v.split.backLabel);
     }
+    text('sumTitle', v.sumTitle);
     slot('sum').innerHTML = rowsHtml(v.sum);
     text('timing', v.timing);
     $('[data-work]').hidden = v.work.length === 0;
@@ -128,7 +152,7 @@ export function initPlanner(root: HTMLElement) {
     slot('extras').innerHTML = extrasHtml(v.extras);
 
     text('roomText', v.room.text);
-    root.querySelectorAll<HTMLElement>('[data-room]').forEach((el) => { el.hidden = el.dataset.room !== v.room.kind; });
+    page.querySelectorAll<HTMLElement>('[data-room]').forEach((el) => { el.hidden = el.dataset.room !== v.room.kind && !keepRoom(el.dataset.room); });
     const tfsaNote = slot('tfsaRoom');
     const est = s.birthYear === undefined ? null : tfsaRoomFromBirthYear(s.birthYear);
     tfsaNote.hidden = !est;
@@ -164,7 +188,6 @@ export function initPlanner(root: HTMLElement) {
     detail.textContent = v.detail.label;
 
     $('[data-owned]').hidden = s.goal !== 'home';
-    $('[data-owned-hint]').hidden = s.goal !== 'home';
     $('[data-stamp]').hidden = touched;
     $('[data-hint]').hidden = touched;
     $('[data-hint-yours]').hidden = !touched;
@@ -182,20 +205,10 @@ export function initPlanner(root: HTMLElement) {
     announceTimer = window.setTimeout(() => text('announce', v.announce), 800);
   }
 
-  // A change of account repaints the page from the word that caused it.
   let first = true;
-  function update(origin?: Element | null) {
+  function update() {
     const v = planView(input());
-    const doc = document as ViewTransitionDoc;
-    const worldChanges = v.world !== document.body.dataset.world;
-    if (worldChanges && origin && doc.startViewTransition && !prefersReducedMotion()) {
-      const r = origin.getBoundingClientRect();
-      const html = document.documentElement;
-      html.style.setProperty('--wipe-x', `${r.left + r.width / 2}px`);
-      html.style.setProperty('--wipe-y', `${r.top + r.height / 2}px`);
-      html.classList.add('world-wipe');
-      doc.startViewTransition(() => render(v, true)).finished.finally(() => html.classList.remove('world-wipe'));
-    } else render(v, worldChanges || first);
+    render(v, first);
     first = false;
     if (touched) {
       writeProfile({ goal: s.goal, owned: s.owned, income: s.income, province: s.province, amount: s.entered, cadence: s.cadence, fhsaRoom: s.fhsaRoom, rrspRoom: s.rrspRoom, birthYear: s.birthYear });
@@ -204,26 +217,38 @@ export function initPlanner(root: HTMLElement) {
   const touch = () => { touched = true; };
 
   // Money words: the plan waits for a pause in typing, so half-typed figures don't repaint the page.
-  function bindMoneyWord(el: HTMLInputElement, set: (n: number) => void) {
+  // What is shown after leaving the word is the figure the plan actually uses (capped at `max`).
+  function bindMoneyWord(el: HTMLInputElement, max: number, set: (n: number) => void) {
     let timer = 0;
-    const commit = () => { clearTimeout(timer); set(parseAmount(el.value)); update(); };
+    const read = () => clampNum(parseAmount(el.value), max);
+    const commit = () => { clearTimeout(timer); set(read()); update(); };
     el.addEventListener('focus', () => el.select());
     el.addEventListener('input', () => { touch(); fit(el); clearTimeout(timer); timer = window.setTimeout(commit, 280); });
-    el.addEventListener('blur', () => { commit(); el.value = groupDigits(parseAmount(el.value)) || '0'; fit(el); });
+    el.addEventListener('blur', () => { commit(); el.value = groupDigits(read()) || '0'; fit(el); });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
   }
-  bindMoneyWord(incomeEl, (n) => { s.income = clampNum(n, 5_000_000); });
-  bindMoneyWord(amountEl, (n) => { s.entered = clampNum(n, 1_000_000); });
+  bindMoneyWord(incomeEl, MAX_INCOME, (n) => { s.income = n; });
+  bindMoneyWord(amountEl, MAX_AMOUNT, (n) => { s.entered = n; });
 
-  const tok = (el: Element) => el.closest('.tok');
-  provEl.addEventListener('change', () => { touch(); s.province = provEl.value as Province; fit(provEl); update(tok(provEl)); });
-  goalEl.addEventListener('change', () => { touch(); s.goal = goalEl.value as Goal; s.horizon = undefined; fit(goalEl); update(tok(goalEl)); });
-  ownedEl.addEventListener('change', () => { touch(); s.owned = ownedEl.value as 'yes' | 'no'; fit(ownedEl); update(tok(ownedEl)); });
+  provEl.addEventListener('change', () => { touch(); s.province = provEl.value as Province; fit(provEl); update(); });
+  goalEl.addEventListener('change', () => { touch(); s.goal = goalEl.value as Goal; s.horizon = undefined; fit(goalEl); update(); });
+  ownedEl.addEventListener('change', () => { touch(); s.owned = ownedEl.value as 'yes' | 'no'; fit(ownedEl); update(); });
+  // Changing the unit keeps the same yearly amount. A monthly figure rounded from a yearly one
+  // remembers where it came from, so $1,000 a year -> $83 a month -> $1,000 a year, not $996.
+  let rounded: { year: number; month: number } | null = null;
   cadenceEl.addEventListener('change', () => {
     touch();
     const next = cadenceEl.value as Cadence;
-    // Keep the same yearly amount when the unit changes, so the plan doesn't jump.
-    if (next !== s.cadence) s.entered = next === 'year' ? s.entered * 12 : Math.round(s.entered / 12);
+    if (next !== s.cadence) {
+      if (next === 'month') {
+        const month = Math.round(s.entered / 12);
+        rounded = { year: s.entered, month };
+        s.entered = month;
+      } else {
+        s.entered = rounded && rounded.month === s.entered ? rounded.year : s.entered * 12;
+        rounded = null;
+      }
+    }
     s.cadence = next;
     amountEl.value = groupDigits(s.entered) || '0';
     fit(cadenceEl); fit(amountEl);
@@ -237,17 +262,21 @@ export function initPlanner(root: HTMLElement) {
     update();
   });
 
-  // Room: blank means "not known", any figure (including 0) means known.
+  // Room: blank (or anything that isn't a number) means "not known"; any figure, including 0, means known.
   function bindRoom(el: HTMLInputElement, set: (n: number | undefined) => void, year = false) {
     let timer = 0;
+    const known = () => (year ? el.value.replace(/\D/g, '').length === 4 : /\d/.test(el.value));
     const commit = () => {
-      const raw = el.value.trim();
-      const n = year ? Number(raw) : parseAmount(raw);
-      set(raw === '' || (year && raw.length < 4) ? undefined : n);
+      set(known() ? (year ? Number(el.value.replace(/\D/g, '')) : parseAmount(el.value)) : undefined);
       update();
     };
     el.addEventListener('input', () => { touch(); clearTimeout(timer); timer = window.setTimeout(commit, 280); });
-    el.addEventListener('blur', () => { clearTimeout(timer); commit(); if (!year && el.value.trim() !== '') el.value = groupDigits(parseAmount(el.value)) || '0'; });
+    el.addEventListener('blur', () => {
+      clearTimeout(timer);
+      commit();
+      if (!/\d/.test(el.value)) el.value = '';
+      else if (!year) el.value = groupDigits(parseAmount(el.value)) || '0';
+    });
   }
   bindRoom(fhsaRoomEl, (n) => { s.fhsaRoom = n; });
   bindRoom(rrspRoomEl, (n) => { s.rrspRoom = n; });
@@ -272,16 +301,24 @@ export function initPlanner(root: HTMLElement) {
 
   $('[data-print]').addEventListener('click', () => window.print());
 
+  // "See the full plan": glide down to it, and hand the keyboard and screen readers the plan's heading.
+  $('.pb-more').addEventListener('click', (e) => {
+    e.preventDefault();
+    planEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    slot('planTitle').focus({ preventScroll: true });
+  });
+
   $('[data-reset]').addEventListener('click', () => {
     clearProfile();
     touched = false;
+    rounded = null;
     Object.assign(s, EXAMPLE, { fhsaRoom: undefined, rrspRoom: undefined, birthYear: undefined, horizon: undefined, province: guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language) });
     writeControls();
-    update(tok(goalEl));
+    update();
     incomeEl.focus();
   });
 
-  // Phone: once the sentence has scrolled away, a slim bar keeps the answer in view and leads back to it.
+  // Phone: once the sentence and the answer have scrolled away, a slim bar keeps the answer in view and leads back to it.
   const peek = document.createElement('div');
   peek.className = 'peek-bar plan-peek';
   peek.innerHTML = '<span data-peek-label></span><b class="money" data-peek-value></b><button type="button">Change</button>';
@@ -291,26 +328,11 @@ export function initPlanner(root: HTMLElement) {
     incomeEl.focus({ preventScroll: true });
   });
   if ('IntersectionObserver' in window) {
-    let fieldIn = true, topIn = true, planIn = false;
-    const show = () => peek.classList.toggle('show', planIn && !fieldIn && !topIn);
-    new IntersectionObserver(([e]) => { planIn = e.isIntersecting; show(); }).observe($('[data-plan]'));
-    new IntersectionObserver(([e]) => { fieldIn = e.isIntersecting; show(); }).observe($('.planner-field'));
-    new IntersectionObserver(([e]) => { topIn = e.isIntersecting; show(); }).observe($('.plan-answer'));
-  }
-
-  // The list on the field marks the part of the plan being read.
-  const tocLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-toc-for]')];
-  if (tocLinks.length && 'IntersectionObserver' in window) {
-    const targets = tocLinks.map((a) => document.getElementById(a.dataset.tocFor!)).filter((el): el is HTMLElement => !!el);
-    const mark = () => {
-      const line = innerHeight * 0.35;
-      let current = targets[0];
-      for (const t of targets) if (t.getBoundingClientRect().top <= line) current = t;
-      tocLinks.forEach((a) => (a.dataset.tocFor === current.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    };
-    let queued = false;
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; mark(); }); } }, { passive: true });
-    mark();
+    let sayIn = true, answerIn = true, planIn = false;
+    const show = () => peek.classList.toggle('show', planIn && !sayIn && !answerIn);
+    new IntersectionObserver(([e]) => { planIn = e.isIntersecting; show(); }).observe(planEl);
+    new IntersectionObserver(([e]) => { sayIn = e.isIntersecting; show(); }).observe($('.say'));
+    new IntersectionObserver(([e]) => { answerIn = e.isIntersecting; show(); }).observe($('.plan-answer'));
   }
 
   writeControls();

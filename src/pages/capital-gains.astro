@@ -14,13 +14,14 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 ---
 <Base title="Capital Gains Tax Calculator Canada 2026" description="Estimate the tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026 at the 50% inclusion rate, and how an RRSP deduction offsets it." schema={[faqSchema]} world="maple">
   <Masthead>
-    <Fragment slot="title">Capital gains tax calculator 2026</Fragment>
+    <Fragment slot="title">Capital gains tax calculator <span class="yr">2026</span></Fragment>
     When you sell something for more than you paid, half of the profit is taxed, at your own rate. Enter the gain and your other income to see the tax and what you keep.
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
       <div class="tool" data-cg>
         <form class="tool-in" novalidate aria-label="Your gain">
+          <p class="you-note" data-you hidden></p>
           <div class="field"><label class="field-label" for="g-gain">Your gain <span class="field-hint">sale price minus what you paid and selling fees</span></label><div class="money-input"><input class="input" id="g-gain" inputmode="numeric" value="20,000" autocomplete="off" /></div></div>
           <div class="field"><label class="field-label" for="g-income">Your other income this year <span class="field-hint">salary and other taxable income</span></label><div class="money-input"><input class="input" id="g-income" inputmode="numeric" value="80,000" autocomplete="off" /></div></div>
           <div class="field"><label class="field-label" for="g-province">Province or territory</label><select class="select" id="g-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select></div>
@@ -53,11 +54,19 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   import { calculateTax, deductionSavings, type Province } from '../lib/tax/engine';
   import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
   import { readProfile } from '../lib/profile';
+  import { filledNote } from '../scripts/you-note';
   const root = document.querySelector<HTMLElement>('[data-cg]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => (q(`[data-o="${k}"]`).textContent = v);
   const you = readProfile();
-  if (you.income !== undefined) q<HTMLInputElement>('#g-income').value = groupDigits(you.income) || '0';
+  if (you.income !== undefined) {
+    q<HTMLInputElement>('#g-income').value = groupDigits(you.income) || '0';
+    filledNote(q('[data-you]'), 'Your income and province are filled in from earlier in this visit. They stay on this device.', () => {
+      q<HTMLInputElement>('#g-income').value = '80,000';
+      q<HTMLSelectElement>('#g-province').value = 'ON';
+      render();
+    });
+  }
   if (you.province) q<HTMLSelectElement>('#g-province').value = you.province;
   function render() {
     const province = q<HTMLSelectElement>('#g-province').value as Province;

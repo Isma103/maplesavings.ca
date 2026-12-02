@@ -47,6 +47,12 @@ export function setMoney(el: HTMLElement, to: number, format: (n: number) => str
   el.dataset.value = String(to);
   el.textContent = format(to);
 }
+/** Put words (not a money figure) in a slot that sometimes counts, stopping any count still running on it. */
+export function setWords(el: HTMLElement, text: string) {
+  cancelAnimationFrame(tweens.get(el) ?? 0);
+  el.dataset.value = '0';
+  el.textContent = text;
+}
 export function tweenMoney(el: HTMLElement, to: number, format: (n: number) => string = fmt$) {
   const from = Number(el.dataset.value ?? 0);
   el.dataset.value = String(to);

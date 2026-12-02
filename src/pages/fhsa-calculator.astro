@@ -25,8 +25,8 @@ const faq = [
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
 <Base title="FHSA Calculator 2026: Room & Tax Savings" description="Free FHSA calculator for 2026: your contribution room with carry-forward, lifetime room left, and the tax your deduction saves. Deadline December 31." schema={[faqSchema]} world="sun">
-  <Masthead when="For 2026, the money has to be in by December 31">
-    <Fragment slot="title">FHSA calculator 2026</Fragment>
+  <Masthead when="Contributions must be in by December 31, 2026" urgent>
+    <Fragment slot="title">FHSA calculator <span class="yr">2026</span></Fragment>
     See how much less tax you’d pay by putting money in a First Home Savings Account this year, and how much room you have.
   </Masthead>
   <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="fhsa" rrsp={0} fhsa={8000} /></div></section>

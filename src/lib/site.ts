@@ -7,10 +7,8 @@ export const SITE = {
   contactEmail: 'contact.maplesavings@gmail.com',
 };
 
-/** Colour worlds (see src/styles/global.css). One per account, maple for tax tools, paper for reading. */
+/** The account a page or a plan is about. It sets the accent colour only (see `[data-world]` in src/styles/global.css). */
 export type World = 'sun' | 'pine' | 'lake' | 'maple' | 'paper';
-/** The field colour of each world, for <meta name="theme-color">. Keep in step with global.css. */
-export const WORLD_COLOURS: Record<World, string> = { sun: '#f8c230', pine: '#136a4c', lake: '#2457c5', maple: '#c03820', paper: '#f6f5f1' };
 
 /** The owner's verified Wealthsimple referral link. Keep rel="sponsored". */
 export const REFERRAL = {

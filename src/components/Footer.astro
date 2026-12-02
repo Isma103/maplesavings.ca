@@ -7,18 +7,18 @@ import { CALCULATORS, PROVINCE_LINKS, DISCLOSURE_SHORT, SITE } from '../lib/site
     <div class="top">
       <div class="about">
         <Logo tone="light" />
-        <p>Independent calculators for Canadians who are new to saving and investing. Built on CRA and Revenu Québec figures for the 2026 tax year, and run entirely on your device.</p>
-        <p>Spotted a number that looks off? <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+        <p>Independent tax calculators for Canadians. Built on CRA and Revenu Québec data for the 2026 tax year, run entirely in your browser.</p>
+        <p class="xsmall">Questions or a number that looks off? <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
       </div>
       <nav aria-label="Calculators">
         <p class="col-title">Calculators</p>
         <ul>{CALCULATORS.map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul>
       </nav>
       <nav aria-label="Provinces and territories">
-        <p class="col-title">Income tax by province</p>
+        <p class="col-title">Provinces &amp; territories</p>
         <ul class="two">{PROVINCE_LINKS.map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
       </nav>
-      <nav aria-label="About MapleSavings">
+      <nav aria-label="Company">
         <p class="col-title">MapleSavings</p>
         <ul>
           <li><a href="/blog/">Guides</a></li>
@@ -32,22 +32,21 @@ import { CALCULATORS, PROVINCE_LINKS, DISCLOSURE_SHORT, SITE } from '../lib/site
     </div>
     <div class="legal">
       <p>{DISCLOSURE_SHORT} <a href="/disclosure/">How the referral works</a>.</p>
-      <p>Estimates for information only, not tax, legal or investment advice. Tax data: CRA and Revenu Québec, 2024 to 2026 tax years. © 2026 MapleSavings.</p>
+      <p>Estimates for information only, not tax, legal or investment advice. Tax data: CRA and Revenu Québec, 2024–2026 tax years. © 2026 MapleSavings.</p>
     </div>
   </div>
 </footer>
 
 <style>
-  .site-footer { --ring: #fff; background: var(--ink); color: #cdc6bc; padding-block: clamp(3rem, 2.25rem + 4vw, 5.5rem) var(--s6); font-size: var(--fs-sm); }
+  .site-footer { background: var(--night); color: var(--night-ink-2); padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem) var(--s6); font-size: var(--fs-sm); border-radius: var(--r-xl) var(--r-xl) 0 0; }
   .top { display: grid; grid-template-columns: 1.3fr 1fr 1.4fr 0.9fr; gap: var(--s6); }
-  .about { display: grid; gap: var(--s4); align-content: start; max-width: 36ch; }
-  .col-title { color: #fff; font-weight: 600; margin-bottom: var(--s3); }
+  .about { display: grid; gap: var(--s4); align-content: start; max-width: 34ch; }
+  .col-title { color: var(--night-ink); font-weight: 650; margin-bottom: var(--s3); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
   ul.two { grid-template-columns: 1fr 1fr; column-gap: var(--s4); }
-  a { color: #cdc6bc; text-decoration: none; display: inline-flex; min-height: 34px; align-items: center; transition: color 140ms var(--ease); }
+  a { color: var(--night-ink-2); text-decoration: none; display: inline-flex; min-height: 34px; align-items: center; transition: color 140ms var(--ease); }
   a:hover { color: #fff; text-decoration: underline; }
-  .about a { color: #fff; text-decoration: underline; display: inline; }
-  .legal { margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid rgba(255, 255, 255, 0.14); display: grid; gap: var(--s2); font-size: var(--fs-xs); }
+  .legal { margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid var(--night-line); display: grid; gap: var(--s2); font-size: var(--fs-xs); }
   .legal a { display: inline; min-height: 0; text-decoration: underline; }
   @media (max-width: 900px) { .top { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; max-width: none; } }
   @media (max-width: 520px) { .top { grid-template-columns: 1fr; } a { min-height: 44px; } }

@@ -23,6 +23,24 @@ describe('investment engine', () => {
     const s = solve('investlength', { ...base, contributionAmount: 1000 });
     expect(s.achievable && s.endBalance >= 99000).toBe(true);
   });
+  it('never asks for a negative return: deposits that already reach the goal need none (QA 5)', () => {
+    const s = solve('returnrate', { ...base, contributionAmount: 500, years: 25, targetAmount: 100000 });
+    expect(s.achievable && s.alreadyMet).toBe(true);
+    if (s.achievable) {
+      expect(s.solvedValue).toBe(0);
+      expect(s.totalInterest).toBe(0);
+      expect(s.endBalance).toBe(10000 + 500 * 12 * 25);
+    }
+  });
+  it('solves for the return when growth is needed', () => {
+    const s = solve('returnrate', { ...base, contributionAmount: 200, years: 10, targetAmount: 60000 });
+    expect(s.achievable).toBe(true);
+    if (s.achievable) {
+      expect(s.solvedValue).toBeGreaterThan(0);
+      expect(s.alreadyMet).toBeFalsy();
+      expect(Math.abs(s.endBalance - 60000)).toBeLessThan(1);
+    }
+  });
   it('reports unreachable goals', () => {
     expect(solve('investlength', { ...base, startingAmount: 0, contributionAmount: 0, annualRate: 0 }).achievable).toBe(false);
   });

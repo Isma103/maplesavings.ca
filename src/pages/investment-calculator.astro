@@ -71,7 +71,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 
 <script>
   import { solve, yearsMonths, type Mode, type Compound } from '../lib/invest';
-  import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
+  import { fmt$, fmtPct, parseMoney, groupDigits, setWords, tweenMoney } from '../scripts/format';
   const root = document.querySelector<HTMLElement>('[data-inv]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   let mode: Mode = 'endamount';
@@ -111,7 +111,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     const label = q('[data-o="label"]'), value = q('[data-o="value"]'), sum = q('[data-o="sum"]');
     if (!r.achievable) {
       label.textContent = 'Not reachable with these numbers';
-      value.dataset.value = '0'; value.textContent = 'Out of reach';
+      setWords(value, 'Out of reach');
       value.classList.add('text');
       sum.innerHTML = rowHtml('Try', 'more years, a bigger amount or a higher return');
       q('[data-chart]').innerHTML = ''; q('[data-rows]').innerHTML = '';
@@ -121,12 +121,16 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     if (mode === 'endamount') { label.textContent = `Balance after ${years} years`; tweenMoney(value, r.solvedValue); }
     if (mode === 'contributeamount') { label.textContent = `What to put in, ${freq}`; tweenMoney(value, r.solvedValue); }
     if (mode === 'startingamount') { label.textContent = 'What to start with'; tweenMoney(value, r.solvedValue); }
-    if (mode === 'returnrate') { label.textContent = 'Yearly return you’d need'; value.dataset.value = '0'; value.textContent = r.alreadyMet ? 'Already there' : fmtPct(r.solvedValue, 2); }
-    if (mode === 'investlength') { label.textContent = 'Time to reach your goal'; value.dataset.value = '0'; value.textContent = yearsMonths(r.solvedValue); }
+    if (mode === 'returnrate') { label.textContent = 'Yearly return you’d need'; setWords(value, r.alreadyMet ? 'None needed' : fmtPct(r.solvedValue, 2)); }
+    if (mode === 'investlength') { label.textContent = 'Time to reach your goal'; setWords(value, r.totalMonths === 0 ? 'Already there' : yearsMonths(r.solvedValue)); }
     value.classList.toggle('text', mode === 'investlength' || (mode === 'returnrate' && !!r.alreadyMet));
     // The balance as a sum of rounded parts, so it adds up on screen.
+    const totalLabel = mode === 'endamount' ? 'Balance'
+      : mode === 'returnrate' && r.alreadyMet ? 'What you’d have with no growth'
+      : mode === 'investlength' && r.totalMonths === 0 ? 'What you have today'
+      : 'Your goal, reached';
     const start = Math.round(r.startingAmount), added = Math.round(r.totalContributions), end = Math.round(r.endBalance);
-    sum.innerHTML = rowHtml('What you started with', fmt$(start)) + rowHtml('What you added', fmt$(added)) + rowHtml('Growth', fmt$(end - start - added), 'is-mark') + rowHtml(mode === 'endamount' ? 'Balance' : 'Your goal, reached', fmt$(end), 'is-total');
+    sum.innerHTML = rowHtml('What you started with', fmt$(start)) + rowHtml('What you added', fmt$(added)) + rowHtml('Growth', fmt$(end - start - added), 'is-mark') + rowHtml(totalLabel, fmt$(end), 'is-total');
     // Stacked bars per year
     const ys = r.yearly; const max = Math.max(...ys.map((y) => y.balance), 1);
     let put = r.startingAmount;
@@ -149,7 +153,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <style>
   .tool-sec { padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
   .modes { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); }
-  .modes button { min-height: 46px; padding: 0 1rem; border-radius: var(--r-2); border: 1.5px solid var(--paper); background: var(--paper); font: 600 var(--fs-sm) var(--font-sans); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-slip); transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease-out); }
+  .modes button { min-height: 46px; padding: 0 1rem; border-radius: var(--r-2); border: 1.5px solid var(--line); background: var(--card); font: 600 var(--fs-sm) var(--font-sans); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-slip); transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease-out); }
   .modes button:hover { transform: translateY(-1px); }
   .modes button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .inv-out { display: grid; gap: var(--s3); }

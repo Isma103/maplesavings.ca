@@ -18,7 +18,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 ---
 <Base title="Take-Home Pay Calculator Canada 2026" description="Free 2026 take-home pay calculator for every province: net salary after federal and provincial tax, CPP or QPP, EI and QPIP, per year, month and pay cheque." schema={[faqSchema]} world="maple">
   <Masthead>
-    <Fragment slot="title">Take-home pay calculator 2026</Fragment>
+    <Fragment slot="title">Take-home pay calculator <span class="yr">2026</span></Fragment>
     What lands in your account after income tax, CPP or QPP, EI and QPIP, worked out line by line like a pay stub. Uses 2026 CRA and Revenu Québec rates for every province and territory.
   </Masthead>
   <section class="tool-sec">
@@ -80,6 +80,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   import { bindMoney, fmt$, fmtPct, tweenMoney } from '../scripts/format';
   import { mountPeek } from '../scripts/peek';
   import { readProfile, writeProfile } from '../lib/profile';
+  import { filledNote } from '../scripts/you-note';
   const root = document.querySelector<HTMLElement>('[data-thp]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-t="${k}"]`).forEach((e) => (e.textContent = v));
@@ -96,7 +97,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   if (you.income !== undefined) {
     salary.set(you.income);
     if (you.province) prov.value = you.province;
-    youNote.textContent = 'Filled in with what you entered earlier in this visit. It stays on this device.';
+    filledNote(youNote, 'Filled in with what you entered earlier in this visit. It stays on this device.', () => { salary.set(80000); prov.value = 'ON'; render(); });
   }
   function render() {
     const province = prov.value as Province;

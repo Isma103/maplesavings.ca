@@ -19,7 +19,7 @@ test.describe('the planner', () => {
     const v = planView(EXAMPLE);
     await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
     await expect(page.locator('[data-s="big"]')).toHaveText(fmt(v.plan.leadSave));
-    await expect(page.locator('body')).toHaveAttribute('data-world', 'sun');
+    await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'sun');
     // The worked sum on screen: put in, minus tax no longer paid, equals the cost
     const cells = await page.locator('[data-s="sum"] dd').allTextContents();
     expect(cells).toEqual(['$2,400', `−${fmt(v.plan.leadSave)}`, fmt(2400 - v.plan.leadSave)]);
@@ -27,7 +27,7 @@ test.describe('the planner', () => {
 
   test('first-home saver: FHSA plan with the engine’s saving, sponsored referral link, inputs kept in the fragment', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('[data-stamp]')).toBeVisible();
+    await expect(page.locator('[data-hint]')).toBeVisible(); // the plan says it is an example until something is changed
     await say(page, '#s-income', '75000');
     await page.locator('#s-province').selectOption('ON');
     await page.locator('#s-cadence').selectOption('year');
@@ -35,7 +35,7 @@ test.describe('the planner', () => {
     const v = planView({ goal: 'home', ownedRecently: false, income: 75000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000 });
     await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
     await expect(page.locator('[data-s="big"]')).toHaveText(fmt(v.plan.leadSave));
-    await expect(page.locator('[data-stamp]')).toBeHidden();
+    await expect(page.locator('[data-hint]')).toBeHidden();
     const cta = page.locator('[data-r-cta]');
     await expect(cta).toHaveAttribute('rel', /sponsored/);
     await expect(cta).toHaveAttribute('href', 'https://www.wealthsimple.com/invite/E7IMSP');
@@ -51,7 +51,7 @@ test.describe('the planner', () => {
     await page.locator('#s-cadence').selectOption('year');
     await say(page, '#s-amount', '6000');
     await expect(page.locator('[data-s="title"]')).toHaveText('Start with an RRSP');
-    await expect(page.locator('body')).toHaveAttribute('data-world', 'pine');
+    await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'pine');
     await expect(page.locator('[data-owned]')).toBeHidden();
     await expect(page.locator('[data-s="bigNote"]')).toContainText('RRSP room');
     await say(page, '#r-rrsp', '2500');
@@ -64,7 +64,7 @@ test.describe('the planner', () => {
     await page.goto('/');
     await page.locator('#s-goal').selectOption('flex');
     await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA');
-    await expect(page.locator('body')).toHaveAttribute('data-world', 'lake');
+    await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'lake');
     await expect(page.locator('[data-s="big"]')).toHaveText('$0');
     await expect(page.locator('[data-s="growCaveat"]')).toContainText('never guaranteed');
     await say(page, '#r-born', '1998');
@@ -112,8 +112,95 @@ test.describe('the planner', () => {
     await page.goto('/');
     await page.locator('#s-goal').selectOption('retire');
     await say(page, '#s-income', '130000');
-    await expect(page.locator('body')).toHaveAttribute('data-world', 'pine');
+    await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'pine');
   });
+});
+
+test('the first desktop screen keeps the landscape: the hills, the sentence and the answer', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop layout');
+  await page.goto('/');
+  const viewport = page.viewportSize()!;
+  const hills = await page.locator('.hero .hills').boundingBox();
+  expect(hills!.y, 'the hills start well above the fold').toBeLessThan(viewport.height - 150);
+  for (const sel of ['h1', '#s-goal', '[data-s="title"]', '[data-s="big"]']) {
+    const box = await page.locator(sel).boundingBox();
+    expect(box!.y + box!.height, sel).toBeLessThanOrEqual(viewport.height);
+  }
+  // The plan is its own section below, reached from the card
+  await page.locator('.pb-more').click();
+  await expect(page.locator('#plan-h')).toBeInViewport();
+  await expect(page.locator('#plan-h')).toHaveText('Your FHSA plan, step by step');
+});
+
+test('the longest province name fits the card on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.locator('#s-province').selectOption('NL');
+    const card = (await page.locator('[data-planner]').boundingBox())!;
+    for (const id of ['#s-province', '#s-goal', '#s-cadence', '#s-owned']) {
+      const word = (await page.locator(id).locator('xpath=..').boundingBox())!;
+      expect(word.x + word.width, `${id} at ${width}px`).toBeLessThanOrEqual(card.x + card.width - 8);
+    }
+  }
+});
+
+test('room fields: letters mean “not known”, and a typed zero can be corrected where it was typed', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#s-province').selectOption('ON');
+  await say(page, '#r-fhsa', 'abc');
+  await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
+  await expect(page.locator('#r-fhsa')).toHaveValue('');
+  await say(page, '#r-fhsa', '0');
+  await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA');
+  await expect(page.locator('#r-fhsa')).toBeVisible();
+  await say(page, '#r-fhsa', '8000');
+  await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
+});
+
+test('an amount above the room is named for what goes in, and switching the unit keeps the amount', async ({ page }) => {
+  await page.goto('/');
+  await say(page, '#s-amount', '1000');
+  await expect(page.locator('[data-s="sum"] dt').first()).toHaveText('Into your FHSA this year');
+  await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$8,000');
+  await expect(page.locator('[data-s="extras"]')).toContainText('The other $4,000');
+  await page.locator('#s-cadence').selectOption('year');
+  await say(page, '#s-amount', '1000');
+  await page.locator('#s-cadence').selectOption('month');
+  await expect(page.locator('#s-amount')).toHaveValue('83');
+  await page.locator('#s-cadence').selectOption('year');
+  await expect(page.locator('#s-amount')).toHaveValue('1,000');
+  // A figure beyond the cap is shown as the figure the plan uses
+  await say(page, '#s-income', '60000000000');
+  await expect(page.locator('#s-income')).toHaveValue('5,000,000');
+});
+
+test('the growth calculator never shows a negative return or negative growth', async ({ page }) => {
+  await page.goto('/investment-calculator/');
+  await page.locator('[data-mode="returnrate"]').click();
+  await page.locator('#i-target').fill('100000');
+  await page.locator('#i-target').blur();
+  await expect(page.locator('[data-o="value"]')).toHaveText('None needed');
+  await expect(page.locator('[data-o="sum"]')).not.toContainText('−');
+  await expect(page.locator('[data-o="sum"]')).toContainText('What you’d have with no growth');
+});
+
+test('every calculator that fills itself in from the visit can forget it', async ({ page }) => {
+  await page.goto('/');
+  await say(page, '#s-income', '82000');
+  await page.locator('#s-province').selectOption('BC');
+  for (const [path, income, province] of [['/take-home-pay/', '#t-salary', '#t-province'], ['/tax-refund/', '[data-f="employment"]', '#f-province'], ['/capital-gains/', '#g-income', '#g-province']]) {
+    await page.goto(path);
+    await expect(page.locator(income), path).toHaveValue('82,000');
+    await expect(page.locator(province), path).toHaveValue('BC');
+    await page.locator('[data-forget]').click();
+    await expect(page.locator(income), path).not.toHaveValue('82,000');
+    await expect(page.locator(province), path).toHaveValue('ON');
+    expect(await page.evaluate(() => sessionStorage.getItem('ms:you:1')), path).toBeNull();
+    // Put it back for the next page
+    await page.evaluate(() => sessionStorage.setItem('ms:you:1', JSON.stringify({ income: 82000, province: 'BC' })));
+  }
 });
 
 test('the first phone screen shows the question, the sentence and the answer', async ({ page, isMobile }) => {

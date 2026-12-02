@@ -26,15 +26,18 @@ export interface PlanView {
   plan: Plan;
   world: AccountWorld;
   code: 'FHSA' | 'RRSP' | 'TFSA';
-  letter: 'F' | 'R' | 'T';
   full: string;
   title: string;
+  /** Heading of the plan section under the hero. */
+  planTitle: string;
   why: string;
   bigLabel: string;
   big: string;
   bigNote: string;
   /** Share of the contribution that is the saver's own cost, and the share that comes back as lower tax (0 to 100). */
   split: { you: number; back: number; youLabel: string; backLabel: string } | null;
+  /** Heading of the worked sum. */
+  sumTitle: string;
   sum: Row[];
   timing: string;
   /** The before-and-after arithmetic behind the saving; empty when the account has no deduction. */
@@ -124,7 +127,8 @@ export function planView(input: ViewInput): PlanView {
           ? `Estimated, if it’s in ${lead === 'fhsa' ? 'your FHSA ' : ''}by ${deadline}${known ? '' : ' and you have the RRSP room'}.`
           : `Estimated at ${Y} tax rates. Deposits made now count on your ${Y + 1} return${known ? '' : ', if you have the RRSP room'}.`;
     sum = [
-      { label: putIn, value: money(leadAmt) },
+      // When room caps the deposit, the row is named for what goes in, so it can't contradict the sentence above it.
+      { label: leadAmt < A ? `Into your ${code} this year` : putIn, value: money(leadAmt) },
       { label: 'Income tax you no longer pay', value: minus(leadSave), tone: 'mark' },
       { label: 'What it costs you after tax', value: money(leadAmt - leadSave), tone: 'total' },
     ];
@@ -273,7 +277,8 @@ export function planView(input: ViewInput): PlanView {
     : { href: `${lead === 'fhsa' ? '/fhsa-calculator/' : '/rrsp-calculator/'}#${hash}`, label: 'See the full breakdown' };
 
   return {
-    plan, world, code, letter: code[0] as 'F' | 'R' | 'T', full, title, why, bigLabel, big, bigNote, split, sum, timing, work, workNote, extras, room, route, routeNote, growth,
+    plan, world, code, full, title, planTitle: `Your ${code} plan, step by step`, why, bigLabel, big, bigNote, split,
+    sumTitle: lead === 'tfsa' ? 'How a TFSA is taxed' : 'What it costs you', sum, timing, work, workNote, extras, room, route, routeNote, growth,
     cta: { button: `Open ${an} ${code} at Wealthsimple`, lead: `Every bank and most investing apps offer ${an} ${code}, and the tax rules are the same everywhere. We suggest Wealthsimple because you can open one online in a few minutes.` },
     detail,
     announce: lead === 'tfsa'

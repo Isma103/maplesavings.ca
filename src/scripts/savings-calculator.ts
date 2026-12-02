@@ -2,7 +2,8 @@ import { calculateTax, combinedBrackets, deductionSavings, marginalRate, statuto
 import { DEADLINES, PARAMS, PUBLISHED_2027, type Year } from '../lib/tax/params';
 import { bindMoney, fmt$, fmtK, fmtPct, parseMoney, tweenMoney } from './format';
 import { rrspDeductible } from '../lib/fhsa';
-import { clearProfile, readProfile, writeProfile } from '../lib/profile';
+import { readProfile, writeProfile } from '../lib/profile';
+import { filledNote } from './you-note';
 
 const daysUntil = (iso: string) => Math.max(0, Math.ceil((new Date(`${iso}T23:59:59`).getTime() - Date.now()) / 864e5));
 
@@ -64,12 +65,10 @@ export function initSavingsCalculator(root: HTMLElement) {
     income.set(you.income);
     if (you.province && !provincePage) provinceSel.value = you.province;
     if (you.rrspRoom !== undefined) roomEl.value = Math.round(you.rrspRoom).toLocaleString('en-CA');
-    youNote.innerHTML = 'Filled in with what you entered earlier in this visit. It stays on this device. <button type="button" data-forget>Forget it</button>';
-    youNote.querySelector('[data-forget]')!.addEventListener('click', () => {
-      clearProfile();
+    filledNote(youNote, 'Filled in with what you entered earlier in this visit. It stays on this device.', () => {
       income.set(Number(root.dataset.income));
+      provinceSel.value = root.dataset.province ?? 'ON';
       roomEl.value = '';
-      youNote.textContent = 'Forgotten. This is the example again; change the numbers to make it yours.';
       render();
     });
   }
@@ -175,7 +174,9 @@ export function initSavingsCalculator(root: HTMLElement) {
     row('rrsp').hidden = rrspIn <= 0;
     $('[data-split]').hidden = contrib <= 0;
     const share = (k: string, v: number) => ($(`[data-bar="${k}"]`).style.width = contrib > 0 ? `${(Math.max(0, v) / contrib) * 100}%` : '0');
-    share('you', contrib - total); share('fhsa', fhsaSave); share('rrsp', rrspSave);
+    share('you', contrib - total); share('back', total);
+    setText('youLabel', `${fmt$(contrib - total)} from you`);
+    setText('backLabel', `${fmt$(total)} back at tax time`);
 
     // Refund estimate when tax withheld is known
     const wh = withheld.get();

@@ -1,34 +1,37 @@
 ---
-// The page closes on its own colour: one suggestion, the referral link, and what the link pays.
-import { REFERRAL, REFERRAL_LEAD } from '../lib/site';
+import { REFERRAL, REFERRAL_FINE_PRINT } from '../lib/site';
 interface Props { title?: string; body?: string }
 const {
-  title = 'Ready to open an account?',
+  title = 'Ready to put the deduction to work?',
   body = 'Open an RRSP, FHSA or TFSA online in a few minutes. Opening an account at Wealthsimple is free, and you can hold cash or invest inside it.',
 } = Astro.props;
 ---
 <section class="cta-band">
-  <div class="wrap inner">
-    <div class="copy">
-      <h2>{title}</h2>
-      <p>{body}</p>
-    </div>
-    <div class="side">
-      <a class="btn btn-lg band-btn" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">Open a Wealthsimple account</a>
-      <p class="small">{REFERRAL_LEAD} It’s paid into a Wealthsimple chequing account and has to stay there {REFERRAL.holdDays} days. Terms checked {REFERRAL.termsChecked}. <a href="/disclosure/">How the referral works</a></p>
+  <div class="wrap">
+    <div class="inner">
+      <svg class="hills" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 120 C200 60 380 150 620 96 S1000 40 1200 104 V220 H0Z" fill="var(--hill-2)" opacity=".55" />
+        <path d="M0 170 C260 120 480 196 780 150 S1080 140 1200 160 V220 H0Z" fill="var(--hill-3)" opacity=".7" />
+      </svg>
+      <div class="copy">
+        <h2>{title}</h2>
+        <p>{body}</p>
+      </div>
+      <div class="side">
+        <a class="btn btn-light btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">Open an account with Wealthsimple <span class="arrow" aria-hidden="true">→</span></a>
+        <p class="xsmall">{REFERRAL_FINE_PRINT} Terms checked {REFERRAL.termsChecked}. <a href="/disclosure/">Full disclosure</a></p>
+      </div>
     </div>
   </div>
 </section>
 <style>
-  .cta-band { background: var(--field); color: var(--on-field); padding-block: clamp(3rem, 2rem + 4vw, 5.5rem); }
-  .inner { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.5rem, 1rem + 3vw, 4.5rem); align-items: center; }
-  h2 { margin-bottom: var(--s3); }
-  .copy p { max-width: 48ch; color: var(--on-field-2); font-size: var(--fs-lg); line-height: 1.45; }
+  .cta-band { padding-block: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .inner { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--s7); align-items: center; padding: clamp(2rem, 1.2rem + 3.5vw, 4.5rem); padding-bottom: calc(clamp(2rem, 1.2rem + 3.5vw, 4.5rem) + clamp(40px, 7vw, 90px)); border-radius: var(--r-xl); background: var(--night); color: var(--night-ink-2); isolation: isolate; }
+  .hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(48px, 9vw, 110px); z-index: -1; }
+  h2 { color: #fff; margin-bottom: var(--s4); }
+  .copy p { max-width: 50ch; font-size: var(--fs-base); }
   .side { display: grid; gap: var(--s4); justify-items: start; }
-  .side p { color: var(--on-field-2); max-width: 52ch; }
-  .side a:not(.btn) { color: var(--on-field); }
-  .band-btn { --btn-bg: var(--on-field); --btn-ink: var(--field); --btn-line: var(--on-field); }
-  .band-btn:hover { --btn-bg: var(--on-field); --btn-line: var(--on-field); }
-  :global(body[data-world='paper']) .band-btn { --btn-ink: #fff; }
-  @media (max-width: 860px) { .inner { grid-template-columns: minmax(0, 1fr); } .band-btn { width: 100%; } }
+  .side p { color: var(--night-ink-2); max-width: 52ch; }
+  .side a:not(.btn) { color: #fff; }
+  @media (max-width: 860px) { .inner { grid-template-columns: 1fr; gap: var(--s5); } .btn { width: 100%; } }
 </style>
