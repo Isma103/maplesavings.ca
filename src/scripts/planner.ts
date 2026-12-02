@@ -155,7 +155,8 @@ export function initPlanner(root: HTMLElement) {
     page.querySelectorAll<HTMLElement>('[data-room]').forEach((el) => { el.hidden = el.dataset.room !== v.room.kind && !keepRoom(el.dataset.room); });
     const tfsaNote = slot('tfsaRoom');
     const est = s.birthYear === undefined ? null : tfsaRoomFromBirthYear(s.birthYear);
-    tfsaNote.hidden = !est;
+    // Not 18 yet on a TFSA plan: the line above already gives the year the room starts
+    tfsaNote.hidden = !est || (est.room <= 0 && v.room.kind === 'tfsa');
     if (est) {
       tfsaNote.textContent = est.room > 0
         ? `If you’ve lived in Canada since ${est.since} and never put money in a TFSA, you have about ${money(est.room)} of room for ${CURRENT_YEAR}. CRA My Account shows your exact figure.`

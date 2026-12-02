@@ -1,7 +1,7 @@
 // Wording tied to a date must change on the right day (src/lib/dated.ts): a deadline is still
 // "ahead" on the day itself, and gone the morning after.
 import { describe, expect, it } from 'vitest';
-import { dayAfter, daysLeft, inWindow, localDay, pick, shortDay, type DatedText } from '../src/lib/dated';
+import { dayAfter, daysLeft, inWindow, localDay, phase, pick, shortDay, sixtiethDay, type DatedText } from '../src/lib/dated';
 import { DEADLINES } from '../src/lib/tax/params';
 
 const at = (iso: string) => new Date(`${iso}`); // local time, as a visitor's clock reads
@@ -17,8 +17,10 @@ describe('dated wording', () => {
   it('picks the wording for today, and nothing once every window has passed', () => {
     const chip: DatedText[] = [
       { until: DEADLINES.fhsa.date, text: 'must be in by December 31, 2026', urgent: true },
-      { from: dayAfter(DEADLINES.fhsa.date), text: 'count for 2027' },
+      { from: dayAfter(DEADLINES.fhsa.date), until: '2027-12-31', text: 'count for 2027' },
     ];
+    expect(pick(chip, at('2027-12-31T23:00:00'))?.text).toBe('count for 2027');
+    expect(pick(chip, at('2028-01-01T00:30:00'))).toBeUndefined(); // "for 2027" must not outlive 2027
     expect(pick(chip, at('2026-12-02T09:00:00'))).toMatchObject({ text: 'must be in by December 31, 2026', urgent: true });
     expect(pick(chip, at('2026-12-31T22:00:00'))?.urgent).toBe(true);
     expect(pick(chip, at('2027-01-01T08:00:00'))).toMatchObject({ text: 'count for 2027' });
@@ -48,6 +50,24 @@ describe('dated wording', () => {
     expect(daysLeft('2026-12-31', at('2026-12-31T23:50:00'))).toBe(1);
     expect(daysLeft('2026-12-31', at('2027-01-01T00:10:00'))).toBe(0);
     expect(daysLeft('2027-03-01', at('2027-06-01T12:00:00'))).toBe(0);
+  });
+  it('day 60 of a year is March 1, or February 29 in a leap year', () => {
+    expect(sixtiethDay(2027)).toBe(DEADLINES.rrsp.date);
+    expect(sixtiethDay(2028)).toBe('2028-02-29');
+    expect(sixtiethDay(2029)).toBe('2029-03-01');
+  });
+  it('a deadline has three phases: ahead, the year a late deposit counts for, and past both', () => {
+    const f = (iso: string) => phase(DEADLINES.fhsa.date, '2027-12-31', at(iso));
+    expect(f('2026-12-02T10:00:00')).toBe('this');
+    expect(f('2026-12-31T23:00:00')).toBe('this');
+    expect(f('2027-01-01T00:30:00')).toBe('next');
+    expect(f('2027-12-31T23:00:00')).toBe('next');
+    expect(f('2028-01-01T00:30:00')).toBe('past');
+    const r = (iso: string) => phase(DEADLINES.rrsp.date, sixtiethDay(2028), at(iso));
+    expect(r('2027-03-01T12:00:00')).toBe('this');
+    expect(r('2027-03-02T12:00:00')).toBe('next');
+    expect(r('2028-02-29T12:00:00')).toBe('next');
+    expect(r('2028-03-01T12:00:00')).toBe('past');
   });
   it('the three deadlines the site quotes are the real ones for the 2026 tax year', () => {
     expect(DEADLINES.fhsa.date).toBe('2026-12-31');  // calendar year end, no grace period

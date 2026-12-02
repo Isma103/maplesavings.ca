@@ -235,7 +235,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   /* The last row takes the slack, so a short left column leaves no hole above "Open the account" */
   .plan-grid > .plan-act { align-self: start; }
   /* The growth card is taller than a short window: pinned, its legend could never be reached */
-  @media (max-height: 880px) { .plan-grid > .plan-grow { position: static; } }
+  @media (max-height: 920px) { .plan-grid > .plan-grow { position: static; } }
   .plan-card h3, .plan-cost h3 { font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem); }
   .plan-card > p { color: var(--ink-2); }
   .plan-cost { display: grid; gap: var(--s3); box-shadow: 0 30px 60px -30px rgba(31, 24, 19, 0.5); }
@@ -283,6 +283,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   .grow-key span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.45rem; white-space: nowrap; }
   .grow-key b { margin-left: auto; color: var(--ink); font-weight: 650; }
   .k { display: inline-block; flex: none; width: 1.3rem; height: 0; }
+  @media (max-width: 340px) { .k { width: 1rem; } }
   .k-deposits { border-top: 2px dashed var(--ink-3); }
   .k-mid { border-top: 3px solid var(--ink); }
   .k-band { height: 0.75rem; border-radius: 3px; background: var(--mark); }

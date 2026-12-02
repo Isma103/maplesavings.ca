@@ -171,9 +171,10 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
   .mm-provinces a { display: flex; align-items: center; min-height: 44px; padding-block: 0.55rem; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 550; line-height: 1.3; text-decoration: none; }
   .mm-list a[aria-current='page'], .mm-provinces a[aria-current='page'] { color: var(--ink); text-decoration: underline 2px var(--maple); text-underline-offset: 0.3em; }
   /* A phone: the bar's own "Build my plan" would sit right above the menu's, so it steps aside while the menu is open */
-  @media (max-width: 699px) { :global(html.menu-open) .header-cta { visibility: hidden; } }
-  /* A tablet gets two columns instead of a stretched phone list, and keeps the bar's button */
-  @media (min-width: 700px) {
+  @media (max-width: 767px) { :global(html.menu-open) .header-cta { visibility: hidden; } }
+  /* A tablet gets two columns instead of a stretched phone list, and keeps the bar's button.
+     (From 768px: any narrower and the longer territory names wrap in a half-width column.) */
+  @media (min-width: 768px) {
     .mm-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s7); align-items: start; }
     .mm-inner > .btn { display: none; }
     .mm-group > .eyebrow:first-child { margin-top: var(--s2); }

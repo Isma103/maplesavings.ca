@@ -6,20 +6,24 @@ import RoomCalculator from '../components/RoomCalculator.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { CURRENT_YEAR, DEADLINES } from '../lib/tax/params';
-import { dayAfter } from '../lib/dated';
+import { dayAfter, sixtiethDay } from '../lib/dated';
 // Wording tied to the RRSP deadline, and what replaces it once the day has passed
 const due = DEADLINES.rrsp;
+// "Counts for next year" holds until that year's own deadline, day 60 of the year after. The CRA has
+// not published that date yet, so it is never shown: it only ends the wording.
+const nextEnd = sixtiethDay(CURRENT_YEAR + 2);
 const chip = [
   { until: due.date, text: `Counts for ${CURRENT_YEAR} until ${due.label}` },
-  { from: dayAfter(due.date), text: `Deposits made now count for ${CURRENT_YEAR + 1}` },
+  { from: dayAfter(due.date), until: nextEnd, text: `Deposits made now count for ${CURRENT_YEAR + 1}` },
 ];
 const bandTitle = [
-  { until: due.date, text: `Contribute before ${due.label}` },
+  { until: due.date, text: `Contribute by ${due.label}` },
   { from: dayAfter(due.date), text: 'Open an RRSP when you’re ready' },
 ];
 const bandBody = [
   { until: due.date, text: 'Open an RRSP now so your transfer has time to land before the deadline. You can hold cash or invest inside it, and the deduction counts either way.' },
-  { from: dayAfter(due.date), text: `What you put in now is deducted on your ${CURRENT_YEAR + 1} return, or a later one if you choose. You can hold cash or invest inside it, and the deduction counts either way.` },
+  { from: dayAfter(due.date), until: nextEnd, text: `What you put in now is deducted on your ${CURRENT_YEAR + 1} return, or a later one if you choose. You can hold cash or invest inside it, and the deduction counts either way.` },
+  { from: dayAfter(nextEnd), text: 'You can hold cash or invest inside an RRSP, and the deduction counts either way.' },
 ];
 const faq = [
   { q: 'What is the RRSP contribution limit for 2026?', a: '<p>18% of your 2025 earned income, up to <strong>$33,810</strong>, minus any pension adjustment, plus unused room from earlier years. The exact figure is on your latest Notice of Assessment or in CRA My Account. The 2027 dollar limit is $35,390.</p>' },

@@ -11,17 +11,20 @@ import { dayAfter } from '../lib/dated';
 // Wording tied to the FHSA deadline, and what replaces it once the day has passed
 const due = DEADLINES.fhsa;
 const next = CURRENT_YEAR + 1;
+// "Counts for next year" is only true during that year: after it, the chip leaves and the band says nothing about years
+const nextEnd = `${next}-12-31`;
 const chip = [
   { until: due.date, text: `Contributions must be in by ${due.label}`, urgent: true },
-  { from: dayAfter(due.date), text: `Deposits made now count for ${next}` },
+  { from: dayAfter(due.date), until: nextEnd, text: `Deposits made now count for ${next}` },
 ];
 const bandTitle = [
-  { until: due.date, text: 'Open your FHSA before December 31' },
+  { until: due.date, text: 'Open your FHSA by December 31' },
   { from: dayAfter(due.date), text: 'Open your FHSA and start your room' },
 ];
 const bandBody = [
   { until: due.date, text: `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one now gives you $8,000 of room for ${CURRENT_YEAR} and starts the carry-forward.` },
-  { from: dayAfter(due.date), text: `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one in ${next} gives you $8,000 of room for ${next} and starts the carry-forward.` },
+  { from: dayAfter(due.date), until: nextEnd, text: `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one in ${next} gives you $8,000 of room for ${next} and starts the carry-forward.` },
+  { from: dayAfter(nextEnd), text: 'Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one gives you $8,000 of room for that year and starts the carry-forward.' },
 ];
 const s60 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 60000 }, 8000);
 const s100 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 100000 }, 8000);

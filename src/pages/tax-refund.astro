@@ -162,7 +162,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     const note = (id: string, text: string, changed = false) => { const el = q(`[data-n="${id}"]`); el.hidden = !text; el.textContent = text; el.className = changed ? 'field-warn' : 'field-note'; };
     note('rrsp', input.rrsp > lim.rrspDollar ? `This assumes your deduction limit covers ${fmt$(input.rrsp)}. One year adds ${fmt$(lim.rrspDollar)} at most, so that much only fits with room you haven’t used from earlier years.` : '');
     const fhsaCut = num('fhsa') > fhsaMost(year);
-    note('fhsa', fhsaCut ? `FHSAs began in ${FHSA_LIMITS.firstYear}, so no one can have put more than ${fmt$(fhsaMost(year))} into one by the end of ${year}. That is the most that can be deducted for ${year}, and we’ve used it.`
+    note('fhsa', fhsaCut ? `FHSAs began in ${FHSA_LIMITS.firstYear}, so no one can have put more than ${fmt$(fhsaMost(year))} into one by the end of ${year}. That is the most that can be deducted for ${year}, so we’ve used ${fmt$(fhsaMost(year))}.`
       : input.fhsa > lim.fhsaAnnual ? `More than ${fmt$(lim.fhsaAnnual)} needs unused FHSA room carried forward from an earlier year (up to ${fmt$(lim.fhsaAnnual + lim.fhsaCarryForwardMax)} in one year), or deposits from earlier years that you haven’t claimed yet.` : '', fhsaCut);
     const r = estimateRefund(input);
     // Round each line once; every total on the slip is the sum of the rounded lines above it.

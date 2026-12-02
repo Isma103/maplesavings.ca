@@ -26,7 +26,7 @@ const factDay = [
 const factText = [
   { until: D.fhsa.date, text: `is the last day an FHSA deposit counts for ${CURRENT_YEAR}. For an RRSP it’s ${D.rrsp.label}.` },
   { from: dayAfter(D.fhsa.date), until: D.rrsp.date, text: `is the last day an RRSP deposit counts for ${CURRENT_YEAR}. FHSA deposits now count for ${CURRENT_YEAR + 1}.` },
-  { from: dayAfter(D.rrsp.date), until: D.filing.date, text: `is the day your ${CURRENT_YEAR} tax return is due (June 15 if you’re self-employed).` },
+  { from: dayAfter(D.rrsp.date), until: D.filing.date, text: `is the day most ${CURRENT_YEAR} tax returns are due, along with any tax owing.` },
 ];
 
 const accounts = [

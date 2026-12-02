@@ -49,3 +49,23 @@ export function daysLeft(iso: string, now: Date = new Date()): number {
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.max(0, Math.round((end - today) / 864e5) + 1);
 }
+
+/**
+ * Day 60 of a year: the last day an RRSP deposit can count for the year before (March 1, or
+ * February 29 in a leap year). When it lands on a weekend the CRA moves the deadline to the
+ * Monday, so this is the earliest the real date can be. Use it to stop saying something, never
+ * to promise a deadline the CRA has not published.
+ */
+export function sixtiethDay(year: number): string {
+  return new Date(Date.UTC(year, 0, 60)).toISOString().slice(0, 10);
+}
+
+/**
+ * Where today sits around a deadline: 'this' while the deadline is ahead (the day itself
+ * included), 'next' while a deposit made now counts for the following year (up to `nextEnd`),
+ * and 'past' once that has stopped being true as well, on a page nobody has rebuilt since.
+ */
+export type Phase = 'this' | 'next' | 'past';
+export function phase(due: string, nextEnd: string, now: Date = new Date()): Phase {
+  return daysLeft(due, now) > 0 ? 'this' : daysLeft(nextEnd, now) > 0 ? 'next' : 'past';
+}

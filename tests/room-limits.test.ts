@@ -80,11 +80,11 @@ describe('the owner’s report: an FHSA holds $40,000, so the picture stops addi
   });
   it('someone who already has an FHSA is told that earlier deposits count toward the limit too', () => {
     const little = view({ perYear: 2400, cadence: 'month', fhsaRoom: 16000 });
-    expect(little.growth.text).toBe('$200 a month for 5 years is $12,000 from you. An FHSA takes $40,000 in a lifetime, counting what you’ve already put in.');
+    expect(little.growth.text).toBe('$200 a month for 5 years is $12,000 from you. An FHSA takes $40,000 in a lifetime, counting anything you’ve already put in.');
     expect(view({ perYear: 2400, cadence: 'month' }).growth.text).not.toContain('already put in');
     // Tax review 2026-12-02, finding 4: reaching exactly $40,000 with an existing account says so above the chart
     const exact = view({ perYear: 8000, cadence: 'year', horizon: 5, fhsaRoom: 8000 });
-    expect(exact.growth.text).toBe('$8,000 a year for 5 years is $40,000 from you. An FHSA takes $40,000 in a lifetime, counting what you’ve already put in, so you would reach the limit sooner.');
+    expect(exact.growth.text).toBe('$8,000 a year for 5 years is $40,000 from you. An FHSA takes $40,000 in a lifetime, counting anything you’ve already put in, so you may reach the limit sooner.');
     expect(exact.growth.text).not.toContain('the most an FHSA takes');
     const lots = view({ perYear: 8000, cadence: 'year', horizon: 10, fhsaRoom: 3000 });
     expect(lots.growth.projection.byYear).toEqual([3000, 8000, 8000, 8000, 8000, 5000, 0, 0, 0, 0]);
@@ -93,11 +93,18 @@ describe('the owner’s report: an FHSA holds $40,000, so the picture stops addi
     const sixteen = view({ perYear: 16000, cadence: 'year', horizon: 5, fhsaRoom: 16000 });
     expect(sixteen.growth.lead).toBe('This picture puts $16,000 in your FHSA this year and $8,000 a year after that: $40,000 from you by year 4.');
     expect(sixteen.growth.why).toContain('An FHSA has $8,000 of new room a year, plus up to $8,000 left unused the year before.');
-    expect(lots.growth.why).toContain('What you’ve already put in counts toward the limit too, so you would reach it sooner.');
+    expect(lots.growth.why).toContain('Anything you’ve already put in counts toward the limit too, so you may reach it sooner.');
+    // Tax review, third pass: after the yearly rule the limit is named, because "That" would point at the room
+    const big = view({ perYear: 18000, cadence: 'month', horizon: 10, fhsaRoom: 16000 });
+    expect(big.growth.projection.byYear.slice(0, 5)).toEqual([16000, 8000, 8000, 8000, 0]);
+    expect(big.growth.why).toContain('left unused the year before. $40,000 is the FHSA’s lifetime limit, so the deposits stop there and the money keeps growing.');
+    expect(big.growth.why).not.toContain('That is');
+    // With no rule before it, "That" follows the figure it means
+    expect(lots.growth.why.startsWith('That is the FHSA’s lifetime limit')).toBe(true);
     // A room pattern that is neither steady nor "this year, then steady" is described by the rule
     const odd = view({ perYear: 10000, cadence: 'year', horizon: 3, fhsaRoom: 12000 });
     expect(odd.growth.projection.byYear).toEqual([10000, 10000, 8000]);
-    expect(odd.growth.lead).toBe('Counting only what an FHSA has room for each year, that is $28,000 from you over 3 years.');
+    expect(odd.growth.lead).toBe('Counting only what an FHSA has room for each year, $28,000 comes from you over 3 years.');
     expect(odd.growth.why).toContain('An FHSA has $8,000 of new room a year, plus up to $8,000 left unused the year before.');
   });
 });
@@ -246,6 +253,7 @@ describe('TFSA: this year’s new room for certain, earlier room once the birth 
     expect(soon.sum[0].value).toBe('$0');
     expect(soon.extras[0].title).toBe('Not 18 yet');
     expect(soon.growth.projection.byYear).toEqual([0, 0, 2400, 2400, 2400]);
+    expect(soon.growth.lead).toBe('This picture puts in nothing until 2028, then what fits each year: $7,200 from you over 5 years.');
     expect(soon.route[1].when).toBe('From 2028');
     const later = tfsa({ perYear: 2400, cadence: 'month', birthYear: 2014, horizon: 5 });
     expect(later.growth.projection.deposits).toBe(0);

@@ -336,14 +336,14 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
   if (plan.lead === 'fhsa') {
     const life = money(L.fhsaLifetime);
     // An existing FHSA: deposits made before today are unknown here and count toward the lifetime limit.
-    const prior = a.hadFhsa ? `An FHSA takes ${life} in a lifetime, counting what you’ve already put in.` : '';
+    const prior = a.hadFhsa ? `An FHSA takes ${life} in a lifetime, counting anything you’ve already put in.` : '';
     let cum = 0;
     let fullAt = 0; // the year the lifetime limit is reached, counted from 1
     d.forEach((x, i) => { cum += x; if (!fullAt && cum >= L.fhsaLifetime) fullAt = i + 1; });
     if (!p.capped) {
       return fullAt
         ? a.hadFhsa
-          ? { lead: `${each} for ${n} years is ${money(total)} from you.`, why: `${prior.slice(0, -1)}, so you would reach the limit sooner.`, note: '' }
+          ? { lead: `${each} for ${n} years is ${money(total)} from you.`, why: `${prior.slice(0, -1)}, so you may reach the limit sooner.`, note: '' }
           : { lead: `${each} for ${n} years is ${money(total)} from you, the most an FHSA takes in a lifetime.`, why: '', note: '' }
         : { lead: `${each} for ${n} years is ${money(total)} from you.`, why: prior, note: '' };
     }
@@ -357,20 +357,23 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
     // What goes in each year, and the yearly rule when the pattern is not a simple one
     const pattern = even
       ? c < A ? `Of your ${each}, an FHSA takes ${money(c)} a year` : each
-      : thenEven
-        ? `This picture puts ${money(steady[0])} in your FHSA this year${a.hadFhsa && steady[0] < A ? ' (the room you entered)' : ''} and ${money(c)} a year after that`
-        : 'Counting only what an FHSA has room for each year, that';
+      : `This picture puts ${money(steady[0])} in your FHSA this year${a.hadFhsa && steady[0] < A ? ' (the room you entered)' : ''} and ${money(c)} a year after that`;
     const yearly = even || (thenEven && c >= A) ? '' : `An FHSA has ${money(L.fhsaAnnual)} of new room a year, plus up to ${money(L.fhsaCarryForwardMax)} left unused the year before. `;
-    const joins = pattern === each || (!even && !thenEven) ? ' is ' : ': ';
+    // "$8,000 a year is $40,000 from you", "Of your …, an FHSA takes $8,000 a year: $24,000 from you",
+    // or, when no two years match, the total on its own
+    const lead = (sum: string, when: string) => !even && !thenEven
+      ? `Counting only what an FHSA has room for each year, ${sum} comes from you ${when}.`
+      : `${pattern}${pattern === each ? ' is ' : ': '}${sum} from you ${when}.`;
     if (lifetimeBites) {
-      const stops = `That is the FHSA’s lifetime limit, so the deposits stop there${fullAt < n ? ' and the money keeps growing' : ''}.`;
-      const sooner = a.hadFhsa ? ' What you’ve already put in counts toward the limit too, so you would reach it sooner.' : '';
+      // After the yearly rule, "That" would point at the room, not the total: name the limit instead
+      const stops = `${yearly ? `${life} is` : 'That is'} the FHSA’s lifetime limit, so the deposits stop there${fullAt < n ? ' and the money keeps growing' : ''}.`;
+      const sooner = a.hadFhsa ? ' Anything you’ve already put in counts toward the limit too, so you may reach it sooner.' : '';
       const after = fullAt < n ? ` What you save after year ${fullAt} would go in another account.` : '';
-      return { lead: `${pattern}${joins}${life} from you by year ${fullAt}.`, why: `${yearly}${stops}${sooner}${after}`, note: '' };
+      return { lead: lead(life, `by year ${fullAt}`), why: `${yearly}${stops}${sooner}${after}`, note: '' };
     }
     const most = fullAt && !a.hadFhsa ? ', the most an FHSA takes in a lifetime' : '';
-    const tail = fullAt && a.hadFhsa ? `${prior.slice(0, -1)}, so you would reach the limit sooner.` : prior;
-    return { lead: `${pattern}${joins}${money(total)} from you over ${n} years${most}.`, why: `${yearly}${tail}`.trim(), note: '' };
+    const tail = fullAt && a.hadFhsa ? `${prior.slice(0, -1)}, so you may reach the limit sooner.` : prior;
+    return { lead: lead(money(total), `over ${n} years${most}`), why: `${yearly}${tail}`.trim(), note: '' };
   }
 
   if (!p.capped) {
@@ -404,8 +407,10 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
     lead = `This picture puts in ${money(d[0])} this year${first} and ${money(c)} a year after that: ${money(total)} from you over ${n} years.`;
   } else if (full >= 1) {
     lead = `Your ${each} fits for the first ${full === 1 ? 'year' : `${full} years`}, then only what your room allows: ${money(total)} from you over ${n} years.`;
+  } else if (under18) {
+    lead = `This picture puts in nothing until ${plan.tfsaSince}, then what fits each year: ${money(total)} from you over ${n} years.`;
   } else {
-    lead = `Counting only what fits each year, that is ${money(total)} from you over ${n} years.`;
+    lead = `Counting only what fits each year, ${money(total)} comes from you over ${n} years.`;
   }
   return { lead, why: rule, note };
 }
