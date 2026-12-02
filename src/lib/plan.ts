@@ -38,7 +38,11 @@ export interface Plan {
   rateAfter: number;
   /** Statutory bracket rate at the current taxable income. */
   bracket: number;
-  /** Illustration: the amount saved every year for 10 years at a hypothetical 5% return. */
+  /** Average tax saved per dollar contributed (taxSaved / amount): what the copy quotes. */
+  perDollar: number;
+  /** Part of the deductible amount saved nothing this year (tax already at zero): it can be deducted later. */
+  unusedDeduction: boolean;
+  /** Illustration: the amount saved at each year end for 10 years at a hypothetical 5% return. */
   growth: { years: number; rate: number; deposits: number; value: number };
 }
 
@@ -64,14 +68,20 @@ export function buildPlan(input: PlanInput): Plan {
   const rateAfter = marginalRate({ ...base, deductions: amount });
   const bracket = statutoryRates(year, input.province, before.taxableIncome).combined;
 
+  // RRSP-or-TFSA-first is decided on the combined federal + provincial bracket rate, which only
+  // changes at published bracket thresholds. Point marginal rates and even average savings jump
+  // back and forth inside bands such as the Ontario health premium's $600 steps (tax review
+  // 2026-12-01, finding 19), which would flip the advice between neighbouring incomes.
+  const perDollar = amount > 0 ? taxSaved / amount : 0;
   let kind: PlanKind;
   if (noTax) kind = 'tfsa';
   else if (fhsaEligible) kind = 'fhsa';
   else if (input.goal === 'flex' || fhsaBlocked) kind = 'tfsa';
-  else kind = rateAfter < 0.25 ? 'compare' : 'rrsp';
+  else kind = bracket < 0.25 ? 'compare' : 'rrsp';
+  const taxAfter = Math.max(0, before.incomeTax - taxSaved);
 
   const sim = simulate({
-    startingAmount: 0, contributionAmount: amount, contributionFreq: 'annually', contributionTiming: 'beginning',
+    startingAmount: 0, contributionAmount: amount, contributionFreq: 'annually', contributionTiming: 'end',
     annualRate: GROWTH_ILLUSTRATION.rate, compoundFreq: 'annually', years: GROWTH_ILLUSTRATION.years, targetAmount: 0,
     totalMonths: GROWTH_ILLUSTRATION.years * 12,
   });
@@ -79,9 +89,10 @@ export function buildPlan(input: PlanInput): Plan {
   return {
     kind, fhsaBlocked, noTax,
     taxBefore: before.incomeTax,
-    taxAfter: Math.max(0, before.incomeTax - taxSaved),
+    taxAfter,
     fhsaAmt, rrspAmt, fhsaSave, rrspSave, taxSaved,
-    rateBefore, rateAfter, bracket,
+    rateBefore, rateAfter, bracket, perDollar,
+    unusedDeduction: !noTax && taxAfter < 1 && amount > 0 && rateAfter < 0.005,
     growth: { years: GROWTH_ILLUSTRATION.years, rate: GROWTH_ILLUSTRATION.rate, deposits: sim.totalContributions, value: sim.endBalance },
   };
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildPlan } from '../src/lib/plan';
 import { calculateTax, deductionSavings } from '../src/lib/tax/engine';
+import { REFERRAL_FINE_PRINT } from '../src/lib/site';
 
 describe('plan builder', () => {
   it('first-home saver who has not owned: FHSA, saving equals the engine deduction saving', () => {
@@ -39,11 +40,30 @@ describe('plan builder', () => {
     expect(p.kind).toBe('tfsa');
     expect(p.taxSaved).toBeGreaterThan(0);
   });
-  it('growth illustration: $1,000 a year for 10 years at 5% (deposit at each year end, annual compounding)', () => {
+  it('growth illustration: $1,000 at each year end for 10 years at 5% = $12,577.89', () => {
     const p = buildPlan({ goal: 'flex', income: 50000, province: 'ON', amount: 1000 });
     expect(p.growth.deposits).toBe(10000);
-    // Closed form for year-end deposits is $12,577.89; the simulator credits the deposit at the start
-    // of month 12, so it earns one extra month: 12,577.89 x 1.05^(1/12) = $12,629.
-    expect(p.growth.value).toBeCloseTo(12577.89 * Math.pow(1.05, 1 / 12), 0);
+    expect(p.growth.value).toBeCloseTo(1000 * ((Math.pow(1.05, 10) - 1) / 0.05), 2);
+  });
+  it('per-dollar saving is the average (ON $50,000, $1,000 saves $257, about 26 cents), not the point marginal rate', () => {
+    const p = buildPlan({ goal: 'retire', income: 50000, province: 'ON', amount: 1000 });
+    expect(p.taxSaved).toBe(257);
+    expect(Math.round(p.perDollar * 100)).toBe(26);
+  });
+  it('classification is stable across the Ontario health-premium bands ($35k-$60k, $1,000)', () => {
+    const kinds: string[] = [];
+    for (let inc = 35000; inc <= 60000; inc += 2500) kinds.push(buildPlan({ goal: 'retire', income: inc, province: 'ON', amount: 1000 }).kind);
+    const changes = kinds.filter((k, i) => i > 0 && k !== kinds[i - 1]).length;
+    expect(changes).toBeLessThanOrEqual(1);
+  });
+  it('hero example: $5,000 at $60,000 in Ontario saves $1,216.78 (hand-checked)', () => {
+    expect(deductionSavings({ year: 2026, province: 'ON', employmentIncome: 60000 }, 5000)).toBeCloseTo(1216.78, 2);
+  });
+});
+
+describe('referral fine print', () => {
+  it('shows dollar amounts with dollar signs', () => {
+    expect(REFERRAL_FINE_PRINT).toContain('$25');
+    expect(REFERRAL_FINE_PRINT).toContain('$100');
   });
 });
