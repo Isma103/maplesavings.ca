@@ -1,10 +1,14 @@
 ---
 import { REFERRAL, REFERRAL_FINE_PRINT } from '../lib/site';
-interface Props { title?: string; body?: string }
+import { pick, type DatedText } from '../lib/dated';
+/** A list for `title` or `body` is wording that depends on the day (a deadline, then what follows it). */
+interface Props { title?: string | DatedText[]; body?: string | DatedText[] }
 const {
   title = 'Ready to put the deduction to work?',
   body = 'Open an RRSP, FHSA or TFSA online in a few minutes. Opening an account at Wealthsimple is free, and you can hold cash or invest inside it.',
 } = Astro.props;
+const now = (v: string | DatedText[]) => (Array.isArray(v) ? pick(v)?.text ?? v[v.length - 1].text : v);
+const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) : undefined);
 ---
 <section class="cta-band">
   <div class="wrap">
@@ -14,8 +18,8 @@ const {
         <path d="M0 170 C260 120 480 196 780 150 S1080 140 1200 160 V220 H0Z" fill="var(--hill-3)" opacity=".7" />
       </svg>
       <div class="copy">
-        <h2>{title}</h2>
-        <p>{body}</p>
+        <h2 data-dated={all(title)}>{now(title)}</h2>
+        <p data-dated={all(body)}>{now(body)}</p>
       </div>
       <div class="side">
         <a class="btn btn-light btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">Open an account with Wealthsimple <span class="arrow" aria-hidden="true">→</span></a>

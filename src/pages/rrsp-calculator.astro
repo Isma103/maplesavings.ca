@@ -5,6 +5,22 @@ import SavingsCalculator from '../components/SavingsCalculator.astro';
 import RoomCalculator from '../components/RoomCalculator.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import { CURRENT_YEAR, DEADLINES } from '../lib/tax/params';
+import { dayAfter } from '../lib/dated';
+// Wording tied to the RRSP deadline, and what replaces it once the day has passed
+const due = DEADLINES.rrsp;
+const chip = [
+  { until: due.date, text: `Counts for ${CURRENT_YEAR} until ${due.label}` },
+  { from: dayAfter(due.date), text: `Deposits made now count for ${CURRENT_YEAR + 1}` },
+];
+const bandTitle = [
+  { until: due.date, text: `Contribute before ${due.label}` },
+  { from: dayAfter(due.date), text: 'Open an RRSP when you’re ready' },
+];
+const bandBody = [
+  { until: due.date, text: 'Open an RRSP now so your transfer has time to land before the deadline. You can hold cash or invest inside it, and the deduction counts either way.' },
+  { from: dayAfter(due.date), text: `What you put in now is deducted on your ${CURRENT_YEAR + 1} return, or a later one if you choose. You can hold cash or invest inside it, and the deduction counts either way.` },
+];
 const faq = [
   { q: 'What is the RRSP contribution limit for 2026?', a: '<p>18% of your 2025 earned income, up to <strong>$33,810</strong>, minus any pension adjustment, plus unused room from earlier years. The exact figure is on your latest Notice of Assessment or in CRA My Account. The 2027 dollar limit is $35,390.</p>' },
   { q: 'When is the RRSP deadline for the 2026 tax year?', a: '<p><strong>March 1, 2027.</strong> Contributions made from January 1, 2026 to March 1, 2027 can be deducted on your 2026 return.</p>' },
@@ -15,14 +31,14 @@ const faq = [
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
 <Base title="RRSP Calculator Canada 2026: Tax Savings & Limit" description="Free RRSP calculator for 2026: what your contribution saves in tax in any province, your real cost after tax, and your deduction limit. Deadline March 1, 2027." schema={[faqSchema]} world="pine">
-  <Masthead when="Counts for 2026 until March 1, 2027">
+  <Masthead when={chip}>
     <Fragment slot="title">RRSP calculator <span class="yr">2026</span></Fragment>
     A Registered Retirement Savings Plan (RRSP) is a savings account for retirement. Whatever you put in comes off your taxable income this year. See how much tax that saves you and what it costs you after tax.
   </Masthead>
   <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="rrsp" rrsp={5000} fhsa={0} /></div></section>
   <section class="section sunk"><div class="wrap"><RoomCalculator kind="rrsp" /></div></section>
   <section class="section"><div class="wrap"><Faq items={faq} title="RRSP questions" /></div></section>
-  <CtaBand title="Contribute before March 1, 2027" body="Open an RRSP now so your transfer has time to land before the deadline. You can hold cash or invest inside it, and the deduction counts either way." />
+  <CtaBand title={bandTitle} body={bandBody} />
 </Base>
 <style>
   .tool-sec { padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }

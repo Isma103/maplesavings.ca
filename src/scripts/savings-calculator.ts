@@ -3,9 +3,11 @@ import { DEADLINES, PARAMS, PUBLISHED_2027, type Year } from '../lib/tax/params'
 import { bindMoney, fmt$, fmtK, fmtPct, parseMoney, tweenMoney } from './format';
 import { rrspDeductible } from '../lib/fhsa';
 import { readProfile, writeProfile } from '../lib/profile';
+import { daysLeft } from '../lib/dated';
 import { filledNote } from './you-note';
 
-const daysUntil = (iso: string) => Math.max(0, Math.ceil((new Date(`${iso}T23:59:59`).getTime() - Date.now()) / 864e5));
+/** "12 days left", "today is the last day", or null once the day has passed. */
+const countdown = (iso: string) => { const n = daysLeft(iso); return n === 0 ? null : n === 1 ? 'today is the last day' : `${n} days left`; };
 
 export function initSavingsCalculator(root: HTMLElement) {
   const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
@@ -274,13 +276,15 @@ export function initSavingsCalculator(root: HTMLElement) {
     if (s.rrspAmt > 0 && roomEl.value.trim() === '') {
       cards.push({ title: 'The RRSP saving depends on your deduction limit', body: `New room is 18% of last year’s earned income, up to ${fmt$(rrspLimit)} for ${year}, plus unused room. Your exact limit is on your Notice of Assessment or in CRA My Account. Enter it above to see what you can deduct this year.` });
     }
-    const fDays = daysUntil(DEADLINES.fhsa.date), rDays = daysUntil(DEADLINES.rrsp.date);
-    if (year === 2026) cards.push({
-      title: s.fhsaOn ? `FHSA: ${fDays} days left to count for 2026` : `RRSP: ${rDays} days left to count for 2026`,
-      body: s.fhsaOn
-        ? `FHSA contributions count for 2026 only if they’re in by ${DEADLINES.fhsa.label}; there’s no 60-day grace period. RRSP contributions count until ${DEADLINES.rrsp.label}.`
-        : `RRSP contributions made by ${DEADLINES.rrsp.label} can be deducted on your 2026 return, filed by ${DEADLINES.filing.label}.`,
-    });
+    // The deadline card: how long is left, or, once the day has passed, what a deposit made now counts for
+    const fLeft = countdown(DEADLINES.fhsa.date), rLeft = countdown(DEADLINES.rrsp.date);
+    if (year === 2026) cards.splice(Math.min(1, cards.length), 0, s.fhsaOn
+      ? fLeft
+        ? { title: `FHSA: ${fLeft} to count for 2026`, body: `FHSA contributions count for 2026 only if they’re in by ${DEADLINES.fhsa.label}; there’s no 60-day grace period. RRSP contributions count until ${DEADLINES.rrsp.label}.` }
+        : { title: 'FHSA: deposits made now count for 2027', body: `The 2026 deadline was ${DEADLINES.fhsa.label}, and the FHSA has no grace period. The figures here are still 2026 rates: they show what a 2026 deposit saved, and roughly what the same deposit would save for 2027.` }
+      : rLeft
+        ? { title: `RRSP: ${rLeft} to count for 2026`, body: `RRSP contributions made by ${DEADLINES.rrsp.label} can be deducted on your 2026 return, filed by ${DEADLINES.filing.label}.` }
+        : { title: 'RRSP: deposits made now count for 2027', body: `The 2026 deadline was ${DEADLINES.rrsp.label}. The figures here are still 2026 rates: they show what a 2026 deposit saved, and roughly what the same deposit would save for 2027.` });
     box.innerHTML = cards.slice(0, 3).map((c) => `<article class="insight"><h3>${c.title}</h3><p>${c.body}</p></article>`).join('');
   }
 
@@ -289,7 +293,10 @@ export function initSavingsCalculator(root: HTMLElement) {
     const steps = (items: string[]) => setHTML('ctaSteps', items.map((s) => `<li>${s}</li>`).join(''));
     if (year !== 2026) {
       setText('ctaTitle', 'Planning ahead? Switch to 2026 to see this year’s savings');
-      setText('ctaBody', `The ${year} contribution deadlines have passed. The same accounts work for 2026: FHSA by ${DEADLINES.fhsa.label}, RRSP by ${DEADLINES.rrsp.label}.`);
+      const fhsaAhead = daysLeft(DEADLINES.fhsa.date) > 0, rrspAhead = daysLeft(DEADLINES.rrsp.date) > 0;
+      setText('ctaBody', `The ${year} contribution deadlines have passed.` + (fhsaAhead
+        ? ` The same accounts work for 2026: FHSA by ${DEADLINES.fhsa.label}, RRSP by ${DEADLINES.rrsp.label}.`
+        : rrspAhead ? ` For 2026, an RRSP deposit still counts until ${DEADLINES.rrsp.label}.` : ''));
       steps([]); btn('Open a Wealthsimple account');
       return;
     }
@@ -300,13 +307,25 @@ export function initSavingsCalculator(root: HTMLElement) {
       btn('Open a TFSA at Wealthsimple');
       return;
     }
-    if (fhsaAmt > 0) {
+    const fhsaOpen = daysLeft(DEADLINES.fhsa.date) > 0, rrspOpen = daysLeft(DEADLINES.rrsp.date) > 0;
+    if (fhsaAmt > 0 && !fhsaOpen) {
+      // The 2026 FHSA deadline has passed: nothing here may ask for a deposit "by December 31"
+      setText('ctaTitle', 'An FHSA deposit made now counts for 2027');
+      setText('ctaBody', `The 2026 deadline was ${DEADLINES.fhsa.label}. Opening the account still starts your room, and what you put in during 2027 comes off your 2027 income. At 2026 rates, ${fmt$(fhsaAmt)} would save about ${fmt$(fhsaSave)}.`);
+      steps(['Open an FHSA (a few minutes online)', `Contribute ${fmt$(fhsaAmt)} by December 31, 2027`, 'Claim it on line 20805 of your 2027 return']);
+      btn('Open an FHSA at Wealthsimple');
+    } else if (fhsaAmt > 0) {
       setText('ctaTitle', `Open your FHSA by December 31 to claim ${fmt$(fhsaSave)}`);
       setText('ctaBody', rrspSave > 0
         ? `That’s the FHSA part of your saving. The other ${fmt$(rrspSave)} comes from your RRSP, which you can fund until ${DEADLINES.rrsp.label}.`
         : `Your ${fmt$(fhsaAmt)} FHSA contribution only reduces your 2026 tax if it’s in the account by ${DEADLINES.fhsa.label}.`);
       steps(['Open an FHSA (a few minutes online)', `Contribute ${fmt$(fhsaAmt)} by December 31, 2026`, 'Claim it on line 20805 of your 2026 return']);
       btn('Open an FHSA at Wealthsimple');
+    } else if (rrspAmt > 0 && !rrspOpen) {
+      setText('ctaTitle', 'An RRSP deposit made now counts for 2027');
+      setText('ctaBody', `The 2026 deadline was ${DEADLINES.rrsp.label}. What you put in now is deducted on your 2027 return, or a later one if you choose. At 2026 rates, ${fmt$(rrspAmt)} would save about ${fmt$(rrspSave)}.`);
+      steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} when you’re ready`, 'Claim it on line 20800 of your return']);
+      btn('Open an RRSP at Wealthsimple');
     } else if (rrspAmt > 0) {
       setText('ctaTitle', `Contribute by ${DEADLINES.rrsp.label} to claim ${fmt$(rrspSave)}`);
       setText('ctaBody', 'An RRSP contribution made in the first 60 days of 2027 still reduces your 2026 tax. Opening the account first gives your transfer time to land.');

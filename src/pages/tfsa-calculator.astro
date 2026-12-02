@@ -23,7 +23,10 @@ const faq = [
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
 <Base title={`TFSA Contribution Room Calculator ${Y}`} description={`Free TFSA room calculator for ${Y}: the room you have built up since you turned 18, what your withdrawals give back, and the ${money(TFSA_LIMITS[Y])} limit for ${Y}.`} schema={[faqSchema]} world="lake">
-  <Masthead when={`${money(TFSA_LIMITS[Y])} of new room for ${Y}, and ${money(TFSA_LIMITS[Y + 1])} more on January 1, ${Y + 1}`}>
+  <Masthead when={[
+    { until: `${Y}-12-31`, text: `${money(TFSA_LIMITS[Y])} of new room for ${Y}, and ${money(TFSA_LIMITS[Y + 1])} more on January 1, ${Y + 1}` },
+    { from: `${Y + 1}-01-01`, text: `${money(TFSA_LIMITS[Y + 1])} of new room arrived on January 1, ${Y + 1}` },
+  ]}>
     <Fragment slot="title">TFSA room calculator <span class="yr">{Y}</span></Fragment>
     A Tax-Free Savings Account (TFSA) is a savings account where what your money earns isn’t taxed in Canada, and you can take it out whenever you like. See how much room you have built up, and what a withdrawal gives back.
   </Masthead>

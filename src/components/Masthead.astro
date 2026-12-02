@@ -1,9 +1,11 @@
 ---
 // The top of a calculator or reading page, as in the v3 design: an optional dated chip, the
 // headline and one line about the page, on the warm sky that fades into the paper.
+import { pick, type DatedText } from '../lib/dated';
 interface Props {
-  /** A real date or deadline that matters on this page, shown as a chip above the headline. */
-  when?: string;
+  /** A real date or deadline that matters on this page, shown as a chip above the headline.
+   *  Give a list when the wording depends on the day (a deadline, then what follows it). */
+  when?: string | DatedText[];
   /** Use the maple chip for a deadline that is close. */
   urgent?: boolean;
   crumbs?: { href?: string; label: string }[];
@@ -11,6 +13,8 @@ interface Props {
   lift?: boolean;
 }
 const { when, urgent = false, crumbs, lift = true } = Astro.props;
+const dated = Array.isArray(when) ? when : null;
+const chip = dated ? pick(dated) : when ? { text: when, urgent } : undefined;
 ---
 <header class:list={['masthead', { 'masthead-flat': !lift }]}>
   <div class="wrap" data-enter>
@@ -19,7 +23,7 @@ const { when, urgent = false, crumbs, lift = true } = Astro.props;
         {crumbs.map((c, i) => <>{i > 0 && <span aria-hidden="true"> / </span>}{c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}</>)}
       </nav>
     )}
-    {when && <p class:list={['chip', { 'chip-maple': urgent }]}><span class="dot" aria-hidden="true"></span> {when}</p>}
+    {when && <p class:list={['chip', { 'chip-maple': chip?.urgent }]} data-dated-group hidden={!chip}><span class="dot" aria-hidden="true"></span> <span data-dated={dated ? JSON.stringify(dated) : undefined}>{chip?.text}</span></p>}
     <h1><slot name="title" /></h1>
     <p class="lede"><slot /></p>
   </div>

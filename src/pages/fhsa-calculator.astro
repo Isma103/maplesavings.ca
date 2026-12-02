@@ -6,6 +6,23 @@ import RoomCalculator from '../components/RoomCalculator.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { deductionSavings } from '../lib/tax/engine';
+import { CURRENT_YEAR, DEADLINES } from '../lib/tax/params';
+import { dayAfter } from '../lib/dated';
+// Wording tied to the FHSA deadline, and what replaces it once the day has passed
+const due = DEADLINES.fhsa;
+const next = CURRENT_YEAR + 1;
+const chip = [
+  { until: due.date, text: `Contributions must be in by ${due.label}`, urgent: true },
+  { from: dayAfter(due.date), text: `Deposits made now count for ${next}` },
+];
+const bandTitle = [
+  { until: due.date, text: 'Open your FHSA before December 31' },
+  { from: dayAfter(due.date), text: 'Open your FHSA and start your room' },
+];
+const bandBody = [
+  { until: due.date, text: `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one now gives you $8,000 of room for ${CURRENT_YEAR} and starts the carry-forward.` },
+  { from: dayAfter(due.date), text: `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one in ${next} gives you $8,000 of room for ${next} and starts the carry-forward.` },
+];
 const s60 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 60000 }, 8000);
 const s100 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 100000 }, 8000);
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
@@ -25,7 +42,7 @@ const faq = [
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
 <Base title="FHSA Calculator 2026: Room & Tax Savings" description="Free FHSA calculator for 2026: your contribution room with carry-forward, lifetime room left, and the tax your deduction saves. Deadline December 31." schema={[faqSchema]} world="sun">
-  <Masthead when="Contributions must be in by December 31, 2026" urgent>
+  <Masthead when={chip}>
     <Fragment slot="title">FHSA calculator <span class="yr">2026</span></Fragment>
     See how much less tax you’d pay by putting money in a First Home Savings Account this year, and how much room you have.
   </Masthead>
@@ -40,7 +57,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   </section>
   <section class="section sunk"><div class="wrap"><RoomCalculator kind="fhsa" /></div></section>
   <section class="section"><div class="wrap"><Faq items={faq} title="FHSA questions" /></div></section>
-  <CtaBand title="Open your FHSA before December 31" body="Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one now gives you $8,000 of room for 2026 and starts the carry-forward." />
+  <CtaBand title={bandTitle} body={bandBody} />
 </Base>
 <style>
   .tool-sec { padding-bottom: clamp(2rem, 1.5rem + 2.5vw, 3.5rem); }

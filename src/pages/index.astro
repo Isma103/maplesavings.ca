@@ -8,15 +8,26 @@ import CtaBand from '../components/CtaBand.astro';
 import { PROVINCE_LINKS, CALCULATORS } from '../lib/site';
 import { deductionSavings, type Province } from '../lib/tax/engine';
 import { DEADLINES, PARAMS, CURRENT_YEAR } from '../lib/tax/params';
+import { dayAfter, pick, shortDay } from '../lib/dated';
 
 const L = PARAMS[CURRENT_YEAR].limits;
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 const at60 = PROVINCE_LINKS.map((p) => ({ ...p, save: deductionSavings({ year: CURRENT_YEAR, province: p.code as Province, employmentIncome: 60000 }, 5000) }));
 const ex = deductionSavings({ year: CURRENT_YEAR, province: 'ON', employmentIncome: 60000 }, 5000);
 const maxSave = Math.max(...at60.map((p) => p.save));
-// The hero's dated fact: the FHSA deadline, as "Dec 31"
-const [, fhsaMonth, fhsaDayOfMonth] = DEADLINES.fhsa.date.split('-').map(Number);
-const fhsaDay = `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][fhsaMonth - 1]} ${fhsaDayOfMonth}`;
+// The hero's dated fact: the next real deadline. FHSA first, then the RRSP, then filing; after
+// the last one the box leaves until the next tax year is set up.
+const D = DEADLINES;
+const factDay = [
+  { until: D.fhsa.date, text: shortDay(D.fhsa.date) },
+  { from: dayAfter(D.fhsa.date), until: D.rrsp.date, text: shortDay(D.rrsp.date) },
+  { from: dayAfter(D.rrsp.date), until: D.filing.date, text: shortDay(D.filing.date) },
+];
+const factText = [
+  { until: D.fhsa.date, text: `is the last day an FHSA deposit counts for ${CURRENT_YEAR}. For an RRSP it’s ${D.rrsp.label}.` },
+  { from: dayAfter(D.fhsa.date), until: D.rrsp.date, text: `is the last day an RRSP deposit counts for ${CURRENT_YEAR}. FHSA deposits now count for ${CURRENT_YEAR + 1}.` },
+  { from: dayAfter(D.rrsp.date), until: D.filing.date, text: `is the day your ${CURRENT_YEAR} tax return is due (June 15 if you’re self-employed).` },
+];
 
 const accounts = [
   { id: 'fhsa', name: 'FHSA', full: 'First Home Savings Account', one: 'For your first home', facts: [['Tax break today', 'Yes'], ['Taking it out', 'Tax-free for a first home'], [`${CURRENT_YEAR} limit`, `${money(L.fhsaAnnual)} a year, ${money(L.fhsaLifetime)} in total`]], href: '/fhsa-calculator/', link: 'FHSA calculator' },
@@ -58,7 +69,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
             <p class="trust"><span>Free</span><span>No sign-up</span><span>Private: it runs on your device</span></p>
             <h1>Your first money plan, in plain English.</h1>
             <p class="lede">Free calculators for Canadians who have never invested. Change the words in one sentence to see which account fits you and how much less tax you could pay.</p>
-            <p class="fact"><span class="fact-num">{fhsaDay}</span><span>is the last day an FHSA deposit counts for {CURRENT_YEAR}. For an RRSP it’s {DEADLINES.rrsp.label}.</span></p>
+            <p class="fact" data-dated-group hidden={!pick(factDay)}><span class="fact-num" data-dated={JSON.stringify(factDay)}>{pick(factDay)?.text}</span><span data-dated={JSON.stringify(factText)}>{pick(factText)?.text}</span></p>
           </div>
           <div class="hero-tool" data-enter><Planner part="card" /></div>
         </div>

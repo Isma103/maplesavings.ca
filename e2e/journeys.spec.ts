@@ -353,6 +353,68 @@ test('a saver who is not 18 yet is not told to open a TFSA or put money in now',
   await expect(page.locator('.plan-act a[href="/disclosure/"]')).toBeVisible();
 });
 
+// Deadline wording must not outlive its deadline on a site that is only rebuilt when it changes.
+test.describe('wording that depends on the date', () => {
+  test('today, the FHSA deadline is ahead and is the one the pages lead with', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-02T10:00:00'));
+    await page.goto('/fhsa-calculator/');
+    await expect(page.locator('.masthead .chip')).toHaveText(/Contributions must be in by December 31, 2026/);
+    await expect(page.locator('.masthead .chip')).toHaveClass(/chip-maple/);
+    await expect(page.locator('.cta-band h2')).toHaveText('Open your FHSA before December 31');
+    await expect(page.locator('[data-insights]')).toContainText('FHSA: 30 days left to count for 2026');
+    await expect(page.locator('[data-out="ctaTitle"]')).toContainText('Open your FHSA by December 31 to claim');
+    await page.goto('/');
+    await expect(page.locator('.fact')).toContainText('Dec 31');
+  });
+  test('on December 31 it is "today is the last day", not "1 days left"', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-31T09:00:00'));
+    await page.goto('/fhsa-calculator/');
+    await expect(page.locator('[data-insights]')).toContainText('FHSA: today is the last day to count for 2026');
+    await expect(page.locator('.masthead .chip')).toHaveText(/Contributions must be in by December 31, 2026/);
+  });
+  test('from January 1, nothing asks for an FHSA deposit "by December 31", and the RRSP deadline leads', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-05T10:00:00'));
+    await page.goto('/fhsa-calculator/');
+    await expect(page.locator('.masthead .chip')).toHaveText(/Deposits made now count for 2027/);
+    await expect(page.locator('.masthead .chip')).not.toHaveClass(/chip-maple/);
+    await expect(page.locator('.cta-band h2')).toHaveText('Open your FHSA and start your room');
+    await expect(page.locator('.cta-band')).toContainText('$8,000 of room for 2027');
+    await expect(page.locator('[data-insights]')).toContainText('FHSA: deposits made now count for 2027');
+    await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('An FHSA deposit made now counts for 2027');
+    await expect(page.locator('[data-cta]')).not.toContainText('by December 31, 2026');
+    await expect(page.locator('[data-cta]')).not.toContainText('days left');
+    // The RRSP calculator still has its deadline ahead
+    await page.goto('/rrsp-calculator/');
+    await expect(page.locator('.masthead .chip')).toHaveText(/Counts for 2026 until March 1, 2027/);
+    await expect(page.locator('[data-insights]')).toContainText('days left to count for 2026');
+    // The home page leads with the RRSP date, and the plan no longer quotes December 31
+    await page.goto('/');
+    await expect(page.locator('.fact')).toContainText('Mar 1');
+    await expect(page.locator('.fact')).toContainText('FHSA deposits now count for 2027');
+    await expect(page.locator('[data-s="route"]')).not.toContainText('Dec 31, 2026');
+    // The TFSA page speaks of January 1 in the past
+    await page.goto('/tfsa-calculator/');
+    await expect(page.locator('.masthead .chip')).toHaveText(/\$7,500 of new room arrived on January 1, 2027/);
+  });
+  test('after March 1, the RRSP wording moves on too, and after April 30 the dated fact leaves', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-03-15T10:00:00'));
+    await page.goto('/rrsp-calculator/');
+    await expect(page.locator('.masthead .chip')).toHaveText(/Deposits made now count for 2027/);
+    await expect(page.locator('.cta-band h2')).toHaveText('Open an RRSP when you’re ready');
+    // At the page's own example a TFSA is suggested instead; a higher income gets the RRSP steps
+    await page.locator('#c-income').fill('120000');
+    await page.locator('#c-income').blur();
+    await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('An RRSP deposit made now counts for 2027');
+    await expect(page.locator('[data-cta]')).not.toContainText('March 1, 2027 to claim');
+    await expect(page.locator('[data-insights]')).toContainText('RRSP: deposits made now count for 2027');
+    await page.goto('/');
+    await expect(page.locator('.fact')).toContainText('Apr 30');
+    await page.clock.setFixedTime(new Date('2027-05-10T10:00:00'));
+    await page.goto('/');
+    await expect(page.locator('.fact')).toBeHidden();
+  });
+});
+
 test('the growth calculator never shows a negative return or negative growth', async ({ page }) => {
   await page.goto('/investment-calculator/');
   await page.locator('[data-mode="returnrate"]').click();
