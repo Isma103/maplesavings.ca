@@ -16,33 +16,42 @@ interface Props {
 }
 const { province = 'ON', income = 60000, rrsp = 5000, fhsa = 8000, focus = 'both', lead = 'saving' } = Astro.props;
 const fhsaOn = focus === 'fhsa';
-// A beginner sees the fields that change the answer most; the rest wait under "More options".
-// A province page is already about one province, so its picker waits there too.
+// A beginner sees only the questions they can answer and the answer depends on; the rest wait in a
+// fold whose summary lists what is inside, or what was changed there (design review v6, rule 3).
+// A province page asks for income only: it is about one province, and its contributions start at 0.
 type Field = 'income' | 'rrsp' | 'room' | 'fhsa' | 'province' | 'year' | 'other' | 'withheld';
 const taxPage = lead === 'tax';
-const main: Field[] = focus === 'fhsa' ? ['income', 'fhsa', 'province'] : taxPage ? ['income', 'rrsp'] : ['income', 'rrsp', 'province'];
+const main: Field[] = focus === 'fhsa' ? ['income', 'fhsa', 'province'] : taxPage ? ['income'] : ['income', 'rrsp', 'province'];
+const lower: Field[] = taxPage ? ['rrsp', 'room', 'fhsa'] : [];
 const more: Field[] = focus === 'fhsa' ? ['year', 'rrsp', 'room', 'other', 'withheld']
-  : taxPage ? ['province', 'year', 'room', 'fhsa', 'other', 'withheld']
+  : taxPage ? ['province', 'year', 'other', 'withheld']
   : ['year', 'room', 'fhsa', 'other', 'withheld'];
-const moreHint = focus === 'fhsa' ? 'Tax year, an RRSP, other income, your refund'
-  : taxPage ? 'Province, tax year, an FHSA, other income, your refund'
+const moreHint = focus === 'fhsa' ? 'Tax year, an RRSP too, other income, your refund'
+  : taxPage ? 'Province, tax year, other income, your refund'
   : 'Tax year, your RRSP limit, an FHSA, other income, your refund';
+// The other account is "also" when the page is about one account
+const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaOn, also: (focus === 'fhsa' && name === 'rrsp') || (focus === 'rrsp' && name === 'fhsa'), pageProvince: taxPage && name === 'province' ? province : undefined });
 ---
 <div class="calc" data-calc data-focus={focus} data-province={province} data-income={income} data-rrsp={rrsp} data-fhsa={fhsa} data-fhsa-on={fhsaOn ? '1' : '0'} id="calculator">
   <div class="tool">
     <form class="tool-in" novalidate aria-label="Your situation">
-      {main.map((name) => <SavingsField name={name} province={province} fixed={focus === 'fhsa'} fhsaOn={fhsaOn} />)}
-      <details class="reveal tool-more" data-more>
-        <summary><span class="more-t">More options <span class="more-hint">{moreHint}</span></span></summary>
-        <div>
-          {more.map((name) => <SavingsField name={name} province={province} fixed={focus === 'fhsa'} fhsaOn={fhsaOn} />)}
-        </div>
+      {main.map((name) => <SavingsField {...field(name)} />)}
+      {lower.length > 0 && (
+        <details class="reveal tool-more" data-fold="lower">
+          <summary><span>Lower it with an RRSP or FHSA<span class="field-hint" data-recap data-empty=""></span></span></summary>
+          <div>{lower.map((name) => <SavingsField {...field(name)} />)}</div>
+        </details>
+      )}
+      <details class="reveal tool-more" data-fold="more" data-more>
+        <summary><span>More options<span class="field-hint" data-recap data-empty={moreHint}>{moreHint}</span></span></summary>
+        <div>{more.map((name) => <SavingsField {...field(name)} />)}</div>
       </details>
-      <p class="you-note" data-you>These are example numbers. Change them to make it yours; they stay on this device.</p>
+      <p class="you-note" data-you hidden></p>
     </form>
 
     <section class="slip tool-out calc-result" data-lead={lead} aria-label="Your estimate">
       <p class="visually-hidden" aria-live="polite" data-out="announce"></p>
+      <span class="chip res-example" data-example>Example</span>
       <div class="res res-save">
         <p class="slip-label">Income tax you’d no longer pay for <span data-out="year">2026</span></p>
         <p class="res-num money" data-out="savings">$0</p>
@@ -58,9 +67,19 @@ const moreHint = focus === 'fhsa' ? 'Tax year, an RRSP, other income, your refun
           <div class="sum-row is-total"><dt>What it costs you after tax</dt><dd data-out="netCost">$0</dd></div>
         </dl>
       </div>
-      {taxPage && <div class="res res-tax"><p class="slip-label">Your estimated income tax for <span data-out="year3">2026</span></p><p class="res-num money" data-out="taxBefore">$0</p><p class="slip-sub small">Federal and <span data-out="provName3">provincial</span> tax for the whole year, before any contribution. It isn’t a bill: if you’re employed, most of it has already come off your pay.</p></div>}
+      {taxPage && (
+        <div class="res res-tax">
+          <p class="slip-label">Your estimated income tax for <span data-out="year3">2026</span></p>
+          <p class="res-num money" data-out="taxBefore">$0</p>
+          <p class="slip-sub small">Federal and <span data-out="provName3">provincial</span> tax for the whole year, before any contribution. It isn’t a bill: if you’re employed, most of it has already come off your pay.</p>
+          <dl class="pairs res-pairs">
+            <div><dt>Tax on your next dollar</dt><dd data-out="mNow">0%</dd></div>
+            <div><dt>Share of your income</dt><dd data-out="avgNow">0%</dd></div>
+          </dl>
+        </div>
+      )}
       <details class="reveal res-more">
-      <summary>{taxPage ? 'The tax, worked out' : 'Your tax, worked out'}</summary>
+      <summary>How it’s worked out</summary>
       <div class="res-more-in">
       {!taxPage && <div class="res res-tax"><p class="slip-label">Your estimated income tax for <span data-out="year3">2026</span></p><p class="res-num money" data-out="taxBefore">$0</p><p class="slip-sub small">Federal and <span data-out="provName3">provincial</span> tax for the whole year, before any contribution. It isn’t a bill: if you’re employed, most of it has already come off your pay.</p></div>}
       <dl class="sum res-detail">
@@ -69,28 +88,28 @@ const moreHint = focus === 'fhsa' ? 'Tax year, an RRSP, other income, your refun
         <div class="sum-row"><dt>Federal part of the saving</dt><dd data-out="fedSave">$0</dd></div>
         <div class="sum-row"><dt><span data-out="provName">Provincial</span> part of the saving</dt><dd data-out="provSave">$0</dd></div>
         <div class="sum-row is-gap"><dt>Income tax after your contributions</dt><dd data-out="taxAfter">$0</dd></div>
-        <div class="sum-row"><dt>Share of your income that goes to income tax</dt><dd data-out="avgRate">0%</dd></div>
+        {!taxPage && <div class="sum-row"><dt>Share of your income that goes to income tax</dt><dd data-out="avgRate">0%</dd></div>}
         <div class="sum-row"><dt>Tax on your next dollar (marginal rate)</dt><dd><span data-out="mBefore">0%</span><span class="marg-arrow" aria-hidden="true"> → </span><span class="visually-hidden"> falls to </span><span data-out="mAfter">0%</span></dd></div>
         <div class="sum-row is-total" data-row="refund" hidden><dt data-out="refundLabel">Estimated refund</dt><dd data-out="refund">$0</dd></div>
       </dl>
+      <button type="button" class="share-btn" data-share>Copy a link to this scenario</button>
       </div>
       </details>
-      <button type="button" class="share-btn" data-share>Copy a link to this scenario</button>
-      <p class="slip-fine">An estimate from CRA and Revenu Québec <span data-out="dataYear">2026</span> rates, checked December 1, 2026. <a href="/methodology/">How we calculate</a></p>
+      <p class="slip-fine">An estimate from CRA and Revenu Québec <span data-out="dataYear">2026</span> rates, checked December 1, 2026. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
     </section>
   </div>
 
-  <div class="calc-ladder">
-    <div class="ladder-head">
-      <h2>Where your contributions come off</h2>
-      <p class="muted">Each bar is a tax bracket. Your income fills them from the left, and a contribution removes dollars from the right, where they’re taxed the most.</p>
+  <details class="reveal calc-ladder" data-ladder-fold>
+    <summary><span data-out="ladQ">Why each dollar saves what it does</span></summary>
+    <div class="ladder-in">
+      <p class="muted ladder-lede">Each bar is a tax bracket. Your income fills them from the left, and a contribution removes dollars from the right, where they’re taxed the most.</p>
+      <div class="ladder" data-ladder role="img" aria-label="Bracket chart"></div>
+      <p class="lad-note small" data-out="ladNote" hidden></p>
+      <div class="legend small">
+        <span><i class="key key-fed"></i>Federal rate</span><span><i class="key key-prov"></i><span data-out="provName2">Provincial</span> rate</span><span><i class="key key-cut"></i>Taken off by your contributions</span><span><i class="key key-empty"></i>Income you don’t have</span>
+      </div>
     </div>
-    <div class="ladder" data-ladder role="img" aria-label="Bracket chart"></div>
-    <p class="lad-note small" data-out="ladNote" hidden></p>
-    <div class="legend small">
-      <span><i class="key key-fed"></i>Federal rate</span><span><i class="key key-prov"></i><span data-out="provName2">Provincial</span> rate</span><span><i class="key key-cut"></i>Taken off by your contributions</span><span><i class="key key-empty"></i>Income you don’t have</span>
-    </div>
-  </div>
+  </details>
 
   <div class="calc-insights" data-insights></div>
 
@@ -116,9 +135,8 @@ const moreHint = focus === 'fhsa' ? 'Tax year, an RRSP, other income, your refun
 
 <style>
   .calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 1.5rem + 2.5vw, 3.75rem); }
-  .more-t { display: grid; gap: 0.15rem; }
-  .more-hint { font-size: var(--fs-xs); font-weight: 500; color: var(--ink-2); }
-  .tool-more[open] .more-hint { display: none; }
+  .calc-result[data-lead='tax'] > .res-example { order: -2; }
+  .res-pairs { margin-top: var(--s3); }
 
   .calc-result { display: grid; gap: var(--s5); }
   .res-more { border-top: 1px solid var(--line); }
@@ -145,9 +163,9 @@ const moreHint = focus === 'fhsa' ? 'Tax year, an RRSP, other income, your refun
   .share-btn:active { transform: scale(0.99); }
   .slip-fine { margin-top: 0; }
 
-  .calc-ladder { display: grid; gap: var(--s4); }
-  .ladder-head { display: grid; gap: var(--s2); max-width: 62ch; }
-  .ladder-head h2 { font-size: var(--fs-xl); }
+  .calc-ladder > summary { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 650; letter-spacing: -0.01em; }
+  .ladder-in { display: grid; gap: var(--s4); }
+  .ladder-lede { max-width: 62ch; }
   .ladder { min-height: 220px; }
   .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); color: var(--ink-2); }
   .lad-note { color: var(--ink-2); max-width: 70ch; }
@@ -168,7 +186,7 @@ const moreHint = focus === 'fhsa' ? 'Tax year, an RRSP, other income, your refun
   .cta-steps :global(li)::before { content: counter(s); display: inline-grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
 
   .mobile-peek { display: none; }
-  .calc.is-empty .calc-ladder, .calc.is-empty .calc-insights, .calc.is-empty .calc-cta, .calc.is-empty .res-tax, .calc.is-empty .res-more, .calc.is-empty .split, .calc.is-empty .res-save .sum, .calc.is-empty .share-btn { display: none; }
+  .calc.is-empty .calc-ladder, .calc.is-empty .calc-insights, .calc.is-empty .calc-cta, .calc.is-empty .res-tax, .calc.is-empty .res-more, .calc.is-empty .split, .calc.is-empty .res-save .sum { display: none; }
 
   @media (max-width: 900px) {
     .calc-cta { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
@@ -182,4 +200,5 @@ const moreHint = focus === 'fhsa' ? 'Tax year, an RRSP, other income, your refun
     .mobile-peek.show { transform: none; }
     .calc.is-empty .mobile-peek { display: none; }
   }
+  @media (max-width: 360px) { .cta-side :global(.cta-at) { display: none; } }
 </style>

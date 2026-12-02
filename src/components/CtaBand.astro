@@ -12,7 +12,7 @@ const {
 const now = (v: string | DatedText[]) => (Array.isArray(v) ? pick(v)?.text ?? v[v.length - 1].text : v);
 const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) : undefined);
 ---
-<section class="cta-band" data-act-open={gated ? '' : undefined}>
+<section class="cta-band" id="open-account" data-act-open={gated ? '' : undefined}>
   <div class="wrap">
     <div class="inner">
       <svg class="hills" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">

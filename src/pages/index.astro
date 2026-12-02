@@ -8,7 +8,7 @@ import CtaBand from '../components/CtaBand.astro';
 import { PROVINCE_LINKS, CALCULATORS } from '../lib/site';
 import { deductionSavings, type Province } from '../lib/tax/engine';
 import { DEADLINES, PARAMS, CURRENT_YEAR } from '../lib/tax/params';
-import { dayAfter, pick, shortDay } from '../lib/dated';
+import { dayAfter, localDay, pick, shortDay } from '../lib/dated';
 
 const L = PARAMS[CURRENT_YEAR].limits;
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
@@ -18,6 +18,11 @@ const maxSave = Math.max(...at60.map((p) => p.save));
 // The hero's dated fact: the next real deadline. FHSA first, then the RRSP, then filing; after
 // the last one the box leaves until the next tax year is set up.
 const D = DEADLINES;
+// The FAQ's deadline guides, the next deadline first. Ordered when the site is built: the FHSA
+// deadline leads until December 31, then the RRSP's (the January tax-year update rebuilds the site).
+const fhsaGuide = { href: '/blog/fhsa-deadline/', label: 'The FHSA deadline, explained' };
+const rrspGuide = { href: '/blog/rrsp-deadline/', label: 'The RRSP deadline, explained' };
+const deadlineGuides = localDay(new Date()) <= D.fhsa.date ? [fhsaGuide, rrspGuide] : [rrspGuide, fhsaGuide];
 const factDay = [
   { until: D.fhsa.date, text: shortDay(D.fhsa.date) },
   { from: dayAfter(D.fhsa.date), until: D.rrsp.date, text: shortDay(D.rrsp.date) },
@@ -41,7 +46,7 @@ const faq = [
   { q: 'Do I need a lot of money to start?', a: '<p>No. You can open the account first and add money when you can, even a small amount. Opening one at Wealthsimple is free, and you can keep it as cash while you learn. The tax rules are the same whether you put in $50 or $5,000.</p>' },
   { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>The amount you put in is subtracted from your income before tax is calculated, so you’re taxed as if you earned less. The saving depends on the tax rate on your last dollars of income. For example, at $60,000 a year in Ontario, putting in $5,000 lowers your ${CURRENT_YEAR} tax by about ${money(ex)}.</p>` },
   { q: 'Is the tax saving the same as a tax refund?', a: '<p>Not exactly. The saving is how much lower your tax bill is. Your refund is the difference between the tax already taken off your pay and what you owe. For most employees, an RRSP or FHSA contribution shows up as a bigger refund when they file.</p>' },
-  { q: `What are the deadlines for the ${CURRENT_YEAR} tax year?`, a: `<p>FHSA: <strong>${DEADLINES.fhsa.label}</strong>. RRSP: <strong>${DEADLINES.rrsp.label}</strong>. Your ${CURRENT_YEAR} return is due ${DEADLINES.filing.label}. A TFSA has no deadline.</p>` },
+  { q: `What are the deadlines for the ${CURRENT_YEAR} tax year?`, a: `<p>FHSA: <strong>${DEADLINES.fhsa.label}</strong>. <a href="/blog/rrsp-deadline/">RRSP</a>: <strong>${DEADLINES.rrsp.label}</strong>. Your ${CURRENT_YEAR} return is due ${DEADLINES.filing.label}. A TFSA has no deadline.</p>` },
   { q: 'Do I need to open an account with you?', a: '<p>No. MapleSavings is a free set of calculators; you never need an account to use them. You can open an RRSP, FHSA or TFSA at any bank or investing app. We suggest Wealthsimple because it’s easy to start online, and we earn a referral bonus if you use our link.</p>' },
   { q: 'Does MapleSavings see my income?', a: '<p>No. Every calculation runs on your device and nothing you type is sent anywhere. To save you retyping, your numbers are kept in this browser tab during your visit and are gone when you close it. We run no ads or ad trackers and set no cookies of our own. Cloudflare, which protects the site from bots, sets one security cookie; the <a href="/privacy/">privacy policy</a> explains it.</p>' },
 ];
@@ -146,7 +151,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   </section>
 
   <section class="section" aria-label="Frequently asked questions">
-    <div class="wrap"><Faq items={faq} title="Good questions to ask" more={[{ href: '/blog/fhsa-deadline/', label: 'The FHSA deadline, explained' }, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' }, { href: '/blog/', label: 'All guides' }]} /></div>
+    <div class="wrap"><Faq items={faq} title="Good questions to ask" more={[...deadlineGuides, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' }, { href: '/blog/', label: 'All guides' }]} /></div>
   </section>
 
   <CtaBand gated title="Ready when you are" body="Open an FHSA, RRSP or TFSA online in a few minutes, keep it as cash while you learn, and claim the tax break when you file." />

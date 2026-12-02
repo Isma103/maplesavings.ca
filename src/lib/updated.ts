@@ -20,6 +20,8 @@ export const UPDATED: Record<string, string> = {
   '/investment-calculator/': '2026-12-02',
   '/blog/': '2026-12-02',
   '/blog/fhsa-deadline/': '2026-12-02',
+  '/blog/rrsp-deadline/': '2026-12-02',
+  '/blog/rrsp-tax-refund/': '2026-12-02',
   '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-02',
   '/blog/tax-brackets-canada-2025/': '2026-12-01',
   '/blog/tax-brackets-canada-2026/': '2026-12-01',

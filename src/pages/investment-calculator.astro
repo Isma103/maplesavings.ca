@@ -7,9 +7,10 @@ import CtaBand from '../components/CtaBand.astro';
 import { CURRENT_YEAR, PARAMS } from '../lib/tax/params';
 const L = PARAMS[CURRENT_YEAR].limits;
 const money = (n: number) => '$' + Math.round(n).toLocaleString('en-CA');
+// The page opens on "what it grows to"; the other four questions wait in "Work backwards from a goal"
 const modes = [
-  ['endamount', 'What it grows to'], ['contributeamount', 'How much to put in'], ['investlength', 'How long it takes'],
-  ['returnrate', 'The return I’d need'], ['startingamount', 'What to start with'],
+  ['contributeamount', 'How much to put in'], ['investlength', 'How long it takes'],
+  ['returnrate', 'The return I’d need'], ['startingamount', 'What to start with'], ['endamount', 'Back to what it grows to'],
 ];
 const faq = [
   { q: 'How does compound growth work?', a: '<p>Your returns earn returns of their own. With a 6% yearly return, $10,000 grows to about $17,900 in 10 years and $32,100 in 20, without adding anything. Regular contributions speed this up because each one starts compounding the day it goes in.</p>' },
@@ -23,22 +24,16 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
 <Base title="Compound Interest & Investment Calculator" description={APP_DESC} schema={[faqSchema, appLd('Investment growth calculator', '/investment-calculator/', APP_DESC)]} crumbs={calcCrumbs('Investment growth calculator')} world="lake">
   <Masthead crumbs={calcCrumbs('Investment growth calculator')}>
     <Fragment slot="title">Investment growth calculator</Fragment>
-    See what regular savings could grow into, or work backwards from a goal: how much to put in, how long it takes, or the return you’d need. The return is your assumption, never a promise.
+    What regular saving could grow to. The return is an assumption, not a promise.
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
       <div class="inv" data-inv>
-        <div class="modes" role="group" aria-label="What to work out">
-          {modes.map(([id, label], i) => <button type="button" data-mode={id} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
-        </div>
         <div class="tool">
           <form class="tool-in" novalidate aria-label="Your plan">
             <div class="field" data-field="target"><label class="field-label" for="i-target">Your goal</label><div class="money-input"><input class="input" id="i-target" inputmode="numeric" value="500,000" autocomplete="off" /></div></div>
             <div class="field" data-field="starting"><label class="field-label" for="i-start">What you start with</label><div class="money-input"><input class="input" id="i-start" inputmode="numeric" value="10,000" autocomplete="off" /></div></div>
-            <div class="tool-row" data-field="contribution">
-              <div class="field"><label class="field-label" for="i-contrib">What you add</label><div class="money-input"><input class="input" id="i-contrib" inputmode="numeric" value="500" autocomplete="off" /></div></div>
-              <div class="field"><label class="field-label" for="i-cfreq">Every</label><select class="select" id="i-cfreq"><option value="monthly">Month</option><option value="annually">Year</option></select></div>
-            </div>
+            <div class="field" data-field="contribution"><label class="field-label" for="i-contrib"><span>What you add <span data-freq-word>each month</span></span></label><div class="money-input"><input class="input" id="i-contrib" inputmode="numeric" value="500" autocomplete="off" /></div></div>
             <div class="field" data-field="rate">
               <label class="field-label" for="i-rate">Yearly return you assume <span class="field-hint" data-rate-label>6%</span></label>
               <input class="range" id="i-rate" type="range" min="0" max="15" step="0.25" value="6" />
@@ -47,21 +42,31 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
               <label class="field-label" for="i-years">For how many years <span class="field-hint" data-years-label>25</span></label>
               <input class="range" id="i-years" type="range" min="1" max="50" step="1" value="25" />
             </div>
-            <details class="reveal tool-more">
-              <summary>Compounding and timing</summary>
-              <div class="tool-row">
+            <details class="reveal tool-more" data-fold="goal">
+              <summary><span>Work backwards from a goal<span class="field-hint" data-recap data-empty="How much to add, or how long it takes">How much to add, or how long it takes</span></span></summary>
+              <div>
+                <div class="modes" role="group" aria-label="What to work out">
+                  {modes.map(([id, label]) => <button type="button" data-mode={id} aria-pressed="false" hidden={id === 'endamount'}>{label}</button>)}
+                </div>
+              </div>
+            </details>
+            <details class="reveal tool-more" data-fold="more">
+              <summary><span>More options<span class="field-hint" data-recap data-empty="How often you add, compounding, timing">How often you add, compounding, timing</span></span></summary>
+              <div>
+                <div class="field"><label class="field-label" for="i-cfreq">You add money every</label><select class="select" id="i-cfreq"><option value="monthly">Month</option><option value="annually">Year</option></select></div>
                 <div class="field"><label class="field-label" for="i-comp">Compounding</label><select class="select" id="i-comp"><option value="annually">Yearly</option><option value="semiannually">Twice a year</option><option value="quarterly">Quarterly</option><option value="monthly" selected>Monthly</option><option value="daily">Daily</option><option value="continuously">Continuously</option></select></div>
                 <div class="field"><label class="field-label" for="i-timing">You add money at the</label><select class="select" id="i-timing"><option value="end">End of each period</option><option value="beginning">Start of each period</option></select></div>
               </div>
             </details>
           </form>
           <section class="slip tool-out inv-out" aria-live="polite" aria-label="Result">
+            <span class="chip res-example" data-example>Example</span>
             <p class="slip-label" data-o="label">Balance after 25 years</p>
             <p class="slip-big" data-o="value">$0</p>
             <dl class="sum" data-o="sum"></dl>
             <div class="chart" data-chart aria-hidden="true"></div>
             <div class="legend small"><span><i class="key k-start"></i>What you started with</span><span><i class="key k-contrib"></i>What you added</span><span><i class="key k-growth"></i>Growth</span></div>
-            <p class="slip-fine">An illustration at a steady return. Real investments go up and down, can lose value, and are never guaranteed. It doesn’t check how much a TFSA, RRSP or FHSA has room for; <a href="/#plan">your plan</a> does.</p>
+            <p class="slip-fine">An illustration at a steady return. Real investments go up and down, can lose value, and are never guaranteed. It doesn’t check how much a TFSA, RRSP or FHSA has room for; <a href="/#plan">your plan</a> does. Your numbers stay on this device.</p>
           </section>
         </div>
         <details class="reveal sched">
@@ -78,17 +83,28 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
 <script>
   import { solve, yearsMonths, type Mode, type Compound } from '../lib/invest';
   import { fmt$, fmtPct, parseMoney, groupDigits, setWords, tweenMoney } from '../scripts/format';
+  import { exampleChip, recapFold } from '../scripts/folds';
   const root = document.querySelector<HTMLElement>('[data-inv]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   let mode: Mode = 'endamount';
+  const chip = exampleChip(q('.tool-in'), q('[data-example]'));
+  const goalFold = q<HTMLDetailsElement>('[data-fold="goal"]'), moreFold = q<HTMLDetailsElement>('[data-fold="more"]');
+  const MODE_NAMES: Record<Mode, string> = { endamount: 'What it grows to', contributeamount: 'How much to put in', investlength: 'How long it takes', returnrate: 'The return you’d need', startingamount: 'What to start with' };
   const MAX_ADD = 1_000_000; // per month or year; the other money fields stop at a billion (format.ts)
   const HIDE: Record<Mode, string> = { endamount: 'target', contributeamount: 'contribution', returnrate: 'rate', startingamount: 'starting', investlength: 'years' };
   // A plan from the home page arrives in the #fragment with its own assumptions, so the visitor
   // sees the same number here before changing anything.
+  // A link can also ask a question of its own: #m=contributeamount&t=100000&y=20&r=5 opens on "how much
+  // to put in" to reach $100,000 (the figure a video shows), with the same assumptions as a plan link.
   const hash = new URLSearchParams(location.hash.slice(1));
-  if (hash.has('c')) {
+  if (hash.has('c') || hash.has('m')) {
+    chip.hide();
     q<HTMLInputElement>('#i-start').value = '0';
-    q<HTMLInputElement>('#i-contrib').value = groupDigits(Number(hash.get('c'))) || '0';
+    if (hash.has('c')) q<HTMLInputElement>('#i-contrib').value = groupDigits(Number(hash.get('c'))) || '0';
+    const m = hash.get('m') as Mode | null;
+    if (m && m in MODE_NAMES) mode = m;
+    const t = Number(hash.get('t'));
+    if (t > 0) q<HTMLInputElement>('#i-target').value = groupDigits(t);
     q<HTMLSelectElement>('#i-cfreq').value = hash.get('f') === 'year' ? 'annually' : 'monthly';
     const y = Number(hash.get('y')), r = Number(hash.get('r'));
     if (y >= 1 && y <= 50) q<HTMLInputElement>('#i-years').value = String(Math.round(y));
@@ -98,11 +114,27 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
   }
   root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
     mode = b.dataset.mode as Mode;
-    root.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    chip.hide();
     render();
   }));
+  // The question being answered, and anything changed under "More options", show on the closed folds
+  function recaps() {
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((x) => {
+      x.setAttribute('aria-pressed', String(x.dataset.mode === mode));
+      if (x.dataset.mode === 'endamount') x.hidden = mode === 'endamount';
+    });
+    recapFold(goalFold, mode === 'endamount' ? [] : [`Working out: ${MODE_NAMES[mode].toLowerCase()}`]);
+    const sel = (id: string) => q<HTMLSelectElement>(`#${id}`);
+    const parts: string[] = [];
+    if (sel('i-cfreq').value !== 'monthly') parts.push('Added every year');
+    if (sel('i-comp').value !== 'monthly') parts.push(`Compounding ${sel('i-comp').selectedOptions[0].text.toLowerCase()}`);
+    if (sel('i-timing').value !== 'end') parts.push('Added at the start');
+    q('[data-freq-word]').textContent = sel('i-cfreq').value === 'monthly' ? 'each month' : 'each year';
+    return { goal: mode !== 'endamount', more: recapFold(moreFold, parts) > 0 };
+  }
   const rowHtml = (label: string, value: string, cls = '') => `<div class="sum-row ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
   function render() {
+    recaps();
     root.querySelectorAll<HTMLElement>('[data-field]').forEach((f) => (f.hidden = f.dataset.field === HIDE[mode]));
     const rate = Number(q<HTMLInputElement>('#i-rate').value) / 100;
     const years = Number(q<HTMLInputElement>('#i-years').value);
@@ -155,11 +187,13 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
     if (el instanceof HTMLInputElement && el.inputMode === 'numeric') el.addEventListener('blur', () => { el.value = groupDigits(Math.min(parseMoney(el.value), el.id === 'i-contrib' ? MAX_ADD : Infinity)) || '0'; });
   });
   render();
+  // A link that set a question or an assumption opens the fold that holds it
+  { const open = recaps(); if (open.goal) goalFold.open = true; if (open.more) moreFold.open = true; }
 </script>
 
 <style>
   .tool-sec { padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
-  .modes { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); }
+  .modes { display: flex; flex-wrap: wrap; gap: var(--s2); }
   .modes button { min-height: 46px; padding: 0 1.1rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font: 650 var(--fs-sm) var(--font-sans); color: var(--ink-2); cursor: pointer; transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease-out); }
   .modes button:hover { border-color: var(--ink); color: var(--ink); }
   .modes button:hover { transform: translateY(-1px); }

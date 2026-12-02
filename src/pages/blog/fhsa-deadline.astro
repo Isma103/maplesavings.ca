@@ -35,7 +35,7 @@ const s = pick(short);
 const o = pick(openNow);
 
 const faq = [
-  { q: 'Is there a 60-day grace period for the FHSA?', a: '<p>No. An FHSA contribution counts for the calendar year it’s made in, so the last day is December 31. The 60-day period at the start of the year applies to the RRSP, not the FHSA.</p>' },
+  { q: 'Is there a 60-day grace period for the FHSA?', a: '<p>No. An FHSA contribution counts for the calendar year it’s made in, so the last day is December 31. The 60-day period at the start of the year <a href="/blog/rrsp-deadline/">applies to the RRSP</a>, not the FHSA.</p>' },
   { q: 'Does opening an FHSA with no money in it give me room?', a: `<p>Yes. Your room starts the year you open your first FHSA, whether or not you deposit anything. Unused room carries forward, up to ${money(L.fhsaCarryForwardMax)}, so opening early lets you put in up to ${money(twoYears)} the following year.</p>` },
   { q: 'What happens if I miss the FHSA deadline?', a: `<p>Nothing is lost for good. Room you didn’t use carries forward to the next year, up to ${money(L.fhsaCarryForwardMax)}. Anything beyond that doesn’t carry forward, but the ${money(L.fhsaLifetime)} lifetime limit stays the same; it just takes longer to reach.</p>` },
   { q: 'Do I have to claim the FHSA deduction in the year I contribute?', a: '<p>No. You can carry the deduction forward and claim it in any later year. That helps if your income is low now and will be higher later, because the same deduction saves more tax at a higher rate.</p>' },
@@ -88,6 +88,6 @@ const faq = [
   <p>In Ontario, an {money(L.fhsaAnnual)} deposit lowers {Y} income tax by about <strong>{money(save60)}</strong> on a $60,000 salary, and about <strong>{money(save90)}</strong> on $90,000. That is an estimate of tax saved, not your refund: the refund also depends on how much tax was taken off your pay. The <a href="/fhsa-calculator/">FHSA calculator</a> works it out for your own province and income.</p>
 
   <h2>After the deadline</h2>
-  <p>When you file, claim the deduction on your tax return, or carry it forward to a later year. For the year you open your first FHSA, file Schedule 15 with your return even if you put nothing in. For the RRSP, which has a later deadline, see <a href="/blog/rrsp-tfsa-fhsa-limits/">this year’s limits and deadlines</a>. Not sure the FHSA is the right account for you? <a href="/blog/rrsp-vs-fhsa/">RRSP vs FHSA</a> compares the two, and the <a href="/#plan">plan on the home page</a> picks one from a single sentence about you.</p>
+  <p>When you file, claim the deduction on your tax return, or carry it forward to a later year. For the year you open your first FHSA, file Schedule 15 with your return even if you put nothing in. For the RRSP, which has a later deadline, see <a href="/blog/rrsp-deadline/">the RRSP deadline</a> ({DEADLINES.rrsp.label}) and <a href="/blog/rrsp-tfsa-fhsa-limits/">this year’s limits</a>. Not sure the FHSA is the right account for you? <a href="/blog/rrsp-vs-fhsa/">RRSP vs FHSA</a> compares the two, and the <a href="/#plan">plan on the home page</a> picks one from a single sentence about you.</p>
   <p class="small muted">Sources: Canada Revenue Agency, “First Home Savings Account (FHSA)” and “Contributing to your FHSA”, checked December 2026. This page is general information, not tax advice.</p>
 </Article>

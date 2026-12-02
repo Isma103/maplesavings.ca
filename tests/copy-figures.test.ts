@@ -61,9 +61,9 @@ describe('guide: how to reduce your income tax', () => {
   it('both worked examples are the engine’s figures and fit one year of room', () => {
     expect(5000).toBeLessThanOrEqual(0.18 * 75000);
     expect(10000).toBeLessThanOrEqual(0.18 * 85000);
-    // $1,632.50 is written as "about $1,632"
+    // $1,632.50 is written as "about $1,633", as the calculators round it (tax review, 2026-12-02)
     expect(deductionSavings(emp('ON', 75000), 5000)).toBeCloseTo(1632.5, 2);
-    expect(text).toContain('who contributes $5,000 to an RRSP saves about $1,632 in tax for 2026');
+    expect(text).toContain(`who contributes $5,000 to an RRSP saves about ${money(1632.5)} in tax for 2026`);
     expect(text).toContain(`saves about ${money(deductionSavings(emp('ON', 85000), 10000))} in 2026 tax with a $10,000 RRSP contribution`);
   });
   it('quotes the limits and the basic personal amount the engine uses', () => {

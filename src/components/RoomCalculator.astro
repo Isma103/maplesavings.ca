@@ -52,7 +52,7 @@ const { kind } = Astro.props;
     </form>
     <section class="slip slip-light tool-out" aria-live="polite">
       <p class="slip-label">{kind === 'fhsa' ? 'Your 2026 FHSA room' : 'Your estimated 2026 RRSP limit'}</p>
-      <p class="slip-big" data-room-out>$0</p>
+      <p class:list={['slip-big', { text: kind === 'rrsp' }]} data-room-out>{kind === 'rrsp' ? 'Add last year’s income' : '$8,000'}</p>
       <p class="slip-sub" data-room-detail></p>
       {kind === 'rrsp' && <button type="button" class="btn btn-ghost room-use" data-room-use hidden>Use this limit in the calculator</button>}
     </section>
@@ -81,15 +81,18 @@ const { kind } = Astro.props;
         root.querySelector<HTMLElement>('[data-fhsa-years-hint]')!.hidden = opened >= 2026;
         const r = fhsaRoom(opened, deposits, 2026);
         big.textContent = fmt$(r.room);
+        big.classList.remove('text');
         const excess = r.excessYear ? ` Your ${r.excessYear} deposits were ${fmt$(r.excessAmount)} over that year’s room. We assume it’s still in the account, which lowers this year’s room; if you withdrew it, your room is higher. An over-contribution is taxed at 1% a month until it’s fixed, so check CRA My Account.` : '';
         detail.textContent = r.lifetimeLeft === 0
           ? 'You have reached the $40,000 lifetime limit.' + excess
           : `$8,000 for 2026${r.carryForward ? ` + ${fmt$(r.carryForward)} carried forward` : ''}${r.room < 8000 + r.carryForward ? ' (capped by your lifetime limit)' : ''}. ${fmt$(r.lifetimeLeft)} of your $40,000 lifetime limit is left.` + excess;
       } else {
         const earned = val('r-earned');
+        // No "$0" before anything is entered: someone arriving from "how much can I put in?" would read it as none
+        big.classList.toggle('text', earned <= 0 && val('r-unused') <= 0);
         if (earned <= 0 && val('r-unused') <= 0) {
-          big.textContent = '$0';
-          detail.textContent = 'Enter what you earned last year to see your new room. Most people get 18% of it.';
+          big.textContent = 'Add last year’s income';
+          detail.textContent = 'New room is 18% of what you earned last year, up to $33,810, plus room you haven’t used.';
           if (use) use.hidden = true;
           return;
         }

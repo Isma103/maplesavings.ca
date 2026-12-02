@@ -17,19 +17,25 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
 <Base title="Capital Gains Tax Calculator Canada 2026" description={APP_DESC} schema={[faqSchema, appLd('Capital gains tax calculator', '/capital-gains/', APP_DESC)]} crumbs={calcCrumbs('Capital gains tax calculator')} world="maple">
   <Masthead crumbs={calcCrumbs('Capital gains tax calculator')}>
     <Fragment slot="title">Capital gains tax calculator <span class="yr">2026</span></Fragment>
-    When you sell something for more than you paid, half of the profit is taxed, at your own rate. Enter the gain and your other income to see the tax and what you keep.
+    When you sell for more than you paid, half the profit is taxed at your rate.
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
       <div class="tool" data-cg>
         <form class="tool-in" novalidate aria-label="Your gain">
-          <p class="you-note" data-you hidden></p>
-          <div class="field"><label class="field-label" for="g-gain">Your gain <span class="field-hint">sale price minus what you paid and selling fees</span></label><div class="money-input"><input class="input" id="g-gain" inputmode="numeric" value="20,000" autocomplete="off" /></div></div>
-          <div class="field"><label class="field-label" for="g-income">Your other income this year <span class="field-hint">salary and other taxable income</span></label><div class="money-input"><input class="input" id="g-income" inputmode="numeric" value="80,000" autocomplete="off" /></div></div>
+          <div class="field"><label class="field-label" for="g-gain">Your gain <span class="field-hint">sale price minus cost and fees</span></label><div class="money-input"><input class="input" id="g-gain" inputmode="numeric" value="20,000" autocomplete="off" /></div></div>
+          <div class="field"><label class="field-label" for="g-income">Your other income this year <span class="field-hint">salary and the rest</span></label><div class="money-input"><input class="input" id="g-income" inputmode="numeric" value="80,000" autocomplete="off" /></div></div>
           <div class="field"><label class="field-label" for="g-province">Province or territory</label><select class="select" id="g-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select></div>
-          <div class="field"><label class="field-label" for="g-rrsp">Going into an RRSP or FHSA <span class="field-hint">optional</span></label><div class="money-input"><input class="input" id="g-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div><p class="field-note" data-rrsp-note role="status" hidden>This assumes you have room for it. An FHSA takes $8,000 a year (up to $16,000 with unused room), and your RRSP limit is on your Notice of Assessment.</p></div>
+          <details class="reveal tool-more" data-fold>
+            <summary><span>More options<span class="field-hint" data-recap data-empty="An RRSP or FHSA deposit">An RRSP or FHSA deposit</span></span></summary>
+            <div>
+              <div class="field"><label class="field-label" for="g-rrsp">Going into an RRSP or FHSA <span class="field-hint">lowers the tax</span></label><div class="money-input"><input class="input" id="g-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div><p class="field-note" data-rrsp-note role="status" hidden>This assumes you have room for it. An FHSA takes $8,000 a year (up to $16,000 with unused room), and your RRSP limit is on your Notice of Assessment.</p></div>
+            </div>
+          </details>
+          <p class="you-note" data-you hidden></p>
         </form>
         <section class="slip tool-out cg-out" aria-live="polite" aria-label="Tax on your gain">
+          <span class="chip res-example" data-example>Example</span>
           <p class="slip-label">Tax on your gain</p>
           <p class="slip-big" data-o="tax">$0</p>
           <p class="slip-sub" data-o="sub"></p>
@@ -38,12 +44,14 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
             <div class="sum-row"><dt>Tax on it (half the gain is taxed)</dt><dd data-o="taxNeg">$0</dd></div>
             <div class="sum-row is-total is-mark"><dt>You keep</dt><dd data-o="keep">$0</dd></div>
           </dl>
-          <dl class="sum cg-more">
-            <div class="sum-row"><dt>The half that’s added to your income</dt><dd data-o="taxable">$0</dd></div>
-            <div class="sum-row"><dt>Tax as a share of the whole gain</dt><dd data-o="eff">0%</dd></div>
-            <div class="sum-row" data-o-row="rrsp" hidden><dt>Tax your RRSP or FHSA deduction saves</dt><dd data-o="rrspSave">$0</dd></div>
-          </dl>
-          <p class="slip-fine">2026 rates, one person filing alone, gain made outside a registered account. <a href="/methodology/">How we calculate</a></p>
+          <details class="reveal">
+            <summary>How it’s worked out</summary>
+            <dl class="sum cg-more">
+              <div class="sum-row"><dt>The half that’s added to your income</dt><dd data-o="taxable">$0</dd></div>
+              <div class="sum-row" data-o-row="rrsp" hidden><dt>Tax your RRSP or FHSA deduction saves</dt><dd data-o="rrspSave">$0</dd></div>
+            </dl>
+          </details>
+          <p class="slip-fine">2026 rates, one person filing alone, gain made outside a registered account. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
         </section>
       </div>
     </div>
@@ -54,18 +62,26 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
 
 <script>
   import { calculateTax, deductionSavings, type Province } from '../lib/tax/engine';
-  import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
-  import { readProfile } from '../lib/profile';
+  import { fmt$, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
+  import { guessProvince, readProfile } from '../lib/profile';
   import { filledNote } from '../scripts/you-note';
+  import { exampleChip, recapFold } from '../scripts/folds';
   const root = document.querySelector<HTMLElement>('[data-cg]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => (q(`[data-o="${k}"]`).textContent = v);
+  const chip = exampleChip(q('.tool-in'), q('[data-example]'));
+  const fold = q<HTMLDetailsElement>('[data-fold]');
+  // The likely province from the time zone and language (never sent anywhere); the picker is on screen
+  const startProvince = guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language);
+  q<HTMLSelectElement>('#g-province').value = startProvince;
   const you = readProfile();
   if (you.income !== undefined) {
     q<HTMLInputElement>('#g-income').value = groupDigits(you.income) || '0';
+    chip.hide();
     filledNote(q('[data-you]'), 'Your income and province are filled in from earlier in this visit. They stay on this device.', () => {
       q<HTMLInputElement>('#g-income').value = '80,000';
-      q<HTMLSelectElement>('#g-province').value = 'ON';
+      q<HTMLSelectElement>('#g-province').value = startProvince;
+      chip.show();
       render();
     });
   }
@@ -83,10 +99,10 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
     set('gain', fmt$(gain));
     set('taxNeg', `−${fmt$(tax)}`);
     set('taxable', fmt$(gain / 2));
-    set('eff', gain ? fmtPct(tax / gain) : '0%');
     set('keep', fmt$(gain - tax));
     set('sub', gain ? `About ${Math.round((tax / gain) * 100)}¢ of every dollar of gain goes to tax at your income. Inside a TFSA, RRSP or FHSA the same gain would not be taxed when you make it.` : 'Enter a gain to see the tax.');
     q('[data-o-row="rrsp"]').hidden = rrsp <= 0;
+    recapFold(fold, rrsp > 0 ? [`RRSP or FHSA ${fmt$(rrsp)}`] : []);
     q('[data-rrsp-note]').hidden = rrsp <= 0;
     if (rrsp > 0) set('rrspSave', fmt$(deductionSavings({ ...base, deductions: 0, capitalGains: gain }, rrsp)));
   }
@@ -102,5 +118,5 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
   .tool-sec { padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
   .cg-out { display: grid; gap: var(--s3); }
   .cg-out .slip-big { margin: 0; }
-  .cg-more { font-size: var(--fs-sm); padding-top: var(--s3); border-top: 1px solid var(--line); }
+  .cg-more { font-size: var(--fs-sm); }
 </style>

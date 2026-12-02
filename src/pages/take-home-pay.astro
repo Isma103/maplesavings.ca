@@ -21,13 +21,12 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
 <Base title="Take-Home Pay Calculator Canada 2026" description={APP_DESC} schema={[faqSchema, appLd('Take-home pay calculator', '/take-home-pay/', APP_DESC)]} crumbs={calcCrumbs('Take-home pay calculator')} world="maple">
   <Masthead crumbs={calcCrumbs('Take-home pay calculator')}>
     <Fragment slot="title">Take-home pay calculator <span class="yr">2026</span></Fragment>
-    What lands in your account after income tax, CPP or QPP, EI and QPIP, worked out line by line like a pay stub. Uses 2026 CRA and Revenu Québec rates for every province and territory.
+    What lands in your account after income tax, CPP or QPP, EI and, in Quebec, QPIP.
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
       <div class="tool" data-thp>
         <form class="tool-in" novalidate aria-label="Your salary">
-          <p class="you-note" data-you>This opens with an example. Change the numbers to make it yours; they stay on this device.</p>
           <div class="field">
             <label class="field-label" for="t-salary">Your salary for the year <span class="field-hint">before tax</span></label>
             <div class="money-input"><input class="input" id="t-salary" inputmode="numeric" value="80,000" autocomplete="off" /></div>
@@ -37,13 +36,20 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
             <label class="field-label" for="t-province">Province or territory</label>
             <select class="select" id="t-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select>
           </div>
-          <div class="field">
-            <label class="field-label" for="t-rrsp">Going into an RRSP this year <span class="field-hint">optional, lowers income tax</span></label>
-            <div class="money-input"><input class="input" id="t-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
-            <p class="field-note" data-rrsp-note role="status" hidden></p>
-          </div>
+          <details class="reveal tool-more" data-fold>
+            <summary><span>More options<span class="field-hint" data-recap data-empty="An RRSP deposit">An RRSP deposit</span></span></summary>
+            <div>
+              <div class="field">
+                <label class="field-label" for="t-rrsp">Going into an RRSP this year <span class="field-hint">lowers income tax</span></label>
+                <div class="money-input"><input class="input" id="t-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+                <p class="field-note" data-rrsp-note role="status" hidden></p>
+              </div>
+            </div>
+          </details>
+          <p class="you-note" data-you hidden></p>
         </form>
         <section class="slip tool-out thp-out" aria-live="polite" aria-label="Your take-home pay">
+          <span class="chip res-example" data-example>Example</span>
           <p class="slip-label">Take-home pay for 2026</p>
           <p class="slip-big" data-t="net">$0</p>
           <dl class="pairs thp-periods">
@@ -65,11 +71,14 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
             <div class="sum-row" data-rrsp-row hidden><dt>Into your RRSP</dt><dd data-t="rrsp">$0</dd></div>
             <div class="sum-row is-total is-mark"><dt><i class="key k-net"></i>Take-home pay</dt><dd data-t="net2">$0</dd></div>
           </dl>
-          <dl class="sum thp-rates">
-            <div class="sum-row"><dt>Share of your pay that is deducted</dt><dd data-t="avg">0%</dd></div>
-            <div class="sum-row"><dt>Income tax on your next dollar (marginal rate)</dt><dd data-t="marg">0%</dd></div>
-          </dl>
-          <p class="slip-fine">One employee with no other income, 2026 rates. <a href="/methodology/">How we calculate</a></p>
+          <details class="reveal">
+            <summary>How it’s worked out</summary>
+            <dl class="sum thp-rates">
+              <div class="sum-row"><dt>Share of your pay that is deducted</dt><dd data-t="avg">0%</dd></div>
+              <div class="sum-row"><dt>Income tax on your next dollar (marginal rate)</dt><dd data-t="marg">0%</dd></div>
+            </dl>
+          </details>
+          <p class="slip-fine">One employee with no other income, 2026 rates. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
         </section>
       </div>
     </div>
@@ -83,8 +92,9 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
   import { PARAMS } from '../lib/tax/params';
   import { bindMoney, fmt$, fmtPct, tweenMoney } from '../scripts/format';
   import { mountPeek } from '../scripts/peek';
-  import { readProfile, writeProfile } from '../lib/profile';
+  import { guessProvince, readProfile, writeProfile } from '../lib/profile';
   import { filledNote } from '../scripts/you-note';
+  import { exampleChip, recapFold } from '../scripts/folds';
   const root = document.querySelector<HTMLElement>('[data-thp]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-t="${k}"]`).forEach((e) => (e.textContent = v));
@@ -96,12 +106,18 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
   const rrsp = bindMoney(q<HTMLInputElement>('#t-rrsp'), null, () => requestAnimationFrame(render));
   prov.addEventListener('change', () => { remember(); render(); });
   const peek = mountPeek(q('.tool-in'), q('.thp-out'));
+  const chip = exampleChip(q('.tool-in'), q('[data-example]'));
+  const fold = q<HTMLDetailsElement>('[data-fold]');
   salary.set(80000);
+  // The likely province from the time zone and language (never sent anywhere); the picker is on screen
+  const startProvince = guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language);
+  prov.value = startProvince;
   const you = readProfile();
   if (you.income !== undefined) {
     salary.set(you.income);
     if (you.province) prov.value = you.province;
-    filledNote(youNote, 'Filled in with what you entered earlier in this visit. It stays on this device.', () => { salary.set(80000); prov.value = 'ON'; render(); });
+    chip.hide();
+    filledNote(youNote, 'Filled in with what you entered earlier in this visit. It stays on this device.', () => { salary.set(80000); prov.value = startProvince; chip.show(); render(); });
   }
   function render() {
     const province = prov.value as Province;
@@ -132,6 +148,7 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
     rrspNote.textContent = over + (put > max
       ? `This assumes you have ${fmt$(put)} of RRSP room. One year adds ${fmt$(max)} at most, so that much only fits with room you haven’t used from earlier years.`
       : `This assumes you have ${fmt$(put)} of RRSP room. Your limit is on your Notice of Assessment.`);
+    recapFold(fold, put > 0 ? [`RRSP ${fmt$(put)}`] : []);
     set('avg', s ? fmtPct((fed + pr + cpp + ei + qpip) / s) : '0%');
     set('marg', fmtPct(marginalRate({ ...input, otherIncome: 0 })));
     const tot = s || 1;

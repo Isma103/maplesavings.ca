@@ -1,7 +1,8 @@
 ---
 // One input of the savings calculator. The calculator shows a beginner the two or three fields that
-// change the answer most and keeps the rest under "More options", in an order that depends on the
-// page (SavingsCalculator.astro); each field is written once here so both places stay identical.
+// change the answer most and keeps the rest in a fold ("More options", or on a province page "Lower it
+// with an RRSP or FHSA"), in an order that depends on the page (SavingsCalculator.astro). Each field is
+// written once here so every page gets the same one. Labels and hints fit on one line at 390px.
 import { PROVINCES, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
 interface Props {
   name: 'income' | 'rrsp' | 'room' | 'fhsa' | 'province' | 'year' | 'other' | 'withheld';
@@ -9,19 +10,23 @@ interface Props {
   /** FHSA field: on the FHSA calculator the account is the page's subject, so it has no on/off switch. */
   fixed?: boolean;
   fhsaOn?: boolean;
+  /** The field is the second account on a page about the other one ("Also into an RRSP"). */
+  also?: boolean;
+  /** Province picker on a province page: say which province the page opens on. */
+  pageProvince?: Province;
 }
-const { name, province = 'ON', fixed = false, fhsaOn = false } = Astro.props;
+const { name, province = 'ON', fixed = false, fhsaOn = false, also = false, pageProvince } = Astro.props;
 ---
 {name === 'income' && (
   <div class="field">
-    <label class="field-label" for="c-income">What you earn in a year <span class="field-hint">from a job, before tax</span></label>
+    <label class="field-label" for="c-income">What you earn in a year <span class="field-hint">before tax</span></label>
     <div class="money-input"><input class="input" id="c-income" name="income" inputmode="numeric" autocomplete="off" placeholder="For example 60,000" /></div>
     <input class="range" type="range" min="0" max="300000" step="1000" aria-label="Income slider" data-for="c-income" />
   </div>
 )}
 {name === 'rrsp' && (
   <div class="field">
-    <label class="field-label" for="c-rrsp">Into your RRSP <span class="field-hint" data-rrsp-hint>up to your deduction limit</span></label>
+    <label class="field-label" for="c-rrsp">{also ? 'Also into an RRSP' : 'Into your RRSP'} <span class="field-hint" data-rrsp-hint>{also ? 'optional' : 'up to your limit'}</span></label>
     <div class="money-input"><input class="input" id="c-rrsp" name="rrsp" inputmode="numeric" autocomplete="off" /></div>
     <input class="range" type="range" min="0" max="35000" step="250" aria-label="RRSP contribution slider" data-for="c-rrsp" />
     <p class="field-note" data-note="rrsp" role="status" hidden></p>
@@ -36,9 +41,9 @@ const { name, province = 'ON', fixed = false, fhsaOn = false } = Astro.props;
 )}
 {name === 'fhsa' && (
   <div class:list={['field fhsa-field', { 'fhsa-fixed': fixed }]} data-fhsa-wrap>
-    <label class="switch" hidden={fixed}><input type="checkbox" name="fhsaOn" checked={fhsaOn} /> I’m saving for a first home (FHSA)</label>
+    <label class="switch" hidden={fixed}><input type="checkbox" name="fhsaOn" checked={fhsaOn} /> {also ? 'I’m also saving for a first home (FHSA)' : 'I’m saving for a first home (FHSA)'}</label>
     <div class="fhsa-inner">
-      <label class="field-label" for="c-fhsa">Into your FHSA <span class="field-hint">$8,000 a year, up to $16,000 with unused room</span></label>
+      <label class="field-label" for="c-fhsa">Into your FHSA <span class="field-hint">up to $8,000 a year</span></label>
       <div class="money-input"><input class="input" id="c-fhsa" name="fhsa" inputmode="numeric" autocomplete="off" /></div>
       <input class="range" type="range" min="0" max="16000" step="250" aria-label="FHSA contribution slider" data-for="c-fhsa" />
       <p class="field-note" data-note="fhsa" role="status" hidden>More than $8,000 only fits if your FHSA was open before this year and has unused room carried forward. A new FHSA has $8,000 of room.</p>
@@ -48,7 +53,7 @@ const { name, province = 'ON', fixed = false, fhsaOn = false } = Astro.props;
 )}
 {name === 'province' && (
   <div class="field">
-    <label class="field-label" for="c-province">Province or territory</label>
+    <label class="field-label" for="c-province">Province or territory {pageProvince && <span class="field-hint">this page opens on {PROVINCE_NAMES[pageProvince]}</span>}</label>
     <select class="select" id="c-province" name="province">
       {PROVINCES.map((p) => <option value={p} selected={p === province}>{PROVINCE_NAMES[p]}</option>)}
     </select>
@@ -65,13 +70,13 @@ const { name, province = 'ON', fixed = false, fhsaOn = false } = Astro.props;
 )}
 {name === 'other' && (
   <div class="field">
-    <label class="field-label" for="c-other">Other taxable income <span class="field-hint">interest, rental, side work</span></label>
+    <label class="field-label" for="c-other">Other taxable income <span class="field-hint">interest, rent, side work</span></label>
     <div class="money-input"><input class="input" id="c-other" name="other" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
   </div>
 )}
 {name === 'withheld' && (
   <div class="field">
-    <label class="field-label" for="c-withheld">Income tax already taken off your pay <span class="field-hint">box 22 of your T4, to see your refund</span></label>
+    <label class="field-label" for="c-withheld">Tax already taken off your pay <span class="field-hint">T4 box 22</span></label>
     <div class="money-input"><input class="input" id="c-withheld" name="withheld" inputmode="numeric" autocomplete="off" placeholder="Optional" /></div>
   </div>
 )}

@@ -6,8 +6,9 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
 const money = (label: string, id: string, hint = '', ph = '0') => ({ label, id, hint, ph });
+// Named after what people recognise on their slips; the hint says what is inside while the fold is closed
 const groups = [
-  { title: 'Other income', fields: [
+  { id: 'income', title: 'Other income', hint: 'side work, pension, benefits, investments', fields: [
     money('Self-employment income (net)', 'selfEmployment', 'after business expenses'),
     money('Pension income', 'pension', 'workplace pension, RRIF, annuity'),
     money('CPP/QPP, OAS and EI benefits', 'governmentBenefits'),
@@ -17,12 +18,12 @@ const groups = [
     money('Eligible Canadian dividends', 'eligibleDividends', 'actual amount, T5 box 24'),
     money('Capital gains', 'capitalGains', 'the full gain; half is taxed'),
   ] },
-  { title: 'Deductions', fields: [
+  { id: 'deductions', title: 'RRSP, FHSA and other deductions', hint: '', fields: [
     money('RRSP contributions', 'rrsp', 'up to your deduction limit'),
     money('FHSA contributions', 'fhsa', 'deposits you made, not transfers from an RRSP'),
     money('Union dues, child care and moving expenses', 'otherDeductions'),
   ] },
-  { title: 'Credits', fields: [
+  { id: 'credits', title: 'Tuition, medical and donations', hint: 'and 65 or older, disability', fields: [
     money('Tuition fees', 'tuition', 'T2202'),
     money('Medical expenses', 'medical', 'for you and your family'),
     money('Charitable donations', 'donations'),
@@ -31,7 +32,7 @@ const groups = [
 const faq = [
   { q: 'How is my tax refund calculated?', a: '<p>Your refund is the income tax already deducted from your pay or pension (box 22 of your T4 and similar boxes) minus the tax you actually owe for the year. If more was withheld than you owe, you get the difference back; if less, you have a balance owing. Self-employed people owe CPP or QPP on their earnings as well.</p>' },
   { q: 'When will I get my 2026 refund?', a: '<p>The CRA usually issues a refund within about two weeks of an electronic return filed with direct deposit, and later for paper returns. The 2026 return is due April 30, 2027, or June 15, 2027 if you or your spouse are self-employed (any balance owing is still due April 30).</p>' },
-  { q: 'Why is my refund smaller than my RRSP saving?', a: '<p>The RRSP lowers the tax you owe. Your refund also depends on how much your employer withheld. If too little was withheld during the year, part of the RRSP saving goes toward covering that shortfall.</p>' },
+  { q: 'Why is my refund smaller than my RRSP saving?', a: '<p>The RRSP lowers the tax you owe. Your refund also depends on how much your employer withheld. If too little was withheld during the year, part of the RRSP saving goes toward covering that shortfall. <a href="/blog/rrsp-tax-refund/">How much an RRSP deposit saves, by income</a>.</p>' },
   { q: 'What does this estimator leave out?', a: '<p>Spousal and dependant credits, the GST/HST credit and other benefits, most provincial-only credits, foreign tax credits, non-eligible dividends and the alternative minimum tax. Provincial age, pension, disability and medical credits are approximated with the federal amounts. Use it as a close estimate, then confirm with your return.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
@@ -40,14 +41,13 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
 <Base title="Tax Refund Calculator Canada 2026" description={APP_DESC} schema={[faqSchema, appLd('Tax refund estimator', '/tax-refund/', APP_DESC)]} crumbs={calcCrumbs('Tax refund estimator')} world="maple">
   <Masthead crumbs={calcCrumbs('Tax refund estimator')}>
     <Fragment slot="title">Tax refund estimator <span class="yr">2026</span></Fragment>
-    Enter what’s on your slips and see whether you’re getting money back or owe a balance, before you file. Start with your pay and the tax already taken off it; add the rest only if it applies to you.
+    See whether you’ll get money back or owe a balance, before you file.
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
       <div class="tool" data-refund>
         <form class="tool-in" novalidate aria-label="Your tax situation">
-          <p class="you-note" data-you>This opens with an example. Change the numbers to make it yours; they stay on this device.</p>
-          <div class="tool-row">
+          <div class="tool-row tool-row-fixed">
             <div class="field">
               <label class="field-label" for="f-province">Province or territory</label>
               <select class="select" id="f-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select>
@@ -62,12 +62,12 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
             <div class="money-input"><input class="input" id="f-employment" data-f="employment" inputmode="numeric" placeholder="For example 75,000" autocomplete="off" /></div>
           </div>
           <div class="field">
-            <label class="field-label" for="f-withheld">Income tax already taken off <span class="field-hint">T4 box 22, plus other slips and instalments</span></label>
+            <label class="field-label" for="f-withheld">Tax already taken off <span class="field-hint">T4 box 22, other slips</span></label>
             <div class="money-input"><input class="input" id="f-withheld" data-f="withheld" inputmode="numeric" placeholder="For example 14,000" autocomplete="off" /></div>
           </div>
           {groups.map((g) => (
-            <details class="reveal tool-more">
-              <summary>{g.title}</summary>
+            <details class="reveal tool-more" data-fold>
+              <summary><span>{g.title}<span class="field-hint" data-recap data-empty={g.hint}>{g.hint}</span></span></summary>
               <div>
                 {g.fields.map((f) => (
                   <div class="field">
@@ -76,7 +76,7 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
                     {(f.id === 'rrsp' || f.id === 'fhsa') && <p class="field-note" data-n={f.id} role="status" hidden></p>}
                   </div>
                 ))}
-                {g.title === 'Credits' && (
+                {g.id === 'credits' && (
                   <div class="checks">
                     <label class="switch"><input type="checkbox" data-c="age65" /> 65 or older by December 31</label>
                     <label class="switch"><input type="checkbox" data-c="disability" /> Approved for the disability tax credit</label>
@@ -85,32 +85,38 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
               </div>
             </details>
           ))}
+          <p class="you-note" data-you hidden></p>
         </form>
 
         <section class="slip tool-out tr-out" aria-live="polite" aria-label="Your estimate">
+          <span class="chip res-example" data-example>Example</span>
           <p class="slip-label" data-o="label">Estimated refund</p>
           <p class="slip-big" data-o="amount">$0</p>
           <p class="slip-sub" data-o="sub"></p>
           <dl class="sum">
-            <div class="sum-row"><dt>Total income</dt><dd data-o="total">$0</dd></div>
-            <div class="sum-row"><dt>Income after deductions, including part of your CPP or QPP</dt><dd data-o="net">$0</dd></div>
-            <div class="sum-row is-gap"><dt>Federal income tax</dt><dd data-o="fed">$0</dd></div>
-            <div class="sum-row"><dt><span data-o="provName">Provincial</span> income tax</dt><dd data-o="prov">$0</dd></div>
-            <div class="sum-row" data-o-row="se" hidden><dt>CPP/QPP on self-employment</dt><dd data-o="se">$0</dd></div>
-            <div class="sum-row is-total"><dt>Owed for the year</dt><dd data-o="owed">$0</dd></div>
+            <div class="sum-row"><dt>Owed for the year</dt><dd data-o="owed">$0</dd></div>
             <div class="sum-row" data-o-row="withheld"><dt>Already taken off</dt><dd data-o="withheld">$0</dd></div>
             <div class="sum-row is-total is-mark" data-o-row="result"><dt data-o="resultLabel">Refund</dt><dd data-o="result">$0</dd></div>
           </dl>
-          <dl class="sum tr-rates">
-            <div class="sum-row"><dt>Share of your income that goes to income tax</dt><dd data-o="avg">0%</dd></div>
-            <div class="sum-row"><dt>Tax on your next dollar (marginal rate)</dt><dd data-o="marg">0%</dd></div>
-          </dl>
-          <p class="slip-fine">An estimate for one person filing alone. <a href="/methodology/">What’s included, and what isn’t</a></p>
+          <details class="reveal">
+            <summary>How it’s worked out</summary>
+            <dl class="sum tr-rates">
+              <div class="sum-row"><dt>Total income</dt><dd data-o="total">$0</dd></div>
+              <div class="sum-row"><dt>Income after deductions, including part of your CPP or QPP</dt><dd data-o="net">$0</dd></div>
+              <div class="sum-row is-gap"><dt>Federal income tax</dt><dd data-o="fed">$0</dd></div>
+              <div class="sum-row"><dt><span data-o="provName">Provincial</span> income tax</dt><dd data-o="prov">$0</dd></div>
+              <div class="sum-row" data-o-row="se" hidden><dt>CPP/QPP on self-employment</dt><dd data-o="se">$0</dd></div>
+              <div class="sum-row is-total"><dt>Owed for the year</dt><dd data-o="owed">$0</dd></div>
+              <div class="sum-row is-gap"><dt>Share of your income that goes to income tax</dt><dd data-o="avg">0%</dd></div>
+              <div class="sum-row"><dt>Tax on your next dollar (marginal rate)</dt><dd data-o="marg">0%</dd></div>
+            </dl>
+          </details>
+          <p class="slip-fine">An estimate for one person filing alone. Your numbers stay on this device. <a href="/methodology/">What’s included, and what isn’t</a></p>
         </section>
       </div>
     </div>
   </section>
-  <section class="section sunk"><div class="wrap"><Faq items={faq} title="Refund questions" more={[{ href: '/rrsp-calculator/', label: 'RRSP calculator' }, { href: '/fhsa-calculator/', label: 'FHSA calculator' }, { href: '/blog/how-to-reduce-taxes-canada/', label: 'How to reduce your income tax' }, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' }]} /></div></section>
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title="Refund questions" more={[{ href: '/rrsp-calculator/', label: 'RRSP calculator' }, { href: '/blog/rrsp-tax-refund/', label: 'How much tax an RRSP gets you back' }, { href: '/fhsa-calculator/', label: 'FHSA calculator' }, { href: '/blog/how-to-reduce-taxes-canada/', label: 'How to reduce your income tax' }, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' }]} /></div></section>
   <CtaBand title="Turn next year’s refund into a bigger one" body="RRSP and FHSA contributions are the most common way to cut your tax bill. Opening the account comes first." />
 </Base>
 
@@ -121,8 +127,9 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
   import { FHSA_LIMITS } from '../lib/fhsa';
   import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
   import { mountPeek } from '../scripts/peek';
-  import { readProfile, writeProfile } from '../lib/profile';
+  import { guessProvince, readProfile, writeProfile } from '../lib/profile';
   import { filledNote } from '../scripts/you-note';
+  import { exampleChip, recapFold } from '../scripts/folds';
   const root = document.querySelector<HTMLElement>('[data-refund]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
@@ -130,14 +137,20 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
   const peek = mountPeek(q('.tool-in'), q('.tr-out'));
   const provEl = q<HTMLSelectElement>('#f-province');
   const youNote = q('[data-you]');
+  const chip = exampleChip(q('.tool-in'), q('[data-example]'));
+  // The likely province from the time zone and language (never sent anywhere); the picker is on screen
+  const startProvince = guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language);
+  provEl.value = startProvince;
   const you = readProfile();
   if (you.income !== undefined) {
     q<HTMLInputElement>('[data-f="employment"]').value = groupDigits(you.income) || '0';
     if (you.province) provEl.value = you.province;
+    chip.hide();
     filledNote(youNote, 'Your income and province are filled in from earlier in this visit. Add the tax already taken off your pay to see your refund.', () => {
       q<HTMLInputElement>('[data-f="employment"]').value = '75,000';
       q<HTMLInputElement>('[data-f="withheld"]').value = '14,000';
-      provEl.value = 'ON';
+      provEl.value = startProvince;
+      chip.show();
       ready = false; render(); ready = true; // show the example without saving it as theirs
     });
   } else {
@@ -166,6 +179,11 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
     const fhsaCut = num('fhsa') > fhsaMost(year);
     note('fhsa', fhsaCut ? `FHSAs began in ${FHSA_LIMITS.firstYear}, so no one can have put more than ${fmt$(fhsaMost(year))} into one by the end of ${year}. That is the most that can be deducted for ${year}, so we’ve used ${fmt$(fhsaMost(year))}.`
       : input.fhsa > lim.fhsaAnnual ? `More than ${fmt$(lim.fhsaAnnual)} needs unused FHSA room carried forward from an earlier year (up to ${fmt$(lim.fhsaAnnual + lim.fhsaCarryForwardMax)} in one year), or deposits from earlier years that you haven’t claimed yet.` : '', fhsaCut);
+    // Each closed fold says how many of its lines are filled in
+    root.querySelectorAll<HTMLDetailsElement>('[data-fold]').forEach((fold) => {
+      const n = [...fold.querySelectorAll<HTMLInputElement>('input')].filter((el) => el.type === 'checkbox' ? el.checked : parseMoney(el.value) > 0).length;
+      recapFold(fold, n ? [`${n} added`] : []);
+    });
     const r = estimateRefund(input);
     // Round each line once; every total on the slip is the sum of the rounded lines above it.
     const fed = Math.round(r.federalTax), prov = Math.round(r.provincialTax), se = Math.round(r.selfEmployedCpp);
@@ -210,5 +228,5 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
   .tr-out { display: grid; gap: var(--s3); }
   .tr-out .slip-big { margin: 0; }
   :global(.owing) .tr-out .slip-big { color: var(--maple-ink); }
-  .tr-rates { font-size: var(--fs-sm); padding-top: var(--s3); border-top: 1px solid var(--line); }
+  .tr-rates { font-size: var(--fs-sm); }
 </style>

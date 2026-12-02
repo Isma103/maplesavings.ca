@@ -58,9 +58,9 @@ const titleName = code === 'NL' ? 'Newfoundland' : name.replace(' and ', ' & ');
 >
   <Masthead crumbs={crumbs}>
     <Fragment slot="title">{name} income tax calculator <span class="yr">2026</span></Fragment>
-    {note.intro}
+    Your 2026 income tax in {name}, and the tax on your next dollar.
   </Masthead>
-  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator province={code} lead="tax" /></div></section>
+  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator province={code} lead="tax" rrsp={0} /></div></section>
 
   <section class="section sunk">
     <div class="wrap two">
@@ -92,6 +92,7 @@ const titleName = code === 'NL' ? 'Newfoundland' : name.replace(' and ', ' & ');
   <section class="section-tight">
     <div class="wrap wrap-narrow stack">
       <h2>What’s specific to {name}</h2>
+      <p>{note.intro}</p>
       <ul class="notes">{note.notes.map((n) => <li>{n}</li>)}</ul>
       <p class="small muted">Want the full picture, including CPP or QPP and EI? Try the <a href="/take-home-pay/">take-home pay calculator</a> or the <a href="/tax-refund/">tax refund estimator</a>.</p>
     </div>

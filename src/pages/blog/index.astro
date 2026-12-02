@@ -2,9 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import Masthead from '../../components/Masthead.astro';
 import { UPDATED, longDate } from '../../lib/updated';
+import { DEADLINES } from '../../lib/tax/params';
 const jsonDates = import.meta.glob<{ default: { updated?: string } }>('../../content/pages/blog__*.json', { eager: true });
 const dateOf = (href: string) => UPDATED[href] ?? Object.entries(jsonDates).find(([k]) => href.includes(k.match(/blog__(.+).json$/)![1]))?.[1].default.updated;
 const guides = [
+  { href: '/blog/rrsp-deadline/', title: 'The RRSP deadline, explained', blurb: `What has to happen by ${DEADLINES.rrsp.label.replace(/, \d{4}$/, '')}, which tax year a deposit counts for, and what happens if you miss it.` },
+  { href: '/blog/rrsp-tax-refund/', title: 'How much tax an RRSP gets you back', blurb: 'What a deposit saves at your income, in every province, and why your refund can be different.' },
   { href: '/blog/fhsa-deadline/', title: 'The FHSA deadline, explained', blurb: 'What has to happen by December 31, why opening the account early gives you room, and what happens if you miss it.' },
   { href: '/blog/rrsp-tfsa-fhsa-limits/', title: 'RRSP, TFSA and FHSA limits', blurb: 'This year’s and next year’s limits for all three accounts, and the deadlines for this tax year, in one table.' },
   { href: '/blog/tax-brackets-canada-2026/', title: 'Canada tax brackets 2026', blurb: 'Every federal, provincial and territorial rate for 2026, with the top combined rate in each province.' },
