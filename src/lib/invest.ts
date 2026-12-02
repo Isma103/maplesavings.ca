@@ -27,20 +27,26 @@ export function effectiveMonthlyRate(annualRate: number, compound: Compound) {
   return Math.pow(1 + annualRate / n, n / 12) - 1;
 }
 
-export function simulate(p: InvestParams & { totalMonths: number }): SimResult {
+/**
+ * @param p.yearlyCaps the most that can be deposited in each year (index 0 is the first year), for an
+ *   account with contribution room. Deposits in a year stop once its cap is reached; the balance
+ *   keeps earning. Years past the end of the list take nothing. Omit for no limit.
+ */
+export function simulate(p: InvestParams & { totalMonths: number; yearlyCaps?: readonly number[] }): SimResult {
   const r = effectiveMonthlyRate(p.annualRate, p.compoundFreq);
   let balance = p.startingAmount, totalContributions = 0, totalInterest = 0;
   const yearly: Row[] = [];
   const months = Math.max(0, Math.round(p.totalMonths));
   for (let m = 1; m <= months; m++) {
+    const y = Math.ceil(m / 12);
+    const row = yearly[y - 1] ?? (yearly[y - 1] = { year: y, deposit: 0, interest: 0, balance: 0 });
     const contribMonth = p.contributionFreq === 'annually' ? m % 12 === 0 : true;
-    const deposit = contribMonth && p.contributionAmount > 0 ? p.contributionAmount : 0;
+    let deposit = contribMonth && p.contributionAmount > 0 ? p.contributionAmount : 0;
+    if (p.yearlyCaps && deposit) deposit = Math.min(deposit, Math.max(0, (p.yearlyCaps[y - 1] ?? 0) - row.deposit));
     if (p.contributionTiming === 'beginning' && deposit) { balance += deposit; totalContributions += deposit; }
     const interest = balance * r;
     balance += interest; totalInterest += interest;
     if (p.contributionTiming === 'end' && deposit) { balance += deposit; totalContributions += deposit; }
-    const y = Math.ceil(m / 12);
-    const row = yearly[y - 1] ?? (yearly[y - 1] = { year: y, deposit: 0, interest: 0, balance: 0 });
     row.deposit += deposit; row.interest += interest; row.balance = balance;
   }
   return { endBalance: balance, startingAmount: p.startingAmount, totalContributions, totalInterest, yearly };

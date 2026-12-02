@@ -109,7 +109,7 @@ export function initPlanner(root: HTMLElement) {
     return {
       goal: s.goal, ownedRecently: s.goal === 'home' ? s.owned === 'yes' : undefined, income: s.income, province: s.province,
       amount: s.cadence === 'month' ? s.entered * 12 : s.entered, cadence: s.cadence, entered: s.entered,
-      fhsaRoom: s.goal === 'home' ? s.fhsaRoom : undefined, rrspRoom: s.goal === 'home' ? undefined : s.rrspRoom, horizon: s.horizon, now: new Date(),
+      fhsaRoom: s.goal === 'home' ? s.fhsaRoom : undefined, rrspRoom: s.goal === 'home' ? undefined : s.rrspRoom, birthYear: s.birthYear, horizon: s.horizon, now: new Date(),
     };
   }
 

@@ -1,10 +1,12 @@
 // Turns a Plan into the words and figures the page shows. Pure (no DOM), so the same function
 // renders the example at build time and every change in the browser, and it is unit-tested
 // (tests/plan-view.test.ts): every sum on screen has to add up to the dollar.
-import { buildPlan, projectSavings, GROWTH_RATES, type Cadence, type Goal, type Plan, type PlanInput, type Projection } from './plan';
+import { buildPlan, projectSavings, roomRule, rrspNewRoom, GROWTH_RATES, type Cadence, type Goal, type Plan, type PlanInput, type Projection } from './plan';
 import { PROVINCE_NAMES } from './tax/engine';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from './tax/params';
-import { tfsaRoom, TFSA_FIRST_YEAR } from './tfsa';
+import { TFSA_FIRST_YEAR } from './tfsa';
+
+export { tfsaRoomFromBirthYear } from './plan';
 
 export type AccountWorld = 'sun' | 'pine' | 'lake';
 
@@ -63,13 +65,6 @@ export const HORIZONS: Record<Goal, { options: number[]; start: number }> = {
   flex: { options: [5, 10, 20], start: 10 },
 };
 
-/** TFSA room for someone who has lived in Canada since 18 and never contributed. Null when the year is not usable. */
-export function tfsaRoomFromBirthYear(birthYear: number): { room: number; since: number } | null {
-  if (!Number.isFinite(birthYear) || birthYear < 1900 || birthYear > CURRENT_YEAR) return null;
-  const r = tfsaRoom({ year: CURRENT_YEAR, birthYear, contributed: 0, withdrawnBefore: 0, withdrawnThisYear: 0 });
-  return r.eligible ? { room: r.room, since: r.startYear } : { room: 0, since: r.startYear };
-}
-
 export function planView(input: ViewInput): PlanView {
   const plan = buildPlan(input);
   const Y = CURRENT_YEAR;
@@ -91,6 +86,9 @@ export function planView(input: ViewInput): PlanView {
   const full = { fhsa: 'First Home Savings Account', rrsp: 'Registered Retirement Savings Plan', tfsa: 'Tax-Free Savings Account' }[lead];
   const an = lead === 'tfsa' ? 'a' : 'an';
   const putIn = monthly ? `You put in (${money(entered)} a month)` : 'You put in';
+  /** Room holds part of the amount back this year, so nothing below may tell the saver to put all of it in. */
+  const held = leadAmt < A;
+  const under18 = lead === 'tfsa' && plan.tfsaSince !== null && plan.tfsaSince > Y;
   const extras: Extra[] = [];
 
   let title = `Start with ${an} ${code}`;
@@ -199,20 +197,29 @@ export function planView(input: ViewInput): PlanView {
     big = '$0';
     bigNote = 'None while they grow and none when you take them out, as long as you stay within your room.';
     sum = [
-      { label: putIn, value: money(A) },
+      { label: held ? 'Into your TFSA this year' : putIn, value: money(leadAmt) },
       { label: 'Tax break today', value: '$0' },
       { label: 'Canadian tax on what it earns', value: '$0', tone: 'mark' },
       { label: 'Tax when you take it out', value: '$0' },
     ];
+    if (under18) title = 'Start with a TFSA when you turn 18';
     timing = 'A TFSA doesn’t lower your tax today. Its advantage comes later: what your savings earn stays yours.';
     if (!plan.noTax && !plan.rrspFull && plan.rrspSave > 0) {
       extras.push({
         title: plan.kind === 'compare' ? 'What an RRSP would do instead' : 'Want a tax break today instead?',
-        text: `${plan.rrspAmt < A ? `Putting ${money(plan.rrspAmt)} of it in an RRSP (your limit)` : `Putting the same ${money(plan.rrspAmt)} in an RRSP`} would take about ${money(plan.rrspSave)} off this year’s tax${plan.rrspRoomKnown ? '' : ', if you have the room'}. The trade: that money is meant for retirement and is taxed when it comes out.`,
+        text: `${plan.rrspAmt < A ? `Putting ${money(plan.rrspAmt)} of it in an RRSP (your limit)` : held ? `Putting all ${money(plan.rrspAmt)} in an RRSP instead` : `Putting the same ${money(plan.rrspAmt)} in an RRSP`} would take about ${money(plan.rrspSave)} off this year’s tax${plan.rrspRoomKnown ? '' : ', if you have the room'}. The trade: that money is meant for retirement and is taxed when it comes out.`,
       });
     }
-    if (A > L.tfsa) {
-      extras.push({ title: `More than ${money(L.tfsa)} a year?`, text: `A TFSA gets ${money(L.tfsa)} of new room for ${Y}. You can put in more only if you have unused room from earlier years, which has been building since ${TFSA_FIRST_YEAR} or the year you turned 18, whichever is later.` });
+    // More than the TFSA can be seen to take: the rest is named, never silently counted as going in.
+    if (held) {
+      extras.unshift(under18
+        ? { title: 'Not 18 yet', text: `TFSA room starts the year you turn 18, which for you is ${plan.tfsaSince}. Until then a regular savings account can hold what you save.` }
+        : {
+          title: `The other ${money(plan.restAmt)}`,
+          text: plan.tfsaRoomKnown
+            ? `If you’ve never put money in a TFSA, you have about ${money(plan.tfsaRoom)} of room for ${Y}. The rest has to wait for the ${money(PUBLISHED_2027.tfsa)} of new room on January 1, ${Y + 1}, or go in another account. Going over your room is taxed at 1% a month.`
+            : `A TFSA gets ${money(L.tfsa)} of new room for ${Y}. More fits only if you have room you haven’t used from earlier years, which has been building since ${TFSA_FIRST_YEAR} or the year you turned 18, whichever is later. Add the year you were born under “Check your room first” and the plan will count it. Going over your room is taxed at 1% a month.`,
+        });
     }
   }
 
@@ -220,7 +227,9 @@ export function planView(input: ViewInput): PlanView {
   const room: PlanView['room'] = lead === 'fhsa'
     ? { kind: 'fhsa', text: input.fhsaRoom === undefined ? `This assumes a new FHSA, which has ${money(L.fhsaAnnual)} of room for ${Y}.` : `Using the ${money(Math.min(input.fhsaRoom, L.fhsaAnnual + L.fhsaCarryForwardMax))} of FHSA room you entered.` }
     : lead === 'rrsp'
-      ? { kind: 'rrsp', text: plan.rrspRoomKnown ? `Using the RRSP limit you entered.` : `This assumes you have ${money(leadAmt)} of RRSP room. In a first job you may have none yet.` }
+      ? { kind: 'rrsp', text: plan.rrspRoomKnown ? `Using the RRSP limit you entered.` : leadAmt > L.rrspDollar
+        ? `This assumes you have ${money(leadAmt)} of RRSP room. One year adds ${money(L.rrspDollar)} at most, so that much only fits if you have room you haven’t used from earlier years.`
+        : `This assumes you have ${money(leadAmt)} of RRSP room. In a first job you may have none yet.` }
       : { kind: 'tfsa', text: `You can put in ${money(L.tfsa)} for ${Y}, plus any room you haven’t used since ${TFSA_FIRST_YEAR} or the year you turned 18, whichever is later.` };
 
   // Route: the same journey for everyone with this account, with the real dates.
@@ -231,8 +240,8 @@ export function planView(input: ViewInput): PlanView {
     route = [
       { kind: 'now', when: 'First', title: 'Open an FHSA', text: 'Free at any bank or investing app, in a few minutes online. You’ll need your Social Insurance Number and a photo ID. Your room starts the year you open it, even before you put money in.' },
       fhsaOpen
-        ? { kind: 'date', when: `By ${shortDate(DEADLINES.fhsa.date)}`, title: monthly ? `Put in what you can for ${Y}` : `Put in ${money(leadAmt)}`, text: `Only what’s in by ${DEADLINES.fhsa.label} counts on your ${Y} return. The FHSA has no extra time in the new year${monthly ? '; later deposits count for the year after' : ''}.` }
-        : { kind: 'date', when: 'This year', title: monthly ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: 'Deposits count for the calendar year they’re made in. The FHSA has no extra time in the new year.' },
+        ? { kind: 'date', when: `By ${shortDate(DEADLINES.fhsa.date)}`, title: !monthly ? `Put in ${money(leadAmt)}` : held ? `Put in up to ${money(leadAmt)} for ${Y}` : `Put in what you can for ${Y}`, text: `Only what’s in by ${DEADLINES.fhsa.label} counts on your ${Y} return. The FHSA has no extra time in the new year${monthly ? '; later deposits count for the year after' : ''}.` }
+        : { kind: 'date', when: 'This year', title: monthly && !held ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: 'Deposits count for the calendar year they’re made in. The FHSA has no extra time in the new year.' },
       { kind: 'date', when: 'At tax time', title: 'Claim it when you file', text: `Line 20805 of your return; tax software asks for it. ${arrives}${quebec}` },
       { kind: 'dest', when: 'When you buy', title: 'Take it out tax-free', text: 'For a qualifying first home, the money and everything it earned come out with no tax and nothing to repay.' },
     ];
@@ -240,15 +249,15 @@ export function planView(input: ViewInput): PlanView {
     route = [
       { kind: 'now', when: 'First', title: 'Check your room, then open an RRSP', text: 'Your limit is on your latest Notice of Assessment and in CRA My Account. Opening the account is free and takes a few minutes online.' },
       rrspOpen
-        ? { kind: 'date', when: `By ${shortDate(DEADLINES.rrsp.date)}`, title: monthly ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: `Deposits made up to ${DEADLINES.rrsp.label} can be claimed on your ${Y} return.` }
-        : { kind: 'date', when: 'This year', title: monthly ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: 'Deposits in the first 60 days of a year can be claimed on the previous year’s return.' },
+        ? { kind: 'date', when: `By ${shortDate(DEADLINES.rrsp.date)}`, title: monthly && !held ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: `Deposits made up to ${DEADLINES.rrsp.label} can be claimed on your ${Y} return.` }
+        : { kind: 'date', when: 'This year', title: monthly && !held ? `Put in ${money(entered)} a month` : `Put in ${money(leadAmt)}`, text: 'Deposits in the first 60 days of a year can be claimed on the previous year’s return.' },
       { kind: 'date', when: rrspOpen ? `By ${shortDate(DEADLINES.filing.date)}` : 'At tax time', title: 'Claim it when you file', text: `Line 20800 of your return. ${arrives}${quebec}` },
       { kind: 'dest', when: 'In retirement', title: 'Take it out as income', text: 'Withdrawals are taxed as income then, often at a lower rate than the one you’re saving at today.' },
     ];
   } else {
     route = [
       { kind: 'now', when: 'First', title: 'Open a TFSA', text: 'Free at any bank or investing app, in a few minutes online. You’ll need your Social Insurance Number and a photo ID.' },
-      { kind: 'date', when: 'Any time', title: monthly ? `Put in ${money(entered)} a month` : 'Add money when you can', text: `There’s no deadline. The limit is ${money(L.tfsa)} for ${Y} plus room you haven’t used, and ${money(PUBLISHED_2027.tfsa)} more arrives on January 1, ${Y + 1}.` },
+      { kind: 'date', when: under18 ? `From ${plan.tfsaSince}` : 'Any time', title: under18 ? 'Add money once you have room' : held ? `Put in up to ${money(leadAmt)} this year` : monthly ? `Put in ${money(entered)} a month` : 'Add money when you can', text: `There’s no deadline. The limit is ${money(L.tfsa)} for ${Y} plus room you haven’t used, and ${money(PUBLISHED_2027.tfsa)} more arrives on January 1, ${Y + 1}.` },
       { kind: 'dest', when: 'When you need it', title: 'Take it out tax-free', text: 'No tax and no penalty. What you take out is added back to your room on January 1 of the next year.' },
     ];
   }
@@ -257,23 +266,25 @@ export function planView(input: ViewInput): PlanView {
   // Growth: what regular saving could become, as a range and never as a promise.
   const horizons = HORIZONS[input.goal];
   const horizon = input.horizon && horizons.options.includes(input.horizon) ? input.horizon : horizons.start;
-  const projection = projectSavings(A, input.cadence, horizon);
-  const pct = (r: number) => `${Math.round(r * 100)}%`;
-  const overLifetime = lead === 'fhsa' && leadAmt * horizon > L.fhsaLifetime;
+  // Only deposits the account has room for are counted (src/lib/plan.ts, roomRule), and when that
+  // changes the figures the sentence above the chart says how, not a footnote.
+  const projection = projectSavings(A, input.cadence, horizon, roomRule(input, plan));
+  const said = growthWords({ plan, projection, each, amount: A, years: horizon, hadFhsa: lead === 'fhsa' && input.fhsaRoom !== undefined, income });
   const growth: PlanView['growth'] = {
     title: `If you keep it up for ${horizon} years`,
-    text: A > 0
-      ? `${each} for ${horizon} years is ${money(projection.deposits)} from you. If it earned ${pct(GROWTH_RATES.mid)} a year it would be about ${money(projection.mid)}. At ${pct(GROWTH_RATES.low)} it would be ${money(projection.low)}, and at ${pct(GROWTH_RATES.high)}, ${money(projection.high)}.`
-      : 'Add an amount to see what it could become.',
-    caveat: `These rates are examples, before fees and inflation, not a forecast. Investments can lose value, and returns are never guaranteed.${input.goal === 'home' ? ' Money needed within a few years is often kept somewhere steadier, like a savings account or a GIC, which earns less.' : ''}${overLifetime ? ` An FHSA holds at most ${money(L.fhsaLifetime)} of deposits in total, so later deposits would go in another account.` : ''}`,
+    text: said.text,
+    caveat: `These rates are examples, before fees and inflation, not a forecast. Investments can lose value, and returns are never guaranteed.${input.goal === 'home' ? ' Money needed within a few years is often kept somewhere steadier, like a savings account or a GIC, which earns less.' : ''}${said.note}`,
     horizons: horizons.options,
     horizon,
     projection,
   };
 
   const hash = new URLSearchParams({ p: input.province, i: String(income), r: String(lead === 'rrsp' ? leadAmt : 0), f: String(plan.fhsaAmt), y: String(Y) });
+  // The growth calculator knows nothing about room, so it can only reproduce a picture no limit touched.
   const detail = lead === 'tfsa'
-    ? { href: `/investment-calculator/#${new URLSearchParams({ c: String(entered), f: input.cadence, y: String(horizon), r: String(GROWTH_RATES.mid * 100) })}`, label: 'Try other amounts and returns' }
+    ? projection.capped
+      ? { href: '/tfsa-calculator/', label: 'Work out your exact TFSA room' }
+      : { href: `/investment-calculator/#${new URLSearchParams({ c: String(entered), f: input.cadence, y: String(horizon), r: String(GROWTH_RATES.mid * 100) })}`, label: 'Try other amounts and returns' }
     : { href: `${lead === 'fhsa' ? '/fhsa-calculator/' : '/rrsp-calculator/'}#${hash}`, label: 'See the full breakdown' };
 
   return {
@@ -287,6 +298,83 @@ export function planView(input: ViewInput): PlanView {
         ? `Your plan: ${title}. You don’t pay income tax this year, so the deduction can wait for a later year.`
         : `Your plan: ${title}. Estimated income tax you would no longer pay: ${money(leadSave)}${lead === 'rrsp' && !plan.rrspRoomKnown ? ', if you have the RRSP room' : ''}.`,
   };
+}
+
+/**
+ * The sentence above the growth chart, and anything it assumes (for the fine print under it).
+ * Every figure comes from the projection, whose deposits already stop where the account's room
+ * does, so the words can never promise more than the chart draws.
+ */
+function growthWords(a: { plan: Plan; projection: Projection; each: string; amount: number; years: number; hadFhsa: boolean; income: number }): { text: string; note: string } {
+  const { plan, projection: p, each, amount: A, years: n } = a;
+  const Y = CURRENT_YEAR;
+  const L = PARAMS[Y].limits;
+  const pct = (r: number) => `${Math.round(r * 100)}%`;
+  const d = p.byYear;
+  const total = Math.round(p.deposits);
+  const outcome = (after: boolean) => `If it earned ${pct(GROWTH_RATES.mid)} a year it would be about ${money(p.mid)}${after ? ` after ${n} years` : ''}. At ${pct(GROWTH_RATES.low)} it would be ${money(p.low)}, and at ${pct(GROWTH_RATES.high)}, ${money(p.high)}.`;
+  const earlier = a.hadFhsa ? ` This counts only these deposits toward the FHSA’s ${money(L.fhsaLifetime)} lifetime limit. What you put in before counts too, so you may reach it sooner.` : '';
+  if (A <= 0) return { text: 'Add an amount to see what it could become.', note: '' };
+
+  if (plan.lead === 'fhsa') {
+    let cum = 0;
+    let fullAt = 0; // the year the lifetime limit is reached, counted from 1
+    d.forEach((x, i) => { cum += x; if (!fullAt && cum >= L.fhsaLifetime) fullAt = i + 1; });
+    if (!p.capped) {
+      return { text: `${each} for ${n} years is ${money(total)} from you${fullAt ? ', the most an FHSA takes in a lifetime' : ''}. ${outcome(false)}`, note: earlier };
+    }
+    // The years before the lifetime limit ends them (its last, smaller deposit aside)
+    const last = fullAt || n;
+    const steady = d.slice(0, last > 1 && d[last - 1] < d[last - 2] ? last - 1 : last);
+    const c = steady[steady.length - 1];
+    const even = steady.every((x) => x === c);
+    const thenEven = steady.length > 1 && steady.slice(1).every((x) => x === c);
+    const lifetimeBites = fullAt > 0 && (fullAt < n || d[fullAt - 1] < c);
+    const perYear = even
+      ? c < A ? `Of your ${each}, an FHSA takes ${money(c)} a year. ` : ''
+      : thenEven
+        ? `This picture puts ${money(steady[0])} in your FHSA this year and ${money(c)} a year after that. `
+        : `This picture counts only what an FHSA has room for each year: ${money(L.fhsaAnnual)}, plus up to ${money(L.fhsaCarryForwardMax)} of room left unused the year before. `;
+    if (lifetimeBites) {
+      const who = perYear ? 'That' : each;
+      const sooner = a.hadFhsa ? ', or sooner if you have already put money in' : '';
+      return {
+        text: `${perYear}${who} reaches the FHSA’s ${money(L.fhsaLifetime)} lifetime limit in year ${fullAt}${sooner}, so the deposits stop there${fullAt < n ? ' and the money keeps growing' : ''}. ${outcome(fullAt < n)}${fullAt < n ? ` What you save after year ${fullAt} would go in another account.` : ''}`,
+        note: '',
+      };
+    }
+    return { text: `${perYear}Over ${n} years that is ${money(total)} from you${fullAt ? ', the most an FHSA takes in a lifetime' : ''}. ${outcome(false)}`, note: earlier };
+  }
+
+  if (!p.capped) return { text: `${each} for ${n} years is ${money(total)} from you. ${outcome(false)}`, note: '' };
+
+  // An RRSP or a TFSA with less room than the plan asks for: say what the room is, then what is counted.
+  const under18 = plan.lead === 'tfsa' && plan.tfsaSince !== null && plan.tfsaSince > Y;
+  const rule = plan.lead === 'rrsp'
+    ? `New RRSP room each year is 18% of what you earned the year before, up to a yearly maximum: about ${money(rrspNewRoom(a.income))} at your income.`
+    : under18
+      ? `TFSA room starts the year you turn 18, which for you is ${plan.tfsaSince}.`
+      : plan.tfsaRoomKnown
+        ? `If you’ve never put money in a TFSA, you have about ${money(plan.tfsaRoom)} of room for ${Y}, and ${money(PUBLISHED_2027.tfsa)} more arrives on January 1, ${Y + 1}.`
+        : `A TFSA gets ${money(L.tfsa)} of new room for ${Y} and ${money(PUBLISHED_2027.tfsa)} for ${Y + 1}. Earlier room you haven’t used fits too, but the plan can’t count it without the year you were born.`;
+  const note = plan.lead === 'rrsp'
+    ? ' It assumes your pay stays the same, with no workplace pension, and uses the latest published maximum for later years.'
+    : ' Later years use the latest published TFSA limit.';
+  if (total <= 0) return { text: `${rule} So nothing goes in during these ${n} years.`, note: '' };
+
+  const c = d[d.length - 1];
+  const thenEven = n > 1 && d.slice(1).every((x) => x === c) && d[0] !== c;
+  const full = d.findIndex((x) => x < A); // years that take the whole amount before the room runs short
+  let counted: string;
+  if (thenEven) {
+    const first = plan.lead === 'rrsp' && !plan.rrspRoomKnown ? ', if you have the room,' : plan.lead === 'rrsp' && d[0] < A ? ' (your limit)' : '';
+    counted = `So this picture puts in ${money(d[0])} this year${first} and ${money(c)} a year after that: ${money(total)} from you over ${n} years.`;
+  } else if (full >= 1) {
+    counted = `Your ${each} fits for the first ${full === 1 ? 'year' : `${full} years`}. After that this picture adds only what your room allows: ${money(total)} from you over ${n} years.`;
+  } else {
+    counted = `Counting only what fits each year, that is ${money(total)} from you over ${n} years.`;
+  }
+  return { text: `${rule} ${counted} ${outcome(false)}`, note };
 }
 
 function shortDate(iso: string): string {

@@ -2,8 +2,9 @@
 // Pure and framework-free so it is unit-tested (tests/plan.test.ts). All tax figures come from
 // the shared engine; the account logic matches the long-standing quick estimate and account finder.
 import { calculateTax, deductionSavings, marginalRate, statutoryRates, type Province } from './tax/engine';
-import { CURRENT_YEAR, PARAMS } from './tax/params';
+import { CURRENT_YEAR, PARAMS, PUBLISHED_2027 } from './tax/params';
 import { simulate } from './invest';
+import { tfsaRoom as tfsaRoomFor, TFSA_LIMITS } from './tfsa';
 
 export type Goal = 'home' | 'retire' | 'flex';
 export type Cadence = 'month' | 'year';
@@ -26,6 +27,10 @@ export interface PlanInput {
   /** RRSP deduction limit, when known (it is on the Notice of Assessment). Unset means unknown,
    *  so every RRSP figure must be presented as conditional on having the room. */
   rrspRoom?: number;
+  /** Year of birth, when the saver gives it. A TFSA plan then counts the room built up since 18,
+   *  on the assumption that nothing has been put in so far. Unset means only this year's new room
+   *  is counted, because room from earlier years cannot be seen. */
+  birthYear?: number;
 }
 
 export interface Plan {
@@ -37,6 +42,12 @@ export interface Plan {
   /** Saving for retirement, RRSP limit known and nil. */
   rrspFull: boolean;
   rrspRoomKnown: boolean;
+  /** TFSA room the plan counts for this year: the estimate from the birth year, or this year's new room. */
+  tfsaRoom: number;
+  /** The birth year was given, so room from earlier years is counted. */
+  tfsaRoomKnown: boolean;
+  /** First year with TFSA room (the year the saver turns 18, 2009 at the earliest), when the birth year is known. */
+  tfsaSince: number | null;
   noTax: boolean;
   taxBefore: number;
   taxAfter: number;
@@ -74,12 +85,7 @@ export interface Plan {
   leadUnused: boolean;
   /** An RRSP top-up after the FHSA would bring income tax to zero with deduction left over. */
   restUnused: boolean;
-
-  /** Illustration: the amount saved at each year end for 10 years at a hypothetical 5% return. */
-  growth: { years: number; rate: number; deposits: number; value: number };
 }
-
-export const GROWTH_ILLUSTRATION = { years: 10, rate: 0.05 } as const;
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
@@ -100,6 +106,11 @@ export function buildPlan(input: PlanInput): Plan {
   const rrspRoomKnown = input.rrspRoom !== undefined;
   const rrspRoom = rrspRoomKnown ? Math.max(0, input.rrspRoom as number) : Infinity;
   const fhsaFull = fhsaEligible && fhsaRoom <= 0;
+  // A TFSA takes this year's new room for certain. Room from earlier years depends on the saver's
+  // age and history, so it is only counted once the birth year is given.
+  const tfsaEst = input.birthYear === undefined ? null : tfsaRoomFromBirthYear(input.birthYear);
+  const tfsaRoomKnown = tfsaEst !== null;
+  const tfsaRoom = tfsaEst ? tfsaEst.room : L.tfsa;
 
   // Deductible split: FHSA first (up to its room) for an eligible first-home saver, the rest in an RRSP.
   const fhsaAmt = fhsaEligible ? Math.min(amount, fhsaRoom) : 0;
@@ -129,19 +140,13 @@ export function buildPlan(input: PlanInput): Plan {
 
   // What the plan leads with. Only this part is promised in the headline.
   const lead: Lead = kind === 'fhsa' ? 'fhsa' : kind === 'rrsp' ? 'rrsp' : 'tfsa';
-  const leadAmt = lead === 'fhsa' ? fhsaAmt : lead === 'rrsp' ? rrspAmt : amount;
+  const leadAmt = lead === 'fhsa' ? fhsaAmt : lead === 'rrsp' ? rrspAmt : Math.min(amount, tfsaRoom);
   const leadSave = lead === 'fhsa' ? fhsaSave : lead === 'rrsp' ? rrspSave : 0;
   const afterLead = lead === 'tfsa' ? before : calculateTax({ ...base, deductions: leadAmt });
   const leadFedSave = Math.round(before.federal.net - afterLead.federal.net);
 
-  const sim = simulate({
-    startingAmount: 0, contributionAmount: amount, contributionFreq: 'annually', contributionTiming: 'end',
-    annualRate: GROWTH_ILLUSTRATION.rate, compoundFreq: 'annually', years: GROWTH_ILLUSTRATION.years, targetAmount: 0,
-    totalMonths: GROWTH_ILLUSTRATION.years * 12,
-  });
-
   return {
-    kind, fhsaBlocked, fhsaFull, rrspFull, rrspRoomKnown, noTax,
+    kind, fhsaBlocked, fhsaFull, rrspFull, rrspRoomKnown, tfsaRoom, tfsaRoomKnown, tfsaSince: tfsaEst ? tfsaEst.since : null, noTax,
     taxBefore: before.incomeTax,
     taxAfter,
     fhsaAmt, rrspAmt, fhsaSave, rrspSave, taxSaved,
@@ -154,26 +159,112 @@ export function buildPlan(input: PlanInput): Plan {
     restAmt: amount - leadAmt,
     leadUnused: lead !== 'tfsa' && leadAmt > 0 && before.incomeTax - leadSave < 1,
     restUnused: lead === 'fhsa' && rrspAmt > 0 && taxAfter < 1,
-    growth: { years: GROWTH_ILLUSTRATION.years, rate: GROWTH_ILLUSTRATION.rate, deposits: sim.totalContributions, value: sim.endBalance },
   };
+}
+
+/** TFSA room for someone who has lived in Canada since 18 and never contributed. Null when the year is not usable. */
+export function tfsaRoomFromBirthYear(birthYear: number): { room: number; since: number } | null {
+  if (!Number.isFinite(birthYear) || birthYear < 1900 || birthYear > CURRENT_YEAR) return null;
+  const r = tfsaRoomFor({ year: CURRENT_YEAR, birthYear, contributed: 0, withdrawnBefore: 0, withdrawnThisYear: 0 });
+  return r.eligible ? { room: r.room, since: r.startYear } : { room: 0, since: r.startYear };
+}
+
+/**
+ * What an account can take: now, and as the years go by. A picture of several years of saving may
+ * only count deposits that fit these rules (owner's report, 2026-12-02: the FHSA picture showed
+ * $80,000 going into an account that holds $40,000).
+ */
+export interface RoomRule {
+  /** Room in the first year. Infinity when it is not known and the plan assumes there is enough (an RRSP without a limit). */
+  first: number;
+  /** New room that arrives in a later year; `i` is 1 for the second year of saving. */
+  refill: (i: number) => number;
+  /** The most unused room that carries into the next year. */
+  carryMax: number;
+  /** The most the account takes in a lifetime. */
+  lifetime: number;
+}
+
+/**
+ * The room rules of the account a plan leads with.
+ * - FHSA: $8,000 of new room a year, at most $8,000 of unused room carried forward, $40,000 in a
+ *   lifetime (CRA, "Contributing to your FHSA"). Deposits made before today are not known here.
+ * - RRSP: new room is 18% of the previous year's earned income up to the yearly maximum (CRA,
+ *   "How contributions affect your RRSP deduction limit"). Income is taken to stay the same, with no
+ *   pension adjustment. Later years use the latest published maximum.
+ * - TFSA: the yearly dollar limit (CRA, "The TFSA dollar limit"), from the year the saver turns 18
+ *   when the birth year is known. Later years use the latest published limit.
+ */
+export function roomRule(input: PlanInput, plan: Plan): RoomRule {
+  const L = PARAMS[CURRENT_YEAR].limits;
+  if (plan.lead === 'fhsa') {
+    const first = input.fhsaRoom === undefined ? L.fhsaAnnual : clamp(input.fhsaRoom, 0, L.fhsaAnnual + L.fhsaCarryForwardMax);
+    return { first, refill: () => L.fhsaAnnual, carryMax: L.fhsaCarryForwardMax, lifetime: L.fhsaLifetime };
+  }
+  if (plan.lead === 'rrsp') {
+    const fresh = rrspNewRoom(input.income);
+    return { first: plan.rrspRoomKnown ? Math.max(0, input.rrspRoom as number) : Infinity, refill: () => fresh, carryMax: Infinity, lifetime: Infinity };
+  }
+  const since = plan.tfsaSince ?? 0;
+  const latest = Math.max(...Object.keys(TFSA_LIMITS).map(Number));
+  return {
+    first: plan.tfsaRoom,
+    refill: (i) => (CURRENT_YEAR + i >= since ? TFSA_LIMITS[Math.min(CURRENT_YEAR + i, latest)] : 0),
+    carryMax: Infinity,
+    lifetime: Infinity,
+  };
+}
+
+/** New RRSP room a year of this earned income creates for the year after: 18%, up to the latest published maximum, in whole dollars. */
+export function rrspNewRoom(income: number): number {
+  return Math.floor(Math.min(0.18 * clamp(income, 0, 5_000_000), PUBLISHED_2027.rrspDollar));
+}
+
+/** What goes into the account in each year when `perYear` is put aside and only what fits is counted. */
+export function depositsByYear(perYear: number, years: number, rule: RoomRule): number[] {
+  const out: number[] = [];
+  let room = rule.first;
+  let left = rule.lifetime;
+  for (let i = 0; i < years; i++) {
+    const d = Math.max(0, Math.min(perYear, room, left));
+    out.push(d);
+    left -= d;
+    // Room that was only assumed is not assumed to be left over for the next year.
+    const unused = Number.isFinite(room) ? Math.min(rule.carryMax, room - d) : 0;
+    room = unused + rule.refill(i + 1);
+  }
+  return out;
 }
 
 /** Example yearly returns for growth pictures. Illustrations only: never a forecast. */
 export const GROWTH_RATES = { low: 0.03, mid: 0.05, high: 0.07 } as const;
 
 export interface ProjectionPoint { year: number; deposits: number; low: number; mid: number; high: number }
-export interface Projection extends ProjectionPoint { points: ProjectionPoint[] }
+export interface Projection extends ProjectionPoint {
+  points: ProjectionPoint[];
+  /** What goes in during each year, once the account's room is applied. */
+  byYear: number[];
+  /** What was asked for: the yearly amount times the years. */
+  asked: number;
+  /** The account's room held some of it back. */
+  capped: boolean;
+}
 
 /**
  * What regular savings could become: deposits at the end of each month (or year) for `years`,
  * at the three example rates, compounded yearly. Year 0 is the starting point (all zeros).
+ * With a room rule, a year's deposits stop once that year's room is used; the balance keeps growing.
  */
-export function projectSavings(perYear: number, cadence: Cadence, years: number): Projection {
+export function projectSavings(perYear: number, cadence: Cadence, years: number, rule?: RoomRule): Projection {
   const n = clamp(Math.round(years), 1, 60);
+  const byYear = rule ? depositsByYear(perYear, n, rule) : Array.from({ length: n }, () => perYear);
+  const capped = byYear.some((d) => d < perYear - 1e-6);
   const run = (rate: number) => simulate({
     startingAmount: 0, contributionAmount: cadence === 'month' ? perYear / 12 : perYear,
     contributionFreq: cadence === 'month' ? 'monthly' : 'annually', contributionTiming: 'end',
     annualRate: rate, compoundFreq: 'annually', years: n, targetAmount: 0, totalMonths: n * 12,
+    // Only passed when a limit bites, so an unlimited picture is the plain calculation the growth calculator also makes.
+    yearlyCaps: capped ? byYear : undefined,
   }).yearly;
   const [lo, mid, hi] = [run(GROWTH_RATES.low), run(GROWTH_RATES.mid), run(GROWTH_RATES.high)];
   const points: ProjectionPoint[] = [{ year: 0, deposits: 0, low: 0, mid: 0, high: 0 }];
@@ -182,5 +273,5 @@ export function projectSavings(perYear: number, cadence: Cadence, years: number)
     deposits += mid[i].deposit;
     points.push({ year: i + 1, deposits, low: lo[i].balance, mid: mid[i].balance, high: hi[i].balance });
   }
-  return { ...points[points.length - 1], points };
+  return { ...points[points.length - 1], points, byYear, asked: perYear * n, capped };
 }

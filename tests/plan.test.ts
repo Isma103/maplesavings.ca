@@ -40,10 +40,19 @@ describe('plan builder', () => {
     expect(p.kind).toBe('tfsa');
     expect(p.taxSaved).toBeGreaterThan(0);
   });
-  it('growth illustration: $1,000 at each year end for 10 years at 5% = $12,577.89', () => {
-    const p = buildPlan({ goal: 'flex', income: 50000, province: 'ON', amount: 1000 });
-    expect(p.growth.deposits).toBe(10000);
-    expect(p.growth.value).toBeCloseTo(1000 * ((Math.pow(1.05, 10) - 1) / 0.05), 2);
+  it('a TFSA plan counts this year’s new room for certain, and room from earlier years only once the birth year is given', () => {
+    const unknown = buildPlan({ goal: 'flex', income: 50000, province: 'ON', amount: 18000 });
+    expect(unknown.tfsaRoomKnown).toBe(false);
+    expect(unknown.leadAmt).toBe(7000);
+    expect(unknown.restAmt).toBe(11000);
+    const known = buildPlan({ goal: 'flex', income: 50000, province: 'ON', amount: 18000, birthYear: 1998 });
+    expect(known.tfsaRoom).toBe(68000);
+    expect(known.leadAmt).toBe(18000);
+    // Turning 18 this year: exactly one year of room. Not 18 yet: none.
+    expect(buildPlan({ goal: 'flex', income: 50000, province: 'ON', amount: 18000, birthYear: 2008 }).leadAmt).toBe(7000);
+    expect(buildPlan({ goal: 'flex', income: 50000, province: 'ON', amount: 18000, birthYear: 2010 }).leadAmt).toBe(0);
+    // An amount within the year's new room is never held back
+    expect(buildPlan({ goal: 'flex', income: 50000, province: 'ON', amount: 7000 }).restAmt).toBe(0);
   });
   it('per-dollar saving is the average (ON $50,000, $1,000 saves $257, about 26 cents), not the point marginal rate', () => {
     const p = buildPlan({ goal: 'retire', income: 50000, province: 'ON', amount: 1000 });

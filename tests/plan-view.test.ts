@@ -102,7 +102,10 @@ describe('plan view: what the headline promises', () => {
   it('a TFSA plan says when the amount is more than a year of new room, and prices the RRSP alternative as conditional', () => {
     const v = view({ goal: 'flex', ownedRecently: undefined, income: 50000, amount: 16000, cadence: 'year', entered: 16000 });
     expect(v.code).toBe('TFSA');
-    expect(v.extras.some((e) => e.title === 'More than $7,000 a year?')).toBe(true);
+    // Only this year’s new room is counted until the birth year is known; the rest is named, not silently put in
+    expect(v.sum[0]).toEqual({ label: 'Into your TFSA this year', value: '$7,000' });
+    expect(v.extras[0].title).toBe('The other $9,000');
+    expect(v.extras[0].text).toContain('Add the year you were born');
     expect(v.extras.find((e) => e.title.includes('tax break'))?.text).toContain('if you have the room');
   });
   // Tax review 2026-12-01 (M5): an eligible first-home saver starts with the FHSA even with no tax to
