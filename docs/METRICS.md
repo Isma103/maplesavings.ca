@@ -20,9 +20,58 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 | Date | Ahrefs DR | Source |
 |---|---|---|
 | 2026-07-21 | 0.0 | public-domain-rating-free |
+| 2026-12-02 | 0.0 | public-domain-rating-free |
 
 ## Analytics
-Vercel Web Analytics live since 2026-12-01 (project project-9r14e, team ws-ref; query with the Vercel MCP `count_pageviews`/`aggregate_pageviews`, which needs `until`). 2026-11-01 to 2026-12-02: 1 visitor, 2 pageviews (first day after launch; automated Playwright visits are not counted). Cloudflare Web Analytics is also auto-injected on the zone.
+Vercel Web Analytics live since 2026-12-01 (project project-9r14e, team ws-ref; query with the Vercel MCP `count_pageviews`/`aggregate_pageviews`, which needs `until`). Cloudflare Web Analytics is also auto-injected on the zone.
+
+| Period | Visitors | Pageviews | From google.com | Devices | Source |
+|---|---|---|---|---|---|
+| 2026-12-01 | 4 | 31 | | | Vercel MCP, `aggregate_pageviews` by day |
+| 2026-12-02 (to about 08:00 Toronto) | 3 | 35 | | | same |
+| Both days | 7 | 66 | 2 visitors, 6 pageviews | phone 4 visitors / 15 views, desktop 3 / 51; Canada 5 visitors, US 2 | same, by referrer, device and country |
+
+Read this as "almost no traffic yet", not as a trend: two days, and most of the 66 views are one or two desktop visitors (45 views from 2 Canadian desktop visitors, very likely the owner and people checking the launch). Automated Playwright visits are not counted by Vercel. Pages seen: / 41 views, /blog 6, the four guides 2 to 3 each, /fhsa-calculator 2, /tfsa-calculator 2.
+
+**What cannot be measured at $0 today (2026-12-02)**
+- **Clicks on the referral link, and every other step of the funnel.** `src/scripts/analytics.ts` sends event names to Vercel, but they cannot be read on the Hobby plan: the Web Analytics API answers 402, "Accessing Analytics custom events requires an Enterprise or Pro plan" (observed 2026-12-02; whether Hobby stores them at all was not checked). Cloudflare Web Analytics has no custom events. So landing pages are counted and nothing after them is. The free routes are the owner's to open: an Ahrefs Web Analytics data-key (the adapter is already in the code), or another free cookieless tool that needs a sign-up.
+- **Search Console.** The Ahrefs connection is on the free plan ("Insufficient plan" for projects and the `gsc-*` tools), and a read-only request to the owner's Chrome session was held for the owner's approval and never delivered. The latest figures are the 2026-12-01 snapshot above.
+- **Real-visitor speed.** Too few visits for field data.
+
+## Competitors: who answers our queries (sampled 2026-12-02)
+Method: 42 queries through the session's web search tool (US-based index, one run each), so this shows which sites and page types get retrieved for a query, not Google.ca positions. Domain Rating from Ahrefs' free endpoint the same day. Not measured: our own position for any query (Search Console only), search volumes, or click share.
+
+| Cluster (queries sampled) | Who holds the head terms | Small sites that also surface (Domain Rating) |
+|---|---|---|
+| FHSA calculator, room, limit, deadline, carry-forward, FHSA vs RRSP (9 + 4 long-tail) | canada.ca (the CRA has its own FHSA estimators), BMO, iA, Questrade, Scotiabank, Wealthsimple, H&R Block, the OSC's getsmarteraboutmoney.ca | fhsacalculator.ca (29; five tools, one URL each), wealthnorth.ca (47), lifemoney.ca (13), growsimple.ca (0.3), paychecktaxcalculator.net (11), yourincomecalculator.com (22), sum.money (8) |
+| RRSP calculator, tax saving, refund, limit, deadline, room (8) | TurboTax, Ratehub, Globe and Mail tools, Questrade, TD, Fidelity, iA, CIBC, Wealthsimple, taxtips.ca (71), EY | fedratecalc.com (31), wealthnorth.ca, catax.tools (17), growsimple.ca, taxbracketcalc.com (0.3), waypointbudget.com (12), wealthsimplebonus.ca (0.1) |
+| TFSA room, limit 2026 and 2027, TFSA vs RRSP (5) | canada.ca, NerdWallet, Questrade, Ratehub, MoneySense, taxtips.ca, Wealthsimple | drained.ca (2.1), catax.tools, waypointbudget.com, money.ca |
+| Take-home pay and income tax by province (7) | careerbeacon.com (60), talent.com (79; a page per salary), Wealthsimple's tax calculator per province, TurboTax, worldsalaries.com (59), salaryaftertax.com (38) | wealthnorth.ca, paychecktaxcalculator.net, canadianmoneyhelp.ca (8), wealthawesome.com (42) |
+| Tax refund, capital gains, growth, brackets, marginal rate (7) | Wealthsimple, TurboTax, H&R Block, taxtips.ca, Questrade, nesto.ca, wowa.ca (71), KPMG, PwC, MoneySense, news sites | wealthawesome.com, wealthnorth.ca, drained.ca |
+| Which account first, first-home saving, first job (6) | Wealthsimple, the banks, Questrade, Co-operators, CPABC, NerdWallet, MoneySense, fool.ca | lifemoney.ca, usegreenline.com |
+
+What the sample shows:
+- **Head terms are held by the CRA, banks, brokerages and publishers with ratings of 60 to 80.** We are at 0.0, and Search Console had our home page at position 86 for "fhsa calculator". Nothing we change on a page moves that soon.
+- **Small sites do get retrieved, for narrower questions, and they do it with one page per question.** The year and the answer are in the title: "RRSP & TFSA Limits 2027: $35,390 and $7,500" (drained.ca, rating 2.1, 3,200 words, seven questions, a sources list, a modified date), "RRSP Deadline 2027: March 1 for the 2026 Tax Year" (fedratecalc.com), "FHSA Limit 2026: $8,000 or $16,000? Your Exact Room" (lifemoney.ca, 5,100 words). We have no page for a limit, a deadline or a 2027 figure: those facts sit inside calculator pages and FAQs.
+- **Several competitors print wrong or stale figures**: the 2025 RRSP limit ($32,490) labelled 2026, a $35,000 Home Buyers' Plan limit, a $69,500 TFSA total, a March 2 RRSP deadline for the 2026 tax year, and pages that still call the 2027 TFSA limit "expected". Being right, dated and sourced is a real difference we already have; it is not yet visible in titles or on the page.
+- **Two sites run our model** (calculators that lead to a Wealthsimple referral): growsimple.ca repeats "Open your Wealthsimple account today and get your free bonus" three times on its FHSA page, and wealthsimplebonus.ca has an "RRSP Tax Refund Calculator 2026" (the URL returned 404 when fetched). Neither discloses the way we do.
+- **Our pages, measured the same way** (local build, words inside `<main>`): home 2,362; FHSA calculator 1,040; RRSP 879; TFSA 719; a province page 984; take-home pay 502; refund 584; capital gains 437; growth 499; the RRSP vs FHSA guide 1,449. FAQ markup is on every calculator; breadcrumb markup only on province pages; a modified date only on guides.
+
+## v4.2 versus v4.1 (2026-12-02; local builds, same scripts)
+| Measure | v4.1 (live until the v4.2 deploy) | v4.2 | Source |
+|---|---|---|---|
+| FHSA page on January 5, 2027 (browser clock moved) | "Contributions must be in by December 31, 2026", "Open your FHSA before December 31" | "Deposits made now count for 2027", "Open your FHSA and start your room" | e2e "wording that depends on the date" |
+| Capped FHSA growth card, 390px wide | 758px tall, 10 to 11 lines of prose | 717px, a 2 to 3 line lead and a 4 to 5 line rule | design review, second pass |
+| Calculators panel height | 427px | 391px, every row 78px | `.scratch/p1/shot-design2.mjs` |
+| Phone menu, 700 to 767px wide | two columns, two territory names wrap | one column to 767px, two from 768px, no wrapped names | `.scratch/p1/check-nits.mjs`, Chromium and WebKit |
+| Unit tests / browser tests passing | 145 / 96 | 153 / 106 | `npm test`, `npx playwright test` |
+| All JS, gzip (largest chunk raw) | 34.1 KB (32.1 KB) | 35.6 KB (32.4 KB) | `.scratch/p1/measure.mjs` |
+| All CSS, gzip | 20.1 KB | 20.4 KB | same |
+| Home page HTML, gzip / words | 13.2 KB / 2,767 | 13.3 KB / 2,734 | same |
+| dist total | 1,791 KB, 33 pages | 1,812 KB, 33 pages | same |
+| Design review scores (clarity, visual, trust, mobile, conversion path) | 7, 8, 7, 7, 7 | 8, 9, 9, 8, 8 | the same independent reviewer, before the last five nits were fixed |
+
+Not measured: whether any of this changes clicks or rankings.
 
 ## v4.1 versus v4 (2026-12-02; local builds of 1991726 and 3ce6485, same scripts on both)
 | Measure | v4 (1991726, live until the v4.1 deploy) | v4.1 (3ce6485) | Source |

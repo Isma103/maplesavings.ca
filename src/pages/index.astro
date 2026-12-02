@@ -69,7 +69,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
             <p class="trust"><span>Free</span><span>No sign-up</span><span>Private: it runs on your device</span></p>
             <h1>Your first money plan, in plain English.</h1>
             <p class="lede">Free calculators for Canadians who have never invested. Change the words in one sentence to see which account fits you and how much less tax you could pay.</p>
-            <p class="fact" data-dated-group hidden={!pick(factDay)}><span class="fact-num" data-dated={JSON.stringify(factDay)}>{pick(factDay)?.text}</span><span data-dated={JSON.stringify(factText)}>{pick(factText)?.text}</span></p>
+            <p class="fact" data-dated-group hidden={!pick(factDay)}><span class="fact-num" data-dated={JSON.stringify(factDay)}>{pick(factDay)?.text}</span> <span data-dated={JSON.stringify(factText)}>{pick(factText)?.text}</span></p>
           </div>
           <div class="hero-tool" data-enter><Planner part="card" /></div>
         </div>

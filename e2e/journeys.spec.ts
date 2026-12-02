@@ -454,7 +454,7 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('.cta-band .copy')).toContainText('$8,000 of room for that year');
     await expect(page.locator('.cta-band .copy')).not.toContainText('2027');
     await expect(page.locator('[data-insights]')).not.toContainText('count for 2027');
-    await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('Open the account, then contribute before the deadline');
+    await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('Open the account, then contribute by the deadline');
     await expect(page.locator('[data-out="ctaSteps"]')).toBeEmpty();
     await page.goto('/rrsp-calculator/');
     await expect(page.locator('.masthead .chip')).toBeHidden();
@@ -463,7 +463,7 @@ test.describe('wording that depends on the date', () => {
     await page.locator('#c-income').fill('120000');
     await page.locator('#c-income').blur();
     await expect(page.locator('[data-insights]')).not.toContainText('count for 2027');
-    await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('Open the account, then contribute before the deadline');
+    await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('Open the account, then contribute by the deadline');
     await page.goto('/tfsa-calculator/');
     await expect(page.locator('.masthead .chip')).toBeHidden();
     await page.goto('/');

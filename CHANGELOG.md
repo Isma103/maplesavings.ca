@@ -1,5 +1,34 @@
 # CHANGELOG
 
+## 2026-12-02: v4.2, wording that follows the calendar, a shorter growth card, and the design review's second round
+Commits f81561c to the release commit on `main`. The live checks are recorded in docs/PROGRESS.md.
+
+**Deadline wording follows the date**
+- The FHSA page said "Open your FHSA by December 31" and would have gone on saying it in January. Every line tied to a deadline is now a short list of versions with the days each holds for (`src/lib/dated.ts`): the build shows today's, and a small script keeps it right on later days, in the visitor's own time zone.
+- FHSA page: the chip, the band and the calculator's deadline card count down to December 31 ("29 days left", "1 day left", "today is the last day"), then say "Deposits made now count for 2027". RRSP page: the same around March 1, 2027. TFSA page: "$7,500 more on January 1, 2027" becomes "arrived on January 1, 2027". Home page: the fact box moves from the FHSA date to the RRSP date to the filing date, then leaves.
+- "After the deadline" wording ends too, when it stops being true (December 31, 2027 for an FHSA; day 60 of 2028 for an RRSP, a date the CRA has not published, so it is never shown). After that a page nobody has rebuilt says nothing about years.
+- Calculator steps for more than $8,000 in an FHSA no longer read as if a new account could take it ("if your FHSA has that much room (a new one has $8,000)").
+
+**The growth card says it once**
+- Above the chart: one bold sentence about what goes in ("$8,000 a year is $40,000 from you by year 5."), then the rule when a limit shaped the figures ("That is the FHSA's lifetime limit, so the deposits stop there and the money keeps growing…"). What it could grow to is in the legend only ("If it earned 5% a year", "At 3% to 7%"). On a phone the capped card is about 40px shorter and no longer repeats three figures.
+- A saver who is not 18 yet sees "Nothing to open yet", no referral button, and "This picture puts in nothing until 2028, then what fits each year".
+
+**Menus, plan layout and notes (design review)**
+- Calculators panel: plan, FHSA, RRSP, TFSA, then the rest, in two labelled columns beside the provinces (391px tall, was 427); the current page is marked; a short window gets a scroll shadow.
+- Phone menu: the bar's "Build my plan" steps aside while the menu is open; Learn sits above the provinces; two columns from 768px.
+- Plan section: no hole above "Open the account" in an RRSP plan; the growth card is pinned only in windows taller than 920px.
+- Calculator notes: one box per field; red only when we changed the number that was typed.
+
+**Housekeeping**
+- Five unused v1 content files removed; /terms/ shows one date.
+
+**Reviews (independent, 2026-12-02)**
+- Tax accuracy: third pass, pass with notes (seven findings, all applied: the open-ended dates, a "That" that pointed at the wrong figure, the over-$8,000 steps, the filing-date sentence, "by" for a day that still counts); fourth pass on the result, pass.
+- QA: ship with notes on the first build (two notes, both applied: a fact stated twice for a saver under 18, and a countdown that counted today); ship with notes on the final commit (two observations, nothing to change). Clock-shifted visits on eleven dates from today to June 2028, 600 plan combinations at 320 and 390px, a 20-page regression sweep.
+- Design, second pass: all eight findings from the first pass resolved, five small nits (all applied). Scores for the build it saw: clarity for beginners 8, visual quality 9, trust 9, mobile 8, conversion path 8 out of 10 (first pass: 7, 8, 7, 7, 7).
+
+**Tests:** 145 → 153 unit tests; 96 → 106 browser tests.
+
 ## 2026-12-02: v4.1, three defects the owner reported, and the same mistakes hunted down elsewhere
 Commits 9f1ef3a to dd5ec8d on `main`, live since 2026-12-02 07:30 Toronto time (Vercel `dpl_HWPZAw6St6ibFQHHF697CvD4oqmw`). The live checks are recorded in docs/PROGRESS.md.
 

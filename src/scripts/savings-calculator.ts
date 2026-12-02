@@ -355,7 +355,7 @@ export function initSavingsCalculator(root: HTMLElement) {
       btn('Open an RRSP at Wealthsimple');
     } else {
       // No amount yet, or a page so old that neither "for 2026" nor "for 2027" is true any more
-      setText('ctaTitle', 'Open the account, then contribute before the deadline');
+      setText('ctaTitle', 'Open the account, then contribute by the deadline');
       setText('ctaBody', 'The deduction only exists once the money is in a registered account.');
       steps([]); btn('Open a Wealthsimple account');
     }
