@@ -1,19 +1,32 @@
 ---
+// Keep this page true to what the site does. Checked against the live site on 2026-12-02 with a real
+// browser: one cookie (Cloudflare's cf_clearance, from Bot Fight Mode's JavaScript detections),
+// session storage key "ms:you:1", Vercel Web Analytics (same-origin script, path only) and
+// Cloudflare Web Analytics (beacon to /cdn-cgi/rum; it sends the page address and the referrer
+// without their query string or #fragment). If any of that changes, change this page with it.
 import Article from '../layouts/Article.astro';
 import { SITE } from '../lib/site';
 ---
-<Article title="Privacy Policy" description="MapleSavings calculators run in your browser. We never receive your income or contribution numbers, and we don't use cookies or tracking." h1="Privacy policy" eyebrow="Privacy" path="/privacy/" updated="2026-12-01" cta={false}>
-  <blockquote>The short version: what you type into a calculator stays on your device. We don’t use cookies, ads or tracking pixels.</blockquote>
+<Article title="Privacy Policy" description="MapleSavings calculators run in your browser. We never receive your income or contribution numbers. No ads, no tracking cookies; one security cookie from Cloudflare." h1="Privacy policy" eyebrow="Privacy" path="/privacy/" updated="2026-12-02" cta={false}>
+  <blockquote>The short version: what you type into a calculator stays on your device. There are no ads, no tracking pixels and no cookies of ours. Cloudflare, the network that delivers the site and guards it against automated traffic, sets one security cookie.</blockquote>
   <h2>Calculator inputs</h2>
   <p>Every calculation runs as JavaScript in your browser. Your income, contributions and other entries are never sent to our server or anyone else’s, and are never stored in cookies.</p>
   <h2>Numbers that follow you from page to page</h2>
   <p>So you don’t have to type your income again on every calculator, the site keeps the few figures you enter (such as your income, province and savings amount) in your browser’s session storage. That storage belongs to the browser tab you’re using: it is on your device only, we can’t read it, and the browser erases it when you close the tab. You can erase it sooner with “Start over” on the home page or “Forget it” on a calculator.</p>
   <h2>Shared scenario links</h2>
   <p>If you choose “Copy a link to this scenario”, your entries are written into the link after the <code>#</code> sign. Browsers never send that part of a link to a web server, so we don’t receive it. Anyone you give the link to can see those numbers, so share it only with people you trust.</p>
-  <h2>Hosting and analytics</h2>
+  <h2>Cookies</h2>
+  <p>MapleSavings sets no cookies of its own, and nothing here uses cookies for advertising or to follow you from site to site.</p>
+  <p>One cookie is set by Cloudflare, the network the site is served through. It is called <code>cf_clearance</code>. Cloudflare’s bot protection runs a short check in your browser, looking at technical details of the browser to tell people from automated traffic, and keeps the result in that cookie for up to a year. It holds nothing you typed. You can block or delete it in your browser’s settings and the calculators work the same.</p>
+  <h2>Hosting</h2>
   <p>The site is hosted on Vercel and served through Cloudflare, which process standard request data (such as IP address and browser type) to deliver pages and protect the site. We don’t run Google Analytics or any advertising tracker.</p>
   <h2>Visit statistics</h2>
-  <p>We count visits with Vercel Web Analytics, a cookie-free tool. It records the page address (without anything after a <code>?</code> or <code>#</code>, so never your scenario numbers), the referring site, and your browser, operating system, device type and country. Vercel turns your IP address and browser details into a temporary identifier that is discarded after 24 hours, so we see totals, never individuals. Nothing you type into a calculator is sent. We use these totals to learn which pages help people and what to improve. If your browser sends a Do Not Track or Global Privacy Control signal, we don’t load it at all. Vercel is a US-based company.</p>
+  <p>Two cookie-free tools count visits and measure speed. Neither receives anything you type into a calculator, and both leave out whatever follows a <code>?</code> or <code>#</code> in a page address, so your scenario numbers are never included.</p>
+  <ul>
+    <li><strong>Vercel Web Analytics</strong> records the page address, the referring site, and your browser, operating system, device type and country. Vercel turns your IP address and browser details into a temporary identifier that is discarded after 24 hours, so we see totals, never individuals. If your browser sends a Do Not Track or Global Privacy Control signal, we don’t load it at all.</li>
+    <li><strong>Cloudflare Web Analytics</strong> measures how fast pages load. It records the page address, the referring page, loading times and the type of browser. Cloudflare adds it to pages as they pass through its network, so it does not take those two browser signals into account. Cloudflare states that it does not use it to follow people across websites.</li>
+  </ul>
+  <p>We use these totals to learn which pages help people and what to improve. Vercel and Cloudflare are US-based companies.</p>
   <h2>Fonts</h2>
   <p>Our fonts (Bricolage Grotesque and Inter) are served from our own domain. No font requests go to Google or other third parties.</p>
   <h2>Wealthsimple links</h2>
