@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
+import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { CURRENT_YEAR, PARAMS } from '../lib/tax/params';
@@ -17,9 +18,10 @@ const faq = [
   { q: 'Can I put this much into a TFSA, RRSP or FHSA?', a: '<p>Only up to your room, and this calculator doesn’t check it. A TFSA gets ' + money(L.tfsa) + ' of new room for ' + CURRENT_YEAR + ', plus room you haven’t used since 2009 or the year you turned 18, whichever is later, for the years you lived in Canada. An FHSA takes ' + money(L.fhsaAnnual) + ' a year and ' + money(L.fhsaLifetime) + ' in a lifetime. An RRSP takes 18% of what you earned the year before, up to ' + money(L.rrspDollar) + ' for ' + CURRENT_YEAR + ', plus unused room. <a href="/#plan">Your plan</a> counts only what fits, and the <a href="/tfsa-calculator/">TFSA</a>, <a href="/fhsa-calculator/">FHSA</a> and <a href="/rrsp-calculator/">RRSP</a> calculators work out your room.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const APP_DESC = "Compound interest calculator for Canadians: project your balance, or solve for the monthly saving, return, starting amount or time you need to reach a goal.";
 ---
-<Base title="Compound Interest & Investment Calculator Canada" description="Free compound interest and investment growth calculator: project your balance, or solve for the contribution, return, starting amount or time needed to reach a goal." schema={[faqSchema]} world="lake">
-  <Masthead>
+<Base title="Compound Interest & Investment Calculator" description={APP_DESC} schema={[faqSchema, appLd('Investment growth calculator', '/investment-calculator/', APP_DESC)]} crumbs={calcCrumbs('Investment growth calculator')} world="lake">
+  <Masthead crumbs={calcCrumbs('Investment growth calculator')}>
     <Fragment slot="title">Investment growth calculator</Fragment>
     See what regular savings could grow into, or work backwards from a goal: how much to put in, how long it takes, or the return you’d need. The return is your assumption, never a promise.
   </Masthead>

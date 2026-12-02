@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
+import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
@@ -11,9 +12,10 @@ const faq = [
   { q: 'Is the sale of my home taxed?', a: '<p>Usually not. The principal residence exemption generally shelters the gain on a home you lived in for every year you owned it. You still report the sale on your return.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026, at the 50% inclusion rate, and what an RRSP deduction offsets.";
 ---
-<Base title="Capital Gains Tax Calculator Canada 2026" description="Estimate the tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026 at the 50% inclusion rate, and how an RRSP deduction offsets it." schema={[faqSchema]} world="maple">
-  <Masthead>
+<Base title="Capital Gains Tax Calculator Canada 2026" description={APP_DESC} schema={[faqSchema, appLd('Capital gains tax calculator', '/capital-gains/', APP_DESC)]} crumbs={calcCrumbs('Capital gains tax calculator')} world="maple">
+  <Masthead crumbs={calcCrumbs('Capital gains tax calculator')}>
     <Fragment slot="title">Capital gains tax calculator <span class="yr">2026</span></Fragment>
     When you sell something for more than you paid, half of the profit is taxed, at your own rate. Enter the gain and your other income to see the tax and what you keep.
   </Masthead>

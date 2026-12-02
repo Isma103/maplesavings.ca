@@ -3,6 +3,7 @@ import Base from './Base.astro';
 import Masthead from '../components/Masthead.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import { UPDATED, longDate } from '../lib/updated';
 interface Props {
   title: string;
   description: string;
@@ -15,18 +16,19 @@ interface Props {
   path: string;
   cta?: boolean;
 }
-const { title, description, h1, eyebrow = 'Guide', updated = '2026-12-01', faq = [], path, cta = true } = Astro.props;
-const [uy, um, ud] = updated.split('-').map(Number);
-const updatedLong = `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][um - 1]} ${ud}, ${uy}`;
+const { title, description, h1, eyebrow = 'Guide', faq = [], path, cta = true } = Astro.props;
+const updated = Astro.props.updated ?? UPDATED[path];
+if (!updated) throw new Error(`${path}: no updated date (give one, or add the page to src/lib/updated.ts)`);
+const updatedLong = longDate(updated);
 const url = `https://maplesavings.ca${path}`;
 const guide = path.startsWith('/blog/');
 const schema: object[] = [
-  { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description, dateModified: updated, author: { '@type': 'Organization', name: 'MapleSavings' }, publisher: { '@type': 'Organization', name: 'MapleSavings' }, mainEntityOfPage: url },
+  { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description, dateModified: updated, image: 'https://maplesavings.ca/og-image.png', author: { '@type': 'Organization', name: 'MapleSavings', url: 'https://maplesavings.ca/about/' }, publisher: { '@type': 'Organization', name: 'MapleSavings', logo: { '@type': 'ImageObject', url: 'https://maplesavings.ca/favicon.svg' } }, mainEntityOfPage: url },
 ];
 if (faq.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) });
 const crumbs = [{ href: '/', label: 'Home' }, ...(guide ? [{ href: '/blog/', label: 'Guides' }] : []), { label: eyebrow }];
 ---
-<Base title={title} description={description} schema={schema} world="paper">
+<Base title={title} description={description} schema={schema} world="paper" crumbs={crumbs} updated={updated} kind="article">
   <article>
     <Masthead crumbs={crumbs} lift={false}>
       <Fragment slot="title">{h1}</Fragment>

@@ -74,9 +74,20 @@ for (const file of htmlFiles) {
 // Sitemap
 const sitemapPath = join(DIST, 'sitemap.xml');
 const sitemapUrls = new Set();
+const sitemapLastmod = new Map();
 if (!existsSync(sitemapPath)) err('sitemap.xml', 'missing');
 else {
-  for (const m of readFileSync(sitemapPath, 'utf8').matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)) sitemapUrls.add(m[1]);
+  const xml = readFileSync(sitemapPath, 'utf8');
+  for (const m of xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)) sitemapUrls.add(m[1]);
+  // Every URL carries the day its page last changed (src/lib/updated.ts), never a future day.
+  const today = new Date().toISOString().slice(0, 10);
+  for (const m of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = (m[1].match(/<loc>([^<]+)<\/loc>/) || [])[1];
+    const mod = (m[1].match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1];
+    if (loc && mod) sitemapLastmod.set(loc, mod);
+    if (!mod || !/^\d{4}-\d{2}-\d{2}$/.test(mod)) err('sitemap.xml', `${loc}: missing or malformed lastmod`);
+    else if (mod > today) err('sitemap.xml', `${loc}: lastmod ${mod} is in the future`);
+  }
   for (const u of sitemapUrls) {
     if (!u.startsWith(SITE + '/')) err('sitemap.xml', `URL not on ${SITE}: ${u}`);
     else if (!fileForPath(u.slice(SITE.length))) err('sitemap.xml', `URL has no built page: ${u}`);
@@ -118,6 +129,9 @@ for (const [path, { html, ids }] of pages) {
     else if (canon !== SITE + path) err(path, `canonical ${canon} does not match ${SITE + path}`);
     if (!noindex && !sitemapUrls.has(SITE + path)) err(path, 'indexable page missing from sitemap.xml');
     if (noindex && sitemapUrls.has(SITE + path)) err(path, 'noindex page listed in sitemap.xml');
+    // Search and social basics: when the page last changed, and an absolute share image.
+    if (!noindex && !/"@type":"WebPage"[^<]*?"dateModified":"\d{4}-\d{2}-\d{2}"/.test(html)) err(path, 'indexable page without WebPage dateModified markup');
+    if (!noindex && !/<meta property="og:image" content="https:\/\/maplesavings\.ca\//.test(head)) err(path, 'missing absolute og:image');
   }
 
   // Exactly one H1
@@ -137,6 +151,15 @@ for (const [path, { html, ids }] of pages) {
       const items = Array.isArray(data) ? data : [data];
       for (const it of items) {
         if (!it['@type']) err(path, 'JSON-LD item without @type');
+        if (it['@type'] === 'BreadcrumbList') {
+          for (const li of it.itemListElement || []) {
+            if (!li.item?.startsWith(SITE + '/') || !fileForPath(li.item.slice(SITE.length))) err(path, `breadcrumb item has no built page: ${li.item}`);
+          }
+        }
+        if (it['@type'] === 'WebPage' && !noindex) {
+          const xmlMod = sitemapLastmod.get(SITE + path);
+          if (xmlMod && it.dateModified !== xmlMod) err(path, `dateModified ${it.dateModified} differs from sitemap lastmod ${xmlMod}`);
+        }
         if (it['@type'] === 'FAQPage') {
           const qs = it.mainEntity || [];
           if (!qs.length) err(path, 'FAQPage JSON-LD has no questions');

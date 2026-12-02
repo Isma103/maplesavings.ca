@@ -8,6 +8,7 @@ import { PROVINCES, PROVINCE_NAMES, calculateTax, deductionSavings, marginalRate
 import { BRACKETS } from '../lib/tax/brackets';
 import { PROVINCE_SLUGS, PROVINCE_LINKS } from '../lib/site';
 import { PROVINCE_NOTES } from '../lib/provinces';
+import { PROVINCE_PAGES_UPDATED } from '../lib/updated';
 
 export function getStaticPaths() {
   return PROVINCES.map((code) => ({ params: { province: PROVINCE_SLUGS[code] }, props: { code } }));
@@ -43,18 +44,19 @@ const faq = [
   { q: `Can I open an FHSA ${where}?`, a: '<p>Yes. The FHSA is a federal account available in every province and territory. If you are a Canadian resident aged 18 or older and haven’t lived, this year or in the previous four calendar years, in a home owned by you or your current spouse or common-law partner, you can contribute $8,000 a year, up to $40,000, and deduct it from your income.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-  { '@type': 'ListItem', position: 1, name: 'MapleSavings', item: 'https://maplesavings.ca/' },
-  { '@type': 'ListItem', position: 2, name: `${name} tax calculator`, item: `https://maplesavings.ca/${PROVINCE_SLUGS[code]}/` },
-] };
+const crumbs = [{ href: '/', label: 'Home' }, { label: name }];
+// Titles stay under about 60 characters so results show them whole.
+const titleName = code === 'NL' ? 'Newfoundland' : name.replace(' and ', ' & ');
 ---
 <Base
-  title={`${name.replace(' and ', ' & ')} Income Tax Calculator 2026`}
+  title={`${titleName} Income Tax Calculator 2026`}
   description={`${name.replace(' and ', ' & ')} 2026 income tax calculator: your tax, marginal rate (${pct(at75.marginal, 1)} at $75k) and what an RRSP or FHSA contribution saves. CRA-verified brackets.`}
-  schema={[faqSchema, crumbs]}
+  schema={[faqSchema]}
+  crumbs={crumbs}
+  updated={PROVINCE_PAGES_UPDATED}
   world="maple"
 >
-  <Masthead crumbs={[{ href: '/', label: 'Home' }, { label: name }]}>
+  <Masthead crumbs={crumbs}>
     <Fragment slot="title">{name} income tax calculator <span class="yr">2026</span></Fragment>
     {note.intro}
   </Masthead>

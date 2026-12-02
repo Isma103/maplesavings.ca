@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
+import { appLd, calcCrumbs } from '../lib/schema';
 import SavingsCalculator from '../components/SavingsCalculator.astro';
 import RoomCalculator from '../components/RoomCalculator.astro';
 import Faq from '../components/Faq.astro';
@@ -43,9 +44,10 @@ const faq = [
   { q: 'Do I have to claim the deduction the year I contribute?', a: '<p>No. You can carry an FHSA deduction forward and claim it in a later year, which pays off if your income, and your tax bracket, will be higher then.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const APP_DESC = "Free FHSA calculator for 2026: your contribution room with carry-forward, lifetime room left, and the tax your deduction saves. Deadline December 31.";
 ---
-<Base title="FHSA Calculator 2026: Room & Tax Savings" description="Free FHSA calculator for 2026: your contribution room with carry-forward, lifetime room left, and the tax your deduction saves. Deadline December 31." schema={[faqSchema]} world="sun">
-  <Masthead when={chip}>
+<Base title="FHSA Calculator 2026: Room & Tax Savings" description={APP_DESC} schema={[faqSchema, appLd('FHSA calculator', '/fhsa-calculator/', APP_DESC)]} crumbs={calcCrumbs('FHSA calculator')} world="sun">
+  <Masthead crumbs={calcCrumbs('FHSA calculator')} when={chip}>
     <Fragment slot="title">FHSA calculator <span class="yr">2026</span></Fragment>
     See how much less tax you’d pay by putting money in a First Home Savings Account this year, and how much room you have.
   </Masthead>

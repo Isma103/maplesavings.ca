@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE, type World } from '../lib/site';
+import { UPDATED } from '../lib/updated';
 // Preload the two Latin font files every page paints first (headline + body), so text doesn't swap late.
 import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
 import textFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
@@ -16,11 +17,19 @@ interface Props {
   noindex?: boolean;
   /** The account the page is about (sun FHSA, pine RRSP, lake TFSA): sets the accent colour only. */
   world?: World;
+  /** The page's place in the site, from Home to itself (the last item has no href). Becomes
+   *  BreadcrumbList markup; Masthead shows the same list to visitors. */
+  crumbs?: { href?: string; label: string }[];
+  /** YYYY-MM-DD the page last changed. Defaults to its entry in src/lib/updated.ts. */
+  updated?: string;
+  /** 'article' for reading pages (sets og:type and article:modified_time). */
+  kind?: 'website' | 'article';
 }
-const { title, description, schema = [], ogImage = '/og-image.png', noindex = false, world = 'paper' } = Astro.props;
+const { title, description, schema = [], ogImage = '/og-image.png', noindex = false, world = 'paper', crumbs, kind = 'website' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const fullTitle = title.includes('MapleSavings') ? title : `${title} | MapleSavings`;
 const ogUrl = new URL(ogImage, SITE.url).href;
+const updated = Astro.props.updated ?? UPDATED[Astro.url.pathname];
 const baseSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -28,6 +37,23 @@ const baseSchema = {
   url: SITE.url,
   logo: `${SITE.url}/favicon.svg`,
 };
+const crumbSchema = crumbs && crumbs.length > 1 ? {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: c.href ? new URL(c.href, SITE.url).href : canonical })),
+} : null;
+// Every indexable page says what it is and when it last changed.
+const pageSchema = !noindex && updated ? {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: fullTitle,
+  url: canonical,
+  description,
+  inLanguage: 'en-CA',
+  dateModified: updated,
+  isPartOf: { '@type': 'WebSite', name: 'MapleSavings', url: SITE.url },
+} : null;
+const allSchema = [baseSchema, pageSchema, crumbSchema, ...schema].filter(Boolean);
 ---
 <!doctype html>
 <html lang="en-CA">
@@ -42,7 +68,8 @@ const baseSchema = {
     <meta name="theme-color" content="#fbf8f3" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={kind} />
+    {kind === 'article' && updated && <meta property="article:modified_time" content={updated} />}
     <meta property="og:site_name" content="MapleSavings" />
     <meta property="og:locale" content="en_CA" />
     <meta property="og:title" content={fullTitle} />
@@ -53,7 +80,7 @@ const baseSchema = {
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogUrl} />
-    <script type="application/ld+json" set:html={JSON.stringify([baseSchema, ...schema])} />
+    <script type="application/ld+json" set:html={JSON.stringify(allSchema)} />
     <slot name="head" />
   </head>
   <body data-world={world}>

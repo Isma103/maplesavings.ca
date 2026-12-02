@@ -3,6 +3,7 @@
 // (CRA dollar limits and rules, tested in tests/tfsa.test.ts).
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
+import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { TFSA_LIMITS, TFSA_FIRST_YEAR, sumLimits } from '../lib/tfsa';
@@ -21,9 +22,10 @@ const faq = [
   { q: 'TFSA or RRSP: which first?', a: '<p>An RRSP lowers your tax today and is taxed when you take money out; a TFSA gives no tax break today and is never taxed on the way out. If your income is low or you may need the money before retirement, a TFSA usually comes first. <a href="/#plan">Your plan</a> works it out from your numbers.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const APP_DESC = `Free TFSA room calculator for ${Y}: the room you have built up since you turned 18, what withdrawals give back, and the ${money(TFSA_LIMITS[Y])} limit for ${Y}${TFSA_LIMITS[Y + 1] ? ` (${money(TFSA_LIMITS[Y + 1])} in ${Y + 1})` : ''}.`;
 ---
-<Base title={`TFSA Contribution Room Calculator ${Y}`} description={`Free TFSA room calculator for ${Y}: the room you have built up since you turned 18, what your withdrawals give back, and the ${money(TFSA_LIMITS[Y])} limit for ${Y}.`} schema={[faqSchema]} world="lake">
-  <Masthead when={[
+<Base title={`TFSA Contribution Room Calculator ${Y}`} description={APP_DESC} schema={[faqSchema, appLd('TFSA room calculator', '/tfsa-calculator/', APP_DESC)]} crumbs={calcCrumbs('TFSA room calculator')} world="lake">
+  <Masthead crumbs={calcCrumbs('TFSA room calculator')} when={[
     { until: `${Y}-12-31`, text: `${money(TFSA_LIMITS[Y])} of new room for ${Y}, and ${money(TFSA_LIMITS[Y + 1])} more on January 1, ${Y + 1}` },
     { from: `${Y + 1}-01-01`, until: `${Y + 1}-12-31`, text: `${money(TFSA_LIMITS[Y + 1])} of new room arrived on January 1, ${Y + 1}` },
   ]}>

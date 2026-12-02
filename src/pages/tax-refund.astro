@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
+import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
@@ -34,9 +35,10 @@ const faq = [
   { q: 'What does this estimator leave out?', a: '<p>Spousal and dependant credits, the GST/HST credit and other benefits, most provincial-only credits, foreign tax credits, non-eligible dividends and the alternative minimum tax. Provincial age, pension, disability and medical credits are approximated with the federal amounts. Use it as a close estimate, then confirm with your return.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province: job, self-employment, pension and investment income, plus RRSP, FHSA and common credits.";
 ---
-<Base title="Tax Refund Calculator Canada 2026" description="Estimate your 2026 tax refund or balance owing in any province: job, self-employment, pension and investment income, plus RRSP, FHSA and common credits." schema={[faqSchema]} world="maple">
-  <Masthead>
+<Base title="Tax Refund Calculator Canada 2026" description={APP_DESC} schema={[faqSchema, appLd('Tax refund estimator', '/tax-refund/', APP_DESC)]} crumbs={calcCrumbs('Tax refund estimator')} world="maple">
+  <Masthead crumbs={calcCrumbs('Tax refund estimator')}>
     <Fragment slot="title">Tax refund estimator <span class="yr">2026</span></Fragment>
     Enter what’s on your slips and see whether you’re getting money back or owe a balance, before you file. Start with your pay and the tax already taken off it; add the rest only if it applies to you.
   </Masthead>

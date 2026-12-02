@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
+import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { PROVINCES, PROVINCE_NAMES, calculateTax } from '../lib/tax/engine';
@@ -15,9 +16,10 @@ const faq = [
   { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. It lowers your income tax for the year, which usually comes back as a refund when you file.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const APP_DESC = "Free 2026 take-home pay calculator for every province: net salary after federal and provincial tax, CPP or QPP, EI and QPIP, per year, month and pay cheque.";
 ---
-<Base title="Take-Home Pay Calculator Canada 2026" description="Free 2026 take-home pay calculator for every province: net salary after federal and provincial tax, CPP or QPP, EI and QPIP, per year, month and pay cheque." schema={[faqSchema]} world="maple">
-  <Masthead>
+<Base title="Take-Home Pay Calculator Canada 2026" description={APP_DESC} schema={[faqSchema, appLd('Take-home pay calculator', '/take-home-pay/', APP_DESC)]} crumbs={calcCrumbs('Take-home pay calculator')} world="maple">
+  <Masthead crumbs={calcCrumbs('Take-home pay calculator')}>
     <Fragment slot="title">Take-home pay calculator <span class="yr">2026</span></Fragment>
     What lands in your account after income tax, CPP or QPP, EI and QPIP, worked out line by line like a pay stub. Uses 2026 CRA and Revenu Québec rates for every province and territory.
   </Masthead>
