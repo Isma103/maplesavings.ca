@@ -1,11 +1,13 @@
 ---
 import Base from './Base.astro';
+import Masthead from '../components/Masthead.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 interface Props {
   title: string;
   description: string;
   h1: string;
+  /** The page's name in the breadcrumb */
   eyebrow?: string;
   updated?: string;
   faq?: { q: string; a: string }[];
@@ -14,41 +16,37 @@ interface Props {
 }
 const { title, description, h1, eyebrow = 'Guide', updated = 'December 1, 2026', faq = [], path, cta = true } = Astro.props;
 const url = `https://maplesavings.ca${path}`;
+const guide = path.startsWith('/blog/');
 const schema: object[] = [
   { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description, dateModified: '2026-12-01', author: { '@type': 'Organization', name: 'MapleSavings' }, publisher: { '@type': 'Organization', name: 'MapleSavings' }, mainEntityOfPage: url },
 ];
 if (faq.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) });
+const crumbs = [{ href: '/', label: 'Home' }, ...(guide ? [{ href: '/blog/', label: 'Guides' }] : []), { label: eyebrow }];
 ---
-<Base title={title} description={description} schema={schema}>
+<Base title={title} description={description} schema={schema} world="paper">
   <article>
-    <header class="art-head">
-      <div class="wrap wrap-narrow" data-enter>
-        <nav class="crumbs xsmall" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> {path.startsWith('/blog/') ? <><a href="/blog/">Guides</a> <span aria-hidden="true">/</span></> : null} <span>{eyebrow}</span></nav>
-        <h1>{h1}</h1>
-        <p class="meta xsmall">Updated {updated}{path.startsWith('/blog/') ? ' · Figures from the CRA and Revenu Québec' : ''}</p>
-      </div>
-    </header>
-    <div class="wrap wrap-narrow art-body">
+    <Masthead crumbs={crumbs} lift={false}>
+      <Fragment slot="title">{h1}</Fragment>
+      Updated {updated}{guide ? '. Figures from the CRA and Revenu Québec.' : '.'}
+    </Masthead>
+    <div class="wrap art-body">
       <div class="prose"><slot /></div>
-      <aside class="calc-callout card">
-        <div>
-          <p class="eyebrow">Try it with your numbers</p>
-          <p class="callout-h">See what an RRSP or FHSA contribution saves you in 2026</p>
-        </div>
-        <a class="btn" href="/#estimate">Open the calculator <span class="arrow" aria-hidden="true">→</span></a>
+      <aside class="calc-callout">
+        <p class="callout-h">See what this means for you</p>
+        <p class="muted">One sentence about you, and the plan that follows: which account to use first and what it does to your tax.</p>
+        <a class="btn" href="/#plan">Make my plan</a>
       </aside>
     </div>
   </article>
-  {faq.length > 0 && <section class="section-tight"><div class="wrap"><Faq items={faq} /></div></section>}
+  {faq.length > 0 && <section class="section sunk"><div class="wrap"><Faq items={faq} /></div></section>}
   {cta && <CtaBand />}
 </Base>
 <style>
-  .art-head { padding-block: clamp(2rem, 1rem + 4vw, 4.5rem) var(--s5); border-bottom: 1px solid var(--line-soft); background: linear-gradient(180deg, var(--sky-top), var(--paper)); }
-  .crumbs { color: var(--ink-3); margin-bottom: var(--s4); }
-  .crumbs a { color: var(--ink-2); }
-  .art-head h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.4rem); }
-  .meta { color: var(--ink-3); margin-top: var(--s4); }
-  .art-body { padding-block: var(--s6) var(--s7); }
-  .calc-callout { margin-top: var(--s7); padding: var(--s5); display: flex; gap: var(--s5); align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--forest-tint); border-color: var(--line); }
-  .callout-h { font-family: var(--font-serif); font-size: 1.35rem; margin-top: var(--s2); max-width: 28ch; line-height: 1.25; }
+  article :global(.masthead h1) { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.4rem); max-width: 22ch; }
+  article :global(.masthead .lede) { font-size: var(--fs-sm); }
+  .art-body { display: grid; grid-template-columns: minmax(0, 68ch) minmax(0, 20rem); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.5rem) clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .calc-callout { position: sticky; top: 1.5rem; display: grid; gap: var(--s3); justify-items: start; padding: var(--s5); background: var(--sun); border-radius: var(--r-3); }
+  .callout-h { font-family: var(--font-display); font-weight: 580; font-size: 1.45rem; letter-spacing: -0.02em; line-height: 1.15; }
+  .calc-callout .muted { color: #3d2f08; font-size: var(--fs-sm); }
+  @media (max-width: 960px) { .art-body { grid-template-columns: minmax(0, 1fr); } .calc-callout { position: static; } }
 </style>

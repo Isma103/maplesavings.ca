@@ -1,51 +1,61 @@
 ---
+// "How much room do I have?" for the FHSA (a year-by-year ledger, src/lib/fhsa.ts) and the RRSP
+// (18% of last year's earned income). The RRSP figure can be sent up to the calculator above.
 interface Props { kind: 'fhsa' | 'rrsp' }
 const { kind } = Astro.props;
 ---
-<div class="room card" data-room={kind}>
-  <div class="room-in">
-    <h3>{kind === 'fhsa' ? 'How much can you put in your FHSA for 2026?' : 'What is your 2026 RRSP deduction limit?'}</h3>
-    {kind === 'fhsa' ? (
-      <div class="room-fields">
-        <div class="field">
-          <label class="field-label" for="r-opened">Year you opened your first FHSA</label>
-          <select class="select" id="r-opened">
-            <option value="2026">2026 (or not opened yet)</option>
-            <option value="2025">2025</option>
-            <option value="2024">2024</option>
-            <option value="2023">2023</option>
-          </select>
-        </div>
-        <p class="xsmall muted" data-fhsa-years-hint hidden>For each year, add up what you contributed plus any transfers from an RRSP.</p>
-        {[2023, 2024, 2025].map((y) => (
-          <div class="field" data-fhsa-year={y} hidden>
-            <label class="field-label" for={`r-dep-${y}`}>Put in during {y}</label>
-            <div class="money-input"><input class="input" id={`r-dep-${y}`} inputmode="numeric" placeholder="0" autocomplete="off" /></div>
-          </div>
-        ))}
-        <p class="xsmall muted">Shortcut: CRA My Account shows your exact FHSA participation room.</p>
-      </div>
-    ) : (
-      <div class="room-fields">
-        <div class="field">
-          <label class="field-label" for="r-earned">2025 earned income <span class="field-hint">salary, self-employment, rental</span></label>
-          <div class="money-input"><input class="input" id="r-earned" inputmode="numeric" placeholder="e.g. 60,000…" autocomplete="off" /></div>
-        </div>
-        <div class="field">
-          <label class="field-label" for="r-unused">Unused room carried forward <span class="field-hint">from your 2025 Notice of Assessment</span></label>
-          <div class="money-input"><input class="input" id="r-unused" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
-        </div>
-        <div class="field">
-          <label class="field-label" for="r-pa">2025 pension adjustment <span class="field-hint">box 52 of your T4, if you have a workplace pension</span></label>
-          <div class="money-input"><input class="input" id="r-pa" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
-        </div>
-      </div>
-    )}
+<div class="room" data-room={kind} id="room">
+  <div class="sec-head">
+    <h2>{kind === 'fhsa' ? 'How much room does your FHSA have?' : 'What is your RRSP deduction limit?'}</h2>
+    <p class="lede">{kind === 'fhsa'
+      ? 'Room starts the year you open your first FHSA: $8,000 a year, and unused room carries forward, but only up to $8,000.'
+      : 'It comes from what you earned last year, so this year’s salary can’t tell you. Your Notice of Assessment has the exact figure; this is the estimate.'}</p>
   </div>
-  <div class="room-out" aria-live="polite">
-    <p class="small">{kind === 'fhsa' ? 'Your 2026 FHSA room' : 'Your estimated 2026 RRSP limit'}</p>
-    <p class="money room-big" data-room-out>$0</p>
-    <p class="small" data-room-detail></p>
+  <div class="tool">
+    <form class="tool-in" novalidate aria-label={kind === 'fhsa' ? 'Your FHSA so far' : 'Last year’s income'}>
+      {kind === 'fhsa' ? (
+        <>
+          <div class="field">
+            <label class="field-label" for="r-opened">Year you opened your first FHSA</label>
+            <select class="select" id="r-opened">
+              <option value="2026">2026 (or not opened yet)</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+            </select>
+          </div>
+          <p class="small muted" data-fhsa-years-hint hidden>For each year, add up what you contributed plus anything you transferred in from an RRSP.</p>
+          {[2023, 2024, 2025].map((y) => (
+            <div class="field" data-fhsa-year={y} hidden>
+              <label class="field-label" for={`r-dep-${y}`}>Put in during {y}</label>
+              <div class="money-input"><input class="input" id={`r-dep-${y}`} inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+            </div>
+          ))}
+          <p class="small muted">Shortcut: CRA My Account shows your exact FHSA participation room.</p>
+        </>
+      ) : (
+        <>
+          <div class="field">
+            <label class="field-label" for="r-earned">What you earned in 2025 <span class="field-hint">salary, self-employment, rental</span></label>
+            <div class="money-input"><input class="input" id="r-earned" inputmode="numeric" placeholder="For example 60,000" autocomplete="off" /></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="r-unused">Unused room carried forward <span class="field-hint">on your 2025 Notice of Assessment</span></label>
+            <div class="money-input"><input class="input" id="r-unused" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="r-pa">2025 pension adjustment <span class="field-hint">box 52 of your T4, if you have a workplace pension</span></label>
+            <div class="money-input"><input class="input" id="r-pa" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+          </div>
+        </>
+      )}
+    </form>
+    <section class="slip tool-out" aria-live="polite">
+      <p class="slip-label">{kind === 'fhsa' ? 'Your 2026 FHSA room' : 'Your estimated 2026 RRSP limit'}</p>
+      <p class="slip-big" data-room-out>$0</p>
+      <p class="slip-sub" data-room-detail></p>
+      {kind === 'rrsp' && <button type="button" class="btn btn-ghost room-use" data-room-use hidden>Use this limit in the calculator</button>}
+    </section>
   </div>
 </div>
 
@@ -56,7 +66,9 @@ const { kind } = Astro.props;
     const kind = root.dataset.room;
     const big = root.querySelector<HTMLElement>('[data-room-out]')!;
     const detail = root.querySelector<HTMLElement>('[data-room-detail]')!;
+    const use = root.querySelector<HTMLButtonElement>('[data-room-use]');
     const val = (id: string) => parseMoney(root.querySelector<HTMLInputElement>(`#${id}`)?.value ?? '0');
+    let rrspRoom = 0;
     const render = () => {
       if (kind === 'fhsa') {
         const opened = Number(root.querySelector<HTMLSelectElement>('#r-opened')!.value);
@@ -72,34 +84,32 @@ const { kind } = Astro.props;
         const excess = r.excessYear ? ` Your ${r.excessYear} deposits were ${fmt$(r.excessAmount)} over that year’s room. We assume it’s still in the account, which lowers this year’s room; if you withdrew it, your room is higher. An over-contribution is taxed at 1% a month until it’s fixed, so check CRA My Account.` : '';
         detail.textContent = r.lifetimeLeft === 0
           ? 'You have reached the $40,000 lifetime limit.' + excess
-          : `$8,000 for 2026${r.carryForward ? ` + ${fmt$(r.carryForward)} carried forward` : ''}${r.room < 8000 + r.carryForward ? ' (capped by your lifetime limit)' : ''}. ${fmt$(r.lifetimeLeft)} of your $40,000 lifetime limit is left. Unused room carries forward, but only up to $8,000.` + excess;
+          : `$8,000 for 2026${r.carryForward ? ` + ${fmt$(r.carryForward)} carried forward` : ''}${r.room < 8000 + r.carryForward ? ' (capped by your lifetime limit)' : ''}. ${fmt$(r.lifetimeLeft)} of your $40,000 lifetime limit is left.` + excess;
       } else {
         const earned = val('r-earned');
-        if (earned <= 0 && val('r-unused') <= 0) { big.textContent = '—'; detail.textContent = 'Enter last year’s earned income to see your new room. Most people get 18% of it.'; return; }
+        if (earned <= 0 && val('r-unused') <= 0) {
+          big.textContent = '$0';
+          detail.textContent = 'Enter what you earned last year to see your new room. Most people get 18% of it.';
+          if (use) use.hidden = true;
+          return;
+        }
         const fresh = Math.max(0, Math.min(earned * 0.18, 33810) - val('r-pa'));
-        const room = fresh + val('r-unused');
-        big.textContent = fmt$(room);
+        rrspRoom = Math.round(fresh + val('r-unused'));
+        big.textContent = fmt$(rrspRoom);
         detail.textContent = `${fmt$(fresh)} of new room (18% of ${fmt$(earned)}, up to $33,810${val('r-pa') ? ', minus your pension adjustment' : ''}) plus ${fmt$(val('r-unused'))} carried forward. Your Notice of Assessment has the exact figure.`;
+        if (use) use.hidden = false;
       }
     };
+    use?.addEventListener('click', () => document.dispatchEvent(new CustomEvent('ms:rrsp-room', { detail: rrspRoom })));
     root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
       el.addEventListener('input', render);
       el.addEventListener('change', render);
       if (el instanceof HTMLInputElement) el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
     });
-    const hi = Number(new URLSearchParams(location.hash.slice(1)).get('i'));
-    const earnedEl = root.querySelector<HTMLInputElement>('#r-earned');
-    if (earnedEl && hi > 0 && !earnedEl.value) earnedEl.value = groupDigits(hi);
     render();
   });
 </script>
 
 <style>
-  .room { display: grid; grid-template-columns: 1.3fr 1fr; overflow: hidden; }
-  .room-in { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s5); align-content: start; }
-  .room-in h3 { font-size: var(--fs-xl); }
-  .room-fields { display: grid; gap: var(--s4); }
-  .room-out { background: var(--forest-tint); padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; align-content: center; gap: var(--s2); color: var(--forest-deep); }
-  .room-big { font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem); line-height: 1; color: var(--forest-deep); }
-  @media (max-width: 760px) { .room { grid-template-columns: minmax(0, 1fr); } }
+  .room-use { margin-top: var(--s4); }
 </style>

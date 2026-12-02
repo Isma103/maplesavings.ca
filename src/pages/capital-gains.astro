@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Masthead from '../components/Masthead.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
@@ -11,45 +12,53 @@ const faq = [
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
-<Base title="Capital Gains Tax Calculator Canada 2026" description="Estimate the tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026 at the 50% inclusion rate, and how an RRSP deduction offsets it." schema={[faqSchema]}>
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-head" data-enter>
-        <h1>Capital gains tax calculator <span class="yr">2026</span></h1>
-        <p class="lede">Half of your gain is taxed, at your own marginal rate. Enter your gain and your other income to see the tax, what you keep, and how an RRSP contribution changes it.</p>
-      </div>
-      <div class="cg" data-cg>
-        <form class="card cg-in" novalidate aria-label="Your gain">
-          <div class="field"><label class="field-label" for="g-gain">Capital gain <span class="field-hint">sale price minus cost and selling fees</span></label><div class="money-input"><input class="input" id="g-gain" inputmode="numeric" value="20,000" /></div></div>
-          <div class="field"><label class="field-label" for="g-income">Other income this year <span class="field-hint">salary and other taxable income</span></label><div class="money-input"><input class="input" id="g-income" inputmode="numeric" value="80,000" /></div></div>
+<Base title="Capital Gains Tax Calculator Canada 2026" description="Estimate the tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026 at the 50% inclusion rate, and how an RRSP deduction offsets it." schema={[faqSchema]} world="maple">
+  <Masthead>
+    <Fragment slot="title">Capital gains tax calculator 2026</Fragment>
+    When you sell something for more than you paid, half of the profit is taxed, at your own rate. Enter the gain and your other income to see the tax and what you keep.
+  </Masthead>
+  <section class="tool-sec">
+    <div class="wrap lifted">
+      <div class="tool" data-cg>
+        <form class="tool-in" novalidate aria-label="Your gain">
+          <div class="field"><label class="field-label" for="g-gain">Your gain <span class="field-hint">sale price minus what you paid and selling fees</span></label><div class="money-input"><input class="input" id="g-gain" inputmode="numeric" value="20,000" autocomplete="off" /></div></div>
+          <div class="field"><label class="field-label" for="g-income">Your other income this year <span class="field-hint">salary and other taxable income</span></label><div class="money-input"><input class="input" id="g-income" inputmode="numeric" value="80,000" autocomplete="off" /></div></div>
           <div class="field"><label class="field-label" for="g-province">Province or territory</label><select class="select" id="g-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select></div>
-          <div class="field"><label class="field-label" for="g-rrsp">RRSP or FHSA contribution <span class="field-hint">optional</span></label><div class="money-input"><input class="input" id="g-rrsp" inputmode="numeric" placeholder="0" /></div></div>
+          <div class="field"><label class="field-label" for="g-rrsp">Going into an RRSP or FHSA <span class="field-hint">optional</span></label><div class="money-input"><input class="input" id="g-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
         </form>
-        <section class="cg-out" aria-live="polite" aria-label="Tax on your gain">
-          <p class="r-label">Tax on your capital gain</p>
-          <p class="money big" data-o="tax">$0</p>
-          <p class="r-sub" data-o="sub"></p>
-          <ul class="rows">
-            <li><span>Taxable half of the gain</span><b class="num" data-o="taxable">$0</b></li>
-            <li><span>Effective tax rate on the gain</span><b class="num" data-o="eff">0%</b></li>
-            <li><span>You keep</span><b class="num" data-o="keep">$0</b></li>
-            <li data-o-row="rrsp" hidden><span>Tax your RRSP/FHSA deduction saves</span><b class="num" data-o="rrspSave">$0</b></li>
-          </ul>
-          <p class="fine">2026 rates, single filer, gain realized outside a registered account. <a href="/methodology/">How we calculate</a></p>
+        <section class="slip tool-out cg-out" aria-live="polite" aria-label="Tax on your gain">
+          <p class="slip-label">Tax on your gain</p>
+          <p class="slip-big" data-o="tax">$0</p>
+          <p class="slip-sub" data-o="sub"></p>
+          <dl class="sum">
+            <div class="sum-row"><dt>Your gain</dt><dd data-o="gain">$0</dd></div>
+            <div class="sum-row"><dt>Tax on it (half the gain is taxed)</dt><dd data-o="taxNeg">$0</dd></div>
+            <div class="sum-row is-total is-mark"><dt>You keep</dt><dd data-o="keep">$0</dd></div>
+          </dl>
+          <dl class="sum cg-more">
+            <div class="sum-row"><dt>The half that’s added to your income</dt><dd data-o="taxable">$0</dd></div>
+            <div class="sum-row"><dt>Tax as a share of the whole gain</dt><dd data-o="eff">0%</dd></div>
+            <div class="sum-row" data-o-row="rrsp" hidden><dt>Tax your RRSP or FHSA deduction saves</dt><dd data-o="rrspSave">$0</dd></div>
+          </dl>
+          <p class="slip-fine">2026 rates, one person filing alone, gain made outside a registered account. <a href="/methodology/">How we calculate</a></p>
         </section>
       </div>
     </div>
   </section>
-  <section class="section"><div class="wrap"><Faq items={faq} title="Capital gains questions" /></div></section>
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title="Capital gains questions" /></div></section>
   <CtaBand title="Shelter the next gain" body="Gains inside a TFSA are never taxed, and gains inside an RRSP or FHSA aren’t taxed while they stay invested." />
 </Base>
 
 <script>
   import { calculateTax, deductionSavings, type Province } from '../lib/tax/engine';
   import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
+  import { readProfile } from '../lib/profile';
   const root = document.querySelector<HTMLElement>('[data-cg]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => (q(`[data-o="${k}"]`).textContent = v);
+  const you = readProfile();
+  if (you.income !== undefined) q<HTMLInputElement>('#g-income').value = groupDigits(you.income) || '0';
+  if (you.province) q<HTMLSelectElement>('#g-province').value = you.province;
   function render() {
     const province = q<HTMLSelectElement>('#g-province').value as Province;
     const gain = parseMoney(q<HTMLInputElement>('#g-gain').value);
@@ -58,12 +67,14 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     const base = { year: 2026 as const, province, employmentIncome: income, deductions: rrsp };
     const without = calculateTax(base).incomeTax;
     const withGain = calculateTax({ ...base, capitalGains: gain }).incomeTax;
-    const tax = withGain - without;
+    const tax = Math.round(withGain - without);
     tweenMoney(q('[data-o="tax"]'), tax);
+    set('gain', fmt$(gain));
+    set('taxNeg', `−${fmt$(tax)}`);
     set('taxable', fmt$(gain / 2));
     set('eff', gain ? fmtPct(tax / gain) : '0%');
     set('keep', fmt$(gain - tax));
-    set('sub', gain ? `About ${Math.round((tax / gain) * 100)}¢ of every dollar of gain goes to tax at your income.` : 'Enter a gain to see the tax.');
+    set('sub', gain ? `About ${Math.round((tax / gain) * 100)}¢ of every dollar of gain goes to tax at your income. Inside a TFSA, RRSP or FHSA the same gain would not be taxed when you make it.` : 'Enter a gain to see the tax.');
     q('[data-o-row="rrsp"]').hidden = rrsp <= 0;
     if (rrsp > 0) set('rrspSave', fmt$(deductionSavings({ ...base, deductions: 0, capitalGains: gain }, rrsp)));
   }
@@ -76,19 +87,8 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 </script>
 
 <style>
-  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
-  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
-  .yr { color: var(--maple); font-style: normal; font-weight: inherit; }
-  .cg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
-  .cg-in { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s5); }
-  .cg-out { background: radial-gradient(120% 90% at 100% 0%, var(--night-glow) 0%, var(--night) 60%); color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
-  .r-label { color: var(--night-ink-2); font-weight: 650; font-size: var(--fs-sm); }
-  .big { font-size: var(--fs-money); line-height: 1; margin: var(--s3) 0; color: #fff; }
-  .r-sub { color: var(--night-ink-2); margin-bottom: var(--s4); }
-  .rows { list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); }
-  .rows li { display: flex; justify-content: space-between; gap: var(--s3); padding: 0.55rem 0; border-bottom: 1px solid var(--night-line); color: var(--night-ink-2); }
-  .rows b { color: #fff; }
-  .fine { font-size: var(--fs-xs); color: var(--night-ink-2); margin-top: var(--s3); }
-  .fine a { color: var(--night-good); }
-  @media (max-width: 860px) { .cg { grid-template-columns: minmax(0, 1fr); } }
+  .tool-sec { padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .cg-out { display: grid; gap: var(--s3); }
+  .cg-out .slip-big { margin: 0; }
+  .cg-more { font-size: var(--fs-sm); padding-top: var(--s3); border-top: 1px solid var(--line); }
 </style>

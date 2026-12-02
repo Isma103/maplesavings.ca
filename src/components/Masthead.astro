@@ -1,0 +1,27 @@
+---
+// The solid field at the top of a page: its title, one line about it, and a dated plate when a
+// deadline matters. The tool that follows uses class "lifted" to sit half on the field.
+interface Props {
+  /** A real date or deadline that matters on this page, shown on a white plate under the lede. */
+  when?: string;
+  crumbs?: { href?: string; label: string }[];
+  /** Leave room under the lede for a tool that overlaps the field. */
+  lift?: boolean;
+}
+const { when, crumbs, lift = true } = Astro.props;
+---
+<header class:list={['masthead', { 'masthead-flat': !lift }]}>
+  <div class="wrap">
+    {crumbs && (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        {crumbs.map((c, i) => <>{i > 0 && <span aria-hidden="true"> / </span>}{c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}</>)}
+      </nav>
+    )}
+    <h1><slot name="title" /></h1>
+    <p class="lede"><slot /></p>
+    {when && <p class="masthead-when">{when}</p>}
+  </div>
+</header>
+<style>
+  .masthead-flat { padding-bottom: clamp(2rem, 1.5rem + 2.5vw, 3.5rem); }
+</style>

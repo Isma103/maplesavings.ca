@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Masthead from '../components/Masthead.astro';
 import SavingsCalculator from '../components/SavingsCalculator.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -51,23 +52,18 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
   title={`${name.replace(' and ', ' & ')} Income Tax Calculator 2026`}
   description={`${name.replace(' and ', ' & ')} 2026 income tax calculator: your tax, marginal rate (${pct(at75.marginal, 1)} at $75k) and what an RRSP or FHSA contribution saves. CRA-verified brackets.`}
   schema={[faqSchema, crumbs]}
+  world="maple"
 >
-  <section class="hero">
-    <div class="wrap">
-      <nav class="crumbs xsmall" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> {name}</nav>
-      <div class="hero-head" data-enter>
-        <h1>{name} income tax calculator <span class="yr">2026</span></h1>
-        <p class="lede">{note.intro}</p>
-      </div>
-      <SavingsCalculator province={code} />
-    </div>
-  </section>
+  <Masthead crumbs={[{ href: '/', label: 'Home' }, { label: name }]}>
+    <Fragment slot="title">{name} income tax calculator 2026</Fragment>
+    {note.intro}
+  </Masthead>
+  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator province={code} lead="tax" /></div></section>
 
-  <section class="section">
+  <section class="section sunk">
     <div class="wrap two">
       <div>
-        <p class="eyebrow">2026 brackets</p>
-        <h2>{name} tax rates</h2>
+        <h2>{name} tax rates for 2026</h2>
         <p class="muted small">Basic personal amount: {money(sched.bpa)}. Source: CRA{code === 'QC' ? ' and Revenu Québec' : ''}, 2026.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
           <table>
@@ -77,7 +73,6 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
         </div>
       </div>
       <div>
-        <p class="eyebrow">What you actually pay</p>
         <h2>Tax and marginal rate by income</h2>
         <p class="muted small">Employment income, 2026, combined federal and {code === 'NT' || code === 'NU' || code === 'YT' ? 'territorial' : 'provincial'}, after CPP/QPP and EI credits.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
@@ -92,7 +87,7 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
     </div>
   </section>
 
-  <section class="section-tight notes-sec">
+  <section class="section-tight">
     <div class="wrap wrap-narrow stack">
       <h2>What’s specific to {name}</h2>
       <ul class="notes">{note.notes.map((n) => <li>{n}</li>)}</ul>
@@ -100,7 +95,7 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
     </div>
   </section>
 
-  <section class="section"><div class="wrap"><Faq items={faq} title={`${name} tax questions`} /></div></section>
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title={`${name} tax questions`} /></div></section>
 
   <section class="section-tight others">
     <div class="wrap">
@@ -113,21 +108,15 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
 </Base>
 
 <style>
-  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s8); }
-  .crumbs { color: var(--ink-3); margin-bottom: var(--s4); }
-  .crumbs a { color: var(--ink-2); }
-  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
-  .yr { color: var(--maple); font-style: normal; font-weight: inherit; }
+  .tool-sec { padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
   .two { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s7); align-items: start; }
-  .two h2 { margin: var(--s2) 0 var(--s2); font-size: var(--fs-xl); }
+  .two h2 { margin-bottom: var(--s2); font-size: var(--fs-xl); }
   .two .table-wrap { margin-top: var(--s4); }
-  .notes-sec { background: var(--card); border-block: 1px solid var(--line-soft); }
-  .notes { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s3); }
-  .notes li { padding-left: var(--s5); position: relative; color: var(--ink-2); }
-  .notes li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 10px; height: 10px; border-radius: 3px; background: var(--maple); }
+  .notes { margin: 0; padding: 0; list-style: none; display: grid; }
+  .notes li { padding: var(--s3) 0; border-top: 1px solid var(--line); color: var(--ink-2); }
   .others-h { font-size: var(--fs-xl); margin-bottom: var(--s4); }
   .others-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
-  .others-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: var(--fs-sm); background: var(--card); transition: border-color 140ms, color 140ms, transform 140ms; }
-  .others-list a:hover { border-color: var(--forest); color: var(--forest); transform: translateY(-1px); }
+  .others-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1.5px solid var(--line); border-radius: var(--r-2); text-decoration: none; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); background: var(--paper); transition: border-color 140ms var(--ease), transform 140ms var(--ease-out); }
+  .others-list a:hover { border-color: var(--ink); transform: translateY(-1px); }
   @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
 </style>

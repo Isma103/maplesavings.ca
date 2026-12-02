@@ -6,7 +6,7 @@ import { CURRENT_YEAR } from '../lib/tax/params';
 import type { Cadence, Goal } from '../lib/plan';
 import { clearProfile, guessProvince, readProfile, writeProfile } from '../lib/profile';
 import { WORLD_COLOURS } from '../lib/site';
-import { groupDigits, parseAmount, prefersReducedMotion, tweenMoney } from './format';
+import { groupDigits, parseAmount, prefersReducedMotion, setMoney, tweenMoney } from './format';
 
 interface State {
   goal: Goal; owned: 'yes' | 'no'; income: number; province: Province; entered: number; cadence: Cadence;
@@ -109,7 +109,7 @@ export function initPlanner(root: HTMLElement) {
     text('why', v.why);
     text('bigLabel', v.bigLabel);
     const big = slot('big');
-    if (v.plan.lead === 'tfsa' || instant) { big.dataset.value = String(v.plan.lead === 'tfsa' ? 0 : v.plan.leadSave); big.textContent = v.big; }
+    if (v.plan.lead === 'tfsa' || instant) setMoney(big, v.plan.lead === 'tfsa' ? 0 : v.plan.leadSave);
     else tweenMoney(big, v.plan.leadSave);
     text('bigNote', v.bigNote);
 
@@ -179,6 +179,7 @@ export function initPlanner(root: HTMLElement) {
   }
 
   // A change of account repaints the page from the word that caused it.
+  let first = true;
   function update(origin?: Element | null) {
     const v = planView(input());
     const doc = document as ViewTransitionDoc;
@@ -190,7 +191,8 @@ export function initPlanner(root: HTMLElement) {
       html.style.setProperty('--wipe-y', `${r.top + r.height / 2}px`);
       html.classList.add('world-wipe');
       doc.startViewTransition(() => render(v, true)).finished.finally(() => html.classList.remove('world-wipe'));
-    } else render(v, worldChanges);
+    } else render(v, worldChanges || first);
+    first = false;
     if (touched) {
       writeProfile({ goal: s.goal, owned: s.owned, income: s.income, province: s.province, amount: s.entered, cadence: s.cadence, fhsaRoom: s.fhsaRoom, rrspRoom: s.rrspRoom, birthYear: s.birthYear });
     }
@@ -272,6 +274,21 @@ export function initPlanner(root: HTMLElement) {
     update(tok(goalEl));
     incomeEl.focus();
   });
+
+  // The list on the field marks the part of the plan being read.
+  const tocLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-toc-for]')];
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    const targets = tocLinks.map((a) => document.getElementById(a.dataset.tocFor!)).filter((el): el is HTMLElement => !!el);
+    const mark = () => {
+      const line = innerHeight * 0.35;
+      let current = targets[0];
+      for (const t of targets) if (t.getBoundingClientRect().top <= line) current = t;
+      tocLinks.forEach((a) => (a.dataset.tocFor === current.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    let queued = false;
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; mark(); }); } }, { passive: true });
+    mark();
+  }
 
   writeControls();
   update();

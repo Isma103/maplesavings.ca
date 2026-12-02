@@ -1,29 +1,41 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { buildPlan } from '../src/lib/plan';
+import { planView, type ViewInput } from '../src/lib/plan-view';
 
 const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 const PAGES = ['/', '/rrsp-calculator/', '/fhsa-calculator/', '/ontario/', '/quebec/', '/take-home-pay/', '/tax-refund/', '/capital-gains/', '/investment-calculator/', '/blog/', '/blog/rrsp-vs-fhsa/', '/methodology/', '/disclosure/', '/privacy/'];
+const EXAMPLE: ViewInput = { goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200 };
 
-async function pick(page: Page, name: string, value: string) {
-  await page.locator(`.pb-opt:has(input[name="${name}"][value="${value}"])`).click();
+/** Type into one of the sentence's money words and leave it, the way a visitor would. */
+async function say(page: Page, id: string, value: string) {
+  await page.locator(id).fill(value);
+  await page.locator(id).blur();
 }
 
-test.describe('plan builder', () => {
-  test('first-home saver gets an FHSA plan with the engine’s tax saving', async ({ page }) => {
+test.describe('the planner', () => {
+  test('opens with a complete example plan before any input, marked as an example', async ({ page }) => {
     await page.goto('/');
-    await pick(page, 'goal', 'home');
-    await expect(page.locator('[data-step="owned"] .pb-q')).toBeVisible();
-    await pick(page, 'owned', 'no');
-    await page.locator('#pb-income').fill('75000');
-    await page.locator('[data-step="income"] [data-next]').click();
-    await page.locator('#pb-province').selectOption('ON');
-    await page.locator('[data-step="province"] [data-next]').click();
-    await page.locator('[data-step="amount"] button[type="submit"]').click();
-    const expected = buildPlan({ goal: 'home', ownedRecently: false, income: 75000, province: 'ON', amount: 5000 });
-    await expect(page.locator('[data-r-title]')).toHaveText('Start with an FHSA');
-    await expect(page.locator('[data-r-num]')).toHaveAttribute('data-value', fmt(expected.taxSaved));
-    await expect(page.locator('[data-r-title]')).toBeFocused();
+    await page.locator('#s-province').selectOption('ON');
+    const v = planView(EXAMPLE);
+    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
+    await expect(page.locator('[data-s="big"]')).toHaveText(fmt(v.plan.leadSave));
+    await expect(page.locator('body')).toHaveAttribute('data-world', 'sun');
+    // The worked sum on screen: put in, minus tax no longer paid, equals the cost
+    const cells = await page.locator('[data-s="sum"] dd').allTextContents();
+    expect(cells).toEqual(['$2,400', `−${fmt(v.plan.leadSave)}`, fmt(2400 - v.plan.leadSave)]);
+  });
+
+  test('first-home saver: FHSA plan with the engine’s saving, sponsored referral link, inputs kept in the fragment', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-stamp]')).toBeVisible();
+    await say(page, '#s-income', '75000');
+    await page.locator('#s-province').selectOption('ON');
+    await page.locator('#s-cadence').selectOption('year');
+    await say(page, '#s-amount', '5000');
+    const v = planView({ goal: 'home', ownedRecently: false, income: 75000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000 });
+    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
+    await expect(page.locator('[data-s="big"]')).toHaveText(fmt(v.plan.leadSave));
+    await expect(page.locator('[data-stamp]')).toBeHidden();
     const cta = page.locator('[data-r-cta]');
     await expect(cta).toHaveAttribute('rel', /sponsored/);
     await expect(cta).toHaveAttribute('href', 'https://www.wealthsimple.com/invite/E7IMSP');
@@ -31,32 +43,122 @@ test.describe('plan builder', () => {
     await expect(page.locator('[data-r-detail]')).toHaveAttribute('href', /^\/fhsa-calculator\/#/);
   });
 
-  test('keyboard path: Continue is required for radios, empty income shows an error, Back works', async ({ page }) => {
+  test('retirement saver: RRSP on its own colour, conditional until the limit is entered, capped once it is', async ({ page }) => {
     await page.goto('/');
-    await page.locator('input[name="goal"][value="flex"]').focus();
-    await page.keyboard.press('Space');
-    await expect(page.locator('[data-step="goal"]')).toBeVisible();
-    await page.locator('[data-step="goal"] [data-next]').click();
-    await page.locator('[data-step="income"] [data-next]').click();
-    await expect(page.locator('#pb-income-err')).toBeVisible();
-    await expect(page.locator('#pb-income')).toHaveAttribute('aria-invalid', 'true');
-    await page.locator('#pb-income').fill('30000');
-    await page.keyboard.press('Enter');
-    await expect(page.locator('[data-step="province"]')).toBeVisible();
-    await page.locator('[data-pb-back]').click();
-    await expect(page.locator('#pb-income')).toHaveValue(/30,?000/);
+    await page.locator('#s-goal').selectOption('retire');
+    await say(page, '#s-income', '120000');
+    await page.locator('#s-province').selectOption('ON');
+    await page.locator('#s-cadence').selectOption('year');
+    await say(page, '#s-amount', '6000');
+    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an RRSP');
+    await expect(page.locator('body')).toHaveAttribute('data-world', 'pine');
+    await expect(page.locator('[data-owned]')).toBeHidden();
+    await expect(page.locator('[data-s="bigNote"]')).toContainText('RRSP room');
+    await say(page, '#r-rrsp', '2500');
+    await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$2,500');
+    await expect(page.locator('[data-s="extras"]')).toContainText('The other $3,500');
+    await expect(page.locator('[data-s="bigNote"]')).not.toContainText('RRSP room');
   });
 
-  test('flexible saver gets a TFSA plan with a labelled growth illustration', async ({ page }) => {
+  test('flexible saver: TFSA, zero tax on growth, and a room estimate from a birth year', async ({ page }) => {
     await page.goto('/');
-    await pick(page, 'goal', 'flex');
-    await page.locator('#pb-income').fill('50000');
-    await page.keyboard.press('Enter');
-    await page.locator('[data-step="province"] [data-next]').click();
-    await page.locator('[data-step="amount"] button[type="submit"]').click();
-    await expect(page.locator('[data-r-title]')).toHaveText('Start with a TFSA');
-    await expect(page.locator('[data-r-sentence]')).toContainText('returns aren’t guaranteed');
+    await page.locator('#s-goal').selectOption('flex');
+    await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA');
+    await expect(page.locator('body')).toHaveAttribute('data-world', 'lake');
+    await expect(page.locator('[data-s="big"]')).toHaveText('$0');
+    await expect(page.locator('[data-s="growCaveat"]')).toContainText('never guaranteed');
+    await say(page, '#r-born', '1998');
+    await expect(page.locator('[data-s="tfsaRoom"]')).toContainText('$68,000');
   });
+
+  test('someone who has lived in a home they or a partner owned is not sent to an FHSA', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#s-owned').selectOption('yes');
+    await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA');
+    await expect(page.locator('[data-s="why"]')).toContainText('isn’t open to you');
+  });
+
+  test('keyboard: “48k” and Enter set the income, and the plan is announced', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#s-income').focus();
+    await page.keyboard.type('48k');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#s-income')).toHaveValue('48,000');
+    await expect(page.locator('[data-s="announce"]')).toContainText('Your plan');
+    // An amount of zero is allowed and does not break the page
+    await say(page, '#s-amount', '0');
+    await expect(page.locator('[data-s="big"]')).toHaveText('$0');
+  });
+
+  test('a shared link reopens the same plan', async ({ page }) => {
+    await page.goto('/#g=retire&o=no&i=120000&p=AB&a=500&c=month');
+    await expect(page.locator('#s-income')).toHaveValue('120,000');
+    await expect(page.locator('#s-province')).toHaveValue('AB');
+    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an RRSP');
+  });
+
+  test('the TFSA plan’s growth figure is reproduced by the investment calculator it links to', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#s-goal').selectOption('flex');
+    await page.locator('#s-province').selectOption('ON');
+    const mid = await page.locator('[data-s="gMid"]').textContent();
+    await page.locator('[data-r-detail]').click();
+    await expect(page).toHaveURL(/\/investment-calculator\/#/);
+    await expect(page.locator('[data-o="value"]')).toHaveText(mid!);
+  });
+
+  test('works with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('#s-goal').selectOption('retire');
+    await say(page, '#s-income', '130000');
+    await expect(page.locator('body')).toHaveAttribute('data-world', 'pine');
+  });
+});
+
+test('the first phone screen shows the question, the sentence and the answer', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  await page.goto('/');
+  const viewport = page.viewportSize()!;
+  for (const sel of ['h1', '#s-goal', '[data-s="title"]', '[data-s="big"]']) {
+    const box = await page.locator(sel).boundingBox();
+    expect(box!.y + box!.height, sel).toBeLessThanOrEqual(viewport.height);
+  }
+});
+
+test('numbers entered once follow the visitor to the calculators, and can be forgotten', async ({ page }) => {
+  await page.goto('/');
+  await say(page, '#s-income', '82000');
+  await page.locator('#s-province').selectOption('BC');
+  await page.goto('/take-home-pay/');
+  await expect(page.locator('#t-salary')).toHaveValue('82,000');
+  await expect(page.locator('#t-province')).toHaveValue('BC');
+  await page.goto('/ontario/');
+  await expect(page.locator('#c-income')).toHaveValue('82,000');
+  await expect(page.locator('#c-province')).toHaveValue('ON'); // a province page stays on its province
+  await page.goto('/rrsp-calculator/');
+  await expect(page.locator('#c-income')).toHaveValue('82,000');
+  await expect(page.locator('#c-province')).toHaveValue('BC');
+  await page.locator('[data-forget]').click();
+  await expect(page.locator('#c-income')).toHaveValue('60,000');
+  expect(await page.evaluate(() => sessionStorage.getItem('ms:you:1'))).toBeNull();
+});
+
+test('calculators open on a worked example, not an empty slip', async ({ page }) => {
+  for (const path of ['/rrsp-calculator/', '/fhsa-calculator/', '/ontario/']) {
+    await page.goto(path);
+    await expect(page.locator('[data-out="savings"]'), path).not.toHaveText('$0');
+    await expect(page.locator('[data-out="taxBefore"]'), path).not.toHaveText('$0');
+  }
+  await page.goto('/take-home-pay/');
+  await expect(page.locator('[data-t="net"]')).not.toHaveText('$0');
+});
+
+test('the RRSP room estimate can be sent up to the calculator', async ({ page }) => {
+  await page.goto('/rrsp-calculator/');
+  await page.locator('#r-earned').fill('50000');
+  await page.locator('[data-room-use]').click();
+  await expect(page.locator('#c-room')).toHaveValue('9,000');
 });
 
 test('header calculators menu opens and closes from the keyboard', async ({ page, isMobile }) => {
@@ -72,10 +174,20 @@ test('header calculators menu opens and closes from the keyboard', async ({ page
   await expect(btn).toBeFocused();
 });
 
+test('the phone menu opens, lists the calculators and closes', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone navigation');
+  await page.goto('/take-home-pay/');
+  await page.locator('.menu-btn').click();
+  await expect(page.locator('#mobile-menu')).toBeVisible();
+  await expect(page.locator('#mobile-menu a[href="/fhsa-calculator/"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#mobile-menu')).toBeHidden();
+});
+
 test('every referral link is the disclosed one with rel=sponsored', async ({ page }) => {
   for (const path of ['/', '/rrsp-calculator/', '/fhsa-calculator/']) {
     await page.goto(path);
-    const links = page.locator('a[href*="wealthsimple.com"]');
+    const links = page.locator('a[href*="wealthsimple.com/invite"]');
     const n = await links.count();
     expect(n).toBeGreaterThan(0);
     for (let i = 0; i < n; i++) {
@@ -90,7 +202,7 @@ for (const path of PAGES) {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(path);
-    await page.waitForTimeout(900); // let entrance animations settle before contrast checks
+    await page.waitForTimeout(600); // let number tweens settle before contrast checks
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(serious.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
@@ -100,10 +212,23 @@ for (const path of PAGES) {
   });
 }
 
+test('the planner passes the accessibility checks in every colour world', async ({ page }) => {
+  await page.goto('/');
+  for (const goal of ['home', 'retire', 'flex']) {
+    await page.locator('#s-goal').selectOption(goal);
+    await say(page, '#s-income', '110000');
+    await page.waitForTimeout(900);
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious.map((v) => `${goal} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+  }
+});
+
 test('no horizontal scroll at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const path of ['/', '/rrsp-calculator/', '/take-home-pay/', '/tax-refund/']) {
+  for (const path of ['/', '/rrsp-calculator/', '/take-home-pay/', '/tax-refund/', '/investment-calculator/', '/newfoundland/']) {
     await page.goto(path);
+    if (path === '/') await page.locator('#s-province').selectOption('NL'); // the longest word in the sentence
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }

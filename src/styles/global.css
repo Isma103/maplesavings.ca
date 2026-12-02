@@ -194,7 +194,8 @@ a.card-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift);
 .sum-row::after { content: ''; grid-column: 2; grid-row: 1; align-self: end; margin: 0 0.55rem 0.36em; border-bottom: 2px dotted var(--line); }
 .sum-row > :first-child { grid-column: 1; margin: 0; color: var(--ink-2); }
 .sum-row > :last-child { grid-column: 3; grid-row: 1; margin: 0; font-weight: 650; color: var(--ink); white-space: nowrap; }
-.sum-row.is-mark > :last-child { background: var(--mark); box-shadow: 0.3em 0 0 var(--mark), -0.3em 0 0 var(--mark); border-radius: 2px; }
+.sum-row.is-mark > :last-child { background: var(--mark); box-shadow: -0.35em 0 0 var(--mark); border-radius: 2px; }
+.sum-row.is-mark::after { margin-right: 0.9rem; }
 .sum-row.is-total { border-top: 2px solid var(--ink); margin-top: 0.4rem; padding-top: 0.7rem; }
 .sum-row.is-total::after { border-bottom-color: transparent; }
 .sum-row.is-total > :first-child { color: var(--ink); font-weight: 700; }
@@ -203,6 +204,32 @@ a.card-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift);
 .sum-row.is-head::after { border-bottom-color: transparent; }
 .sum-row.is-head > :first-child { color: var(--ink); font-weight: 700; }
 .sum-row.is-gap { margin-top: 0.5rem; }
+
+/* A tool: what you enter beside the slip it produces. On a phone the slip follows the form. */
+.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: var(--s5); align-items: start; }
+.tool-in { background: var(--paper); border: 1px solid var(--line-soft); border-radius: var(--r-3); box-shadow: var(--shadow-slip); padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem); display: grid; gap: var(--s5); min-width: 0; }
+.tool-out { position: sticky; top: 1rem; min-width: 0; }
+.tool-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--s4); align-items: end; }
+.tool-more { border-top: 1px solid var(--line-soft); }
+.tool-more > div { display: grid; gap: var(--s4); padding-top: var(--s1); }
+.you-note { font-size: var(--fs-xs); color: var(--ink-2); background: var(--accent-tint); padding: 0.5rem 0.75rem; border-radius: var(--r-1); }
+.you-note button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+/* Stat pairs under a result */
+.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--s2) var(--s4); margin: 0; }
+.pairs div { padding: 0.65rem 0; border-top: 1px solid var(--line); display: grid; gap: 1px; }
+.pairs dt { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 600; }
+.pairs dd { margin: 0; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums lining-nums; }
+/* A bar that shows where a total goes */
+.share-bar { display: flex; gap: 3px; height: 22px; }
+.share-bar > * { display: block; height: 100%; min-width: 0; transition: width 450ms var(--ease-out); }
+.share-bar > :first-child { border-radius: var(--r-1) 0 0 var(--r-1); }
+.share-bar > :last-child { border-radius: 0 var(--r-1) var(--r-1) 0; }
+.key { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.5rem; vertical-align: -1px; }
+@media (max-width: 900px) {
+  .tool { grid-template-columns: minmax(0, 1fr); }
+  .tool-out { position: static; }
+}
+@media (max-width: 420px) { .tool-row { grid-template-columns: minmax(0, 1fr); } }
 
 /* Account bullet: one letter on its colour, the same wherever the account is named */
 .bullet { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; font: 800 0.72em/1 var(--font-sans); letter-spacing: 0; flex: none; }

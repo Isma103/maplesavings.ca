@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Masthead from '../components/Masthead.astro';
 import SavingsCalculator from '../components/SavingsCalculator.astro';
 import RoomCalculator from '../components/RoomCalculator.astro';
 import Faq from '../components/Faq.astro';
@@ -8,6 +9,11 @@ import { deductionSavings } from '../lib/tax/engine';
 const s60 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 60000 }, 8000);
 const s100 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 100000 }, 8000);
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+const basics = [
+  ['Who can open one', 'Canadian residents aged 18 to 71 who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.'],
+  ['What you get now', 'Everything you put in comes off your taxable income, like an RRSP. Up to $8,000 a year, $40,000 in total.'],
+  ['What you get later', 'Take it out, with everything it earned, tax-free to buy your first home. Nothing to repay.'],
+];
 const faq = [
   { q: 'How much can I contribute to an FHSA in 2026?', a: '<p>$8,000 for 2026, plus up to $8,000 of unused room carried forward from earlier years, so at most $16,000. The lifetime limit is $40,000. Room only starts building the year you open your first FHSA, so opening one now, even with $0, starts your room.</p>' },
   { q: 'What is the FHSA deadline for 2026?', a: '<p><strong>December 31, 2026.</strong> Unlike the RRSP, there is no 60-day grace period: a contribution made in January 2027 counts toward 2027, not 2026.</p>' },
@@ -18,38 +24,30 @@ const faq = [
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
-<Base title="FHSA Calculator 2026: Room & Tax Savings" description="Free FHSA calculator for 2026: your contribution room with carry-forward, lifetime room left, and the tax your deduction saves. Deadline December 31." schema={[faqSchema]}>
-  <section class="hero">
+<Base title="FHSA Calculator 2026: Room & Tax Savings" description="Free FHSA calculator for 2026: your contribution room with carry-forward, lifetime room left, and the tax your deduction saves. Deadline December 31." schema={[faqSchema]} world="sun">
+  <Masthead when="For 2026, the money has to be in by December 31">
+    <Fragment slot="title">FHSA calculator 2026</Fragment>
+    See how much less tax you’d pay by putting money in a First Home Savings Account this year, and how much room you have.
+  </Masthead>
+  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="fhsa" rrsp={0} fhsa={8000} /></div></section>
+  <section class="section-tight basics-sec" aria-labelledby="basics-h">
     <div class="wrap">
-      <div class="hero-head" data-enter>
-        <p class="chip chip-maple"><span class="dot" aria-hidden="true"></span> Contributions must be in by December 31, 2026</p>
-        <h1>FHSA calculator <span class="yr">2026</span></h1>
-        <p class="lede">See how much less tax you’d pay by putting money in a First Home Savings Account this year, and how much room you have.</p>
-        <div class="explain">
-          <p class="explain-h">New to the FHSA? It’s simple:</p>
-          <ul>
-            <li><b>Who can open one:</b> Canadian residents 18 or older who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.</li>
-            <li><b>What you get now:</b> everything you put in lowers your income tax, like an RRSP.</li>
-            <li><b>What you get later:</b> take it out tax-free to buy your first home. Up to $8,000 a year, $40,000 in total.</li>
-          </ul>
-        </div>
-      </div>
-      <SavingsCalculator focus="fhsa" rrsp={0} fhsa={8000}  />
+      <h2 id="basics-h">The FHSA in three lines</h2>
+      <dl class="basics">
+        {basics.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
     </div>
   </section>
-  <section class="section-tight">
-    <div class="wrap"><RoomCalculator kind="fhsa" /></div>
-  </section>
+  <section class="section sunk"><div class="wrap"><RoomCalculator kind="fhsa" /></div></section>
   <section class="section"><div class="wrap"><Faq items={faq} title="FHSA questions" /></div></section>
   <CtaBand title="Open your FHSA before December 31" body="Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one now gives you $8,000 of room for 2026 and starts the carry-forward." />
 </Base>
 <style>
-  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
-  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
-  .hero-head .chip { justify-self: start; }
-  .yr { color: var(--maple); font-style: normal; font-weight: inherit; }
-  .explain { margin-top: var(--s2); padding: var(--s4) var(--s5); border-radius: 14px; background: var(--fhsa-tint); border: 1px solid #f3dcae; }
-  .explain-h { font-weight: 750; margin-bottom: var(--s2); }
-  .explain ul { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--s2); color: var(--ink-2); font-size: var(--fs-sm); }
-  .explain b { color: var(--ink); }
+  .tool-sec { padding-bottom: clamp(2rem, 1.5rem + 2.5vw, 3.5rem); }
+  .basics-sec h2 { font-size: var(--fs-xl); margin-bottom: var(--s4); }
+  .basics { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s6); }
+  .basics div { padding-top: var(--s4); border-top: 2px solid var(--ink); display: grid; gap: var(--s2); align-content: start; }
+  .basics dt { font-weight: 700; }
+  .basics dd { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); }
+  @media (max-width: 760px) { .basics { grid-template-columns: minmax(0, 1fr); } }
 </style>

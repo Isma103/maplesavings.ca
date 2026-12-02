@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import Masthead from '../components/Masthead.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 const modes = [
-  ['endamount', 'End balance'], ['contributeamount', 'Contribution needed'], ['returnrate', 'Return needed'],
-  ['startingamount', 'Starting amount needed'], ['investlength', 'Time to goal'],
+  ['endamount', 'What it grows to'], ['contributeamount', 'How much to put in'], ['investlength', 'How long it takes'],
+  ['returnrate', 'The return I’d need'], ['startingamount', 'What to start with'],
 ];
 const faq = [
   { q: 'How does compound growth work?', a: '<p>Your returns earn returns of their own. With a 6% yearly return, $10,000 grows to about $17,900 in 10 years and $32,100 in 20, without adding anything. Regular contributions speed this up because each one starts compounding the day it goes in.</p>' },
@@ -13,58 +14,59 @@ const faq = [
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
-<Base title="Compound Interest & Investment Calculator Canada" description="Free compound interest and investment growth calculator: project your balance, or solve for the contribution, return, starting amount or time needed to reach a goal." schema={[faqSchema]}>
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-head" data-enter>
-        <h1>Investment growth calculator</h1>
-        <p class="lede">See what regular contributions grow into, or work backwards from a goal: how much to put in, the return you’d need, or how long it takes.</p>
-      </div>
+<Base title="Compound Interest & Investment Calculator Canada" description="Free compound interest and investment growth calculator: project your balance, or solve for the contribution, return, starting amount or time needed to reach a goal." schema={[faqSchema]} world="lake">
+  <Masthead>
+    <Fragment slot="title">Investment growth calculator</Fragment>
+    See what regular savings could grow into, or work backwards from a goal: how much to put in, how long it takes, or the return you’d need. The return is your assumption, never a promise.
+  </Masthead>
+  <section class="tool-sec">
+    <div class="wrap lifted">
       <div class="inv" data-inv>
-        <div class="modes" role="group" aria-label="What to calculate">
+        <div class="modes" role="group" aria-label="What to work out">
           {modes.map(([id, label], i) => <button type="button" data-mode={id} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
         </div>
-        <div class="inv-grid">
-          <form class="card inv-in" novalidate aria-label="Your plan">
-            <div class="field" data-field="target"><label class="field-label" for="i-target">Goal amount</label><div class="money-input"><input class="input" id="i-target" inputmode="numeric" value="500,000" /></div></div>
-            <div class="field" data-field="starting"><label class="field-label" for="i-start">Starting amount</label><div class="money-input"><input class="input" id="i-start" inputmode="numeric" value="10,000" /></div></div>
-            <div class="row" data-field="contribution">
-              <div class="field"><label class="field-label" for="i-contrib">Contribution</label><div class="money-input"><input class="input" id="i-contrib" inputmode="numeric" value="500" /></div></div>
+        <div class="tool">
+          <form class="tool-in" novalidate aria-label="Your plan">
+            <div class="field" data-field="target"><label class="field-label" for="i-target">Your goal</label><div class="money-input"><input class="input" id="i-target" inputmode="numeric" value="500,000" autocomplete="off" /></div></div>
+            <div class="field" data-field="starting"><label class="field-label" for="i-start">What you start with</label><div class="money-input"><input class="input" id="i-start" inputmode="numeric" value="10,000" autocomplete="off" /></div></div>
+            <div class="tool-row" data-field="contribution">
+              <div class="field"><label class="field-label" for="i-contrib">What you add</label><div class="money-input"><input class="input" id="i-contrib" inputmode="numeric" value="500" autocomplete="off" /></div></div>
               <div class="field"><label class="field-label" for="i-cfreq">Every</label><select class="select" id="i-cfreq"><option value="monthly">Month</option><option value="annually">Year</option></select></div>
             </div>
             <div class="field" data-field="rate">
-              <label class="field-label" for="i-rate">Annual return <span class="field-hint" data-rate-label>6%</span></label>
+              <label class="field-label" for="i-rate">Yearly return you assume <span class="field-hint" data-rate-label>6%</span></label>
               <input class="range" id="i-rate" type="range" min="0" max="15" step="0.25" value="6" />
             </div>
             <div class="field" data-field="years">
-              <label class="field-label" for="i-years">Years <span class="field-hint" data-years-label>25</span></label>
+              <label class="field-label" for="i-years">For how many years <span class="field-hint" data-years-label>25</span></label>
               <input class="range" id="i-years" type="range" min="1" max="50" step="1" value="25" />
             </div>
-            <details class="more">
+            <details class="reveal tool-more">
               <summary>Compounding and timing</summary>
-              <div class="row">
-                <div class="field"><label class="field-label" for="i-comp">Compounding</label><select class="select" id="i-comp"><option value="annually">Annually</option><option value="semiannually">Semi-annually</option><option value="quarterly">Quarterly</option><option value="monthly" selected>Monthly</option><option value="daily">Daily</option><option value="continuously">Continuously</option></select></div>
-                <div class="field"><label class="field-label" for="i-timing">Contribute at</label><select class="select" id="i-timing"><option value="end">End of period</option><option value="beginning">Start of period</option></select></div>
+              <div class="tool-row">
+                <div class="field"><label class="field-label" for="i-comp">Compounding</label><select class="select" id="i-comp"><option value="annually">Yearly</option><option value="semiannually">Twice a year</option><option value="quarterly">Quarterly</option><option value="monthly" selected>Monthly</option><option value="daily">Daily</option><option value="continuously">Continuously</option></select></div>
+                <div class="field"><label class="field-label" for="i-timing">You add money at the</label><select class="select" id="i-timing"><option value="end">End of each period</option><option value="beginning">Start of each period</option></select></div>
               </div>
             </details>
           </form>
-          <section class="inv-out" aria-live="polite" aria-label="Result">
-            <p class="r-label" data-o="label">Balance after 25 years</p>
-            <p class="money big" data-o="value">$0</p>
-            <p class="r-sub" data-o="sub"></p>
+          <section class="slip tool-out inv-out" aria-live="polite" aria-label="Result">
+            <p class="slip-label" data-o="label">Balance after 25 years</p>
+            <p class="slip-big" data-o="value">$0</p>
+            <dl class="sum" data-o="sum"></dl>
             <div class="chart" data-chart aria-hidden="true"></div>
-            <div class="legend xsmall"><span><i class="k k-start"></i>Starting amount</span><span><i class="k k-contrib"></i>Contributions</span><span><i class="k k-growth"></i>Growth</span></div>
+            <div class="legend small"><span><i class="key k-start"></i>What you started with</span><span><i class="key k-contrib"></i>What you added</span><span><i class="key k-growth"></i>Growth</span></div>
+            <p class="slip-fine">An illustration at a steady return. Real investments go up and down, can lose value, and are never guaranteed.</p>
           </section>
         </div>
-        <details class="sched card">
+        <details class="reveal sched">
           <summary>Year-by-year schedule</summary>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table><thead><tr><th scope="col">Year</th><th scope="col" class="r">Added</th><th scope="col" class="r">Growth</th><th scope="col" class="r">Balance</th></tr></thead><tbody data-rows></tbody></table></div>
         </details>
       </div>
     </div>
   </section>
-  <section class="section"><div class="wrap"><Faq items={faq} title="Investing questions" /></div></section>
-  <CtaBand title="Let it compound tax-free" body="A TFSA shelters all of this growth from tax for good, and an RRSP or FHSA also gives you a deduction on the way in." />
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title="Investing questions" /></div></section>
+  <CtaBand title="Let it grow without tax" body="A TFSA shelters all of this growth from tax for good, and an RRSP or FHSA also gives you a deduction on the way in." />
 </Base>
 
 <script>
@@ -74,11 +76,25 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   let mode: Mode = 'endamount';
   const HIDE: Record<Mode, string> = { endamount: 'target', contributeamount: 'contribution', returnrate: 'rate', startingamount: 'starting', investlength: 'years' };
+  // A plan from the home page arrives in the #fragment with its own assumptions, so the visitor
+  // sees the same number here before changing anything.
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.has('c')) {
+    q<HTMLInputElement>('#i-start').value = '0';
+    q<HTMLInputElement>('#i-contrib').value = groupDigits(Number(hash.get('c'))) || '0';
+    q<HTMLSelectElement>('#i-cfreq').value = hash.get('f') === 'year' ? 'annually' : 'monthly';
+    const y = Number(hash.get('y')), r = Number(hash.get('r'));
+    if (y >= 1 && y <= 50) q<HTMLInputElement>('#i-years').value = String(Math.round(y));
+    if (r >= 0 && r <= 15) q<HTMLInputElement>('#i-rate').value = String(r);
+    q<HTMLSelectElement>('#i-comp').value = 'annually';
+    q<HTMLSelectElement>('#i-timing').value = 'end';
+  }
   root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
     mode = b.dataset.mode as Mode;
     root.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     render();
   }));
+  const rowHtml = (label: string, value: string, cls = '') => `<div class="sum-row ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
   function render() {
     root.querySelectorAll<HTMLElement>('[data-field]').forEach((f) => (f.hidden = f.dataset.field === HIDE[mode]));
     const rate = Number(q<HTMLInputElement>('#i-rate').value) / 100;
@@ -92,70 +108,60 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
       annualRate: rate, compoundFreq: q<HTMLSelectElement>('#i-comp').value as Compound, years, targetAmount: parseMoney(q<HTMLInputElement>('#i-target').value),
     };
     const r = solve(mode, p);
-    const label = q('[data-o="label"]'), value = q('[data-o="value"]'), sub = q('[data-o="sub"]');
+    const label = q('[data-o="label"]'), value = q('[data-o="value"]'), sum = q('[data-o="sum"]');
     if (!r.achievable) {
-      label.textContent = 'Not reachable with these inputs';
-      value.dataset.value = '0'; value.textContent = '—';
-      sub.textContent = 'Try a longer time frame, a higher contribution or a higher return.';
+      label.textContent = 'Not reachable with these numbers';
+      value.dataset.value = '0'; value.textContent = 'Out of reach';
+      value.classList.add('text');
+      sum.innerHTML = rowHtml('Try', 'more years, a bigger amount or a higher return');
       q('[data-chart]').innerHTML = ''; q('[data-rows]').innerHTML = '';
       return;
     }
     const freq = p.contributionFreq === 'monthly' ? 'a month' : 'a year';
     if (mode === 'endamount') { label.textContent = `Balance after ${years} years`; tweenMoney(value, r.solvedValue); }
-    if (mode === 'contributeamount') { label.textContent = `Contribution needed, ${freq}`; tweenMoney(value, r.solvedValue); }
-    if (mode === 'startingamount') { label.textContent = 'Starting amount needed'; tweenMoney(value, r.solvedValue); }
-    if (mode === 'returnrate') { label.textContent = 'Annual return needed'; value.dataset.value = '0'; value.textContent = r.alreadyMet ? 'Already met' : fmtPct(r.solvedValue, 2); }
+    if (mode === 'contributeamount') { label.textContent = `What to put in, ${freq}`; tweenMoney(value, r.solvedValue); }
+    if (mode === 'startingamount') { label.textContent = 'What to start with'; tweenMoney(value, r.solvedValue); }
+    if (mode === 'returnrate') { label.textContent = 'Yearly return you’d need'; value.dataset.value = '0'; value.textContent = r.alreadyMet ? 'Already there' : fmtPct(r.solvedValue, 2); }
     if (mode === 'investlength') { label.textContent = 'Time to reach your goal'; value.dataset.value = '0'; value.textContent = yearsMonths(r.solvedValue); }
     value.classList.toggle('text', mode === 'investlength' || (mode === 'returnrate' && !!r.alreadyMet));
-    sub.textContent = `${fmt$(r.startingAmount)} to start + ${fmt$(r.totalContributions)} contributed + ${fmt$(r.totalInterest)} of growth: ${mode === 'endamount' ? 'a balance of' : 'your goal, reached at'} ${fmt$(r.endBalance)}.`;
+    // The balance as a sum of rounded parts, so it adds up on screen.
+    const start = Math.round(r.startingAmount), added = Math.round(r.totalContributions), end = Math.round(r.endBalance);
+    sum.innerHTML = rowHtml('What you started with', fmt$(start)) + rowHtml('What you added', fmt$(added)) + rowHtml('Growth', fmt$(end - start - added), 'is-mark') + rowHtml(mode === 'endamount' ? 'Balance' : 'Your goal, reached', fmt$(end), 'is-total');
     // Stacked bars per year
     const ys = r.yearly; const max = Math.max(...ys.map((y) => y.balance), 1);
-    let added = r.startingAmount;
+    let put = r.startingAmount;
     q('[data-chart]').innerHTML = ys.map((y) => {
-      added += y.deposit;
-      const contrib = Math.max(0, added - r.startingAmount), growth = Math.max(0, y.balance - added);
+      put += y.deposit;
+      const contrib = Math.max(0, put - r.startingAmount), growth = Math.max(0, y.balance - put);
       const h = (v: number) => `${(v / max) * 100}%`;
       return `<div class="bar" title="Year ${y.year}: ${fmt$(y.balance)}"><span class="s-growth" style="height:${h(growth)}"></span><span class="s-contrib" style="height:${h(contrib)}"></span><span class="s-start" style="height:${h(r.startingAmount)}"></span></div>`;
     }).join('');
-    let cum = 0;
-    q('[data-rows]').innerHTML = ys.map((y) => { cum += y.deposit; return `<tr><td>${y.year}</td><td class="r">${fmt$(y.deposit)}</td><td class="r">${fmt$(y.interest)}</td><td class="r"><b>${fmt$(y.balance)}</b></td></tr>`; }).join('');
+    q('[data-rows]').innerHTML = ys.map((y) => `<tr><td>${y.year}</td><td class="r">${fmt$(y.deposit)}</td><td class="r">${fmt$(y.interest)}</td><td class="r"><b>${fmt$(y.balance)}</b></td></tr>`).join('');
   }
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
     el.addEventListener('input', () => requestAnimationFrame(render));
     el.addEventListener('change', render);
-    if (el instanceof HTMLInputElement && el.inputMode === 'numeric') el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
+    if (el instanceof HTMLInputElement && el.inputMode === 'numeric') el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)) || '0'; });
   });
   render();
 </script>
 
 <style>
-  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
-  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
-  .modes { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
-  .modes button { min-height: 44px; padding: 0 1rem; border-radius: 99px; border: 1.5px solid var(--line); background: var(--card); font: 700 var(--fs-sm) var(--font-sans); color: var(--ink-2); cursor: pointer; transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease); }
-  .modes button:hover { border-color: var(--forest); color: var(--forest); }
-  .modes button[aria-pressed='true'] { background: var(--forest); border-color: var(--forest); color: #fff; }
-  .inv-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--s5); align-items: start; }
-  .inv-in { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s5); }
-  .row { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--s4); }
-  .more summary { cursor: pointer; font-weight: 700; color: var(--forest); min-height: 44px; display: flex; align-items: center; font-size: var(--fs-sm); }
-  .more .row { margin-top: var(--s3); grid-template-columns: 1fr 1fr; }
-  .inv-out { background: radial-gradient(120% 90% at 100% 0%, var(--night-glow) 0%, var(--night) 60%); color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
-  .r-label { color: var(--night-ink-2); font-weight: 650; font-size: var(--fs-sm); }
-  .big { font-size: var(--fs-money); line-height: 1; margin: var(--s3) 0; color: #fff; }
-  .big.text { font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem); line-height: 1.1; }
-  .r-sub { color: var(--night-ink-2); font-size: var(--fs-sm); }
-  .chart { display: flex; align-items: flex-end; gap: 2px; height: 200px; margin-top: var(--s5); }
+  .tool-sec { padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .modes { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); }
+  .modes button { min-height: 46px; padding: 0 1rem; border-radius: var(--r-2); border: 1.5px solid var(--paper); background: var(--paper); font: 650 var(--fs-sm) var(--font-sans); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-slip); transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease-out); }
+  .modes button:hover { transform: translateY(-1px); }
+  .modes button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .inv-out { display: grid; gap: var(--s3); }
+  .inv-out .slip-big { margin: 0; }
+  .chart { display: flex; align-items: flex-end; gap: 2px; height: 190px; margin-top: var(--s3); border-bottom: 2px solid var(--ink); }
   .chart :global(.bar) { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
   .chart :global(.bar span) { display: block; width: 100%; transition: height 400ms var(--ease); }
-  .chart :global(.s-growth), .k-growth { background: var(--night-good); }
-  .chart :global(.s-contrib), .k-contrib { background: var(--fhsa); }
-  .chart :global(.s-start), .k-start { background: var(--night-sky); }
-  .chart :global(.bar span:first-child) { border-radius: 3px 3px 0 0; }
-  .legend { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s3); color: var(--night-ink-2); }
-  .k { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.45rem; }
-  .sched { margin-top: var(--s5); padding: var(--s4) var(--s5); }
-  .sched summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
-  .sched .table-wrap { margin-top: var(--s3); max-height: 420px; overflow: auto; }
-  @media (max-width: 900px) { .inv-grid { grid-template-columns: minmax(0, 1fr); } }
+  .chart :global(.s-growth), .k-growth { background: var(--lake); }
+  .chart :global(.s-contrib), .k-contrib { background: var(--ink); }
+  .chart :global(.s-start), .k-start { background: var(--data-prov); }
+  .chart :global(.bar span:first-child) { border-radius: 2px 2px 0 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); color: var(--ink-2); }
+  .sched { margin-top: var(--s5); border-bottom: 1px solid var(--line-soft); }
+  .sched .table-wrap { max-height: 420px; overflow: auto; }
 </style>

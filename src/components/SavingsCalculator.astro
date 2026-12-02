@@ -1,118 +1,125 @@
 ---
 import { PROVINCES, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
-import { REFERRAL, REFERRAL_FINE_PRINT } from '../lib/site';
+import { REFERRAL, REFERRAL_LEAD } from '../lib/site';
 
 interface Props {
   province?: Province;
+  /** Example income the page opens with, until the visitor's own figure is known. */
   income?: number;
   rrsp?: number;
   fhsa?: number;
   /** Which account the page is about: changes defaults and copy, not the math */
   focus?: 'both' | 'rrsp' | 'fhsa';
-  headingLevel?: 'h2' | 'h3';
+  /** What the slip leads with: the tax itself (province pages) or the saving (account pages). */
+  lead?: 'tax' | 'saving';
 }
-const { province = 'ON', income = 0, rrsp = 5000, fhsa = 8000, focus = 'both' } = Astro.props;
-const showFhsa = focus !== 'rrsp';
+const { province = 'ON', income = 60000, rrsp = 5000, fhsa = 8000, focus = 'both', lead = 'saving' } = Astro.props;
+const fhsaOn = focus === 'fhsa';
 ---
-<div class="calc" data-calc data-focus={focus} data-province={province} data-income={income} data-rrsp={rrsp} data-fhsa={showFhsa ? fhsa : 0} id="calculator">
-  <div class="calc-top">
-  <form class="calc-inputs card" novalidate aria-label="Your situation">
-    <div class="row-2">
-      <div class="field">
-        <label class="field-label" for="c-province">Province or territory</label>
-        <select class="select" id="c-province" name="province">
-          {PROVINCES.map((p) => <option value={p} selected={p === province}>{PROVINCE_NAMES[p]}</option>)}
-        </select>
-      </div>
-      <div class="field">
-        <span class="field-label" id="c-year-label">Tax year</span>
-        <div class="segmented" role="group" aria-labelledby="c-year-label">
-          <button type="button" data-year="2026" aria-pressed="true">2026</button>
-          <button type="button" data-year="2025" aria-pressed="false">2025</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="field">
-      <label class="field-label" for="c-income">Employment income <span class="field-hint">before tax, per year</span></label>
-      <div class="money-input"><input class="input" id="c-income" name="income" inputmode="numeric" autocomplete="off" placeholder="e.g. 75,000…" /></div>
-      <input class="range" type="range" min="0" max="300000" step="1000" aria-label="Employment income slider" data-for="c-income" />
-    </div>
-
-    <div class="field">
-      <label class="field-label" for="c-rrsp">RRSP contribution <span class="field-hint" data-rrsp-hint>up to your deduction limit</span></label>
-      <div class="money-input"><input class="input" id="c-rrsp" name="rrsp" inputmode="numeric" autocomplete="off" /></div>
-      <input class="range" type="range" min="0" max="35000" step="250" aria-label="RRSP contribution slider" data-for="c-rrsp" />
-      <p class="field-note" data-note="rrsp" hidden></p>
-      <p class="field-warn" data-warn="rrsp" role="status" hidden></p>
-    </div>
-
-    <div class="field" data-room-wrap hidden>
-      <label class="field-label" for="c-room">Your RRSP deduction limit <span class="field-hint">optional</span></label>
-      <div class="money-input"><input class="input" id="c-room" name="rrspRoom" inputmode="numeric" autocomplete="off" placeholder="On your Notice of Assessment…" /></div>
-    </div>
-
-    <div class="field fhsa-field" data-fhsa-wrap>
-      <label class="switch"><input type="checkbox" name="fhsaOn" checked={showFhsa} /> I’m a first-time home buyer (FHSA)</label>
-      <div class="fhsa-inner">
-        <label class="field-label" for="c-fhsa">FHSA contribution <span class="field-hint">$8,000 a year, $16,000 with carry-forward</span></label>
-        <div class="money-input"><input class="input" id="c-fhsa" name="fhsa" inputmode="numeric" autocomplete="off" /></div>
-        <input class="range" type="range" min="0" max="16000" step="250" aria-label="FHSA contribution slider" data-for="c-fhsa" />
-        <p class="field-warn" data-warn="fhsa" role="status" hidden>The most you can put in an FHSA in one year is $16,000 ($8,000 plus up to $8,000 carried forward). We’ve used $16,000.</p>
-      </div>
-    </div>
-
-    <details class="more">
-      <summary>Refund estimate and other income</summary>
-      <div class="more-inner">
+<div class="calc" data-calc data-focus={focus} data-province={province} data-income={income} data-rrsp={rrsp} data-fhsa={fhsa} data-fhsa-on={fhsaOn ? '1' : '0'} id="calculator">
+  <div class="tool">
+    <form class="tool-in" novalidate aria-label="Your situation">
+      <p class="you-note" data-you>This opens with an example. Change the numbers to make it yours; they stay on this device.</p>
+      <div class="tool-row">
         <div class="field">
-          <label class="field-label" for="c-other">Other taxable income <span class="field-hint">interest, rental, side work</span></label>
-          <div class="money-input"><input class="input" id="c-other" name="other" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+          <label class="field-label" for="c-province">Province or territory</label>
+          <select class="select" id="c-province" name="province">
+            {PROVINCES.map((p) => <option value={p} selected={p === province}>{PROVINCE_NAMES[p]}</option>)}
+          </select>
         </div>
         <div class="field">
-          <label class="field-label" for="c-withheld">Income tax already deducted at source <span class="field-hint">box 22 of your T4</span></label>
-          <div class="money-input"><input class="input" id="c-withheld" name="withheld" inputmode="numeric" autocomplete="off" placeholder="Optional…" /></div>
+          <span class="field-label" id="c-year-label">Tax year</span>
+          <div class="segmented" role="group" aria-labelledby="c-year-label">
+            <button type="button" data-year="2026" aria-pressed="true">2026</button>
+            <button type="button" data-year="2025" aria-pressed="false">2025</button>
+          </div>
         </div>
       </div>
-    </details>
-  </form>
 
-  <section class="calc-result" aria-label="Your estimated tax savings">
-    <p class="visually-hidden" aria-live="polite" data-out="announce"></p>
-    <div class="r-owed">
-      <p class="r-owed-num money num" data-out="taxBefore">$0</p>
-      <p class="r-owed-label">Estimated income tax owed for <span data-out="year3">2026</span></p>
-      <p class="r-owed-note">Remember, this is just an estimate. It’s your tax for the whole year before any contribution, not a bill: if you’re employed, most of it is already taken off your pay.</p>
-    </div>
-    <p class="r-label">Estimated tax you save for <span data-out="year">2026</span></p>
-    <p class="r-money money" data-out="savings">$0</p>
-    <p class="r-sub" data-out="savingsLine">Enter your income to see your savings.</p>
+      <div class="field">
+        <label class="field-label" for="c-income">What you earn in a year <span class="field-hint">from a job, before tax</span></label>
+        <div class="money-input"><input class="input" id="c-income" name="income" inputmode="numeric" autocomplete="off" placeholder="For example 60,000" /></div>
+        <input class="range" type="range" min="0" max="300000" step="1000" aria-label="Income slider" data-for="c-income" />
+      </div>
 
-    <dl class="r-stats">
-      <div><dt>Contributions</dt><dd class="num" data-out="contrib">$0</dd></div>
-      <div><dt>Real cost after tax</dt><dd class="num" data-out="netCost">$0</dd></div>
-      <div><dt>Marginal rate</dt><dd class="num"><span data-out="mBefore">0%</span><span class="arrow" aria-hidden="true"> → </span><span class="visually-hidden"> falls to </span><span data-out="mAfter">0%</span></dd></div>
-      <div><dt>Average tax rate</dt><dd class="num" data-out="avgRate">0%</dd></div>
-    </dl>
+      <div class="field fhsa-field" data-fhsa-wrap>
+        <label class="switch"><input type="checkbox" name="fhsaOn" checked={fhsaOn} /> I’m saving for a first home (FHSA)</label>
+        <div class="fhsa-inner">
+          <label class="field-label" for="c-fhsa">Into your FHSA <span class="field-hint">$8,000 a year, up to $16,000 with unused room</span></label>
+          <div class="money-input"><input class="input" id="c-fhsa" name="fhsa" inputmode="numeric" autocomplete="off" /></div>
+          <input class="range" type="range" min="0" max="16000" step="250" aria-label="FHSA contribution slider" data-for="c-fhsa" />
+          <p class="field-warn" data-warn="fhsa" role="status" hidden>The most you can put in an FHSA in one year is $16,000 ($8,000 plus up to $8,000 carried forward). We’ve used $16,000.</p>
+        </div>
+      </div>
 
-    <div class="r-split" aria-hidden="true"><span class="seg-fhsa" data-bar="fhsa"></span><span class="seg-rrsp" data-bar="rrsp"></span></div>
-    <ul class="r-rows">
-      <li data-row="fhsa"><span><i class="key key-fhsa"></i>Tax saved by FHSA</span><b class="num" data-out="fhsaSave">$0</b></li>
-      <li><span><i class="key key-rrsp"></i>Tax saved by RRSP</span><b class="num" data-out="rrspSave">$0</b></li>
-      <li class="sep"><span>Federal tax saved</span><b class="num" data-out="fedSave">$0</b></li>
-      <li><span><span data-out="provName">Provincial</span> tax saved</span><b class="num" data-out="provSave">$0</b></li>
-      <li class="sep"><span>Your <span data-out="year2">2026</span> income tax after contributions</span><b class="num" data-out="taxAfter">$0</b></li>
-      <li class="refund" data-row="refund" hidden><span data-out="refundLabel">Estimated refund</span><b class="num" data-out="refund">$0</b></li>
-    </ul>
-    <button type="button" class="share-btn" data-share>Copy a link to this scenario</button>
-    <p class="r-fine">Uses CRA and Revenu Québec <span data-out="dataYear">2026</span> rates, checked December 1, 2026. <a href="/methodology/">How we calculate</a></p>
-  </section>
+      <div class="field">
+        <label class="field-label" for="c-rrsp">Into your RRSP <span class="field-hint" data-rrsp-hint>up to your deduction limit</span></label>
+        <div class="money-input"><input class="input" id="c-rrsp" name="rrsp" inputmode="numeric" autocomplete="off" /></div>
+        <input class="range" type="range" min="0" max="35000" step="250" aria-label="RRSP contribution slider" data-for="c-rrsp" />
+        <p class="field-note" data-note="rrsp" hidden></p>
+        <p class="field-warn" data-warn="rrsp" role="status" hidden></p>
+      </div>
+
+      <div class="field" data-room-wrap hidden>
+        <label class="field-label" for="c-room">Your RRSP deduction limit <span class="field-hint">optional</span></label>
+        <div class="money-input"><input class="input" id="c-room" name="rrspRoom" inputmode="numeric" autocomplete="off" placeholder="On your Notice of Assessment" /></div>
+      </div>
+
+      <details class="reveal tool-more">
+        <summary>Other income, and your refund</summary>
+        <div>
+          <div class="field">
+            <label class="field-label" for="c-other">Other taxable income <span class="field-hint">interest, rental, side work</span></label>
+            <div class="money-input"><input class="input" id="c-other" name="other" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="c-withheld">Income tax already taken off your pay <span class="field-hint">box 22 of your T4</span></label>
+            <div class="money-input"><input class="input" id="c-withheld" name="withheld" inputmode="numeric" autocomplete="off" placeholder="Optional" /></div>
+          </div>
+        </div>
+      </details>
+    </form>
+
+    <section class="slip tool-out calc-result" data-lead={lead} aria-label="Your estimate">
+      <p class="visually-hidden" aria-live="polite" data-out="announce"></p>
+      <div class="res res-save">
+        <p class="slip-label">Income tax you’d no longer pay for <span data-out="year">2026</span></p>
+        <p class="res-num money" data-out="savings">$0</p>
+        <p class="slip-sub" data-out="savingsLine">Enter your income to see your savings.</p>
+        <div class="split" data-split>
+          <div class="share-bar" aria-hidden="true"><i class="s-you" data-bar="you"></i><i class="s-fhsa" data-bar="fhsa"></i><i class="s-rrsp" data-bar="rrsp"></i></div>
+        </div>
+        <dl class="sum">
+          <div class="sum-row" data-row="fhsaIn"><dt><i class="key key-fhsa"></i>Into your FHSA</dt><dd data-out="fhsaIn">$0</dd></div>
+          <div class="sum-row" data-row="rrspIn"><dt><i class="key key-rrsp"></i>Into your RRSP</dt><dd data-out="rrspIn">$0</dd></div>
+          <div class="sum-row is-mark"><dt>Income tax you no longer pay</dt><dd data-out="savingsNeg">$0</dd></div>
+          <div class="sum-row is-total"><dt>What it costs you after tax</dt><dd data-out="netCost">$0</dd></div>
+        </dl>
+      </div>
+      <div class="res res-tax">
+        <p class="slip-label">Your estimated income tax for <span data-out="year3">2026</span></p>
+        <p class="res-num money" data-out="taxBefore">$0</p>
+        <p class="slip-sub small">Federal and <span data-out="provName3">provincial</span> tax for the whole year, before any contribution. It isn’t a bill: if you’re employed, most of it has already come off your pay.</p>
+      </div>
+      <dl class="sum res-detail">
+        <div class="sum-row" data-row="fhsa"><dt>Saved by the FHSA</dt><dd data-out="fhsaSave">$0</dd></div>
+        <div class="sum-row" data-row="rrsp"><dt>Saved by the RRSP</dt><dd data-out="rrspSave">$0</dd></div>
+        <div class="sum-row"><dt>Federal part of the saving</dt><dd data-out="fedSave">$0</dd></div>
+        <div class="sum-row"><dt><span data-out="provName">Provincial</span> part of the saving</dt><dd data-out="provSave">$0</dd></div>
+        <div class="sum-row is-gap"><dt>Income tax after your contributions</dt><dd data-out="taxAfter">$0</dd></div>
+        <div class="sum-row"><dt>Share of your income that goes to income tax</dt><dd data-out="avgRate">0%</dd></div>
+        <div class="sum-row"><dt>Tax on your next dollar (marginal rate)</dt><dd><span data-out="mBefore">0%</span><span class="marg-arrow" aria-hidden="true"> → </span><span class="visually-hidden"> falls to </span><span data-out="mAfter">0%</span></dd></div>
+        <div class="sum-row is-total" data-row="refund" hidden><dt data-out="refundLabel">Estimated refund</dt><dd data-out="refund">$0</dd></div>
+      </dl>
+      <button type="button" class="share-btn" data-share>Copy a link to this scenario</button>
+      <p class="slip-fine">An estimate from CRA and Revenu Québec <span data-out="dataYear">2026</span> rates, checked December 1, 2026. <a href="/methodology/">How we calculate</a></p>
+    </section>
   </div>
 
-  <div class="calc-ladder card">
+  <div class="calc-ladder">
     <div class="ladder-head">
-      <h3>Where your contributions come off</h3>
-      <p class="muted small">Each bar is a tax bracket. Your income fills them from the left; a deduction removes dollars from the top, where they’re taxed the most.</p>
+      <h2>Where your contributions come off</h2>
+      <p class="muted">Each bar is a tax bracket. Your income fills them from the left, and a contribution removes dollars from the right, where they’re taxed the most.</p>
     </div>
     <div class="ladder" data-ladder role="img" aria-label="Bracket chart"></div>
     <p class="lad-note small" data-out="ladNote" hidden></p>
@@ -123,20 +130,19 @@ const showFhsa = focus !== 'rrsp';
 
   <div class="calc-insights" data-insights></div>
 
-  <aside class="calc-cta card" data-cta>
+  <aside class="calc-cta" data-cta>
     <div>
-      <p class="eyebrow">Ready to claim it?</p>
-      <h3 data-out="ctaTitle">Open the account, then contribute before the deadline</h3>
+      <h2 data-out="ctaTitle">Open the account, then contribute before the deadline</h2>
       <p class="muted" data-out="ctaBody">The deduction only exists once the money is in a registered account.</p>
       <ol class="cta-steps" data-out="ctaSteps"></ol>
     </div>
     <div class="cta-side">
-      <a class="btn" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn">Open an account with Wealthsimple <span class="arrow" aria-hidden="true">→</span></a>
-      <p class="xsmall muted">{REFERRAL_FINE_PRINT} Any provider that offers RRSPs and FHSAs works for the tax savings. <a href="/disclosure/">Disclosure</a></p>
+      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn">Open an account at Wealthsimple</a>
+      <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts gives the same tax saving. <a href="/disclosure/">How the referral works</a></p>
     </div>
   </aside>
 
-  <div class="mobile-peek" data-peek aria-hidden="true"><span>Tax saved</span><b class="money" data-out="peek">$0</b></div>
+  <div class="mobile-peek" data-peek aria-hidden="true"><span data-out="peekLabel">Less tax</span><b class="money" data-out="peek">$0</b></div>
 </div>
 
 <script>
@@ -145,97 +151,70 @@ const showFhsa = focus !== 'rrsp';
 </script>
 
 <style>
-  .calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
-  .calc-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s5); align-items: start; }
-  .calc-inputs { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s5); }
-  .row-2 { display: grid; grid-template-columns: 1fr auto; gap: var(--s4); align-items: end; }
-  .fhsa-field { gap: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--line-soft); }
+  .calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 1.5rem + 2.5vw, 3.75rem); }
+  .fhsa-field { gap: var(--s3); }
   .fhsa-inner { display: grid; gap: var(--s2); }
   .fhsa-field.off .fhsa-inner { display: none; }
-  .more { border-top: 1px solid var(--line-soft); padding-top: var(--s3); }
-  .more summary { cursor: pointer; font-weight: 700; font-size: var(--fs-sm); color: var(--forest); min-height: 44px; display: flex; align-items: center; list-style: none; }
-  .more summary::-webkit-details-marker { display: none; }
-  .more summary::before { content: '+'; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 0.6rem; border-radius: 50%; background: var(--forest-tint); transition: transform 160ms var(--ease); }
-  .more[open] summary::before { transform: rotate(45deg); }
-  .more-inner { display: grid; gap: var(--s4); padding-top: var(--s3); }
 
-  .calc-result {
-    position: sticky; top: 88px;
-    background: radial-gradient(120% 90% at 100% 0%, var(--night-glow) 0%, var(--night) 60%);
-    color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-    box-shadow: 0 30px 60px -30px rgba(31, 24, 19, 0.5); overflow: hidden;
-  }
-  .r-label { color: var(--night-ink-2); font-weight: 650; font-size: var(--fs-sm); }
-  .r-owed { padding-bottom: var(--s5); margin-bottom: var(--s5); border-bottom: 1px solid rgba(255,255,255,0.14); }
-  .r-owed-num { font-size: clamp(2rem, 1.6rem + 1.6vw, 2.6rem); line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
-  .r-owed-label { font-weight: 700; color: var(--night-ink); margin-top: var(--s1); }
-  .r-owed-note { font-size: var(--fs-xs); color: var(--night-ink-2); margin-top: var(--s2); max-width: 48ch; }
-  .r-money { font-size: var(--fs-money); line-height: 1; margin: var(--s3) 0 var(--s3); color: #fff; }
-  .r-sub { color: var(--night-ink-2); max-width: 44ch; min-height: 3.2em; }
-  .r-sub b { color: #fff; }
-  .r-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: var(--s5) 0; background: var(--night-line-solid); border: 1px solid var(--night-line-solid); border-radius: var(--r-md); overflow: hidden; }
-  .r-stats div { background: var(--night-2); padding: var(--s3) var(--s4); }
-  .r-stats dt { font-size: var(--fs-xs); color: var(--night-ink-2); font-weight: 600; }
-  .r-stats dd { margin: 0.15rem 0 0; font-weight: 750; font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem); color: #fff; }
-  .r-stats .arrow { color: var(--night-good); }
-  .r-split { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--night-line-solid); }
-  .r-split span { display: block; height: 100%; width: 0; transition: width 500ms var(--ease); }
-  .seg-fhsa { background: var(--fhsa); }
-  .seg-rrsp { background: var(--night-good); }
-  .r-rows { list-style: none; margin: var(--s4) 0 0; padding: 0; font-size: var(--fs-sm); }
-  .r-rows li { display: flex; justify-content: space-between; gap: var(--s3); padding: 0.55rem 0; border-bottom: 1px solid var(--night-line); color: var(--night-ink-2); }
-  .r-rows li b { color: #fff; }
-  .r-rows li.sep { margin-top: var(--s2); }
-  .r-rows li.refund { border-bottom: 0; color: #fff; font-weight: 700; font-size: var(--fs-base); }
-  .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.55rem; vertical-align: -1px; }
-  .key-fhsa { background: var(--fhsa); } .key-rrsp { background: var(--night-good); }
+  .calc-result { display: grid; gap: var(--s5); }
+  .res { display: grid; gap: var(--s2); }
+  .res-num { font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); line-height: 1.02; font-variant-numeric: lining-nums; }
+  .calc-result[data-lead='saving'] .res-save .res-num, .calc-result[data-lead='tax'] .res-tax .res-num { font-size: var(--fs-money); line-height: 0.98; letter-spacing: -0.035em; margin-block: var(--s1) var(--s2); }
+  .calc-result[data-lead='tax'] .res-tax { order: -1; }
+  .res + .res { padding-top: var(--s5); border-top: 2px solid var(--ink); }
+  .calc-result[data-lead='tax'] .res-save { padding-top: var(--s5); border-top: 2px solid var(--ink); }
+  .calc-result[data-lead='tax'] .res-tax { padding-top: 0; border-top: 0; }
+  .res-save .slip-sub { min-height: 3.1em; }
+  .res-save .split { margin-top: var(--s2); }
+  .res-save .sum { margin-top: var(--s2); }
+  .res-detail { padding-top: var(--s4); border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+  .s-you { background: var(--ink); }
+  .s-fhsa, .key-fhsa { background: var(--sun); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .s-rrsp, .key-rrsp { background: var(--pine); }
   .key-fed { background: var(--data-fed); } .key-prov { background: var(--data-prov); }
-  .key-cut { background: repeating-linear-gradient(135deg, var(--fhsa) 0 3px, var(--fhsa-tint) 3px 6px); }
-  .key-empty { background: var(--paper-sunk); box-shadow: inset 0 0 0 1px var(--line); }
-  .share-btn { margin-top: var(--s5); width: 100%; min-height: 46px; border-radius: var(--r-sm); border: 1px solid var(--night-line-solid); background: transparent; color: var(--night-ink); font: 700 var(--fs-sm) var(--font-sans); cursor: pointer; transition: background-color 140ms, transform 140ms; }
-  .share-btn:hover { background: var(--night-2); transform: translateY(-1px); }
-  .share-btn:active { transform: none; }
-  .r-fine { margin-top: var(--s3); font-size: var(--fs-xs); color: var(--night-ink-2); }
-  .r-fine a { color: var(--night-good); }
+  .key-cut { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .key-empty { background: var(--paper-3); }
+  .marg-arrow { color: var(--ink-3); }
+  .share-btn { width: 100%; min-height: 48px; border-radius: var(--r-2); border: 1.5px solid var(--line); background: transparent; color: var(--ink); font: 650 var(--fs-sm) var(--font-sans); cursor: pointer; transition: background-color 140ms var(--ease), border-color 140ms var(--ease); }
+  .share-btn:hover { background: var(--paper-2); border-color: var(--ink); }
+  .share-btn:active { transform: scale(0.99); }
+  .slip-fine { margin-top: 0; }
 
-  .calc-ladder { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s5); }
-  .ladder-head { display: grid; gap: var(--s2); max-width: 70ch; }
-  .ladder-head h3 { font-size: var(--fs-xl); }
+  .calc-ladder { display: grid; gap: var(--s4); }
+  .ladder-head { display: grid; gap: var(--s2); max-width: 62ch; }
+  .ladder-head h2 { font-size: var(--fs-xl); }
   .ladder { min-height: 220px; }
   .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); color: var(--ink-2); }
+  .lad-note { color: var(--ink-2); max-width: 70ch; }
 
-  .calc-insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--s4); }
-  .calc-insights :global(.insight) { padding: var(--s5); border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line-soft); display: grid; gap: var(--s2); align-content: start; }
-  .calc-insights :global(.insight h4) { font-family: var(--font-serif); font-weight: 500; font-size: 1.3rem; letter-spacing: -0.01em; line-height: 1.25; }
+  .calc-insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--s5) var(--s6); }
+  .calc-insights:empty { display: none; }
+  .calc-insights :global(.insight) { padding-top: var(--s4); border-top: 2px solid var(--ink); display: grid; gap: var(--s2); align-content: start; }
+  .calc-insights :global(.insight h3) { font-family: var(--font-sans); font-weight: 700; font-size: 1.1rem; letter-spacing: -0.005em; line-height: 1.3; }
   .calc-insights :global(.insight p) { color: var(--ink-2); font-size: var(--fs-sm); }
-  .calc-insights :global(.insight .chip) { justify-self: start; }
 
-  .calc-cta { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s6); align-items: center; border-color: var(--line); background: linear-gradient(180deg, #fff, var(--paper)); }
-  .calc-cta h3 { margin: var(--s2) 0; }
-  .cta-side { display: grid; gap: var(--s3); }
+  .calc-cta { padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem); display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s6); align-items: center; background: var(--paper-2); border-radius: var(--r-3); }
+  .calc-cta h2 { font-size: var(--fs-xl); margin-bottom: var(--s2); }
+  .cta-side { display: grid; gap: var(--s3); justify-items: start; }
+  .cta-side p { color: var(--ink-2); }
   .cta-steps { margin: var(--s4) 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: var(--s2); }
   .cta-steps:empty { display: none; }
   .cta-steps :global(li) { counter-increment: s; display: flex; gap: var(--s3); align-items: baseline; font-weight: 600; font-size: var(--fs-sm); }
-  .cta-steps :global(li)::before { content: counter(s); display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--forest); color: #fff; font-size: var(--fs-xs); font-weight: 800; }
-  .field-note { font-size: var(--fs-xs); color: var(--ink-2); background: var(--paper-sunk); padding: 0.5rem 0.75rem; border-radius: var(--r-sm); }
-  .field-warn { font-size: var(--fs-xs); font-weight: 600; color: #8f2a19; background: var(--maple-tint); padding: 0.5rem 0.75rem; border-radius: var(--r-sm); }
+  .cta-steps :global(li)::before { content: counter(s); display: inline-grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: var(--fs-xs); font-weight: 800; }
 
   .mobile-peek { display: none; }
-  .calc.is-empty .calc-ladder, .calc.is-empty .calc-insights, .calc.is-empty .calc-cta, .calc.is-empty .r-owed, .calc.is-empty .r-stats, .calc.is-empty .r-split, .calc.is-empty .r-rows, .calc.is-empty .share-btn { display: none; }
+  .calc.is-empty .calc-ladder, .calc.is-empty .calc-insights, .calc.is-empty .calc-cta, .calc.is-empty .res-tax, .calc.is-empty .res-detail, .calc.is-empty .split, .calc.is-empty .res-save .sum, .calc.is-empty .share-btn { display: none; }
 
   @media (max-width: 900px) {
-    .calc-top { grid-template-columns: minmax(0, 1fr); }
-    .calc-result { position: relative; top: 0; }
-    .calc-cta { grid-template-columns: 1fr; }
+    .calc-cta { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+    .cta-side .btn { width: 100%; }
     .mobile-peek {
       position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; display: flex; justify-content: space-between; align-items: center;
-      padding: 0.7rem 1.1rem; border-radius: 12px; background: var(--night); color: var(--night-ink-2); font-size: var(--fs-sm); font-weight: 650;
-      box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.5); transform: translateY(140%); transition: transform 260ms var(--ease);
+      padding: 0.7rem 1.1rem; border-radius: var(--r-2); background: var(--ink); color: #d9d3ca; font-size: var(--fs-sm); font-weight: 650;
+      box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55); transform: translateY(140%); transition: transform 260ms var(--ease-out);
     }
-    .mobile-peek b { color: #fff; font-size: 1.5rem; }
+    .mobile-peek b { color: #fff; font-size: 1.45rem; }
     .mobile-peek.show { transform: none; }
     .calc.is-empty .mobile-peek { display: none; }
   }
-  @media (max-width: 420px) { .row-2 { grid-template-columns: 1fr; } .segmented { width: 100%; } }
-  .lad-note { margin-top: var(--s3); color: var(--ink-2); max-width: 70ch; }
 </style>

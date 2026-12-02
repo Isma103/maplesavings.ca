@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Masthead from '../components/Masthead.astro';
 import SavingsCalculator from '../components/SavingsCalculator.astro';
 import RoomCalculator from '../components/RoomCalculator.astro';
 import Faq from '../components/Faq.astro';
@@ -13,26 +14,16 @@ const faq = [
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
-<Base title="RRSP Calculator Canada 2026: Tax Savings & Limit" description="Free RRSP calculator for 2026: what your contribution saves in tax in any province, your real cost after tax, and your deduction limit. Deadline March 1, 2027." schema={[faqSchema]}>
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-head" data-enter>
-        <p class="chip"><span class="dot" aria-hidden="true"></span> Counts for 2026 until March 1, 2027</p>
-        <h1>RRSP calculator <span class="yr">2026</span></h1>
-        <p class="lede">A Registered Retirement Savings Plan (RRSP) is a savings account for retirement: whatever you put in is subtracted from your taxable income this year. See how much tax that saves you, what it really costs, and how much you can put in.</p>
-      </div>
-      <SavingsCalculator focus="rrsp" rrsp={10000} fhsa={0}  />
-    </div>
-  </section>
-  <section class="section-tight">
-    <div class="wrap"><RoomCalculator kind="rrsp" /></div>
-  </section>
+<Base title="RRSP Calculator Canada 2026: Tax Savings & Limit" description="Free RRSP calculator for 2026: what your contribution saves in tax in any province, your real cost after tax, and your deduction limit. Deadline March 1, 2027." schema={[faqSchema]} world="pine">
+  <Masthead when="Counts for 2026 until March 1, 2027">
+    <Fragment slot="title">RRSP calculator 2026</Fragment>
+    A Registered Retirement Savings Plan (RRSP) is a savings account for retirement. Whatever you put in comes off your taxable income this year. See how much tax that saves you and what it costs you after tax.
+  </Masthead>
+  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="rrsp" rrsp={5000} fhsa={0} /></div></section>
+  <section class="section sunk"><div class="wrap"><RoomCalculator kind="rrsp" /></div></section>
   <section class="section"><div class="wrap"><Faq items={faq} title="RRSP questions" /></div></section>
   <CtaBand title="Contribute before March 1, 2027" body="Open an RRSP now so your transfer has time to land before the deadline. You can hold cash or invest inside it, and the deduction counts either way." />
 </Base>
 <style>
-  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
-  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
-  .hero-head .chip { justify-self: start; }
-  .yr { color: var(--maple); font-style: normal; font-weight: inherit; }
+  .tool-sec { padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
 </style>

@@ -134,7 +134,7 @@ export function planView(input: ViewInput): PlanView {
       { label: 'Your income', value: money(income) },
       { label: `Income tax, federal and ${prov}`, value: money(taxBefore) },
       { label: `With ${money(leadAmt)} in the ${code}`, value: '', tone: 'head' },
-      { label: 'You’re taxed as if you earned', value: money(income - leadAmt) },
+      { label: 'You’re taxed as if you earned', value: money(Math.max(0, income - leadAmt)) },
       { label: 'Income tax', value: money(taxAfter) },
       { label: 'The difference', value: money(leadSave), tone: 'total' },
     ];

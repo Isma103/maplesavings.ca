@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import Masthead from '../components/Masthead.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
 const money = (label: string, id: string, hint = '', ph = '0') => ({ label, id, hint, ph });
 const groups = [
-  { title: 'Income', open: true, fields: [
-    money('Employment income', 'employment', 'T4 box 14', '75,000'),
+  { title: 'Other income', fields: [
     money('Self-employment income (net)', 'selfEmployment', 'after business expenses'),
     money('Pension income', 'pension', 'workplace pension, RRIF, annuity'),
     money('CPP/QPP, OAS and EI benefits', 'governmentBenefits'),
@@ -16,12 +16,12 @@ const groups = [
     money('Eligible Canadian dividends', 'eligibleDividends', 'actual amount, T5 box 24'),
     money('Capital gains', 'capitalGains', 'the full gain; half is taxed'),
   ] },
-  { title: 'Deductions', open: false, fields: [
+  { title: 'Deductions', fields: [
     money('RRSP contributions', 'rrsp', 'for this tax year'),
     money('FHSA contributions', 'fhsa'),
     money('Union dues, child care and moving expenses', 'otherDeductions'),
   ] },
-  { title: 'Credits', open: false, fields: [
+  { title: 'Credits', fields: [
     money('Tuition fees', 'tuition', 'T2202'),
     money('Medical expenses', 'medical', 'for you and your family'),
     money('Charitable donations', 'donations'),
@@ -35,16 +35,17 @@ const faq = [
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
-<Base title="Tax Refund Calculator Canada 2026" description="Estimate your 2026 tax refund or balance owing in any province: job, self-employment, pension and investment income, plus RRSP, FHSA and common credits." schema={[faqSchema]}>
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-head" data-enter>
-        <h1>Tax refund estimator <span class="yr">2026</span></h1>
-        <p class="lede">Enter what’s on your slips and see whether you’re getting money back or owe a balance, before you file. Includes RRSP and FHSA deductions, dividends, capital gains and common credits.</p>
-      </div>
-      <div class="tr" data-refund>
-        <form class="card tr-in" novalidate aria-label="Your tax situation">
-          <div class="row">
+<Base title="Tax Refund Calculator Canada 2026" description="Estimate your 2026 tax refund or balance owing in any province: job, self-employment, pension and investment income, plus RRSP, FHSA and common credits." schema={[faqSchema]} world="maple">
+  <Masthead>
+    <Fragment slot="title">Tax refund estimator 2026</Fragment>
+    Enter what’s on your slips and see whether you’re getting money back or owe a balance, before you file. Start with your pay and the tax already taken off it; add the rest only if it applies to you.
+  </Masthead>
+  <section class="tool-sec">
+    <div class="wrap lifted">
+      <div class="tool" data-refund>
+        <form class="tool-in" novalidate aria-label="Your tax situation">
+          <p class="you-note" data-you>This opens with an example. Change the numbers to make it yours; they stay on this device.</p>
+          <div class="tool-row">
             <div class="field">
               <label class="field-label" for="f-province">Province or territory</label>
               <select class="select" id="f-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select>
@@ -54,10 +55,18 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
               <select class="select" id="f-year"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select>
             </div>
           </div>
+          <div class="field">
+            <label class="field-label" for="f-employment">What you earned from your job <span class="field-hint">T4 box 14</span></label>
+            <div class="money-input"><input class="input" id="f-employment" data-f="employment" inputmode="numeric" placeholder="For example 75,000" autocomplete="off" /></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-withheld">Income tax already taken off <span class="field-hint">T4 box 22, plus other slips and instalments</span></label>
+            <div class="money-input"><input class="input" id="f-withheld" data-f="withheld" inputmode="numeric" placeholder="For example 14,000" autocomplete="off" /></div>
+          </div>
           {groups.map((g) => (
-            <details class="grp" open={g.open}>
-              <summary><span>{g.title}</span></summary>
-              <div class="grp-fields">
+            <details class="reveal tool-more">
+              <summary>{g.title}</summary>
+              <div>
                 {g.fields.map((f) => (
                   <div class="field">
                     <label class="field-label" for={`f-${f.id}`}>{f.label} {f.hint && <span class="field-hint">{f.hint}</span>}</label>
@@ -73,32 +82,32 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
               </div>
             </details>
           ))}
-          <div class="field withheld">
-            <label class="field-label" for="f-withheld">Income tax already deducted <span class="field-hint">T4 box 22, plus tax on other slips and instalments</span></label>
-            <div class="money-input"><input class="input" id="f-withheld" data-f="withheld" inputmode="numeric" placeholder="14,000" autocomplete="off" /></div>
-          </div>
         </form>
 
-        <section class="tr-out" aria-live="polite" aria-label="Your estimate">
-          <p class="r-label" data-o="label">Estimated refund</p>
-          <p class="money big" data-o="amount">$0</p>
-          <p class="r-sub" data-o="sub"></p>
-          <ul class="rows">
-            <li><span>Total income</span><b class="num" data-o="total">$0</b></li>
-            <li><span>Net income after deductions</span><b class="num" data-o="net">$0</b></li>
-            <li class="sep"><span>Federal tax</span><b class="num" data-o="fed">$0</b></li>
-            <li><span><span data-o="provName">Provincial</span> tax</span><b class="num" data-o="prov">$0</b></li>
-            <li data-o-row="se" hidden><span>CPP/QPP on self-employment</span><b class="num" data-o="se">$0</b></li>
-            <li class="sep"><span>Total owed for the year</span><b class="num" data-o="owed">$0</b></li>
-            <li><span>Already deducted</span><b class="num" data-o="withheld">$0</b></li>
-            <li class="sum"><span>Average · marginal rate</span><b class="num"><span data-o="avg">0%</span> · <span data-o="marg">0%</span></b></li>
-          </ul>
-          <p class="fine">Estimate for a single filer. <a href="/methodology/">What’s included</a></p>
+        <section class="slip tool-out tr-out" aria-live="polite" aria-label="Your estimate">
+          <p class="slip-label" data-o="label">Estimated refund</p>
+          <p class="slip-big" data-o="amount">$0</p>
+          <p class="slip-sub" data-o="sub"></p>
+          <dl class="sum">
+            <div class="sum-row"><dt>Total income</dt><dd data-o="total">$0</dd></div>
+            <div class="sum-row"><dt>Income after deductions</dt><dd data-o="net">$0</dd></div>
+            <div class="sum-row is-gap"><dt>Federal income tax</dt><dd data-o="fed">$0</dd></div>
+            <div class="sum-row"><dt><span data-o="provName">Provincial</span> income tax</dt><dd data-o="prov">$0</dd></div>
+            <div class="sum-row" data-o-row="se" hidden><dt>CPP/QPP on self-employment</dt><dd data-o="se">$0</dd></div>
+            <div class="sum-row is-total"><dt>Owed for the year</dt><dd data-o="owed">$0</dd></div>
+            <div class="sum-row" data-o-row="withheld"><dt>Already taken off</dt><dd data-o="withheld">$0</dd></div>
+            <div class="sum-row is-total is-mark" data-o-row="result"><dt data-o="resultLabel">Refund</dt><dd data-o="result">$0</dd></div>
+          </dl>
+          <dl class="sum tr-rates">
+            <div class="sum-row"><dt>Share of your income that goes to income tax</dt><dd data-o="avg">0%</dd></div>
+            <div class="sum-row"><dt>Tax on your next dollar (marginal rate)</dt><dd data-o="marg">0%</dd></div>
+          </dl>
+          <p class="slip-fine">An estimate for one person filing alone. <a href="/methodology/">What’s included, and what isn’t</a></p>
         </section>
       </div>
     </div>
   </section>
-  <section class="section"><div class="wrap"><Faq items={faq} title="Refund questions" /></div></section>
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title="Refund questions" /></div></section>
   <CtaBand title="Turn next year’s refund into a bigger one" body="RRSP and FHSA contributions are the most common way to cut your tax bill. Opening the account comes first." />
 </Base>
 
@@ -108,15 +117,26 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   import type { Year } from '../lib/tax/params';
   import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
   import { mountPeek } from '../scripts/peek';
+  import { readProfile, writeProfile } from '../lib/profile';
   const root = document.querySelector<HTMLElement>('[data-refund]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
   const num = (k: string) => parseMoney(q<HTMLInputElement>(`[data-f="${k}"]`).value);
-  const peek = mountPeek(q('.tr-in'), q('.tr-out'));
-  q<HTMLInputElement>('[data-f="employment"]').value = '75,000';
-  q<HTMLInputElement>('[data-f="withheld"]').value = '14,000';
+  const peek = mountPeek(q('.tool-in'), q('.tr-out'));
+  const provEl = q<HTMLSelectElement>('#f-province');
+  const youNote = q('[data-you]');
+  const you = readProfile();
+  if (you.income !== undefined) {
+    q<HTMLInputElement>('[data-f="employment"]').value = groupDigits(you.income) || '0';
+    if (you.province) provEl.value = you.province;
+    youNote.textContent = 'Your income and province are filled in from earlier in this visit. Add the tax already taken off your pay to see your refund.';
+  } else {
+    q<HTMLInputElement>('[data-f="employment"]').value = '75,000';
+    q<HTMLInputElement>('[data-f="withheld"]').value = '14,000';
+  }
+  let ready = false;
   function render() {
-    const province = q<HTMLSelectElement>('#f-province').value as Province;
+    const province = provEl.value as Province;
     const year = Number(q<HTMLSelectElement>('#f-year').value) as Year;
     const input: RefundInput = {
       year, province,
@@ -127,20 +147,33 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
       tuition: num('tuition'), medical: num('medical'), donations: num('donations'), withheld: num('withheld'),
     };
     const r = estimateRefund(input);
-    const owing = r.refund < 0;
-    set('label', owing ? 'Estimated balance owing' : 'Estimated refund');
+    // Round each line once; every total on the slip is the sum of the rounded lines above it.
+    const fed = Math.round(r.federalTax), prov = Math.round(r.provincialTax), se = Math.round(r.selfEmployedCpp);
+    const owed = fed + prov + se;
+    const withheld = Math.round(input.withheld);
+    const known = withheld > 0;
+    const diff = withheld - owed;
+    const owing = known && diff < 0;
     root.classList.toggle('owing', owing);
-    tweenMoney(q('[data-o="amount"]'), Math.abs(r.refund));
-    peek(owing ? 'Balance owing' : 'Estimated refund', fmt$(Math.abs(r.refund)));
-    set('sub', input.withheld <= 0 ? 'Add the tax already deducted from your slips to see your refund.' : owing ? 'More tax is owed than was deducted. A balance is due by April 30.' : 'More tax was deducted during the year than you owe.');
+    set('label', !known ? `Income tax for ${year}` : owing ? 'Estimated balance owing' : 'Estimated refund');
+    tweenMoney(q('[data-o="amount"]'), known ? Math.abs(diff) : owed);
+    peek(!known ? `Tax for ${year}` : owing ? 'Balance owing' : 'Estimated refund', fmt$(known ? Math.abs(diff) : owed));
+    set('sub', !known
+      ? 'This is the tax for the whole year. Add the tax already taken off your pay (box 22 of your T4) to see whether you get a refund.'
+      : owing ? 'More tax is owed than was taken off during the year. The balance is due by April 30.' : 'More tax was taken off during the year than you owe, so the difference comes back.');
     set('total', fmt$(r.tax.totalIncome)); set('net', fmt$(r.tax.netIncome));
-    set('fed', fmt$(r.federalTax)); set('prov', fmt$(r.provincialTax));
+    set('fed', fmt$(fed)); set('prov', fmt$(prov));
     set('provName', PROVINCE_NAMES[province]);
-    q('[data-o-row="se"]').hidden = r.selfEmployedCpp <= 0; set('se', fmt$(r.selfEmployedCpp));
-    set('owed', fmt$(r.incomeTax + r.selfEmployedCpp)); set('withheld', fmt$(input.withheld));
+    q('[data-o-row="se"]').hidden = se <= 0; set('se', fmt$(se));
+    set('owed', fmt$(owed));
+    q('[data-o-row="withheld"]').hidden = !known; set('withheld', `−${fmt$(withheld)}`);
+    q('[data-o-row="result"]').hidden = !known;
+    set('resultLabel', owing ? 'Balance owing' : 'Refund');
+    set('result', fmt$(Math.abs(diff)));
     const tot = r.tax.totalIncome || 1;
     set('avg', fmtPct(r.incomeTax / tot));
     set('marg', fmtPct(marginalRate({ year, province, employmentIncome: input.employment, otherIncome: r.tax.totalIncome - input.employment, deductions: r.tax.totalIncome - r.tax.netIncome })));
+    if (ready) { writeProfile({ income: input.employment, province }); youNote.hidden = true; }
   }
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
     el.addEventListener('input', () => requestAnimationFrame(render));
@@ -148,35 +181,14 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     if (el instanceof HTMLInputElement && el.inputMode === 'numeric') el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
   });
   render();
+  ready = true;
 </script>
 
 <style>
-  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) var(--s7); }
-  .hero-head { display: grid; gap: var(--s4); max-width: 860px; margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem); }
-  .yr { color: var(--maple); font-style: normal; font-weight: inherit; }
-  .tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: var(--s5); align-items: start; }
-  .tr-in { padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem); display: grid; gap: var(--s4); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
-  .grp { border-top: 1px solid var(--line-soft); }
-  .grp summary { list-style: none; cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-serif); font-size: 1.3rem; }
-  .grp summary::-webkit-details-marker { display: none; }
-  .grp summary::after { content: '+'; font-family: var(--font-sans); font-size: 1.3rem; color: var(--forest); transition: transform 160ms var(--ease); }
-  .grp[open] summary::after { transform: rotate(45deg); }
-  .grp-fields { display: grid; gap: var(--s4); padding-bottom: var(--s4); }
+  .tool-sec { padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
   .checks { display: grid; gap: var(--s1); }
-  .withheld { border-top: 1px solid var(--line-soft); padding-top: var(--s4); }
-  .tr-out { position: sticky; top: 88px; background: radial-gradient(120% 90% at 100% 0%, var(--night-glow) 0%, var(--night) 60%); color: var(--night-ink); border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); transition: background 300ms; }
-  :global(.owing) .tr-out { background: radial-gradient(120% 90% at 100% 0%, #5a1f14 0%, #1c1411 60%); }
-  .r-label { color: var(--night-ink-2); font-weight: 650; font-size: var(--fs-sm); }
-  .big { font-size: var(--fs-money); line-height: 1; margin: var(--s3) 0; color: #fff; }
-  .r-sub { color: var(--night-ink-2); margin-bottom: var(--s4); }
-  .rows { list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); }
-  .rows li { display: flex; justify-content: space-between; gap: var(--s3); padding: 0.55rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); color: var(--night-ink-2); }
-  .rows b { color: #fff; }
-  .rows .sep { margin-top: var(--s2); }
-  .rows .sum { border-bottom: 0; color: #fff; font-weight: 650; }
-  .fine { font-size: var(--fs-xs); color: var(--night-ink-2); margin-top: var(--s3); }
-  .fine a { color: var(--night-good); }
-  @media (max-width: 900px) { .tr { grid-template-columns: minmax(0, 1fr); } .tr-out { position: relative; top: 0; } }
-  @media (max-width: 420px) { .row { grid-template-columns: minmax(0, 1fr); } }
+  .tr-out { display: grid; gap: var(--s3); }
+  .tr-out .slip-big { margin: 0; }
+  :global(.owing) .tr-out .slip-big { color: var(--maple-ink); }
+  .tr-rates { font-size: var(--fs-sm); padding-top: var(--s3); border-top: 1px solid var(--line); }
 </style>

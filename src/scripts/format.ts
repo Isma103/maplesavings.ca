@@ -41,6 +41,12 @@ export function bindMoney(input: HTMLInputElement, range: HTMLInputElement | nul
 /** Animate a money figure from its current value (ease-out, ~350 ms); instant under reduced motion.
  *  A few lines of requestAnimationFrame instead of a 60 KB animation library. */
 const tweens = new WeakMap<HTMLElement, number>();
+/** Set a money figure at once, stopping any count that is still running on it. */
+export function setMoney(el: HTMLElement, to: number, format: (n: number) => string = fmt$) {
+  cancelAnimationFrame(tweens.get(el) ?? 0);
+  el.dataset.value = String(to);
+  el.textContent = format(to);
+}
 export function tweenMoney(el: HTMLElement, to: number, format: (n: number) => string = fmt$) {
   const from = Number(el.dataset.value ?? 0);
   el.dataset.value = String(to);

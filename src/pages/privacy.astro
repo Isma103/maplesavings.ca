@@ -5,7 +5,9 @@ import { SITE } from '../lib/site';
 <Article title="Privacy Policy" description="MapleSavings calculators run in your browser. We never receive your income or contribution numbers, and we don't use cookies or tracking." h1="Privacy policy" eyebrow="Privacy" path="/privacy/" updated="December 1, 2026" cta={false}>
   <blockquote>The short version: what you type into a calculator stays on your device. We don’t use cookies, ads or tracking pixels.</blockquote>
   <h2>Calculator inputs</h2>
-  <p>Every calculation runs as JavaScript in your browser. Your income, contributions and other entries are never sent to our server or anyone else’s, never stored in cookies or local storage, and disappear when you leave the page.</p>
+  <p>Every calculation runs as JavaScript in your browser. Your income, contributions and other entries are never sent to our server or anyone else’s, and are never stored in cookies.</p>
+  <h2>Numbers that follow you from page to page</h2>
+  <p>So you don’t have to type your income again on every calculator, the site keeps the few figures you enter (such as your income, province and savings amount) in your browser’s session storage. That storage belongs to the browser tab you’re using: it is on your device only, we can’t read it, and the browser erases it when you close the tab. You can erase it sooner with “Start over” on the home page or “Forget it” on a calculator.</p>
   <h2>Shared scenario links</h2>
   <p>If you choose “Copy a link to this scenario”, your entries are written into the link after the <code>#</code> sign. Browsers never send that part of a link to a web server, so we don’t receive it. Anyone you give the link to can see those numbers, so share it only with people you trust.</p>
   <h2>Hosting and analytics</h2>
@@ -13,7 +15,7 @@ import { SITE } from '../lib/site';
   <h2>Visit statistics</h2>
   <p>We count visits with Vercel Web Analytics, a cookie-free tool. It records the page address (without anything after a <code>?</code> or <code>#</code>, so never your scenario numbers), the referring site, and your browser, operating system, device type and country. Vercel turns your IP address and browser details into a temporary identifier that is discarded after 24 hours, so we see totals, never individuals. Nothing you type into a calculator is sent. We use these totals to learn which pages help people and what to improve. If your browser sends a Do Not Track or Global Privacy Control signal, we don’t load it at all. Vercel is a US-based company.</p>
   <h2>Fonts</h2>
-  <p>Our fonts (Manrope and Fraunces) are served from our own domain. No font requests go to Google or other third parties.</p>
+  <p>Our fonts (Fraunces and Hanken Grotesk) are served from our own domain. No font requests go to Google or other third parties.</p>
   <h2>Wealthsimple links</h2>
   <p>When you follow a referral link, you leave MapleSavings and Wealthsimple’s privacy policy applies. The link carries only our referral code. See the <a href="/disclosure/">referral disclosure</a>.</p>
   <h2>Email</h2>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Masthead from '../../components/Masthead.astro';
 const guides = [
   { href: '/blog/tax-brackets-canada-2026/', title: 'Canada tax brackets 2026', blurb: 'Every federal, provincial and territorial rate for 2026, with the top combined rate in each province.' },
   { href: '/blog/rrsp-vs-fhsa/', title: 'RRSP vs FHSA', blurb: 'Which account to fill first when you’re saving for a home, and how to use both.' },
@@ -8,30 +9,32 @@ const guides = [
   { href: '/blog/tax-brackets-canada-2025/', title: 'Canada tax brackets 2025', blurb: 'Last year’s rates, for filing or comparing your 2025 return.' },
 ];
 ---
-<Base title="Canadian Tax Guides 2026" description="Plain-language guides to Canadian income tax for 2026: tax brackets, marginal rates, RRSP vs FHSA and how to lower your tax bill.">
-  <section class="section">
+<Base title="Canadian Tax Guides 2026" description="Plain-language guides to Canadian income tax for 2026: tax brackets, marginal rates, RRSP vs FHSA and how to lower your tax bill." world="paper">
+  <Masthead lift={false}>
+    <Fragment slot="title">Canadian tax, explained plainly</Fragment>
+    Short, accurate guides for the 2026 tax year. Every figure comes from the CRA or Revenu Québec, and every example from the same engine that runs our calculators.
+  </Masthead>
+  <section class="section-tight">
     <div class="wrap">
-      <div class="head" data-enter>
-        <p class="eyebrow">Guides</p>
-        <h1>Canadian tax, explained plainly</h1>
-        <p class="lede">Short, accurate guides for the 2026 tax year. Every figure comes from the CRA or Revenu Québec, and every example from the same engine that runs our calculators.</p>
-      </div>
-      <div class="grid grid-2">
+      <ul class="guides">
         {guides.map((g) => (
-          <a class="card card-link g" href={g.href}>
+          <li><a href={g.href}>
             <h2>{g.title}</h2>
-            <p class="muted">{g.blurb}</p>
-            <p class="xsmall muted">Updated December 2026</p>
-            <span class="link-arrow">Read the guide</span>
-          </a>
+            <p>{g.blurb}</p>
+            <span class="when">Updated December 2026</span>
+          </a></li>
         ))}
-      </div>
+      </ul>
     </div>
   </section>
 </Base>
 <style>
-  .head { display: grid; gap: var(--s4); max-width: 760px; margin-bottom: var(--s7); }
-  .g { padding: var(--s6); display: grid; gap: var(--s3); align-content: start; }
-  .g h2 { font-size: var(--fs-xl); }
-  .g .link-arrow { color: var(--forest); margin-top: var(--s2); }
+  .guides { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .guides a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: var(--s2) var(--s6); align-items: baseline; padding: var(--s5) var(--s2); border-bottom: 1px solid var(--line); text-decoration: none; transition: background-color 140ms var(--ease); }
+  .guides a:hover { background: var(--paper-2); }
+  .guides h2 { font-size: var(--fs-xl); }
+  .guides a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+  .guides p { color: var(--ink-2); }
+  .when { font-size: var(--fs-sm); color: var(--ink-3); white-space: nowrap; }
+  @media (max-width: 860px) { .guides a { grid-template-columns: minmax(0, 1fr); } }
 </style>
