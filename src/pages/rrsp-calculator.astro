@@ -43,7 +43,7 @@ const APP_DESC = "Free RRSP calculator for 2026: what your contribution saves in
   </Masthead>
   <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="rrsp" rrsp={5000} fhsa={0} /></div></section>
   <section class="section sunk"><div class="wrap"><RoomCalculator kind="rrsp" /></div></section>
-  <section class="section"><div class="wrap"><Faq items={faq} title="RRSP questions" /></div></section>
+  <section class="section"><div class="wrap"><Faq items={faq} title="RRSP questions" more={[{ href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' }, { href: '/fhsa-calculator/', label: 'Saving for a first home? FHSA calculator' }, { href: '/tax-refund/', label: 'Estimate your whole tax refund' }]} /></div></section>
   <CtaBand title={bandTitle} body={bandBody} />
 </Base>
 <style>

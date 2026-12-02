@@ -1,9 +1,19 @@
 ---
-interface Props { items: { q: string; a: string }[]; title?: string }
-const { items, title = 'Questions people ask' } = Astro.props;
+// `more`: where to go next (a guide, a related calculator). Shown beside the questions on wide
+// screens, where that column is otherwise empty, and after them on phones.
+interface Props { items: { q: string; a: string }[]; title?: string; more?: { href: string; label: string }[] }
+const { items, title = 'Questions people ask', more = [] } = Astro.props;
 ---
 <div class="faq">
-  <h2>{title}</h2>
+  <div class="faq-side">
+    <h2>{title}</h2>
+    {more.length > 0 && (
+      <nav class="faq-more" aria-label="Keep going">
+        <p class="faq-more-h">Keep going</p>
+        <ul>{more.map((m) => <li><a class="link-arrow" href={m.href}>{m.label}</a></li>)}</ul>
+      </nav>
+    )}
+  </div>
   <div class="faq-list">
     {items.map((it) => (
       <details class="faq-item">
@@ -26,5 +36,15 @@ const { items, title = 'Questions people ask' } = Astro.props;
   .faq-icon::after { transform: rotate(90deg); }
   details[open] .faq-icon::after { transform: rotate(0deg); }
   .faq-a { padding-bottom: 1.25rem; font-size: 1rem; }
-  @media (max-width: 860px) { .faq { grid-template-columns: 1fr; gap: var(--s5); } }
+  .faq-side { display: grid; gap: var(--s5); align-content: start; }
+  .faq-more { display: grid; gap: var(--s2); }
+  .faq-more-h { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .faq-more ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  @media (max-width: 860px) {
+    .faq { grid-template-columns: 1fr; gap: var(--s5); }
+    .faq-side { display: contents; }
+    .faq-side h2 { order: 1; }
+    .faq-list { order: 2; }
+    .faq-more { order: 3; }
+  }
 </style>

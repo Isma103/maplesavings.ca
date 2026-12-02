@@ -1,7 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Masthead from '../../components/Masthead.astro';
+import { UPDATED, longDate } from '../../lib/updated';
+const jsonDates = import.meta.glob<{ default: { updated?: string } }>('../../content/pages/blog__*.json', { eager: true });
+const dateOf = (href: string) => UPDATED[href] ?? Object.entries(jsonDates).find(([k]) => href.includes(k.match(/blog__(.+).json$/)![1]))?.[1].default.updated;
 const guides = [
+  { href: '/blog/fhsa-deadline/', title: 'The FHSA deadline, explained', blurb: 'What has to happen by December 31, why opening the account early gives you room, and what happens if you miss it.' },
+  { href: '/blog/rrsp-tfsa-fhsa-limits/', title: 'RRSP, TFSA and FHSA limits', blurb: 'This year’s and next year’s limits for all three accounts, and the deadlines for this tax year, in one table.' },
   { href: '/blog/tax-brackets-canada-2026/', title: 'Canada tax brackets 2026', blurb: 'Every federal, provincial and territorial rate for 2026, with the top combined rate in each province.' },
   { href: '/blog/rrsp-vs-fhsa/', title: 'RRSP vs FHSA', blurb: 'Which account to fill first when you’re saving for a home, and how to use both.' },
   { href: '/blog/marginal-tax-rate-explained/', title: 'Marginal tax rate, explained', blurb: 'Why your next dollar is taxed differently from your average dollar, and why it matters for every deduction.' },
@@ -9,7 +14,7 @@ const guides = [
   { href: '/blog/tax-brackets-canada-2025/', title: 'Canada tax brackets 2025', blurb: 'Last year’s rates, for filing or comparing your 2025 return.' },
 ];
 ---
-<Base title="Canadian Tax Guides 2026" description="Plain-language guides to Canadian income tax for 2026: tax brackets, marginal rates, RRSP vs FHSA and how to lower your tax bill." world="paper">
+<Base crumbs={[{ href: '/', label: 'Home' }, { label: 'Guides' }]} title="Canadian Tax and Savings Guides" description="Plain-language guides for Canadians: RRSP, TFSA and FHSA limits and deadlines, tax brackets, marginal rates and how to lower your tax bill." world="paper">
   <Masthead lift={false}>
     <Fragment slot="title">Canadian tax, explained plainly</Fragment>
     Short, accurate guides for the 2026 tax year. Every figure comes from the CRA or Revenu Québec, and every example from the same engine that runs our calculators.
@@ -21,7 +26,7 @@ const guides = [
           <li><a href={g.href}>
             <h2>{g.title}</h2>
             <p>{g.blurb}</p>
-            <span class="when">Updated December 2026</span>
+            <span class="when">{dateOf(g.href) ? `Updated ${longDate(dateOf(g.href)!)}` : ""}</span>
           </a></li>
         ))}
       </ul>
