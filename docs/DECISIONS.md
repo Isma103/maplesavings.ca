@@ -2,13 +2,17 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
-## 2026-12-01: v4 "Waymark" replaces the v3 "Maple Hills" look (supersedes "Brand kept")
-Context: the owner asked for an ambitious redesign and authorised changing the identity. Evidence against the v3 look: the Codex audit and two linters named the same templated motifs (hills and sun, check-mark pills, a label above every heading, the cream ground), the first question sat at y=679 on a 390px phone, and 15 pages opened on an empty $0.
-Decision: colour carries meaning instead of decoration. One solid colour per account (sun FHSA, pine RRSP, lake TFSA), maple for tax tools, paper for reading, set once by `<body data-world>`. The maple mark and red, the three account hues, the ink and the plain-language tone are kept. Fraunces returns (it was the v2 face) with Hanken Grotesk for interface and figures.
-Why: a beginner has to learn three accounts; one colour each, everywhere, is a memory aid a gradient can't be. Revisit with real usage data (completion of the sentence, clicks on the plan) once analytics events exist.
+## 2026-12-01: The owner keeps the v3 "Maple Hills" look; v4 is new mechanics inside it
+Context: v4 first went to a preview with a new identity ("Waymark": one solid colour field per account, Fraunces and Hanken Grotesk, small radii). The owner looked at the v3 preview (Vercel deployment `dpl_oGTQH7UsD9iXAsBVRkDida7ypr8q`, commit a4688f4) and said that is the design to work from, because they really like it.
+Decision: the v3 design system is restored as it was (stylesheet, header, footer, hero frame with hills and sun, CTA band, fonts) and every v4 improvement lives inside it: the sentence planner in the hero card, worked sums on the night panel, pre-filled calculators, the TFSA calculator, the accuracy fixes. The account still sets a colour, but only as an accent (`data-world`).
+Why: for the identity, the owner's preference is the evidence that matters. The audit findings v4 answered were about mechanics (the answer hidden behind steps, pages opening on $0, sums that didn't add up), not about the look.
+Revisit: only if the owner asks. Ask before changing fonts, palette, the hero landscape or the card and pill shapes. The Waymark build is kept only as the local tag `v4-waymark-look` (e8227d7).
+
+## 2026-12-01: The hero card holds the sentence and the answer; the plan is its own section
+With the whole plan inside the hero card, the card ran four screens long and pushed the hills off the first screen. The hills are the most recognisable part of the design the owner asked to keep (that reading is ours; the owner spoke about the design as a whole). The card now ends at the answer (account, yearly figure, split bar) and a "See the full plan" button; cost, room check, route, growth and referral follow in a two-column section below (`<Planner part="card">` and `<Planner part="plan">`, one script). Browser tests hold the first screen at 1440x900 and 390x844.
 
 ## 2026-12-01: The home page is one sentence, not a wizard
-A five-step wizard hid the answer behind four screens and made every "what if" a trip backwards. The sentence shows all four facts at once, opens on a labelled example so the plan is visible before any typing, and recalculates on every change. The first-time-buyer test stays a separate clause that appears only for the home goal. Province starts from the device's time zone and language, on the device, because Ontario was silently wrong for most of the country. Revisit if beginners in testing miss that the white words are editable.
+A five-step wizard hid the answer behind four screens and made every "what if" a trip backwards. The sentence shows all four facts at once, opens on a labelled example so the plan is visible before any typing, and recalculates on every change. The first-time-buyer test stays a separate clause that appears only for the home goal. Province starts from the device's time zone and language, on the device, because Ontario was silently wrong for most of the country. Revisit if beginners in testing miss that the underlined words are editable.
 
 ## 2026-12-01: The headline counts only the account the plan leads with
 An FHSA plan no longer adds a hypothetical RRSP top-up into its headline saving: the RRSP part is shown separately as conditional on room (`leadSave` in `src/lib/plan.ts`). Room can be entered (FHSA room left, RRSP limit) and then caps the plan; a full FHSA or a nil RRSP limit moves the plan to a TFSA. This answers the Codex audit's first priority.
@@ -20,7 +24,7 @@ Totals are derived from the rounded figures displayed above them (plan, RRSP/FHS
 `src/lib/profile.ts` keeps income, province and plan answers in `sessionStorage` so calculators open pre-filled. Session storage is per tab, never sent, and erased when the tab closes, which is why it was chosen over local storage. /privacy/ describes it, and "Start over" / "Forget it" clear it. Province pages keep their own province.
 
 ## 2026-12-01: No animation library
-The one authored moment (the colour spreading from the word that changed the account) uses the browser's View Transition API, and page-to-page navigation uses cross-document view transitions; everything else is CSS. Motion's docs were consulted: its `animateView` wraps the same API, so the package was removed. Add it back only for something CSS and view transitions can't do.
+Page-to-page navigation uses cross-document view transitions; everything else is CSS (the hills rising in the hero, bars growing, the route line taking the account's colour). Motion's docs were consulted: its `animateView` wraps the same browser API, so the package was removed. Add it back only for something CSS and view transitions can't do.
 
 ## 2026-12-01: Astro static + one tax engine (supersedes v1 D1/D2/D11)
 All calculators and guides read `src/lib/tax/`. A data fix propagates everywhere and is covered by vitest. Revisit only if the site needs server features.

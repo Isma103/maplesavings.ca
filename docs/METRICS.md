@@ -24,20 +24,27 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 ## Analytics
 Vercel Web Analytics live since 2026-12-01 (project project-9r14e, team ws-ref; query with the Vercel MCP `count_pageviews`/`aggregate_pageviews`, which needs `until`). 2026-11-01 to 2026-12-02: 1 visitor, 2 pageviews (first day after launch; automated Playwright visits are not counted). Cloudflare Web Analytics is also auto-injected on the zone.
 
-## v4 "Waymark" versus v3 (2026-12-01, local builds of a4688f4 and `v4-fable`; same scripts on both)
+## v4 versus v3 (2026-12-01, local builds of a4688f4 and `v4-fable`; same scripts on both)
+v4 keeps the v3 design, so the fonts and most of the stylesheet are identical. The differences are the planner, the plan section and one new page.
+
 | Measure | v3 (a4688f4) | v4 | Source |
 |---|---|---|---|
-| Impeccable detector findings, 10 pages at 1280px | 28 | 2 (one is a false positive on the sentence's form controls) | `npx impeccable detect <url> --no-advisory` |
-| Phone (390x844): first input visible at | y = 679, result after 5 steps | sentence, account and figure all on the first screen | Codex audit; e2e test "the first phone screen…" |
-| Pages opening on an empty $0 slip | 15 (RRSP, FHSA, 13 provinces) | 0 | e2e test "calculators open on a worked example" |
-| Unit tests / browser tests | 75 / 39 | 97 / 66 | `npm test`, `npx playwright test` |
-| Preloaded fonts (latin) | 122 KB | 100 KB | dist |
-| All JS, gzip (largest chunk raw) | 25.1 KB (20.0 KB) | 30.4 KB (23.3 KB) | dist |
-| All CSS, gzip | 19.5 KB | 17.6 KB | dist |
-| dist total | 1,693 KB, 32 pages | 1,567 KB, 33 pages | dist |
-| Hallmark sloplint, home page HTML only | 8 fails, 4 warns | 5 fails, 6 warns (3 fails are artefacts of linting HTML without its stylesheet) | `sloplint.mjs dist/index.html` |
+| Phone (390x844), first screen | question 1 of 4, first input at y = 679, result after 5 steps | headline, the whole sentence, the account and the yearly figure | Codex audit; e2e "the first phone screen…" |
+| Desktop (1440x900), first screen | the whole hero: hills, card with question 1 | the whole hero: hills, card with the sentence, the answer and the button (frame ends at y = 883) | e2e "the first desktop screen keeps the landscape…" |
+| Pages opening on an empty $0 result | 15 (RRSP, FHSA, 13 provinces) | 0 | e2e "calculators open on a worked example" |
+| Unit tests / browser tests passing | 75 / 39 | 102 / 76 | `npm test`, `npx playwright test` |
+| Impeccable detector findings, 10 pages | 28 | 18 | `npx impeccable detect <url> --no-advisory` |
+| …the kept identity (cream ground, labels above headings, the big headline, dated chips) | 18 | 16 | same |
+| …everything else (skipped headings, long lines, nested cards) | 10 | 2 | same |
+| Preloaded fonts | 122 KB | 122 KB | dist |
+| All JS, gzip (largest chunk raw) | 25.1 KB (20.0 KB) | 31.3 KB (25.6 KB) | dist |
+| All CSS, gzip | 19.3 KB | 19.9 KB | dist |
+| Home page HTML, gzip / words | 10.5 KB / 1,978 | 12.9 KB / 2,712 | dist |
+| dist total | 1,693 KB, 32 pages | 1,775 KB, 33 pages | dist |
 
-Not measured: real-user Core Web Vitals, completion or click-through. v4 has more words on the home page than v3 by the lint's count (about 2,000 against 1,500) because the whole plan is in the HTML; the first screen has fewer.
+v4 is a little heavier, not lighter: about 6 KB more JavaScript (the planner and the plan view) and a longer home page, because the whole plan is in the HTML from the start. Not measured: real-user Core Web Vitals, completion or click-through.
+
+Independent design review of v4 (2026-12-01, before its eight findings were fixed; not re-scored since): clarity for beginners 7, visual quality 7, consistency with v3 7.5, mobile 6.5, trust 8, out of 10. The browser suite passes at 4 workers; with 10 workers on a busy machine two runs each had one test time out (a different test each time, no assertion failed).
 
 ## Performance (2026-12-01, local build)
 32 pages, 1.6 MB dist. Largest JS chunk is 69.6 KB (Motion). taste-skill perf: CLS 0, 126 KB transfer on the homepage (from the 2.0 launch notes).

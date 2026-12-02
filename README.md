@@ -6,8 +6,8 @@ Free Canadian savings and tax calculators for people who are new to investing: a
 
 - [Astro](https://astro.build) static site (`npm run build` → `dist/`), deployed by Vercel on every push to `main`, behind Cloudflare.
 - TypeScript; small vanilla scripts for interactivity; no UI framework and no animation library (CSS transitions and the browser's View Transition API).
-- Self-hosted fonts: Fraunces (sentences, headlines, money) and Hanken Grotesk (interface, figures).
-- Design system "Waymark": tokens and components in `src/styles/global.css`; one colour per account, set by `<body data-world>`.
+- Self-hosted fonts: Bricolage Grotesque (headings, figures) and Inter (text).
+- Design system "Maple Hills": tokens and components in `src/styles/global.css`; cream paper, a peach sky with hills, dark result panels, one accent colour per account.
 - The home page plan is one pure function, `planView()` in `src/lib/plan-view.ts`, rendered at build time and in the browser.
 
 ## Tax engine

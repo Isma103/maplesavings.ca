@@ -2,16 +2,19 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
-## v4 "Waymark" (branch `v4-fable`, worktree `../maplesavings-v4`): NOT in production
+## v4 (branch `v4-fable`, worktree `../maplesavings-v4`): NOT in production
 Started 2026-12-01 from `v3-reinvention` @ a4688f4 plus a snapshot of that checkout's uncommitted fixes (first commit on the branch). Production (`main`) and the `v3-reinvention` checkout were not touched. Merge or deploy only with the owner's approval.
 
+**The owner's steer (2026-12-01): keep the v3 "Maple Hills" design.** v4's first build changed the identity ("Waymark"). The owner pointed at the v3 preview and said that is the design to work from. The look was restored, and v4 is now new mechanics inside it. Ask before changing the identity (DECISIONS.md). The retired look exists only as the local tag `v4-waymark-look`.
+
 What v4 is (details in DECISIONS.md and CHANGELOG.md):
-- **Design system** (`src/styles/global.css`): solid colour worlds set by `<body data-world>` (sun = FHSA, pine = RRSP, lake = TFSA, maple = tax tools, paper = reading), Fraunces + Hanken Grotesk, white "plates" for editable things, `.slip` + `.sum` for results written as worked sums, `.tool` layout, `Masthead.astro` on every page.
-- **Home** (`Planner.astro`, `src/scripts/planner.ts`, `src/lib/plan-view.ts`): one editable sentence, live plan, room fields, dated route, growth range, referral block. The example is rendered at build time by the same `planView()` the browser uses.
+- **Design system** (`src/styles/global.css`): the v3 stylesheet, plus one block of v4 components in the same language: `Masthead.astro` page tops on the sky, `div.tool` (form card beside the result), the night panel (`.slip` / `.night`) with its token remap, worked sums (`.sum`). `data-world` sets an accent colour only.
+- **Home** (`Planner.astro` in two parts, `src/scripts/planner.ts`, `src/lib/plan-view.ts`): `part="card"` is the sentence and the answer in the hero card; `part="plan"` is the section under the hero (cost, room, route, growth, referral). The example is rendered at build time by the same `planView()` the browser uses. The first screen must keep the hills and the answer (browser tests at 1440x900 and 390x844).
 - **Plan logic** (`src/lib/plan.ts`): room-aware (`fhsaRoom`, `rrspRoom`); the headline counts only the lead account (`leadSave`). `projectSavings()` for the growth range.
-- **Session profile** (`src/lib/profile.ts`): income, province and plan answers in `sessionStorage` (key `ms:you:1`), read by every calculator. Disclosed on /privacy/.
-- **Tests**: `npm test` (98), `E2E_PORT=4335 npx playwright test` (66 pass, 4 skipped by viewport; the port variable avoids another checkout's server). CI on GitHub runs both on every push to the branch.
-- **Preview**: Vercel builds every push to `v4-fable`; the alias `project-9r14e-git-v4-fable-ws-ref.vercel.app` always points at the latest (behind Vercel login). Reviews: tax accuracy (fixes applied, report in the v4 CHANGELOG entry), design and QA (see the end of this section).
+- **Session profile** (`src/lib/profile.ts`): income, province and plan answers in `sessionStorage` (key `ms:you:1`), read by every calculator, each with "Forget it" (`src/scripts/you-note.ts`). Disclosed on /privacy/.
+- **Tests**: `npm test` (102), `E2E_PORT=4335 npx playwright test` (76 pass, 6 skipped by viewport; the port variable avoids another checkout's server). CI on GitHub runs both on every push to the branch.
+- **Preview**: Vercel builds every push to `v4-fable`; the alias `project-9r14e-git-v4-fable-ws-ref.vercel.app` always points at the latest (behind Vercel login).
+- **Reviews (2026-12-01)**: tax accuracy (findings applied), QA (pass with notes, all applied), design (6.5 to 8 out of 10 before its eight findings were applied; details in the v4 CHANGELOG entry). None of the three has re-reviewed the final build.
 - **Before/after screenshots**: `../maplesavings-site-audit/notes/v4-transformation/before` and `after`.
 - Dev server for this worktree runs on 4322 when 4321 is taken by another session.
 
