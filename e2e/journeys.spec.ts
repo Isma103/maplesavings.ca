@@ -115,21 +115,27 @@ test.describe('the planner', () => {
     await page.locator('#s-province').selectOption('ON');
     await page.locator('#s-cadence').selectOption('year');
     await say(page, '#s-amount', '8000');
-    const text = page.locator('[data-s="growText"]');
+    const text = page.locator('[data-s="growLead"]'); // the sentence above the chart
+    const why = page.locator('[data-s="growWhy"]');   // the rule, shown only when a limit shaped the figures
     const put = page.locator('[data-s="gDeposits"]');
     // 3 years: the plain sum. 5 years: exactly the limit. 10 years: the deposits stop at year 5.
     await page.locator('[data-horizons] button[data-h="3"]').click();
-    await expect(text).toContainText('$8,000 a year for 3 years is $24,000 from you');
+    await expect(text).toHaveText('$8,000 a year for 3 years is $24,000 from you.');
+    await expect(why).toBeHidden();
     await expect(put).toHaveText('$24,000');
     await page.locator('[data-horizons] button[data-h="5"]').click();
-    await expect(text).toContainText('is $40,000 from you, the most an FHSA takes in a lifetime');
+    await expect(text).toHaveText('$8,000 a year for 5 years is $40,000 from you, the most an FHSA takes in a lifetime.');
     await expect(put).toHaveText('$40,000');
     await page.locator('[data-horizons] button[data-h="10"]').click();
-    await expect(text).toContainText('reaches the FHSA’s $40,000 lifetime limit in year 5, so the deposits stop there and the money keeps growing');
+    await expect(text).toHaveText('$8,000 a year is $40,000 from you by year 5.');
+    await expect(why).toHaveText('That is the FHSA’s lifetime limit, so the deposits stop there and the money keeps growing. What you save after year 5 would go in another account.');
     await expect(put).toHaveText('$40,000');
     const v = planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 8000, cadence: 'year', entered: 8000, horizon: 10 });
     await expect(page.locator('[data-s="gMid"]')).toHaveText(fmt(v.growth.projection.mid));
-    await expect(text).toContainText(`${fmt(v.growth.projection.mid)} after 10 years`);
+    // What it could grow to is in the legend, once, with the same figures the chart draws
+    await expect(page.locator('.grow-key')).toContainText('If it earned 5% a year');
+    await expect(page.locator('[data-s="gRange"]')).toHaveText(`${fmt(v.growth.projection.low)} to ${fmt(v.growth.projection.high)}`);
+    await expect(page.locator('.plan-grow')).not.toContainText('it would be about');
     for (const wrong of ['$80,000', '$100,623']) await expect(page.locator('#your-plan')).not.toContainText(wrong);
     // The line of what was put in is flat once the deposits stop: its last two points share a height
     const d = (await page.locator('[data-g="deposits"]').getAttribute('d'))!;
@@ -142,7 +148,7 @@ test.describe('the planner', () => {
     for (const [h, total] of [['3', '$24,000'], ['5', '$40,000'], ['10', '$40,000']]) {
       await page.locator(`[data-horizons] button[data-h="${h}"]`).click();
       await expect(put, `${h} years`).toHaveText(total);
-      await expect(text).toContainText('Of your $1,500 a month, an FHSA takes $8,000 a year.');
+      await expect(text).toContainText('Of your $1,500 a month, an FHSA takes $8,000 a year:');
     }
   });
 
@@ -179,13 +185,15 @@ test.describe('the planner', () => {
     await expect(page.locator('[data-s="sum"] dt').first()).toHaveText('Into your TFSA this year');
     await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$7,000');
     await expect(page.locator('[data-s="extras"]')).toContainText('The other $11,000');
-    await expect(page.locator('[data-s="growText"]')).toContainText('$7,000 this year and $7,500 a year after that: $74,500 from you over 10 years');
+    await expect(page.locator('[data-s="growLead"]')).toHaveText('This picture puts in $7,000 this year and $7,500 a year after that: $74,500 from you over 10 years.');
+    await expect(page.locator('[data-s="growWhy"]')).toContainText('the plan can’t count it without the year you were born');
     await expect(page.locator('#your-plan')).not.toContainText('$180,000');
     // A picture with a room limit is not sent to the growth calculator, which knows nothing about room
     await expect(page.locator('[data-r-detail]')).toHaveAttribute('href', '/tfsa-calculator/');
     await say(page, '#r-born', '1998');
     await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$18,000');
-    await expect(page.locator('[data-s="growText"]')).toContainText('fits for the first 5 years');
+    await expect(page.locator('[data-s="growLead"]')).toContainText('fits for the first 5 years');
+    await expect(page.locator('[data-s="growWhy"]')).toContainText('If you’ve lived in Canada since 2016 and never put money in a TFSA');
     await expect(page.locator('[data-s="gDeposits"]')).toHaveText('$135,500');
   });
 
@@ -196,7 +204,8 @@ test.describe('the planner', () => {
     await say(page, '#s-income', '60000');
     await say(page, '#s-amount', '1500');
     await expect(page.locator('[data-s="title"]')).toHaveText('Start with an RRSP');
-    await expect(page.locator('[data-s="growText"]')).toContainText('$18,000 this year, if you have the room, and $10,800 a year after that: $223,200 from you over 20 years');
+    await expect(page.locator('[data-s="growLead"]')).toContainText('$18,000 this year, if you have the room, and $10,800 a year after that: $223,200 from you over 20 years');
+    await expect(page.locator('[data-s="growWhy"]')).toContainText('18% of what you earned the year before');
     await expect(page.locator('[data-s="gDeposits"]')).toHaveText('$223,200');
     await expect(page.locator('#your-plan')).not.toContainText('$360,000');
   });

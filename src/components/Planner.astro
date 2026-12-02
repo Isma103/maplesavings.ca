@@ -129,7 +129,8 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
               {v.growth.horizons.map((h) => <button type="button" data-h={h} aria-pressed={h === v.growth.horizon ? 'true' : 'false'}>{h} years</button>)}
             </div>
           </div>
-          <p data-s="growText">{v.growth.text}</p>
+          <p class="grow-lead" data-s="growLead">{v.growth.lead}</p>
+          <p class="grow-why" data-s="growWhy" hidden={!v.growth.why}>{v.growth.why}</p>
           <figure class="grow">
             <div class="grow-plot">
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Chart: what you put in, and the range it could grow to" data-chart>
@@ -140,8 +141,8 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
             </div>
             <figcaption class="grow-key">
               <span><i class="k k-deposits"></i>What you put in <b class="num" data-s="gDeposits">{money(v.growth.projection.deposits)}</b></span>
-              <span><i class="k k-mid"></i>At 5% a year <b class="num" data-s="gMid">{money(v.growth.projection.mid)}</b></span>
-              <span><i class="k k-band"></i>3% to 7% <b class="num" data-s="gRange">{money(v.growth.projection.low)} to {money(v.growth.projection.high)}</b></span>
+              <span><i class="k k-mid"></i>If it earned 5% a year <b class="num" data-s="gMid">{money(v.growth.projection.mid)}</b></span>
+              <span><i class="k k-band"></i>At 3% to 7% <b class="num" data-s="gRange">{money(v.growth.projection.low)} to {money(v.growth.projection.high)}</b></span>
             </figcaption>
           </figure>
           <p class="xsmall muted" data-s="growCaveat">{v.growth.caveat}</p>
@@ -272,8 +273,10 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   .g-band { fill: var(--mark) !important; stroke: none; }
   .g-mid { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
   .g-deposits { stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 5 4; }
+  .plan-card > .grow-lead { color: var(--ink); font-weight: 650; }
   .grow-key { display: grid; gap: var(--s1); font-size: var(--fs-sm); color: var(--ink-2); }
-  .grow-key span { display: flex; align-items: center; gap: 0.45rem; }
+  /* A label and its figure each stay whole; on a very narrow card the figure drops under its label */
+  .grow-key span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.45rem; white-space: nowrap; }
   .grow-key b { margin-left: auto; color: var(--ink); font-weight: 650; }
   .k { display: inline-block; flex: none; width: 1.3rem; height: 0; }
   .k-deposits { border-top: 2px dashed var(--ink-3); }

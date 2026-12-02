@@ -166,7 +166,9 @@ export function initPlanner(root: HTMLElement) {
     text('routeNote', v.routeNote);
 
     text('growTitle', v.growth.title);
-    text('growText', v.growth.text);
+    text('growLead', v.growth.lead);
+    text('growWhy', v.growth.why);
+    slot('growWhy').hidden = !v.growth.why;
     text('growCaveat', v.growth.caveat);
     const p = v.growth.projection;
     text('gDeposits', money(p.deposits));

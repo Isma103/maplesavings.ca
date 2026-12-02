@@ -201,7 +201,7 @@ describe('growth picture', () => {
     const v = view();
     expect(v.growth.horizon).toBe(5);
     expect(v.growth.text).toContain('$12,000');
-    expect(v.growth.text).toContain('$13,563');
+    expect(Math.round(v.growth.projection.mid)).toBe(13563); // shown in the legend under the chart
     expect(view({ horizon: 10 }).growth.horizon).toBe(10);
     expect(view({ horizon: 7 }).growth.horizon).toBe(5);
   });

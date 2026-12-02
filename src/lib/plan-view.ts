@@ -49,7 +49,8 @@ export interface PlanView {
   room: { kind: 'fhsa' | 'rrsp' | 'tfsa'; text: string };
   route: Stop[];
   routeNote: string;
-  growth: { title: string; text: string; caveat: string; horizons: number[]; horizon: number; projection: Projection };
+  /** `lead` says what goes in; `why` (may be empty) gives the rule when a limit shaped it; `text` is both, for tests and readers of the whole. */
+  growth: { title: string; lead: string; why: string; text: string; caveat: string; horizons: number[]; horizon: number; projection: Projection };
   /** `open` is false when there is no account this saver can open yet: the button and its referral terms are then not shown. */
   cta: { open: boolean; title: string; button: string; lead: string };
   detail: { href: string; label: string };
@@ -285,7 +286,9 @@ export function planView(input: ViewInput): PlanView {
   const said = growthWords({ plan, projection, each, amount: A, years: horizon, hadFhsa: lead === 'fhsa' && input.fhsaRoom !== undefined, income });
   const growth: PlanView['growth'] = {
     title: `If you keep it up for ${horizon} years`,
-    text: said.text,
+    lead: said.lead,
+    why: said.why,
+    text: said.why ? `${said.lead} ${said.why}` : said.lead,
     caveat: `These rates are examples, before fees and inflation, not a forecast. Investments can lose value, and returns are never guaranteed.${input.goal === 'home' ? ' Money needed within a few years is often kept somewhere steadier, like a savings account or a GIC, which earns less.' : ''}${said.note}`,
     horizons: horizons.options,
     horizon,
@@ -316,63 +319,69 @@ export function planView(input: ViewInput): PlanView {
 }
 
 /**
- * The sentence above the growth chart, and anything it assumes (for the fine print under it).
+ * The words above the growth chart: a lead sentence that says what goes in, a second paragraph
+ * with the rule whenever a limit shaped the figures, and anything assumed (for the fine print).
  * Every figure comes from the projection, whose deposits already stop where the account's room
- * does, so the words can never promise more than the chart draws.
+ * does, so the words can never promise more than the chart draws. What it could grow to is not
+ * repeated here: the legend under the chart carries those three figures.
  */
-function growthWords(a: { plan: Plan; projection: Projection; each: string; amount: number; years: number; hadFhsa: boolean; income: number }): { text: string; note: string } {
+function growthWords(a: { plan: Plan; projection: Projection; each: string; amount: number; years: number; hadFhsa: boolean; income: number }): { lead: string; why: string; note: string } {
   const { plan, projection: p, each, amount: A, years: n } = a;
   const Y = CURRENT_YEAR;
   const L = PARAMS[Y].limits;
-  const pct = (r: number) => `${Math.round(r * 100)}%`;
   const d = p.byYear;
   const total = Math.round(p.deposits);
-  const outcome = (after: boolean) => `If it earned ${pct(GROWTH_RATES.mid)} a year it would be about ${money(p.mid)}${after ? ` after ${n} years` : ''}. At ${pct(GROWTH_RATES.low)} it would be ${money(p.low)}, and at ${pct(GROWTH_RATES.high)}, ${money(p.high)}.`;
-  // An existing FHSA: deposits made before today are unknown here and count toward the lifetime limit.
-  const prior = a.hadFhsa ? ` An FHSA takes ${money(L.fhsaLifetime)} in a lifetime, counting what you’ve already put in.` : '';
-  const priorFull = a.hadFhsa ? ` An FHSA takes ${money(L.fhsaLifetime)} in a lifetime, counting what you’ve already put in, so you would reach the limit sooner.` : '';
-  const most = a.hadFhsa ? '' : ', the most an FHSA takes in a lifetime';
-  if (A <= 0) return { text: 'Add an amount to see what it could become.', note: '' };
+  if (A <= 0) return { lead: 'Add an amount to see what it could become.', why: '', note: '' };
 
   if (plan.lead === 'fhsa') {
+    const life = money(L.fhsaLifetime);
+    // An existing FHSA: deposits made before today are unknown here and count toward the lifetime limit.
+    const prior = a.hadFhsa ? `An FHSA takes ${life} in a lifetime, counting what you’ve already put in.` : '';
     let cum = 0;
     let fullAt = 0; // the year the lifetime limit is reached, counted from 1
     d.forEach((x, i) => { cum += x; if (!fullAt && cum >= L.fhsaLifetime) fullAt = i + 1; });
     if (!p.capped) {
-      return { text: `${each} for ${n} years is ${money(total)} from you${fullAt ? most : ''}.${fullAt ? priorFull : prior} ${outcome(false)}`, note: '' };
+      return fullAt
+        ? a.hadFhsa
+          ? { lead: `${each} for ${n} years is ${money(total)} from you.`, why: `${prior.slice(0, -1)}, so you would reach the limit sooner.`, note: '' }
+          : { lead: `${each} for ${n} years is ${money(total)} from you, the most an FHSA takes in a lifetime.`, why: '', note: '' }
+        : { lead: `${each} for ${n} years is ${money(total)} from you.`, why: prior, note: '' };
     }
     // The years before the lifetime limit ends them (its last, smaller deposit aside)
     const last = fullAt || n;
-    const steady = d.slice(0, last > 1 && d[last - 1] < d[last - 2] ? last - 1 : last);
+    const steady = d.slice(0, fullAt && last > 1 && d[last - 1] < d[last - 2] ? last - 1 : last);
     const c = steady[steady.length - 1];
     const even = steady.every((x) => x === c);
     const thenEven = steady.length > 1 && steady.slice(1).every((x) => x === c);
     const lifetimeBites = fullAt > 0 && (fullAt < n || d[fullAt - 1] < c);
-    const perYear = even
-      ? c < A ? `Of your ${each}, an FHSA takes ${money(c)} a year. ` : ''
+    // What goes in each year, and the yearly rule when the pattern is not a simple one
+    const pattern = even
+      ? c < A ? `Of your ${each}, an FHSA takes ${money(c)} a year` : each
       : thenEven
-        ? `This picture puts ${money(steady[0])} in your FHSA this year and ${money(c)} a year after that. `
-        : `This picture counts only what an FHSA has room for each year: ${money(L.fhsaAnnual)}, plus up to ${money(L.fhsaCarryForwardMax)} of room left unused the year before. `;
+        ? `This picture puts ${money(steady[0])} in your FHSA this year${a.hadFhsa && steady[0] < A ? ' (the room you entered)' : ''} and ${money(c)} a year after that`
+        : 'Counting only what an FHSA has room for each year, that';
+    const yearly = even || (thenEven && c >= A) ? '' : `An FHSA has ${money(L.fhsaAnnual)} of new room a year, plus up to ${money(L.fhsaCarryForwardMax)} left unused the year before. `;
+    const joins = pattern === each || (!even && !thenEven) ? ' is ' : ': ';
     if (lifetimeBites) {
-      const who = perYear ? 'That' : each;
-      const sooner = a.hadFhsa ? ', or sooner if you have already put money in' : '';
-      return {
-        text: `${perYear}${who} reaches the FHSA’s ${money(L.fhsaLifetime)} lifetime limit in year ${fullAt}${sooner}, so the deposits stop there${fullAt < n ? ' and the money keeps growing' : ''}. ${outcome(fullAt < n)}${fullAt < n ? ` What you save after year ${fullAt} would go in another account.` : ''}`,
-        note: '',
-      };
+      const stops = `That is the FHSA’s lifetime limit, so the deposits stop there${fullAt < n ? ' and the money keeps growing' : ''}.`;
+      const sooner = a.hadFhsa ? ' What you’ve already put in counts toward the limit too, so you would reach it sooner.' : '';
+      const after = fullAt < n ? ` What you save after year ${fullAt} would go in another account.` : '';
+      return { lead: `${pattern}${joins}${life} from you by year ${fullAt}.`, why: `${yearly}${stops}${sooner}${after}`, note: '' };
     }
-    return { text: `${perYear}Over ${n} years that is ${money(total)} from you${fullAt ? most : ''}.${fullAt ? priorFull : prior} ${outcome(false)}`, note: '' };
+    const most = fullAt && !a.hadFhsa ? ', the most an FHSA takes in a lifetime' : '';
+    const tail = fullAt && a.hadFhsa ? `${prior.slice(0, -1)}, so you would reach the limit sooner.` : prior;
+    return { lead: `${pattern}${joins}${money(total)} from you over ${n} years${most}.`, why: `${yearly}${tail}`.trim(), note: '' };
   }
 
   if (!p.capped) {
     // More than a year of new TFSA room only fits because room since 18 is counted: say what that assumes.
     const leans = plan.lead === 'tfsa' && plan.tfsaRoomKnown && A > L.tfsa
-      ? ` This counts the room you’d have if you’ve lived in Canada since ${plan.tfsaSince} and never put money in a TFSA.`
+      ? `This counts the room you’d have if you’ve lived in Canada since ${plan.tfsaSince} and never put money in a TFSA.`
       : '';
-    return { text: `${each} for ${n} years is ${money(total)} from you.${leans} ${outcome(false)}`, note: '' };
+    return { lead: `${each} for ${n} years is ${money(total)} from you.`, why: leans, note: '' };
   }
 
-  // An RRSP or a TFSA with less room than the plan asks for: say what the room is, then what is counted.
+  // An RRSP or a TFSA with less room than the plan asks for: what is counted, then the rule behind it.
   const under18 = plan.lead === 'tfsa' && plan.tfsaSince !== null && plan.tfsaSince > Y;
   const rule = plan.lead === 'rrsp'
     ? `New RRSP room each year is 18% of what you earned the year before, up to a yearly maximum: about ${money(rrspNewRoom(a.income))} at your income.`
@@ -384,21 +393,21 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
   const note = plan.lead === 'rrsp'
     ? ` It assumes your pay stays the same, with no workplace pension, and counts every later year at the ${Y + 1} maximum of ${money(PUBLISHED_2027.rrspDollar)}.`
     : ` Years after ${Y + 1} are counted at the ${Y + 1} limit of ${money(PUBLISHED_2027.tfsa)}.`;
-  if (total <= 0) return { text: `${rule} So nothing goes in during these ${n} years.`, note: '' };
+  if (total <= 0) return { lead: `Nothing goes in during these ${n} years.`, why: rule, note: '' };
 
   const c = d[d.length - 1];
   const thenEven = n > 1 && d.slice(1).every((x) => x === c) && d[0] !== c;
   const full = d.findIndex((x) => x < A); // years that take the whole amount before the room runs short
-  let counted: string;
+  let lead: string;
   if (thenEven) {
     const first = plan.lead === 'rrsp' && !plan.rrspRoomKnown ? ', if you have the room,' : plan.lead === 'rrsp' && d[0] < A ? ' (your limit)' : '';
-    counted = `So this picture puts in ${money(d[0])} this year${first} and ${money(c)} a year after that: ${money(total)} from you over ${n} years.`;
+    lead = `This picture puts in ${money(d[0])} this year${first} and ${money(c)} a year after that: ${money(total)} from you over ${n} years.`;
   } else if (full >= 1) {
-    counted = `Your ${each} fits for the first ${full === 1 ? 'year' : `${full} years`}. After that this picture adds only what your room allows: ${money(total)} from you over ${n} years.`;
+    lead = `Your ${each} fits for the first ${full === 1 ? 'year' : `${full} years`}, then only what your room allows: ${money(total)} from you over ${n} years.`;
   } else {
-    counted = `Counting only what fits each year, that is ${money(total)} from you over ${n} years.`;
+    lead = `Counting only what fits each year, that is ${money(total)} from you over ${n} years.`;
   }
-  return { text: `${rule} ${counted} ${outcome(false)}`, note };
+  return { lead, why: rule, note };
 }
 
 function shortDate(iso: string): string {

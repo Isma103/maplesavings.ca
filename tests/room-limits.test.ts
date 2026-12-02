@@ -39,8 +39,9 @@ describe('the owner’s report: an FHSA holds $40,000, so the picture stops addi
     // The line of what was put in is flat after year 5
     expect(p.points.map((pt) => pt.deposits)).toEqual([0, 8000, 16000, 24000, 32000, 40000, 40000, 40000, 40000, 40000, 40000]);
     // Said in the sentence above the chart, not in the fine print
-    expect(v.growth.text).toContain('reaches the FHSA’s $40,000 lifetime limit in year 5, so the deposits stop there and the money keeps growing');
-    expect(v.growth.text).toContain(`about ${money(p.mid)} after 10 years`);
+    expect(v.growth.lead).toBe('$8,000 a year is $40,000 from you by year 5.');
+    expect(v.growth.why).toBe('That is the FHSA’s lifetime limit, so the deposits stop there and the money keeps growing. What you save after year 5 would go in another account.');
+    expect(v.growth.text).toBe(`${v.growth.lead} ${v.growth.why}`);
     expect(v.growth.text).not.toContain('$80,000');
     expect(JSON.stringify(v)).not.toContain('$80,000');
     expect(JSON.stringify(v)).not.toContain('$100,623');
@@ -48,7 +49,8 @@ describe('the owner’s report: an FHSA holds $40,000, so the picture stops addi
   it('5 years fills it exactly and says so; 3 years is the plain sum', () => {
     const five = view({ perYear: 8000, cadence: 'year', horizon: 5 });
     expect(five.growth.projection.capped).toBe(false);
-    expect(five.growth.text).toContain('$8,000 a year for 5 years is $40,000 from you, the most an FHSA takes in a lifetime.');
+    expect(five.growth.lead).toBe('$8,000 a year for 5 years is $40,000 from you, the most an FHSA takes in a lifetime.');
+    expect(five.growth.why).toBe('');
     expect(five.growth.projection.mid).toBeCloseTo(annuity(8000, 5, 0.05), 2);
     const three = view({ perYear: 8000, cadence: 'year', horizon: 3 });
     expect(three.growth.text).toContain('$8,000 a year for 3 years is $24,000 from you.');
@@ -57,34 +59,46 @@ describe('the owner’s report: an FHSA holds $40,000, so the picture stops addi
   it('more than $8,000 a year: only the FHSA’s share is counted, and the sentence names it', () => {
     const three = view({ perYear: 12000, cadence: 'month', horizon: 3 });
     expect(three.growth.projection.byYear).toEqual([8000, 8000, 8000]);
-    expect(three.growth.text).toContain('Of your $1,000 a month, an FHSA takes $8,000 a year. Over 3 years that is $24,000 from you.');
+    expect(three.growth.lead).toBe('Of your $1,000 a month, an FHSA takes $8,000 a year: $24,000 from you over 3 years.');
     const ten = view({ perYear: 12000, cadence: 'month', horizon: 10 });
     expect(ten.growth.projection.deposits).toBeCloseTo(40000, 6);
-    expect(ten.growth.text).toContain('That reaches the FHSA’s $40,000 lifetime limit in year 5');
+    expect(ten.growth.lead).toBe('Of your $1,000 a month, an FHSA takes $8,000 a year: $40,000 from you by year 5.');
+    expect(ten.growth.why).toContain('That is the FHSA’s lifetime limit, so the deposits stop there');
     expect(ten.growth.text).not.toContain('$120,000');
   });
   it('a smaller amount reaches the limit later, with a last, smaller deposit', () => {
     const v = view({ perYear: 6000, cadence: 'month', horizon: 10 });
     expect(v.growth.projection.byYear).toEqual([6000, 6000, 6000, 6000, 6000, 6000, 4000, 0, 0, 0]);
-    expect(v.growth.text).toContain('$500 a month reaches the FHSA’s $40,000 lifetime limit in year 7');
+    expect(v.growth.lead).toBe('$500 a month is $40,000 from you by year 7.');
+    expect(v.growth.why).toContain('What you save after year 7 would go in another account.');
   });
   it('the example and every amount that never meets a limit read exactly as before', () => {
     const v = view({ perYear: 2400, cadence: 'month' });
-    expect(v.growth.text).toBe(`$200 a month for 5 years is $12,000 from you. If it earned 5% a year it would be about ${money(v.growth.projection.mid)}. At 3% it would be ${money(v.growth.projection.low)}, and at 7%, ${money(v.growth.projection.high)}.`);
+    expect(v.growth.text).toBe('$200 a month for 5 years is $12,000 from you.');
+    expect(v.growth.why).toBe('');
     expect(v.growth.caveat).not.toContain('lifetime');
   });
   it('someone who already has an FHSA is told that earlier deposits count toward the limit too', () => {
     const little = view({ perYear: 2400, cadence: 'month', fhsaRoom: 16000 });
-    expect(little.growth.text).toContain('$200 a month for 5 years is $12,000 from you. An FHSA takes $40,000 in a lifetime, counting what you’ve already put in.');
+    expect(little.growth.text).toBe('$200 a month for 5 years is $12,000 from you. An FHSA takes $40,000 in a lifetime, counting what you’ve already put in.');
     expect(view({ perYear: 2400, cadence: 'month' }).growth.text).not.toContain('already put in');
     // Tax review 2026-12-02, finding 4: reaching exactly $40,000 with an existing account says so above the chart
     const exact = view({ perYear: 8000, cadence: 'year', horizon: 5, fhsaRoom: 8000 });
-    expect(exact.growth.text).toContain('$8,000 a year for 5 years is $40,000 from you. An FHSA takes $40,000 in a lifetime, counting what you’ve already put in, so you would reach the limit sooner.');
+    expect(exact.growth.text).toBe('$8,000 a year for 5 years is $40,000 from you. An FHSA takes $40,000 in a lifetime, counting what you’ve already put in, so you would reach the limit sooner.');
     expect(exact.growth.text).not.toContain('the most an FHSA takes');
     const lots = view({ perYear: 8000, cadence: 'year', horizon: 10, fhsaRoom: 3000 });
     expect(lots.growth.projection.byYear).toEqual([3000, 8000, 8000, 8000, 8000, 5000, 0, 0, 0, 0]);
-    expect(lots.growth.text).toContain('This picture puts $3,000 in your FHSA this year and $8,000 a year after that.');
-    expect(lots.growth.text).toContain('in year 6, or sooner if you have already put money in');
+    expect(lots.growth.lead).toBe('This picture puts $3,000 in your FHSA this year (the room you entered) and $8,000 a year after that: $40,000 from you by year 6.');
+    // $16,000 this year, then the yearly room: the rule is given
+    const sixteen = view({ perYear: 16000, cadence: 'year', horizon: 5, fhsaRoom: 16000 });
+    expect(sixteen.growth.lead).toBe('This picture puts $16,000 in your FHSA this year and $8,000 a year after that: $40,000 from you by year 4.');
+    expect(sixteen.growth.why).toContain('An FHSA has $8,000 of new room a year, plus up to $8,000 left unused the year before.');
+    expect(lots.growth.why).toContain('What you’ve already put in counts toward the limit too, so you would reach it sooner.');
+    // A room pattern that is neither steady nor "this year, then steady" is described by the rule
+    const odd = view({ perYear: 10000, cadence: 'year', horizon: 3, fhsaRoom: 12000 });
+    expect(odd.growth.projection.byYear).toEqual([10000, 10000, 8000]);
+    expect(odd.growth.lead).toBe('Counting only what an FHSA has room for each year, that is $28,000 from you over 3 years.');
+    expect(odd.growth.why).toContain('An FHSA has $8,000 of new room a year, plus up to $8,000 left unused the year before.');
   });
 });
 
@@ -149,8 +163,8 @@ describe('RRSP: after this year, the picture adds only the room your pay creates
     const d = v.growth.projection.byYear;
     expect(d[0]).toBe(18000);
     expect(d.slice(1).every((x) => x === 10800)).toBe(true);
-    expect(v.growth.text).toContain('New RRSP room each year is 18% of what you earned the year before, up to a yearly maximum: about $10,800 at your income.');
-    expect(v.growth.text).toContain('So this picture puts in $18,000 this year, if you have the room, and $10,800 a year after that: $223,200 from you over 20 years.');
+    expect(v.growth.lead).toBe('This picture puts in $18,000 this year, if you have the room, and $10,800 a year after that: $223,200 from you over 20 years.');
+    expect(v.growth.why).toBe('New RRSP room each year is 18% of what you earned the year before, up to a yearly maximum: about $10,800 at your income.');
     expect(18000 + 19 * 10800).toBe(223200);
     expect(v.growth.text).not.toContain('$360,000');
     expect(v.growth.caveat).toContain('assumes your pay stays the same');
@@ -159,11 +173,11 @@ describe('RRSP: after this year, the picture adds only the room your pay creates
     const small = rrsp({ income: 110000, perYear: 6000, cadence: 'year', rrspRoom: 2500 });
     expect(small.growth.projection.byYear[0]).toBe(2500);
     expect(small.growth.projection.byYear.slice(1).every((x) => x === 6000)).toBe(true);
-    expect(small.growth.text).toContain('So this picture puts in $2,500 this year (your limit) and $6,000 a year after that: $116,500 from you over 20 years.');
+    expect(small.growth.lead).toBe('This picture puts in $2,500 this year (your limit) and $6,000 a year after that: $116,500 from you over 20 years.');
     const big = rrsp({ income: 60000, perYear: 18000, cadence: 'year', rrspRoom: 30000 });
     // 30,000 - 18,000 = 12,000 left; + 10,800 = 22,800, take 18,000; 4,800 + 10,800 = 15,600; then 10,800 a year
     expect(big.growth.projection.byYear.slice(0, 4)).toEqual([18000, 18000, 15600, 10800]);
-    expect(big.growth.text).toContain('Your $18,000 a year fits for the first 2 years. After that this picture adds only what your room allows');
+    expect(big.growth.lead).toBe('Your $18,000 a year fits for the first 2 years, then only what your room allows: $235,200 from you over 20 years.');
   });
   it('more than one year’s maximum is called out where the room is assumed', () => {
     const v = rrsp({ income: 300000, perYear: 50000, cadence: 'year', horizon: 10 });
@@ -209,7 +223,8 @@ describe('TFSA: this year’s new room for certain, earlier room once the birth 
     expect(v.extras[0].title).toBe('The other $11,000');
     expect(v.route[1].title).toBe('Put in up to $7,000 this year');
     expect(v.growth.projection.byYear).toEqual([7000, 7500, 7500, 7500, 7500, 7500, 7500, 7500, 7500, 7500]);
-    expect(v.growth.text).toContain('So this picture puts in $7,000 this year and $7,500 a year after that: $74,500 from you over 10 years.');
+    expect(v.growth.lead).toBe('This picture puts in $7,000 this year and $7,500 a year after that: $74,500 from you over 10 years.');
+    expect(v.growth.why).toContain('the plan can’t count it without the year you were born');
     expect(v.growth.text).not.toContain('$180,000');
     // The growth calculator has no notion of room, so a capped picture does not link to it
     expect(v.detail.href).toBe('/tfsa-calculator/');
@@ -221,7 +236,7 @@ describe('TFSA: this year’s new room for certain, earlier room once the birth 
     // 68,000 - 18,000 = 50,000; each January adds 7,500
     expect(v.growth.projection.byYear).toEqual([18000, 18000, 18000, 18000, 18000, 15500, 7500, 7500, 7500, 7500]);
     expect(v.growth.text).toContain('you have about $68,000 of room for 2026');
-    expect(v.growth.text).toContain('Your $1,500 a month fits for the first 5 years.');
+    expect(v.growth.lead).toBe('Your $1,500 a month fits for the first 5 years, then only what your room allows: $135,500 from you over 10 years.');
   });
   it('turning 18 this year means one year of room; not 18 yet means none, and the plan says when it starts', () => {
     const now18 = tfsa({ perYear: 18000, cadence: 'year', birthYear: 2008, horizon: 5 });
@@ -234,7 +249,7 @@ describe('TFSA: this year’s new room for certain, earlier room once the birth 
     expect(soon.route[1].when).toBe('From 2028');
     const later = tfsa({ perYear: 2400, cadence: 'month', birthYear: 2014, horizon: 5 });
     expect(later.growth.projection.deposits).toBe(0);
-    expect(later.growth.text).toBe('TFSA room starts the year you turn 18, which for you is 2032. So nothing goes in during these 5 years.');
+    expect(later.growth.text).toBe('Nothing goes in during these 5 years. TFSA room starts the year you turn 18, which for you is 2032.');
   });
   it('across birth years, amounts and horizons, deposits never outrun the room the CRA limits give', () => {
     const latest = Math.max(...Object.keys(TFSA_LIMITS).map(Number));
@@ -282,13 +297,17 @@ describe('every plan: the words, the sum and the picture agree', () => {
             expect(p.mid).toBe(plain.mid);
             expect(p.deposits).toBe(plain.deposits);
           }
-          // Every dollar figure in the sentence is one the chart draws or the room rules give
+          // The lead sentence always ends in the total the legend starts with, and the two parts make up the text
           if (A > 0 && p.deposits > 0) {
-            for (const figure of [p.mid, p.low, p.high]) expect(v.growth.text).toContain(money(figure));
-            const fromYou = /(\$[\d,]+) from you/.exec(v.growth.text);
-            if (fromYou) expect(fromYou[1]).toBe(money(p.deposits));
-            else expect(v.growth.text).toMatch(/lifetime limit in year \d+/);
+            const fromYou = /(\$[\d,]+) from you/.exec(v.growth.lead);
+            expect(fromYou, v.growth.lead).not.toBeNull();
+            expect(fromYou![1]).toBe(money(p.deposits));
+            // What it could grow to is the legend's job, so the words never repeat a growth figure
+            expect(v.growth.text).not.toContain('If it earned');
           }
+          expect(v.growth.text).toBe(v.growth.why ? `${v.growth.lead} ${v.growth.why}` : v.growth.lead);
+          // A capped picture always names the limit that shaped it, in the lead sentence or in the rule under it
+          if (p.capped) expect(v.growth.text, v.growth.text).toMatch(/an FHSA takes|lifetime limit|room|limit/i);
           // The first year of the picture is the figure the sum shows going in
           expect(p.byYear[0]).toBe(v.plan.leadAmt);
           // No step of the route tells the saver to put in more than fits this year
@@ -349,7 +368,7 @@ describe('figures and wording checked by the tax review', () => {
     const v = view({ ownedRecently: true, perYear: 18000, cadence: 'month', horizon: 5, birthYear: 1998 });
     expect(v.code).toBe('TFSA');
     expect(v.growth.projection.capped).toBe(false);
-    expect(v.growth.text).toContain('$1,500 a month for 5 years is $90,000 from you. This counts the room you’d have if you’ve lived in Canada since 2016 and never put money in a TFSA.');
+    expect(v.growth.text).toBe('$1,500 a month for 5 years is $90,000 from you. This counts the room you’d have if you’ve lived in Canada since 2016 and never put money in a TFSA.');
     // Within a year of new room no earlier room is needed, so nothing is added
     expect(view({ goal: 'flex', ownedRecently: undefined, perYear: 2400, cadence: 'month', birthYear: 1998 }).growth.text).not.toContain('lived in Canada');
   });
