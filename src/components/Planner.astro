@@ -74,7 +74,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
             <h3 id="cost-h" data-s="sumTitle">{v.sumTitle}</h3>
             <dl class="sum" data-s="sum" set:html={rowsHtml(v.sum)} />
             <p class="plan-timing" data-s="timing">{v.timing}</p>
-            <div class="plan-try">
+            <div class="plan-try" data-act-open>
               <label for="p-try">Try another amount</label>
               <input class="range" id="p-try" type="range" min="0" max="1500" step="25" value="200" style="--pct:13.33%" />
             </div>
@@ -148,17 +148,17 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
         </section>
 
         <section class="plan-card plan-act" aria-labelledby="act-h">
-          <h3 id="act-h">Open the account</h3>
+          <h3 id="act-h" data-s="actTitle">{v.cta.title}</h3>
           <p data-s="ctaLead">{v.cta.lead}</p>
-          <a class="btn btn-lg" data-s="cta" data-r-cta href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">{v.cta.button}</a>
-          <p class="small">{REFERRAL_LEAD} The link opens Wealthsimple’s sign-up page, and you choose the account there. <a href="/disclosure/">How the referral works</a></p>
-          <details class="reveal">
+          <a class="btn btn-lg" data-s="cta" data-r-cta data-act-open href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">{v.cta.button}</a>
+          <p class="small" data-act-open>{REFERRAL_LEAD} The link opens Wealthsimple’s sign-up page, and you choose the account there. <a href="/disclosure/">How the referral works</a></p>
+          <details class="reveal" data-act-open>
             <summary>The conditions, in full</summary>
             <ul class="small plan-terms">{REFERRAL_CONDITIONS.map((c) => <li>{c}</li>)}</ul>
             <p class="xsmall muted">Checked against Wealthsimple’s published terms on {REFERRAL.termsChecked}. They can change: <a href={REFERRAL.termsUrl} rel="noopener noreferrer" target="_blank">read Wealthsimple’s terms</a>.</p>
           </details>
           <div class="plan-links">
-            <a class="link-arrow" data-s="detail" data-r-detail href={v.detail.href.split('#')[0]}>{v.detail.label}</a>
+            <a class="link-arrow" data-s="detail" data-r-detail data-act-open href={v.detail.href.split('#')[0]}>{v.detail.label}</a>
             <button type="button" class="plan-copy" data-copy>Copy a link to this plan</button>
             <button type="button" class="plan-copy" data-print>Print or save it</button>
           </div>

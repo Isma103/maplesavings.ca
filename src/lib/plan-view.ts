@@ -50,7 +50,8 @@ export interface PlanView {
   route: Stop[];
   routeNote: string;
   growth: { title: string; text: string; caveat: string; horizons: number[]; horizon: number; projection: Projection };
-  cta: { button: string; lead: string };
+  /** `open` is false when there is no account this saver can open yet: the button and its referral terms are then not shown. */
+  cta: { open: boolean; title: string; button: string; lead: string };
   detail: { href: string; label: string };
   announce: string;
 }
@@ -302,7 +303,9 @@ export function planView(input: ViewInput): PlanView {
   return {
     plan, world, code, full, title, planTitle: `Your ${code} plan, step by step`, why, bigLabel, big, bigNote, split,
     sumTitle: lead === 'tfsa' ? 'How a TFSA is taxed' : 'What it costs you', sum, timing, work, workNote, extras, room, route, routeNote, growth,
-    cta: { button: `Open ${an} ${code} at Wealthsimple`, lead: `Every bank and most investing apps offer ${an} ${code}, and the tax rules are the same everywhere. We suggest Wealthsimple because you can open one online in a few minutes.` },
+    cta: under18
+      ? { open: false, title: 'Nothing to open yet', button: `Open ${an} ${code} at Wealthsimple`, lead: `You can open a TFSA once you’re 18 (19 in some provinces), and your room starts in ${plan.tfsaSince}. Until then a regular savings account can hold what you save.` }
+      : { open: true, title: 'Open the account', button: `Open ${an} ${code} at Wealthsimple`, lead: `Every bank and most investing apps offer ${an} ${code}, and the tax rules are the same everywhere. We suggest Wealthsimple because you can open one online in a few minutes.` },
     detail,
     announce: lead === 'tfsa'
       ? `Your plan: ${title}. ${why}`

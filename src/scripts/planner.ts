@@ -181,8 +181,11 @@ export function initPlanner(root: HTMLElement) {
     }
     hz.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.h) === v.growth.horizon)));
 
+    text('actTitle', v.cta.title);
     text('ctaLead', v.cta.lead);
     text('cta', v.cta.button);
+    // With no account to open yet, the referral button leaves together with its disclosure and conditions
+    page.querySelectorAll<HTMLElement>('[data-act-open]').forEach((el) => { el.hidden = !v.cta.open; });
     const detail = slot('detail') as HTMLAnchorElement;
     detail.href = v.detail.href;
     detail.textContent = v.detail.label;

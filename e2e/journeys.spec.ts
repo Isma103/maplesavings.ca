@@ -339,6 +339,18 @@ test('a saver who is not 18 yet is not told to open a TFSA or put money in now',
   await expect(page.locator('[data-s="route"]')).toContainText('In 2028');
   await expect(page.locator('[data-s="route"]')).not.toContainText('$7,000 for 2026');
   await expect(page.locator('[data-s="extras"]')).toContainText('Not 18 yet');
+  // No account can be opened yet, so the referral button is not offered (design review P1)
+  await expect(page.locator('#act-h')).toHaveText('Nothing to open yet');
+  await expect(page.locator('[data-r-cta]')).toBeHidden();
+  await expect(page.locator('.plan-act p[data-act-open]')).toBeHidden(); // the referral sentence leaves with its button
+  await expect(page.locator('.plan-act details')).toBeHidden();
+  // An adult gets the button back, with its disclosure beside it
+  await say(page, '#r-born', '1998');
+  await expect(page.locator('#act-h')).toHaveText('Open the account');
+  await expect(page.locator('[data-r-cta]')).toBeVisible();
+  await expect(page.locator('.plan-act p[data-act-open]')).toBeVisible();
+  await expect(page.locator('.plan-act p[data-act-open]')).toContainText('This is our referral link');
+  await expect(page.locator('.plan-act a[href="/disclosure/"]')).toBeVisible();
 });
 
 test('the growth calculator never shows a negative return or negative growth', async ({ page }) => {
