@@ -74,6 +74,19 @@ describe('guide: how to reduce your income tax', () => {
   });
 });
 
+describe('guides: rules stated the way the CRA states them (tax review, second pass)', () => {
+  it('an FHSA closes on the earliest of three dates, not two', () => {
+    const text = guide(rrspVsFhsa);
+    expect(text).toContain('How long it stays open: Until the end of the year after you first withdraw for a home, the 15th year after you open it, or the year you turn 71, whichever comes first');
+    expect(text).not.toContain('Up to 15 years, or until the end of the year you turn 71');
+  });
+  it('RRSP contributions need room, not current earned income, and stop at 71', () => {
+    const text = guide(reduceGuide);
+    expect(text).toContain('You can keep contributing while you have room, until the end of the year you turn 71.');
+    expect(text).not.toContain('as long as you have earned income');
+  });
+});
+
 describe('referral line', () => {
   it('every amount in the terms shown beside a referral button has its dollar sign', () => {
     for (const line of [REFERRAL_FINE_PRINT, REFERRAL_LEAD]) {

@@ -300,11 +300,16 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await page.locator('summary', { hasText: 'Deductions' }).click();
   await type('[data-f="fhsa"]', '12000');
   await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 needs unused FHSA room carried forward');
-  const owedAt40k = async () => { await type('[data-f="fhsa"]', '40000'); return page.locator('[data-o="owed"]').textContent(); };
-  const capped = await owedAt40k();
+  // FHSAs began in 2023, so $32,000 is the most anyone can have put in by the end of 2026
+  await type('[data-f="fhsa"]', '32000');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 needs');
+  const capped = await page.locator('[data-o="owed"]').textContent();
   await type('[data-f="fhsa"]', '90000');
-  await expect(page.locator('[data-n="fhsa"]')).toContainText('An FHSA takes $40,000 in a lifetime');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('no one can have put more than $32,000 into one by the end of 2026');
   await expect(page.locator('[data-o="owed"]')).toHaveText(capped!);
+  await page.locator('#f-year').selectOption('2025');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('more than $24,000 into one by the end of 2025');
+  await page.locator('#f-year').selectOption('2026');
   await type('[data-f="rrsp"]', '40000');
   await expect(page.locator('[data-n="rrsp"]')).toContainText('More than the $33,810 one year adds');
   // Capital gains: the combined RRSP or FHSA field
@@ -542,6 +547,24 @@ test('the phone menu works on a small, short phone too @webkit', async ({ page, 
   // The button closes it again
   await page.locator('.menu-btn').click();
   await expect(page.locator('#mobile-menu')).toBeHidden();
+});
+
+// /privacy/ says the site sets no cookies of its own and keeps the visit's numbers in session storage
+// only. (On production Cloudflare adds one security cookie, which the page names; that cannot be
+// tested against a local build.)
+test('our own pages set no cookies and keep only the visit’s numbers, in session storage', async ({ page, context }) => {
+  await page.goto('/');
+  await say(page, '#s-income', '82000');
+  await page.goto('/rrsp-calculator/');
+  await page.goto('/tfsa-calculator/');
+  await page.goto('/privacy/');
+  expect(await context.cookies()).toEqual([]);
+  expect(await page.evaluate(() => document.cookie)).toBe('');
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual(['ms:you:1']);
+  await expect(page.locator('main')).toContainText('MapleSavings sets no cookies of its own');
+  await expect(page.locator('main')).toContainText('cf_clearance');
+  await expect(page.locator('main')).toContainText('Cloudflare Web Analytics');
 });
 
 test('every referral link is the disclosed one with rel=sponsored', async ({ page }) => {

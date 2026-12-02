@@ -343,6 +343,15 @@ describe('figures and wording checked by the tax review', () => {
     expect(young.extras[0].text).toContain('If you’ve lived in Canada since 2026 and never put money in a TFSA');
     expect(JSON.stringify([v, young])).not.toContain('If you’ve never put money in a TFSA');
   });
+  it('a TFSA plan that fits only because earlier room is counted says so even when nothing is capped (second pass, finding 1)', () => {
+    // Home goal, FHSA not open to them, born 1998, $1,500 a month for 5 years: $90,000 fits in $68,000 + 4 x $7,500
+    const v = view({ ownedRecently: true, perYear: 18000, cadence: 'month', horizon: 5, birthYear: 1998 });
+    expect(v.code).toBe('TFSA');
+    expect(v.growth.projection.capped).toBe(false);
+    expect(v.growth.text).toContain('$1,500 a month for 5 years is $90,000 from you. This counts the room you’d have if you’ve lived in Canada since 2016 and never put money in a TFSA.');
+    // Within a year of new room no earlier room is needed, so nothing is added
+    expect(view({ goal: 'flex', ownedRecently: undefined, perYear: 2400, cadence: 'month', birthYear: 1998 }).growth.text).not.toContain('lived in Canada');
+  });
   it('not 18 yet: nothing says a TFSA can be opened or paid into now (finding 2)', () => {
     for (const birthYear of [2010, 2014]) {
       const v = view({ goal: 'flex', ownedRecently: undefined, perYear: 2400, cadence: 'month', birthYear, horizon: 5 });

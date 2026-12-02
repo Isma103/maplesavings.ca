@@ -18,7 +18,7 @@ const groups = [
   ] },
   { title: 'Deductions', fields: [
     money('RRSP contributions', 'rrsp', 'up to your deduction limit'),
-    money('FHSA contributions', 'fhsa', '$8,000 a year, up to $16,000 with unused room'),
+    money('FHSA contributions', 'fhsa', 'deposits you made, not transfers from an RRSP'),
     money('Union dues, child care and moving expenses', 'otherDeductions'),
   ] },
   { title: 'Credits', fields: [
@@ -116,6 +116,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   import { estimateRefund, type RefundInput } from '../lib/tax/refund';
   import { marginalRate, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
   import { PARAMS, type Year } from '../lib/tax/params';
+  import { FHSA_LIMITS } from '../lib/fhsa';
   import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
   import { mountPeek } from '../scripts/peek';
   import { readProfile, writeProfile } from '../lib/profile';
@@ -142,6 +143,8 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     q<HTMLInputElement>('[data-f="withheld"]').value = '14,000';
   }
   let ready = false;
+  /** The most anyone can have put into FHSAs by the end of a tax year: a year of room for each year since they began, up to the lifetime limit. */
+  const fhsaMost = (year: Year) => Math.min(PARAMS[year].limits.fhsaLifetime, PARAMS[year].limits.fhsaAnnual * (year - FHSA_LIMITS.firstYear + 1));
   function render() {
     const province = provEl.value as Province;
     const year = Number(q<HTMLSelectElement>('#f-year').value) as Year;
@@ -149,7 +152,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
       year, province,
       employment: num('employment'), selfEmployment: num('selfEmployment'), pension: num('pension'), governmentBenefits: num('governmentBenefits'),
       rrspWithdrawals: num('rrspWithdrawals'), interestOther: num('interestOther'), rental: num('rental'), eligibleDividends: num('eligibleDividends'),
-      capitalGains: num('capitalGains'), rrsp: num('rrsp'), fhsa: Math.min(num('fhsa'), PARAMS[year].limits.fhsaLifetime), otherDeductions: num('otherDeductions'),
+      capitalGains: num('capitalGains'), rrsp: num('rrsp'), fhsa: Math.min(num('fhsa'), fhsaMost(year)), otherDeductions: num('otherDeductions'),
       age65: q<HTMLInputElement>('[data-c="age65"]').checked, disability: q<HTMLInputElement>('[data-c="disability"]').checked,
       tuition: num('tuition'), medical: num('medical'), donations: num('donations'), withheld: num('withheld'),
     };
@@ -157,7 +160,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     const lim = PARAMS[year].limits;
     const note = (id: string, text: string) => { const el = q(`[data-n="${id}"]`); el.hidden = !text; el.textContent = text; };
     note('rrsp', input.rrsp > lim.rrspDollar ? `More than the ${fmt$(lim.rrspDollar)} one year adds. It only counts if your deduction limit includes unused room from earlier years.` : '');
-    note('fhsa', num('fhsa') > lim.fhsaLifetime ? `An FHSA takes ${fmt$(lim.fhsaLifetime)} in a lifetime, so that is the most that can ever be deducted. We’ve used ${fmt$(lim.fhsaLifetime)}.`
+    note('fhsa', num('fhsa') > fhsaMost(year) ? `FHSAs began in ${FHSA_LIMITS.firstYear}, so no one can have put more than ${fmt$(fhsaMost(year))} into one by the end of ${year}. That is the most that can be deducted for ${year}, and we’ve used it.`
       : input.fhsa > lim.fhsaAnnual ? `More than ${fmt$(lim.fhsaAnnual)} needs unused FHSA room carried forward from an earlier year (up to ${fmt$(lim.fhsaAnnual + lim.fhsaCarryForwardMax)} in one year), or deposits from earlier years that you haven’t claimed yet.` : '');
     const r = estimateRefund(input);
     // Round each line once; every total on the slip is the sum of the rounded lines above it.

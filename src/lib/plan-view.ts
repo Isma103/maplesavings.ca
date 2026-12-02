@@ -173,7 +173,7 @@ export function planView(input: ViewInput): PlanView {
       extras.push({ title: `The other ${money(plan.restAmt)}`, text: `Your RRSP limit covers ${money(leadAmt)}. The rest can go in a TFSA: no tax break, but you can take it out any time.${tfsaRoomToo(plan.restAmt)}` });
     }
     if (plan.noTax && leadAmt > 0) {
-      extras.push({ title: 'Want to keep the money flexible?', text: 'A TFSA has no deduction to save for later, but you can take money out any time, for anything. The FHSA is the better fit when a first home is the goal: it can stay open for 15 years, and if you don’t buy, it can move into an RRSP without using RRSP room.' });
+      extras.push({ title: 'Want to keep the money flexible?', text: 'A TFSA has no deduction to save for later, but you can take money out any time, for anything. The FHSA is the better fit when a first home is the goal: it can stay open for up to 15 years, and if you don’t buy, it can move into an RRSP without using RRSP room.' });
     } else if (plan.leadUnused) {
       extras.push({ title: 'More deduction than you can use this year', text: `Your ${code} deduction brings your income tax to zero with some left over. You don’t lose it: you can claim the rest in a later year.` });
     }
@@ -360,7 +360,13 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
     return { text: `${perYear}Over ${n} years that is ${money(total)} from you${fullAt ? most : ''}.${fullAt ? '' : prior} ${outcome(false)}`, note: '' };
   }
 
-  if (!p.capped) return { text: `${each} for ${n} years is ${money(total)} from you. ${outcome(false)}`, note: '' };
+  if (!p.capped) {
+    // More than a year of new TFSA room only fits because room since 18 is counted: say what that assumes.
+    const leans = plan.lead === 'tfsa' && plan.tfsaRoomKnown && A > L.tfsa
+      ? ` This counts the room you’d have if you’ve lived in Canada since ${plan.tfsaSince} and never put money in a TFSA.`
+      : '';
+    return { text: `${each} for ${n} years is ${money(total)} from you.${leans} ${outcome(false)}`, note: '' };
+  }
 
   // An RRSP or a TFSA with less room than the plan asks for: say what the room is, then what is counted.
   const under18 = plan.lead === 'tfsa' && plan.tfsaSince !== null && plan.tfsaSince > Y;
