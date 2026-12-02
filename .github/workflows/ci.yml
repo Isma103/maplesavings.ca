@@ -18,9 +18,9 @@ jobs:
       - run: npm ci
       - name: Typecheck, tax tests, build, dist checks
         run: npm run verify
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Journeys and accessibility (axe) at 390 and 1440
+      - name: Install Chromium and WebKit
+        run: npx playwright install --with-deps chromium webkit
+      - name: Journeys and accessibility (axe) at 390 and 1440, and the phone journeys in WebKit
         run: npx playwright test
       - uses: actions/upload-artifact@v4
         if: failure()

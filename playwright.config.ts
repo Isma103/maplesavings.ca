@@ -16,5 +16,8 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
+    // iPhone Safari's engine. It lays some things out differently from Chromium (the phone menu was
+    // invisible there while every Chromium test passed), so the tests tagged @webkit also run in it.
+    { name: 'iphone', use: { ...devices['iPhone 13'] }, grep: /@webkit/ },
   ],
 });

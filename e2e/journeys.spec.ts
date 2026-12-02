@@ -109,6 +109,98 @@ test.describe('the planner', () => {
     await expect(page.locator('[data-o="value"]')).toHaveText(mid!);
   });
 
+  // Reported 2026-12-02: "$8,000 a year for 10 years is $80,000 from you" in an account that holds $40,000.
+  test('the FHSA growth picture stops adding money at the $40,000 lifetime limit, and says so above the chart @webkit', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#s-province').selectOption('ON');
+    await page.locator('#s-cadence').selectOption('year');
+    await say(page, '#s-amount', '8000');
+    const text = page.locator('[data-s="growText"]');
+    const put = page.locator('[data-s="gDeposits"]');
+    // 3 years: the plain sum. 5 years: exactly the limit. 10 years: the deposits stop at year 5.
+    await page.locator('[data-horizons] button[data-h="3"]').click();
+    await expect(text).toContainText('$8,000 a year for 3 years is $24,000 from you');
+    await expect(put).toHaveText('$24,000');
+    await page.locator('[data-horizons] button[data-h="5"]').click();
+    await expect(text).toContainText('is $40,000 from you, the most an FHSA takes in a lifetime');
+    await expect(put).toHaveText('$40,000');
+    await page.locator('[data-horizons] button[data-h="10"]').click();
+    await expect(text).toContainText('reaches the FHSA’s $40,000 lifetime limit in year 5, so the deposits stop there and the money keeps growing');
+    await expect(put).toHaveText('$40,000');
+    const v = planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 8000, cadence: 'year', entered: 8000, horizon: 10 });
+    await expect(page.locator('[data-s="gMid"]')).toHaveText(fmt(v.growth.projection.mid));
+    await expect(text).toContainText(`${fmt(v.growth.projection.mid)} after 10 years`);
+    for (const wrong of ['$80,000', '$100,623']) await expect(page.locator('#your-plan')).not.toContainText(wrong);
+    // The line of what was put in is flat once the deposits stop: its last two points share a height
+    const d = (await page.locator('[data-g="deposits"]').getAttribute('d'))!;
+    const ys = d.split(/[ML]/).filter(Boolean).map((pt) => Number(pt.trim().split(' ')[1]));
+    expect(ys.at(-1)).toBe(ys.at(-2));
+    expect(ys.at(-1)).toBe(ys[5]);
+    // More than $8,000 a year: only the FHSA's share is counted, at every horizon
+    await page.locator('#s-cadence').selectOption('month');
+    await say(page, '#s-amount', '1500');
+    for (const [h, total] of [['3', '$24,000'], ['5', '$40,000'], ['10', '$40,000']]) {
+      await page.locator(`[data-horizons] button[data-h="${h}"]`).click();
+      await expect(put, `${h} years`).toHaveText(total);
+      await expect(text).toContainText('Of your $1,500 a month, an FHSA takes $8,000 a year.');
+    }
+  });
+
+  test('the FHSA and RRSP calculators the plan links to show the plan’s own saving', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#s-province').selectOption('ON');
+    await say(page, '#s-income', '75000');
+    await say(page, '#s-amount', '900'); // $10,800 a year: more than a new FHSA takes
+    // The figure counts up on screen, so wait for the engine's own value before reading it
+    const fhsaPlan = planView({ goal: 'home', ownedRecently: false, income: 75000, province: 'ON', amount: 10800, cadence: 'month', entered: 900 });
+    await expect(page.locator('[data-s="big"]')).toHaveText(fmt(fhsaPlan.plan.leadSave));
+    const fhsa = fmt(fhsaPlan.plan.leadSave);
+    await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$8,000');
+    await page.locator('[data-r-detail]').click();
+    await expect(page).toHaveURL(/\/fhsa-calculator\/#/);
+    await expect(page.locator('[data-out="savings"]')).toHaveText(fhsa);
+    await expect(page.locator('#c-fhsa')).toHaveValue('8,000');
+    await page.goto('/');
+    await page.locator('#s-goal').selectOption('retire');
+    await say(page, '#s-income', '120000');
+    const rrspPlan = planView({ goal: 'retire', income: 120000, province: 'ON', amount: 10800, cadence: 'month', entered: 900 });
+    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an RRSP');
+    await expect(page.locator('[data-s="big"]')).toHaveText(fmt(rrspPlan.plan.leadSave));
+    const rrsp = fmt(rrspPlan.plan.leadSave);
+    await page.locator('[data-r-detail]').click();
+    await expect(page).toHaveURL(/\/rrsp-calculator\/#/);
+    await expect(page.locator('[data-out="savings"]')).toHaveText(rrsp);
+  });
+
+  test('a TFSA plan counts only room it can see: this year’s new room, then the rest once the birth year is given', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#s-goal').selectOption('flex');
+    await say(page, '#s-amount', '1500');
+    await expect(page.locator('[data-s="sum"] dt').first()).toHaveText('Into your TFSA this year');
+    await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$7,000');
+    await expect(page.locator('[data-s="extras"]')).toContainText('The other $11,000');
+    await expect(page.locator('[data-s="growText"]')).toContainText('$7,000 this year and $7,500 a year after that: $74,500 from you over 10 years');
+    await expect(page.locator('#your-plan')).not.toContainText('$180,000');
+    // A picture with a room limit is not sent to the growth calculator, which knows nothing about room
+    await expect(page.locator('[data-r-detail]')).toHaveAttribute('href', '/tfsa-calculator/');
+    await say(page, '#r-born', '1998');
+    await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$18,000');
+    await expect(page.locator('[data-s="growText"]')).toContainText('fits for the first 5 years');
+    await expect(page.locator('[data-s="gDeposits"]')).toHaveText('$135,500');
+  });
+
+  test('an RRSP plan bigger than the room a salary creates is counted at that room after the first year', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#s-goal').selectOption('retire');
+    await page.locator('#s-province').selectOption('ON');
+    await say(page, '#s-income', '60000');
+    await say(page, '#s-amount', '1500');
+    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an RRSP');
+    await expect(page.locator('[data-s="growText"]')).toContainText('$18,000 this year, if you have the room, and $10,800 a year after that: $223,200 from you over 20 years');
+    await expect(page.locator('[data-s="gDeposits"]')).toHaveText('$223,200');
+    await expect(page.locator('#your-plan')).not.toContainText('$360,000');
+  });
+
   test('works with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
@@ -289,13 +381,109 @@ test('header calculators menu opens and closes from the keyboard', async ({ page
   await expect(btn).toBeFocused();
 });
 
-test('the phone menu opens, lists the calculators and closes', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'phone navigation');
-  await page.goto('/take-home-pay/');
-  await page.locator('.menu-btn').click();
-  await expect(page.locator('#mobile-menu')).toBeVisible();
-  await expect(page.locator('#mobile-menu a[href="/fhsa-calculator/"]')).toBeVisible();
+/** True when the centre of the element is what a tap or click at that point would actually reach. */
+const reachable = (page: Page, selector: string) => page.evaluate((sel) => {
+  const el = document.querySelector(sel)!;
+  const r = el.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) return false;
+  const hit = document.elementFromPoint(x, y);
+  return hit === el || el.contains(hit);
+}, selector);
+
+// Reported 2026-12-02: the panel was 689px tall and hung off the bottom of a laptop window, so its
+// last calculators could not be seen or clicked.
+test('the Calculators panel fits a laptop window, and every item in it can be reached', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop navigation');
+  for (const [width, height] of [[1366, 650], [1280, 600], [1024, 640]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.locator('.nav-btn').click();
+    const panel = (await page.locator('#calc-menu').boundingBox())!;
+    expect(panel.y + panel.height, `panel bottom at ${width}x${height}`).toBeLessThanOrEqual(height);
+    expect(panel.x, 'panel inside the window').toBeGreaterThanOrEqual(0);
+    expect(panel.x + panel.width).toBeLessThanOrEqual(width);
+    const links = await page.locator('#calc-menu a').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href'), bottom: a.getBoundingClientRect().bottom })));
+    expect(links).toHaveLength(8 + 13); // eight calculators, thirteen provinces and territories
+    for (const l of links) expect(l.bottom, `${l.href} at ${width}x${height}`).toBeLessThanOrEqual(height);
+    expect(await reachable(page, '#calc-menu a[href="/investment-calculator/"]')).toBe(true);
+  }
+  await page.locator('#calc-menu a[href="/investment-calculator/"]').click();
+  await expect(page).toHaveURL(/\/investment-calculator\/$/);
+});
+
+test('on a very short window the panel scrolls inside itself, by mouse and by keyboard', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop navigation');
+  await page.setViewportSize({ width: 1366, height: 420 });
+  await page.goto('/');
+  const btn = page.locator('.nav-btn');
+  await btn.focus();
+  await page.keyboard.press('Enter');
+  const panel = (await page.locator('#calc-menu').boundingBox())!;
+  expect(panel.y + panel.height).toBeLessThanOrEqual(420);
+  expect(await page.locator('#calc-menu').evaluate((m) => m.scrollHeight > m.clientHeight)).toBe(true);
+  // A click on the panel itself (its padding, its scrollbar) leaves it open
+  await page.mouse.click(panel.x + 10, panel.y + panel.height / 2); // in the padding, clear of the rounded corners and of any link
+  await expect(page.locator('#calc-menu')).toBeVisible();
+  // Tabbing through reaches the last link and brings it into view
+  await btn.focus();
+  for (let i = 0; i < 8 + 13; i++) await page.keyboard.press('Tab');
+  await expect(page.locator('#calc-menu .mega-prov a').last()).toBeFocused();
+  expect(await reachable(page, '#calc-menu .mega-prov li:last-child a')).toBe(true);
+  // One more Tab leaves the panel, which closes it
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#calc-menu')).toBeHidden();
+  // Escape closes it and hands focus back to the button
+  await btn.click();
+  await page.locator('#calc-menu a').first().focus();
   await page.keyboard.press('Escape');
+  await expect(page.locator('#calc-menu')).toBeHidden();
+  await expect(btn).toBeFocused();
+});
+
+// Reported 2026-12-02: on iPhones the button turned into an X and nothing else happened. Safari
+// sized the menu against the header (72px) instead of the screen, so it had no height. Chromium
+// did not, which is why this also runs in WebKit (@webkit).
+test('the phone menu covers the screen, scrolls to its last link and closes @webkit', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone navigation');
+  for (const path of ['/', '/take-home-pay/']) {
+    await page.goto(path);
+    await page.evaluate(() => window.scrollTo(0, 700)); // opened from the middle of a page, as a reader would
+    await page.locator('.menu-btn').click();
+    await expect(page.locator('.menu-btn')).toHaveAttribute('aria-expanded', 'true');
+    const viewport = page.viewportSize()!;
+    const menu = (await page.locator('#mobile-menu').boundingBox())!;
+    expect(menu.height, `${path}: the menu has a body`).toBeGreaterThan(viewport.height * 0.6);
+    expect(menu.y + menu.height, `${path}: down to the bottom of the screen`).toBeGreaterThanOrEqual(viewport.height - 2);
+    expect(await reachable(page, '#mobile-menu a[href="/fhsa-calculator/"]'), `${path}: a link can be tapped`).toBe(true);
+    // The page behind is out of reach while the menu is open
+    expect(await page.evaluate(() => document.querySelector('main')!.hasAttribute('inert'))).toBe(true);
+    // The last link is reachable by scrolling inside the menu
+    await page.locator('#mobile-menu a[href="/about/"]').scrollIntoViewIfNeeded();
+    expect(await reachable(page, '#mobile-menu a[href="/about/"]'), `${path}: the last link`).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mobile-menu')).toBeHidden();
+    expect(await page.evaluate(() => document.querySelector('main')!.hasAttribute('inert') || document.documentElement.classList.contains('menu-open'))).toBe(false);
+  }
+  // A link in the menu goes where it says
+  await page.locator('.menu-btn').click();
+  await page.locator('#mobile-menu a[href="/tfsa-calculator/"]').click();
+  await expect(page).toHaveURL(/\/tfsa-calculator\/$/);
+  await expect(page.locator('#mobile-menu')).toBeHidden();
+});
+
+test('the phone menu works on a small, short phone too @webkit', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone navigation');
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.goto('/rrsp-calculator/');
+  await page.locator('.menu-btn').click();
+  const menu = (await page.locator('#mobile-menu').boundingBox())!;
+  expect(menu.y + menu.height).toBeGreaterThanOrEqual(478);
+  expect(await reachable(page, '#mobile-menu a[href="/"]')).toBe(true);
+  await page.locator('#mobile-menu a[href="/about/"]').scrollIntoViewIfNeeded();
+  expect(await reachable(page, '#mobile-menu a[href="/about/"]')).toBe(true);
+  // The button closes it again
+  await page.locator('.menu-btn').click();
   await expect(page.locator('#mobile-menu')).toBeHidden();
 });
 
