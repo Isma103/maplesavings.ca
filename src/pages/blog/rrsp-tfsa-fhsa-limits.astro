@@ -21,7 +21,7 @@ const fullRoomIncome = Math.ceil(rrspNext / 0.18);
 const rrsp60 = Math.round(60000 * 0.18);
 
 const rrspNow: DatedText[] = [
-  { until: D.rrsp.date, text: `Deposits made from January 1, ${Y} to ${D.rrsp.label} can be deducted on your ${Y} return. Bank transfers take a few business days, so don’t leave it to the last day.` },
+  { until: D.rrsp.date, text: `Deposits made from January 1, ${Y} to ${D.rrsp.label} that you haven’t already deducted on your ${Y - 1} return can go on your ${Y} return, up to your deduction limit. Bank transfers take a few business days, so don’t leave it to the last day.` },
   { from: dayAfter(D.rrsp.date), text: `The deadline for the ${Y} tax year has passed. Deposits made now go on a later return, and any room you didn’t use carries forward with no time limit.` },
 ];
 const fhsaNow: DatedText[] = [
@@ -32,11 +32,11 @@ const r = pick(rrspNow);
 const f = pick(fhsaNow);
 
 const faq = [
-  { q: `What is the RRSP limit for ${N}?`, a: `<p>${money(rrspNext)}. That’s the most anyone can deduct for ${N}. Your own limit is 18% of your ${Y} earned income, up to that figure, plus room you didn’t use before, minus any pension adjustment from a workplace plan.</p>` },
+  { q: `What is the RRSP limit for ${N}?`, a: `<p>${money(rrspNext)}. That’s the most new RRSP room anyone can get for ${N}. Your own new room is 18% of your ${Y} earned income, up to that figure, minus any pension adjustment from a workplace plan. Room you didn’t use before is added on top.</p>` },
   { q: `What is the TFSA limit for ${N}?`, a: `<p>${money(tfsaNext)}, up from ${money(L.tfsa)} in ${Y}. It’s added to your room on January 1, ${N}, on top of any room you haven’t used.</p>` },
-  { q: `What is the RRSP deadline for the ${Y} tax year?`, a: `<p>${D.rrsp.label}. Contributions made from January 1, ${Y} to that day can be deducted on your ${Y} return.</p>` },
+  { q: `What is the RRSP deadline for the ${Y} tax year?`, a: `<p>${D.rrsp.label}. Contributions made from January 1, ${Y} to that day that you haven’t already deducted on your ${Y - 1} return can go on your ${Y} return, up to your deduction limit.</p>` },
   { q: `How much TFSA room do I have in ${N} if I’ve never contributed?`, a: `<p>If you were 18 or older in ${TFSA_FIRST_YEAR} and have lived in Canada since then, ${money(tfsaTotalNext)}. If you turned 18 later, your room starts that year: the <a href="/tfsa-calculator/">TFSA room calculator</a> adds it up from your birth year.</p>` },
-  { q: `Does the FHSA limit change in ${N}?`, a: `<p>No. The FHSA limit is ${money(L.fhsaAnnual)} a year and ${money(L.fhsaLifetime)} in total. It isn’t raised with inflation like the RRSP and TFSA limits.</p>` },
+  { q: `Does the FHSA limit change in ${N}?`, a: `<p>No. The FHSA limit is ${money(L.fhsaAnnual)} a year and ${money(L.fhsaLifetime)} in total. It isn’t indexed, unlike the RRSP and TFSA limits.</p>` },
 ];
 ---
 <Article
@@ -48,21 +48,21 @@ const faq = [
   faq={faq}
   callout={{ title: 'Which account first?', body: 'Limits tell you the most you can put in. The plan on the home page tells you where your money does the most, from one sentence about you.', href: '/#plan', label: 'Make my plan' }}
 >
-  <p>Each of the three registered accounts has a yearly limit, set by the federal government. The RRSP and TFSA limits rise with inflation; the FHSA’s doesn’t. Here are the figures the Canada Revenue Agency has published, with what each one means for you.</p>
+  <p>Each of the three registered accounts has a yearly limit, set by the federal government. The RRSP limit rises with average wages and the TFSA limit with inflation (in $500 steps); the FHSA’s never changes. Here are the figures the Canada Revenue Agency has published, with what each one means for you.</p>
 
   <div class="table-wrap" tabindex="0" role="region" aria-label="Limits by year">
     <table>
       <thead><tr><th scope="col">Account</th><th scope="col">{Y}</th><th scope="col">{N}</th><th scope="col">Deadline for {Y}</th></tr></thead>
       <tbody>
-        <tr><td>RRSP (most anyone can deduct)</td><td>{money(L.rrspDollar)}</td><td>{money(rrspNext)}</td><td>{D.rrsp.label}</td></tr>
+        <tr><td>RRSP (most new room anyone gets)</td><td>{money(L.rrspDollar)}</td><td>{money(rrspNext)}</td><td>{D.rrsp.label}</td></tr>
         <tr><td>TFSA (new room each year)</td><td>{money(L.tfsa)}</td><td>{money(tfsaNext)}</td><td>None</td></tr>
         <tr><td>FHSA (each year; {money(L.fhsaLifetime)} in total)</td><td>{money(L.fhsaAnnual)}</td><td>{money(L.fhsaAnnual)}</td><td>{D.fhsa.label}</td></tr>
       </tbody>
     </table>
   </div>
 
-  <h2>RRSP: your limit is probably lower than {money(rrspNext)}</h2>
-  <p>The RRSP figure is a ceiling. Your own limit is 18% of the income you earned from work the year before, so you only reach {money(rrspNext)} with about {money(fullRoomIncome)} of earned income in {Y}. On a $60,000 salary, the year’s new room is {money(rrsp60)}. Room you didn’t use in earlier years carries forward with no time limit, and a workplace pension plan lowers it (the “pension adjustment”).</p>
+  <h2>RRSP: your new room is probably less than {money(rrspNext)}</h2>
+  <p>The RRSP figure is a ceiling on the new room each year. Your new room is 18% of your earned income from the year before (mostly pay from work), so you only get the full {money(rrspNext)} of new room with about {money(fullRoomIncome)} of earned income in {Y}. On a $60,000 salary, the year’s new room is {money(rrsp60)}. Room you didn’t use in earlier years carries forward with no time limit, and a workplace pension plan lowers it (the “pension adjustment”).</p>
   <p>Your exact limit is on the Notice of Assessment the CRA sends after you file, and in CRA My Account. The <a href="/rrsp-calculator/">RRSP calculator</a> shows what a deposit saves you in tax.</p>
 
   <h2>RRSP deadline for the {Y} tax year: {D.rrsp.label}</h2>

@@ -441,6 +441,34 @@ test.describe('wording that depends on the date', () => {
     await page.goto('/');
     await expect(page.locator('.fact')).toBeHidden();
   });
+  test('the deadline guides follow the calendar like the calculators', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-02T10:00:00'));
+    await page.goto('/blog/fhsa-deadline/');
+    await expect(page.locator('.masthead .chip')).toHaveText(/Deposits for 2026 must be in by December 31, 2026/);
+    await expect(page.locator('.art-body blockquote')).toContainText('has to be in the account by December 31, 2026');
+    await page.goto('/blog/rrsp-tfsa-fhsa-limits/');
+    await expect(page.locator('.art-body > .prose')).toContainText('can go on your 2026 return, up to your deduction limit. Bank transfers');
+    await expect(page.locator('.art-body > .prose')).toContainText('only if it’s in the account by December 31, 2026');
+    // January: the FHSA wording moves on, the RRSP deadline is still ahead
+    await page.clock.setFixedTime(new Date('2027-01-05T10:00:00'));
+    await page.goto('/blog/fhsa-deadline/');
+    await expect(page.locator('.masthead .chip')).toHaveText(/Deposits made now count for 2027/);
+    await expect(page.locator('.art-body blockquote')).toContainText('The 2026 deadline has passed');
+    await expect(page.locator('.art-body > .prose')).not.toContainText('has to be in the account by December 31, 2026');
+    await page.goto('/blog/rrsp-tfsa-fhsa-limits/');
+    await expect(page.locator('.art-body > .prose')).toContainText('The 2026 FHSA deadline has passed');
+    await expect(page.locator('.art-body > .prose')).toContainText('can go on your 2026 return');
+    // After March 1 nothing asks for an RRSP deposit for 2026
+    await page.clock.setFixedTime(new Date('2027-03-15T10:00:00'));
+    await page.goto('/blog/rrsp-tfsa-fhsa-limits/');
+    await expect(page.locator('.art-body > .prose')).toContainText('The deadline for the 2026 tax year has passed');
+    await expect(page.locator('.art-body > .prose')).not.toContainText('don’t leave it to the last day');
+    // A year on, no year is promised at all
+    await page.clock.setFixedTime(new Date('2028-03-05T10:00:00'));
+    await page.goto('/blog/fhsa-deadline/');
+    await expect(page.locator('.masthead .chip')).toBeHidden();
+    await expect(page.locator('.art-body > .prose')).not.toContainText('count for 2027');
+  });
   test('a page nobody rebuilt for over a year stops saying "count for 2027"', async ({ page }) => {
     // The last day it is still true for an FHSA
     await page.clock.setFixedTime(new Date('2027-12-31T15:00:00'));

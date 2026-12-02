@@ -2,6 +2,12 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
+## v5: beginner simplification + search (IN PROGRESS, 2026-12-02)
+Worktree `../maplesavings-v4`, branch `v5-beginner-seo`, off `v4.2-dates-design` @ 0181800 (v4.2 was never pushed; production is still 4fea975 = v4.1). v5 includes v4.2.
+- Done and committed: e13a64c truthful sitemap `lastmod` + `dateModified` + breadcrumbs (`src/lib/updated.ts`, Base `crumbs`/`updated`, check-dist gates); home retitled to "which account first" (cannibalization with the FHSA/RRSP calculators); 5 titles/descriptions shortened. c78926f two new guides (`/blog/fhsa-deadline/`, `/blog/rrsp-tfsa-fhsa-limits/`), "Keep going" links under every calculator FAQ.
+- Running when this was written: tax review of the two guides (scratchpad report), beginner-UX walkthrough (design reviewer). Next: apply both, simplify the home page, e2e for the new dated guide, full verify, push the branch for a Vercel preview, QA review, then ask/deploy.
+- Search Console still unreadable (Ahrefs free plan, 0 units; the browser-session route was declined by the owner). Crawlers (Googlebot, Bingbot, OAI-SearchBot, social bots) get 200 on production.
+
 ## v4.2: deadline wording that follows the date, and the design review's second round (2026-12-02)
 Built in `../maplesavings-v4` on branch `v4.2-dates-design` (off `main` @ 4fea975). What changed and why: CHANGELOG.md (top entry) and DECISIONS.md (two entries dated 2026-12-02 at the top). Measurements: METRICS.md ("v4.2 versus v4.1", the analytics table and the competitor sample).
 
