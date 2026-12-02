@@ -1,5 +1,33 @@
 # CHANGELOG
 
+## 2026-12-02: v4.1, three defects the owner reported, and the same mistakes hunted down elsewhere
+Commits 9f1ef3a to the docs commit after 3ce6485 on `main`. Deploy and live checks are recorded in docs/PROGRESS.md.
+
+**The three reported defects**
+- **FHSA growth picture.** The plan said "$8,000 a year for 10 years is $80,000 from you" for an account that takes $40,000 in a lifetime. The picture now counts only deposits the account has room for. The owner's case reads "$8,000 a year reaches the FHSA's $40,000 lifetime limit in year 5, so the deposits stop there and the money keeps growing", shows $40,000 put in and about $56,418 at 5%, and the line of deposits goes flat. Checked at every horizon and amount, monthly and yearly.
+- **Calculators menu.** The panel was 689px tall and ran off the bottom of laptop windows. The calculators now sit in two columns (427px), centred under the bar, and the panel scrolls inside itself on anything shorter. A click on its own padding or scrollbar no longer closes it.
+- **Phone menu on iPhones.** The two-bar button turned into an X and nothing else happened, with the page scroll-locked. Safari sized the menu against the 72px bar because of a prefixed backdrop filter that only it honoured. Fixed, and the browser tests now also run in WebKit, the engine where it was broken.
+
+**The same class of mistake, elsewhere**
+- RRSP plans: after the first year the picture adds only the room a salary creates (18%, up to the yearly maximum). TFSA plans: this year's $7,000 for certain, earlier room once the birth year is given; the rest is named ("The other $11,000"), not shown as going in.
+- The route no longer says "Put in $1,000 a month" when room holds part of it back.
+- Calculators: an FHSA deposit above $8,000 says it needs carried-forward room; take-home pay and capital gains say an RRSP or FHSA saving assumes the room; the refund estimator caps an FHSA deduction at what can have been put in by that year ($32,000 for 2026); the growth calculator says it does not check room.
+- Guides: two worked examples put $18,000 into an RRSP on salaries that create $15,300 and $16,200 of room. Corrected, with the engine's figures. An FHSA closes on the earliest of three dates, not two. RRSP contributions need room, not current earned income.
+
+**Found while walking the site**
+- **Privacy page.** The live site sets one cookie (Cloudflare's `cf_clearance`, from Bot Fight Mode) and runs Cloudflare Web Analytics; the page said "no cookies" and named only Vercel's analytics. It now says what happens. Our own build still sets no cookie (tested). The owner decides whether to keep those two Cloudflare settings (PROGRESS).
+- A saver who is not 18 yet is no longer told to open a TFSA, and is not shown the referral button.
+- Phone: breadcrumb links, sliders and the tax-year buttons have 44px touch areas. The bar's words no longer wrap between 961 and 980px wide.
+- A 14-digit number no longer breaks a province page or the growth calculator; money fields have ceilings.
+- Reading pages show the day their text last changed (it was December 1 for every page).
+
+**Reviews (independent, 2026-12-02)**
+- Tax accuracy: pass with notes, twice. No deposit schedule breaks a CRA rule (3,952 combinations, mapped onto calendar months two ways); the growth figures and the guides' new examples were recomputed by hand. Its fourteen wording findings are all applied.
+- QA: ship with notes, nothing blocking (48 phone-menu combinations in WebKit, the panel at eight sizes in two engines, 600 plan combinations at 320px). Its notes are applied.
+- Design: clarity 7, visual quality 8, trust 7, mobile 7, conversion path 7 out of 10 for the build it saw. Its trust finding (the referral button for a saver under 18) is fixed. Its other findings are the next increment (PROGRESS).
+
+**Tests:** 102 → 145 unit tests; 76 → 96 browser tests, 3 of them in WebKit.
+
 ## 2026-12-02: v4, merged to `main` and live on https://maplesavings.ca (built 2026-12-01 on branch `v4-fable`)
 New mechanics inside the v3 "Maple Hills" design, which the owner asked to keep. Merged to `main` on 2026-12-02 on the owner's instruction (a fast-forward; nothing was force-pushed) and checked live the same day (the checks are in docs/PROGRESS.md). An earlier v4 build with a different look ("Waymark") was retired the same day; see DECISIONS.md.
 

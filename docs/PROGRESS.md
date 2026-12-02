@@ -2,14 +2,29 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
+## v4.1: the three reported defects, and the same mistakes elsewhere (2026-12-02)
+Built in the worktree `../maplesavings-v4` on branch `v4.1-caps-menu` (off `origin/main` @ 1991726) and pushed to `main`. What changed and why: CHANGELOG.md (top entry) and DECISIONS.md (five entries dated 2026-12-02). Measurements: METRICS.md.
+
+**State**
+- The owner's three reports are fixed and tested: the FHSA growth picture stops at the $40,000 lifetime limit, the Calculators panel fits short windows, and the phone menu opens on iPhones.
+- The same class of mistake (money shown going into an account beyond its room) is closed in the plan for RRSP and TFSA, on every calculator and in the guides.
+- /privacy/ now matches the live site (Cloudflare's cookie and speed beacon).
+- Reviews: tax accuracy (two passes, all fourteen findings applied), QA (ship with notes, applied), design (one trust finding applied; the rest is next action 1).
+- Tests: `npm test` 145; `E2E_PORT=4335 npx playwright test --workers=4` 96 passed, 9 skipped by viewport, across three projects (desktop, mobile, and `iphone` = WebKit for tests tagged `@webkit`). Install the engines once with `npx playwright install chromium webkit`.
+
+**How to work here (unchanged, and still easy to get wrong)**
+- Work in a worktree off `origin/main`. `../maplesavings.ca` is on the old branch `v3-reinvention` with another session's four uncommitted files; leave it alone and ask the owner before discarding them.
+- The push gate verifies the checkout that holds the hooks (that stale one, for a session started in the companion folder). So before every push run, in your own worktree: `npm ci`, `npm run verify`, `E2E_PORT=4335 npx playwright test --workers=4`.
+- Scripts inside `.astro` pages are not type-checked (`tsc` only sees `.ts`). A browser test is their only safety net: add one when you touch them.
+- In this shell, a heredoc that contains backticks breaks. Write patch scripts with the Write tool and run them with `node`; patch text with split/join, never `String.replace`.
+- The project agents registered for a session started in the companion folder are mirrored from the stale checkout. The design reviewer's brief there still describes the retired "Northern ledger" look: tell it to read `.claude/agents/design-reviewer.md` in the worktree first.
+
 ## v4: merged to `main` on 2026-12-02 (worktree `../maplesavings-v4`, branch `v4-fable`, identical to `main` at the merge)
 Started 2026-12-01 from `v3-reinvention` @ a4688f4 plus a snapshot of that checkout's uncommitted fixes (first commit on the branch). It was merged to `main` on 2026-12-02 on the owner's instruction (fast-forward, no force-push). The `v3-reinvention` checkout (`../maplesavings.ca`) was never touched: it still holds another session's four uncommitted files (CLAUDE.md, src/lib/plan.ts, src/lib/site.ts, tests/plan.test.ts), which are byte-identical to the first v4 commit and superseded by `main`, and it is behind `main`. Work in a git worktree off `origin/main`, not in that checkout, and read the repo manual from the worktree (the copy imported by the companion folder is stale). Note the push gate (`.claude/hooks/pre-bash-gate.mjs`) verifies the repo that holds the hooks, which for a session started in the companion folder is that stale checkout, so run `npm run verify` and the browser suite in your own worktree before every push.
 
 **Production deploy, 2026-12-02:** `main` fast-forwarded 4670466 to c547c77; Vercel production deployment `dpl_76oMDzGzkk8an2PkSZ3rE6FSkMYx` was READY about 35 seconds after the build started. Checked live: 19 URLs return 200 (the calculators, two province pages, guides, legal pages, sitemap, robots, social image); the sitemap has 32 URLs (the 31 before plus /tfsa-calculator/, none removed); the referral code appears three times on the home page, each `rel="sponsored noopener noreferrer"`; no `noindex`; the CSP, nosniff, referrer-policy and HSTS headers are present; a real browser at 390 and 1440 saw no console errors and no failed requests, a change in the sentence moved the plan from an FHSA to an RRSP, and the RRSP, FHSA, TFSA, take-home pay and growth calculators showed figures. Rollback target if ever needed: Vercel `dpl_7aD9qR3PHFM8MvenA9jmvx2qLyzE` (commit 4670466), which the owner can promote in the dashboard, or `git revert` and push.
 
-**Known defects, reported by the owner on 2026-12-02 (shipped with this merge; fix first):**
-1. **The FHSA growth picture ignores the $40,000 lifetime limit.** Home page plan, FHSA, 10 years: "$8,000 a year for 10 years is $80,000 from you. If it earned 5% a year it would be about $100,623…". The account cannot hold $80,000 of deposits. Code: `projectSavings` in `src/lib/plan.ts` and the growth text in `src/lib/plan-view.ts` (the `overLifetime` caveat exists, but the figures do not stop at the cap). Look for the same class of error elsewhere (RRSP above its limit, TFSA above its room).
-2. **The "Calculators" menu in the header is cut off at the bottom of the screen**, so the last item (Investment growth) cannot be reached on laptop-height windows. `.mega` in `src/components/Header.astro` hangs under the sticky header and grows with its eight items; it needs a maximum height with its own scroll, or a denser layout.
+The two defects the owner reported after this merge (FHSA growth picture, Calculators menu) and a third (the phone menu on iPhones) are fixed in v4.1, above.
 
 **The owner's steer (2026-12-01): keep the v3 "Maple Hills" design.** v4's first build changed the identity ("Waymark"). The owner pointed at the v3 preview and said that is the design to work from. The look was restored, and v4 is now new mechanics inside it. Ask before changing the identity (DECISIONS.md). The retired look exists only as the local tag `v4-waymark-look`.
 
@@ -61,18 +76,25 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 - Old `frontend-design` SKILL.md in `Downloads/Website buidling for tax calculation/` isn't installed and overlaps taste-skill. Not adopted (it conflicts with the kept brand; decision D5).
 
 ## Next actions (in order)
-1. Vercel MCP is connected (team slug ws-ref, project project-9r14e) and analytics is recording. Check pageviews weekly in METRICS.md. Read Vercel build logs with `vercel inspect <deployment> --logs` (CLI is logged in).
-2. Human checks done 2026-12-01 (see TAX-SOURCES). Around 2026-12-15, re-check GSC indexing for /fhsa-calculator/ and the guides (requested 2026-12-01). Add tax year 2027 to the engine when T4127 January 2027 publishes (tax-year-update skill).
-3. Analytics: src/scripts/analytics.ts (event allowlist, hash stripping, no amounts), Vercel Web Analytics now (already enabled on the project; script path /_vercel/insights/script.js is same-origin so the CSP allows it), Ahrefs adapter dormant until the owner shares a data-key. Update the privacy page.
-4. Playwright e2e + axe suite (`e2e/`, `npm run e2e`) and a GitHub Actions CI workflow.
-5. SEO: shorten the 22 titles over 65 chars (province template first) and the 4 long meta descriptions. The seo-cro-specialist audit was interrupted last session: re-run it.
-6. New /tfsa-calculator/ (TFSA room since 18/2009, the $7,500 2027 limit is confirmed); visual-review skill with 2 design passes.
-7. Baseline design review (design-reviewer) of production; beginner UX improvements. Use the 21st.dev MCP and Motion where they help.
-8. Update the outdated scheduled-task SKILL.md files in the sibling folders.
+1. **Design review, remaining findings (2026-12-02).** None blocks; all are inside the Maple Hills look.
+   - Growth card: capped states run 10 to 11 lines on a phone and repeat the legend's figures. Split into a lead sentence (the deposits, ending in the figure the legend starts with) and a second paragraph (the rule); drop "If it earned 5%… and at 7%…" from the prose in every state and label the legend rows "If it earned 5% a year" and "At 3% to 7%". The sentence above the chart must still state the cap plainly (the owner's instruction), and `tests/room-limits.test.ts` checks the wording, so update both together.
+   - Field notes: one box per field (hide the grey note while the red warning shows); red only when we changed the number or a penalty applies; the same sentence for "more than one year adds" on every calculator; `role="status"` and `aria-describedby`.
+   - Calculators panel: order plan, FHSA, RRSP, TFSA, then the rest, flowing down two labelled columns ("Plan and accounts", "Pay, tax and growth"); Newfoundland and Labrador on its own row; a clearer current-page state; a visible scroll cue on very short windows.
+   - Phone menu: hide the bar's "Build my plan" while the menu is open (it appears twice); more air between wrapped province names; "Learn" above the provinces; two columns from 700px so a tablet doesn't get a stretched phone list.
+   - Plan grid at desktop: `grid-template-rows: auto auto 1fr` removes a 123px hole in the RRSP plan; unpin the growth card on windows shorter than 880px (its legend is out of reach while pinned).
+   - Then a second design pass, as CLAUDE.md asks for significant UI work.
+2. **Deadline copy that knows today's date, before December 31.** The plan handles a passed deadline; the calculators and the static pages don't. From January 1 the FHSA page would still say "Open your FHSA by December 31" and "0 days left to count for 2026" (and "1 days left" on the last day). Fix `renderInsights` / `renderCta` in `src/scripts/savings-calculator.ts`, the FHSA page's chip and band, and the home hero's fact, so that after a deadline they speak about the next one. The RRSP deadline (March 1, 2027) and filing (April 30, 2027) follow the same pattern.
+3. **Search and conversion work (the brief's phase 2)**, in this order: a baseline (Search Console, Vercel Web Analytics, three Lighthouse runs per page on an idle machine; a first single run is in METRICS.md); competitor SERPs for 30 to 60 queries; then technical search work, starting with a truthful sitemap `lastmod` (it is one fixed date) and the FHSA pages while the December 31 deadline is close. Record findings in METRICS.md or here, not in new planning documents.
+4. **Tax year 2027** when CRA's T4127 publishes in January (`tax-year-update` skill). Then re-word "the 2027 maximum" and "the 2027 limit" in the growth card (DECISIONS, 2026-12-02), and note that CRA already lists the 2028 RRSP dollar limit ($36,390, TAX-SOURCES).
+5. Around 2026-12-15: re-check Search Console indexing for /fhsa-calculator/ and the guides (requested 2026-12-01).
+6. Housekeeping: `src/content/pages/{about,blog,disclosure,methodology,privacy}.json` are v1 leftovers that no page renders (their text is out of date); delete them. /terms/ ends with "Last updated: July 2026" under a header that says December 1. The scheduled-task prompts in `../*/SKILL.md` are still v1-era.
 
 ## Blocked on owner
-- **Chrome:** works in VS Code once the owner adds it with @browser; use "Browser 1" (deviceId e7fcdb75…).
+- **Cloudflare Bot Fight Mode (new, 2026-12-02).** It sets a `cf_clearance` cookie on every visitor and runs a browser check, which the site's own privacy rules exclude; /privacy/ now discloses it. It cannot be configured on the Free plan, only switched off (Cloudflare dashboard, Security, Settings, Bot traffic). Our recommendation: switch it off. The site has no forms or logins to protect, the script cost about 0.4 s of main-thread time in a mobile lab run, and it can challenge crawlers that robots.txt allows on purpose. If it goes off, tell the next session so /privacy/ and the home FAQ can go back to "no cookies".
+- **Cloudflare Web Analytics (new, 2026-12-02).** Injected automatically and now disclosed. Keep it (it gives real-visitor speed data, and sends no typed figures) or disable it (Cloudflare dashboard, Web Analytics, Manage site). Unlike our Vercel script, it does not honour Do Not Track or Global Privacy Control.
+- **Chrome:** works in VS Code once the owner adds it with @browser; use "Browser 1" (deviceId e7fcdb75…). Needed for Search Console, Revenu Québec (403 to automated fetches) and a check on a real iPhone.
 - **Ahrefs Web Analytics:** create a Web Analytics project for maplesavings.ca in Ahrefs and share the data-key (public) and project ID.
 - **Hosting:** approve the move from Vercel Hobby (non-commercial terms) to Cloudflare Pages ($0, commercial OK), or keep Vercel and accept the risk.
 - **Referral programs:** decide whether to apply for Wealthsimple Super Referrer ($75/referral) and/or the Impact affiliate program (changes the referral arrangement).
 - **Privacy policy:** confirm who is named as the person in charge of personal information (title + contact) for Quebec Law 25.
+- **The stale checkout:** say whether the four uncommitted files in `../maplesavings.ca` can be discarded (they are identical to v4's first commit).

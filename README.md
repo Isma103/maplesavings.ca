@@ -29,7 +29,7 @@ npm install
 npm run dev      # local dev server
 npm test         # vitest: hand-calculated tax scenarios and the plan view
 npm run verify   # typecheck, tests, build and the dist checks (the release gate)
-npm run e2e      # Playwright journeys and accessibility checks
+npm run e2e      # Playwright journeys and accessibility checks (Chromium, plus WebKit for the phone journeys; `npx playwright install chromium webkit` once)
 npm run build    # static build into dist/
 ```
 

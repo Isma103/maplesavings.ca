@@ -24,6 +24,38 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 ## Analytics
 Vercel Web Analytics live since 2026-12-01 (project project-9r14e, team ws-ref; query with the Vercel MCP `count_pageviews`/`aggregate_pageviews`, which needs `until`). 2026-11-01 to 2026-12-02: 1 visitor, 2 pageviews (first day after launch; automated Playwright visits are not counted). Cloudflare Web Analytics is also auto-injected on the zone.
 
+## v4.1 versus v4 (2026-12-02; local builds of 1991726 and 3ce6485, same scripts on both)
+| Measure | v4 (1991726, live until the v4.1 deploy) | v4.1 (3ce6485) | Source |
+|---|---|---|---|
+| FHSA plan, $8,000 a year, 10 years: "from you" / at 5% | $80,000 / $100,623 (the account takes $40,000) | $40,000 / $56,418, deposits stop in year 5 | browser, live vs local |
+| Calculators panel height / fits a 1366x650 window | 689px / no, the last two items are cut off | 427px / yes; scrolls inside itself below about 510px tall | `.scratch/p1/repro.mjs`, `check-header.mjs` |
+| Phone menu height in WebKit (iPhone 13, 664px viewport) | 1px, nothing visible, page scroll-locked | 592px, down to the bottom of the screen | `.scratch/p1/repro-engines.mjs` |
+| Unit tests / browser tests passing | 102 / 76 (Chromium only) | 145 / 96 (3 in WebKit) | `npm test`, `npx playwright test` |
+| All JS, gzip (largest chunk raw) | 31.3 KB (25.6 KB) | 34.1 KB (32.1 KB) | `.scratch/p1/measure.mjs` |
+| All CSS, gzip | 20.0 KB | 20.1 KB | same |
+| Home page HTML, gzip / words | 13.0 KB / 2,712 | 13.2 KB / 2,767 | same |
+| dist total | 1,775 KB, 33 pages | 1,791 KB, 33 pages | same |
+
+v4.1 is about 3 KB of JavaScript heavier (the room rules and the sentences that explain them). Not measured: whether any of this changes clicks or rankings.
+
+### Mobile lab baseline, live site, before the v4.1 deploy (Lighthouse 12.8, 2026-12-02, one run each, on a machine that was busy with other work)
+| Page | Performance | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS | Bytes |
+|---|---|---|---|---|---|---|---|---|---|
+| / | 65 | 100 | 82 | 100 | 2.0 s | 2.9 s | 1,860 ms | 0 | 215 KiB |
+| /fhsa-calculator/ | 92 | 100 | 100 | 100 | 1.7 s | 2.6 s | 220 ms | 0 | 187 KiB |
+| /rrsp-calculator/ | 95 | 100 | 100 | 100 | 1.8 s | 2.7 s | 20 ms | 0 | 187 KiB |
+| /ontario/ | 96 | 100 | 100 | 100 | 1.8 s | 2.6 s | 0 ms | 0 | 184 KiB |
+
+Treat these as a first reading, not a baseline to tune against: one run each, and the home page's blocking time includes a 2.2 s task Lighthouse could not attribute (a busy machine is the likely cause; repeat three runs on an idle one before drawing anything from it). What the run does show reliably:
+- Fonts are 124 of the 215 KiB on the home page (Bricolage Grotesque 76, Inter 48).
+- Cloudflare's bot-check script (`/cdn-cgi/challenge-platform/…`, from Bot Fight Mode) took 376 ms of main-thread time and one 185 ms long task on the throttled phone, and its use of a deprecated storage API is the only best-practices warning (82 instead of 100 on the run where it was injected).
+- The home page's largest paint is reported as the logo word with a 2.5 s render delay, so the headline is not what Lighthouse times. Worth understanding before any speed work.
+
+### What the live site does in a visitor's browser (real-browser visit, 2026-12-02, Chromium)
+- Cookies: one, `cf_clearance` (Cloudflare, HttpOnly, 365 days), set by `/cdn-cgi/challenge-platform/…/jsd/…` a few seconds after the first page. None from our build.
+- Storage: `sessionStorage["ms:you:1"]` only. `localStorage` empty.
+- Requests beyond our own files: `static.cloudflareinsights.com/beacon.min.js` and a POST to `/cdn-cgi/rum` per page (location and referrer without query string or fragment; timings; browser engine and version; no typed figure), Cloudflare's bot-check script and its POST, and `/_vercel/insights/script.js` (no event under automation).
+
 ## v4 versus v3 (2026-12-01, local builds of a4688f4 and `v4-fable`; same scripts on both)
 v4 keeps the v3 design, so the fonts and most of the stylesheet are identical. The differences are the planner, the plan section and one new page.
 

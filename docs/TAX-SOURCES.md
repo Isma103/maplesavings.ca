@@ -18,6 +18,23 @@ Full per-parameter sources are in the header of `src/lib/tax/params.ts`. This fi
 | 2027 federal (published, not yet in engine) | indexation 2.6%; brackets 60,044 / 120,088 / 186,157 / 265,203; BPA 16,879 max / 15,214 min; CEA $1,540 | …/adjustment-personal-income-tax-benefit-amounts.html |
 | 2027 CPP / EI (not yet in engine) | CPP 5.75% (announced intention; confirm enactment), max $4,209; EI 1.64%, MIE $70,800 (QC 1.29%) | canada.ca CPP and EI rate pages |
 
+## Verified 2026-12-02 (independent reviewer, two passes: room limits in the plan, calculators and guides)
+| Item | Value | Source |
+|---|---|---|
+| TFSA dollar limits | 2009–12 $5,000; 2013–14 $5,500; 2015 $10,000; 2016–18 $5,500; 2019–22 $6,000; 2023 $6,500; 2024–26 $7,000; 2027 $7,500. Total 2009–2026: $109,000. Room builds from the year you turn 18, only for years you are resident; a new resident builds room from the year they arrive | canada.ca …/tax-free-savings-account/contributing/before.html (page 2026-02-20); …/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html (page 2026-12-01) |
+| Opening a TFSA | resident of Canada, 18 or older, valid SIN. In some provinces a contract needs age 19; the room from 18 is kept | …/tax-free-savings-account/opening.html (page 2025-10-10) |
+| TFSA excess | 1% of the highest excess amount in each month | ITA s. 207.02; …/tax-free-savings-account/contributing/overcontribute.html |
+| FHSA participation room | $8,000 in the year the first FHSA is opened; later years $8,000 plus a carry-forward equal to the lesser of $8,000 and last year's unused room; $40,000 less everything already contributed or transferred; excess taxed 1% a month | …/first-home-savings-account/contributing-your-fhsa.html (page 2026-09-17) |
+| FHSA deduction | contributions not yet deducted carry forward and can be claimed in a later year (CRA's example: $8,000 carried plus $5,000 deposited = $13,000). Transfers from an RRSP, and contributions after the first qualifying withdrawal, are not deductible. FHSAs began in 2023, so at most $8,000 × (year − 2022) can have gone in by the end of a year | …/first-home-savings-account/tax-deductions-fhsa-contributions.html |
+| FHSA closing | December 31 of the earliest of: the 15th anniversary of the first FHSA, the year you turn 71, the year after the first qualifying withdrawal | …/first-home-savings-account/closing-your-fhsa.html |
+| RRSP deduction limit | unused room + min(18% of the previous year's earned income, the year's dollar limit) − pension adjustment. Dollar limit 2026 $33,810, 2027 $35,390, 2028 $36,390 (published, not used: the plan counts every later year at the 2027 figure). Money purchase limit 2027 $36,390 | …/contributions-affect-your-rrsp-prpp-deduction-limit.html; …/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html (page 2026-12-01) |
+| RRSP contributions | need room, not current earned income, and stop at the end of the year you turn 71; 2026 deadline March 1, 2027 (day 60 after December 31) | same |
+| 2026 federal brackets | 58,523 / 117,045 / 181,440 / 258,482 at 14 / 20.5 / 26 / 29 / 33% | …/tax-rates-brackets/current-year.html |
+| Guide examples, recomputed by hand | ON $90,000 with $24,000 deducted: $4,920 federal + $2,196 Ontario + $150 health premium = $7,266. ON $85,000 with $15,000: $4,597.50. QC $85,000 with $15,000: $5,417.63 | reviewer's arithmetic, against the engine |
+| Growth arithmetic | $8,000 at each year end for 5 years, then 5 years alone: $49,237.95 / $56,418.09 / $64,525.67 at 3 / 5 / 7% | reviewer's arithmetic; pinned in tests/room-limits.test.ts |
+
+Not re-fetched in this review (existing engine values, last verified 2026-12-01): Ontario's 2026 thresholds and Health Premium schedule; Quebec's 2026 brackets (Revenu Québec returns 403 to automated fetches). The RC4466 TFSA guide returned 404 to an automated fetch; the age-19 rule above is from CRA's "opening" page.
+
 ## Verified in the owner's Chrome, 2026-12-01
 | Item | Result | Source |
 |---|---|---|
