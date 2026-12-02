@@ -35,6 +35,18 @@ Full per-parameter sources are in the header of `src/lib/tax/params.ts`. This fi
 
 Not re-fetched in this review (existing engine values, last verified 2026-12-01): Ontario's 2026 thresholds and Health Premium schedule; Quebec's 2026 brackets (Revenu Québec returns 403 to automated fetches). The RC4466 TFSA guide returned 404 to an automated fetch; the age-19 rule above is from CRA's "opening" page.
 
+## Verified 2026-12-02 (independent reviewer: v5 home copy, the two new guides, the Wealthsimple answers)
+| Item | Value | Source |
+|---|---|---|
+| FHSA first-time buyer test | no qualifying home you lived in as your main home, owned or jointly owned by you, or owned by your current spouse or common-law partner, this year before opening or in the 4 prior calendar years; homes abroad count; a rental or a parent's home does not | canada.ca …/first-home-savings-account/opening-your-fhsas.html (page 2026-02-10) |
+| FHSA deduction carried forward | no time limit; Schedule 15 is filed with the return for the year the first FHSA is opened and every year with a contribution, even with no income; no 60-day window after December 31 | …/first-home-savings-account/tax-deductions-fhsa-contributions.html (2026-04-15); …/reporting-fhsa-activities-income-benefit-return.html (2026-02-05) |
+| RRSP contributions not deducted | reported on Schedule 7 and carried forward | CRA Schedule 7 |
+| Wealthsimple referral terms | $25 each; new client deposits or transfers $100 net (withdrawals subtracted) from outside Wealthsimple within 30 days; paid into a Wealthsimple chequing account; must stay at Wealthsimple 180 days. Terms last updated 2026-09-11 | help.wealthsimple.com article 19646567019035 (read through the Zendesk API: the HTML page returns 403 to automated fetches) |
+| Wealthsimple protection | Wealthsimple Investments Inc. is a CIRO member; investment accounts are CIPF-covered within limits. Cash in a Registered Savings Account (the cash option for an RRSP, TFSA or FHSA) is CDIC-covered up to $100,000 through partner banks, not CIPF | help.wealthsimple.com articles 28982790577691 and 360056590614 (edited 2026-11-25) |
+| Opening fees | "There are no fees associated with the creation of a Wealthsimple Account" | Wealthsimple terms |
+| RRSP dollar limit | 2026 $33,810; 2027 $35,390. TFSA 2026 $7,000; 2027 $7,500 | …/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html |
+Needs a human: the live referral amount on the owner's in-app referral screen.
+
 ## Verified in the owner's Chrome, 2026-12-01
 | Item | Result | Source |
 |---|---|---|

@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## 2026-12-02: v5, a shorter home page with one next step, two seasonal guides, and search basics
+Branch `v5-beginner-seo` (e13a64c to the release commit), built on v4.2. Measurements in docs/METRICS.md ("v5 versus v4.2"); the reasons in docs/DECISIONS.md (four entries marked v5).
+
+**Home: one next step, said once**
+- "Your next steps" is the first card of the plan. Step 1 ("Open an FHSA") holds the Wealthsimple button, the referral sentence, the full conditions and the questions beginners ask about Wealthsimple; steps 2 to 4 follow with their dates. On a phone the button is right under the plan's heading.
+- The Ontario walk-through and the "Getting started" section are gone (both repeated the plan). New FAQ: "Do I need a lot of money to start?"
+- No "$0" headline: a TFSA saver sees what goes in; someone who pays no income tax sees the deduction they keep for later, and is told to file with Schedule 15 to keep it. A flexible saver's RRSP idea is folded away.
+- When a room figure changes the account, a note under it says so. On phones the calculator list is one line per tool, the account cards are shorter and the provinces sit in two columns.
+
+**Search**
+- Every page has a true "last changed" date (sitemap, structured data and the visible "Updated" line agree; the build refuses a missing or future date), a breadcrumb trail, and WebPage markup; calculators carry WebApplication markup.
+- The home page now targets "FHSA, RRSP or TFSA: which first?", leaving "FHSA calculator" and "RRSP calculator" to those pages. Titles are 60 characters or fewer and descriptions 156 or fewer.
+- New guides: `/blog/fhsa-deadline/` (what counts by December 31, and after it) and `/blog/rrsp-tfsa-fhsa-limits/` (2026 and 2027 limits). Both follow the calendar like the calculators. Every calculator FAQ ends with "Keep going" links; the home FAQ, RRSP vs FHSA and the tax refund page link to the guides.
+
+**Accuracy (independent tax review)**
+- The first-home line: a co-owned home counts; a rental or a parent's home doesn't; the partner is a current spouse or common-law partner.
+- Wealthsimple answers: cash in a Registered Savings Account is covered by CDIC, not CIPF; "most banks", not "every bank". The referral terms count deposits net of withdrawals, and the bonus stays at Wealthsimple for 180 days (terms re-read December 2, 2026).
+
 ## 2026-12-02: v4.2, wording that follows the calendar, a shorter growth card, and the design review's second round
 Commits f81561c to the release commit on `main`. The live checks are recorded in docs/PROGRESS.md.
 

@@ -2,6 +2,29 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-02 (v5): The home page answers "which account first"; each calculator answers its own query
+Context: the home title led with "FHSA & RRSP calculator" wording, the same words as /fhsa-calculator/ and /rrsp-calculator/, so three pages competed for one query. What the home page actually does is choose between three accounts.
+Decision: home title "FHSA, RRSP or TFSA? Which to Open First"; the calculators keep "FHSA Calculator…", "RRSP Calculator…", "TFSA Contribution Room Calculator…". The home H1 stays the brand line ("Your first money plan, in plain English"): the title and description carry the intent, and the hero must still fit the first desktop screen (browser test). The calculators' own FAQs keep their short deadline answers, with "Keep going" links to the guides, because a visitor on a calculator should not have to leave to get one line.
+Why: one page per intent; the SEO second opinion found the titles and H1s distinct after the change.
+Revisit: when Search Console shows which page Google picks for "fhsa calculator", "rrsp calculator" and "fhsa or rrsp" (still blocked on owner access).
+
+## 2026-12-02 (v5): The plan leads with one next step, and the referral button sits under it
+Context: on a 390px phone the referral button was 4,118px down the home page, after the route, the growth chart and an "Open the account" card that repeated step 1. Beginners asked "what do I do now?" and the page answered four screens later.
+Decision: the route and the account card are one "Your next steps" card, first in the plan (and first in reading and tab order). Step 1 ("Open an FHSA") holds the button, the referral sentence, "The conditions, in full" and the Wealthsimple questions; steps 2 to 4 follow. Cost, room and growth come after it (on desktop, in the right-hand column). The Ontario walk-through and the "Getting started" section were removed: both repeated the plan. When no account can be opened (under 18), the box and the button are hidden and step 1 says when.
+Why: one obvious next step, with the disclosure beside the button, not before or after it. The button moved from 4,118px to 1,874px at 390 (METRICS.md).
+Revisit: once referral clicks can be counted. Today the site records page views only (Vercel Web Analytics, no custom events), and Wealthsimple's referral screen is the only record of sign-ups, so the effect of this move on conversions is not measured.
+
+## 2026-12-02 (v5): No beginner is greeted by "$0"
+Context: four of eight beginner personas saw a giant "$0" headline (TFSA savers, and FHSA savers who pay no tax), which reads as "nothing for you".
+Decision: the headline is something the visitor controls. TFSA: "Into your TFSA each year", the amount, then "No tax break today" in the note. FHSA or RRSP with no income tax: "A deduction you can keep for a later year", the amount, and the note says to file anyway with Schedule 15 (FHSA) or 7 (RRSP) so it can be claimed later (tax review, CRA "Tax deductions for FHSA contributions"). The page counts to the same number the view prints (`bigValue`); under 18, the headline is the year room starts. The TFSA card says "None" instead of rows of $0, and a $0 saving is never shown in green. For a flexible saver the RRSP suggestion is a closed fold ("Could an RRSP lower my tax?").
+Why: the biggest number on the card should be true and useful to the person reading it.
+Revisit: never for the rule; the wording at each tax review.
+
+## 2026-12-02 (v5): Every page date comes from one place, and the sitemap cannot claim a change that did not happen
+Decision: `src/lib/updated.ts` holds the day each page's text last changed (guides keep theirs in their JSON). The sitemap's `lastmod`, the WebPage `dateModified` and the visible "Updated" line all read it; the build fails on a missing, invalid or future date, and `check-dist` fails if `lastmod` and `dateModified` disagree. Breadcrumbs (BreadcrumbList) come from the same `crumbs` prop as the visible trail. Article markup is only on guides (about, method and legal pages are plain WebPages); `datePublished` only where the day is known for certain (the two v5 guides).
+Why: a `lastmod` that moves on every build teaches crawlers to ignore it.
+Revisit: bump a page's date only when its text changes.
+
 ## 2026-12-02: Wording tied to a date is a list of versions, each with a first and a last day
 Context: the site is rebuilt only when it changes, so "by December 31" would still be on the FHSA page in January, and the calculators would have shown "0 days left".
 Decision: a page lists every version of such a line with the days it holds for (`DatedText` in `src/lib/dated.ts`). The build prints today's version, so the page is right without JavaScript on the day it is built; `src/scripts/dated.ts` swaps in the right one on later days, by the visitor's own calendar, and hides a chip or fact that has no version left. The calculators use the same library (`phase`, `countdown`). Three rules the tax review set: every version has an end, including "deposits made now count for 2027" (it stops being true when 2027's own deadline passes); a date the CRA has not published is never shown, only used to stop saying something (`sixtiethDay`, which can only be early); and after the last version a page says nothing about years. A deadline day counts as still ahead for all of that day. The countdown counts the days after today ("29 days left" on December 2, "1 day left" on the 30th).

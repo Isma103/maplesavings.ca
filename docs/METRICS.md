@@ -30,11 +30,12 @@ Vercel Web Analytics live since 2026-12-01 (project project-9r14e, team ws-ref; 
 | 2026-12-01 | 4 | 31 | | | Vercel MCP, `aggregate_pageviews` by day |
 | 2026-12-02 (to about 08:00 Toronto) | 3 | 35 | | | same |
 | Both days | 7 | 66 | 2 visitors, 6 pageviews | phone 4 visitors / 15 views, desktop 3 / 51; Canada 5 visitors, US 2 | same, by referrer, device and country |
+| 2026-12-02, re-read in the afternoon (v5 session) | 4 | 52 | google.com still 2 visitors / 6 views over both days; vercel.com 1 / 1 | | same |
 
 Read this as "almost no traffic yet", not as a trend: two days, and most of the 66 views are one or two desktop visitors (45 views from 2 Canadian desktop visitors, very likely the owner and people checking the launch). Automated Playwright visits are not counted by Vercel. Pages seen: / 41 views, /blog 6, the four guides 2 to 3 each, /fhsa-calculator 2, /tfsa-calculator 2.
 
 **What cannot be measured at $0 today (2026-12-02)**
-- **Clicks on the referral link, and every other step of the funnel.** `src/scripts/analytics.ts` sends event names to Vercel, but they cannot be read on the Hobby plan: the Web Analytics API answers 402, "Accessing Analytics custom events requires an Enterprise or Pro plan" (observed 2026-12-02; whether Hobby stores them at all was not checked). Cloudflare Web Analytics has no custom events. So landing pages are counted and nothing after them is. The free routes are the owner's to open: an Ahrefs Web Analytics data-key (the adapter is already in the code), or another free cookieless tool that needs a sign-up.
+- **Clicks on the referral link, and every other step of the funnel.** `src/scripts/analytics.ts` sends page views only (checked 2026-12-02: no custom events are sent), and custom events could not be read on the Hobby plan anyway: the Web Analytics API answers 402, "Accessing Analytics custom events requires an Enterprise or Pro plan" (observed 2026-12-02; whether Hobby stores them at all was not checked). Cloudflare Web Analytics has no custom events. So landing pages are counted and nothing after them is. The free routes are the owner's to open: an Ahrefs Web Analytics data-key (the adapter is already in the code), or another free cookieless tool that needs a sign-up.
 - **Search Console.** The Ahrefs connection is on the free plan ("Insufficient plan" for projects and the `gsc-*` tools), and a read-only request to the owner's Chrome session was held for the owner's approval and never delivered. The latest figures are the 2026-12-01 snapshot above.
 - **Real-visitor speed.** Too few visits for field data.
 
@@ -56,6 +57,33 @@ What the sample shows:
 - **Several competitors print wrong or stale figures**: the 2025 RRSP limit ($32,490) labelled 2026, a $35,000 Home Buyers' Plan limit, a $69,500 TFSA total, a March 2 RRSP deadline for the 2026 tax year, and pages that still call the 2027 TFSA limit "expected". Being right, dated and sourced is a real difference we already have; it is not yet visible in titles or on the page.
 - **Two sites run our model** (calculators that lead to a Wealthsimple referral): growsimple.ca repeats "Open your Wealthsimple account today and get your free bonus" three times on its FHSA page, and wealthsimplebonus.ca has an "RRSP Tax Refund Calculator 2026" (the URL returned 404 when fetched). Neither discloses the way we do.
 - **Our pages, measured the same way** (local build, words inside `<main>`): home 2,362; FHSA calculator 1,040; RRSP 879; TFSA 719; a province page 984; take-home pay 502; refund 584; capital gains 437; growth 499; the RRSP vs FHSA guide 1,449. FAQ markup is on every calculator; breadcrumb markup only on province pages; a modified date only on guides.
+
+## v5 versus v4.2 (2026-12-02; local builds of 0181800 and the v5 branch, same scripts on both)
+| Measure | v4.2 | v5 | Source |
+|---|---|---|---|
+| Home page height, 390px phone | 14,699px (17.4 screens) | 10,783px (12.8 screens) | `.scratch/measure.mjs` (Chromium, reduced motion) |
+| First referral button, 390px | 4,118px down | 1,874px down | same |
+| First referral button, 1440px | 2,212px down | 1,476px down | same |
+| Home page height, 1440px | 8,471px | 7,000px | same |
+| Referral links on the home page | 3 | 2 (plan and closing band), each with its disclosure | same |
+| Dollar figures in the home page text, 390px (distinct) | 50 (30) | 35 (26) | same |
+| Words in the home page `main`, 390px | 1,494 | 1,086 | same |
+| FHSA / RRSP calculator height, 390px | 8,441 / 8,436px | 8,684 / 8,679px (breadcrumb and "Keep going" links) | same |
+| Beginner personas greeted by a "$0" headline | 4 of 8 | 0 of 8 | UX walk (v4.2), e2e "no beginner is greeted by a $0 headline" (v5) |
+| Pages / sitemap URLs | 33 / 32 | 35 / 34 | check-dist |
+| Sitemap `lastmod` | one fixed date for every URL | the day each page last changed; equals its `dateModified` (build-checked) | check-dist |
+| Titles over 60 characters / descriptions over 156 | 7 / 4 | 0 / 0 | built HTML |
+| All JS, gzip (largest chunk raw) | 35.6 KB (32.4 KB) | 35.9 KB (33.8 KB) | `.scratch/p1/measure.mjs` |
+| All CSS, gzip | 20.4 KB | 20.3 KB | same |
+| Home page HTML, gzip | 13.3 KB | 12.9 KB | same |
+| dist total | 1,811 KB | 1,904 KB (two guides) | same |
+| Home page, mobile Lighthouse 12.8, 4 runs each, before and after alternated: performance (median) | 76/80/81/67 (78) | 92/93/92/80 (92) | `.scratch/lh-interleave.mjs`, local static server, CPU 4x throttle |
+| Same runs: total blocking time (median) / largest paint / planner script | 582 ms / 3.0 s / about 155 ms | 90 ms / 3.0 s / about 112 ms | same |
+| First batch, not alternated (3 runs each, home then FHSA calculator) | home 73, FHSA calculator 67 | home 63, FHSA calculator 78 | `.scratch/lh.mjs`. The swings come from one long task Lighthouse cannot attribute (0.6 s to 3.3 s on identical code) while the machine was busy; that is why the alternated runs above are the ones to read |
+| Unit tests / browser tests passing | 153 / 106 | 156 / 114 | `npm test`, `npx playwright test` |
+| Design review scores (clarity, visual, trust, mobile, conversion path) | 8, 9, 9, 8, 8 (v4.2's own second pass) | 8, 7.5, 9, 7, 7 on the first v5 build, before its P1s were applied | design reviewer; not re-scored after the fixes |
+
+Not measured, and not claimed: any change in clicks, sign-ups or rankings. The site counts page views only, and Search Console is not readable from here.
 
 ## v4.2 versus v4.1 (2026-12-02; local builds, same scripts)
 | Measure | v4.1 (live until the v4.2 deploy) | v4.2 | Source |
