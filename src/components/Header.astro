@@ -101,7 +101,7 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
 
 <style>
   .site-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: saturate(1.5) blur(14px); -webkit-backdrop-filter: saturate(1.5) blur(14px); border-bottom: 1px solid transparent; transition: border-color 200ms var(--ease), background-color 200ms var(--ease); }
-  .site-header.scrolled { border-bottom-color: var(--line-soft); background: color-mix(in srgb, var(--paper) 97%, transparent); }
+  .site-header.scrolled { border-bottom-color: var(--line-soft); background: var(--paper); }
   .bar { display: flex; align-items: center; gap: var(--s5); min-height: 72px; }
   .brand { text-decoration: none; margin-right: auto; display: inline-flex; min-height: 44px; align-items: center; }
   .desktop-nav > ul { display: flex; gap: 0.15rem; list-style: none; margin: 0; padding: 0; align-items: center; }

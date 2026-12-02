@@ -153,7 +153,8 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <style>
   .tool-sec { padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
   .modes { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); }
-  .modes button { min-height: 46px; padding: 0 1rem; border-radius: var(--r-2); border: 1.5px solid var(--line); background: var(--card); font: 600 var(--fs-sm) var(--font-sans); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-slip); transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease-out); }
+  .modes button { min-height: 46px; padding: 0 1.1rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font: 650 var(--fs-sm) var(--font-sans); color: var(--ink-2); cursor: pointer; transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease-out); }
+  .modes button:hover { border-color: var(--ink); color: var(--ink); }
   .modes button:hover { transform: translateY(-1px); }
   .modes button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .inv-out { display: grid; gap: var(--s3); }
@@ -161,9 +162,9 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   .chart { display: flex; align-items: flex-end; gap: 2px; height: 190px; margin-top: var(--s3); border-bottom: 2px solid var(--ink); }
   .chart :global(.bar) { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
   .chart :global(.bar span) { display: block; width: 100%; transition: height 400ms var(--ease); }
-  .chart :global(.s-growth), .k-growth { background: var(--lake); }
-  .chart :global(.s-contrib), .k-contrib { background: var(--ink); }
-  .chart :global(.s-start), .k-start { background: var(--data-prov); }
+  .chart :global(.s-growth), .k-growth { background: var(--night-good); }
+  .chart :global(.s-contrib), .k-contrib { background: var(--fhsa); }
+  .chart :global(.s-start), .k-start { background: var(--night-sky); }
   .chart :global(.bar span:first-child) { border-radius: 2px 2px 0 0; }
   .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); color: var(--ink-2); }
   .sched { margin-top: var(--s5); border-bottom: 1px solid var(--line-soft); }
