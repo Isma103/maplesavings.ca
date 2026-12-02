@@ -75,7 +75,11 @@ describe('the owner’s report: an FHSA holds $40,000, so the picture stops addi
   });
   it('someone who already has an FHSA is told that earlier deposits count toward the limit too', () => {
     const little = view({ perYear: 2400, cadence: 'month', fhsaRoom: 16000 });
-    expect(little.growth.caveat).toContain('What you put in before counts too');
+    expect(little.growth.text).toContain('$200 a month for 5 years is $12,000 from you. An FHSA takes $40,000 in a lifetime, counting what you’ve already put in.');
+    expect(view({ perYear: 2400, cadence: 'month' }).growth.text).not.toContain('already put in');
+    // Tax review 2026-12-02, finding 4: reaching exactly $40,000 with an existing account says so above the chart
+    const exact = view({ perYear: 8000, cadence: 'year', horizon: 5, fhsaRoom: 8000 });
+    expect(exact.growth.text).toContain('is $40,000 from you, the most an FHSA takes in a lifetime, less anything you’ve already put in.');
     const lots = view({ perYear: 8000, cadence: 'year', horizon: 10, fhsaRoom: 3000 });
     expect(lots.growth.projection.byYear).toEqual([3000, 8000, 8000, 8000, 8000, 5000, 0, 0, 0, 0]);
     expect(lots.growth.text).toContain('This picture puts $3,000 in your FHSA this year and $8,000 a year after that.');
@@ -295,6 +299,106 @@ describe('every plan: the words, the sum and the picture agree', () => {
           checked++;
         }
     expect(checked).toBe(3 * 7 * 9 * 2 * 3 * 4);
+  });
+});
+
+// Tax review, 2026-12-02. Every expected figure below was worked out by hand by the reviewer and
+// is written out as a number, so a wrong constant in the code cannot make its own test pass.
+describe('figures and wording checked by the tax review', () => {
+  it('the owner’s case to the cent: $8,000 a year for 5 years, then 5 years of growth alone', () => {
+    const p = view({ perYear: 8000, cadence: 'year', horizon: 10 }).growth.projection;
+    expect(p.low).toBeCloseTo(49237.95, 1);  // 8000 x 5.309136 x 1.159274
+    expect(p.mid).toBeCloseTo(56418.09, 1);  // 8000 x 5.525631 x 1.276282
+    expect(p.high).toBeCloseTo(64525.67, 1); // 8000 x 5.750739 x 1.402552
+    const five = view({ perYear: 8000, cadence: 'year', horizon: 5 }).growth.projection;
+    expect([five.low, five.mid, five.high].map((x) => Math.round(x * 100) / 100)).toEqual([42473.09, 44205.05, 46005.91]);
+  });
+  it('monthly deposits against a lifetime limit: $500 a month for 10 years', () => {
+    const p = view({ perYear: 6000, cadence: 'month', horizon: 10 }).growth.projection;
+    expect(p.byYear).toEqual([6000, 6000, 6000, 6000, 6000, 6000, 4000, 0, 0, 0]);
+    expect(p.low).toBeCloseTo(48731.41, 1);
+    expect(p.mid).toBeCloseTo(55507.49, 1);
+    expect(p.high).toBeCloseTo(63154.21, 1);
+    expect(view({ perYear: 12000, cadence: 'month', horizon: 10 }).growth.projection.mid).toBeCloseTo(58167.52, 1);
+    expect(view({ goal: 'flex', ownedRecently: undefined, perYear: 18000, cadence: 'month' }).growth.projection.mid).toBeCloseTo(97053.62, 1);
+  });
+  it('TFSA room by birth year, from the CRA dollar limits', () => {
+    const room = (birthYear: number) => buildPlan({ goal: 'flex', income: 50000, province: 'ON', amount: 1, birthYear });
+    expect(room(1985).tfsaRoom).toBe(109000);
+    expect(room(1998).tfsaRoom).toBe(68000); // 16,500 + 24,000 + 6,500 + 21,000
+    expect(room(2008).tfsaRoom).toBe(7000);
+    expect(room(2010)).toMatchObject({ tfsaRoom: 0, tfsaSince: 2028 });
+    expect(TFSA_LIMITS[2027]).toBe(7500);
+  });
+  it('RRSP at $250,000: 18% is $45,000, above the 2027 maximum of $35,390, which every later year is counted at', () => {
+    const v = view({ goal: 'retire', ownedRecently: undefined, income: 250000, perYear: 50000, cadence: 'year', horizon: 10 });
+    expect(v.growth.projection.byYear.slice(0, 3)).toEqual([50000, 35390, 35390]);
+    expect(v.growth.caveat).toContain('counts every later year at the 2027 maximum of $35,390');
+    expect(v.growth.caveat).not.toContain('latest published');
+  });
+  it('room from a birth year is always stated with its condition: lived in Canada since then (finding 1)', () => {
+    const v = view({ goal: 'flex', ownedRecently: undefined, perYear: 18000, cadence: 'month', birthYear: 1985 });
+    expect(v.growth.text).toContain('If you’ve lived in Canada since 2009 and never put money in a TFSA, you have about $109,000 of room for 2026');
+    const young = view({ goal: 'flex', ownedRecently: undefined, perYear: 18000, cadence: 'month', birthYear: 2008 });
+    expect(young.extras[0].text).toContain('If you’ve lived in Canada since 2026 and never put money in a TFSA');
+    expect(JSON.stringify([v, young])).not.toContain('If you’ve never put money in a TFSA');
+  });
+  it('not 18 yet: nothing says a TFSA can be opened or paid into now (finding 2)', () => {
+    for (const birthYear of [2010, 2014]) {
+      const v = view({ goal: 'flex', ownedRecently: undefined, perYear: 2400, cadence: 'month', birthYear, horizon: 5 });
+      const since = birthYear + 18;
+      expect(v.route[0].when).toBe(`In ${since}`);
+      expect(v.route[0].text).toContain('once you’re 18 (19 in some provinces)');
+      expect(v.route[1].text).not.toContain('$7,000 for 2026');
+      expect(v.room.text).toBe(`Your TFSA room starts in ${since}, the year you turn 18.`);
+      expect(v.sum[0].value).toBe('$0');
+      expect(v.extras[0].text).toContain('In some provinces you can only open a TFSA at 19');
+    }
+  });
+  it('only next year’s limit arrives in January, so the rest is never told to wait for it whole (finding 3)', () => {
+    const big = view({ goal: 'flex', ownedRecently: undefined, perYear: 18000, cadence: 'month', birthYear: 2008 });
+    expect(big.extras[0].title).toBe('The other $11,000');
+    expect(big.extras[0].text).toContain('Up to $7,500 of the rest can go in on January 1, 2027, when new room arrives. What is left needs another account.');
+    const small = view({ goal: 'flex', ownedRecently: undefined, perYear: 12000, cadence: 'year', birthYear: 2008 });
+    expect(small.extras[0].title).toBe('The other $5,000');
+    expect(small.extras[0].text).toContain('The rest can go in on January 1, 2027, when $7,500 of new room arrives, or in another account now.');
+  });
+  it('money that overflows into a TFSA is told about TFSA room when it is more than a year of it (finding 6)', () => {
+    const rrsp = view({ goal: 'retire', ownedRecently: undefined, income: 110000, perYear: 18000, cadence: 'year', rrspRoom: 2500 });
+    expect(rrsp.extras[0].title).toBe('The other $15,500');
+    expect(rrsp.extras[0].text).toContain('A TFSA only takes what you have room for: $7,000 is new for 2026, plus room you haven’t used.');
+    const within = view({ goal: 'retire', ownedRecently: undefined, income: 110000, perYear: 6000, cadence: 'year', rrspRoom: 2500 });
+    expect(within.extras[0].text).not.toContain('only takes what you have room for');
+  });
+  it('a typed FHSA room above the yearly ceiling is named for what it is (finding 8)', () => {
+    expect(view({ perYear: 8000, cadence: 'year', fhsaRoom: 99999 }).room.text).toBe('Using $16,000, the most an FHSA can have in a year.');
+    expect(view({ perYear: 8000, cadence: 'year', fhsaRoom: 3000 }).room.text).toBe('Using the $3,000 of FHSA room you entered.');
+  });
+  it('started in December, month by month through real calendar years, a new FHSA is never over-contributed', () => {
+    // The picture's first month is this month (December 2026). Deposits are placed month by month
+    // the way the simulation places them, added up per calendar year, and replayed through the
+    // room calculator's own ledger (src/lib/fhsa.ts).
+    for (const perYear of [1200, 2400, 6000, 8400, 12000, 18000, 60000, 600000]) for (const cadence of ['month', 'year'] as Cadence[]) for (const horizon of [3, 5, 10]) {
+      const d = view({ perYear, cadence, horizon }).growth.projection.byYear;
+      const byCalendarYear: Record<number, number> = {};
+      d.forEach((cap, i) => {
+        let sofar = 0;
+        for (let m = 0; m < 12; m++) {
+          const ask = cadence === 'month' ? perYear / 12 : m === 11 ? perYear : 0;
+          const put = Math.min(ask, cap - sofar);
+          sofar += put;
+          const k = i * 12 + m; // months since December 2026
+          const year = 2026 + Math.floor((k + 11) / 12);
+          byCalendarYear[year] = (byCalendarYear[year] ?? 0) + put;
+        }
+      });
+      const ledger: Record<number, number> = {};
+      for (const year of Object.keys(byCalendarYear).map(Number).sort()) {
+        expect(byCalendarYear[year], `${perYear} ${cadence} ${horizon}y in ${year}`).toBeLessThanOrEqual(fhsaRoom(2026, ledger, year).room + 1e-6);
+        ledger[year] = byCalendarYear[year];
+      }
+      expect(fhsaRoom(2026, ledger, 2040).excessYear).toBeNull();
+    }
   });
 });
 
