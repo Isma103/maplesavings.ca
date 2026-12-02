@@ -22,7 +22,8 @@ export interface ViewInput extends PlanInput {
 
 export interface Row { label: string; value: string; tone?: 'mark' | 'total' | 'head' }
 export interface Stop { when: string; title: string; text: string; kind: 'now' | 'date' | 'dest' }
-export interface Extra { title: string; text: string }
+/** `fold`: a side question, shown closed (a details element) so it doesn't compete with the plan. */
+export interface Extra { title: string; text: string; fold?: boolean }
 
 export interface PlanView {
   plan: Plan;
@@ -35,6 +36,8 @@ export interface PlanView {
   why: string;
   bigLabel: string;
   big: string;
+  /** The headline as a number for the page to count to, or null when it is a year rather than money. */
+  bigValue: number | null;
   bigNote: string;
   /** Share of the contribution that is the saver's own cost, and the share that comes back as lower tax (0 to 100). */
   split: { you: number; back: number; youLabel: string; backLabel: string } | null;
@@ -99,6 +102,7 @@ export function planView(input: ViewInput): PlanView {
   let why = '';
   let bigLabel = '';
   let big = '';
+  let bigValue: number | null = 0;
   let bigNote = '';
   let sum: Row[] = [];
   let timing = '';
@@ -120,9 +124,11 @@ export function planView(input: ViewInput): PlanView {
       : `At your income, money you put in takes about ${cents(plan.leadPerDollar)} per dollar off this year’s tax. You pay tax when you take it out in retirement, often at a lower rate.`;
     // "for 2026" is only said while a deposit can still count for 2026.
     bigLabel = monthly ? 'Income tax you’d no longer pay each year' : open ? `Income tax you’d no longer pay for ${Y}` : 'Income tax you’d no longer pay in a year';
-    big = money(leadSave);
+    if (plan.noTax && leadAmt > 0) bigLabel = 'A deduction you can keep for a later year';
+    bigValue = plan.noTax && leadAmt > 0 ? leadAmt : leadSave;
+    big = money(bigValue);
     bigNote = plan.noTax
-      ? `You don’t pay income tax for ${Y}, so there is nothing to lower yet. Keep the deduction for a later year, when you do.`
+      ? `You don’t pay income tax for ${Y}, so there’s nothing to lower yet. You can claim it in a later year, when you do.`
       : monthly
         ? `Estimated at ${Y} tax rates for ${money(leadAmt)} a year${known ? '' : ', if you have that much RRSP room'}.`
         : open
@@ -141,8 +147,8 @@ export function planView(input: ViewInput): PlanView {
         : leadSave <= 0
           ? 'An amount this small doesn’t change your tax by a full dollar.'
           : monthly
-            ? `You still put in the full ${money(leadAmt)} over the year. The ${money(leadSave)} comes back when you file your return for that year, as a bigger refund or a smaller bill${ifRoom}.`
-            : `You still put in the full ${money(leadAmt)}. The ${money(leadSave)} comes back when you file your tax return, as a bigger refund or a smaller bill${ifRoom}.`;
+            ? `You still put in the full amount over the year. The saving comes back when you file your return for that year, as a bigger refund or a smaller bill${ifRoom}.`
+            : `You still put in the full amount. The saving comes back when you file your tax return, as a bigger refund or a smaller bill${ifRoom}.`;
     if (leadAmt > 0 && leadSave > 0) {
       const back = Math.max(0, Math.min(100, (leadSave / leadAmt) * 100));
       split = { you: 100 - back, back, youLabel: `${money(leadAmt - leadSave)} from you`, backLabel: `${money(leadSave)} back at tax time` };
@@ -197,9 +203,12 @@ export function planView(input: ViewInput): PlanView {
     } else {
       why = 'It’s the flexible one. Put money in, take it out any time for anything, and never pay Canadian tax on what it earned.';
     }
-    bigLabel = 'Canadian tax on what your savings earn';
-    big = '$0';
-    bigNote = 'None while they grow and none when you take them out, as long as you stay within your room.';
+    bigLabel = under18 ? 'Your TFSA room starts in' : held ? 'Into your TFSA this year' : monthly ? 'Into your TFSA each year' : 'Into your TFSA';
+    bigValue = under18 ? null : leadAmt;
+    big = under18 ? String(plan.tfsaSince) : money(leadAmt);
+    bigNote = under18
+      ? 'The year you turn 18. Until then a regular savings account can hold what you save.'
+      : 'No tax break today. What it earns isn’t taxed in Canada, while it grows or when you take it out, as long as you stay within your room.';
     sum = [
       { label: held ? 'Into your TFSA this year' : putIn, value: money(leadAmt) },
       { label: 'Tax break today', value: '$0' },
@@ -210,7 +219,8 @@ export function planView(input: ViewInput): PlanView {
     timing = 'A TFSA doesn’t lower your tax today. Its advantage comes later: what your savings earn stays yours.';
     if (!plan.noTax && !plan.rrspFull && plan.rrspSave > 0) {
       extras.push({
-        title: plan.kind === 'compare' ? 'What an RRSP would do instead' : 'Want a tax break today instead?',
+        fold: plan.kind !== 'compare' && input.goal === 'flex',
+        title: plan.kind === 'compare' ? 'What an RRSP would do instead' : input.goal === 'flex' ? 'Could an RRSP lower my tax?' : 'Want a tax break today instead?',
         text: `${plan.rrspAmt < A ? `Putting ${money(plan.rrspAmt)} of it in an RRSP (your limit)` : held ? `Putting all ${money(plan.rrspAmt)} in an RRSP instead` : `Putting the same ${money(plan.rrspAmt)} in an RRSP`} would take about ${money(plan.rrspSave)} off this year’s tax${plan.rrspRoomKnown ? '' : ', if you have the room'}. The trade: that money is meant for retirement and is taxed when it comes out.`,
       });
     }
@@ -244,7 +254,7 @@ export function planView(input: ViewInput): PlanView {
 
   // Route: the same journey for everyone with this account, with the real dates.
   const quebec = input.province === 'QC' ? ' In Quebec you claim it on your provincial return as well.' : '';
-  const arrives = leadSave > 0 ? `That’s when the ${money(leadSave)} shows up, as a bigger refund or a smaller bill.` : 'You can claim the deduction then, or keep it for a later year when it lowers your tax.';
+  const arrives = leadSave > 0 ? 'That’s when the saving shows up.' : 'You can claim the deduction then, or keep it for a later year when it lowers your tax.';
   let route: Stop[];
   if (lead === 'fhsa') {
     route = [
@@ -304,11 +314,11 @@ export function planView(input: ViewInput): PlanView {
     : { href: `${lead === 'fhsa' ? '/fhsa-calculator/' : '/rrsp-calculator/'}#${hash}`, label: 'See the full breakdown' };
 
   return {
-    plan, world, code, full, title, planTitle: `Your ${code} plan, step by step`, why, bigLabel, big, bigNote, split,
+    plan, world, code, full, title, planTitle: `Your ${code} plan, step by step`, why, bigLabel, big, bigValue, bigNote, split,
     sumTitle: lead === 'tfsa' ? 'How a TFSA is taxed' : 'What it costs you', sum, timing, work, workNote, extras, room, route, routeNote, growth,
     cta: under18
       ? { open: false, title: 'Nothing to open yet', button: `Open ${an} ${code} at Wealthsimple`, lead: `You can open a TFSA once you’re 18 (19 in some provinces), and your room starts in ${plan.tfsaSince}. Until then a regular savings account can hold what you save.` }
-      : { open: true, title: 'Open the account', button: `Open ${an} ${code} at Wealthsimple`, lead: `Every bank and most investing apps offer ${an} ${code}, and the tax rules are the same everywhere. We suggest Wealthsimple because you can open one online in a few minutes.` },
+      : { open: true, title: 'Open the account', button: `Open ${an} ${code} at Wealthsimple`, lead: `We suggest Wealthsimple. The tax rules are the same at any bank or investing app, so choose the one that suits you.` },
     detail,
     announce: lead === 'tfsa'
       ? `Your plan: ${title}. ${why}`
@@ -433,7 +443,9 @@ export function routeHtml(stops: Stop[]): string {
 }
 
 export function extrasHtml(extras: Extra[]): string {
-  return extras.map((e) => `<div class="extra"><h4>${e.title}</h4><p>${e.text}</p></div>`).join('');
+  return extras.map((e) => e.fold
+    ? `<details class="extra extra-fold"><summary>${e.title}</summary><p>${e.text}</p></details>`
+    : `<div class="extra"><h4>${e.title}</h4><p>${e.text}</p></div>`).join('');
 }
 
 /**

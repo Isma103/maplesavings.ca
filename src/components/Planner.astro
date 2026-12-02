@@ -6,7 +6,7 @@
 // (src/lib/plan-view.ts), so the page is complete without JavaScript and never shifts when it loads.
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
 import { CURRENT_YEAR } from '../lib/tax/params';
-import { REFERRAL, REFERRAL_LEAD, REFERRAL_CONDITIONS } from '../lib/site';
+import { REFERRAL, REFERRAL_LEAD, REFERRAL_CONDITIONS, WEALTHSIMPLE_FAQ } from '../lib/site';
 import { planView, rowsHtml, routeHtml, extrasHtml, growthPaths, money, type ViewInput } from '../lib/plan-view';
 
 interface Props { part: 'card' | 'plan' }
@@ -36,7 +36,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
         Since January 1, {lookback}, I
         <label class="tok tok-pick"><span class="visually-hidden">Whether you have lived in a home that you or your spouse or partner owned since January 1, {lookback}</span><select id="s-owned" name="owned" style="width:4.9em"><option value="no" selected>have not</option><option value="yes">have</option></select></label>
         lived in a home that I or my partner owned.
-        <span class="say-fine">Main home, in Canada or abroad. Partner: your current spouse or common-law partner.</span>
+        <span class="say-fine">Renting or living with family doesn’t count. Main home, in Canada or abroad. Partner: current spouse or common-law.</span>
       </p>
     </form>
     <p class="say-hint" data-hint>Example: change any underlined word.</p>
@@ -48,7 +48,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
       <h2 data-s="title" tabindex="-1">{v.title}</h2>
       <div class="plan-answer night">
         <p class="slip-label" data-s="bigLabel">{v.bigLabel}</p>
-        <p class="slip-big" data-s="big">{v.big}</p>
+        <p class="slip-big" data-s="big" data-value={v.bigValue ?? 0}>{v.big}</p>
         <p class="plan-bignote" data-s="bigNote">{v.bigNote}</p>
         <div class="split" data-split hidden={!v.split}>
           <div class="split-bar" aria-hidden="true"><i class="split-you" data-split-you style={`width:${v.split?.you ?? 100}%`}></i><i class="split-back" data-split-back style={`width:${v.split?.back ?? 0}%`}></i></div>
@@ -79,7 +79,8 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
               <input class="range" id="p-try" type="range" min="0" max="1500" step="25" value="200" style="--pct:13.33%" />
             </div>
             <details class="reveal plan-work" data-work hidden={v.work.length === 0}>
-              <summary>How is this worked out?</summary>
+              <summary>How does this lower my tax?</summary>
+              <p class="small">What you put in comes off your income before tax is worked out, so you’re taxed as if you earned less. With your numbers:</p>
               <dl class="sum" data-s="work" set:html={rowsHtml(v.work)} />
               <p class="small" data-s="workNote">{v.workNote}</p>
               <p class="small"><a href="/methodology/">How we calculate, and our sources</a></p>
@@ -117,9 +118,30 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
         </div>
 
         <section class="plan-card plan-route" aria-labelledby="route-h">
-          <h3 id="route-h">Your route</h3>
-          <ol class="route" data-s="route" set:html={routeHtml(v.route)} />
+          <h3 id="route-h">Your next steps</h3>
+          <ol class="route route-first" data-s="routeFirst" set:html={routeHtml(v.route.slice(0, 1))} />
+          <div class="plan-act" data-act-open>
+            <p class="small act-lead" data-s="ctaLead">{v.cta.lead}</p>
+            <a class="btn btn-lg" data-s="cta" data-r-cta href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">{v.cta.button}</a>
+            <p class="small" data-act-open>{REFERRAL_LEAD} The link opens Wealthsimple’s sign-up page, and you choose the account there. <a href="/disclosure/">How the referral works</a></p>
+            <details class="reveal" data-act-open>
+              <summary>The conditions, in full</summary>
+              <ul class="small plan-terms">{REFERRAL_CONDITIONS.map((c) => <li>{c}</li>)}</ul>
+              <p class="xsmall muted">Checked against Wealthsimple’s published terms on {REFERRAL.termsChecked}. They can change: <a href={REFERRAL.termsUrl} rel="noopener noreferrer" target="_blank">read Wealthsimple’s terms</a>.</p>
+            </details>
+            <details class="reveal plan-ws" data-act-open>
+              <summary>Never opened one? Questions about Wealthsimple</summary>
+              <dl class="plan-ws-list">{WEALTHSIMPLE_FAQ.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>
+            </details>
+          </div>
+          <ol class="route" data-s="route" start="2" set:html={routeHtml(v.route.slice(1))} />
           <p class="small muted" data-s="routeNote">{v.routeNote}</p>
+          <div class="plan-links">
+            <a class="link-arrow" data-s="detail" data-r-detail data-act-open href={v.detail.href.split('#')[0]}>{v.detail.label}</a>
+            <button type="button" class="plan-copy" data-copy>Copy a link to this plan</button>
+            <button type="button" class="plan-copy" data-print>Print or save it</button>
+          </div>
+          <p class="xsmall muted">An estimate to help you decide, not advice or a promise. Your Notice of Assessment has the final numbers.</p>
         </section>
 
         <section class="plan-card plan-grow" aria-labelledby="grow-h">
@@ -148,23 +170,6 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
           <p class="xsmall muted" data-s="growCaveat">{v.growth.caveat}</p>
         </section>
 
-        <section class="plan-card plan-act" aria-labelledby="act-h">
-          <h3 id="act-h" data-s="actTitle">{v.cta.title}</h3>
-          <p data-s="ctaLead">{v.cta.lead}</p>
-          <a class="btn btn-lg" data-s="cta" data-r-cta data-act-open href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">{v.cta.button}</a>
-          <p class="small" data-act-open>{REFERRAL_LEAD} The link opens Wealthsimple’s sign-up page, and you choose the account there. <a href="/disclosure/">How the referral works</a></p>
-          <details class="reveal" data-act-open>
-            <summary>The conditions, in full</summary>
-            <ul class="small plan-terms">{REFERRAL_CONDITIONS.map((c) => <li>{c}</li>)}</ul>
-            <p class="xsmall muted">Checked against Wealthsimple’s published terms on {REFERRAL.termsChecked}. They can change: <a href={REFERRAL.termsUrl} rel="noopener noreferrer" target="_blank">read Wealthsimple’s terms</a>.</p>
-          </details>
-          <div class="plan-links">
-            <a class="link-arrow" data-s="detail" data-r-detail data-act-open href={v.detail.href.split('#')[0]}>{v.detail.label}</a>
-            <button type="button" class="plan-copy" data-copy>Copy a link to this plan</button>
-            <button type="button" class="plan-copy" data-print>Print or save it</button>
-          </div>
-          <p class="xsmall muted">An estimate to help you decide, not advice or a promise. Your Notice of Assessment has the final numbers.</p>
-        </section>
       </div>
     </div>
   </section>
@@ -221,21 +226,18 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   .plan { padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem); }
   .plan .sec-head { margin-bottom: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); }
   .plan .sec-head h2:focus { outline: none; }
-  .plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: var(--s5); align-items: start; }
-  .plan-col { grid-column: 1; grid-row: 1 / span 2; }
+  .plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+  .plan-col { grid-column: 1; grid-row: 1; }
   .plan-route { grid-column: 2; grid-row: 1; }
-  .plan-grow { grid-column: 2; grid-row: 2 / span 2; }
-  .plan-act { grid-column: 1; grid-row: 3; }
+  .plan-grow { grid-column: 1 / -1; grid-row: 2; }
   .plan-col { display: grid; gap: var(--s5); min-width: 0; align-self: stretch; align-content: start; }
   .plan-card { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: clamp(1.25rem, 0.9rem + 1.6vw, 2rem); display: grid; gap: var(--s3); align-content: start; min-width: 0; }
   .plan-card > *, .plan-cost > * { min-width: 0; }
   .plan-grid > .plan-card { align-self: stretch; }
   /* The growth card keeps its height and follows the page down its column when the other column is longer */
-  .plan-grid > .plan-grow { align-self: start; position: sticky; top: 96px; }
+  .plan-grid > .plan-grow { align-self: start; }
   /* The last row takes the slack, so a short left column leaves no hole above "Open the account" */
-  .plan-grid > .plan-act { align-self: start; }
   /* The growth card is taller than a short window: pinned, its legend could never be reached */
-  @media (max-height: 920px) { .plan-grid > .plan-grow { position: static; } }
   .plan-card h3, .plan-cost h3 { font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem); }
   .plan-card > p { color: var(--ink-2); }
   .plan-cost { display: grid; gap: var(--s3); box-shadow: 0 30px 60px -30px rgba(31, 24, 19, 0.5); }
@@ -289,11 +291,22 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   .k-band { height: 0.75rem; border-radius: 3px; background: var(--mark); }
 
   /* Act: the account's own tint, like the account cards further down the page */
-  .plan-act { background: var(--accent-tint); border-color: transparent; box-shadow: none; transition: background-color 300ms var(--ease); }
+  /* Opening the account sits on step 1's line of the route, so the button reads as that step's action */
+  .route-first .stop:last-child { padding-bottom: var(--s3); }
+  .route-first .stop:last-child::after { display: block; bottom: calc(var(--s3) * -1); }
+  .route-first + .route, .plan-act + .route { margin-top: 0; }
+  .plan-act { position: relative; display: grid; gap: var(--s3); margin: 0 0 var(--s5) calc(1.5rem + var(--s3)); padding: var(--s4); border-radius: var(--r-md); background: var(--accent-tint); transition: background-color 300ms var(--ease); }
+  .plan-act::before { content: ''; position: absolute; left: calc(-1 * (1.5rem + var(--s3)) + 0.75rem - 3px); top: 0; bottom: calc(var(--s5) * -1); width: 6px; border-radius: 3px; background: var(--accent); transition: background-color 300ms var(--ease); }
   .plan-act > p { color: var(--ink); }
-  .plan-act .btn { width: 100%; margin-top: var(--s1); }
+  .plan-act .btn { width: 100%; }
   .plan-act .reveal { border-top-color: rgba(28, 23, 19, 0.14); }
   .plan-act .muted { color: var(--ink-2); }
+  .plan-ws-list { margin: 0; display: grid; gap: var(--s3); font-size: var(--fs-sm); }
+  .plan-ws-list dt { font-weight: 700; color: var(--ink); }
+  .plan-ws-list dd { margin: 0.15rem 0 0; color: var(--ink-2); }
+  .extra-fold { padding-block: var(--s3); }
+  .extra-fold summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; }
+  .extra-fold p { margin-top: var(--s2); }
   .plan-terms { margin: 0; padding-left: 1.2em; color: var(--ink-2); display: grid; gap: 0.3rem; }
   .plan-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s5); }
   .plan-links .link-arrow { flex-basis: 100%; }
@@ -308,8 +321,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
 
   @media (max-width: 900px) {
     .plan-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-    .plan-col, .plan-route, .plan-grow, .plan-act { grid-column: auto; grid-row: auto; }
-    .plan-grid > .plan-grow { position: static; }
+    .plan-col, .plan-route, .plan-grow { grid-column: auto; grid-row: auto; }
   }
   @media (max-width: 480px) { .plan-stamp { display: none; } }
   @media (max-width: 420px) {
@@ -335,8 +347,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
     .split-back { background: #8a8078; }
     .split-key span:last-child { color: #1c1713; }
     .plan-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 1rem; }
-    .plan-col, .plan-route, .plan-grow, .plan-act { grid-column: auto; grid-row: auto; }
-    .plan-grid > .plan-grow { position: static; }
+    .plan-col, .plan-route, .plan-grow { grid-column: auto; grid-row: auto; }
     .plan-card, .plan-act, .extra { box-shadow: none; background: none; border: 1px solid #cfc6b8; }
     .plan-work:not([open]) { display: none; }
     .plan-card, .plan-cost, .plan-answer { break-inside: avoid; }

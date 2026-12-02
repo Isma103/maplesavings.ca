@@ -28,7 +28,9 @@ describe('plan view: every sum on screen adds up to the dollar', () => {
           const [put, saved, cost] = v.sum.map((r) => dollars(r.value));
           expect(put + saved).toBe(cost);
           expect(Math.abs(saved)).toBe(v.plan.leadSave);
-          expect(dollars(v.big)).toBe(v.plan.leadSave);
+          // No tax to lower: the headline is the deduction kept for later, never a bare $0
+          expect(dollars(v.big)).toBe(v.plan.noTax && v.plan.leadAmt > 0 ? v.plan.leadAmt : v.plan.leadSave);
+          expect(v.bigValue).toBe(dollars(v.big)); // the page counts to the figure the view prints
           if (v.plan.leadSave > 0) {
             // Tax before - tax after = the difference, and the headline is that difference
             const figures = v.work.filter((r) => r.tone !== 'head').map((r) => dollars(r.value));
@@ -50,7 +52,9 @@ describe('plan view: every sum on screen adds up to the dollar', () => {
           const zeroNote = v.extras.some((e) => e.title === 'More deduction than you can use this year');
           if (zeroNote) expect(Math.round(v.plan.taxBefore) - v.plan.leadSave).toBeLessThanOrEqual(1);
         } else {
-          expect(v.big).toBe('$0');
+          // The TFSA headline is what goes in this year (or, under 18, the year room starts)
+          if (v.plan.tfsaSince !== null && v.plan.tfsaSince > 2026) { expect(v.big).toBe(String(v.plan.tfsaSince)); expect(v.bigValue).toBeNull(); }
+          else { expect(dollars(v.big)).toBe(v.plan.leadAmt); expect(v.bigValue).toBe(v.plan.leadAmt); }
           expect(v.work).toEqual([]);
         }
         checked++;
@@ -106,7 +110,11 @@ describe('plan view: what the headline promises', () => {
     expect(v.sum[0]).toEqual({ label: 'Into your TFSA this year', value: '$7,000' });
     expect(v.extras[0].title).toBe('The other $9,000');
     expect(v.extras[0].text).toContain('Add the year you were born');
-    expect(v.extras.find((e) => e.title.includes('tax break'))?.text).toContain('if you have the room');
+    // A flexible goal gets the RRSP only as a closed side question, still priced as conditional
+    const rrsp = v.extras.find((e) => e.title === 'Could an RRSP lower my tax?');
+    expect(rrsp?.fold).toBe(true);
+    expect(rrsp?.text).toContain('if you have the room');
+    expect(view({ goal: 'retire', ownedRecently: undefined, income: 90000, amount: 16000, cadence: 'year', entered: 16000, rrspRoom: 0 }).extras.every((e) => !e.fold)).toBe(true);
   });
   // Tax review 2026-12-01 (M5): an eligible first-home saver starts with the FHSA even with no tax to
   // lower, because the room only starts once the account is open and the deduction carries forward
@@ -115,8 +123,10 @@ describe('plan view: what the headline promises', () => {
     const v = view({ income: 12000, amount: 600, entered: 50 });
     expect(v.plan.noTax).toBe(true);
     expect(v.code).toBe('FHSA');
-    expect(v.big).toBe('$0');
-    expect(v.bigNote).toContain('Keep the deduction for a later year');
+    // Not a bare $0: the headline is the deduction the saver keeps for a later year
+    expect(v.bigLabel).toBe('A deduction you can keep for a later year');
+    expect(v.big).toBe('$600');
+    expect(v.bigNote).toContain('You can claim it in a later year');
     expect(v.timing).toContain('don’t pay income tax');
     expect(v.extras[0].title).toBe('Want to keep the money flexible?');
     expect(v.route[2].text).toContain('keep it for a later year');
@@ -147,8 +157,9 @@ describe('plan view: what the headline promises', () => {
     const v = view({ goal: 'retire', ownedRecently: undefined, income: 30000, province: 'AB', amount: 2000, cadence: 'year', entered: 2000 });
     expect(v.plan.kind).toBe('compare');
     expect(v.code).toBe('TFSA');
-    expect(v.big).toBe('$0');
+    expect(v.big).toBe('$2,000');
     expect(v.extras[0].title).toBe('What an RRSP would do instead');
+    expect(v.extras[0].fold).toBeFalsy();
   });
   it('does not quote a deadline that has passed', () => {
     const late = planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000, now: new Date('2027-06-01T12:00:00') });
@@ -167,7 +178,9 @@ describe('plan view: what the headline promises', () => {
   });
   it('a TFSA plan says "Canadian tax" and names the condition (tax review m1), and Quebec savers are told about the provincial return', () => {
     const v = view({ goal: 'flex', ownedRecently: undefined, income: 50000, amount: 2400, entered: 200 });
-    expect(v.bigLabel).toBe('Canadian tax on what your savings earn');
+    expect(v.bigLabel).toBe('Into your TFSA each year');
+    expect(v.big).toBe('$2,400');
+    expect(v.bigNote).toContain('isn’t taxed in Canada');
     expect(v.bigNote).toContain('as long as you stay within your room');
     expect(view({ province: 'QC' }).route[2].text).toContain('In Quebec you claim it on your provincial return as well');
     expect(view({ province: 'ON' }).route[2].text).not.toContain('Quebec');

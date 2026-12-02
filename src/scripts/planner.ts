@@ -6,7 +6,7 @@ import { PROVINCE_NAMES, type Province } from '../lib/tax/engine';
 import { CURRENT_YEAR } from '../lib/tax/params';
 import type { Cadence, Goal } from '../lib/plan';
 import { clearProfile, guessProvince, readProfile, writeProfile } from '../lib/profile';
-import { groupDigits, parseAmount, prefersReducedMotion, setMoney, tweenMoney } from './format';
+import { groupDigits, parseAmount, prefersReducedMotion, setMoney, setWords, tweenMoney } from './format';
 
 interface State {
   goal: Goal; owned: 'yes' | 'no'; income: number; province: Province; entered: number; cadence: Cadence;
@@ -132,8 +132,9 @@ export function initPlanner(root: HTMLElement) {
     text('why', v.why);
     text('bigLabel', v.bigLabel);
     const big = slot('big');
-    if (v.plan.lead === 'tfsa' || instant) setMoney(big, v.plan.lead === 'tfsa' ? 0 : v.plan.leadSave);
-    else tweenMoney(big, v.plan.leadSave);
+    if (v.bigValue === null) setWords(big, v.big);
+    else if (instant) setMoney(big, v.bigValue);
+    else tweenMoney(big, v.bigValue);
     text('bigNote', v.bigNote);
 
     $('[data-split]').hidden = !v.split;
@@ -163,7 +164,8 @@ export function initPlanner(root: HTMLElement) {
         : `TFSA room starts the year you turn 18, which for you is ${est.since}.`;
     }
 
-    slot('route').innerHTML = routeHtml(v.route);
+    slot('routeFirst').innerHTML = routeHtml(v.route.slice(0, 1));
+    slot('route').innerHTML = routeHtml(v.route.slice(1));
     text('routeNote', v.routeNote);
 
     text('growTitle', v.growth.title);
@@ -184,7 +186,6 @@ export function initPlanner(root: HTMLElement) {
     }
     hz.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.h) === v.growth.horizon)));
 
-    text('actTitle', v.cta.title);
     text('ctaLead', v.cta.lead);
     text('cta', v.cta.button);
     // With no account to open yet, the referral button leaves together with its disclosure and conditions
@@ -204,8 +205,9 @@ export function initPlanner(root: HTMLElement) {
     tryEl.value = String(Math.min(s.entered, r.max));
     tryEl.style.setProperty('--pct', `${(Math.min(s.entered, r.max) / r.max) * 100}%`);
 
-    peek.querySelector('[data-peek-label]')!.textContent = v.plan.lead === 'tfsa' ? `${v.code} first` : `${v.code} first, less tax`;
-    peek.querySelector('[data-peek-value]')!.textContent = v.plan.lead === 'tfsa' ? '' : v.big;
+    const saving = v.plan.lead !== 'tfsa' && v.plan.leadSave > 0;
+    peek.querySelector('[data-peek-label]')!.textContent = saving ? `${v.code} first, less tax` : `${v.code} first`;
+    peek.querySelector('[data-peek-value]')!.textContent = saving ? v.big : '';
 
     clearTimeout(announceTimer);
     announceTimer = window.setTimeout(() => text('announce', v.announce), 800);

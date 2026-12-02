@@ -67,7 +67,10 @@ test.describe('the planner', () => {
     await page.locator('#s-goal').selectOption('flex');
     await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA');
     await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'lake');
-    await expect(page.locator('[data-s="big"]')).toHaveText('$0');
+    // The headline is what goes in ($200 a month), and the note says there is no tax break today
+    await expect(page.locator('[data-s="bigLabel"]')).toHaveText('Into your TFSA each year');
+    await expect(page.locator('[data-s="big"]')).toHaveText('$2,400');
+    await expect(page.locator('[data-s="bigNote"]')).toContainText('No tax break today');
     await expect(page.locator('[data-s="growCaveat"]')).toContainText('never guaranteed');
     await say(page, '#r-born', '1998');
     await expect(page.locator('[data-s="tfsaRoom"]')).toContainText('$68,000');
@@ -342,6 +345,43 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await expect(page.locator('.inv-out .slip-fine')).toContainText('It doesn’t check how much a TFSA, RRSP or FHSA has room for');
 });
 
+// v5 simplification: one next step, under the first stop of the route and before the growth picture
+// (it used to sit after the chart, 4.9 phone screens down).
+test('the plan leads to one next step: the button sits under the first step, before the growth picture', async ({ page }) => {
+  await page.goto('/');
+  const btn = (await page.locator('[data-r-cta]').boundingBox())!;
+  const first = (await page.locator('[data-s="routeFirst"]').boundingBox())!;
+  const rest = (await page.locator('[data-s="route"]').boundingBox())!;
+  const grow = (await page.locator('.plan-grow').boundingBox())!;
+  expect(btn.y).toBeGreaterThan(first.y);
+  expect(btn.y).toBeLessThan(rest.y);
+  expect(btn.y).toBeLessThan(grow.y);
+  // The disclosure stays beside it, and the Wealthsimple questions are one tap away
+  await expect(page.locator('.plan-act p[data-act-open]')).toContainText('This is our referral link');
+  await page.locator('.plan-ws summary').click();
+  await expect(page.locator('.plan-ws')).toContainText('Is my money protected?');
+});
+
+test('no beginner is greeted by a $0 headline, and flexible money is not steered to an RRSP', async ({ page }) => {
+  await page.goto('/');
+  // A student with no income saving for anything: the headline is what goes in, not "$0"
+  await say(page, '#s-income', '0');
+  await page.locator('#s-goal').selectOption('flex');
+  await expect(page.locator('[data-s="title"]')).toContainText('TFSA');
+  await expect(page.locator('[data-s="bigLabel"]')).toHaveText('Into your TFSA each year');
+  await expect(page.locator('[data-s="big"]')).toHaveText('$2,400');
+  // The same student saving for a first home keeps the FHSA deduction for later
+  await page.locator('#s-goal').selectOption('home');
+  await expect(page.locator('[data-s="bigLabel"]')).toHaveText('A deduction you can keep for a later year');
+  await expect(page.locator('[data-s="big"]')).toHaveText('$2,400');
+  // A taxpayer with a flexible goal sees the RRSP only as a closed side question
+  await say(page, '#s-income', '60,000');
+  await page.locator('#s-goal').selectOption('flex');
+  const fold = page.locator('[data-s="extras"] details.extra-fold');
+  await expect(fold.locator('summary')).toHaveText('Could an RRSP lower my tax?');
+  await expect(fold).not.toHaveAttribute('open', '');
+});
+
 test('a saver who is not 18 yet is not told to open a TFSA or put money in now', async ({ page }) => {
   await page.goto('/');
   await page.locator('#s-goal').selectOption('flex');
@@ -351,17 +391,19 @@ test('a saver who is not 18 yet is not told to open a TFSA or put money in now',
   await expect(page.locator('[data-s="roomText"]')).toHaveText('Your TFSA room starts in 2028, the year you turn 18.');
   await expect(page.locator('[data-s="tfsaRoom"]')).toBeHidden(); // it would say the same thing a second time
   await expect(page.locator('[data-s="growLead"]')).toContainText('puts in nothing until 2028');
-  await expect(page.locator('[data-s="route"]')).toContainText('In 2028');
+  await expect(page.locator('[data-s="route"]')).toContainText('From 2028');
   await expect(page.locator('[data-s="route"]')).not.toContainText('$7,000 for 2026');
   await expect(page.locator('[data-s="extras"]')).toContainText('Not 18 yet');
-  // No account can be opened yet, so the referral button is not offered (design review P1)
-  await expect(page.locator('#act-h')).toHaveText('Nothing to open yet');
+  // No account can be opened yet, so the referral button is not offered (design review P1); the first step says when
+  await expect(page.locator('[data-s="routeFirst"]')).toContainText('In 2028');
+  await expect(page.locator('.plan-act')).toBeHidden();
   await expect(page.locator('[data-r-cta]')).toBeHidden();
   await expect(page.locator('.plan-act p[data-act-open]')).toBeHidden(); // the referral sentence leaves with its button
-  await expect(page.locator('.plan-act details')).toBeHidden();
-  // An adult gets the button back, with its disclosure beside it
+  await expect(page.locator('.plan-act details').first()).toBeHidden();
+  await expect(page.locator('.plan-act details').last()).toBeHidden();
+  // An adult gets the button back, under the first step, with its disclosure beside it
   await say(page, '#r-born', '1998');
-  await expect(page.locator('#act-h')).toHaveText('Open the account');
+  await expect(page.locator('.plan-act')).toBeVisible();
   await expect(page.locator('[data-r-cta]')).toBeVisible();
   await expect(page.locator('.plan-act p[data-act-open]')).toBeVisible();
   await expect(page.locator('.plan-act p[data-act-open]')).toContainText('This is our referral link');

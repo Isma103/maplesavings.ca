@@ -38,6 +38,7 @@ const tools = CALCULATORS.filter((c) => c.href !== '/');
 
 const faq = [
   { q: 'I’ve never invested. Where do I start?', a: '<p>Start by deciding what the money is for. Saving for a first home? An FHSA usually comes first. Saving for retirement with a decent income? An RRSP lowers your tax now. Want flexibility, or your income is low? A TFSA. You don’t have to invest right away: you can open the account, keep cash in it, and learn as you go.</p>' },
+  { q: 'Do I need a lot of money to start?', a: '<p>No. You can open the account first and add money when you can, even a small amount. Opening one at Wealthsimple is free, and you can keep it as cash while you learn. The tax rules are the same whether you put in $50 or $5,000.</p>' },
   { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>The amount you put in is subtracted from your income before tax is calculated, so you’re taxed as if you earned less. The saving depends on the tax rate on your last dollars of income. For example, at $60,000 a year in Ontario, putting in $5,000 lowers your ${CURRENT_YEAR} tax by about ${money(ex)}.</p>` },
   { q: 'Is the tax saving the same as a tax refund?', a: '<p>Not exactly. The saving is how much lower your tax bill is. Your refund is the difference between the tax already taken off your pay and what you owe. For most employees, an RRSP or FHSA contribution shows up as a bigger refund when they file.</p>' },
   { q: `What are the deadlines for the ${CURRENT_YEAR} tax year?`, a: `<p>FHSA: <strong>${DEADLINES.fhsa.label}</strong>. RRSP: <strong>${DEADLINES.rrsp.label}</strong>. Your ${CURRENT_YEAR} return is due ${DEADLINES.filing.label}. A TFSA has no deadline.</p>` },
@@ -104,49 +105,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
         <summary>Compare them side by side <span aria-hidden="true" class="chev"></span></summary>
         <AccountCompare />
       </details>
-    </div>
-  </section>
-
-  <section class="section how" aria-labelledby="how-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">How the tax break works</p>
-        <h2 id="how-h">You’re taxed as if you earned less</h2>
-        <p class="lede">Money you put in an RRSP or FHSA comes off your income before tax is worked out. Here’s the Ontario example, step by step.</p>
-      </div>
-      <ol class="flow">
-        <li>
-          <p class="flow-k">You earn</p>
-          <p class="flow-v money">$60,000</p>
-          <div class="ibar" aria-hidden="true"><i style="width:100%"></i></div>
-        </li>
-        <li>
-          <p class="flow-k">You put in</p>
-          <p class="flow-v money">$5,000</p>
-          <div class="ibar" aria-hidden="true"><i style="width:91.67%"></i><b style="width:8.33%"></b></div>
-        </li>
-        <li>
-          <p class="flow-k">You’re taxed on</p>
-          <p class="flow-v money">$55,000</p>
-          <div class="ibar" aria-hidden="true"><i style="width:91.67%"></i></div>
-        </li>
-        <li class="flow-end">
-          <p class="flow-k">Your {CURRENT_YEAR} tax drops by about</p>
-          <p class="flow-v money">{money(ex)}</p>
-          <p class="flow-note">The $5,000 stays yours, invested or as cash.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section start" aria-labelledby="start-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Your first account</p>
-        <h2 id="start-h">Never opened one? Here’s what it looks like</h2>
-        <p class="lede">Four steps, and most of it happens on your phone.</p>
-      </div>
-      <GettingStarted />
     </div>
   </section>
 
@@ -240,19 +198,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .compare-more[open] .chev { transform: rotate(-135deg) translateY(-2px); }
   .compare-more[open] summary { margin-bottom: var(--s4); }
 
-  .how { background: var(--card); border-block: 1px solid var(--line-soft); }
-  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); counter-reset: f; }
-  .flow li { position: relative; display: grid; gap: var(--s2); align-content: start; padding: var(--s5); border-radius: var(--r-lg); background: var(--paper); }
-  .flow li:not(:last-child)::after { content: '→'; position: absolute; right: calc(var(--s4) / -2 - 0.45em); top: 50%; transform: translateY(-50%); z-index: 1; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--card); border: 1px solid var(--line); font-size: 0.9rem; color: var(--ink-2); }
-  .flow-k { font-size: var(--fs-sm); color: var(--ink-3); font-weight: 600; }
-  .flow-v { font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem); line-height: 1; }
-  .ibar { display: flex; height: 12px; border-radius: 99px; background: var(--line-soft); overflow: hidden; margin-top: var(--s2); }
-  .ibar i { display: block; height: 100%; background: var(--ink); }
-  .ibar b { display: block; height: 100%; background: var(--maple); }
-  .flow-end { background: var(--night) !important; color: var(--night-ink); }
-  .flow-end .flow-k { color: var(--night-ink-2); }
-  .flow-end .flow-v { color: var(--night-good); }
-  .flow-note { font-size: var(--fs-sm); color: var(--night-ink-2); }
 
   .tool-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
   .tool { position: relative; height: 100%; display: grid; gap: var(--s2); align-content: start; padding: var(--s5) var(--s5) var(--s6); min-height: 172px; }
@@ -293,8 +238,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     .sun { width: 110px; right: -24px; top: -20px; }
     .hero-copy h1 { max-width: 16ch; }
     .hills { height: min(34%, 300px); }
-    .flow { grid-template-columns: 1fr 1fr; }
-    .flow li:nth-child(2)::after { display: none; }
     .tool-grid { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 760px) {
@@ -312,10 +255,25 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     .tool-grid { grid-template-columns: minmax(0, 1fr); }
     .tool { min-height: 0; }
   }
+  @media (max-width: 760px) {
+    /* Calculators: one row each (dot, name, arrow) */
+    .tool { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--s3); padding: var(--s3) 3rem var(--s3) var(--s4); min-height: 56px; }
+    .tool b { margin-top: 0; font-size: 1.1rem; }
+    .tool span:not(.go):not(.tool-dot) { display: none; }
+    .tool .go { top: 50%; transform: translateY(-50%); right: var(--s4); }
+    .tool:hover .go { transform: translate(4px, -50%); }
+    .tool-grid { gap: var(--s2); }
+    /* Accounts: the band, the tax break and what happens when you take it out; the limits are in the comparison */
+    .acc-band { padding: var(--s4) var(--s4) var(--s3); }
+    .acc-body { padding: var(--s3) var(--s4) var(--s4); }
+    .acc-full { display: none; }
+    .acc dl div:nth-child(3) { display: none; }
+    /* Provinces: two columns of name and figure */
+    .prov-grid { grid-template-columns: 1fr 1fr; }
+    .prov-grid a { min-height: 52px; padding: 0.5rem 0.75rem; font-size: var(--fs-xs); }
+  }
   @media (max-width: 560px) {
     .frame { border-radius: var(--r-lg); margin-inline: calc(var(--gutter) * -0.5); }
-    .flow { grid-template-columns: minmax(0, 1fr); }
-    .flow li::after { display: none !important; }
     .fact { align-items: flex-start; }
   }
 </style>

@@ -63,3 +63,13 @@ export const NAV = [
   { href: '/blog/', label: 'Guides' },
   { href: '/methodology/', label: 'How we calculate' },
 ];
+
+/** Plain answers about Wealthsimple for someone about to open their first account. Every claim is from
+ *  Wealthsimple's published terms (checked December 1, 2026) or CRA rules. Shown in the plan's next steps. */
+export const WEALTHSIMPLE_FAQ: { q: string; a: string }[] = [
+  { q: 'What is Wealthsimple?', a: 'A Canadian online investing company with an app and website. You can open an RRSP, FHSA or TFSA there without visiting a branch.' },
+  { q: 'Is my money protected?', a: 'Investment accounts are held by Wealthsimple Investments Inc., a member of the Canadian Investment Regulatory Organization (CIRO). They’re protected by the Canadian Investor Protection Fund (CIPF), within its limits, if the firm becomes insolvent. CIPF doesn’t cover investment losses, and crypto isn’t covered.' },
+  { q: 'Do I need a lot of money or investing experience?', a: 'No. There’s no fee to open an account, you choose how much to add, and you can keep it as cash while you learn. If you want help, a managed portfolio picks and manages the investments for you, for a yearly management fee.' },
+  { q: 'How does the $25 bonus work?', a: `If you’re new to Wealthsimple, sign up through our link and deposit or transfer at least $${REFERRAL.minDeposit} from outside Wealthsimple within ${REFERRAL.fundingDays} days, you and MapleSavings each get $${REFERRAL.bonus}. It’s paid into a Wealthsimple chequing account and has to stay for 180 days. Wealthsimple’s terms apply and can change.` },
+  { q: 'Do I have to use Wealthsimple?', a: 'No. Every bank and most investing apps offer RRSPs, FHSAs and TFSAs, and the tax savings are the same wherever you open one. We point to Wealthsimple because it’s simple to start online, and we say clearly that we earn a referral bonus.' },
+];
