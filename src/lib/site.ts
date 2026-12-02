@@ -7,6 +7,11 @@ export const SITE = {
   contactEmail: 'contact.maplesavings@gmail.com',
 };
 
+/** Colour worlds (see src/styles/global.css). One per account, maple for tax tools, paper for reading. */
+export type World = 'sun' | 'pine' | 'lake' | 'maple' | 'paper';
+/** The field colour of each world, for <meta name="theme-color">. Keep in step with global.css. */
+export const WORLD_COLOURS: Record<World, string> = { sun: '#f8c230', pine: '#136a4c', lake: '#2457c5', maple: '#c03820', paper: '#f6f5f1' };
+
 /** The owner's verified Wealthsimple referral link. Keep rel="sponsored". */
 export const REFERRAL = {
   href: 'https://www.wealthsimple.com/invite/E7IMSP',
@@ -22,6 +27,16 @@ export const REFERRAL = {
 /** One-line referral terms shown under every referral button. Source: REFERRAL.termsUrl. */
 export const REFERRAL_FINE_PRINT = `Referral link. If you’re new to Wealthsimple, you and MapleSavings each get $${REFERRAL.bonus} after you deposit $${REFERRAL.minDeposit} or more from outside Wealthsimple within ${REFERRAL.fundingDays} days. It’s paid into a Wealthsimple chequing account and must stay there ${REFERRAL.holdDays} days. Opening is free; managed portfolios charge a yearly fee.`;
 
+/** The same terms in two parts: the sentence everyone should read before the click, then the conditions. */
+export const REFERRAL_LEAD = `This is our referral link. If you’re new to Wealthsimple and deposit $${REFERRAL.minDeposit} or more within ${REFERRAL.fundingDays} days, you and MapleSavings each get $${REFERRAL.bonus}.`;
+export const REFERRAL_CONDITIONS = [
+  'You need to be new to Wealthsimple, a Canadian resident and the age of majority in your province.',
+  `The $${REFERRAL.minDeposit} has to come from outside Wealthsimple, within ${REFERRAL.fundingDays} days of signing up.`,
+  `The $${REFERRAL.bonus} is paid into a Wealthsimple chequing account and has to stay there for ${REFERRAL.holdDays} days.`,
+  'Opening an account is free. Managed portfolios charge a yearly management fee.',
+  'The bonus doesn’t change your tax saving, which is the same at any bank or investing app.',
+];
+
 export const DISCLOSURE_SHORT =
   'MapleSavings earns a referral bonus if you open a Wealthsimple account through our link. It costs you nothing and never changes a calculation.';
 
@@ -33,17 +48,17 @@ export const PROVINCE_SLUGS: Record<Province, string> = {
 export const PROVINCE_LINKS = PROVINCES.map((code) => ({ code, name: PROVINCE_NAMES[code], href: `/${PROVINCE_SLUGS[code]}/` }));
 
 export const CALCULATORS = [
-  { href: '/', name: 'RRSP + FHSA tax savings', short: 'Tax savings', tag: 'maple', blurb: 'See what this year’s contributions take off your tax bill, bracket by bracket.' },
-  { href: '/rrsp-calculator/', name: 'RRSP calculator', short: 'RRSP', tag: 'rrsp', blurb: 'Your RRSP deduction limit, tax refund and the cost of each contribution after tax.' },
-  { href: '/fhsa-calculator/', name: 'FHSA calculator', short: 'FHSA', tag: 'fhsa', blurb: 'Contribution room, carry-forward and the tax your FHSA deduction saves.' },
-  { href: '/take-home-pay/', name: 'Take-home pay', short: 'Take-home pay', tag: 'maple', blurb: 'Net pay after tax, CPP or QPP, EI and QPIP, per year, month and pay cheque.' },
-  { href: '/tax-refund/', name: 'Tax refund estimator', short: 'Tax refund', tag: 'maple', blurb: 'Estimate your refund or balance owing with income, deductions and credits.' },
-  { href: '/capital-gains/', name: 'Capital gains tax', short: 'Capital gains', tag: 'tfsa', blurb: 'Tax on a gain from stocks, ETFs, crypto or property at the 50% inclusion rate.' },
-  { href: '/investment-calculator/', name: 'Investment growth', short: 'Investment growth', tag: 'tfsa', blurb: 'Compound growth with regular contributions, and what a target takes.' },
+  { href: '/', name: 'Your savings plan', short: 'Savings plan', tag: 'maple', blurb: 'One sentence about you: which account to use first, and what it does to your tax.' },
+  { href: '/rrsp-calculator/', name: 'RRSP calculator', short: 'RRSP', tag: 'rrsp', blurb: 'What an RRSP contribution takes off your tax, and how much room you have.' },
+  { href: '/fhsa-calculator/', name: 'FHSA calculator', short: 'FHSA', tag: 'fhsa', blurb: 'Your FHSA room with carry-forward, and the tax your contribution saves.' },
+  { href: '/take-home-pay/', name: 'Take-home pay', short: 'Take-home pay', tag: 'maple', blurb: 'What lands in your account after tax, CPP or QPP and EI, per year, month and pay cheque.' },
+  { href: '/tax-refund/', name: 'Tax refund estimator', short: 'Tax refund', tag: 'maple', blurb: 'Whether you get money back or owe, from what’s on your slips.' },
+  { href: '/capital-gains/', name: 'Capital gains tax', short: 'Capital gains', tag: 'maple', blurb: 'Tax on a gain from stocks, ETFs, crypto or property.' },
+  { href: '/investment-calculator/', name: 'Investment growth', short: 'Investment growth', tag: 'tfsa', blurb: 'What regular savings could grow into, or what a goal takes.' },
 ] as const;
 
 export const NAV = [
-  { href: '/#which-account', label: 'Which account?' },
+  { href: '/#which-account', label: 'The three accounts' },
   { href: '/blog/', label: 'Guides' },
   { href: '/methodology/', label: 'How we calculate' },
 ];

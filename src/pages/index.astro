@@ -1,282 +1,203 @@
 ---
 import Base from '../layouts/Base.astro';
-import PlanBuilder from '../components/PlanBuilder.astro';
+import Planner from '../components/Planner.astro';
 import GettingStarted from '../components/GettingStarted.astro';
-import AccountCompare from '../components/AccountCompare.astro';
 import Faq from '../components/Faq.astro';
-import CtaBand from '../components/CtaBand.astro';
 import { PROVINCE_LINKS, CALCULATORS } from '../lib/site';
-import { deductionSavings, type Province } from '../lib/tax/engine';
+import { calculateTax, deductionSavings, type Province } from '../lib/tax/engine';
 import { DEADLINES, PARAMS, CURRENT_YEAR } from '../lib/tax/params';
 
 const L = PARAMS[CURRENT_YEAR].limits;
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
-const at60 = PROVINCE_LINKS.map((p) => ({ ...p, save: deductionSavings({ year: CURRENT_YEAR, province: p.code as Province, employmentIncome: 60000 }, 5000) }));
-const ex = deductionSavings({ year: CURRENT_YEAR, province: 'ON', employmentIncome: 60000 }, 5000);
-const maxSave = Math.max(...at60.map((p) => p.save));
+// The worked example (hand-checked in tests/plan.test.ts): $5,000 at $60,000 in Ontario.
+const exBefore = Math.round(calculateTax({ year: CURRENT_YEAR, province: 'ON', employmentIncome: 60000 }).incomeTax);
+const ex = Math.round(deductionSavings({ year: CURRENT_YEAR, province: 'ON', employmentIncome: 60000 }, 5000));
+const at60 = PROVINCE_LINKS
+  .map((p) => ({ ...p, save: Math.round(deductionSavings({ year: CURRENT_YEAR, province: p.code as Province, employmentIncome: 60000 }, 5000)) }))
+  .sort((a, b) => b.save - a.save);
+const maxSave = at60[0].save;
 
 const accounts = [
-  { id: 'fhsa', name: 'FHSA', full: 'First Home Savings Account', one: 'For your first home', facts: [['Tax break today', 'Yes'], ['Taking it out', 'Tax-free for a first home'], [`${CURRENT_YEAR} limit`, `${money(L.fhsaAnnual)} a year, ${money(L.fhsaLifetime)} in total`]], href: '/fhsa-calculator/', link: 'FHSA calculator' },
-  { id: 'rrsp', name: 'RRSP', full: 'Registered Retirement Savings Plan', one: 'For retirement', facts: [['Tax break today', 'Yes'], ['Taking it out', 'Taxed, usually at a lower rate later'], [`${CURRENT_YEAR} limit`, `18% of last year’s income, up to ${money(L.rrspDollar)}`]], href: '/rrsp-calculator/', link: 'RRSP calculator' },
-  { id: 'tfsa', name: 'TFSA', full: 'Tax-Free Savings Account', one: 'For anything', facts: [['Tax break today', 'No'], ['Taking it out', 'Tax-free, any time, for anything'], [`${CURRENT_YEAR} limit`, `${money(L.tfsa)}, plus unused room`]], href: '/investment-calculator/', link: 'Growth calculator' },
+  { id: 'fhsa', letter: 'F', name: 'FHSA', full: 'First Home Savings Account', one: 'For your first home', facts: [['When you put money in', 'It lowers your income tax'], ['When you take it out', 'No tax, for a first home'], ['How much', `${money(L.fhsaAnnual)} a year, ${money(L.fhsaLifetime)} in total`], [`To count for ${CURRENT_YEAR}`, `In by ${DEADLINES.fhsa.label}`]], href: '/fhsa-calculator/', link: 'FHSA calculator' },
+  { id: 'rrsp', letter: 'R', name: 'RRSP', full: 'Registered Retirement Savings Plan', one: 'For retirement', facts: [['When you put money in', 'It lowers your income tax'], ['When you take it out', 'Taxed as income, usually at a lower rate'], ['How much', `18% of last year’s income, up to ${money(L.rrspDollar)}`], [`To count for ${CURRENT_YEAR}`, `In by ${DEADLINES.rrsp.label}`]], href: '/rrsp-calculator/', link: 'RRSP calculator' },
+  { id: 'tfsa', letter: 'T', name: 'TFSA', full: 'Tax-Free Savings Account', one: 'For anything', facts: [['When you put money in', 'No tax break'], ['When you take it out', 'No tax, any time, for anything'], ['How much', `${money(L.tfsa)} for ${CURRENT_YEAR}, plus room you haven’t used`], [`To count for ${CURRENT_YEAR}`, 'No deadline']], href: '/investment-calculator/', link: 'Growth calculator' },
 ];
 const tools = CALCULATORS.filter((c) => c.href !== '/');
+const letter = { rrsp: 'R', fhsa: 'F', tfsa: 'T', maple: '' } as const;
 
 const faq = [
-  { q: 'I’ve never invested. Where do I start?', a: '<p>Start by deciding what the money is for. Saving for a first home? An FHSA usually comes first. Saving for retirement with a decent income? An RRSP lowers your tax now. Want flexibility, or your income is low? A TFSA. You don’t have to invest right away: you can open the account, keep cash in it, and learn as you go.</p>' },
-  { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>The amount you put in is subtracted from your income before tax is calculated, so you’re taxed as if you earned less. The saving depends on the tax rate on your last dollars of income. For example, at $60,000 a year in Ontario, putting in $5,000 lowers your ${CURRENT_YEAR} tax by about ${money(ex)}.</p>` },
+  { q: 'I’ve never invested. Where do I start?', a: '<p>Start with what the money is for. Saving for a first home? An FHSA usually comes first. Saving for retirement on a decent income? An RRSP lowers your tax now. Want flexibility, or your income is low? A TFSA. You don’t have to invest right away: you can open the account, keep cash in it, and learn as you go.</p>' },
+  { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>The amount you put in is subtracted from your income before tax is worked out, so you’re taxed as if you earned less. The saving depends on the tax rate on your last dollars of income. For example, at $60,000 a year in Ontario, putting in $5,000 lowers your ${CURRENT_YEAR} tax by about ${money(ex)}.</p>` },
   { q: 'Is the tax saving the same as a tax refund?', a: '<p>Not exactly. The saving is how much lower your tax bill is. Your refund is the difference between the tax already taken off your pay and what you owe. For most employees, an RRSP or FHSA contribution shows up as a bigger refund when they file.</p>' },
   { q: `What are the deadlines for the ${CURRENT_YEAR} tax year?`, a: `<p>FHSA: <strong>${DEADLINES.fhsa.label}</strong>. RRSP: <strong>${DEADLINES.rrsp.label}</strong>. Your ${CURRENT_YEAR} return is due ${DEADLINES.filing.label}. A TFSA has no deadline.</p>` },
   { q: 'Do I need to open an account with you?', a: '<p>No. MapleSavings is a free set of calculators; you never need an account to use them. You can open an RRSP, FHSA or TFSA at any bank or investing app. We suggest Wealthsimple because it’s easy to start online, and we earn a referral bonus if you use our link.</p>' },
   { q: 'Does MapleSavings see my income?', a: '<p>No. Every calculation runs on your device and nothing you type is sent anywhere. We don’t use cookies or ad trackers.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'MapleSavings tax savings calculator', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', url: 'https://maplesavings.ca/', offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } };
+const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'MapleSavings savings plan and tax savings calculator', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', url: 'https://maplesavings.ca/', offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } };
 ---
 <Base
   title="FHSA & RRSP Tax Savings Calculator Canada 2026"
   description="See in a minute which account fits you (FHSA, RRSP or TFSA) and how much less tax you could pay in 2026. Free, private and beginner-friendly, for every province."
   schema={[faqSchema, appSchema]}
+  world="sun"
 >
-  <section class="hero" id="estimate">
-    <div class="wrap">
-      <div class="frame">
-        <div class="scene" aria-hidden="true">
-          <span class="sun"></span>
-          <svg class="hills" viewBox="0 0 1440 420" preserveAspectRatio="none">
-            <path class="h1" d="M0 190 C220 120 420 230 700 160 S1160 70 1440 150 V420 H0Z" />
-            <path class="h2" d="M0 260 C260 190 520 300 860 236 S1240 200 1440 240 V420 H0Z" />
-            <path class="h3" d="M0 320 C300 270 640 350 980 306 S1320 290 1440 310 V420 H0Z" />
-            <path class="h4" d="M0 376 C360 344 760 400 1100 366 S1360 360 1440 368 V420 H0Z" />
-          </svg>
-        </div>
-        <div class="hero-grid">
-          <div class="hero-copy" data-enter>
-            <p class="trust"><span>Free</span><span>No sign-up</span><span>Private: it runs on your device</span></p>
-            <h1>Your first money plan, in plain English.</h1>
-            <p class="lede">Free calculators for Canadians who have never invested. Answer a few quick questions to see which account fits you and how much less tax you could pay this year.</p>
-            <p class="fact"><span class="fact-num">{money(ex)}</span><span>less {CURRENT_YEAR} income tax when someone earning $60,000 in Ontario puts $5,000 in an RRSP or FHSA.</span></p>
-          </div>
-          <div class="hero-tool" data-enter><PlanBuilder /></div>
-        </div>
+  <Planner />
+
+  <section class="section sunk how" aria-labelledby="how-h">
+    <div class="wrap how-grid">
+      <div class="sec-head">
+        <h2 id="how-h">How putting money in lowers your tax</h2>
+        <p class="lede">What you put in an FHSA or RRSP comes off your income before tax is worked out. You’re taxed as if you earned less, and the dollars that come off are the ones taxed the most.</p>
       </div>
+      <figure class="cut" data-cut>
+        <div class="cut-bar" aria-hidden="true">
+          <span class="cut-kept"><b>$55,000</b> still taxed</span>
+          <span class="cut-off"><b>$5,000</b></span>
+        </div>
+        <p class="cut-key" aria-hidden="true"><span>$0</span><span>You earn $60,000 and put $5,000 in</span></p>
+        <figcaption>
+          <dl class="sum">
+            <div class="sum-row"><dt>Income tax on $60,000 in Ontario</dt><dd>{money(exBefore)}</dd></div>
+            <div class="sum-row"><dt>Income tax on $55,000</dt><dd>{money(exBefore - ex)}</dd></div>
+            <div class="sum-row is-total is-mark"><dt>Less tax for {CURRENT_YEAR}</dt><dd>{money(ex)}</dd></div>
+          </dl>
+          <p class="small muted">The $5,000 is still yours, in your account. A TFSA works the other way round: no tax break going in, no tax coming out.</p>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
   <section class="section accounts" id="which-account" aria-labelledby="accounts-h">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">The three accounts</p>
-        <h2 id="accounts-h">Three accounts, in plain English</h2>
-        <p class="lede">Each is a savings account with a tax advantage. You can hold cash or investments in any of them, and open them at any bank or investing app.</p>
+        <h2 id="accounts-h">The three accounts, side by side</h2>
+        <p class="lede">Each one is a savings account with a tax advantage. You can hold cash or investments in any of them, and open them at any bank or investing app.</p>
       </div>
       <ul class="acc-grid">
         {accounts.map((a) => (
           <li class={`acc acc-${a.id}`}>
-            <div class="acc-band"><span class="acc-name">{a.name}</span><span class="acc-one">{a.one}</span></div>
-            <div class="acc-body">
+            <div class="acc-head">
+              <p class="acc-name"><span class="acc-code">{a.name}</span></p>
+              <p class="acc-one">{a.one}</p>
               <p class="acc-full">{a.full}</p>
-              <dl>
-                {a.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-              </dl>
-              <a class="link-arrow" href={a.href}>{a.link}</a>
             </div>
+            {a.facts.map(([k, val]) => <div class="acc-fact"><p class="acc-k">{k}</p><p class="acc-v">{val}</p></div>)}
+            <a class="link-arrow" href={a.href}>{a.link}</a>
           </li>
         ))}
       </ul>
-      <details class="compare-more">
-        <summary>Compare them side by side <span aria-hidden="true" class="chev"></span></summary>
-        <AccountCompare />
-      </details>
     </div>
   </section>
 
-  <section class="section how" aria-labelledby="how-h">
+  <section class="section sunk start" aria-labelledby="start-h">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">How the tax break works</p>
-        <h2 id="how-h">You’re taxed as if you earned less</h2>
-        <p class="lede">Money you put in an RRSP or FHSA comes off your income before tax is worked out. Here’s the Ontario example, step by step.</p>
-      </div>
-      <ol class="flow">
-        <li>
-          <p class="flow-k">You earn</p>
-          <p class="flow-v money">$60,000</p>
-          <div class="ibar" aria-hidden="true"><i style="width:100%"></i></div>
-        </li>
-        <li>
-          <p class="flow-k">You put in</p>
-          <p class="flow-v money">$5,000</p>
-          <div class="ibar" aria-hidden="true"><i style="width:91.67%"></i><b style="width:8.33%"></b></div>
-        </li>
-        <li>
-          <p class="flow-k">You’re taxed on</p>
-          <p class="flow-v money">$55,000</p>
-          <div class="ibar" aria-hidden="true"><i style="width:91.67%"></i></div>
-        </li>
-        <li class="flow-end">
-          <p class="flow-k">Your {CURRENT_YEAR} tax drops by about</p>
-          <p class="flow-v money">{money(ex)}</p>
-          <p class="flow-note">The $5,000 stays yours, invested or as cash.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section start" aria-labelledby="start-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Your first account</p>
-        <h2 id="start-h">Never opened one? Here’s what it looks like</h2>
-        <p class="lede">Four steps, and most of it happens on your phone.</p>
+        <h2 id="start-h">Never opened an account like this?</h2>
+        <p class="lede">It takes a few minutes online, and you don’t have to invest on day one. The questions people ask before their first one:</p>
       </div>
       <GettingStarted />
     </div>
   </section>
 
-  <section class="section tools" aria-labelledby="tools-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Calculators</p>
-        <h2 id="tools-h">A calculator for each money question</h2>
+  <section class="section more" aria-labelledby="tools-h">
+    <div class="wrap more-grid">
+      <div>
+        <h2 id="tools-h">More to work out</h2>
+        <ul class="tool-list">
+          {tools.map((t) => (
+            <li><a href={t.href}>
+              <span class={`bullet bullet-${t.tag}`} aria-hidden="true">{letter[t.tag]}</span>
+              <span><b>{t.name}</b><small>{t.blurb}</small></span>
+            </a></li>
+          ))}
+        </ul>
       </div>
-      <ul class="tool-grid">
-        {tools.map((t) => (
-          <li><a class="card card-link tool" href={t.href}>
-            <span class={`tool-dot mdot-${t.tag}`} aria-hidden="true"></span>
-            <b>{t.name}</b>
-            <span>{t.blurb}</span>
-            <span class="go" aria-hidden="true">→</span>
-          </a></li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section-tight provinces" aria-labelledby="prov-h">
-    <div class="wrap">
-      <div class="prov-head">
+      <div>
         <h2 id="prov-h">What $5,000 saves where you live</h2>
-        <p class="muted">Tax saved in {CURRENT_YEAR} by putting $5,000 in an RRSP or FHSA on a $60,000 salary. Pick your province for its full calculator.</p>
+        <p class="muted small prov-note">Less {CURRENT_YEAR} income tax from putting $5,000 in an RRSP or FHSA on a $60,000 salary. Pick yours for its full calculator.</p>
+        <ol class="prov-list">
+          {at60.map((p) => (
+            <li><a href={p.href}>
+              <span class="pn">{p.name}</span>
+              <span class="pbar" aria-hidden="true"><i style={`width:${(p.save / maxSave) * 100}%`}></i></span>
+              <b class="num">{money(p.save)}</b>
+            </a></li>
+          ))}
+        </ol>
       </div>
-      <ul class="prov-grid">
-        {at60.map((p) => (
-          <li><a href={p.href}>
-            <span class="pn">{p.name}</span>
-            <b class="num">{money(p.save)}</b>
-            <span class="pbar" aria-hidden="true"><i style={`width:${(p.save / maxSave) * 100}%`}></i></span>
-          </a></li>
-        ))}
-      </ul>
     </div>
   </section>
 
-  <section class="section" aria-label="Frequently asked questions">
+  <section class="section sunk" aria-label="Frequently asked questions">
     <div class="wrap"><Faq items={faq} title="Good questions to ask" /></div>
   </section>
-
-  <CtaBand title="Ready when you are" body="Open an FHSA, RRSP or TFSA online in a few minutes, keep it as cash while you learn, and claim the tax break when you file." />
 </Base>
 
+<script>
+  // The one bar on this page that moves: the slice you put in lifts off the income you're taxed on.
+  const cut = document.querySelector<HTMLElement>('[data-cut]');
+  if (cut && 'IntersectionObserver' in window) {
+    cut.classList.add('armed');
+    new IntersectionObserver((entries, io) => {
+      if (entries.some((e) => e.isIntersecting)) { cut.classList.add('in'); io.disconnect(); }
+    }, { threshold: 0.5 }).observe(cut);
+  }
+</script>
+
 <style>
-  .hero { padding-block: var(--s3) var(--s6); }
-  .frame { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-xl); background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 62%); padding: clamp(1.5rem, 0.8rem + 3.2vw, 4rem); padding-bottom: clamp(2rem, 1rem + 4vw, 5rem); }
-  .scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  .sun { position: absolute; width: clamp(120px, 14vw, 200px); aspect-ratio: 1; right: 8%; top: 10%; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #ffd79a, #f4a65a 70%); opacity: 0.7; filter: blur(0.5px); animation: sun-rise 1400ms var(--ease-out) both; }
-  .hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 58%; }
-  .hills path { transform-box: fill-box; animation: hill-rise 1100ms var(--ease-out) both; }
-  .h1 { fill: var(--hill-1); animation-delay: 80ms !important; }
-  .h2 { fill: var(--hill-2); animation-delay: 160ms !important; }
-  .h3 { fill: var(--hill-3); animation-delay: 240ms !important; }
-  .h4 { fill: var(--hill-4); animation-delay: 320ms !important; }
-  @keyframes hill-rise { from { transform: translateY(40%); } to { transform: none; } }
-  @keyframes sun-rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 0.7; } }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: clamp(1.5rem, 1rem + 3vw, 4.5rem); align-items: start; }
-  .hero-copy { display: grid; gap: var(--s5); padding-top: clamp(0.5rem, 0rem + 2.5vw, 3rem); position: sticky; top: 96px; }
-  .hero-copy h1 { max-width: 13ch; }
-  .trust { display: flex; flex-wrap: wrap; gap: var(--s2); font-size: var(--fs-xs); font-weight: 650; color: var(--ink-2); }
-  .trust span { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem 0.35rem 0.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.7); }
-  .trust span::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat; }
-  .hero-copy .lede { max-width: 46ch; }
-  .fact { display: flex; gap: var(--s4); align-items: center; max-width: 30rem; padding: var(--s3) var(--s4); border-radius: var(--r-md); background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(6px); font-size: var(--fs-sm); color: var(--ink-2); }
-  .fact-num { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; letter-spacing: -0.04em; color: var(--maple-ink); line-height: 1; }
-  .hero-tool { scroll-margin-top: 90px; }
+  .how-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 1rem + 3vw, 4.5rem); align-items: center; }
+  .how .sec-head { margin-bottom: 0; }
+  .cut { margin: 0; display: grid; gap: var(--s3); }
+  .cut-bar { display: flex; gap: 4px; height: 76px; align-items: stretch; }
+  .cut-kept { flex: 55 0 0; display: flex; align-items: center; padding-inline: var(--s4); background: var(--ink); color: #fff; border-radius: var(--r-1) 0 0 var(--r-1); font-size: var(--fs-sm); white-space: nowrap; gap: 0.4em; min-width: 0; }
+  .cut-off { flex: 5 0 0; min-width: 4.6rem; display: grid; place-items: center; background: var(--sun); color: var(--ink); border-radius: 0 var(--r-1) var(--r-1) 0; box-shadow: inset 0 0 0 2px var(--ink); font-size: var(--fs-sm); transition: transform 700ms var(--ease-out) 150ms; }
+  .cut-bar b { font-weight: 750; font-size: 1.05rem; font-variant-numeric: tabular-nums lining-nums; }
+  .cut.armed .cut-off { transform: none; }
+  .cut.armed.in .cut-off, .cut:not(.armed) .cut-off { transform: translateY(-14px) rotate(3deg); }
+  .cut-key { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--ink-3); font-weight: 600; }
+  .cut figcaption { display: grid; gap: var(--s3); margin-top: var(--s3); }
 
-  .acc-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
-  .acc { border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line-soft); overflow: hidden; display: grid; grid-template-rows: auto 1fr; transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease); }
-  .acc:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
-  .acc-band { padding: var(--s5) var(--s5) var(--s4); display: grid; gap: var(--s1); }
-  .acc-fhsa .acc-band { background: var(--fhsa-tint); } .acc-rrsp .acc-band { background: var(--rrsp-tint); } .acc-tfsa .acc-band { background: var(--tfsa-tint); }
-  .acc-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.4rem, 2rem + 1.5vw, 3.2rem); letter-spacing: -0.045em; line-height: 1; }
-  .acc-fhsa .acc-name { color: var(--fhsa-ink); } .acc-rrsp .acc-name { color: var(--rrsp-ink); } .acc-tfsa .acc-name { color: var(--tfsa-ink); }
-  .acc-one { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; letter-spacing: -0.025em; }
-  .acc-body { padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s3); align-content: start; }
-  .acc-full { font-size: var(--fs-sm); color: var(--ink-3); font-weight: 550; }
-  .acc dl { margin: 0; display: grid; }
-  .acc dl div { display: grid; gap: 1px; padding: 0.7rem 0; border-top: 1px solid var(--line-soft); }
-  .acc dt { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 600; }
-  .acc dd { margin: 0; font-weight: 600; font-size: var(--fs-sm); }
-  .compare-more { margin-top: var(--s5); }
-  .compare-more summary { cursor: pointer; font-weight: 650; min-height: 48px; display: inline-flex; gap: var(--s2); align-items: center; padding: 0 1.25rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); transition: border-color 140ms var(--ease); list-style: none; }
-  .compare-more summary::-webkit-details-marker { display: none; }
-  .compare-more summary:hover { border-color: var(--ink); }
-  .chev { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 200ms var(--ease-out); }
-  .compare-more[open] .chev { transform: rotate(-135deg) translateY(-2px); }
-  .compare-more[open] summary { margin-bottom: var(--s4); }
+  .acc-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto repeat(4, auto) auto; column-gap: var(--s5); }
+  .acc { display: grid; grid-row: span 6; grid-template-rows: subgrid; }
+  .acc-head { padding: var(--s5); border-radius: var(--r-3); display: grid; gap: var(--s1); align-content: start; margin-bottom: var(--s2); }
+  .acc-fhsa .acc-head { background: var(--sun); color: var(--ink); }
+  .acc-rrsp .acc-head { background: var(--pine); color: #fff; }
+  .acc-tfsa .acc-head { background: var(--lake); color: #fff; }
+  .acc-code { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.4rem, 1.8rem + 2.2vw, 3.6rem); letter-spacing: -0.03em; line-height: 1; }
+  .acc-one { font-family: var(--font-display); font-weight: 520; font-size: 1.3rem; letter-spacing: -0.015em; }
+  .acc-full { font-size: var(--fs-sm); opacity: 0.92; }
+  .acc-fact { padding: 0.8rem var(--s2); border-bottom: 1px solid var(--line); display: grid; gap: 2px; align-content: start; }
+  .acc-k { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 600; }
+  .acc-v { font-weight: 650; }
+  .acc .link-arrow { padding-inline: var(--s2); margin-top: var(--s2); justify-self: start; }
 
-  .how { background: var(--card); border-block: 1px solid var(--line-soft); }
-  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); counter-reset: f; }
-  .flow li { position: relative; display: grid; gap: var(--s2); align-content: start; padding: var(--s5); border-radius: var(--r-lg); background: var(--paper); }
-  .flow li:not(:last-child)::after { content: '→'; position: absolute; right: calc(var(--s4) / -2 - 0.45em); top: 50%; transform: translateY(-50%); z-index: 1; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--card); border: 1px solid var(--line); font-size: 0.9rem; color: var(--ink-2); }
-  .flow-k { font-size: var(--fs-sm); color: var(--ink-3); font-weight: 600; }
-  .flow-v { font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem); line-height: 1; }
-  .ibar { display: flex; height: 12px; border-radius: 99px; background: var(--line-soft); overflow: hidden; margin-top: var(--s2); }
-  .ibar i { display: block; height: 100%; background: var(--ink); }
-  .ibar b { display: block; height: 100%; background: var(--maple); }
-  .flow-end { background: var(--night) !important; color: var(--night-ink); }
-  .flow-end .flow-k { color: var(--night-ink-2); }
-  .flow-end .flow-v { color: var(--night-good); }
-  .flow-note { font-size: var(--fs-sm); color: var(--night-ink-2); }
+  .more-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
+  .more h2 { font-size: var(--fs-xl); margin-bottom: var(--s4); }
+  .tool-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .tool-list a { display: flex; gap: var(--s3); align-items: flex-start; padding: 0.9rem var(--s2); border-bottom: 1px solid var(--line); text-decoration: none; transition: background-color 140ms var(--ease); }
+  .tool-list a:hover { background: var(--paper-2); }
+  .tool-list b { display: block; font-weight: 650; }
+  .tool-list small { display: block; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.45; }
+  .tool-list .bullet { margin-top: 0.15rem; font-size: 0.7rem; }
+  .tool-list .bullet-maple { width: 0.6rem; height: 0.6rem; margin: 0.5rem 0.33rem 0; }
+  .prov-note { margin-top: calc(-1 * var(--s2)); margin-bottom: var(--s3); max-width: 52ch; }
+  .prov-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .prov-list a { display: grid; grid-template-columns: minmax(0, 11.5rem) minmax(2rem, 1fr) 3.6rem; align-items: center; gap: var(--s3); min-height: 44px; padding: 0.25rem var(--s2); border-bottom: 1px solid var(--line-soft); text-decoration: none; font-size: var(--fs-sm); font-weight: 550; transition: background-color 140ms var(--ease); }
+  .prov-list a:hover { background: var(--paper-2); }
+  .prov-list b { font-weight: 700; text-align: right; }
+  .pbar { height: 10px; background: var(--paper-3); border-radius: 2px; overflow: hidden; }
+  .pbar i { display: block; height: 100%; background: var(--ink); }
+  .prov-list a:hover .pbar i { background: var(--maple); }
 
-  .tool-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
-  .tool { position: relative; height: 100%; display: grid; gap: var(--s2); align-content: start; padding: var(--s5) var(--s5) var(--s6); min-height: 172px; }
-  .tool b { font-family: var(--font-display); font-weight: 650; font-size: 1.4rem; letter-spacing: -0.03em; line-height: 1.15; margin-top: var(--s2); }
-  .tool span:not(.go):not(.tool-dot) { color: var(--ink-3); font-size: var(--fs-sm); max-width: 34ch; }
-  .tool-dot { width: 12px; height: 12px; border-radius: 50%; }
-  .mdot-maple { background: var(--maple); } .mdot-rrsp { background: var(--rrsp); } .mdot-fhsa { background: var(--fhsa); } .mdot-tfsa { background: var(--tfsa); }
-  .tool .go { position: absolute; right: var(--s5); top: var(--s5); font-size: 1.25rem; color: var(--ink-3); transition: transform 200ms var(--ease-out), color 160ms var(--ease); }
-  .tool:hover .go { transform: translateX(4px); color: var(--maple-ink); }
-
-  .provinces { background: var(--paper-sunk); border-radius: var(--r-xl); margin-inline: clamp(0rem, -0.5rem + 1.5vw, 1rem); }
-  .prov-head { display: grid; gap: var(--s2); max-width: 70ch; }
-  .prov-head h2 { font-size: var(--fs-xl); }
-  .prov-grid { list-style: none; margin: var(--s5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--s2); }
-  .prov-grid a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s1) var(--s3); min-height: 60px; padding: 0.6rem 1rem; border-radius: var(--r-md); background: var(--card); text-decoration: none; color: var(--ink); font-weight: 550; font-size: var(--fs-sm); border: 1.5px solid transparent; transition: border-color 140ms var(--ease), transform 200ms var(--ease-out); }
-  .prov-grid a:hover { border-color: var(--ink); transform: translateY(-2px); color: var(--ink); }
-  .prov-grid b { font-weight: 700; }
-  .pbar { grid-column: 1 / -1; height: 4px; border-radius: 99px; background: var(--paper-sunk); overflow: hidden; }
-  .pbar i { display: block; height: 100%; background: var(--maple); border-radius: 99px; }
-
-  @media (max-width: 1020px) {
-    .hero-grid { grid-template-columns: minmax(0, 1fr); }
-    .hero-copy { position: static; }
-    .fact { display: none; }
-    .sun { width: 110px; right: -24px; top: -20px; }
-    .hero-copy h1 { max-width: 16ch; }
-    .hills { height: 34%; }
-    .flow { grid-template-columns: 1fr 1fr; }
-    .flow li:nth-child(2)::after { display: none; }
-    .tool-grid { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) {
+    .how-grid, .more-grid { grid-template-columns: minmax(0, 1fr); }
+    .acc-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: var(--s6); }
+    .acc { grid-row: auto; grid-template-rows: none; }
   }
-  @media (max-width: 760px) {
-    .acc-grid { grid-template-columns: minmax(0, 1fr); }
-    .tool-grid { grid-template-columns: minmax(0, 1fr); }
-    .tool { min-height: 0; }
+  @media (max-width: 480px) {
+    .cut-kept { font-size: var(--fs-xs); padding-inline: var(--s3); }
+    .prov-list a { grid-template-columns: minmax(0, 8.4rem) minmax(1.5rem, 1fr) 3.4rem; }
   }
-  @media (max-width: 560px) {
-    .frame { border-radius: var(--r-lg); margin-inline: calc(var(--gutter) * -0.5); }
-    .flow { grid-template-columns: minmax(0, 1fr); }
-    .flow li::after { display: none !important; }
-    .fact { align-items: flex-start; }
-  }
+  @media (prefers-reduced-motion: reduce) { .cut .cut-off { transform: translateY(-14px) rotate(3deg) !important; } }
 </style>

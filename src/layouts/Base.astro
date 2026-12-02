@@ -2,10 +2,10 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE } from '../lib/site';
+import { SITE, WORLD_COLOURS, type World } from '../lib/site';
 // Preload the two Latin font files every page paints first (headline + body), so text doesn't swap late.
-import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
-import textFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import displayFont from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
+import textFont from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -14,8 +14,10 @@ interface Props {
   schema?: object[];
   ogImage?: string;
   noindex?: boolean;
+  /** The colour world of the page: the account it is about, maple for tax tools, paper for reading. */
+  world?: World;
 }
-const { title, description, schema = [], ogImage = '/og-image.png', noindex = false } = Astro.props;
+const { title, description, schema = [], ogImage = '/og-image.png', noindex = false, world = 'paper' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const fullTitle = title.includes('MapleSavings') ? title : `${title} | MapleSavings`;
 const ogUrl = new URL(ogImage, SITE.url).href;
@@ -37,7 +39,7 @@ const baseSchema = {
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#fbf8f3" />
+    <meta name="theme-color" content={WORLD_COLOURS[world]} />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
@@ -54,7 +56,7 @@ const baseSchema = {
     <script type="application/ld+json" set:html={JSON.stringify([baseSchema, ...schema])} />
     <slot name="head" />
   </head>
-  <body>
+  <body data-world={world}>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
     <main id="main">
