@@ -79,6 +79,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   const root = document.querySelector<HTMLElement>('[data-inv]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   let mode: Mode = 'endamount';
+  const MAX_ADD = 1_000_000; // per month or year; the other money fields stop at a billion (format.ts)
   const HIDE: Record<Mode, string> = { endamount: 'target', contributeamount: 'contribution', returnrate: 'rate', startingamount: 'starting', investlength: 'years' };
   // A plan from the home page arrives in the #fragment with its own assumptions, so the visitor
   // sees the same number here before changing anything.
@@ -107,7 +108,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     q('[data-years-label]').textContent = String(years);
     for (const id of ['i-rate', 'i-years']) { const r = q<HTMLInputElement>(`#${id}`); r.style.setProperty('--pct', `${((Number(r.value) - Number(r.min)) / (Number(r.max) - Number(r.min))) * 100}%`); }
     const p = {
-      startingAmount: parseMoney(q<HTMLInputElement>('#i-start').value), contributionAmount: parseMoney(q<HTMLInputElement>('#i-contrib').value),
+      startingAmount: parseMoney(q<HTMLInputElement>('#i-start').value), contributionAmount: Math.min(parseMoney(q<HTMLInputElement>('#i-contrib').value), MAX_ADD),
       contributionFreq: q<HTMLSelectElement>('#i-cfreq').value as 'monthly' | 'annually', contributionTiming: q<HTMLSelectElement>('#i-timing').value as 'end' | 'beginning',
       annualRate: rate, compoundFreq: q<HTMLSelectElement>('#i-comp').value as Compound, years, targetAmount: parseMoney(q<HTMLInputElement>('#i-target').value),
     };
@@ -149,7 +150,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
     el.addEventListener('input', () => requestAnimationFrame(render));
     el.addEventListener('change', render);
-    if (el instanceof HTMLInputElement && el.inputMode === 'numeric') el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)) || '0'; });
+    if (el instanceof HTMLInputElement && el.inputMode === 'numeric') el.addEventListener('blur', () => { el.value = groupDigits(Math.min(parseMoney(el.value), el.id === 'i-contrib' ? MAX_ADD : Infinity)) || '0'; });
   });
   render();
 </script>

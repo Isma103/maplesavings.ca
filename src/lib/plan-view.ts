@@ -327,7 +327,8 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
   const outcome = (after: boolean) => `If it earned ${pct(GROWTH_RATES.mid)} a year it would be about ${money(p.mid)}${after ? ` after ${n} years` : ''}. At ${pct(GROWTH_RATES.low)} it would be ${money(p.low)}, and at ${pct(GROWTH_RATES.high)}, ${money(p.high)}.`;
   // An existing FHSA: deposits made before today are unknown here and count toward the lifetime limit.
   const prior = a.hadFhsa ? ` An FHSA takes ${money(L.fhsaLifetime)} in a lifetime, counting what you’ve already put in.` : '';
-  const most = `, the most an FHSA takes in a lifetime${a.hadFhsa ? ', less anything you’ve already put in' : ''}`;
+  const priorFull = a.hadFhsa ? ` An FHSA takes ${money(L.fhsaLifetime)} in a lifetime, counting what you’ve already put in, so you would reach the limit sooner.` : '';
+  const most = a.hadFhsa ? '' : ', the most an FHSA takes in a lifetime';
   if (A <= 0) return { text: 'Add an amount to see what it could become.', note: '' };
 
   if (plan.lead === 'fhsa') {
@@ -335,7 +336,7 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
     let fullAt = 0; // the year the lifetime limit is reached, counted from 1
     d.forEach((x, i) => { cum += x; if (!fullAt && cum >= L.fhsaLifetime) fullAt = i + 1; });
     if (!p.capped) {
-      return { text: `${each} for ${n} years is ${money(total)} from you${fullAt ? most : ''}.${fullAt ? '' : prior} ${outcome(false)}`, note: '' };
+      return { text: `${each} for ${n} years is ${money(total)} from you${fullAt ? most : ''}.${fullAt ? priorFull : prior} ${outcome(false)}`, note: '' };
     }
     // The years before the lifetime limit ends them (its last, smaller deposit aside)
     const last = fullAt || n;
@@ -357,7 +358,7 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
         note: '',
       };
     }
-    return { text: `${perYear}Over ${n} years that is ${money(total)} from you${fullAt ? most : ''}.${fullAt ? '' : prior} ${outcome(false)}`, note: '' };
+    return { text: `${perYear}Over ${n} years that is ${money(total)} from you${fullAt ? most : ''}.${fullAt ? priorFull : prior} ${outcome(false)}`, note: '' };
   }
 
   if (!p.capped) {

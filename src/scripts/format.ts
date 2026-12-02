@@ -5,9 +5,11 @@ export const fmtPct = (n: number, digits = 1) => {
   return `${(Math.round(n * 100 * f + 1e-6) / f).toFixed(digits).replace(/\.0$/, '')}%`;
 };
 export const fmtK = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k` : `$${Math.round(n)}`);
+/** No calculator has a use for more than a billion dollars; beyond it figures stop fitting the page. */
+export const MONEY_CEILING = 1_000_000_000;
 export const parseMoney = (s: string) => {
   const n = Number(String(s).replace(/[^0-9.]/g, ''));
-  return Number.isFinite(n) ? n : 0;
+  return Number.isFinite(n) ? Math.min(n, MONEY_CEILING) : 0;
 };
 /** Like parseMoney, and also reads the way people write pay: "60k" or "62.5k" is 60,000 or 62,500. */
 export const parseAmount = (s: string) => {
@@ -17,23 +19,27 @@ export const parseAmount = (s: string) => {
 export const groupDigits = (n: number) => (n ? Math.round(n).toLocaleString('en-CA') : '');
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Keep a text input and a range slider in sync, with digit grouping. */
-export function bindMoney(input: HTMLInputElement, range: HTMLInputElement | null, onChange: () => void) {
+/**
+ * Keep a text input and a range slider in sync, with digit grouping. A figure above `max` is
+ * used, and shown on leaving the field, as `max` (the tax engine's own ceiling for an income).
+ */
+export function bindMoney(input: HTMLInputElement, range: HTMLInputElement | null, onChange: () => void, max = 5_000_000) {
+  const read = () => Math.min(max, parseMoney(input.value));
   const syncRange = () => {
     if (!range) return;
-    const v = Math.min(Number(range.max), parseMoney(input.value));
+    const v = Math.min(Number(range.max), read());
     range.value = String(v);
     range.style.setProperty('--pct', `${(v / Number(range.max)) * 100}%`);
   };
   input.addEventListener('input', () => { syncRange(); onChange(); });
-  input.addEventListener('blur', () => { input.value = groupDigits(parseMoney(input.value)); });
+  input.addEventListener('blur', () => { input.value = groupDigits(read()); });
   range?.addEventListener('input', () => {
     input.value = groupDigits(Number(range.value));
     range.style.setProperty('--pct', `${(Number(range.value) / Number(range.max)) * 100}%`);
     onChange();
   });
   return {
-    get: () => parseMoney(input.value),
+    get: read,
     set: (n: number) => { input.value = groupDigits(n); syncRange(); },
   };
 }

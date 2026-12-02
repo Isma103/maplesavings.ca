@@ -287,6 +287,11 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await page.locator('#c-fhsa').blur();
   await expect(page.locator('#c-fhsa')).toHaveValue('16,000');
   await expect(page.locator('[data-out="fhsaIn"]')).toHaveText('$16,000');
+  // The reason the figure changed stays on screen until the field is edited again (QA, 2026-12-02)
+  await expect(page.locator('[data-warn="fhsa"]')).toBeVisible();
+  await type('#c-fhsa', '9000');
+  await expect(page.locator('[data-warn="fhsa"]')).toBeHidden();
+  await expect(page.locator('[data-note="fhsa"]')).toBeVisible();
   // Take-home pay: the RRSP line assumes room, and says when one year cannot create that much
   await page.goto('/take-home-pay/');
   await expect(page.locator('[data-rrsp-note]')).toBeHidden();
@@ -295,6 +300,8 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await expect(page.locator('[data-rrsp-note]')).toHaveText('This assumes you have $5,000 of RRSP room. Your limit is on your Notice of Assessment.');
   await type('#t-rrsp', '50000');
   await expect(page.locator('[data-rrsp-note]')).toContainText('One year adds $33,810 at most');
+  await type('#t-rrsp', '500000');
+  await expect(page.locator('[data-rrsp-note]')).toContainText('That is more than the salary above, so we’ve used $150,000.');
   // Refund estimator: FHSA above a year of room, and never more than the lifetime limit
   await page.goto('/tax-refund/');
   await page.locator('summary', { hasText: 'Deductions' }).click();

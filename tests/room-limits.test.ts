@@ -79,7 +79,8 @@ describe('the owner’s report: an FHSA holds $40,000, so the picture stops addi
     expect(view({ perYear: 2400, cadence: 'month' }).growth.text).not.toContain('already put in');
     // Tax review 2026-12-02, finding 4: reaching exactly $40,000 with an existing account says so above the chart
     const exact = view({ perYear: 8000, cadence: 'year', horizon: 5, fhsaRoom: 8000 });
-    expect(exact.growth.text).toContain('is $40,000 from you, the most an FHSA takes in a lifetime, less anything you’ve already put in.');
+    expect(exact.growth.text).toContain('$8,000 a year for 5 years is $40,000 from you. An FHSA takes $40,000 in a lifetime, counting what you’ve already put in, so you would reach the limit sooner.');
+    expect(exact.growth.text).not.toContain('the most an FHSA takes');
     const lots = view({ perYear: 8000, cadence: 'year', horizon: 10, fhsaRoom: 3000 });
     expect(lots.growth.projection.byYear).toEqual([3000, 8000, 8000, 8000, 8000, 5000, 0, 0, 0, 0]);
     expect(lots.growth.text).toContain('This picture puts $3,000 in your FHSA this year and $8,000 a year after that.');

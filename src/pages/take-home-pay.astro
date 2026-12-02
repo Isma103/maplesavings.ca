@@ -126,9 +126,10 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     const max = PARAMS[2026].limits.rrspDollar;
     const rrspNote = q('[data-rrsp-note]');
     rrspNote.hidden = put <= 0;
-    rrspNote.textContent = put > max
+    const over = rrsp.get() > s && s > 0 ? `That is more than the salary above, so we’ve used ${fmt$(put)}. ` : '';
+    rrspNote.textContent = over + (put > max
       ? `This assumes you have ${fmt$(put)} of RRSP room. One year adds ${fmt$(max)} at most, so that much only fits with room you haven’t used from earlier years.`
-      : `This assumes you have ${fmt$(put)} of RRSP room. Your limit is on your Notice of Assessment.`;
+      : `This assumes you have ${fmt$(put)} of RRSP room. Your limit is on your Notice of Assessment.`);
     set('avg', s ? fmtPct((fed + pr + cpp + ei + qpip) / s) : '0%');
     set('marg', fmtPct(marginalRate({ ...input, otherIncome: 0 })));
     const tot = s || 1;
