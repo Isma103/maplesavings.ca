@@ -1,7 +1,7 @@
 # CHANGELOG
 
 ## 2026-12-02: v4.1, three defects the owner reported, and the same mistakes hunted down elsewhere
-Commits 9f1ef3a to the docs commit after 3ce6485 on `main`. Deploy and live checks are recorded in docs/PROGRESS.md.
+Commits 9f1ef3a to dd5ec8d on `main`, live since 2026-12-02 07:30 Toronto time (Vercel `dpl_HWPZAw6St6ibFQHHF697CvD4oqmw`). The live checks are recorded in docs/PROGRESS.md.
 
 **The three reported defects**
 - **FHSA growth picture.** The plan said "$8,000 a year for 10 years is $80,000 from you" for an account that takes $40,000 in a lifetime. The picture now counts only deposits the account has room for. The owner's case reads "$8,000 a year reaches the FHSA's $40,000 lifetime limit in year 5, so the deposits stop there and the money keeps growing", shows $40,000 put in and about $56,418 at 5%, and the line of deposits goes flat. Checked at every horizon and amount, monthly and yearly.
