@@ -16,6 +16,28 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - Action taken: the live test passed on /fhsa-calculator/. Indexing was requested for it and for /blog/, /blog/rrsp-vs-fhsa/, /blog/marginal-tax-rate-explained/, /blog/how-to-reduce-taxes-canada/ and /blog/tax-brackets-canada-2025/.
 - Re-check by about 2026-12-15: indexing status and whether "fhsa calculator" impressions move to /fhsa-calculator/.
 
+### GSC snapshot 2026-12-02 (owner's Chrome; 2026-08-31 to 2026-11-30)
+- 0 clicks, 316 impressions, average position 75.9. The home page has 273 impressions (position 76.6); the calculators barely appear. Province pages rank best: /bc/ 18.8, /yukon/ 7.4, /manitoba/ 3.2, /pei/ 2.0, /newfoundland/ 3.0 (all under 16 impressions).
+- Top queries: "fhsa calculator" 96 (85.9), "tax savings" 46 (82.2), "rrsp contribution calculator" 21 (77.5), "how to find tax rate on income statement" 16 (95.2), "rrsp calculator canada" 15 (65.9). Ten refund-intent queries ("rrsp return calculator", "how much does rrsp contribution reduce tax", …) made 18 impressions: the evidence for /blog/rrsp-tax-refund/.
+- Indexing (Google's update of Nov 26): 23 indexed, 8 not. 3 "403" entries are stale July crawls (/fhsa-calculator/, the www and http variants; today they return 200, 301 and 308). "Validate fix" was started on 2026-12-02. 5 guides are "crawled, not indexed", all last crawled Aug–Sep, before the v4/v5 rewrites.
+- Sitemap last read 2026-12-01 (31 URLs). Production listed 34 before v6; v6 lists 36.
+
+## v6 versus v5 (2026-12-02; production 5233be8 versus a local build of the v6 branch, same script, 390x844, Chromium)
+Where the answer's first pixel sits on the page (lower is better: 844 is one phone screen), from `.scratch/measure-calc.mjs`:
+
+| Page | v5 (production) | v6 | Controls above the answer, v5 → v6 |
+|---|---|---|---|
+| FHSA | 1,444 | 1,032 | 10 → 7 |
+| RRSP | 1,578 | 1,097 | 9 → 7 |
+| Ontario (13 province pages) | 1,504 | 787 | 9 → 6 |
+| TFSA | 1,265 (shows $109,000) | about 770 ("Add your birth year") | 5 → 3 |
+| Take-home pay | 989 | 814 | 4 → 4 |
+| Tax refund | 1,278 | 1,046 | 9 → 11 (the fold summaries count as controls) |
+| Capital gains | 948 | 899 | 4 → 4 |
+| Investment growth | 1,234 | 1,053 | 6 → 7 |
+
+Page height at 390: FHSA 8,684 → 7,163; RRSP 8,679 → 7,194; Ontario 9,776 → about 7,830. Desktop (1440x900): the answer was already above the fold on all eight and still is. These are layout measurements, not visitor behaviour: nothing here says whether more people finish a calculation or click through (that needs the event counter that is blocked on the owner).
+
 ## Authority
 | Date | Ahrefs DR | Source |
 |---|---|---|

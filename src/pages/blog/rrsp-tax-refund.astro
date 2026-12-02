@@ -100,10 +100,10 @@ const faq = [
   <p>Your <a href="/blog/marginal-tax-rate-explained/">marginal tax rate</a> is the tax on your next dollar of income. An RRSP deposit comes off the top of your income, so each dollar you put in saves about that rate. In Ontario, the marginal rate on a $90,000 salary is {pct(on90rate)}, so a {money(AMOUNT)} deposit saves about <strong>{money(on90)}</strong>. That saving usually comes back as part of your RRSP tax refund when you file.</p>
 
   <h2>Tax saved on a {money(AMOUNT)} RRSP deposit, by income</h2>
-  <p>Estimated income tax saved for {Y}, for one person with a salary and no other income, from the same engine that runs our calculators. It assumes you have the RRSP room.</p>
+  <p>Estimated income tax saved for {Y} in Ontario (ON), Quebec (QC), British Columbia (BC) and Alberta (AB), for one person with a salary and no other income, from the same engine that runs our calculators. It assumes you have the RRSP room.</p>
   <div class="table-wrap" tabindex="0" role="region" aria-label={`Tax saved by a ${money(AMOUNT)} RRSP deposit, by salary`}>
-    <table>
-      <thead><tr><th scope="col">Salary</th>{cols.map((c) => <th scope="col" class="r">{c.label}</th>)}</tr></thead>
+    <table class="table-compact">
+      <thead><tr><th scope="col">Salary</th>{cols.map((c) => <th scope="col" class="r"><abbr title={c.label}>{c.p}</abbr></th>)}</tr></thead>
       <tbody>{rows.map((r) => <tr><td>{money(r.income)}</td>{r.cells.map((c) => <td class="r">{money(c)}</td>)}</tr>)}</tbody>
     </table>
   </div>
@@ -112,7 +112,7 @@ const faq = [
   <h2>Every province at {money(AT)}</h2>
   <p>At the same salary, what you save depends on where you live:</p>
   <div class="table-wrap" tabindex="0" role="region" aria-label={`Tax saved by a ${money(AMOUNT)} RRSP deposit at ${money(AT)}, by province`}>
-    <table>
+    <table class="table-compact">
       <thead><tr><th scope="col">Province or territory</th><th scope="col" class="r">Marginal rate</th><th scope="col" class="r">Saved on {money(AMOUNT)}</th></tr></thead>
       <tbody>{all.map((r) => <tr><td>{r.name}</td><td class="r">{pct2(r.rate)}</td><td class="r">{money(r.saved)}</td></tr>)}</tbody>
     </table>

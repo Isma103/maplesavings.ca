@@ -2,6 +2,40 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-02 (v6): A calculator asks at most three questions before its answer; the rest wait in folds that say what they hold
+Context: on a 390px phone the FHSA and RRSP answers started 1,444px and 1,578px down, below 9 to 10 controls and a 4-to-6-line intro. The owner asked for calculators a complete beginner finds simple, with the advanced options kept.
+Decision: a one-line intro (85 characters or fewer). Visible fields are the questions only the visitor can answer, plus any assumption the answer rests on (the province on the general calculators, the return on the growth calculator). Everything else goes into a `details.reveal.tool-more` fold whose summary lists what was changed inside, or else what it holds (`src/scripts/folds.ts`). A fold opens by itself when a link or the visit set something inside it. The answer is the lead number, one sentence and the three-line sum. The rest is under "How it’s worked out". An "Example" chip marks the page's own figures until the first edit.
+Why: design review v6, measured with DOM mocks before any code. Answers now sit at 787 to 1,097px on the savings calculators and 814 to 1,053px on the others (METRICS). No wizard: rejected for the home page in v4. Nothing that changes the answer is ever hidden while closed.
+Revisit: when real visitors can be measured (blocked on a free event counter), or if the recap lines prove too long at 320px.
+
+## 2026-12-02 (v6): Province pages ask for income only, and show no saving until there is a contribution
+Context: a province page answers "what is my income tax in {province}?". It opened on a $5,000 RRSP contribution, so the first number a visitor saw was a saving they had not asked about.
+Decision: income is the only visible field. Contributions start at 0, in "Lower it with an RRSP or FHSA". The saving block is hidden while nothing is contributed. "Tax on your next dollar" and "Share of your income" sit under the tax. The page's own introduction moved into "What’s specific to {name}", so its unique text stays on the page.
+Why: one question per page, and no beginner is greeted by $0 (the v5 rule).
+Revisit: if Search Console shows the province pages losing positions after the intro move (they rank best today: /bc/ 18.8, /manitoba/ 3.2).
+
+## 2026-12-02 (v6): The RRSP calculator opens on $80,000
+Context: at its old $60,000 example, the page's own button said "At your tax rate, a TFSA may serve you better this year". The design review proposed $75,000. The tax review found that $75,000 in Ontario sits on the Health Premium step: it saves $1,633 (about 33¢ per dollar) while the chart shows 29.65%, with no note to explain the gap.
+Decision: $80,000. It saves $1,483, "about 30¢", which is the rate the chart shows, and no line is crossed between $74,073 and $79,073 of taxable income. The button heading says "to save about $1,483 in tax", not "to claim", so it doesn't read as cash.
+Revisit: at the 2027 tax-year update (brackets and premium thresholds move).
+
+## 2026-12-02 (v6): A deadline is said once, in the button's block
+Context: "FHSA: 29 days left to count for 2026" sat in a card right above "Open your FHSA by December 31 to claim $1,811".
+Decision: the countdown moves into the button's text ("29 days left to count for 2026, with no 60-day grace period"). The deadline card shows only when the button names a different deadline or none, as in the TFSA branch.
+Why: one idea per block; the browser tests still move the clock through every period.
+
+## 2026-12-02 (v6): Evergreen guide URLs; the refund guide doesn't say "calculator"
+Decision: `/blog/rrsp-deadline/` and `/blog/rrsp-tax-refund/`, with the year in the title and H1 from the engine, like `/blog/fhsa-deadline/`. The refund guide keeps "calculator" out of its URL, title and H1, because that query belongs to /rrsp-calculator/. The deadline title uses a short month name, so next year's "Feb 29" still fits in 60 characters.
+Why: links build up across years with no yearly redirect, and there is one page per intent (SEO brief v6).
+
+## 2026-12-02 (v6): General calculators guess the province; the guess never leaves the browser
+Decision: with no saved numbers and no link, the FHSA, RRSP, take-home, refund and capital-gains calculators open on `guessProvince(time zone, language)` (src/lib/profile.ts). Province pages keep their own province. The picker stays visible because the guess is wrong for PEI (Halifax time zone) and for English-speaking Quebec.
+Why: a beginner outside Ontario sees their own figures without a step. Nothing is stored or sent. Browser tests pin `America/Toronto`.
+
+## 2026-12-02: The stale checkout was backed up, then moved to main
+Context: `../maplesavings.ca` held four uncommitted files (CLAUDE.md, src/lib/plan.ts, src/lib/site.ts, tests/plan.test.ts) from the v3 era.
+Decision: all four were byte-identical to blobs in fda4100 on main, so nothing was lost. They were backed up (patch, copies, base commit and a verify log in `../maplesavings-site-audit/notes/backups/stale-checkout-2026-12-02/`) and also stashed. The checkout was switched to `main` and fast-forwarded. `npm run verify` passes there, which matters because the push hook runs it in that folder.
+
 ## 2026-12-02 (v5): The home page answers "which account first"; each calculator answers its own query
 Context: the home title led with "FHSA & RRSP calculator" wording, the same words as /fhsa-calculator/ and /rrsp-calculator/, so three pages competed for one query. What the home page actually does is choose between three accounts.
 Decision: home title "FHSA, RRSP or TFSA? Which to Open First"; the calculators keep "FHSA Calculator…", "RRSP Calculator…", "TFSA Contribution Room Calculator…". The home H1 stays the brand line ("Your first money plan, in plain English"): the title and description carry the intent, and the hero must still fit the first desktop screen (browser test). The calculators' own FAQs keep their short deadline answers, with "Keep going" links to the guides, because a visitor on a calculator should not have to leave to get one line.

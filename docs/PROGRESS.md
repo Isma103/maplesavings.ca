@@ -2,6 +2,21 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
+## v6: calculators for complete beginners, and the RRSP season guides (2026-12-02)
+Worktree `../maplesavings-v4`, branch `v6-calculators-rrsp` off `main` @ 5233be8, on the owner's instruction of 2026-12-02. That instruction covers pushing validated work to main and deploying once every gate passes; a redesign, purchases and hosting still need the owner. What changed: CHANGELOG.md (top entry); why: DECISIONS.md (entries marked v6); numbers: METRICS.md ("v6 versus v5" and "GSC snapshot 2026-12-02").
+
+**State**
+- Calculators: the design review's plan (.scratch/design-review/v6-calculators.md) is applied to all eight, except the P2 "example result in the refund page's peek bar", which was not done (the review keeps the peek bar until the first edit).
+- Guides: /blog/rrsp-deadline/ and /blog/rrsp-tax-refund/, built to the SEO brief (.scratch/seo/v6-brief.md), with inbound links from 8 and 6 pages.
+- Reviews:
+  - Design: plan before code, applied.
+  - SEO: brief applied.
+  - Tax accuracy: pass with notes, all fixes applied.
+  - QA: see below.
+- Tests: `npm run verify` passes (typecheck, 166 unit tests, build, check:dist with 37 pages and 36 sitemap URLs). `E2E_PORT=4343 npx playwright test --workers=4`: 118 passed, 9 skipped by viewport. One date test timed out once while another agent's browsers were running, and passed on rerun.
+- The stale checkout `../maplesavings.ca`: its four files were identical to fda4100. They are backed up and stashed, and the checkout is on `main` (DECISIONS).
+- Owner, 2026-12-02: Wealthsimple referral sign-ups are counted manually in the owner's app, starting from 0. Ignore the Cloudflare Workers test project. Don't buy anything or change hosting without asking.
+
 ## v5: beginner simplification + search (LIVE on 2026-12-02 at 94402a0)
 **Production deploy, 2026-12-02 (19:07 UTC, 14:07 Toronto time), on the owner's instruction ("Merge V5 to main"):** `main` fast-forwarded 4fea975 to 94402a0 (v4.2 and v5 together; no force-push). Vercel production deployment `dpl_5AkL5A9URiFZzAg3ZsLe9Fc7ann5` READY about a minute after the push. Before the push: `npm run verify` on 94402a0, the browser suite on b7cdee9 (only docs changed after it), a clean `npm ci` at b3a5014 (no dependency change since), GitHub CI on b3a5014 and b7cdee9 (passed). Checked live:
 - 19 URLs return 200 (home, the eight calculators, two provinces, the guide index, the three v5-touched guides, disclosure, privacy, sitemap, robots, social image); an unknown path returns 404.
@@ -114,9 +129,9 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 - Old `frontend-design` SKILL.md in `Downloads/Website buidling for tax calculation/` isn't installed and overlaps taste-skill. Not adopted (it conflicts with the kept brand; decision D5).
 
 ## Next actions (in order)
-1. **Done 2026-12-02: v5 is live** (with v4.2). New work starts from `origin/main` (94402a0 or later).
-2. **The next dated page: an RRSP deadline 2027 guide, live by about January 5** (the deadline is Monday, March 1, 2027; some sites print March 2). The keyword report in `../maplesavings-site-audit/notes/next-cluster-research.md` also suggests "how much refund from an RRSP" and "first job taxes"; its demand evidence is thin (no volumes) and its figures need the tax reviewer. Same pattern as `/blog/fhsa-deadline/`: dated versions, engine figures, a "Keep going" link from the RRSP calculator. The search basics (dates, breadcrumbs, markup, titles) were done in v5.
-3. **Calculator panels on a phone** (UX report items 11 and 12): the FHSA and RRSP results start about 1,400px down below seven controls; move "Tax year" and the other account's field into "More options" and fold the tax breakdown. TFSA calculator: lead with "Add your birth year" until it is given.
+1. **Done 2026-12-02: v6** (calculators for beginners, the RRSP deadline and refund guides). New work starts from `origin/main`.
+2. **Search Console after the v6 deploy:** resubmit the sitemap, request indexing for /blog/rrsp-deadline/, /blog/rrsp-tax-refund/ and the 5 "crawled, not indexed" guides, and check the 403 "Validate fix" (started 2026-12-02). Around 2026-12-15, check whether "fhsa calculator" and "rrsp calculator" impressions move to the calculators.
+3. **MapleStudio Reels landing links** (SEO brief v6, section 4): use the profile's links with UTMs (utm_source=instagram&utm_medium=social&utm_campaign=reels). GoalSwitch → /, BoxTwentyTwo → /tax-refund/, HalfTheTime → /investment-calculator/#m=contributeamount&t=100000&y=20&r=5, MidnightGate → /tfsa-calculator/ (post before December 31), LastHundred → /blog/marginal-tax-rate-explained/. After the January tax-year update the demo figures may change: post the three demo Reels before then, or capture them again.
 4. **Measure the funnel, once there is a free way to.** Custom events are not readable on Vercel Hobby (METRICS, "What cannot be measured"). Until the owner opens one of the free routes (see "Blocked on owner"), conversion changes are judged by review, not data, and no change may be described as having improved clicks.
 5. **Mobile lab baseline:** local builds were compared on 2026-12-02 with alternated runs (METRICS, "v5 versus v4.2"); still to do: three runs per page on production after the v5 deploy, on an idle machine.
 6. **Tax year 2027** when the CRA's T4127 publishes in January (`tax-year-update` skill). The dated lists and the calculators' "2026" and "2027" sentences move a year with it (DECISIONS, "Wording tied to a date"); re-word "the 2027 maximum" and "the 2027 limit" in the growth card; the TFSA calculator and the plan still work out room "for 2026" after January 1. The CRA already lists the 2028 RRSP dollar limit ($36,390, TAX-SOURCES). Confirm the 2027 RRSP deadline when the CRA publishes it (the 60-day rule gives February 29, 2028; the site never shows it).
@@ -125,7 +140,7 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 
 ## Blocked on owner
 - **A free way to count referral clicks (new, 2026-12-02).** Custom events cannot be read on Vercel Hobby (the API answers 402 and asks for Pro), so today nothing after the landing page is measured. Free options: create an Ahrefs Web Analytics project and share its data-key (the adapter is already in `src/scripts/analytics.ts`; event names only), or approve another cookieless tool that needs a sign-up. Without one, the Wealthsimple referral dashboard is the only count of sign-ups.
-- **Search Console access for the coding session (new, 2026-12-02).** A read-only request to the Chrome session was held for the owner's approval and never delivered; the Ahrefs connection is on the free plan, which does not include its Search Console tools. Either approve cross-session messages, or export the Performance report (queries and pages, 3 months) into `../maplesavings-site-audit/`.
+- **Search Console access: resolved 2026-12-02.** The owner opened Search Console, Vercel, Cloudflare and GitHub in their Chrome for this session (snapshot in METRICS). Earlier note: **Search Console access for the coding session (new, 2026-12-02).** A read-only request to the Chrome session was held for the owner's approval and never delivered; the Ahrefs connection is on the free plan, which does not include its Search Console tools. Either approve cross-session messages, or export the Performance report (queries and pages, 3 months) into `../maplesavings-site-audit/`.
 - **Cloudflare Bot Fight Mode (new, 2026-12-02).** It sets a `cf_clearance` cookie on every visitor and runs a browser check, which the site's own privacy rules exclude; /privacy/ now discloses it. It cannot be configured on the Free plan, only switched off (Cloudflare dashboard, Security, Settings, Bot traffic). Our recommendation: switch it off. The site has no forms or logins to protect, the script cost about 0.4 s of main-thread time in a mobile lab run, and it can challenge crawlers that robots.txt allows on purpose. If it goes off, tell the next session so /privacy/ and the home FAQ can go back to "no cookies".
 - **Cloudflare Web Analytics (new, 2026-12-02).** Injected automatically and now disclosed. Keep it (it gives real-visitor speed data, and sends no typed figures) or disable it (Cloudflare dashboard, Web Analytics, Manage site). Unlike our Vercel script, it does not honour Do Not Track or Global Privacy Control.
 - **Chrome:** works in VS Code once the owner adds it with @browser; use "Browser 1" (deviceId e7fcdb75…). Needed for Search Console, Revenu Québec (403 to automated fetches) and a check on a real iPhone.
@@ -133,4 +148,4 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 - **Hosting:** approve the move from Vercel Hobby (non-commercial terms) to Cloudflare Pages ($0, commercial OK), or keep Vercel and accept the risk. (The `maplesavings-ca` Cloudflare Workers project connected to the repo on 2026-12-02 was the owner's test with another tool, not a start on this; ignore its build checks.)
 - **Referral programs:** decide whether to apply for Wealthsimple Super Referrer ($75/referral) and/or the Impact affiliate program (changes the referral arrangement).
 - **Privacy policy:** confirm who is named as the person in charge of personal information (title + contact) for Quebec Law 25.
-- **The stale checkout:** say whether the four uncommitted files in `../maplesavings.ca` can be discarded (they are identical to v4's first commit).
+- ~~The stale checkout~~: resolved 2026-12-02 (backed up, stashed, checkout on `main`; DECISIONS).

@@ -1,5 +1,33 @@
 # CHANGELOG
 
+## 2026-12-02: v6, calculators a complete beginner can use, and the RRSP season guides
+Branch `v6-calculators-rrsp` (0191f83 onward), off `main` at 5233be8. The reasons are in docs/DECISIONS.md (entries marked v6); the measurements are in docs/METRICS.md ("v6 versus v5").
+
+**Calculators: the question first, the answer next, the rest folded**
+- Each calculator opens with a one-line intro, then only the questions a visitor can answer and the answer depends on. Everything else sits in folds whose summary line lists what was changed inside, or else what the fold holds ("Tax year 2025 · RRSP $3,000"). A fold opens by itself when a shared link, the room estimate or the visit has set something inside it.
+- The answer carries an "Example" chip until the first edit. The boxed "these are example numbers" note is gone, and every result's small print now says "Your numbers stay on this device." The note that offers to forget numbers from earlier in the visit stays.
+- Under each answer: the lead number, one sentence and the three-line sum. The tax breakdown, the rates and the share button are in one "How it’s worked out" fold. The bracket chart is folded under "Why each dollar saves about 30¢" (open on wide screens).
+- The deadline card no longer repeats the button's heading. The countdown ("29 days left to count for 2026") is in the button's text block, and the heading says "to save about $1,811 in tax" rather than "to claim".
+- On a 320px phone the button reads "Open an FHSA"; the disclosure beside it names Wealthsimple.
+- With no saved numbers, the general calculators open on the visitor's likely province (from the time zone and language; nothing is sent anywhere). The province picker stays visible.
+- FHSA and RRSP: income, the amount and the province are visible; the tax year, the other account, other income and tax taken off are under "More options". The RRSP page opens on $80,000 + $5,000 (the $60,000 example's own button suggested a TFSA). The room note is two lines. The room card asks for last year's income instead of showing $0.
+- Province pages: income only. "Lower it with an RRSP or FHSA" holds the contributions (starting at 0) and the deduction limit. No saving block is shown until there is a contribution. "Tax on your next dollar" and "Share of your income" sit under the tax. The page's own introduction moved into "What’s specific to …".
+- TFSA: "Add your birth year" until one is given, instead of greeting a 21-year-old with $109,000. The money fields are under "Used a TFSA before?". With nothing entered the sum shows only what January 1 adds. A "Next: open a TFSA" link appears from age 19, with a different sentence at 18 and none under 18. The CRA My Account shortcut moved into the small print.
+- Take-home pay: the RRSP field is under "More options"; the two rate lines are folded.
+- Tax refund: the province and tax year share one row at every width. The folds are named after what people recognise ("Other income", "RRSP, FHSA and other deductions", "Tuition, medical and donations") and count what was added. The visible sum is "Owed / Already taken off / Refund".
+- Capital gains: the RRSP or FHSA field is under "More options"; "Tax as a share of the whole gain" is gone (it repeated the sentence).
+- Investment growth: the five mode pills moved into "Work backwards from a goal"; how often, compounding and timing are under "More options". A link can ask its own question (`#m=contributeamount&t=100000&y=20&r=5` opens on $246 a month, the HalfTheTime Reel's figure).
+
+**Two guides for the RRSP season**
+- `/blog/rrsp-deadline/`: the 2026 deadline is Monday, March 1, 2027 (not March 2). It covers what counts and from when, Schedule 7, the deduction limit, what a deposit saves (engine figures), getting the money in on time, what happens if you miss it, and the other dates of the tax year. Every sentence tied to the date has a version for each period, and the 2027-year deadline is never printed.
+- `/blog/rrsp-tax-refund/`: tax saved by a $5,000 deposit at six incomes in four provinces, and at $60,000 in all 13. It explains why the figure can be below or above deposit × rate (a bracket line, the Ontario Health Premium, income below the basic personal amount) and why tax saved is not the refund. Every figure is computed at build time.
+- Inbound links with fixed anchors from the RRSP calculator, the tax refund estimator, the home FAQ, the limits guide, the FHSA deadline guide and three older guides. The guide index lists the RRSP deadline first.
+- Smaller changes: the TFSA calculator's "What if I put in too much?" answer was expanded. The marginal-rate guide opens with the answer to "does my whole income get taxed more?".
+
+**Accuracy (independent tax review: pass with notes, all applied)**
+- The examples at $75,000 in Ontario include the Health Premium step, so the RRSP calculator moved to $80,000. The refund guide's Quebec rate rounds to 36.12%. "Earned income" now replaces "what you earned". Filing records room; it doesn't create it. T1-OVP is due by March 31, 2027. Some provinces require 19 to open a TFSA. The take-home intro names QPIP.
+- New unit tests pin the hand-checked figures (tests/rrsp-guides.test.ts).
+
 ## 2026-12-02: v5, a shorter home page with one next step, two seasonal guides, and search basics
 Branch `v5-beginner-seo` (e13a64c to 94402a0), built on v4.2; live on `main` at 94402a0 on 2026-12-02 (checks in docs/PROGRESS.md). Measurements in docs/METRICS.md ("v5 versus v4.2"); the reasons in docs/DECISIONS.md (four entries marked v5).
 

@@ -35,6 +35,28 @@ Full per-parameter sources are in the header of `src/lib/tax/params.ts`. This fi
 
 Not re-fetched in this review (existing engine values, last verified 2026-12-01): Ontario's 2026 thresholds and Health Premium schedule; Quebec's 2026 brackets (Revenu Québec returns 403 to automated fetches). The RC4466 TFSA guide returned 404 to an automated fetch; the age-19 rule above is from CRA's "opening" page.
 
+## Verified 2026-12-02 (independent reviewer: v6 guides and calculator copy)
+| Item | Value | Source |
+|---|---|---|
+| RRSP deadline, 2026 tax year | Monday, March 1, 2027 (day 60). The 2025-year deadline was Monday, March 2, 2026 because day 60 fell on a Sunday. Age 71: December 31 of that year, no 60 days | canada.ca …/rrsps-related-plans/important-dates-rrsp-rrif-rdsp.html (2026-11-17) |
+| Contributions for 2026 | March 3, 2026 to March 1, 2027; undeducted ones go on Schedule 7 and carry forward | …/contributing-a-rrsp-prpp/what-unused-rrsp-prpp-contributions.html (2026-11-17) |
+| Deduction limit | 18% of prior-year earned income up to $33,810, less PA, plus unused room; shown as $0 if you never filed; NOA, CRA account, T1028 | …/where-you-find-your-rrsp-prpp-deduction-limit.html; …/questions-answers-about-contributing-rrsp.html (2026-11-17) |
+| RRSP over-contribution | $2,000 without penalty once you turned 18 in an earlier year (ITA 204.2(1.1)); 1% a month; T1-OVP within 90 days of year end; waiver on RC2503 | …/what-happens-you-over-your-rrsp-prpp-deduction-limit.html (2026-11-17) |
+| Refund timing | within 2 weeks for an electronic return filed on time | …/about-your-tax-return/refunds.html (2026-10-22) |
+| TFSA excess | 1% of the highest excess each month; removing it in the same month still owes that month; RC243 by June 30 of the next year; waiver by letter; institutions report by the end of February | …/tax-free-savings-account/owing-tax/excess.html (2025-10-14); …/owing-tax/pay.html (2025-10-10); …/contributing/calculate-room.html (2026-02-20) |
+| TFSA opening age | room from the year you turn 18; some provinces require 19 to sign the contract | …/tax-free-savings-account/opening.html |
+| 2026 brackets | federal, ON, AB, BC and NU match `brackets.ts` | …/tax-rates-brackets/current-year.html (2026-06-25) |
+| Limits | TFSA $7,000 / $7,500 (2027); RRSP $33,810 / $35,390 (2027); YMPE $74,600; YAMPE $85,000 | …/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html (2026-12-01) |
+| Engine figures, hand-checked | $5,000 saves: ON $60k 1,216.78, $75k 1,632.50 (includes $150 of Health Premium), $80k and $90k 1,482.50, $30k 715.90; QC $60k 1,516.00. Refund example ON $75k with $14,000 withheld: federal 8,258.60, Ontario 4,446.06 (refund $1,295); with $5,000 RRSP 7,233.60 and 3,838.56 ($2,927). Growth link: $246.42 a month | tests/rrsp-guides.test.ts |
+
+Verified in the owner's Chrome, 2026-12-02 (Revenu Québec returns 403 to automated fetches):
+| Item | Value | Source |
+|---|---|---|
+| Quebec RRSP deduction | line 214 "corresponds to the RRSP or PRPP deduction entered on line 20800" of the federal return, so the same contributions count | revenuquebec.ca …/line-by-line-help/201-to-260-net-income/line-214/ |
+| Quebec 2026 brackets | 14% to $54,345; 19% to $108,680; 24% to $132,245; 25.75% above (2025: $53,255 / $106,495 / $129,590); match `brackets.ts` | revenuquebec.ca …/income-tax-rates/ |
+
+Needs a human: the Ontario Health Premium schedule from a primary source (ontario.ca returns 403 to automated fetches; checked only against TaxTips). In January 2027, the CRA's "Filing dates for 2026 taxes" page, to confirm April 30 and June 15, 2027. Quebec's provincial withholding on RRSP lump sums (the guides don't state it).
+
 ## Verified 2026-12-02 (independent reviewer: v5 home copy, the two new guides, the Wealthsimple answers)
 | Item | Value | Source |
 |---|---|---|
