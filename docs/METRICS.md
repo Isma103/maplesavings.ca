@@ -21,6 +21,7 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - Top queries: "fhsa calculator" 96 (85.9), "tax savings" 46 (82.2), "rrsp contribution calculator" 21 (77.5), "how to find tax rate on income statement" 16 (95.2), "rrsp calculator canada" 15 (65.9). Ten refund-intent queries ("rrsp return calculator", "how much does rrsp contribution reduce tax", …) made 18 impressions: the evidence for /blog/rrsp-tax-refund/.
 - Indexing (Google's update of Nov 26): 23 indexed, 8 not. 3 "403" entries are stale July crawls (/fhsa-calculator/, the www and http variants; today they return 200, 301 and 308). "Validate fix" was started on 2026-12-02. 5 guides are "crawled, not indexed", all last crawled Aug–Sep, before the v4/v5 rewrites.
 - Sitemap last read 2026-12-01 (31 URLs). Production listed 34 before v6; v6 lists 36.
+- After the v6 deploy (same day): sitemap resubmitted and read (36 pages). URL inspection: /blog/rrsp-deadline/ discovered, not indexed; /blog/rrsp-tax-refund/ and /rrsp-calculator/ unknown to Google; /tfsa-calculator/ discovered, not indexed; /tax-refund/ and /take-home-pay/ indexed. Indexing requested for the first four. 403 validation: started.
 
 ## v6 versus v5 (2026-12-02; production 5233be8 versus a local build of the v6 branch, same script, 390x844, Chromium)
 Where the answer's first pixel sits on the page (lower is better: 844 is one phone screen), from `.scratch/measure-calc.mjs`:

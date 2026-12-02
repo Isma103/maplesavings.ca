@@ -1,7 +1,7 @@
 # CHANGELOG
 
 ## 2026-12-02: v6, calculators a complete beginner can use, and the RRSP season guides
-Branch `v6-calculators-rrsp` (0191f83 onward), off `main` at 5233be8. The reasons are in docs/DECISIONS.md (entries marked v6); the measurements are in docs/METRICS.md ("v6 versus v5").
+**Live on https://maplesavings.ca since 2026-12-02, 21:23 UTC** (`main` fast-forwarded 5233be8 → aa4ed3d; Vercel `dpl_9hvPzhsLPVb3TGhLV5RUpBRSrSDo`; the live checks are in docs/PROGRESS.md). Branch `v6-calculators-rrsp` (0191f83 onward), off `main` at 5233be8. The reasons are in docs/DECISIONS.md (entries marked v6); the measurements are in docs/METRICS.md ("v6 versus v5").
 
 **Calculators: the question first, the answer next, the rest folded**
 - Each calculator opens with a one-line intro, then only the questions a visitor can answer and the answer depends on. Everything else sits in folds whose summary line lists what was changed inside, or else what the fold holds ("Tax year 2025 · RRSP $3,000"). A fold opens by itself when a shared link, the room estimate or the visit has set something inside it.
@@ -27,6 +27,11 @@ Branch `v6-calculators-rrsp` (0191f83 onward), off `main` at 5233be8. The reason
 **Accuracy (independent tax review: pass with notes, all applied)**
 - The examples at $75,000 in Ontario include the Health Premium step, so the RRSP calculator moved to $80,000. The refund guide's Quebec rate rounds to 36.12%. "Earned income" now replaces "what you earned". Filing records room; it doesn't create it. T1-OVP is due by March 31, 2027. Some provinces require 19 to open a TFSA. The take-home intro names QPIP.
 - New unit tests pin the hand-checked figures (tests/rrsp-guides.test.ts).
+
+**QA review (ship with notes), fixed before release**
+- The RRSP deadline guide's heading and first sentence no longer read as if the deadline were ahead once it has passed ("Deadline for the 2026 tax year: Monday, March 1, 2027"; "In 2027 the 60th day falls on …").
+- Each scrollable table region names its table (province pages, the brackets guides) instead of several regions all called "Scrollable table".
+- The home planner's fields are 44.8px tall on a phone (were 43px); the line itself doesn't move.
 
 ## 2026-12-02: v5, a shorter home page with one next step, two seasonal guides, and search basics
 Branch `v5-beginner-seo` (e13a64c to 94402a0), built on v4.2; live on `main` at 94402a0 on 2026-12-02 (checks in docs/PROGRESS.md). Measurements in docs/METRICS.md ("v5 versus v4.2"); the reasons in docs/DECISIONS.md (four entries marked v5).
