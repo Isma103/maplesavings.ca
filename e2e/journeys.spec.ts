@@ -25,9 +25,11 @@ test.describe('the planner', () => {
     expect(cells).toEqual(['$2,400', `−${fmt(v.plan.leadSave)}`, fmt(2400 - v.plan.leadSave)]);
   });
 
-  test('first-home saver: FHSA plan with the engine’s saving, sponsored referral link, inputs kept in the fragment', async ({ page }) => {
+  test('first-home saver: FHSA plan with the engine’s saving, sponsored referral link, inputs kept in the fragment', async ({ page, isMobile }) => {
     await page.goto('/');
-    await expect(page.locator('[data-hint]')).toBeVisible(); // the plan says it is an example until something is changed
+    // The plan says it is an example until something is changed: a hint on a phone, a stamp on a desktop
+    const example = page.locator(isMobile ? '[data-hint]' : '[data-stamp]');
+    await expect(example).toBeVisible();
     await say(page, '#s-income', '75000');
     await page.locator('#s-province').selectOption('ON');
     await page.locator('#s-cadence').selectOption('year');
@@ -35,7 +37,7 @@ test.describe('the planner', () => {
     const v = planView({ goal: 'home', ownedRecently: false, income: 75000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000 });
     await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
     await expect(page.locator('[data-s="big"]')).toHaveText(fmt(v.plan.leadSave));
-    await expect(page.locator('[data-hint]')).toBeHidden();
+    await expect(example).toBeHidden();
     const cta = page.locator('[data-r-cta]');
     await expect(cta).toHaveAttribute('rel', /sponsored/);
     await expect(cta).toHaveAttribute('href', 'https://www.wealthsimple.com/invite/E7IMSP');
@@ -122,7 +124,9 @@ test('the first desktop screen keeps the landscape: the hills, the sentence and 
   const viewport = page.viewportSize()!;
   const hills = await page.locator('.hero .hills').boundingBox();
   expect(hills!.y, 'the hills start well above the fold').toBeLessThan(viewport.height - 150);
-  for (const sel of ['h1', '#s-goal', '[data-s="title"]', '[data-s="big"]']) {
+  const frame = await page.locator('.hero .frame').boundingBox();
+  expect(frame!.y + frame!.height, 'the whole landscape fits the first screen').toBeLessThanOrEqual(viewport.height);
+  for (const sel of ['h1', '#s-goal', '[data-s="title"]', '[data-s="big"]', '.pb-more']) {
     const box = await page.locator(sel).boundingBox();
     expect(box!.y + box!.height, sel).toBeLessThanOrEqual(viewport.height);
   }

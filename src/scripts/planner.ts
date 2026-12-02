@@ -81,7 +81,7 @@ export function initPlanner(root: HTMLElement) {
     const cs = getComputedStyle(tok);
     const sign = tok.querySelector<HTMLElement>('.tok-sign');
     const around = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight) + (sign ? sign.getBoundingClientRect().width + 1 : 0);
-    const room = (tok.parentElement?.clientWidth ?? 0) - around;
+    const room = (tok.closest('p')?.clientWidth ?? 0) - around;
     if (room > 60 && width > room) {
       const scale = Math.max(0.6, room / width);
       el.style.fontSize = `${(scale * 100).toFixed(1)}%`;
@@ -328,11 +328,13 @@ export function initPlanner(root: HTMLElement) {
     incomeEl.focus({ preventScroll: true });
   });
   if ('IntersectionObserver' in window) {
-    let sayIn = true, answerIn = true, planIn = false;
-    const show = () => peek.classList.toggle('show', planIn && !sayIn && !answerIn);
+    let sayIn = true, answerIn = true, planIn = false, actIn = false;
+    const show = () => peek.classList.toggle('show', planIn && !sayIn && !answerIn && !actIn);
     new IntersectionObserver(([e]) => { planIn = e.isIntersecting; show(); }).observe(planEl);
     new IntersectionObserver(([e]) => { sayIn = e.isIntersecting; show(); }).observe($('.say'));
     new IntersectionObserver(([e]) => { answerIn = e.isIntersecting; show(); }).observe($('.plan-answer'));
+    // The bar would sit on the referral button and its fine print, so it leaves while that card is on screen
+    new IntersectionObserver(([e]) => { actIn = e.isIntersecting; show(); }, { threshold: 0.2 }).observe($('.plan-act'));
   }
 
   writeControls();

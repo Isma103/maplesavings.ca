@@ -59,12 +59,12 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
           <p class="small muted">Shortcut: CRA My Account shows the room the CRA has on file, as of January 1.</p>
         </form>
         <section class="slip tool-out tfsa-out" aria-live="polite" aria-label="Your TFSA room">
-          <p class="slip-label" data-o="label">Your TFSA room for {Y}</p>
+          <p class="slip-label" data-o="label">The most TFSA room anyone can have for {Y}</p>
           <p class="slip-big" data-o="room">{money(total)}</p>
-          <p class="slip-sub" data-o="sub">This is the most anyone can have for {Y}: the room of someone who was 18 or older in {TFSA_FIRST_YEAR}, has always lived in Canada and has never put money in. Enter your birth year to see yours.</p>
+          <p class="slip-sub" data-o="sub">That is the room of someone who was 18 or older in {TFSA_FIRST_YEAR}, has always lived in Canada and has never put money in. Enter your birth year to see yours.</p>
           <dl class="sum" data-o="sum">
             <div class="sum-row"><dt>Limits since {TFSA_FIRST_YEAR}, added up</dt><dd>{money(total)}</dd></div>
-            <div class="sum-row is-total is-mark"><dt>Room you can use in {Y}</dt><dd>{money(total)}</dd></div>
+            <div class="sum-row is-total is-mark"><dt>Maximum room in {Y}</dt><dd>{money(total)}</dd></div>
           </dl>
           <p class="note note-warn" data-o="warn" hidden></p>
           <p class="slip-fine">An estimate from what you enter here. The CRA’s record is the one that counts.</p>
@@ -121,19 +121,24 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
       warn.hidden = true;
       return;
     }
-    out('label').textContent = r.excess > 0 ? `You’re over your TFSA limit for ${Y}` : `Your TFSA room for ${Y}`;
+    const entered = put > 0 || outBefore > 0 || outNow > 0;
+    out('label').textContent = r.excess > 0 ? `You’re over your TFSA limit for ${Y}`
+      : known ? `Your TFSA room for ${Y}`
+      : entered ? `The most TFSA room you could have for ${Y}` : `The most TFSA room anyone can have for ${Y}`;
     tweenMoney(out('room'), r.excess > 0 ? r.excess : r.room);
-    out('sub').textContent = !known
-      ? `This is the most anyone can have for ${Y}: the room of someone who was 18 or older in ${TFSA_FIRST_YEAR}, has always lived in Canada and has never put money in. Enter your birth year to see yours.`
-      : r.excess > 0
-        ? 'You have put in more than your room allows. The extra is taxed at 1% a month until you take it out or new room absorbs it.'
-        : `Your room started in ${r.startYear} and has been building every year since.`;
+    out('sub').textContent = r.excess > 0
+      ? 'You have put in more than your room allows. The extra is taxed at 1% a month until you take it out or new room absorbs it.'
+      : known
+        ? `Your room started in ${r.startYear} and has been building every year since.`
+        : entered
+          ? `That is for someone who was 18 or older in ${TFSA_FIRST_YEAR} and has always lived in Canada, with what you entered counted. Enter your birth year to see yours.`
+          : `That is the room of someone who was 18 or older in ${TFSA_FIRST_YEAR}, has always lived in Canada and has never put money in. Enter your birth year to see yours.`;
     const n = Y - r.startYear + 1;
     out('sum').innerHTML =
       row(`Limits from ${r.startYear} to ${Y}, added up (${n} ${n === 1 ? 'year' : 'years'})`, fmt$(sumLimits(r.startYear, Y)))
       + (outBefore > 0 ? row('Taken out in earlier years, added back', `+${fmt$(outBefore)}`) : '')
       + (put > 0 ? row('Everything you’ve put in', `−${fmt$(put)}`) : '')
-      + row(r.excess > 0 ? `Over the limit in ${Y}` : `Room you can use in ${Y}`, fmt$(r.excess > 0 ? r.excess : r.room), 'is-total is-mark')
+      + row(r.excess > 0 ? `Over the limit in ${Y}` : known ? `Room you can use in ${Y}` : `Maximum room in ${Y}`, fmt$(r.excess > 0 ? r.excess : r.room), 'is-total is-mark')
       + (r.nextYearRoom !== null ? row(`On January 1, ${Y + 1}${outNow > 0 ? `, with this year’s ${fmt$(outNow)} back` : ''}`, r.nextYearRoom >= 0 ? fmt$(r.nextYearRoom) : `over by ${fmt$(-r.nextYearRoom)}`, 'is-gap') : '');
     warn.hidden = !(outNow > 0 && r.excess === 0);
     if (!warn.hidden) warn.textContent = `The ${fmt$(outNow)} you took out this year isn’t room yet. Putting it back before January 1 uses up other room, and goes over if you have none.`;

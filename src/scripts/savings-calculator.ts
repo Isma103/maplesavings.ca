@@ -325,8 +325,12 @@ export function initSavingsCalculator(root: HTMLElement) {
   // Mobile: show a slim savings bar while the inputs are on screen and the result isn't
   const peekEl = root.querySelector<HTMLElement>('[data-peek]');
   if (peekEl && 'IntersectionObserver' in window) {
-    let formIn = false, resultIn = false;
-    const update = () => peekEl.classList.toggle('show', formIn && !resultIn);
+    let formIn = false, resultIn = false, used = false;
+    const update = () => peekEl.classList.toggle('show', used && formIn && !resultIn);
+    // Until something is changed the figure is the example's, and the bar would cover the first field
+    const firstUse = () => { used = true; update(); };
+    root.addEventListener('input', firstUse, { once: true });
+    root.addEventListener('change', firstUse, { once: true });
     new IntersectionObserver(([e]) => { formIn = e.isIntersecting; update(); }).observe($('.tool-in'));
     new IntersectionObserver(([e]) => { resultIn = e.isIntersecting; update(); }, { threshold: 0.25 }).observe($('.calc-result'));
   }
