@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## 2026-12-03: v6.2, the funnel's steps can be counted (four events, fixed labels only)
+**Live on https://maplesavings.ca since 2026-12-03, 04:44 UTC; the current code since 04:56 at a9c04ce.** The live checks are in docs/PROGRESS.md. MapleGrowth's reply is `handoffs/from-maplesavings/2026-12-03-events-and-caching.md`.
 - Built from MapleGrowth's event dictionary v1 (handoff `2026-12-02-analytics-events.md`). The four events:
   - `calculator_started`: a visitor's first edit in a calculator.
   - `calculator_completed`: a real answer still stands 1.5 s after it was drawn, with no newer answer. Enter, Tab or tapping elsewhere doesn't reset the wait: the first live check showed that those `change` events cancelled the completion of a visitor who typed an amount and pressed Enter (fixed the same night).
@@ -21,8 +22,8 @@
 - Browsers keep /_astro/ files 10 minutes instead of a year (`Cache-Control: public, max-age=600`, no `immutable`), and Cloudflare still stores none. A 404 served at a deploy moment can no longer stick in a browser; MapleGrowth's handoff `2026-12-02-cached-404-on-astro-bundles.md` asked for this. A return visit after 10 minutes checks each file again.
 - /privacy/ now says Ahrefs also records these fixed labels, and that they never include a number typed or an answer.
 - Tests:
-  - `tests/funnel.test.ts`: 7 unit tests.
-  - 4 browser tests, at both widths: the example gives nothing; 20 keystrokes give one start and one completion; TFSA without a birth year doesn't complete; the plan counts once; each placement is named.
+  - `tests/funnel.test.ts`: 8 unit tests.
+  - 6 browser tests, at both widths: the example gives nothing; 20 keystrokes give one start and one completion; TFSA without a birth year, and capital gains without a gain, don't complete; Enter or Tab right after typing still completes; the plan counts once; each placement is named.
   - `tests/hosting-headers.test.ts`: updated for the new cache header.
   - Ahrefs' real script against the build, its requests answered locally: 7 events in the expected order, each carrying only `tool` and `placement` with fixed codes, and no typed number or "#" in any request.
 

@@ -2,6 +2,27 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
+## v6.2: the funnel's four events, and a 10-minute browser cache for /_astro/ (LIVE on 2026-12-03 at a9c04ce)
+MapleGrowth's two handoffs: `2026-12-02-analytics-events.md` (items 2 to 4, V1 to V5) and `2026-12-02-cached-404-on-astro-bundles.md`. What and why: CHANGELOG (v6.2), DECISIONS (two v6.2 entries). Reply: `MapleGrowth/handoffs/from-maplesavings/2026-12-03-events-and-caching.md`.
+- **Deploys (UTC), fast-forwards of `main` from the `analytics-events` branch:**
+  - eafc567 and 8938d4e (the events; the cache change; the QA fix that counts a completion only after the answer is drawn, and not for "Out of reach" or an empty gain): Vercel `dpl_J6qFDNMHFbQtdiDcZAQQLjoXW91T`, live at 04:44:25.
+  - a9c04ce (Enter, Tab or a tap elsewhere no longer cancels a completion): Vercel `dpl_4tFvNzrDzd2EqBDq94rniNDBA1fm`, live at 04:56:46.
+  - GitHub CI passed on both. Rollback target: `dpl_K4ZmaiUfWFkVNL618koLnAm1GvD2` (deb6bb0, v6.1), or `git revert`.
+- **Found by the live check:** on 8938d4e, a visitor who typed an amount and pressed Enter (or Tab, or tapped elsewhere) within 1.5 s was counted as started, never completed. Chrome fires a trusted `change` event then, and it cleared the pending completion; the FHSA calculator doesn't redraw on `change`. The local real-script run had passed the same journey. Fixed in a9c04ce, about 12 minutes later. Completions from that window undercount.
+- **Verified:**
+  - Gates on a9c04ce: `npm run verify` (184 unit tests) and the browser suite (131 passed, 9 skipped by viewport). One WebKit iPhone run timed out in the planner's FHSA growth test while the machine was busy; it then passed 12 of 12 on all three projects. That test is older than v6.2.
+  - The QA review (qa-reviewer) on eafc567 found nothing that blocks a deploy. It ran 10 pages at 390 and 1440 and covered links with numbers after "#", prompts, keyboard use and the code. Its one fix is in 8938d4e. It called the Enter/Tab edge benign; the live check showed it wasn't.
+  - Production:
+    - The pages return 200, and the invite links carry their placement and `rel="sponsored noopener noreferrer"`.
+    - The /privacy/ sentence is live, and the security headers are present.
+    - A made-up /_astro/ file returns 404 with `Cache-Control: public, max-age=600` and `cf-cache-status: BYPASS`. Real files have the same header and an ETag, and a conditional request returns 304.
+  - Ahrefs' real script on production, its requests answered locally (nothing reached Ahrefs):
+    - 9 runs, each sending the 7 events in the expected order.
+    - The props held only `tool` and `placement` codes. No request had a typed number or a "#", and none reported a form submission.
+    - 2 of the 9 runs logged the known view-transition abort (v6.1, "Seen, not fixed").
+  - Enter on /fhsa-calculator/ and Tab on /rrsp-calculator/ each complete about 1.5 s after the answer.
+- **Placements in use:** `plan_steps` (home plan), `result_panel` (FHSA, RRSP and the 13 province pages), `closing_band` (home, the 7 calculator pages, the 13 province pages, the 9 guides). A new referral link needs a `data-placement`, or it reports `other`.
+
 ## v6.1: referral clicks counted with Ahrefs Web Analytics (LIVE on 2026-12-03 at deb6bb0)
 The owner created the Ahrefs Web Analytics project (data-key in `src/scripts/analytics.ts`; dashboard project 10103731) and asked for it to be installed. What and why: CHANGELOG (v6.1), DECISIONS (two v6.1 entries).
 - **Deploys (UTC; Toronto is 5 hours earlier):**
@@ -161,7 +182,7 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 1. **Done 2026-12-02: v6 is live** (aa4ed3d: calculators for beginners, the RRSP deadline and refund guides). New work starts from `origin/main`.
 2. **Search Console, around 2026-12-15:** indexing for the four pages requested on 2026-12-02 (/blog/rrsp-deadline/, /blog/rrsp-tax-refund/, /rrsp-calculator/, /tfsa-calculator/), the five guides and /fhsa-calculator/ requested on 2026-12-01, and the 403 "Validate fix". Then whether "fhsa calculator" and "rrsp calculator" impressions move to the calculators. If /rrsp-calculator/ is still unknown, look for the reason (it has been in the sitemap since v2).
 3. **MapleStudio Reels landing links** (SEO brief v6, section 4): use the profile's links with UTMs (utm_source=instagram&utm_medium=social&utm_campaign=reels). GoalSwitch → /, BoxTwentyTwo → /tax-refund/, HalfTheTime → /investment-calculator/#m=contributeamount&t=100000&y=20&r=5, MidnightGate → /tfsa-calculator/ (post before December 31), LastHundred → /blog/marginal-tax-rate-explained/. After the January tax-year update the demo figures may change: post the three demo Reels before then, or capture them again.
-4. **Measure the funnel (possible from 2026-12-02, v6.1).** Ahrefs Web Analytics counts referral-link clicks per page (METRICS, "What cannot be measured"). Collect two to four weeks before judging any CTA change. Until then, conversion changes are judged by review, and no change may be described as having improved clicks. Sign-ups: the owner's count from the Wealthsimple app.
+4. **Measure the funnel (possible from 2026-12-02, v6.1; four steps from 2026-12-03, v6.2).** Ahrefs Web Analytics counts referral-link clicks per page. From v6.2 it also has `calculator_started`, `calculator_completed`, `plan_viewed` and `referral_clicked`, with `tool` and `placement` (METRICS, "What cannot be measured"). MapleGrowth registers the events in Ahrefs and reads them. Collect two to four weeks before judging any CTA change. Until then, conversion changes are judged by review, and no change may be described as having improved clicks. Sign-ups: the owner's count from the Wealthsimple app.
 5. **Mobile lab baseline:** local builds were compared on 2026-12-02 with alternated runs (METRICS, "v5 versus v4.2"); still to do: three runs per page on production after the v5 deploy, on an idle machine.
 6. **Tax year 2027** when the CRA's T4127 publishes in January (`tax-year-update` skill). The dated lists and the calculators' "2026" and "2027" sentences move a year with it (DECISIONS, "Wording tied to a date"); re-word "the 2027 maximum" and "the 2027 limit" in the growth card; the TFSA calculator and the plan still work out room "for 2026" after January 1. The CRA already lists the 2028 RRSP dollar limit ($36,390, TAX-SOURCES). Confirm the 2027 RRSP deadline when the CRA publishes it (the 60-day rule gives February 29, 2028; the site never shows it).
 7. Small accessibility follow-ups from the v6 QA (older than v6): the guide links' focus order on calculator pages, and the insight card heading level.
