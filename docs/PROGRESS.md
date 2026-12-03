@@ -2,6 +2,26 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
+## v6.1: referral clicks counted with Ahrefs Web Analytics (LIVE on 2026-12-03 at deb6bb0)
+The owner created the Ahrefs Web Analytics project (data-key in `src/scripts/analytics.ts`; dashboard project 10103731) and asked for it to be installed. What and why: CHANGELOG (v6.1), DECISIONS (two v6.1 entries).
+- **Deploys (UTC; Toronto is 5 hours earlier):**
+  - 8c07221 (Ahrefs, privacy page, no form submissions): live at 03:59 on 2026-12-03.
+  - 0d2f6a9 (Cloudflare no-store for /_astro/): **its Vercel build failed**, production unaffected. I pushed it without checking `npm run verify`'s exit status: a grep after it hid a typecheck error in the new test. The push hook verifies the other checkout, so it didn't stop it.
+  - deb6bb0 (the fix): Vercel `dpl_K4ZmaiUfWFkVNL618koLnAm1GvD2`, live at about 04:06.
+  - Rollback target: the v6 deployment `dpl_9hvPzhsLPVb3TGhLV5RUpBRSrSDo` (aa4ed3d), or `git revert`.
+- **Incident, found by the live check (03:59 to 04:08):**
+  - Browsers through our Cloudflare edge got a 404 for the new analytics bundle, so neither Vercel's nor Ahrefs' script loaded. Calculators were unaffected.
+  - The first request for the new file, right after the deploy, got a 404, and Cloudflare kept it. vercel.json gives every /_astro/ response, 404s included, `public, max-age=31536000, immutable`. Browsers' module requests (with an `Origin` header) hit that stored 404; curl without `Origin` got the file.
+  - Fixed by deb6bb0 (`Cloudflare-CDN-Cache-Control: no-store` on /_astro/, pinned by tests/hosting-headers.test.ts) and a Cloudflare "Purge Everything" at about 04:08 (owner's dashboard).
+  - Every home page asset then returned 200 twice with browser headers, `cf-cache-status: BYPASS`, and kept the browser year-long cache header.
+- **Verified:**
+  - Gates on 8c07221 and deb6bb0: `npm run verify` (176 unit tests) and the browser suite (120 passed, 9 skipped by viewport).
+  - Ahrefs' real script against the local build and then production, with its requests answered locally: 5 requests, no typed number and no "#" in any, campaign tags kept, no form submission, 1 referral click with the page it came from.
+  - A real page view from the owner's Chrome reached Ahrefs (`/api/event` 200), and the dashboard showed 1 live visitor. "Recheck installation" in Ahrefs may still say the script isn't found: the tag is added by our script, which Ahrefs says its check can miss.
+- **Reading the data:** the Ahrefs dashboard (Web Analytics, project 10103731), "External links" or events `x-link-click`. The Ahrefs MCP answers "Insufficient plan" for `web-analytics-*` on the free plan, so a session can't read it directly: ask the owner for a screenshot or an export.
+- **The owner's own visits:** open https://maplesavings.ca/?analytics=off once in each browser used for checks (sets `ms-analytics=off` in that browser; `?analytics=on` undoes it).
+- **Seen, not fixed:** in 2 of about 17 scripted runs Chrome logged "Transition was aborted because of invalid state" after following the planner's link (cross-page view transition). The repeat test was 0 of 6 with analytics on and 0 of 6 with it off, so it is unrelated to analytics. The only effect is a skipped page animation.
+
 ## v6: calculators for complete beginners, and the RRSP season guides (LIVE on 2026-12-02 at aa4ed3d)
 **Production deploy, 2026-12-02 (21:23 UTC, 16:23 Toronto time), under the owner's standing instruction (push validated work and deploy once every gate passes):** `main` fast-forwarded 5233be8 to aa4ed3d (no force-push). Vercel production deployment `dpl_9hvPzhsLPVb3TGhLV5RUpBRSrSDo` completed within about two minutes. Gates before the push: `npm run verify` on aa4ed3d; the browser suite on aa4ed3d (see Tests); GitHub CI passed on 731576c and on aa4ed3d (branch run); the QA review (see State). The CI run on `main` for aa4ed3d was cancelled at its 15-minute limit while apt was still downloading the browsers' system libraries from a slow Ubuntu mirror (run 46973749479): no test ran. The run for this record's commit re-tests the same code. Checked live:
 - 15 URLs return 200 (home, the eight calculators, /ontario/, /quebec/, the guide index, both new guides, sitemap, robots). An unknown path returns 404, and so does /blog/how-much-tax-refund-rrsp/ (the refund guide's name before release; it was never deployed).

@@ -2,6 +2,12 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-03 (v6.1): Cloudflare doesn't store /_astro/ files
+Context: vercel.json sends `public, max-age=31536000, immutable` on every /_astro/ response, 404s included. Right after a deploy, a request for a new file can be answered 404 for a moment. Cloudflare kept such a 404, and browsers lost the analytics script until the cache was purged (PROGRESS, v6.1).
+Decision: add `Cloudflare-CDN-Cache-Control: no-store` to /_astro/. Only Cloudflare reads it, so Vercel's CDN still caches and browsers keep the year-long cache for real files. A test holds both headers.
+Why: a frozen 404 for a stylesheet or a calculator script would break the site for a year at that edge. Cloudflare's extra cache layer saves little in front of Vercel's own CDN. Rejected: dropping the immutable header (every repeat visit would revalidate each file); a Cloudflare cache rule by status code (dashboard state outside the repo).
+Revisit: if Vercel offers skew protection on the plan in use, or if asset latency through Cloudflare becomes a measured problem.
+
 ## 2026-12-02 (v6.1): Ahrefs Web Analytics counts link clicks, behind a cleaner that every request passes through
 Context: nothing after the landing page could be measured (Vercel Hobby can't read custom events). The owner created an Ahrefs Web Analytics project (free, cookieless) and asked for it to be installed. Ahrefs' script (read on 2026-12-02) records every link click with the link's full address and reports form submissions with the page's full address. It has no hook to change either. The home planner's links carry the visitor's income and amounts after "#".
 Decision: load it from `src/scripts/analytics.ts` under the same conditions as Vercel's. Give it `data-page-location` (origin + path + our utm tags). Pass every request to analytics.ahrefs.com (XHR, sendBeacon, fetch) through `scrubPayload`, which cuts every address at any depth to origin + path + utm tags and sends nothing it can't parse. Prevent every form submission on the site. Use no class-based events: the automatic link clicks already count the referral link per page.
