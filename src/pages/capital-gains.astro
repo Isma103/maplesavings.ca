@@ -88,7 +88,6 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
   }
   if (you.province) q<HTMLSelectElement>('#g-province').value = you.province;
   function render() {
-    resultShown();
     const province = q<HTMLSelectElement>('#g-province').value as Province;
     const gain = parseMoney(q<HTMLInputElement>('#g-gain').value);
     const income = parseMoney(q<HTMLInputElement>('#g-income').value);
@@ -107,6 +106,7 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
     recapFold(fold, rrsp > 0 ? [`RRSP or FHSA ${fmt$(rrsp)}`] : []);
     q('[data-rrsp-note]').hidden = rrsp <= 0;
     if (rrsp > 0) set('rrspSave', fmt$(deductionSavings({ ...base, deductions: 0, capitalGains: gain }, rrsp)));
+    resultShown(gain > 0); // with no gain the answer is only "Enter a gain to see the tax"
   }
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
     el.addEventListener('input', () => requestAnimationFrame(render));

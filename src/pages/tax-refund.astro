@@ -162,7 +162,6 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
   /** The most anyone can have put into FHSAs by the end of a tax year: a year of room for each year since they began, up to the lifetime limit. */
   const fhsaMost = (year: Year) => Math.min(PARAMS[year].limits.fhsaLifetime, PARAMS[year].limits.fhsaAnnual * (year - FHSA_LIMITS.firstYear + 1));
   function render() {
-    resultShown();
     const province = provEl.value as Province;
     const year = Number(q<HTMLSelectElement>('#f-year').value) as Year;
     const input: RefundInput = {
@@ -214,6 +213,7 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
     set('avg', fmtPct(r.incomeTax / tot));
     set('marg', fmtPct(marginalRate({ year, province, employmentIncome: input.employment, otherIncome: r.tax.totalIncome - input.employment, deductions: r.tax.totalIncome - r.tax.netIncome })));
     if (ready) { writeProfile({ income: input.employment, province }); youNote.hidden = true; }
+    resultShown(); // without the tax taken off, the year's tax is still a real answer
   }
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
     el.addEventListener('input', () => requestAnimationFrame(render));

@@ -135,7 +135,6 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
   }
   const rowHtml = (label: string, value: string, cls = '') => `<div class="sum-row ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
   function render() {
-    resultShown();
     recaps();
     root.querySelectorAll<HTMLElement>('[data-field]').forEach((f) => (f.hidden = f.dataset.field === HIDE[mode]));
     const rate = Number(q<HTMLInputElement>('#i-rate').value) / 100;
@@ -149,6 +148,7 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
       annualRate: rate, compoundFreq: q<HTMLSelectElement>('#i-comp').value as Compound, years, targetAmount: parseMoney(q<HTMLInputElement>('#i-target').value),
     };
     const r = solve(mode, p);
+    resultShown(r.achievable); // "Out of reach" asks for other numbers: not an answer
     const label = q('[data-o="label"]'), value = q('[data-o="value"]'), sum = q('[data-o="sum"]');
     if (!r.achievable) {
       label.textContent = 'Not reachable with these numbers';

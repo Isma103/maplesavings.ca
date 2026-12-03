@@ -9,7 +9,9 @@
 - The first three are sent at most once per page load. The example shown at load never counts. Three states are prompts, not answers, so they never complete:
   - the TFSA calculator without a birth year;
   - the planner with no amount;
-  - the RRSP room card with no income or unused room.
+  - the RRSP room card with no income or unused room;
+  - capital gains with no gain;
+  - the investment calculator's "Out of reach" (found by the QA review).
 - Two properties only, both checked against fixed lists:
   - `tool`, from the page's path: `plan`, `fhsa`, `rrsp`, `tfsa`, `take_home`, `tax_refund`, `capital_gains`, `investment`, `province`, `guide` or `none`;
   - `placement`, from the link's `data-placement`.

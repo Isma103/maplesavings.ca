@@ -992,6 +992,16 @@ test.describe('funnel events (MapleGrowth event dictionary v1): once per page lo
     expect((await events(page)).map((e) => e.name)).toEqual(['calculator_started', 'calculator_completed']);
   });
 
+  test('no completion while the capital gains answer asks for a gain', async ({ page }) => {
+    await page.goto('/capital-gains/');
+    await page.locator('#g-gain').fill('');
+    await page.waitForTimeout(2000);
+    expect((await events(page)).map((e) => e.name)).toEqual(['calculator_started']);
+    await page.locator('#g-gain').fill('50000');
+    await page.waitForTimeout(2000);
+    expect((await events(page)).map((e) => e.name)).toEqual(['calculator_started', 'calculator_completed']);
+  });
+
   test('the plan counts as viewed only after a completed plan, once', async ({ page }) => {
     await page.goto('/');
     await page.locator('#your-plan').scrollIntoViewIfNeeded();
