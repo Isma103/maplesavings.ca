@@ -937,3 +937,17 @@ test('no horizontal scroll at 320px', async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test('pressing Enter in a calculator never sends the form or puts a number in the address', async ({ page }) => {
+  for (const [path, field] of [['/', '#s-income'], ['/rrsp-calculator/', '#c-income'], ['/rrsp-calculator/', '#r-earned'], ['/tfsa-calculator/', '#x-in'], ['/take-home-pay/', '#t-salary'], ['/tax-refund/', '[data-f="employment"]'], ['/capital-gains/', '#g-gain'], ['/investment-calculator/', '#i-start']] as const) {
+    await page.goto(path);
+    const box = page.locator(field).first();
+    if (!(await box.isVisible())) continue;
+    await box.fill('72000');
+    await box.press('Enter');
+    await page.waitForTimeout(150);
+    expect(page.url(), `${path} ${field}`).not.toContain('?');
+    expect(page.url(), `${path} ${field}`).not.toContain('72000');
+    await expect(box, `${path} ${field}`).not.toHaveValue('');
+  }
+});

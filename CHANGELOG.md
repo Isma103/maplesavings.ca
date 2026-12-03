@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 2026-12-02: v6.1, referral clicks can be counted (Ahrefs Web Analytics)
+- The owner created an Ahrefs Web Analytics project. `src/scripts/analytics.ts` now loads its script next to Vercel's, under the same rules: production only, never with Do Not Track or Global Privacy Control, never for the owner after `?analytics=off`.
+- Ahrefs counts page views and records the address of every clicked link, so clicks on the Wealthsimple referral link are counted per page. That is the first step after the landing page that the site can measure.
+- Privacy: the home planner's "See the full breakdown" and "Try other amounts" links carry the visitor's income and amounts after "#", and Ahrefs' script sends a clicked link's address as it is. Every request to analytics.ahrefs.com therefore passes through `scrubPayload` (`src/lib/analytics-privacy.ts`), which cuts every address in it to origin + path. Only our own campaign tags (`utm_*`) are kept. A body it can't read is not sent. The page address given to Ahrefs (`data-page-location`) and to Vercel is cleaned the same way, so Vercel now keeps campaign tags too, for the Reels campaign.
+- No form on the site can be submitted any more. Pressing Enter in a one-field form used to reload the page with the typed number in its address, and Ahrefs would have reported that address.
+- /privacy/ names Ahrefs and what it records. Tests: `tests/analytics-privacy.test.ts` (8) and an e2e test for Enter in eight calculator fields. A run of Ahrefs' real script against the build captured every request locally: no typed number and no "#" in any of them, no form submission, and one referral click.
+
+
 ## 2026-12-02: v6, calculators a complete beginner can use, and the RRSP season guides
 **Live on https://maplesavings.ca since 2026-12-02, 21:23 UTC** (`main` fast-forwarded 5233be8 → aa4ed3d; Vercel `dpl_9hvPzhsLPVb3TGhLV5RUpBRSrSDo`; the live checks are in docs/PROGRESS.md). Branch `v6-calculators-rrsp` (0191f83 onward), off `main` at 5233be8. The reasons are in docs/DECISIONS.md (entries marked v6); the measurements are in docs/METRICS.md ("v6 versus v5").
 
