@@ -3,7 +3,7 @@
 ## 2026-12-03: v6.2, the funnel's steps can be counted (four events, fixed labels only)
 - Built from MapleGrowth's event dictionary v1 (handoff `2026-12-02-analytics-events.md`). The four events:
   - `calculator_started`: a visitor's first edit in a calculator.
-  - `calculator_completed`: a real answer still stands 1.5 s after the visitor's last edit.
+  - `calculator_completed`: a real answer still stands 1.5 s after it was drawn, with no newer answer. Enter, Tab or tapping elsewhere doesn't reset the wait: the first live check showed that those `change` events cancelled the completion of a visitor who typed an amount and pressed Enter (fixed the same night).
   - `plan_viewed`: on the home page, at least half of the plan is on screen (or it fills half the screen), after a completed plan or "See the full plan".
   - `referral_clicked`: every click or middle-click on the Wealthsimple link.
 - The first three are sent at most once per page load. The example shown at load never counts. Three states are prompts, not answers, so they never complete:

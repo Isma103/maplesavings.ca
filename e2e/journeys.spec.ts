@@ -992,6 +992,19 @@ test.describe('funnel events (MapleGrowth event dictionary v1): once per page lo
     expect((await events(page)).map((e) => e.name)).toEqual(['calculator_started', 'calculator_completed']);
   });
 
+  test('typing an amount and pressing Enter or leaving the field at once still completes', async ({ page }) => {
+    await page.goto('/fhsa-calculator/');
+    await page.locator('#c-income').fill('81,500');
+    await page.locator('#c-income').press('Enter');
+    await page.waitForTimeout(2000);
+    expect((await events(page)).map((e) => e.name)).toEqual(['calculator_started', 'calculator_completed']);
+    await page.goto('/rrsp-calculator/');
+    await page.locator('#c-income').fill('64,000');
+    await page.locator('#c-income').press('Tab');
+    await page.waitForTimeout(2000);
+    expect((await events(page)).map((e) => e.name)).toEqual(['calculator_started', 'calculator_completed']);
+  });
+
   test('no completion while the capital gains answer asks for a gain', async ({ page }) => {
     await page.goto('/capital-gains/');
     await page.locator('#g-gain').fill('');

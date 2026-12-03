@@ -58,11 +58,20 @@ describe('FunnelLatch: once per page load, never for the example', () => {
     expect(f.settled()).toEqual(['calculator_completed']);
   });
 
-  it('does not complete if the visitor edits again before the result settles', () => {
+  it('keeps a pending completion through an edit that brings no new answer (Enter, leaving the field)', () => {
     const f = new FunnelLatch('rrsp');
     f.change();
     f.result(true);
-    f.change(); // typing again cancels the pending completion
+    f.change(); // the `change` event Enter or blur fires, with no redraw after it
+    expect(f.settled()).toEqual(['calculator_completed']);
+  });
+
+  it('cancels a pending completion when the next answer is only a prompt', () => {
+    const f = new FunnelLatch('tfsa');
+    f.change();
+    f.result(true);
+    f.change();
+    f.result(false); // the visitor cleared the birth year
     expect(f.settled()).toEqual([]);
   });
 

@@ -32,7 +32,6 @@ if (!window.__msFunnel) {
   let timer = 0;
   const onEdit = (e: Event) => {
     if (!e.isTrusted || !(e.target instanceof Element) || !e.target.closest('form')) return;
-    window.clearTimeout(timer);
     emit(latch.change());
   };
   document.addEventListener('input', onEdit, true);
@@ -50,7 +49,8 @@ if (!window.__msFunnel) {
     }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(plan);
   }
 
-  // A result that stands for SETTLE_MS after the visitor's last edit counts as seen
+  // A result that stands for SETTLE_MS with no newer result counts as seen. Each new result restarts
+  // the wait; Enter or leaving a field (a `change` with no new answer) doesn't.
   document.addEventListener('ms:result', (e) => {
     latch.result(Boolean((e as CustomEvent<{ valid: boolean }>).detail?.valid));
     window.clearTimeout(timer);

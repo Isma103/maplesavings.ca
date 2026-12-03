@@ -40,14 +40,17 @@ export function placementOf(value: string | undefined): Placement {
   return (PLACEMENTS as readonly string[]).includes(value ?? '') ? (value as Placement) : 'other';
 }
 
-/** How long a valid result must stand after the visitor's last change to count as seen. */
+/** How long a valid result must stand, with no newer result, to count as seen. Calculators redraw on
+ *  every edit that changes the answer, so this is 1.5 s after the visitor's last such edit. */
 export const SETTLE_MS = 1500;
 
 /**
  * The once-per-page-load rules, as a small state machine so they can be tested without a browser.
  * `change` is a visitor's own edit; `result` is a calculator showing an answer (valid or not);
- * `settled` is SETTLE_MS after the last valid result with no edit since; `planInView` is the plan
- * section half in view; `fullPlan` is "See the full plan" pressed.
+ * `settled` is SETTLE_MS after the last result, if it was valid; `planInView` is the plan section
+ * half in view; `fullPlan` is "See the full plan" pressed. An edit alone doesn't cancel a pending
+ * completion: Enter and leaving a field fire `change` without a new answer, and the answer on
+ * screen is still the visitor's. A new result restarts the wait; an invalid one cancels it.
  */
 export class FunnelLatch {
   private started = false;
@@ -60,7 +63,6 @@ export class FunnelLatch {
   constructor(private readonly tool: Tool) {}
 
   change(): FunnelEvent[] {
-    this.pending = false;
     if (this.started) return [];
     this.started = true;
     return ['calculator_started'];

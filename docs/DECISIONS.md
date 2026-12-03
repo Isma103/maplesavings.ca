@@ -8,7 +8,7 @@ Decision:
 - The rules are a small state machine in `src/lib/funnel.ts`, with unit tests. `src/scripts/funnel.ts` feeds it page signals and announces each event as a DOM event (`ms:analytics`). `analytics.ts` forwards those events to `AhrefsAnalytics.sendEvent` only when analytics is on.
 - An edit is a trusted `input` or `change` event in a form, so programmatic fills and the example never count.
 - Each calculator calls `resultShown(valid)` after rendering. `valid` is false while the answer is only a prompt.
-- A completion needs a valid answer that stands 1.5 s after the last edit.
+- A completion needs a valid answer that stands 1.5 s with no newer answer. Each redraw restarts the wait and an invalid answer cancels it. An edit alone doesn't: Enter, Tab and tapping elsewhere fire `change` with no new answer, and in the first version that lost the completion.
 - `tool` comes from the page path, and `placement` from a `data-placement` attribute on the link. Each is checked against a fixed list; anything else becomes `none` or `other`.
 Why: the events can't carry a number a visitor typed, because nothing in them is read from a field or a result. The once-per-page-load rule and the example rule are tested without a browser, then once more in a real browser. Sending through Ahrefs' API keeps the v6.1 scrub in front of every request. Rejected:
 - reading the answer to decide whether it is valid (a number would be one step from leaving);
