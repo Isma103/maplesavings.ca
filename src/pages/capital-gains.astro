@@ -66,6 +66,7 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
   import { guessProvince, readProfile } from '../lib/profile';
   import { filledNote } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
+  import { resultShown } from '../scripts/funnel';
   const root = document.querySelector<HTMLElement>('[data-cg]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => (q(`[data-o="${k}"]`).textContent = v);
@@ -87,6 +88,7 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
   }
   if (you.province) q<HTMLSelectElement>('#g-province').value = you.province;
   function render() {
+    resultShown();
     const province = q<HTMLSelectElement>('#g-province').value as Province;
     const gain = parseMoney(q<HTMLInputElement>('#g-gain').value);
     const income = parseMoney(q<HTMLInputElement>('#g-income').value);

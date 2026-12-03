@@ -2,11 +2,34 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-03 (v6.2): Four funnel events, sent with fixed labels only
+Context: MapleGrowth's event dictionary v1 asks for `calculator_started`, `calculator_completed`, `plan_viewed` and `referral_clicked`, with the properties `tool` and `placement` (handoff `2026-12-02-analytics-events.md`). Rule 4 still holds: no calculator input ever leaves the device. Each calculator also shows an example answer at load, before the visitor has done anything.
+Decision:
+- The rules are a small state machine in `src/lib/funnel.ts`, with unit tests. `src/scripts/funnel.ts` feeds it page signals and announces each event as a DOM event (`ms:analytics`). `analytics.ts` forwards those events to `AhrefsAnalytics.sendEvent` only when analytics is on.
+- An edit is a trusted `input` or `change` event in a form, so programmatic fills and the example never count.
+- Each calculator calls `resultShown(valid)` after rendering. `valid` is false while the answer is only a prompt.
+- A completion needs a valid answer that stands 1.5 s after the last edit.
+- `tool` comes from the page path, and `placement` from a `data-placement` attribute on the link. Each is checked against a fixed list; anything else becomes `none` or `other`.
+Why: the events can't carry a number a visitor typed, because nothing in them is read from a field or a result. The once-per-page-load rule and the example rule are tested without a browser, then once more in a real browser. Sending through Ahrefs' API keeps the v6.1 scrub in front of every request. Rejected:
+- reading the answer to decide whether it is valid (a number would be one step from leaving);
+- Ahrefs' class-based events (they can't carry the page's tool code);
+- a separate analytics tool (more scripts, and a new privacy disclosure).
+Revisit: when MapleGrowth changes the dictionary, or if a new referral link is added (give it a `data-placement`; without one it reports `other`).
+
+## 2026-12-03 (v6.2): Browsers keep /_astro/ files 10 minutes, not a year
+Context: after v6.1, Cloudflare stores nothing under /_astro/. Browsers still kept every /_astro/ answer for a year with `immutable`, 404s included, because vercel.json headers apply whatever the status. A browser that got a 404 at a deploy moment kept it until the file's name changed. MapleGrowth asked that a 404 under /_astro/ not be cacheable: no long max-age and no `immutable`.
+Decision: `Cache-Control: public, max-age=600` on /_astro/, with `Cloudflare-CDN-Cache-Control: no-store` kept. A test checks for both headers and that `immutable` appears nowhere in vercel.json.
+Why: vercel.json can't give a 404 a different header from a file, so the files' lifetime is the 404's lifetime. Ten minutes covers a visit: pages reuse the files. A deploy-moment 404 clears within 10 minutes. The cost is that a return visit after 10 minutes checks each file again; an unchanged file comes back as a short 304 when the server sends an ETag. This reverses the v6.1 entry below, which rejected dropping `immutable`. Rejected:
+- `no-cache` or `no-store` on every file (each page would wait for its stylesheet and scripts again);
+- Vercel's legacy `routes` with an error phase (it would replace the whole headers and redirects setup);
+- a Cloudflare rule by status code (dashboard state outside the repo).
+Revisit: if Vercel lets headers depend on the status code (then files can go back to a year), or if a measurement shows return visits are slower.
+
 ## 2026-12-03 (v6.1): Cloudflare doesn't store /_astro/ files
 Context: vercel.json sends `public, max-age=31536000, immutable` on every /_astro/ response, 404s included. Right after a deploy, a request for a new file can be answered 404 for a moment. Cloudflare kept such a 404, and browsers lost the analytics script until the cache was purged (PROGRESS, v6.1).
 Decision: add `Cloudflare-CDN-Cache-Control: no-store` to /_astro/. Only Cloudflare reads it, so Vercel's CDN still caches and browsers keep the year-long cache for real files. A test holds both headers.
 Why: a frozen 404 for a stylesheet or a calculator script would break the site for a year at that edge. Cloudflare's extra cache layer saves little in front of Vercel's own CDN. Rejected: dropping the immutable header (every repeat visit would revalidate each file); a Cloudflare cache rule by status code (dashboard state outside the repo).
-Revisit: if Vercel offers skew protection on the plan in use, or if asset latency through Cloudflare becomes a measured problem.
+Revisit: if Vercel offers skew protection on the plan in use, or if asset latency through Cloudflare becomes a measured problem. **Superseded in part by v6.2:** browsers now keep these files 10 minutes, without `immutable`.
 
 ## 2026-12-02 (v6.1): Ahrefs Web Analytics counts link clicks, behind a cleaner that every request passes through
 Context: nothing after the landing page could be measured (Vercel Hobby can't read custom events). The owner created an Ahrefs Web Analytics project (free, cookieless) and asked for it to be installed. Ahrefs' script (read on 2026-12-02) records every link click with the link's full address and reports form submissions with the page's full address. It has no hook to change either. The home planner's links carry the visitor's income and amounts after "#".

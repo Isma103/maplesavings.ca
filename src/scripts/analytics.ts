@@ -1,6 +1,7 @@
 // Cookieless, aggregate analytics: Vercel Web Analytics (page views, first-party script path) and
-// Ahrefs Web Analytics (page views, plus which links are clicked: the referral link's clicks are
-// the funnel's only measurable step after the landing page).
+// Ahrefs Web Analytics (page views, link clicks, and the four funnel events that src/scripts/funnel.ts
+// announces: calculator_started, calculator_completed, plan_viewed, referral_clicked, each with
+// fixed codes only).
 // Privacy rules (see /privacy/ and CLAUDE.md):
 //  - Addresses are cut to origin + path before any tool sees them, keeping only our own campaign
 //    tags (utm_*): calculators and the home planner's links keep numbers after "#", so the
@@ -9,11 +10,13 @@
 //  - Nothing loads for Do Not Track / Global Privacy Control, off-production hosts, and the owner
 //    (visit any page once with ?analytics=off; ?analytics=on re-enables).
 import { cleanUrl, scrubPayload } from '../lib/analytics-privacy';
+import type { FunnelDetail } from './funnel';
 
 declare global {
   interface Window {
     va?: (...args: unknown[]) => void;
     vaq?: unknown[][];
+    AhrefsAnalytics?: { sendEvent: (name: string, options?: { props?: Record<string, string> }) => void };
   }
   interface Navigator { globalPrivacyControl?: boolean }
 }
@@ -98,6 +101,16 @@ if (PRODUCTION_HOSTS.includes(location.hostname) && !privacySignal && !optedOut(
   // The address Ahrefs reports for this page (it reads this attribute for every event)
   ahrefs.setAttribute('data-page-location', cleanUrl(location.href));
   document.head.appendChild(ahrefs);
+
+  // Funnel events: sent through Ahrefs' own API (and so through the scrub above). Events from before
+  // its script is ready wait in a short queue.
+  const queue: FunnelDetail[] = [];
+  const send = (d: FunnelDetail) => {
+    if (window.AhrefsAnalytics?.sendEvent) window.AhrefsAnalytics.sendEvent(d.name, { props: d.props });
+    else if (queue.length < 20) queue.push(d);
+  };
+  document.addEventListener('ms:analytics', (e) => send((e as CustomEvent<FunnelDetail>).detail));
+  document.addEventListener('AhrefsAnalytics-ready', () => queue.splice(0).forEach(send));
 }
 
 // No form on this site is ever sent anywhere: the calculators work in the page. Pressing Enter in a

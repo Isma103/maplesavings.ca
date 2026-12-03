@@ -7,6 +7,7 @@ import { CURRENT_YEAR } from '../lib/tax/params';
 import type { Cadence, Goal } from '../lib/plan';
 import { clearProfile, guessProvince, readProfile, writeProfile } from '../lib/profile';
 import { groupDigits, parseAmount, prefersReducedMotion, setMoney, setWords, tweenMoney } from './format';
+import { resultShown } from './funnel';
 
 interface State {
   goal: Goal; owned: 'yes' | 'no'; income: number; province: Province; entered: number; cadence: Cadence;
@@ -216,9 +217,11 @@ export function initPlanner(root: HTMLElement) {
   let first = true;
   let lastCode = '';
   function update(fromRoom = false) {
-    const v = planView(input());
+    const inp = input();
+    const v = planView(inp);
     render(v, first);
     first = false;
+    resultShown(inp.amount > 0); // with no amount the plan only asks for one
     // A room figure can move the plan to another account, out of sight above: say so where it was typed
     const note = slot('roomSwitch');
     if (fromRoom && lastCode && v.code !== lastCode) {

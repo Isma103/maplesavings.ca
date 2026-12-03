@@ -1,5 +1,29 @@
 # CHANGELOG
 
+## 2026-12-03: v6.2, the funnel's steps can be counted (four events, fixed labels only)
+- Built from MapleGrowth's event dictionary v1 (handoff `2026-12-02-analytics-events.md`). The four events:
+  - `calculator_started`: a visitor's first edit in a calculator.
+  - `calculator_completed`: a real answer still stands 1.5 s after the visitor's last edit.
+  - `plan_viewed`: on the home page, at least half of the plan is on screen (or it fills half the screen), after a completed plan or "See the full plan".
+  - `referral_clicked`: every click or middle-click on the Wealthsimple link.
+- The first three are sent at most once per page load. The example shown at load never counts. Three states are prompts, not answers, so they never complete:
+  - the TFSA calculator without a birth year;
+  - the planner with no amount;
+  - the RRSP room card with no income or unused room.
+- Two properties only, both checked against fixed lists:
+  - `tool`, from the page's path: `plan`, `fhsa`, `rrsp`, `tfsa`, `take_home`, `tax_refund`, `capital_gains`, `investment`, `province`, `guide` or `none`;
+  - `placement`, from the link's `data-placement`.
+  
+  The three referral links are `plan_steps` (the home plan), `result_panel` (the FHSA, RRSP and province calculators' answer) and `closing_band` (the dark band on the home page, the calculators, the province pages and the guides). `closing_band` is a code we added to MapleGrowth's list.
+- The rules live in `src/lib/funnel.ts` (pure, unit-tested), and `src/scripts/funnel.ts` wires them to the page. A calculator tells it only "answer shown" or "still a prompt" (`resultShown`), never a number. Events go through Ahrefs' own `sendEvent`, so the v6.1 conditions (production only, no DNT or GPC, not after `?analytics=off`) and the address scrub apply to them too.
+- Browsers keep /_astro/ files 10 minutes instead of a year (`Cache-Control: public, max-age=600`, no `immutable`), and Cloudflare still stores none. A 404 served at a deploy moment can no longer stick in a browser; MapleGrowth's handoff `2026-12-02-cached-404-on-astro-bundles.md` asked for this. A return visit after 10 minutes checks each file again.
+- /privacy/ now says Ahrefs also records these fixed labels, and that they never include a number typed or an answer.
+- Tests:
+  - `tests/funnel.test.ts`: 7 unit tests.
+  - 4 browser tests, at both widths: the example gives nothing; 20 keystrokes give one start and one completion; TFSA without a birth year doesn't complete; the plan counts once; each placement is named.
+  - `tests/hosting-headers.test.ts`: updated for the new cache header.
+  - Ahrefs' real script against the build, its requests answered locally: 7 events in the expected order, each carrying only `tool` and `placement` with fixed codes, and no typed number or "#" in any request.
+
 ## 2026-12-02: v6.1, referral clicks can be counted (Ahrefs Web Analytics)
 - The owner created an Ahrefs Web Analytics project. `src/scripts/analytics.ts` now loads its script next to Vercel's, under the same rules: production only, never with Do Not Track or Global Privacy Control, never for the owner after `?analytics=off`.
 - Ahrefs counts page views and records the address of every clicked link, so clicks on the Wealthsimple referral link are counted per page. That is the first step after the landing page that the site can measure.

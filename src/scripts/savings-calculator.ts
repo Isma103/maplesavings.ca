@@ -5,6 +5,7 @@ import { rrspDeductible } from '../lib/fhsa';
 import { guessProvince, readProfile, writeProfile } from '../lib/profile';
 import { countdown, daysLeft, inWindow, phase, sixtiethDay } from '../lib/dated';
 import { filledNote } from './you-note';
+import { resultShown } from './funnel';
 
 // "Deposits made now count for 2027" stops being true as well: for an FHSA when 2027 ends, for an RRSP on
 // day 60 of 2028 (the CRA has not published that deadline, so it is never shown: it only ends the wording).
@@ -250,6 +251,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     const named = renderCta(fhsaAmt, rrspAmt, fhsaSave, rrspSave, mAfter);
     renderInsights({ province, inc, fhsaOn, fhsaAmt, rrspAmt, base, contrib: deducted, mAfter, named });
     recap({ fhsaOn, fhsaAmt, rrspIn, roomLimit, oth, wh });
+    resultShown();
   }
 
   // Each fold's summary says what was changed inside it, or else what it holds, so a closed fold never

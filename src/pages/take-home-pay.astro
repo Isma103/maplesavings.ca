@@ -92,6 +92,7 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
   import { PARAMS } from '../lib/tax/params';
   import { bindMoney, fmt$, fmtPct, tweenMoney } from '../scripts/format';
   import { mountPeek } from '../scripts/peek';
+  import { resultShown } from '../scripts/funnel';
   import { guessProvince, readProfile, writeProfile } from '../lib/profile';
   import { filledNote } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
@@ -154,6 +155,7 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
     const tot = s || 1;
     const w = (k: string, v: number) => (q<HTMLElement>(`[data-w="${k}"]`).style.width = `${(Math.max(0, v) / tot) * 100}%`);
     w('net', net + put); w('fed', fed); w('prov', pr); w('pay', cpp + ei + qpip);
+    resultShown();
   }
   render();
   ready = true;

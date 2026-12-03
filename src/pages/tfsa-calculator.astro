@@ -104,6 +104,7 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
   import { fmt$, groupDigits, parseMoney, setMoney, setWords, tweenMoney } from '../scripts/format';
   import { readProfile, writeProfile } from '../lib/profile';
   import { recapFold } from '../scripts/folds';
+  import { resultShown } from '../scripts/funnel';
   const root = document.querySelector<HTMLElement>('[data-tfsa]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const out = (k: string) => q(`[data-o="${k}"]`);
@@ -120,6 +121,7 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
     const outNow = parseMoney(q<HTMLInputElement>('#x-out-now').value);
     const since = Number(q<HTMLSelectElement>('#x-since').value);
     const known = born.value.trim().length === 4 && birthYear >= 1900 && birthYear <= Y;
+    resultShown(known); // until the birth year is known the answer is only a prompt
     const r = tfsaRoom({ year: Y, birthYear: known ? birthYear : 1900, residentFrom: since || undefined, contributed: put, withdrawnBefore: outBefore, withdrawnThisYear: outNow });
     const warn = out('warn');
     const next = out('next');

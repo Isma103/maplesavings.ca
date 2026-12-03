@@ -951,3 +951,67 @@ test('pressing Enter in a calculator never sends the form or puts a number in th
     await expect(box, `${path} ${field}`).not.toHaveValue('');
   }
 });
+
+test.describe('funnel events (MapleGrowth event dictionary v1): once per page load, fixed codes only', () => {
+  type Ev = { name: string; props: Record<string, string> };
+  const events = (page: Page) => page.evaluate(() => (window as unknown as { __funnel: Ev[] }).__funnel);
+  test.beforeEach(async ({ page, context }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { __funnel: Ev[] }).__funnel = [];
+      document.addEventListener('ms:analytics', (e) => (window as unknown as { __funnel: Ev[] }).__funnel.push((e as CustomEvent<Ev>).detail));
+    });
+    await context.route('https://www.wealthsimple.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'stub' }));
+  });
+
+  test('the example gives nothing; twenty keystrokes give one start and one completion; a referral click names its place', async ({ page, context }) => {
+    await page.goto('/fhsa-calculator/');
+    await page.waitForTimeout(2000);
+    expect(await events(page)).toEqual([]);
+    const box = page.locator('#c-income');
+    await box.click();
+    await box.press('End');
+    for (let i = 0; i < 20; i++) await box.press(i % 2 ? 'Backspace' : '5');
+    await page.waitForTimeout(2200);
+    expect(await events(page)).toEqual([
+      { name: 'calculator_started', props: { tool: 'fhsa' } },
+      { name: 'calculator_completed', props: { tool: 'fhsa' } },
+    ]);
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.locator('[data-out="ctaBtn"]').click()]);
+    await tab.close();
+    expect((await events(page)).at(-1)).toEqual({ name: 'referral_clicked', props: { tool: 'fhsa', placement: 'result_panel' } });
+    expect(JSON.stringify(await events(page))).not.toMatch(/\d/);
+  });
+
+  test('no completion while the answer is only a prompt (TFSA without a birth year)', async ({ page }) => {
+    await page.goto('/tfsa-calculator/');
+    await page.locator('#x-born').fill('19');
+    await page.waitForTimeout(2000);
+    expect((await events(page)).map((e) => e.name)).toEqual(['calculator_started']);
+    await page.locator('#x-born').fill('1995');
+    await page.waitForTimeout(2000);
+    expect((await events(page)).map((e) => e.name)).toEqual(['calculator_started', 'calculator_completed']);
+  });
+
+  test('the plan counts as viewed only after a completed plan, once', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#your-plan').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    expect(await events(page)).toEqual([]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await say(page, '#s-income', '72000');
+    await page.waitForTimeout(2200);
+    await page.locator('#your-plan').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('#your-plan').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(800);
+    expect((await events(page)).map((e) => `${e.name}:${e.props.tool}`)).toEqual(['calculator_started:plan', 'calculator_completed:plan', 'plan_viewed:plan']);
+  });
+
+  test('the closing band on a guide is its own placement', async ({ page, context }) => {
+    await page.goto('/blog/rrsp-deadline/');
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.locator('#open-account a[href*="wealthsimple.com/invite"]').click()]);
+    await tab.close();
+    expect(await events(page)).toEqual([{ name: 'referral_clicked', props: { tool: 'guide', placement: 'closing_band' } }]);
+  });
+});

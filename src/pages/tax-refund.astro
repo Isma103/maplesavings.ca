@@ -130,6 +130,7 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
   import { guessProvince, readProfile, writeProfile } from '../lib/profile';
   import { filledNote } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
+  import { resultShown } from '../scripts/funnel';
   const root = document.querySelector<HTMLElement>('[data-refund]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
@@ -161,6 +162,7 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
   /** The most anyone can have put into FHSAs by the end of a tax year: a year of room for each year since they began, up to the lifetime limit. */
   const fhsaMost = (year: Year) => Math.min(PARAMS[year].limits.fhsaLifetime, PARAMS[year].limits.fhsaAnnual * (year - FHSA_LIMITS.firstYear + 1));
   function render() {
+    resultShown();
     const province = provEl.value as Province;
     const year = Number(q<HTMLSelectElement>('#f-year').value) as Year;
     const input: RefundInput = {

@@ -84,6 +84,7 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
   import { solve, yearsMonths, type Mode, type Compound } from '../lib/invest';
   import { fmt$, fmtPct, parseMoney, groupDigits, setWords, tweenMoney } from '../scripts/format';
   import { exampleChip, recapFold } from '../scripts/folds';
+  import { resultShown } from '../scripts/funnel';
   const root = document.querySelector<HTMLElement>('[data-inv]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   let mode: Mode = 'endamount';
@@ -134,6 +135,7 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
   }
   const rowHtml = (label: string, value: string, cls = '') => `<div class="sum-row ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
   function render() {
+    resultShown();
     recaps();
     root.querySelectorAll<HTMLElement>('[data-field]').forEach((f) => (f.hidden = f.dataset.field === HIDE[mode]));
     const rate = Number(q<HTMLInputElement>('#i-rate').value) / 100;
