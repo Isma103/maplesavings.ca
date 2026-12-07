@@ -1,4 +1,5 @@
-// Funnel events for Ahrefs Web Analytics, as defined in MapleGrowth's event dictionary v1
+// Funnel events, as defined in MapleGrowth's event dictionary v1. The visit log (src/scripts/track.ts) records
+// plan_viewed from here, and counts its own starts and completions by the same rules, from the fields it records
 // (MapleGrowth/analytics/event-dictionary.md, 2026-12-02). Every value is a fixed code from the lists
 // below: never an amount, a year, an age, a province choice, an answer or an account recommendation.
 // Pure and unit-tested (tests/funnel.test.ts); src/scripts/funnel.ts wires it to the page.

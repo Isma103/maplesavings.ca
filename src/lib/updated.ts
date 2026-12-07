@@ -28,7 +28,7 @@ export const UPDATED: Record<string, string> = {
   '/about/': '2026-12-01',
   '/methodology/': '2026-12-01',
   '/disclosure/': '2026-12-01',
-  '/privacy/': '2026-12-02',
+  '/privacy/': '2026-12-07',
   '/terms/': '2026-12-02',
 };
 

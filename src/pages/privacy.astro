@@ -1,17 +1,18 @@
 ---
 // Keep this page true to what the site does. Checked against the live site on 2026-12-02 with a real
 // browser: one cookie (Cloudflare's cf_clearance, from Bot Fight Mode's JavaScript detections),
-// session storage key "ms:you:1", Vercel Web Analytics (same-origin script, path only),
+// session storage key "ms:you:1", Vercel Web Analytics (same-origin script, path only) and
 // Cloudflare Web Analytics (beacon to /cdn-cgi/rum; it sends the page address and the referrer
-// without their query string or #fragment) and, from 2026-12-02, Ahrefs Web Analytics
-// (analytics.ahrefs.com; page views, link clicks and, from v6.2, four funnel events with fixed labels
-// only, src/lib/funnel.ts; every address cleaned by src/lib/analytics-privacy.ts before it is sent).
+// without their query string or #fragment). From 2026-12-07, our own visit log: src/scripts/track.ts
+// sends to /api/collect (a Cloudflare Worker that stores in D1, analytics/), session storage key
+// "ms:visit:1"; what it records and keeps is in analytics/README.md. Ahrefs Web Analytics ran from
+// 2026-12-02 and was removed when the visit log went live.
 // If any of that changes, change this page with it.
 import Article from '../layouts/Article.astro';
 import { SITE } from '../lib/site';
 ---
-<Article title="Privacy Policy" description="Our calculators run in your browser. We never receive your income or contribution numbers. No ads, no tracking cookies; one security cookie from Cloudflare." h1="Privacy policy" eyebrow="Privacy" path="/privacy/" updated="2026-12-02" cta={false}>
-  <blockquote>The short version: what you type into a calculator stays on your device. There are no ads, no tracking pixels and no cookies of ours. Cloudflare, the network that delivers the site and guards it against automated traffic, sets one security cookie.</blockquote>
+<Article title="Privacy Policy" description="Our calculators run in your browser. We never receive your income or contribution numbers. No ads, no tracking cookies; one security cookie from Cloudflare." h1="Privacy policy" eyebrow="Privacy" path="/privacy/" updated="2026-12-07" cta={false}>
+  <blockquote>The short version: what you type into a calculator stays on your device. There are no ads, no tracking pixels and no cookies of ours. We keep an anonymous record of how the pages are used, never of what you type. Cloudflare, the network that delivers the site and guards it against automated traffic, sets one security cookie.</blockquote>
   <h2>Calculator inputs</h2>
   <p>Every calculation runs as JavaScript in your browser. Your income, contributions and other entries are never sent to our server or anyone else’s, and are never stored in cookies.</p>
   <h2>Numbers that follow you from page to page</h2>
@@ -24,13 +25,13 @@ import { SITE } from '../lib/site';
   <h2>Hosting</h2>
   <p>The site is hosted on Vercel and served through Cloudflare, which process standard request data (such as IP address and browser type) to deliver pages and protect the site. We don’t run Google Analytics or any advertising tracker.</p>
   <h2>Visit statistics</h2>
-  <p>Three cookie-free tools count visits and clicks and measure speed. None of them receives anything you type into a calculator. Whatever follows a <code>#</code> in a page address is left out, and so is whatever follows a <code>?</code>, except the campaign tags we put on our own links (such as <code>utm_source=instagram</code>), so your scenario numbers are never included.</p>
+  <p>Two cookie-free tools count visits and measure speed, and our own visit log shows us how the site is used. None of them receives anything you type into a calculator. Whatever follows a <code>#</code> in a page address is left out, and so is whatever follows a <code>?</code>, except the campaign tags we put on our own links (such as <code>utm_source=instagram</code>), so your scenario numbers are never included.</p>
   <ul>
     <li><strong>Vercel Web Analytics</strong> records the page address, the referring site, and your browser, operating system, device type and country. Vercel turns your IP address and browser details into a temporary identifier that is discarded after 24 hours, so we see totals, never individuals. If your browser sends a Do Not Track or Global Privacy Control signal, we don’t load it at all.</li>
-    <li><strong>Ahrefs Web Analytics</strong> records the page address, the referring page, your browser, operating system, language and screen size, your approximate location (country and city, worked out from your IP address), and the address of any link you click on the site, so we can see, for example, how often a Wealthsimple link is followed. It also records a few fixed labels about how a calculator was used: that you started one, that it showed you an answer, that you reached the plan on the home page, and which Wealthsimple button you pressed. Those labels never include a number you typed or the answer you got. It sets no cookies and stores nothing on your device. As with Vercel, we don’t load it at all if your browser sends a Do Not Track or Global Privacy Control signal.</li>
+    <li><strong>Our own visit log</strong> shows us which pages help people and where they get stuck. A small script on each page notes the site you came from (its name only, such as google.com) and the campaign tags on our own links; your device type, window size, browser and operating system family, and language; your country and province or state, which Cloudflare works out for us (your IP address is never stored); and, on each page, how long you spend, how far you scroll, which parts you see, and which buttons, links and calculator fields you use, by their name, including whether you follow a Wealthsimple link. It ignores check boxes and drop-down lists altogether. It also notes when a calculator shows a note or warning under a field, such as an amount above the yearly limit, but never the amount. It never reads what you type, the answers you get or any other number on the page. A random code in your browser’s session storage groups the pages of one visit; the browser erases it when you close the tab, so one visit can’t be linked to another, or to you. It sets no cookies. The records are kept in our own database at Cloudflare, are never sold or shared, and are deleted after 13 months. If your browser sends a Do Not Track or Global Privacy Control signal, it sends nothing.</li>
     <li><strong>Cloudflare Web Analytics</strong> measures how fast pages load. It records the page address, the referring page, loading times and the type of browser. Cloudflare adds it to pages as they pass through its network, so it does not take those two browser signals into account. Cloudflare states that it does not use it to follow people across websites.</li>
   </ul>
-  <p>We use these totals to learn which pages help people and what to improve. Vercel and Cloudflare are US-based companies; Ahrefs is based in Singapore.</p>
+  <p>We use these records to learn which pages help people and what to improve. To switch off Vercel Web Analytics and our visit log in your browser, open <code>maplesavings.ca/?analytics=off</code> once (<code>?analytics=on</code> switches them back on). Vercel and Cloudflare are US-based companies.</p>
   <h2>Fonts</h2>
   <p>Our fonts (Bricolage Grotesque and Inter) are served from our own domain. No font requests go to Google or other third parties.</p>
   <h2>Wealthsimple links</h2>

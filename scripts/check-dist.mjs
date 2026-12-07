@@ -13,7 +13,6 @@ const SITE = 'https://maplesavings.ca';
 const REFERRAL_HREF = 'https://www.wealthsimple.com/invite/E7IMSP';
 // Third-party script origins allowed on the site (privacy gate). Keep this list short and documented.
 const SCRIPT_ORIGIN_ALLOWLIST = [
-  'https://analytics.ahrefs.com',
   'https://static.cloudflareinsights.com', // injected by Cloudflare at the edge, never in our build
 ];
 const TITLE_MAX = 65;

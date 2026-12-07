@@ -1,6 +1,7 @@
 // Wires the funnel rules (src/lib/funnel.ts) to the page. It only works out which events happened
-// and announces each as a DOM event, `ms:analytics` ({ name, props }); src/scripts/analytics.ts
-// forwards them to Ahrefs when analytics is on (production, no Do Not Track or GPC, not opted out).
+// and announces each as a DOM event, `ms:analytics` ({ name, props }). The visit log, src/scripts/track.ts,
+// records plan_viewed from it when the log is on; it counts starts and completions itself, leaving out
+// check boxes and lists (see track.ts).
 // Nothing here reads what was typed: an edit is "a visitor changed a field", and a result is
 // "valid or only a prompt". Props are the page's tool code and, for a referral click, the link's
 // placement code.

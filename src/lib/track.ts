@@ -11,8 +11,8 @@
 // Never text from the page (buttons and results show the visitor's own figures), never a field's
 // value, never an address's fragment or query string, never an IP address (the Worker never reads it).
 
-/** Off until the Worker is deployed; see analytics/DEPLOY.md. When false nothing is ever sent. */
-export const LIVE = false;
+/** On since the Worker went live (analytics/DEPLOY.md). Set it to false to stop collecting: nothing is then ever sent. */
+export const LIVE = true;
 
 export const SCHEMA_VERSION = 1;
 export const ENDPOINT = '/api/collect';

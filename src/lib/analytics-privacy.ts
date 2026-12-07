@@ -1,5 +1,5 @@
 // What an analytics tool may learn from a web address. Pure functions, unit-tested in
-// tests/analytics-privacy.test.ts; used by src/scripts/analytics.ts for Vercel and Ahrefs.
+// tests/analytics-privacy.test.ts; used by src/scripts/analytics.ts (Vercel) and src/scripts/track.ts (our visit log).
 // The rule (CLAUDE.md, /privacy/): no calculator input or amount ever leaves the visitor's device.
 // Calculators keep shared numbers after "#" in the address, and the home planner's links carry
 // them there too, so every address is cut down to origin + path before it is sent.
