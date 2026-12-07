@@ -1,0 +1,26 @@
+# MapleSavings visit log. Deployment steps: analytics/DEPLOY.md.
+name = "maplesavings-analytics"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+# Only this exact path on the site goes to the Worker; every other request still goes to Vercel.
+# "Fail open" is Cloudflare's default for routes: past the free plan's daily limit the request goes
+# to the origin (a harmless 404) and the site is unaffected.
+routes = [{ pattern = "maplesavings.ca/api/collect", zone_name = "maplesavings.ca" }]
+
+[vars]
+ALLOWED_ORIGIN = "https://maplesavings.ca"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "maplesavings-analytics"
+database_id = "REPLACE_WITH_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Daily retention clean-up (07:17 UTC).
+[triggers]
+crons = ["17 7 * * *"]
+
+# No request logs: they would hold IP addresses and user agents.
+[observability]
+enabled = false
