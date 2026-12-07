@@ -65,6 +65,21 @@ Read this as "almost no traffic yet", not as a trend: two days, and most of the 
 - **Search Console.** The Ahrefs connection is on the free plan ("Insufficient plan" for projects and the `gsc-*` tools), and a read-only request to the owner's Chrome session was held for the owner's approval and never delivered. The latest figures are the 2026-12-01 snapshot above.
 - **Real-visitor speed.** Too few visits for field data.
 
+**The site's own visit log (v7, 2026-12-07): built, not yet collecting.** Phase 1 is on `main` with `LIVE = false`, so there are no figures yet. Once it is live (PROGRESS, Next actions), it is the place to read:
+- the funnel per calculator (viewed, started, answered, completed, result seen, button seen, clicked);
+- referral clicks by placement, and what clickers did first;
+- the field where an unanswered calculator was left;
+- sources by campaign tag, including `utm_content`;
+- exits, rage and dead clicks.
+It answers the questions Ahrefs couldn't (above, "What cannot be measured"). Read it on its dashboard (the workers.dev address in DEPLOY.md, with the password), pick dates, press Load; every table exports to CSV.
+- Record readings here with their date range and "visit log" as the source.
+- It will not match Vercel's or Cloudflare's counts:
+  - it sends nothing with Do Not Track or Global Privacy Control, after an opt-out, or from automated browsers;
+  - it leaves out suspected bots (one page, under a second, nothing done) unless asked;
+  - it counts a visit per browser tab.
+- Ahrefs keeps counting until phase 2 merges, then stops. Its history stays in the Ahrefs dashboard (project 10103731).
+- First questions to ask after two weeks: `analytics/README.md`, "The first questions to ask after two weeks". At 5 to 18 visitors a day, any rate built on fewer than about 30 visits is a hint, not a finding.
+
 ## Competitors: who answers our queries (sampled 2026-12-02)
 Method: 42 queries through the session's web search tool (US-based index, one run each), so this shows which sites and page types get retrieved for a query, not Google.ca positions. Domain Rating from Ahrefs' free endpoint the same day. Not measured: our own position for any query (Search Console only), search volumes, or click share.
 
