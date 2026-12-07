@@ -106,7 +106,7 @@ function render(data) {
   ]));
   out.append(table('Visits per day', R.daily.map((r) => ({ ...r, click_rate_pct: pct(r.sessions_with_click, r.sessions), bounce_pct: pct(r.bounces, r.sessions) })), '', 'sessions'));
   out.append(el('div', { className: 'grid2' }, [
-    table('Sources', R.sources.map((r) => ({ ...r, click_rate_pct: pct(r.sessions_with_click, r.sessions), bounce_pct: pct(r.bounces, r.sessions) })), 'utm_source if the link had one, else the referring site.', 'sessions'),
+    table('Sources', R.sources.map((r) => ({ ...r, click_rate_pct: pct(r.sessions_with_click, r.sessions), bounce_pct: pct(r.bounces, r.sessions) })), 'utm_source if the link had one, else the referring site; content is utm_content (for example a Reel link).', 'sessions'),
     table('Landing pages', R.landing.map((r) => ({ ...r, click_rate_pct: pct(r.sessions_with_click, r.sessions), bounce_pct: pct(r.bounces, r.sessions) })), '', 'sessions'),
   ]));
   out.append(table('Calculator funnel by calculator', funnelRows(byTool(R.funnel)), 'Page views that reached each step. Steps are counted on their own, so a later step can be larger (a guide shows a button with no calculator). % = share of the step before.'));

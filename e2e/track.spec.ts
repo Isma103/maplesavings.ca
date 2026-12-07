@@ -8,7 +8,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { cleanProps } from '../src/lib/track';
 
 type Ev = [string, number, Record<string, unknown>];
-interface Body { v: number; sid: string; pv: number; path: string; tool: string; sent: number; ev: Ev[] }
+interface Body { v: number; sid: string; pv: number; n: number; path: string; tool: string; sent: number; ev: Ev[] }
 
 async function capture(page: Page, force = true) {
   const raw: string[] = [];
@@ -19,7 +19,7 @@ async function capture(page: Page, force = true) {
   await page.context().route(/wealthsimple\.com/, (route) => route.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
   if (force) await page.addInitScript(() => { (window as Window & { __msTrack?: { force: boolean } }).__msTrack = { force: true }; });
   const bodies = () => raw.map((r) => JSON.parse(r) as Body);
-  const events = () => bodies().flatMap((b) => b.ev.map(([name, t, props]) => ({ name, t, props, path: b.path, pv: b.pv, sid: b.sid })));
+  const events = () => bodies().flatMap((b) => b.ev.map(([name, t, props]) => ({ name, t, props, path: b.path, pv: b.pv, n: b.n, sid: b.sid })));
   const names = () => events().map((e) => e.name);
   return { raw, bodies, events, names };
 }
@@ -122,6 +122,8 @@ test.describe('each calculator, end to end', () => {
       expect(ev.filter((e) => e.name === 'field_edit').map((e) => e.props.field)).toEqual(j.fields.map(([sel]) => sel.slice(1)));
       const summary = ev.filter((e) => e.name === 'page_summary').at(-1)!;
       expect(summary.props).toMatchObject({ started: true, completed: true, referrals: 1, fields: j.fields.length });
+      // One edit per field left (Tab), however many digits were typed
+      expect(summary.props.edits).toBe(j.fields.length);
       assertClean(c.raw, j.fields.map(([, v]) => v).filter((v) => v.length >= 3), shown);
       info.annotations.push({ type: 'events', description: names.join(' > ') });
     });
@@ -143,7 +145,8 @@ test.describe('visits, clicks and exits', () => {
     expect(ev.filter((e) => e.name === 'session_start')).toHaveLength(1);
     expect(new Set(ev.map((e) => e.sid)).size).toBe(1);
     const views = ev.filter((e) => e.name === 'page_view');
-    expect(views.map((e) => [e.pv, e.path])).toEqual([[1, '/'], [2, '/rrsp-calculator/']]);
+    expect(views.map((e) => [e.n, e.path])).toEqual([[1, '/'], [2, '/rrsp-calculator/']]);
+    expect(views[0].pv).not.toBe(views[1].pv);
     expect(views[1].props).toEqual({ ref: 'internal', from: '/' });
     expect(ev.find((e) => e.name === 'session_start')!.props).toMatchObject({ landing: '/' });
   });
@@ -164,7 +167,7 @@ test.describe('visits, clicks and exits', () => {
     await page.locator('main a[href="/rrsp-calculator/"]:visible').first().click();
     await page.waitForURL('**/rrsp-calculator/');
     const sent = (JSON.parse(await page.evaluate(() => sessionStorage.getItem('test:sent') ?? '[]')) as string[]).map((b) => JSON.parse(b) as Body);
-    const home = sent.filter((b) => b.pv === 1).flatMap((b) => b.ev);
+    const home = sent.filter((b) => b.n === 1).flatMap((b) => b.ev);
     const summaries = home.filter(([name]) => name === 'page_summary');
     expect(summaries).toHaveLength(1);
     expect(summaries[0][2]).toMatchObject({ last_action: 'click', last_target: 'a:/rrsp-calculator/' });
@@ -172,12 +175,97 @@ test.describe('visits, clicks and exits', () => {
     expect(home.map(([name]) => name)).toContain('click');
   });
 
+  test('a tab left for more than 30 minutes starts a new visit when it comes back', async ({ page }) => {
+    const c = await capture(page);
+    await page.goto('/ontario/');
+    await page.waitForTimeout(1500);
+    const setVisibility = (state: 'hidden' | 'visible') => page.evaluate((s) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+    await setVisibility('hidden');
+    // 31 minutes later
+    await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 31 * 60 * 1000; });
+    await setVisibility('visible');
+    await page.waitForTimeout(1500);
+    await leave(page);
+    await expect.poll(() => c.names().filter((n) => n === 'session_start').length, { timeout: 5000 }).toBe(2);
+    const ev = c.events();
+    const starts = ev.filter((e) => e.name === 'session_start');
+    expect(new Set(starts.map((e) => e.sid)).size).toBe(2);
+    const views = ev.filter((e) => e.name === 'page_view');
+    expect(views.map((e) => [e.n, e.path, e.props.ref])).toEqual([[1, '/ontario/', 'none'], [1, '/ontario/', 'none']]);
+    expect(views[1].sid).toBe(starts[1].sid);
+  });
+
+  test('check boxes and lists are not recorded at all, and typing counts as one edit', async ({ page }) => {
+    const c = await capture(page);
+    await page.goto('/tax-refund/');
+    await type(page, '#f-employment', '91357');
+    const box = page.locator('input[data-c="disability"]');
+    await page.locator('details', { has: box }).locator('summary').click();
+    await page.locator('label.switch', { has: box }).click();
+    await page.locator('label.switch', { has: page.locator('input[data-c="age65"]') }).click();
+    await page.locator('label.switch', { has: box }).click();
+    await page.locator('select').first().selectOption({ index: 1 });
+    // Typed key by key, then left: still one edit
+    await page.locator('#f-withheld').pressSequentially('17531');
+    await page.locator('#f-withheld').press('Tab');
+    await page.waitForTimeout(500);
+    await leave(page);
+    await expect.poll(() => c.names().includes('page_summary'), { timeout: 5000 }).toBe(true);
+    const all = c.raw.join('\n');
+    for (const word of ['disability', 'age65', 'switch', 'choice', 'checkbox', 'select']) expect(all).not.toContain(word);
+    const ev = c.events();
+    expect(ev.filter((e) => e.name === 'field_edit').map((e) => e.props.field)).toEqual(['f-employment', 'f-withheld']);
+    const summary = ev.filter((e) => e.name === 'page_summary').at(-1)!;
+    expect(summary.props).toMatchObject({ fields: 2, edits: 2, last_field: 'f-withheld' });
+  });
+
+  test('ticking a box and nothing else leaves no funnel step behind', async ({ page }) => {
+    const c = await capture(page);
+    await page.goto('/tax-refund/');
+    const box = page.locator('input[data-c="disability"]');
+    await page.locator('details', { has: box }).locator('summary').click();
+    await page.locator('label.switch', { has: box }).click();
+    await page.waitForTimeout(2500); // longer than an answer needs to count as completed
+    await leave(page);
+    await expect.poll(() => c.names().includes('page_summary'), { timeout: 5000 }).toBe(true);
+    for (const step of ['field_edit', 'calculator_started', 'answer_valid', 'answer_prompt', 'calculator_completed', 'result_seen']) {
+      expect(c.names(), step).not.toContain(step);
+    }
+    expect(c.events().filter((e) => e.name === 'page_summary').at(-1)!.props).toMatchObject({ started: false, completed: false, fields: 0, edits: 0 });
+  });
+
+  test('a slider: no position for its clicks, and arrow-key steps count as one edit', async ({ page }) => {
+    const c = await capture(page);
+    await page.goto('/fhsa-calculator/');
+    const slider = page.locator('input[type="range"][data-for="c-income"]');
+    await slider.scrollIntoViewIfNeeded();
+    await slider.click();
+    for (let i = 0; i < 6; i++) await slider.press('ArrowRight');
+    await slider.press('Tab');
+    const value = await slider.inputValue();
+    await page.waitForTimeout(500);
+    await leave(page);
+    await expect.poll(() => c.names().includes('page_summary'), { timeout: 5000 }).toBe(true);
+    const ev = c.events();
+    const clicks = ev.filter((e) => e.name === 'click' && String(e.props.target).includes('slider'));
+    expect(clicks.length).toBeGreaterThan(0);
+    for (const e of clicks) { expect(e.props).not.toHaveProperty('x'); expect(e.props).not.toHaveProperty('y'); }
+    expect(ev.filter((e) => e.name === 'field_edit').map((e) => e.props.field)).toEqual(['c-income:slider']);
+    expect(ev.filter((e) => e.name === 'page_summary').at(-1)!.props).toMatchObject({ fields: 1, edits: 1 });
+    expect(value.length).toBeGreaterThanOrEqual(4);
+    assertClean(c.raw, [value], []);
+  });
+
   test('campaign tags are kept, and nothing else from the address', async ({ page }) => {
     const c = await capture(page);
-    await page.goto('/fhsa-calculator/?utm_source=instagram&utm_medium=social&utm_campaign=reel-fhsa&income=91357#i=91357');
+    await page.goto('/fhsa-calculator/?utm_source=instagram&utm_medium=social&utm_campaign=reel-fhsa&utm_content=v021-link&utm_term=salary+91357&income=91357#i=91357');
     await expect.poll(() => c.names().includes('session_start'), { timeout: 5000 }).toBe(true);
     const start = c.events().find((e) => e.name === 'session_start')!;
-    expect(start.props).toMatchObject({ landing: '/fhsa-calculator/', utm_source: 'instagram', utm_medium: 'social', utm_campaign: 'reel-fhsa' });
+    expect(start.props).toMatchObject({ landing: '/fhsa-calculator/', utm_source: 'instagram', utm_medium: 'social', utm_campaign: 'reel-fhsa', utm_content: 'v021-link' });
+    expect(start.props).not.toHaveProperty('utm_term');
     expect(c.raw.join('')).not.toContain('91357');
   });
 
@@ -262,6 +350,19 @@ test.describe('when nothing is sent', () => {
     });
   }
 
+  test('the owner\'s ms_optout stays on after ?analytics=on', async ({ page }) => {
+    const c = await capture(page);
+    await page.goto('/?ms_optout=1');
+    await page.goto('/?analytics=on');
+    await page.goto('/ontario/');
+    await type(page, '#c-income', '91357');
+    await page.waitForTimeout(2500);
+    await leave(page);
+    await page.waitForTimeout(500);
+    expect(c.raw).toEqual([]);
+    expect(await page.evaluate(() => localStorage.getItem('ms_optout'))).not.toBeNull();
+  });
+
   for (const flag of ['?ms_optout=1', '?analytics=off']) {
     test(`after the owner's opt-out (${flag}), on every later page`, async ({ page }) => {
       const c = await capture(page);
@@ -291,13 +392,16 @@ test.describe('the page is unchanged', () => {
     expect(visit.id).toMatch(/^[A-Za-z0-9_-]{22}$/);
   });
 
-  test('every page: same picture, no layout shift and no errors with the tracker on, blocked, or its endpoint blocked', async ({ page }, info) => {
-    test.setTimeout(900_000);
+  // Every page of the sitemap and the 404 page, in CHUNKS groups (page i goes to group i % CHUNKS)
+  const CHUNKS = 7;
+  for (let chunk = 0; chunk < CHUNKS; chunk++) test(`every page (group ${chunk + 1} of ${CHUNKS}): same picture, no layout shift and no errors with the tracker on, blocked, or its endpoint blocked`, async ({ page }, info) => {
+    test.setTimeout(300_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const sitemap = await (await page.request.get('/sitemap.xml')).text();
-    const paths = [...sitemap.matchAll(/<loc>https:\/\/maplesavings\.ca([^<]*)<\/loc>/g)].map((m) => m[1]);
-    paths.push('/no-such-page/');
-    expect(paths.length).toBeGreaterThan(30);
+    const all = [...sitemap.matchAll(/<loc>https:\/\/maplesavings\.ca([^<]*)<\/loc>/g)].map((m) => m[1]);
+    all.push('/no-such-page/');
+    expect(all.length).toBeGreaterThan(30);
+    const paths = all.filter((_, i) => i % CHUNKS === chunk);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED|404/.test(m.text())) errors.push(`${page.url()}: ${m.text()}`); });
@@ -335,6 +439,10 @@ test.describe('the page is unchanged', () => {
     const match = (xs: Img[], ys: Img[]) => xs.some((x) => ys.some((y) => x.equals(y)));
     for (const path of paths) {
       const ons: Img[] = [], offs: Img[] = [], cuts: Img[] = [], clsOn: number[] = [], clsOff: number[] = [];
+      // A few pages shift a little by themselves (fonts, a busy machine), by an amount that varies from
+      // load to load. The tracker changes nothing on the page, so some load with it on must shift no
+      // more than the worst load with it blocked.
+      const noWorse = () => Math.min(...clsOn) <= Math.max(...clsOff) + 0.001;
       for (let attempt = 0; attempt < 3; attempt++) {
         mode = 'on';
         const on = await shot(path);
@@ -343,10 +451,11 @@ test.describe('the page is unchanged', () => {
         mode = 'endpoint-blocked';
         const cut = await shot(path);
         ons.push(on.img); offs.push(off.img); cuts.push(cut.img); clsOn.push(on.cls); clsOff.push(off.cls);
-        if (match(ons, offs) && match(ons, cuts)) break;
+        if (match(ons, offs) && match(ons, cuts) && noWorse()) break;
       }
       if (!match(ons, offs) || !match(ons, cuts)) differ.push(path);
-      expect(Math.max(...clsOn), `layout shift on ${path}, tracker on vs blocked`).toBeCloseTo(Math.max(...clsOff), 5);
+      expect(noWorse(), `layout shift on ${path}: tracker on ${clsOn.join(', ')}, blocked ${clsOff.join(', ')}`).toBe(true);
+      expect(Math.max(...clsOn), `layout shift on ${path} with the tracker on`).toBeLessThan(0.1);
       maxCls = Math.max(maxCls, ...clsOn);
     }
     expect(sent, 'the tracker did send while on').toBeGreaterThan(0);

@@ -28,6 +28,19 @@ export const SEEN_DWELL_MS = 1000;
 /** A valid answer that stands this long counts as one answer (the funnel's rule, src/lib/funnel.ts). */
 export const ANSWER_SETTLE_MS = 1500;
 export const MAX_EVENTS_PER_PAGE = 300;
+/** How long one page view may stay open and still be recorded (a tab left open over a weekend). */
+export const MAX_PAGE_MS = 7 * 24 * 60 * 60 * 1000;
+/** Largest page view id: a random whole number, so two tabs that share a visit never share a page view. */
+export const MAX_PV = 2_147_483_647;
+/** The most pages one visit may count. */
+export const MAX_PAGES = 1000;
+/** How many of each event one request may carry. The browser sends a referral or outbound click on its
+ *  own, right away, and each funnel step once per page; anything beyond these counts is dropped. */
+export const EVENT_CAPS: Record<string, number> = {
+  session_start: 1, page_view: 1, page_summary: 1, referral_click: 1, outbound_click: 1,
+  calculator_started: 1, answer_prompt: 1, answer_valid: 1, calculator_completed: 1, plan_viewed: 1,
+  calculator_viewed: 3, result_seen: 3, cta_seen: 3, scroll: 4,
+};
 export const MAX_BATCH = 40;
 export const MAX_BODY_BYTES = 16 * 1024;
 
@@ -118,7 +131,8 @@ export type EventName = keyof typeof EVENT_SPECS;
 export type Props = Record<string, string | number | boolean>;
 /** [name, ms since the page view started, props] */
 export type WireEvent = [string, number, Props];
-export interface Envelope { v: number; sid: string; pv: number; path: string; tool: string; sent: number; ev: WireEvent[] }
+/** One request. `pv` is the page view's random id, `n` its place in the visit (1 for the first page). */
+export interface Envelope { v: number; sid: string; pv: number; n: number; path: string; tool: string; sent: number; ev: WireEvent[] }
 
 const YEAR = /^(19|20)\d\d$/;
 /** True when a string holds a run of 3 or more digits that isn't a year. */
@@ -133,7 +147,7 @@ export function safeKey(s: string): string {
 
 const PATTERNS = {
   key: /^[A-Za-z#[][A-Za-z0-9_.:#>/[\]=-]{0,79}$/,
-  path: /^\/[a-z0-9/-]{0,99}$/,
+  path: /^\/[a-z0-9/._-]{0,99}$/,
   host: /^(?=.{1,100}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/,
   utm: /^[A-Za-z0-9 _.~+-]{1,100}$/,
   lang: /^[a-z]{2,3}(-[A-Z]{2})?$/,
@@ -149,7 +163,9 @@ export function checkProp(type: PropType, v: unknown): string | number | undefin
     case 'bool':
       return v === true || v === 1 ? 1 : v === false || v === 0 ? 0 : undefined;
     case 'utm':
-      return typeof v === 'string' && PATTERNS.utm.test(v) ? v : undefined;
+      // Our own tags may number things (a film's link, `v021-link`); an amount (4 digits or more,
+      // years aside) is dropped, since a search's words can end up in utm_term
+      return typeof v === 'string' && PATTERNS.utm.test(v) && (v.match(/\d{4,}/g) ?? []).every((run) => YEAR.test(run)) ? v : undefined;
     default: {
       if (typeof v !== 'string' || !PATTERNS[type as 'key' | 'path' | 'host' | 'lang'].test(v)) return undefined;
       return (type === 'key' || type === 'path' || type === 'host') && hasLongNumber(v) ? undefined : v;
@@ -184,16 +200,21 @@ export function parseEnvelope(body: string): Envelope | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   if (r.v !== SCHEMA_VERSION || typeof r.sid !== 'string' || !SID.test(r.sid)) return null;
-  if (typeof r.pv !== 'number' || !Number.isInteger(r.pv) || r.pv < 1 || r.pv > 10_000) return null;
+  const whole = (v: unknown, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max;
+  if (!whole(r.pv, MAX_PV) || r.pv < 1 || !whole(r.n, MAX_PAGES) || r.n < 1) return null;
   if (checkProp('path', r.path) === undefined || !(TOOLS as readonly string[]).includes(r.tool as string)) return null;
-  if (checkProp('int', r.sent) === undefined || !Array.isArray(r.ev) || r.ev.length > MAX_BATCH * 2) return null;
+  if (!whole(r.sent, MAX_PAGE_MS) || !Array.isArray(r.ev) || r.ev.length > MAX_BATCH + 1) return null;
   const ev: WireEvent[] = [];
+  const seen: Record<string, number> = {};
   for (const e of r.ev) {
-    if (!Array.isArray(e) || typeof e[0] !== 'string' || checkProp('int', e[1]) === undefined) continue;
+    if (!Array.isArray(e) || typeof e[0] !== 'string' || !whole(e[1], MAX_PAGE_MS)) continue;
     const props = cleanProps(e[0], e[2]);
-    if (props) ev.push([e[0], Math.min(e[1] as number, r.sent as number), props]);
+    if (!props) continue;
+    seen[e[0]] = (seen[e[0]] ?? 0) + 1;
+    if (seen[e[0]] > (EVENT_CAPS[e[0]] ?? MAX_BATCH)) continue;
+    ev.push([e[0], Math.min(e[1], r.sent), props]);
   }
-  return { v: SCHEMA_VERSION, sid: r.sid, pv: r.pv, path: r.path as string, tool: r.tool as string, sent: r.sent as number, ev };
+  return { v: SCHEMA_VERSION, sid: r.sid, pv: r.pv, n: r.n, path: r.path as string, tool: r.tool as string, sent: r.sent, ev };
 }
 
 // ---- Browser-side helpers (pure, so they can be tested without a browser) ----
@@ -227,8 +248,13 @@ export function deviceFor(coarse: boolean, shortSide: number): (typeof DEVICES)[
   return shortSide < 600 ? 'phone' : 'tablet';
 }
 
-/** A size rounded down to 10 px, so it groups like screens instead of telling them apart. */
-export const roundSize = (px: number) => Math.max(0, Math.floor(px / 10) * 10);
+/** Window widths that matter to the layout. A width is recorded as the largest of these it reaches, and
+ *  a height rounded down to 100 px, so the size groups like screens and can't single a visitor out. */
+export const WIDTHS = [0, 320, 360, 375, 390, 414, 430, 480, 600, 768, 1024, 1280, 1440, 1920] as const;
+export const widthClass = (px: number) => WIDTHS.filter((w) => px >= w).at(-1) ?? 0;
+export const heightClass = (px: number) => Math.max(0, Math.floor(px / 100) * 100);
+/** A random page view id (see MAX_PV). */
+export const pageId = (r: Uint32Array) => (r[0] % MAX_PV) + 1;
 
 /** A position as a whole percentage, rounded down to `step`. */
 export const pctBucket = (part: number, whole: number, step: number) =>
@@ -250,7 +276,7 @@ export function utmFrom(search: string): Props {
   const q = new URLSearchParams(search);
   for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
     const v = q.get(k)?.trim().slice(0, 100);
-    if (v && PATTERNS.utm.test(v)) out[k] = v;
+    if (v && checkProp('utm', v) !== undefined) out[k] = v;
   }
   return out;
 }

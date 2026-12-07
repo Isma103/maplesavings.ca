@@ -10,7 +10,7 @@ CREATE TABLE sessions (
   ref_host TEXT,                   -- referring site's host, e.g. l.instagram.com (never its path)
   utm_source TEXT, utm_medium TEXT, utm_campaign TEXT, utm_content TEXT, utm_term TEXT,
   device TEXT,                     -- phone | tablet | desktop
-  vw INTEGER, vh INTEGER,          -- window size, rounded down to 10 px
+  vw INTEGER, vh INTEGER,          -- window width class (src/lib/track.ts WIDTHS), height rounded down to 100 px
   lang TEXT,                       -- browser language, e.g. en-CA
   country TEXT, region TEXT,       -- from Cloudflare, e.g. CA / ON
   browser TEXT, os TEXT,           -- coarse family, e.g. instagram / ios
@@ -26,7 +26,9 @@ CREATE INDEX sessions_started ON sessions (started);
 -- One row per page view, with a summary the browser updates as the visit goes on.
 CREATE TABLE pageviews (
   sid TEXT NOT NULL,
-  pv INTEGER NOT NULL,             -- 1 for the visit's first page, 2 for the next...
+  pv INTEGER NOT NULL,             -- random id of the page view (two tabs of one visit never share one)
+  n INTEGER NOT NULL,              -- its place in the visit: 1 for the first page, 2 for the next...
+  events INTEGER NOT NULL DEFAULT 0, -- events stored for it so far (capped, see collect.ts)
   ts INTEGER NOT NULL,
   path TEXT NOT NULL,
   tool TEXT NOT NULL,              -- the page's calculator code (src/lib/funnel.ts)

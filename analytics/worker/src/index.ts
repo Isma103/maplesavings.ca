@@ -33,7 +33,8 @@ export async function authorised(header: string | null, password: string | undef
   if (!password || password.length < 12 || !header?.startsWith('Basic ')) return false;
   let given = '';
   try {
-    const decoded = atob(header.slice(6));
+    // Browsers send the credentials as UTF-8 (the realm says charset="UTF-8"); atob gives one character per byte
+    const decoded = new TextDecoder().decode(Uint8Array.from(atob(header.slice(6)), (c) => c.charCodeAt(0)));
     given = decoded.slice(decoded.indexOf(':') + 1);
   } catch {
     return false;
@@ -48,7 +49,8 @@ export default {
   async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
     const url = new URL(request.url);
 
-    if (url.pathname === '/api/collect') {
+    // The site's own address only, so a rate-limiting rule on maplesavings.ca can't be walked around
+    if (url.pathname === '/api/collect' && url.hostname === new URL(env.ALLOWED_ORIGIN || SITE).hostname) {
       if (request.method !== 'POST') return respond(null, 405, undefined, { allow: 'POST' });
       const text = await request.text().catch(() => '');
       const facts = {

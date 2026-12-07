@@ -11,7 +11,8 @@ import { browserOf, isBot, osOf } from '../analytics/worker/src/ua';
 import { PLACEMENTS as FUNNEL_PLACEMENTS, TOOLS as FUNNEL_TOOLS } from '../src/lib/funnel';
 import {
   EVENT_SPECS, LIVE, PLACEMENTS, SECTIONS, SECTION_RULES, TOOLS, checkProp, cleanProps, deviceFor, hasLongNumber, isRage, langCode,
-  newMilestones, nextVisit, pagePath, parseEnvelope, pctBucket, randomId, roundSize, safeKey, utmFrom, VISIT_IDLE_MS,
+  newMilestones, nextVisit, pagePath, parseEnvelope, pctBucket, randomId, widthClass, heightClass, pageId, safeKey, utmFrom, VISIT_IDLE_MS,
+  MAX_BATCH, MAX_EVENTS_PER_PAGE, MAX_PV,
 } from '../src/lib/track';
 
 const SITE = 'https://maplesavings.ca';
@@ -46,7 +47,7 @@ function freshDb() {
   db.exec(readFileSync(new URL('../analytics/worker/migrations/0001_init.sql', import.meta.url), 'utf8'));
   return db;
 }
-const body = (o: Record<string, unknown>) => JSON.stringify({ v: 1, sid: 'Abcdefghijklmnopqrstuv', pv: 1, path: '/fhsa-calculator/', tool: 'fhsa', sent: 5000, ev: [], ...o });
+const body = (o: Record<string, unknown>) => JSON.stringify({ v: 1, sid: 'Abcdefghijklmnopqrstuv', pv: 1, n: 1, path: '/fhsa-calculator/', tool: 'fhsa', sent: 5000, ev: [], ...o });
 
 describe('what may leave the device', () => {
   test('the switch ships off until the Worker is deployed', () => {
@@ -76,6 +77,12 @@ describe('what may leave the device', () => {
     expect(checkProp('host', '192.168.0.1')).toBeUndefined();
     expect(checkProp('utm', 'reel-fhsa-dec')).toBe('reel-fhsa-dec');
     expect(checkProp('utm', '<script>')).toBeUndefined();
+    // A campaign tag can't smuggle in a figure (utm_term can hold a search's words)
+    expect(checkProp('utm', 'income 85000')).toBeUndefined();
+    expect(checkProp('utm', 'rrsp-2026')).toBe('rrsp-2026');
+    expect(checkProp('utm', 'v021-link')).toBe('v021-link');
+    expect(checkProp('utm', 'salary 8000')).toBeUndefined();
+    expect(checkProp('path', '/en/services/taxes/rrsp.html')).toBe('/en/services/taxes/rrsp.html');
     expect(checkProp('int', 42)).toBe(42);
     expect(checkProp('int', -1)).toBeUndefined();
     expect(checkProp('int', 1.5)).toBeUndefined();
@@ -107,6 +114,26 @@ describe('what may leave the device', () => {
     // A bad event is dropped, the rest kept; a time after `sent` is clamped
     const env = parseEnvelope(body({ ev: [['nope', 1, {}], ['scroll', 99999, { pct: 25 }], 'junk'] }));
     expect(env?.ev).toEqual([['scroll', 5000, { pct: 25 }]]);
+    // The page view: a random id and its place in the visit, both required
+    expect(parseEnvelope(body({ n: undefined }))).toBeNull();
+    expect(parseEnvelope(body({ n: 0 }))).toBeNull();
+    expect(parseEnvelope(body({ pv: MAX_PV + 1 }))).toBeNull();
+    expect(parseEnvelope(body({ pv: MAX_PV, n: 3 }))).toMatchObject({ pv: MAX_PV, n: 3 });
+    // A page left open for two days still reports its click
+    const later = 2 * 86_400_000;
+    expect(parseEnvelope(body({ sent: later, ev: [['referral_click', later, { placement: 'result_panel' }]] }))?.ev).toHaveLength(1);
+    expect(parseEnvelope(body({ sent: 8 * 86_400_000 }))).toBeNull();
+  });
+
+  test('one request carries at most what one page could send', () => {
+    const many = (name: string, k: number, props: Record<string, unknown> = {}) => Array.from({ length: k }, (_, i) => [name, i, props]);
+    const env = parseEnvelope(body({ ev: [
+      ...many('referral_click', 3, { placement: 'result_panel' }), ...many('session_start', 2), ...many('page_summary', 2), ...many('scroll', 6, { pct: 25 }),
+      ...many('click', 10, { target: 'p', section: 'faq', kind: 'other' }),
+    ] }))!;
+    const count = (n: string) => env.ev.filter((e) => e[0] === n).length;
+    expect([count('referral_click'), count('session_start'), count('page_summary'), count('scroll'), count('click')]).toEqual([1, 1, 1, 4, 10]);
+    expect(parseEnvelope(body({ ev: many('click', MAX_BATCH + 2, { target: 'p' }) }))).toBeNull();
   });
 
   test('the codes match the funnel dictionary (src/lib/funnel.ts)', () => {
@@ -141,10 +168,14 @@ describe('browser helpers', () => {
       utm_source: 'instagram', utm_medium: 'social', utm_campaign: 'reel-fhsa',
     });
     expect(utmFrom('?utm_source=%3Cscript%3E')).toEqual({});
+    expect(utmFrom('?utm_source=newsletter&utm_term=salary+95000')).toEqual({ utm_source: 'newsletter' });
   });
 
   test('sizes, positions, languages, paths and milestones', () => {
-    expect(roundSize(393)).toBe(390);
+    expect([widthClass(393), widthClass(412), widthClass(1500), widthClass(2560), widthClass(300)]).toEqual([390, 390, 1440, 1920, 0]);
+    expect(heightClass(844)).toBe(800);
+    expect(pageId(new Uint32Array([0]))).toBe(1);
+    expect(pageId(new Uint32Array([0xffffffff]))).toBeLessThanOrEqual(MAX_PV);
     expect(pctBucket(37, 100, 5)).toBe(35);
     expect(pctBucket(500, 400, 1)).toBe(100);
     expect(pctBucket(5, 0, 5)).toBe(0);
@@ -197,6 +228,9 @@ describe('the Worker', () => {
     expect(await authorised(null, 'a long enough secret')).toBe(false);
     expect(await authorised(basic('short'), 'short')).toBe(false);
     expect(await authorised(basic('x'), undefined)).toBe(false);
+    // A password with accents, sent as UTF-8 as browsers do
+    const utf8 = (s: string) => `Basic ${btoa(String.fromCharCode(...new TextEncoder().encode(s)))}`;
+    expect(await authorised(utf8('owner:mot de passe sûr à 100 %'), 'mot de passe sûr à 100 %')).toBe(true);
   });
 
   test('collect answers 204 and serves nothing else on the site address', async () => {
@@ -215,7 +249,16 @@ describe('the Worker', () => {
     const ok = await worker.fetch(new Request(dash, { headers: { authorization: `Basic ${btoa('x:a long enough secret')}` } }), env, ctx);
     expect(ok.status).toBe(200);
     expect(ok.headers.get('x-robots-tag')).toContain('noindex');
+    // The dashboard's own script is a string in dashboard.ts, so the typecheck never sees it: parse it here
+    const appJs = await (await worker.fetch(new Request(`${dash}app.js`, { headers: { authorization: `Basic ${btoa('x:a long enough secret')}` } }), env, ctx)).text();
+    expect(appJs.length).toBeGreaterThan(1000);
+    expect(() => new Function(appJs)).not.toThrow();
     expect((await worker.fetch(new Request(dash), { DB: env.DB }, ctx)).status).toBe(503);
+    // The workers.dev address doesn't collect: only the site's own address does
+    const side = new Request('https://maplesavings-analytics.example.workers.dev/api/collect', { method: 'POST', body: body({ sid: 'Sidedoorsidedoorsidedo', ev: [['page_view', 1, { ref: 'none' }]] }), headers: { origin: SITE, 'user-agent': UA } });
+    expect((await worker.fetch(side, env, ctx)).status).toBe(401);
+    await Promise.all(waits);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM pageviews').get()).toEqual({ n: 1 });
   });
 
   test('date ranges for the dashboard', () => {
@@ -236,7 +279,7 @@ describe('storage and reports, on a real SQLite database', () => {
   async function seed() {
     const db = freshDb();
     const D = d1(db);
-    const send = (o: Record<string, unknown>, at: number, f = facts) => collect(D, JSON.stringify({ v: 1, pv: 1, sent: 0, ...o }), f, SITE, at);
+    const send = (o: Record<string, unknown>, at: number, f = facts) => collect(D, JSON.stringify({ v: 1, pv: 1, n: 1, sent: 0, ...o }), f, SITE, at);
     // Visit 1: from an Instagram reel, uses the FHSA calculator, sees the answer and clicks the referral link.
     await send({ sid: sid1, path: '/fhsa-calculator/', tool: 'fhsa', ev: [
       ['session_start', 0, { landing: '/fhsa-calculator/', ref_host: 'l.instagram.com', utm_source: 'instagram', utm_campaign: 'reel-fhsa', device: 'phone', vw: 390, vh: 840, lang: 'en-CA' }],
@@ -300,7 +343,7 @@ describe('storage and reports, on a real SQLite database', () => {
     const one = (name: string) => (R[name] as Record<string, unknown>[]);
     expect(one('totals')[0]).toMatchObject({ sessions: 2, pageviews: 2, referral_clicks: 1, sessions_with_click: 1, bounces: 0, sessions_completed: 1, suspected_bots: 1 });
     expect(one('daily')).toEqual([{ day: '2026-12-07', sessions: 2, pageviews: 2, referral_clicks: 1, sessions_with_click: 1, bounces: 0 }]);
-    expect(one('sources')).toContainEqual(expect.objectContaining({ source: 'instagram', campaign: 'reel-fhsa', sessions: 1, referral_clicks: 1 }));
+    expect(one('sources')).toContainEqual(expect.objectContaining({ source: 'instagram', campaign: 'reel-fhsa', content: '', sessions: 1, sessions_completed: 1, referral_clicks: 1 }));
     expect(one('sources')).toContainEqual(expect.objectContaining({ source: 'google.com', sessions: 1, referral_clicks: 0 }));
     const fhsa = one('funnel').find((r) => r.tool === 'fhsa');
     expect(fhsa).toMatchObject({ views: 1, calculator_viewed: 1, calculator_started: 1, answer_valid: 1, calculator_completed: 1, result_seen: 1, cta_seen: 1, referral_click: 1 });
@@ -332,9 +375,31 @@ describe('storage and reports, on a real SQLite database', () => {
   test('a batch whose first page view was lost still stores, and repeated summaries overwrite', async () => {
     const db = freshDb();
     const D = d1(db);
-    const stmts = statementsFor(D, parseEnvelope(body({ pv: 2, path: '/ontario/', tool: 'province', ev: [['page_summary', 10, { active_ms: 5000, interactions: 1 }]] }))!, facts, T0);
+    const stmts = statementsFor(D, parseEnvelope(body({ pv: 2, n: 2, path: '/ontario/', tool: 'province', ev: [['page_summary', 10, { active_ms: 5000, interactions: 1 }]] }))!, facts, T0);
     await D.batch(stmts);
-    await D.batch(statementsFor(D, parseEnvelope(body({ pv: 2, path: '/ontario/', tool: 'province', ev: [['page_summary', 20, { active_ms: 9000, interactions: 2 }]] }))!, facts, T0 + 10));
+    await D.batch(statementsFor(D, parseEnvelope(body({ pv: 2, n: 2, path: '/ontario/', tool: 'province', ev: [['page_summary', 20, { active_ms: 9000, interactions: 2 }]] }))!, facts, T0 + 10));
     expect(db.prepare('SELECT pages, active_ms, interactions, exit_pv FROM sessions').get()).toEqual({ pages: 1, active_ms: 9000, interactions: 2, exit_pv: 2 });
+  });
+
+  test('two tabs of one visit keep their own page views, and the later page is the exit', async () => {
+    const db = freshDb();
+    const D = d1(db);
+    const page = (pv: number, n: number, path: string, at: number) =>
+      collect(D, body({ pv, n, path, tool: 'none', ev: [['page_view', 0, { ref: 'internal' }], ['page_summary', 10, { active_ms: 1000 * n }]] }), facts, SITE, at);
+    await page(777_000_001, 2, '/blog/', T0);
+    await page(123, 2, '/disclosure/', T0 + 5);
+    await page(55, 3, '/privacy/', T0 + 10);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM pageviews').get()).toEqual({ n: 3 });
+    expect(db.prepare('SELECT pages, exit_pv FROM sessions').get()).toEqual({ pages: 3, exit_pv: 55 });
+  });
+
+  test('a page view stores at most about MAX_EVENTS_PER_PAGE events, whatever is sent', async () => {
+    const db = freshDb();
+    const D = d1(db);
+    const clicks = Array.from({ length: MAX_BATCH }, (_, i) => ['click', i, { target: 'p', section: 'faq', kind: 'other' }]);
+    for (let i = 0; i < 20; i++) await collect(D, body({ ev: clicks }), facts, SITE, T0 + i);
+    const n = (db.prepare('SELECT COUNT(*) AS n FROM events').get() as { n: number }).n;
+    expect(n).toBeGreaterThanOrEqual(MAX_EVENTS_PER_PAGE);
+    expect(n).toBeLessThanOrEqual(MAX_EVENTS_PER_PAGE + MAX_BATCH);
   });
 });

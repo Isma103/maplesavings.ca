@@ -17,13 +17,15 @@ a dependency of the site.
    ```
 
 2. **Create the database** and put its id in `wrangler.toml` (`database_id`). The id is not a
-   secret: it is useless without a login to the account.
+   secret: it is useless without a login to the account. *Done on 2026-12-07:*
+   `maplesavings-analytics` exists (eastern North America) and its id is in `wrangler.toml`.
 
    ```bash
    npx wrangler@4 d1 create maplesavings-analytics
    ```
 
-3. **Create the tables:**
+3. **Create the tables.** *Done on 2026-12-07* with `migrations/0001_init.sql` as it is now, and
+   recorded in the database's `d1_migrations` table, so this reports nothing to apply:
 
    ```bash
    npx wrangler@4 d1 migrations apply maplesavings-analytics --remote
@@ -74,6 +76,9 @@ a dependency of the site.
 
    If nothing arrives, check that Cloudflare's Bot Fight Mode is not challenging `/api/collect`
    (Security, Events, in the dashboard).
+
+8. **Limit what one address can send** (recommended, free, in the Cloudflare dashboard): the
+   rate-limiting rule in `analytics/README.md`, "Limits and cost".
 
 ## Later changes
 

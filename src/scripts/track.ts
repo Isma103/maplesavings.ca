@@ -14,9 +14,9 @@ import { placementOf, toolFor } from '../lib/funnel';
 import { REFERRAL } from '../lib/site';
 import {
   ACTIVE_IDLE_MS, ANSWER_SETTLE_MS, ENDPOINT, LIVE, MAX_BATCH, MAX_EVENTS_PER_PAGE, PRODUCTION_HOSTS, SCHEMA_VERSION,
-  SECTION_RULES, SEEN_DWELL_MS, VISIT_KEY,
-  deviceFor, hasLongNumber, hostOf, isRage, langCode, newMilestones, nextVisit, pagePath, pctBucket, randomId, roundSize,
-  safeKey, utmFrom,
+  SECTION_RULES, SEEN_DWELL_MS, VISIT_IDLE_MS, VISIT_KEY,
+  deviceFor, heightClass, hostOf, isRage, langCode, newMilestones, nextVisit, pageId, pagePath, pctBucket,
+  randomId, safeKey, utmFrom, widthClass,
   type ClickMark, type Props, type Visit, type WireEvent,
 } from '../lib/track';
 
@@ -32,13 +32,13 @@ function optedOut(): boolean {
     const q = new URLSearchParams(location.search);
     const flag = q.get('analytics');
     if (flag === 'off') localStorage.setItem('ms-analytics', 'off');
-    if (flag === 'on') { localStorage.removeItem('ms-analytics'); localStorage.removeItem('ms_optout'); }
+    if (flag === 'on') localStorage.removeItem('ms-analytics');
     const out = q.get('ms_optout');
     if (out === '1') localStorage.setItem('ms_optout', '1');
     if (out === '0') localStorage.removeItem('ms_optout');
     return localStorage.getItem('ms_optout') !== null || localStorage.getItem('ms-analytics') === 'off';
   } catch {
-    return false;
+    return true; // storage blocked: an opt-out can't be read, so send nothing
   }
 }
 
@@ -54,6 +54,16 @@ const safe = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => { try 
 
 const INTERACTIVE = 'a[href],button,input,select,textarea,label,summary,[role="button"],[role="link"],[tabindex]:not([tabindex="-1"])';
 const FIELD = 'input,select,textarea';
+/** Check boxes, radio buttons and drop-down lists, and their labels. Using one at all can give the
+ *  answer away (the refund calculator's only boxes are "65 or older" and the disability tax credit,
+ *  both unticked until a visitor ticks one; the TFSA's "resident since" list says when someone came to
+ *  Canada), so they are not recorded: no event, no click, never the last field or target. */
+const isChoice = (el: Element | null): boolean => {
+  if (!el) return false;
+  if (el instanceof HTMLLabelElement) return isChoice(el.control);
+  if (el instanceof HTMLInputElement) return el.type === 'checkbox' || el.type === 'radio';
+  return el instanceof HTMLSelectElement;
+};
 const RESULT = '.tool-out,.plan-answer';
 const NOTE = '.field-note,.field-warn,[data-rrsp-note],[data-n]';
 
@@ -74,8 +84,8 @@ function start() {
   let visit = first.visit;
   saveVisit(visit);
 
-  const fresh = (pv: number) => ({
-    pv, t0: now(), count: 0, sentFirst: false,
+  const fresh = (n: number) => ({
+    n, pv: pageId(crypto.getRandomValues(new Uint32Array(1))), t0: now(), count: 0, sentFirst: false,
     active: 0, mark: now(), visible: document.visibilityState === 'visible',
     scrollMax: 0, scrolled: false, section: 'other', lastAction: 'none', lastTarget: '', lastField: '', actAt: 0, left: false,
     fields: new Set<string>(), edits: 0, answers: 0, clicks: 0, interactions: 0, referrals: 0,
@@ -117,7 +127,7 @@ function start() {
   function flush() {
     try {
       const ev = queue.splice(0, MAX_BATCH);
-      if (P.sentFirst) {
+      if (P.sentFirst || P.left) {
         const sum = summary();
         const sig = JSON.stringify(sum);
         if (sig !== P.lastSig) {
@@ -132,7 +142,7 @@ function start() {
       visit = { ...visit, last: Date.now() };
       saveVisit(visit);
       // A second guard: any web address that ever ends up in a payload is cut to origin + path.
-      const body = scrubPayload(JSON.stringify({ v: SCHEMA_VERSION, sid: visit.id, pv: P.pv, path, tool, sent: t(), ev }));
+      const body = scrubPayload(JSON.stringify({ v: SCHEMA_VERSION, sid: visit.id, pv: P.pv, n: P.n, path, tool, sent: t(), ev }));
       if (body !== null) send(body);
       if (queue.length) flush();
     } catch { /* never surface */ }
@@ -148,6 +158,7 @@ function start() {
   const classes = (el: Element) => [...el.classList].filter((c) => /^[a-z][a-z0-9-]*$/.test(c) && !c.startsWith('astro')).slice(0, 2);
 
   function fieldKey(el: Element): string {
+    if (isChoice(el)) return 'choice';
     const f = el as HTMLInputElement;
     const forId = f.getAttribute('data-for');
     const k = el.id || f.name || f.getAttribute('data-c') || (forId ? `${forId}:slider` : '') || `${f.type || el.tagName.toLowerCase()}:${sectionOf(el)}`;
@@ -163,6 +174,7 @@ function start() {
 
   /** An element as an identifier from our markup. Never its text. */
   function targetKey(el: Element): string {
+    if (isChoice(el)) return 'choice';
     const h = el as HTMLElement;
     let key = '';
     if (h.dataset?.placement) key = `cta:${placementOf(h.dataset.placement)}`;
@@ -277,6 +289,7 @@ function start() {
     if (!el) return;
     activity();
     const hit = el.closest(INTERACTIVE);
+    if (isChoice(hit ?? el)) return;
     const target = targetKey(hit ?? el);
     const section = sectionOf(el);
     P.clicks++;
@@ -292,8 +305,11 @@ function start() {
     if (!inBurst) {
       push('click', {
         target, section, kind: hit ? kindOf(hit) : 'other',
-        x: pctBucket(e.clientX, window.innerWidth, 5),
-        y: pctBucket(e.pageY, document.documentElement.scrollHeight, 2),
+        // No position for a field or its label: where a slider was clicked is the value it took
+        ...(hit?.matches(`${FIELD},label`) ? {} : {
+          x: pctBucket(e.clientX, window.innerWidth, 5),
+          y: pctBucket(e.pageY, document.documentElement.scrollHeight, 2),
+        }),
         rage, dead: !hit,
       });
     }
@@ -303,7 +319,7 @@ function start() {
       P.referrals++;
       push('referral_click', {
         placement: placementOf(link.dataset.placement), section, scroll: P.scrollMax, active_ms: activeMs(),
-        since_start_ms: Math.max(0, Date.now() - visit.start), page_n: P.pv,
+        since_start_ms: Math.max(0, Date.now() - visit.start), page_n: P.n,
         started: P.started, completed: P.completed, result_seen: P.resultSeen, visit_result_seen: Boolean(visit.seen),
       });
       flush();
@@ -311,8 +327,7 @@ function start() {
     }
     const u = new URL(link.href, location.href);
     if ((u.protocol === 'https:' || u.protocol === 'http:') && u.origin !== location.origin) {
-      const p = u.pathname.toLowerCase();
-      push('outbound_click', { host: hostOf(u.hostname), path: hasLongNumber(p) ? '/other/' : pagePath(p, false), section });
+      push('outbound_click', { host: hostOf(u.hostname), path: pagePath(u.pathname, false), section });
       flush();
     }
   });
@@ -324,22 +339,34 @@ function start() {
     if (!e.isTrusted) return;
     const el = e.target instanceof Element ? e.target : null;
     if (!el || !el.matches(FIELD) || !el.closest('main')) return;
-    const key = fieldKey(el);
     activity();
-    P.edits++;
+    if (isChoice(el)) return;
+    const key = fieldKey(el);
+    // One per committed change of a typed field (Enter, Tab, leaving it), never one per key pressed,
+    // which would tell how many digits were typed. A slider counts once each time it takes focus: each
+    // arrow key fires a change, and the number of steps from where it started is the value.
+    if (e.type === 'change') {
+      if (!(el instanceof HTMLInputElement && el.type === 'range')) P.edits++;
+      else if (stepping !== el) { stepping = el; P.edits++; }
+    }
     P.lastField = key;
     P.lastAction = 'edit';
     P.actAt = now();
     P.lastTarget = key;
-    if (el.closest('form')) P.started = true;
+    // Started: the first edit of a field in a calculator. The funnel script (src/scripts/funnel.ts) also
+    // counts a ticked box or a changed list as a start, which on the refund page would say which box
+    // was ticked, so the log keeps its own count from the edits it records.
+    if (el.closest('form') && !P.started) { P.started = true; push('calculator_started'); }
     if (!P.fields.has(key)) {
       P.fields.add(key);
       P.interactions++;
       push('field_edit', { field: key, order: P.fields.size, form: formOf(el) });
     }
   });
+  let stepping: Element | null = null;
   document.addEventListener('input', onEdit, true);
   document.addEventListener('change', onEdit, true);
+  document.addEventListener('focusout', (e) => { if (e.target === stepping) stepping = null; }, true);
 
   // ---- Answers: from the calculators' own signal (src/scripts/funnel.ts, resultShown) ----
   let settle = 0;
@@ -348,24 +375,22 @@ function start() {
     window.clearTimeout(settle);
     if (!(e as CustomEvent<{ valid?: boolean }>).detail?.valid) { once('prompt', () => push('answer_prompt')); return; }
     once('valid', () => push('answer_valid'));
-    settle = window.setTimeout(() => { P.answers++; }, ANSWER_SETTLE_MS);
+    // Completed: a valid answer to the visitor's own numbers that stands 1.5 s with no newer answer,
+    // the funnel's rule (src/lib/funnel.ts), timed here so that only a recorded start can complete
+    settle = window.setTimeout(safe(() => {
+      P.answers++;
+      if (!P.completed) { P.completed = true; push('calculator_completed'); recheck(RESULT); }
+    }), ANSWER_SETTLE_MS);
   }));
-  // The funnel's own events, same definitions as before (src/lib/funnel.ts)
+  // The home page's plan, as the funnel script counts it (src/lib/funnel.ts)
   document.addEventListener('ms:analytics', safe((e: Event) => {
-    const name = (e as CustomEvent<{ name?: string }>).detail?.name;
-    if (name === 'calculator_started') push('calculator_started');
-    else if (name === 'plan_viewed') push('plan_viewed');
-    else if (name === 'calculator_completed') {
-      P.completed = true;
-      push('calculator_completed');
-      recheck(RESULT);
-    }
+    if ((e as CustomEvent<{ name?: string }>).detail?.name === 'plan_viewed') push('plan_viewed');
   }));
 
   // ---- Notes and warnings a calculator shows under a field (which one, never its words) ----
   if ('MutationObserver' in window) {
     new MutationObserver(safe((records: MutationRecord[]) => {
-      if (!P.edits) return;
+      if (!P.fields.size) return;
       for (const r of records) {
         const el = r.target;
         if (!(el instanceof HTMLElement) || el.hidden || !el.matches(NOTE)) continue;
@@ -387,19 +412,30 @@ function start() {
     } else {
       P.visible = true;
       P.mark = now();
+      // Back to a tab left for more than 30 minutes: a new visit, as if the page had just opened
+      if (!P.left && Date.now() - visit.last > VISIT_IDLE_MS) restart({ ref: 'none' });
     }
   }));
   // Where the screen was is measured again here: on arrival a page-to-page transition can hide it
   window.addEventListener('pagehide', safe(() => { activity(); measure(false); P.left = true; flush(); }));
-  window.addEventListener('pageshow', safe((e: PageTransitionEvent) => {
-    if (!e.persisted) return;
-    visit = nextVisit(readVisit(), Date.now(), newId).visit;
+  window.addEventListener('pageshow', safe((e: PageTransitionEvent) => { if (e.persisted) restart({ ref: 'internal' }); }));
+
+  /** A new page view in the same document, and a new visit if the last one has run out. */
+  function restart(r: Props) {
+    // Read the visit before sending what the old page has left: sending marks the visit as active now,
+    // which would make a tab back after 30 minutes look as if it had never been away
+    const stored = readVisit();
+    flush();
+    const next = nextVisit(stored, Date.now(), newId);
+    visit = next.visit;
     saveVisit(visit);
     P = fresh(visit.n);
     for (const list of watches.values()) for (const w of list) { w.done = false; setVisible(w, w.visible); }
-    push('page_view', { ref: 'internal' });
+    if (next.isNew) push('session_start', sessionProps(r));
+    push('page_view', r);
     measure(false);
-  }));
+    window.setTimeout(safe(flush), 1000);
+  }
   window.setInterval(safe(() => { if (queue.length && document.visibilityState === 'visible') flush(); }), 20000);
 
   // ---- This page view ----
@@ -410,16 +446,17 @@ function start() {
       ref = r.origin === location.origin ? { ref: 'internal', from: pagePath(r.pathname, false) } : { ref: 'external', ref_host: hostOf(r.hostname) };
     }
   } catch { ref = { ref: 'none' }; }
-  if (first.isNew) {
-    push('session_start', {
+  function sessionProps(r: Props): Props {
+    return {
       landing: path,
-      ref_host: typeof ref.ref_host === 'string' ? ref.ref_host : '',
+      ref_host: typeof r.ref_host === 'string' ? r.ref_host : '',
       ...utmFrom(location.search),
       device: deviceFor(window.matchMedia('(pointer: coarse)').matches, Math.min(screen.width, screen.height)),
-      vw: roundSize(window.innerWidth), vh: roundSize(window.innerHeight),
+      vw: widthClass(window.innerWidth), vh: heightClass(window.innerHeight),
       lang: langCode(navigator.language),
-    });
+    };
   }
+  if (first.isNew) push('session_start', sessionProps(ref));
   push('page_view', ref);
   measure(false);
   const firstFlush = safe(flush);

@@ -36,9 +36,10 @@ export const REPORTS: Record<string, string> = {
 
   sources: `WITH ${S}
     SELECT COALESCE(utm_source, ref_host, '(direct)') AS source, COALESCE(utm_medium, '') AS medium,
-      COALESCE(utm_campaign, '') AS campaign, COUNT(*) AS sessions, SUM(pages) AS pageviews,
-      SUM(referrals > 0) AS sessions_with_click, SUM(referrals) AS referral_clicks, SUM(${BOUNCE}) AS bounces
-    FROM s GROUP BY 1, 2, 3 ORDER BY sessions DESC LIMIT 100`,
+      COALESCE(utm_campaign, '') AS campaign, COALESCE(utm_content, '') AS content, COUNT(*) AS sessions, SUM(pages) AS pageviews,
+      SUM(completed) AS sessions_completed, SUM(referrals > 0) AS sessions_with_click, SUM(referrals) AS referral_clicks,
+      SUM(${BOUNCE}) AS bounces
+    FROM s GROUP BY 1, 2, 3, 4 ORDER BY sessions DESC LIMIT 100`,
 
   landing: `WITH ${S}
     SELECT COALESCE(landing, '(unknown)') AS landing, COUNT(*) AS sessions, SUM(referrals > 0) AS sessions_with_click,

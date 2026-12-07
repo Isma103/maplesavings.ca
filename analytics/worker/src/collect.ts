@@ -1,7 +1,7 @@
 // POST /api/collect: one batch of events from src/scripts/track.ts, checked against src/lib/track.ts
 // and written to D1 in one transaction. The answer is always 204, whatever happens, so the page can
 // never tell (or be slowed by) whether anything was stored.
-import { parseEnvelope, type Envelope } from '../../../src/lib/track';
+import { MAX_EVENTS_PER_PAGE, parseEnvelope, type Envelope } from '../../../src/lib/track';
 import type { CfProps, D1Database, D1PreparedStatement } from './d1';
 import { browserOf, isBot, osOf } from './ua';
 
@@ -25,7 +25,7 @@ const code = (v: string | undefined, re: RegExp) => (v && re.test(v) ? v : null)
 
 /** The statements that store one envelope. `now` is the Worker's clock in ms. */
 export function statementsFor(db: D1Database, env: Envelope, facts: RequestFacts, now: number): D1PreparedStatement[] {
-  const { sid, pv, path, tool } = env;
+  const { sid, pv, n, path, tool } = env;
   const at = (t: number) => now - Math.max(0, env.sent - t);
   const ua = facts.ua ?? '';
   const country = code(facts.cf?.country, /^[A-Z]{2}$/);
@@ -33,9 +33,13 @@ export function statementsFor(db: D1Database, env: Envelope, facts: RequestFacts
   const out: D1PreparedStatement[] = [
     db.prepare('INSERT INTO sessions (sid, started, country, region, browser, os) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(sid) DO NOTHING')
       .bind(sid, at(0), country, region, browserOf(ua), osOf(ua)),
-    db.prepare('INSERT INTO pageviews (sid, pv, ts, path, tool) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(sid, pv) DO NOTHING')
-      .bind(sid, pv, at(0), path, tool),
+    db.prepare('INSERT INTO pageviews (sid, pv, n, ts, path, tool) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(sid, pv) DO NOTHING')
+      .bind(sid, pv, n, at(0), path, tool),
   ];
+  // A page view stores at most MAX_EVENTS_PER_PAGE events (give or take one batch), the browser's own
+  // limit, so a forged client can't fill the free plan's daily writes from one page view.
+  const room = `(SELECT events FROM pageviews WHERE sid = ?1 AND pv = ?2) < ${MAX_EVENTS_PER_PAGE}`;
+  let stored = 0;
   for (const [name, t, p] of env.ev) {
     if (name === 'session_start') {
       out.push(db.prepare(
@@ -57,18 +61,20 @@ export function statementsFor(db: D1Database, env: Envelope, facts: RequestFacts
         str(p.last_field), num(p.fields), num(p.edits), num(p.answers), num(p.clicks), num(p.interactions), num(p.referrals),
         num(p.started), num(p.completed), num(p.result_seen), num(p.cta_seen)));
     } else {
-      out.push(db.prepare('INSERT INTO events (sid, pv, ts, path, tool, name, props) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
+      stored++;
+      out.push(db.prepare(`INSERT INTO events (sid, pv, ts, path, tool, name, props) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE ${room}`)
         .bind(sid, pv, at(t), path, tool, name, JSON.stringify(p)));
-      if (name === 'referral_click') out.push(db.prepare('UPDATE sessions SET referrals = referrals + 1 WHERE sid = ?1').bind(sid));
+      if (name === 'referral_click') out.push(db.prepare(`UPDATE sessions SET referrals = referrals + 1 WHERE sid = ?1 AND ${room}`).bind(sid, pv));
       if (name === 'calculator_completed') out.push(db.prepare('UPDATE sessions SET completed = 1 WHERE sid = ?1').bind(sid));
     }
   }
+  if (stored) out.push(db.prepare('UPDATE pageviews SET events = events + ?3 WHERE sid = ?1 AND pv = ?2').bind(sid, pv, stored));
   out.push(db.prepare(
     `UPDATE sessions SET
        pages = (SELECT COUNT(*) FROM pageviews p WHERE p.sid = ?1),
        active_ms = (SELECT COALESCE(SUM(active_ms), 0) FROM pageviews p WHERE p.sid = ?1),
        interactions = (SELECT COALESCE(SUM(interactions), 0) FROM pageviews p WHERE p.sid = ?1),
-       exit_pv = (SELECT MAX(pv) FROM pageviews p WHERE p.sid = ?1)
+       exit_pv = (SELECT pv FROM pageviews p WHERE p.sid = ?1 ORDER BY n DESC, ts DESC LIMIT 1)
      WHERE sid = ?1`,
   ).bind(sid));
   return out;
