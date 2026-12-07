@@ -224,7 +224,7 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
    2. `npx wrangler@4 d1 migrations apply maplesavings-analytics --remote`: it should report nothing to apply.
    3. `npx wrangler@4 secret put DASHBOARD_PASSWORD`. The owner types one into the prompt, or the session generates a long random one and shows it to the owner once. It never goes in the repo, a doc or a log.
    4. `npx wrangler@4 deploy`, then the three `curl` checks and the dashboard check in DEPLOY.md, step 6.
-   5. Rebase `analytics-live` on `main` if `main` has moved. Run `npm ci`, `npm run verify` and `E2E_PORT=4335 npx playwright test --workers=4` in it, then fast-forward `main` to it and push.
+   5. If `main` has moved, merge it into `analytics-live` (no rebase: the branch is pushed, and force-pushing is off limits). Run `npm ci`, `npm run verify` and `E2E_PORT=4335 npx playwright test --workers=4` in it, then fast-forward `main` to it and push.
    6. Run the `deploy-maplesavings` checks, plus:
       - a real visit in a normal browser window reaches D1 (DEPLOY.md, step 7);
       - Ahrefs' script is gone from the pages;
