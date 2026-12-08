@@ -1,11 +1,12 @@
 // The first-party visit log (src/scripts/track.ts) in a real browser: the events each calculator
-// fires, that no typed or calculated figure ever appears in a payload, the switches that send
-// nothing, and that the page looks and behaves the same with the tracker on, off or blocked.
+// fires, that no typed or calculated figure ever appears in a payload (nor a click's position, nor a
+// script error's message), the switches that send nothing, and that the page looks and behaves the
+// same with the tracker on, off or blocked.
 // The tracker is forced on with window.__msTrack (it is off on localhost) and its requests are
 // answered here, so nothing leaves the machine.
 import { test, expect, type Page } from '@playwright/test';
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { cleanProps } from '../src/lib/track';
+import { CLS_BUCKETS, INP_BUCKETS, LCP_BUCKETS, cleanProps } from '../src/lib/track';
 
 type Ev = [string, number, Record<string, unknown>];
 interface Body { v: number; sid: string; pv: number; n: number; path: string; tool: string; sent: number; ev: Ev[] }
@@ -120,10 +121,16 @@ test.describe('each calculator, end to end', () => {
       const click = ev.find((e) => e.name === 'referral_click')!;
       expect(click.props).toMatchObject({ placement: j.cta, completed: true, started: true });
       expect(ev.filter((e) => e.name === 'field_edit').map((e) => e.props.field)).toEqual(j.fields.map(([sel]) => sel.slice(1)));
+      // Version 2 sends no scroll events and never where a click landed
+      expect(names).not.toContain('scroll');
+      for (const e of ev.filter((e) => e.name === 'click')) { expect(e.props).not.toHaveProperty('x'); expect(e.props).not.toHaveProperty('y'); }
+      // The home page's plan: seen with an answer to the visitor's own numbers, once
+      expect(names.filter((n) => n === 'plan_viewed')).toHaveLength(j.tool === 'plan' ? 1 : 0);
       const summary = ev.filter((e) => e.name === 'page_summary').at(-1)!;
       expect(summary.props).toMatchObject({ started: true, completed: true, referrals: 1, fields: j.fields.length });
       // One edit per field left (Tab), however many digits were typed
       expect(summary.props.edits).toBe(j.fields.length);
+      expect(summary.props).toMatchObject({ input: true, errors: 0 });
       assertClean(c.raw, j.fields.map(([, v]) => v).filter((v) => v.length >= 3), shown);
       info.annotations.push({ type: 'events', description: names.join(' > ') });
     });
@@ -175,9 +182,9 @@ test.describe('visits, clicks and exits', () => {
     expect(home.map(([name]) => name)).toContain('click');
   });
 
-  test('a tab left for more than 30 minutes starts a new visit when it comes back', async ({ page }) => {
+  test('a tab left for more than 30 minutes starts a new visit when it comes back, from nowhere', async ({ page }) => {
     const c = await capture(page);
-    await page.goto('/ontario/');
+    await page.goto('/ontario/?utm_source=instagram&utm_medium=social&utm_campaign=reel-fhsa', { referer: 'https://www.google.com/' });
     await page.waitForTimeout(1500);
     const setVisibility = (state: 'hidden' | 'visible') => page.evaluate((s) => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
@@ -194,8 +201,12 @@ test.describe('visits, clicks and exits', () => {
     const starts = ev.filter((e) => e.name === 'session_start');
     expect(new Set(starts.map((e) => e.sid)).size).toBe(2);
     const views = ev.filter((e) => e.name === 'page_view');
-    expect(views.map((e) => [e.n, e.path, e.props.ref])).toEqual([[1, '/ontario/', 'none'], [1, '/ontario/', 'none']]);
+    expect(views.map((e) => [e.n, e.path, e.props.ref])).toEqual([[1, '/ontario/', 'external'], [1, '/ontario/', 'none']]);
     expect(views[1].sid).toBe(starts[1].sid);
+    // The campaign tags and the referring site belong to the visit that opened the tab, not to this one
+    expect(starts[0].props).toMatchObject({ landing: '/ontario/', ref_host: 'google.com', utm_source: 'instagram', utm_medium: 'social', utm_campaign: 'reel-fhsa' });
+    expect(Object.keys(starts[1].props).sort()).toEqual(['device', 'landing', 'lang', 'vh', 'vw']);
+    expect(starts[1].props.landing).toBe('/ontario/');
   });
 
   test('check boxes and lists are not recorded at all, and typing counts as one edit', async ({ page }) => {
@@ -295,15 +306,29 @@ test.describe('visits, clicks and exits', () => {
     expect(out.props).toMatchObject({ host: 'help.wealthsimple.com', path: '/other/' });
   });
 
-  test('a warning under a field is counted by field, never by its words', async ({ page }) => {
+  test('a click on plain text is named by its first class only, never one a result has set', async ({ page }) => {
+    const c = await capture(page);
+    await page.goto('/tfsa-calculator/');
+    // What the calculators do when a result is of another kind: a second class on the figure
+    const figure = page.locator('.slip-big').first();
+    await figure.evaluate((el) => el.classList.add('text', 'owing'));
+    await figure.click();
+    await leave(page);
+    await expect.poll(() => c.names().includes('page_summary'), { timeout: 5000 }).toBe(true);
+    const targets = c.events().filter((e) => e.name === 'click').map((e) => e.props.target);
+    expect(targets).toContain('p.slip-big');
+    expect(c.raw.join('')).not.toMatch(/slip-big[.]|owing/);
+  });
+
+  test('a warning under a field is not recorded at all: that it appeared says the amount passed a limit', async ({ page }) => {
     const c = await capture(page);
     await page.goto('/fhsa-calculator/');
     await type(page, '#c-fhsa', '20000');
     await expect(page.locator('[data-warn="fhsa"]')).toBeVisible();
     await leave(page);
-    await expect.poll(() => c.names().includes('validation_shown'), { timeout: 5000 }).toBe(true);
-    expect(c.events().filter((e) => e.name === 'validation_shown').map((e) => e.props)).toContainEqual({ field: 'fhsa', kind: 'warn' });
-    expect(c.raw.join('')).not.toContain('16,000');
+    await expect.poll(() => c.names().includes('page_summary'), { timeout: 5000 }).toBe(true);
+    expect(c.names()).not.toContain('validation_shown');
+    expect(c.raw.join('')).not.toMatch(/warn|note|16,000/);
   });
 
   test('scroll depth, regions seen and the region on screen at exit', async ({ page }) => {
@@ -317,9 +342,150 @@ test.describe('visits, clicks and exits', () => {
     await leave(page);
     await expect.poll(() => c.names().includes('page_summary'), { timeout: 5000 }).toBe(true);
     const ev = c.events();
-    expect(ev.filter((e) => e.name === 'scroll').map((e) => e.props.pct)).toEqual(expect.arrayContaining([25, 50, 75, 100]));
+    // The deepest scroll goes with the page summary; there are no scroll events
+    expect(c.names()).not.toContain('scroll');
+    expect(ev.filter((e) => e.name === 'page_summary').at(-1)!.props).toMatchObject({ scroll_max: 100, last_action: 'scroll' });
     expect(ev.filter((e) => e.name === 'section_seen').map((e) => e.props.section)).toContain('closing_band');
     expect(ev.filter((e) => e.name === 'page_summary').at(-1)!.props).toMatchObject({ scroll_max: 100 });
+  });
+});
+
+test.describe('version 2: any input, speed, script errors, the plan again', () => {
+  const lastSummary = (c: Awaited<ReturnType<typeof capture>>) => c.events().filter((e) => e.name === 'page_summary').at(-1)?.props;
+  /** Waits until the tracker has started and sent its first batch. */
+  const started = (c: Awaited<ReturnType<typeof capture>>) => expect.poll(() => c.names().includes('page_view'), { timeout: 5000 }).toBe(true);
+  /** A page shown again from the back/forward cache. */
+  const shownAgain = (page: Page) => page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+
+  test('input: false on a page nobody touched (a scroll alone is not a person), true after a key @webkit', async ({ page }) => {
+    const c = await capture(page);
+    await page.goto('/methodology/');
+    await started(c);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForTimeout(300);
+    await leave(page);
+    await expect.poll(() => lastSummary(c)?.input, { timeout: 5000 }).toBe(false);
+    expect(lastSummary(c)).toMatchObject({ clicks: 0, errors: 0 });
+    await page.keyboard.press('Tab');
+    await leave(page);
+    await expect.poll(() => lastSummary(c)?.input, { timeout: 5000 }).toBe(true);
+  });
+
+  test('input: true after the pointer moves', async ({ page }) => {
+    const c = await capture(page);
+    await page.goto('/methodology/');
+    await started(c);
+    await page.mouse.move(120, 160);
+    await page.mouse.move(140, 200);
+    await leave(page);
+    await expect.poll(() => lastSummary(c)?.input, { timeout: 5000 }).toBe(true);
+    // Moving the pointer is not a click, nor an interaction
+    expect(lastSummary(c)).toMatchObject({ clicks: 0, interactions: 0 });
+  });
+
+  test('speed: coarse classes from the lists, on the first page view of the document only @webkit', async ({ page }, info) => {
+    const c = await capture(page);
+    await page.goto('/rrsp-calculator/');
+    await started(c);
+    await page.waitForTimeout(500);
+    await page.locator('#c-income').click();
+    await page.waitForTimeout(300);
+    await leave(page);
+    await expect.poll(() => lastSummary(c), { timeout: 5000 }).toBeTruthy();
+    const first = lastSummary(c)!;
+    const lists = { lcp: LCP_BUCKETS, inp: INP_BUCKETS, cls: CLS_BUCKETS } as const;
+    for (const [k, list] of Object.entries(lists)) if (k in first) expect(list as readonly number[], `${k} ${first[k]}`).toContain(first[k]);
+    // Chromium measures the paint and the layout shift on every page; an interaction faster than
+    // 40 ms is not reported, so that one may be missing. Safari may measure none of them.
+    if (info.project.name !== 'iphone') { expect(first).toHaveProperty('lcp'); expect(first).toHaveProperty('cls'); }
+    info.annotations.push({ type: 'speed', description: JSON.stringify({ lcp: first.lcp, inp: first.inp, cls: first.cls }) });
+    // The same document shown again: its speed was the first page view's
+    await shownAgain(page);
+    await page.waitForTimeout(1300);
+    await leave(page);
+    await expect.poll(() => c.events().filter((e) => e.name === 'page_view').length, { timeout: 5000 }).toBe(2);
+    const again = c.events().filter((e) => e.name === 'page_summary').at(-1)!;
+    expect(again.pv).not.toBe(c.events()[0].pv);
+    for (const k of Object.keys(lists)) expect(again.props).not.toHaveProperty(k);
+  });
+
+  test('script errors: the kind, the file, the line and the column; never the message @webkit', async ({ page }) => {
+    const c = await capture(page);
+    await page.route('**/_test/boom.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: '\n  throw new TypeError("salary 91357 at https://maplesavings.ca/?income=91357");\n' }));
+    await page.route('**/_test/gone.js', (route) => route.abort());
+    await page.goto('/methodology/');
+    await started(c);
+    const inline = (code: string) => page.evaluate((text) => { const s = document.createElement('script'); s.textContent = text; document.head.append(s); s.remove(); }, code);
+    const external = (src: string) => page.evaluate((url) => new Promise<void>((done) => {
+      const s = document.createElement('script');
+      s.src = url;
+      s.onload = s.onerror = () => { s.remove(); done(); };
+      document.head.append(s);
+    }), src);
+    // A thrown error in the page's own script, twice at the same place: one event
+    await inline('throw new Error("income 91357")');
+    await inline('throw new Error("income 91357")');
+    // One of our script files, a script that fails to load, a rejected promise, and a thing that is not an Error
+    await external('/_test/boom.js?income=91357');
+    await external('/_test/gone.js');
+    await inline('\n\nPromise.reject(new RangeError("refund 91357"))');
+    await page.waitForTimeout(300);
+    await leave(page);
+    await expect.poll(() => lastSummary(c)?.errors, { timeout: 5000 }).toBe(4);
+    const errors = () => c.events().filter((e) => e.name === 'js_error').map((e) => e.props);
+    for (const props of errors()) expect(Object.keys(props).sort()).toEqual(['col', 'file', 'kind', 'line']);
+    expect(errors().map((p) => [p.kind, p.file])).toEqual([['Error', 'inline'], ['TypeError', 'boom'], ['load', 'gone'], ['promise', 'inline']]);
+    expect(errors()[0].line).toBe(1);
+    expect(errors()[1].line).toBe(2);
+    expect(errors()[2]).toMatchObject({ line: 0, col: 0 });
+    expect(errors()[3]).toMatchObject({ line: 0, col: 0 });
+    // Three more, each at its own line: five are sent, and no more
+    for (let i = 3; i < 6; i++) await inline(`${'\n'.repeat(i)}throw "owing 91357"`);
+    await page.waitForTimeout(300);
+    await leave(page);
+    await expect.poll(() => lastSummary(c)?.errors, { timeout: 5000 }).toBe(5);
+    expect(errors()).toHaveLength(5);
+    expect(errors()[4]).toMatchObject({ kind: 'other', file: 'inline', line: 4 });
+    const all = c.raw.join('\n');
+    for (const word of ['91357', 'income', 'salary', 'refund', 'owing', 'http', 'boom.js', '_test']) expect(all).not.toContain(word);
+    assertClean(c.raw, ['91357'], []);
+  });
+
+  test('the plan is counted again when the page is shown again and the rule holds again @webkit', async ({ page }) => {
+    const c = await capture(page);
+    const viewed = () => c.events().filter((e) => e.name === 'plan_viewed');
+    const toPlan = () => page.evaluate(() => document.querySelector('#your-plan')!.scrollIntoView());
+    await page.goto('/');
+    await started(c);
+    // In view, but with no answer of the visitor's own and no "See the full plan": not counted
+    await toPlan();
+    await page.waitForTimeout(600);
+    await leave(page);
+    expect(viewed()).toHaveLength(0);
+    await type(page, '#s-income', '91357');
+    await page.waitForTimeout(1800); // the answer stands 1.5 s
+    await toPlan();
+    await page.waitForTimeout(300);
+    await leave(page);
+    await expect.poll(() => viewed().length, { timeout: 5000 }).toBe(1);
+    // From the back/forward cache: a new page view, in which nothing has been answered yet
+    await shownAgain(page);
+    await page.waitForTimeout(600);
+    await leave(page);
+    expect(viewed()).toHaveLength(1);
+    await page.locator('.pb-more').click();
+    await page.waitForTimeout(1500); // the page scrolls to the plan
+    await leave(page);
+    await expect.poll(() => viewed().length, { timeout: 5000 }).toBe(2);
+    expect(viewed()[1].pv).not.toBe(viewed()[0].pv);
+    // And once only in each page view
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await toPlan();
+    await page.waitForTimeout(600);
+    await leave(page);
+    expect(viewed()).toHaveLength(2);
+    assertClean(c.raw, ['91357'], []);
   });
 });
 
