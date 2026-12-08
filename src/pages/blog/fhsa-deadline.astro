@@ -3,6 +3,7 @@
 // from the tax engine. Every sentence that depends on the date has a version for each period, so the
 // page never asks for a deposit by a day that has passed (DECISIONS, "Wording tied to a date").
 import Article from '../../layouts/Article.astro';
+import NextStep from '../../components/NextStep.astro';
 import { CURRENT_YEAR, DEADLINES, PARAMS } from '../../lib/tax/params';
 import { deductionSavings } from '../../lib/tax/engine';
 import { dayAfter, pick, type DatedText } from '../../lib/dated';
@@ -63,6 +64,8 @@ const faq = [
   <p>Your FHSA room (how much you’re allowed to put in) doesn’t build up from age 18 like a TFSA’s. It starts the year you open your first FHSA. That makes opening the account the most useful thing to do before December 31, even if you don’t have money to put in yet.</p>
   <p data-dated-group hidden={!o}><span data-dated={JSON.stringify(openNow)}>{o?.text}</span></p>
   <p>You can open one if you live in Canada, are 18 to 71, and haven’t lived in a home you or your partner owned this year or in the previous four. Opening also starts a 15-year limit on how long the account can stay open.</p>
+
+  <NextStep guide title="No FHSA yet?" button="Open an FHSA at Wealthsimple">Your room starts the year you open the account, so opening comes first, even before you have money to put in. An FHSA is only for first-time home buyers.</NextStep>
 
   <h2>How much you can put in</h2>
   <div class="table-wrap" tabindex="0" role="region" aria-label="FHSA limits">

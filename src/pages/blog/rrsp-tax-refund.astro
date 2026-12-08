@@ -5,6 +5,7 @@
 // questions already reaching the site (docs/METRICS.md, 2026-12-02). Facts: docs/TAX-SOURCES.md.
 // Brief: v6 SEO brief B. No "calculator" in the URL, title or H1: that is /rrsp-calculator/'s query.
 import Article from '../../layouts/Article.astro';
+import NextStep from '../../components/NextStep.astro';
 import { CURRENT_YEAR, DEADLINES, PARAMS } from '../../lib/tax/params';
 import { calculateTax, deductionSavings, marginalRate, PROVINCES, PROVINCE_NAMES, type Province } from '../../lib/tax/engine';
 import { estimateRefund, type RefundInput } from '../../lib/tax/refund';
@@ -118,6 +119,8 @@ const faq = [
     </table>
   </div>
   <p class="small muted">Same assumptions as the table above.</p>
+
+  <NextStep guide title="No RRSP yet?" button="Open an RRSP at Wealthsimple">The account has to be open before a deposit can count. You can open one online and keep the money as cash until you’re ready to invest: the deduction is the same either way.</NextStep>
 
   <h2>Why your number can be smaller or bigger</h2>
   <p><strong>A bracket line.</strong> In Ontario, the marginal rate at $60,000 is {pct(on60rate)}, but a {money(AMOUNT)} deposit saves {money(on60)}, about {pct0(on60 / AMOUNT)}. Part of what you pay into the CPP is deducted from your income, so your taxable income starts at about {money(net60)}. The deposit brings it down to {money(net60 - AMOUNT)}, and most of those dollars sit below the federal line at {money(fedLine)}, where the federal rate is {pct(fedLow)} instead of {pct(fedHigh)}.</p>

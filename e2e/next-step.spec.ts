@@ -77,3 +77,26 @@ for (const path of ['/fhsa-calculator/', '/rrsp-calculator/']) {
     expect(y.cta).toBeLessThan(y.ladder);
   });
 }
+
+for (const path of ['/blog/rrsp-deadline/', '/blog/fhsa-deadline/', '/blog/rrsp-tax-refund/']) {
+  test(`${path} offers the account once, inside the guide, disclosed`, async ({ page }) => {
+    await page.goto(path);
+    const step = page.locator(card);
+    await expect(step).toHaveCount(1);
+    const link = step.locator('a[href*="wealthsimple.com/invite"]');
+    await expect(link).toHaveAttribute('href', INVITE);
+    await expect(link).toHaveAttribute('rel', 'sponsored noopener noreferrer');
+    await expect(link).toHaveAttribute('data-placement', 'guide_body');
+    await expect(step).toContainText('This is our referral link');
+    // The guide's own link colour must not reach the button: white text on the ink pill
+    expect(await link.evaluate((a) => getComputedStyle(a).color)).toBe('rgb(255, 255, 255)');
+    // Well before the closing band, and inside the text column
+    const y = await page.evaluate(() => {
+      const top = (s: string) => document.querySelector(s)!.getBoundingClientRect().top + scrollY;
+      return { step: top('[data-next-step]'), band: top('#open-account'), inProse: !!document.querySelector('.prose [data-next-step]') };
+    });
+    expect(y.inProse).toBe(true);
+    expect(y.step).toBeLessThan(y.band * 0.6);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}

@@ -5,6 +5,7 @@
 // passed, and it never prints the next tax year's deadline before the CRA does (DECISIONS, "Wording
 // tied to a date"). Facts: docs/TAX-SOURCES.md, 2026-12-02 entries. Brief: v6 SEO brief A.
 import Article from '../../layouts/Article.astro';
+import NextStep from '../../components/NextStep.astro';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from '../../lib/tax/params';
 import { deductionSavings } from '../../lib/tax/engine';
 import { dayAfter, pick, sixtiethDay, type DatedText } from '../../lib/dated';
@@ -131,6 +132,8 @@ const faq = [
     <p><span data-dated={JSON.stringify(onTime)}>{ot?.text}</span></p>
     <p>If you don’t have an RRSP yet, open one first, which can take a day or two. You don’t have to choose investments before the deadline: cash sitting in your RRSP counts as a deposit, and you can invest it later. The deduction is the same either way.</p>
   </div>
+
+  <NextStep guide title="No RRSP yet?" button="Open an RRSP at Wealthsimple">The account has to be open before a deposit can count. You can open one online and keep the money as cash until you’re ready to invest: the deduction is the same either way.</NextStep>
 
   <h2>If you miss the deadline</h2>
   <p data-dated-group hidden={!mi}><span data-dated={JSON.stringify(missed)}>{mi?.text}</span></p>
