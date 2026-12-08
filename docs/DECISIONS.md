@@ -2,6 +2,51 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-07 (v7): The site keeps its own visit log, and Ahrefs goes when the log is live
+Context:
+- The owner asked for analytics built into the site, to understand how visitors behave and how to get more of them to click the referral link.
+- The brief set the limits: no visible change, cookieless, no fingerprinting, no IP storage, never a typed value, nothing with Do Not Track or Global Privacy Control, an opt-out for the owner, and bot filtering.
+- Ahrefs Web Analytics (v6.1) counts pages, link clicks and four funnel events. It can't follow one visit through a calculator, a field or a scroll. Its API answers "Insufficient plan" on the free plan.
+- Rule 4 forbade sending any identifier.
+- The owner's answers on 2026-12-07:
+  - a per-tab random id is allowed, and /privacy/ may change with it;
+  - no income ranges, even coarse ones;
+  - Ahrefs can go ("I don't care if we stop it");
+  - the hosting choice was left to us;
+  - push directly to `main`.
+Decision:
+- **First-party, $0:** `src/scripts/track.ts` sends batches to the same origin, `/api/collect`. A Cloudflare Worker on that one route checks them against the dictionary in `src/lib/track.ts` and stores them in D1. The owner reads a dashboard on the Worker's workers.dev address, behind HTTP Basic auth with a password kept as a Cloudflare secret.
+- **One identifier:** a random id per tab in session storage (`ms:visit:1`), gone with the tab. Page views get a random id plus their place in the visit. Rule 4 now names this one exception.
+- **Only codes and counts:**
+  - Every property is a fixed code, an id from our markup, a path, a host name, our own campaign tags, a count, a duration, a percentage or a size class. The Worker drops anything else.
+  - Check boxes, radio buttons and drop-down lists aren't recorded at all, and the log decides "started" and "completed" from the fields it does record. A click on a field has no position. `edits` counts committed changes, not keystrokes or slider steps.
+  - Field notes and warnings are recorded (which field, note or warning) because the brief asks where visitors get stuck. They can show that an amount was over a limit, so /privacy/ says so.
+  - Campaign tags may hold film numbers (`v021-link`) but not a run of 4 or more digits, years aside.
+- **Two steps:**
+  - Phase 1 (`main`): the code, with `LIVE = false`. It sends nothing, and Ahrefs keeps counting.
+  - Phase 2 (branch `analytics-live`): `LIVE = true`, Ahrefs removed from the script, the CSP and the check-dist allowlist, and /privacy/ updated.
+  - It merges only after the Worker answers on `maplesavings.ca/api/collect`, so there is no gap and no 404s.
+- **Retention** is 400 days, so a year can be compared with the one before. A daily job deletes older rows.
+Why:
+- Only data the site collects itself can follow one visit from the landing page to the referral click without a third party.
+- A same-origin endpoint needs no CSP change and isn't blocked as a third-party tracker. Cloudflare holds the zone already, and its free plan covers the expected volume (README, "Limits and cost").
+- The checks sit in one file that the browser and the Worker share, so the browser can't send what the Worker would refuse, and the Worker refuses anything a modified browser sends.
+- The dashboard is the Worker's own address with a password, not a page on the site: nothing about it is public or indexed.
+Rejected:
+- Google Analytics 4 (cookies, a third party);
+- PostHog, Plausible or Umami cloud (paid past a trial, or a new account and terms, plus a third party);
+- session recording (rule 4);
+- income ranges (the owner said no);
+- Vercel custom events (Hobby can't read them, v6.1);
+- a dashboard page on maplesavings.ca (it would need auth on a static site);
+- keeping Ahrefs next to the log (a second script and a second disclosure for data the log already has).
+Revisit:
+- Anyone sends made-up events to `/api/collect` (a spike from one country and browser): add the rate-limiting rule (README) if it isn't there.
+- Traffic passes about 750 page views a day (the free plan's writes).
+- A calculator gains a field whose name or note would say something personal.
+- MapleGrowth needs an event the dictionary doesn't have.
+Supersedes, once `analytics-live` merges, the v6.1 entry "Ahrefs Web Analytics counts link clicks" and the Ahrefs half of the v6.2 entry: the funnel rules in `src/lib/funnel.ts` stay, and the visit log records their events.
+
 ## 2026-12-03 (v6.2): Four funnel events, sent with fixed labels only
 Context: MapleGrowth's event dictionary v1 asks for `calculator_started`, `calculator_completed`, `plan_viewed` and `referral_clicked`, with the properties `tool` and `placement` (handoff `2026-12-02-analytics-events.md`). Rule 4 still holds: no calculator input ever leaves the device. Each calculator also shows an example answer at load, before the visitor has done anything.
 Decision:

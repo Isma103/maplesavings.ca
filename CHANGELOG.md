@@ -1,5 +1,60 @@
 # CHANGELOG
 
+## 2026-12-07: v7, the site's own visit log (built and tested; it starts sending once its Worker is deployed)
+**Not collecting yet.** Phase 1 has been on https://maplesavings.ca since 2026-12-07, 16:19 UTC (b720a42), and sends nothing. The browser script ships switched off (`LIVE = false` in `src/lib/track.ts`), with the Worker, the database schema, the dashboard, the tests and the docs. Phase 2 is the branch `analytics-live`: it switches the log on, removes Ahrefs Web Analytics and updates /privacy/. It merges once the Worker is deployed (PROGRESS, "Next actions"). Why: DECISIONS (v7). How it works and every event: `analytics/README.md`. Deployment: `analytics/DEPLOY.md`.
+- **Why:** the owner asked for analytics built into the site, to see how visitors use the pages and what leads to a click on the referral link. Ahrefs counts pages and clicks, but can't follow a visit through a calculator, and the owner preferred to stop it.
+- **What it records:**
+  - visits (one browser tab; a new one after 30 idle minutes), where they came from (the referring site's name, our campaign tags), the landing page, the device type, a window size class, browser and system family, language, and country and province (from Cloudflare);
+  - on each page: active time, scroll depth, the regions seen, the region on screen when the page was left, and the last thing done;
+  - clicks, by the element's id from our own markup (never its text), with rage and dead clicks flagged;
+  - each calculator's funnel (viewed, started, answered, completed, result seen, referral button seen, referral click), the order fields were used, the last field of a calculator left without an answer, and which field notes or warnings appeared;
+  - referral clicks with the button's placement and what the visitor had done first; links to other sites; the page and region where visits end.
+- **What it never records:** anything typed into a calculator or shown in a result; check boxes, radio buttons and drop-down lists (not recorded at all); where a slider was clicked or how many steps it moved; keystrokes (`edits` counts changes a visitor commits); IP addresses; full user agents; query strings or fragments. A random id in session storage (`ms:visit:1`) groups one tab's pages and is erased when the tab closes. No cookies, nothing in local storage. Nothing is sent with Do Not Track or Global Privacy Control, after the owner's `ms_optout`, or when the browser blocks local storage.
+- **Where it lives:**
+  - `src/scripts/track.ts` (the browser side);
+  - `src/lib/track.ts` (the event dictionary and every check, shared with the Worker);
+  - `analytics/worker/`: a Cloudflare Worker on the route `maplesavings.ca/api/collect` writing to D1, a dashboard on its workers.dev address behind a password (date filter, CSV export, 20 reports), and a daily job that deletes data older than 400 days.
+  - The only change to an existing site file is one script tag in `src/layouts/Base.astro`.
+- **Size and safety:**
+  - The script is 13.8 KB raw, 5.2 KB with Brotli and 5.7 KB gzipped (the brief's target was 5 KB gzipped).
+  - It is a module script that waits until the page is visible and wraps every handler in try/catch.
+  - Requests go to the same origin, so the page's content security policy needs no change.
+- **Database:** `maplesavings-analytics` was created on 2026-12-07 in the owner's Cloudflare account (eastern North America; id in `wrangler.toml`). Its tables are created and empty. The Worker isn't deployed: that needs the owner's Wrangler login.
+- **Independent privacy and security review, three passes:** 12 findings, then 10 more across two passes on the fixes, all fixed or documented before this commit.
+  - Check boxes, radio buttons and drop-down lists aren't recorded at all. The tax refund calculator's only boxes are "65 or older" and the disability tax credit, and the TFSA calculator's "resident since" list says when someone came to Canada.
+  - The log decides itself when a calculator is started (the first edit of a field that isn't a box or list) and completed (the funnel's 1.5 s rule), so ticking a box alone leaves no funnel step. The funnel script that feeds Ahrefs until phase 2 still counts a ticked box as a start.
+  - A click on a field or its label has no position (on a slider, the position is the value).
+  - `edits` counts committed changes to typed fields, and a slider once per focus, never keystrokes or arrow-key steps.
+  - Field notes and warnings stay, and /privacy/ says so in phase 2.
+  - Only the site's own address collects (not workers.dev). One request carries at most what one page could send (`EVENT_CAPS`), and one page view stores at most about 300 events.
+  - Page views have a random id plus their place in the visit, so two tabs of one visit never mix.
+  - A page may stay open up to 7 days. A tab back after 30 minutes, or from the back/forward cache, starts a new visit.
+  - The opt-out fails closed, and `?analytics=on` no longer clears `ms_optout`.
+  - Campaign tags with a run of 4 or more digits (years aside) are dropped.
+  - Window sizes are coarse classes. Outbound paths are lowercased.
+  - The dashboard password is read as UTF-8.
+  - The daylight-saving shift in daily totals is documented.
+- **Found by the tests, fixed before commit:**
+  - A tab coming back after 30 minutes kept its old visit: sending the old page's summary marked the visit active first.
+  - A page left in under 2 seconds sent no summary.
+  - A stray apostrophe in the dashboard's script string, which the typecheck can't see; a unit test now parses that script.
+- **Tests:**
+  - `tests/track.test.ts` (23): the dictionary, the envelope and its caps, the Worker's routes and password, and storage and every report on a real SQLite database.
+  - `e2e/track.spec.ts`:
+    - each of the 9 calculators end to end, with distinctive figures that must not appear in any payload;
+    - visits across pages, leaving by a link, a tab back after 30 minutes, campaign tags, rage and dead clicks, outbound links, field warnings, scroll;
+    - check boxes and lists leave nothing, a box ticked on its own leaves no funnel step, and a slider's clicks carry no position, its arrow-key steps count once, and its value is never sent;
+    - the four cases that send nothing, and storage;
+    - every sitemap page and the 404, in 7 groups:
+      - pixel-identical with the script on, blocked or unreachable, with no console error;
+      - some load with the script on shifts no more than the worst load with it blocked, and every load stays under 0.1.
+      - A few pages shift a little by themselves, by an amount that varies with the machine's load.
+  - Gates: `npm run verify` (207 unit tests) and the full browser suite (199 passed, 9 skipped by viewport, and one older planner test that timed out while the machine was busy. That file then passed 128 of 128 on 2e9bf16, on phase 1 and on phase 2, in the same time (1.3 to 1.4 minutes)).
+  - Locally on Cloudflare's runtime (`wrangler dev` with a local D1):
+    - a real browser's visits were stored with no typed figure, and a bot's request was dropped;
+    - the caps and the other-address rule held;
+    - a wrong password got 401, and all 20 reports ran.
+
 ## 2026-12-03: v6.2, the funnel's steps can be counted (four events, fixed labels only)
 **Live on https://maplesavings.ca since 2026-12-03, 04:44 UTC; the current code since 04:56 at a9c04ce.** The live checks are in docs/PROGRESS.md. MapleGrowth's reply is `handoffs/from-maplesavings/2026-12-03-events-and-caching.md`.
 - Built from MapleGrowth's event dictionary v1 (handoff `2026-12-02-analytics-events.md`). The four events:
