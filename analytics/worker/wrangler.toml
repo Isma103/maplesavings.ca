@@ -10,6 +10,8 @@ routes = [{ pattern = "maplesavings.ca/api/collect", zone_name = "maplesavings.c
 
 [vars]
 ALLOWED_ORIGIN = "https://maplesavings.ca"
+# The repository is public, and so is this feed of its commits.
+DEPLOY_FEED = "https://github.com/Isma103/maplesavings.ca/commits/main.atom"
 
 [[d1_databases]]
 binding = "DB"
@@ -17,9 +19,9 @@ database_name = "maplesavings-analytics"
 database_id = "6261faf6-6af4-4d85-ad1d-30241040fe4c"
 migrations_dir = "migrations"
 
-# Daily retention clean-up (07:17 UTC).
+# Every hour: new commits on main become "deploy" notes. At 07:17 UTC also: the retention clean-up and the daily totals.
 [triggers]
-crons = ["17 7 * * *"]
+crons = ["17 * * * *"]
 
 # No request logs: they would hold IP addresses and user agents.
 [observability]

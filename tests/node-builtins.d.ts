@@ -4,6 +4,7 @@ declare module 'node:fs' {
   export function readFileSync(path: string | URL, encoding: 'utf8'): string;
   export function writeFileSync(path: string, data: string): void;
   export function mkdirSync(path: string, options?: { recursive?: boolean }): void;
+  export function readdirSync(path: string | URL): string[];
 }
 declare module 'node:sqlite' {
   export class DatabaseSync {
