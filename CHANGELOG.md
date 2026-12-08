@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-08: v11, second batch: the TFSA calculator for January, and two fixes from the v6 QA
+- **The TFSA calculator answers for 2027 from January 1** by the visitor's date (until the January rebuild); its title and description name 2026 and 2027; one sentence on My Account early in the year.
+- **The refund calculator:** typing your own pay empties the example's "Tax already taken off", so no one sees a refund worked out from the example's tax.
+- **FAQs:** the "Keep going" links come after the questions for keyboard and screen-reader users, everywhere; no visual change.
+- **"Forget it"** on the calculators' filled-in note has a 44px tap area on phones.
+
 ## 2026-12-08: v11, being found and credited
 - **IndexNow (ddd8796, live about 11:35 Eastern):** Bing, Copilot, DuckDuckGo and the other IndexNow engines are told about new and changed pages. Whole sitemap submitted once (36 URLs, HTTP 202).
 - **The referral code for app sign-ups (123380e, 5662c89, live about 11:35):** beside every referral button with a disclosure, the code E7IMSP and where to enter it in the Wealthsimple app, before the first deposit or within 7 days after it; the rule in "Questions about Wealthsimple" and on /disclosure/. The code is set in a monospace face so its I can't be read as an l. Referral terms re-read; `termsChecked` is December 8, 2026.
