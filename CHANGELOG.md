@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 2026-12-08: v10 (in progress), the next step in five more guides, and a phone bar that is a button
+- **Why:** the owner asked for more honest paths to the referral button. Nothing here is known to have changed clicks: the visit log is one day old.
+- **Live (785d3a9, e4ffc63):**
+  - The next-step card sits inside five more guides, where each one tells the reader to use an RRSP or FHSA. The 2025 brackets guide has none.
+  - The phone results bar is a button (tap or Enter). It leads to the next step on the FHSA and RRSP calculators once a saving is shown, and to the answer elsewhere. It leaves before it can cover the answer or the card.
+  - FHSA eligibility: "at least 18 (19 where that is the age of majority) and 71 or younger on December 31 of the year you open it", in the deadline guide, the FHSA calculator and the province pages (each province page names its own age).
+  - Wealthsimple's referral terms re-read on 2026-12-07: unchanged.
+- **Committed, waiting for the browser suite (562baa5):** province pages show an example RRSP saving at the visitor's income until a contribution is typed, labelled as an example and conditional on RRSP room; Quebec's steps name line 214.
+- Tests: 12 new browser tests in `e2e/next-step.spec.ts`. Before the push: 227 unit tests, browser suite 263 passed and 10 skipped.
+
 ## 2026-12-07 (late): the contact address is contact@maplesavings.ca, and it forwards to the Gmail inbox
 - **Why:** the owner asked for an address on the site's own domain instead of a Gmail address.
 - **Site:** the footer, /about/, /privacy/ and /terms/ show contact@maplesavings.ca (`SITE.contactEmail` in `src/lib/site.ts`, and the two typed-in copies in `src/content/pages/terms.json`). No other text changed.
