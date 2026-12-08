@@ -6,6 +6,7 @@ import { guessProvince, readProfile, writeProfile } from '../lib/profile';
 import { countdown, daysLeft, inWindow, phase, sixtiethDay } from '../lib/dated';
 import { filledNote } from './you-note';
 import { resultShown } from './funnel';
+import { wirePeek } from './peek';
 
 // "Deposits made now count for 2027" stops being true as well: for an FHSA when 2027 ends, for an RRSP on
 // day 60 of 2028 (the CRA has not published that deadline, so it is never shown: it only ends the wording).
@@ -27,6 +28,7 @@ export function initSavingsCalculator(root: HTMLElement) {
   let announceTimer = 0;
   let saveTimer = 0;
   let ready = false;
+  let saving = false; // the answer shows a saving (something is contributed)
   const provinceSel = $<HTMLSelectElement>('#c-province');
   const fhsaToggle = $<HTMLInputElement>('input[name="fhsaOn"]');
   const fhsaWrap = $('[data-fhsa-wrap]');
@@ -185,6 +187,8 @@ export function initSavingsCalculator(root: HTMLElement) {
     const peek = out('peek')[0];
     if (peek) tweenMoney(peek, contrib > 0 ? total : taxBefore);
     setText('peekLabel', contrib > 0 ? 'Less tax' : 'Income tax');
+    saving = contrib > 0 && inc + oth > 0;
+    peekRefresh?.();
     setHTML('savingsLine', inc + oth <= 0
       ? 'Enter your income to see your savings.'
       : contrib <= 0
@@ -434,18 +438,11 @@ export function initSavingsCalculator(root: HTMLElement) {
     setTimeout(() => (shareBtn.textContent = 'Copy a link to this scenario'), 3500);
   });
 
-  // Mobile: show a slim savings bar while the inputs are on screen and the result isn't
+  // Phone: a slim bar shows the saving while the inputs are on screen and the result isn't; a tap
+  // jumps to the next step under the answer (src/scripts/peek.ts)
   const peekEl = root.querySelector<HTMLElement>('[data-peek]');
-  if (peekEl && 'IntersectionObserver' in window) {
-    let formIn = false, resultIn = false, used = false;
-    const update = () => peekEl.classList.toggle('show', used && formIn && !resultIn);
-    // Until something is changed the figure is the example's, and the bar would cover the first field
-    const firstUse = () => { used = true; update(); };
-    root.addEventListener('input', firstUse, { once: true });
-    root.addEventListener('change', firstUse, { once: true });
-    new IntersectionObserver(([e]) => { formIn = e.isIntersecting; update(); }).observe($('.tool-in'));
-    new IntersectionObserver(([e]) => { resultIn = e.isIntersecting; update(); }, { threshold: 0.25 }).observe($('.calc-result'));
-  }
+  // The step is about the bar's figure only when that figure is a saving; a bare tax figure leads to the answer
+  const peekRefresh = peekEl ? wirePeek(peekEl, $('.tool-in'), $('.calc-result'), () => (saving ? $('[data-cta]') : null), root) : null;
 
   render();
   // A fold that already holds a changed setting (a shared link, the room estimate, earlier in the visit)

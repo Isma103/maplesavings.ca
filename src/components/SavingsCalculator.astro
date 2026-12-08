@@ -125,7 +125,7 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
 
   <div class="calc-insights" data-insights></div>
 
-  <div class="mobile-peek" data-peek aria-hidden="true"><span data-out="peekLabel">Less tax</span><b class="money" data-out="peek">$0</b></div>
+  <button type="button" class="peek-bar mobile-peek" data-peek><span class="peek-fig"><span data-out="peekLabel">Less tax</span><b class="money" data-out="peek">$0</b></span><span class="peek-go"><span data-peek-go>Next step</span><span aria-hidden="true"> ↓</span></span></button>
 </div>
 
 <script>
@@ -187,19 +187,12 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
   .cta-steps :global(li) { counter-increment: s; display: flex; gap: var(--s3); align-items: baseline; font-weight: 600; font-size: var(--fs-sm); }
   .cta-steps :global(li)::before { content: counter(s); display: inline-grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
 
-  .mobile-peek { display: none; }
   .calc.is-empty .calc-ladder, .calc.is-empty .calc-insights, .calc.is-empty .calc-cta, .calc.is-empty .res-tax, .calc.is-empty .res-more, .calc.is-empty .split, .calc.is-empty .res-save .sum { display: none; }
 
   @media (max-width: 900px) {
     .calc-cta { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
     .cta-side .btn { width: 100%; }
-    .mobile-peek {
-      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; display: flex; justify-content: space-between; align-items: center;
-      padding: 0.75rem 1.15rem; border-radius: 999px; background: var(--night); color: var(--night-ink-2); font-size: var(--fs-sm); font-weight: 600;
-      box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55); transform: translateY(140%); transition: transform 260ms var(--ease-out); pointer-events: none;
-    }
-    .mobile-peek b { color: #fff; font-size: 1.45rem; }
-    .mobile-peek.show { transform: none; }
+    /* The bar itself is `.peek-bar` in global.css */
     .calc.is-empty .mobile-peek { display: none; }
   }
   @media (max-width: 360px) { .cta-side :global(.cta-at) { display: none; } }

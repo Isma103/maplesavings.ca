@@ -1,23 +1,57 @@
 /**
- * Mobile results bar: once the visitor has changed something, and while the form is on screen and
- * the result card isn't, show the headline number in a slim bar at the bottom. Returns a setter for its label and value.
+ * Phone results bar: once the visitor has changed something, and while the form is on screen and the
+ * result card isn't, a slim bar at the bottom shows the headline number. The bar is a button: a tap
+ * (or Enter) jumps to the answer. Only where the step under the answer is about that very figure (the
+ * saving on the FHSA and RRSP calculators) does it jump to the step, and then it says so.
  */
-export function mountPeek(form: Element, result: Element) {
-  const bar = document.createElement('div');
-  bar.className = 'peek-bar';
-  bar.setAttribute('aria-hidden', 'true');
-  bar.innerHTML = '<span></span><b class="money"></b>';
-  document.body.appendChild(bar);
-  const [label, value] = [bar.querySelector('span')!, bar.querySelector('b')!];
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** What the bar holds: the label over the figure, then where a tap leads. */
+export const PEEK_HTML = (label = '', value = '') =>
+  `<span class="peek-fig"><span data-peek-label>${label}</span><b class="money" data-peek-value>${value}</b></span><span class="peek-go"><span data-peek-go>Next step</span><span aria-hidden="true"> ↓</span></span>`;
+
+/**
+ * Shows and hides `bar`, and makes it jump. `next` returns the step to jump to, or null when the page
+ * offers none right now. `listenOn` is where the visitor's first edit is heard. Returns a function to
+ * call after each redraw, so the bar names the place a tap leads to.
+ */
+export function wirePeek(bar: HTMLElement, form: Element, result: HTMLElement, next: () => HTMLElement | null, listenOn: Element = form) {
+  const go = bar.querySelector<HTMLElement>('[data-peek-go]');
+  const refresh = () => { if (go) go.textContent = next() ? 'Next step' : 'See the answer'; };
+  bar.addEventListener('click', () => {
+    const to = next() ?? result;
+    to.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+    // Keyboard and screen-reader users continue from where the page went
+    if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
+    to.focus({ preventScroll: true });
+  });
   if ('IntersectionObserver' in window) {
-    let formIn = false, resultIn = false, used = false;
-    const update = () => bar.classList.toggle('show', used && formIn && !resultIn);
-    // Until the visitor changes something the figure is the example's, so the bar waits
+    let formIn = false, resultIn = false, stepIn = false, used = false;
+    // Never over the step it leads to: the bar leaves as soon as the result or the step is on screen
+    const update = () => bar.classList.toggle('show', used && formIn && !resultIn && !stepIn);
+    // Until the visitor changes something the figure is the example's, and the bar would cover the first field
     const firstUse = () => { used = true; update(); };
-    form.addEventListener('input', firstUse, { once: true });
-    form.addEventListener('change', firstUse, { once: true });
+    listenOn.addEventListener('input', firstUse, { once: true });
+    listenOn.addEventListener('change', firstUse, { once: true });
     new IntersectionObserver(([e]) => { formIn = e.isIntersecting; update(); }).observe(form);
-    new IntersectionObserver(([e]) => { resultIn = e.isIntersecting; update(); }, { threshold: 0.2 }).observe(result);
+    // The bar must not sit on the answer's headline: it leaves once the top of the answer clears the bar's own height
+    new IntersectionObserver(([e]) => { resultIn = e.isIntersecting; update(); }, { rootMargin: '0px 0px -84px 0px' }).observe(result);
+    const step = document.querySelector('[data-next-step], [data-cta]');
+    if (step) new IntersectionObserver(([e]) => { stepIn = e.isIntersecting; update(); }).observe(step);
   }
-  return (l: string, v: string) => { label.textContent = l; value.textContent = v; bar.hidden = !v; };
+  refresh();
+  return refresh;
+}
+
+/** Adds the bar to a page that has none in its markup. Returns a setter for its label and value.
+ *  These pages' step is general (it isn't about the figure in the bar), so the bar leads to the answer. */
+export function mountPeek(form: Element, result: HTMLElement, next: () => HTMLElement | null = () => null) {
+  const bar = document.createElement('button');
+  bar.type = 'button';
+  bar.className = 'peek-bar';
+  bar.innerHTML = PEEK_HTML();
+  document.body.appendChild(bar);
+  const [label, value] = [bar.querySelector('[data-peek-label]')!, bar.querySelector('[data-peek-value]')!];
+  const refresh = wirePeek(bar, form, result, next);
+  return (l: string, v: string) => { label.textContent = l; value.textContent = v; bar.hidden = !v; refresh(); };
 }
