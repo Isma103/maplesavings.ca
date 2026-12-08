@@ -250,3 +250,22 @@ test('the example on a province page follows the province and the income', async
   await page.goto('/rrsp-calculator/');
   await expect(page.locator('[data-cta] h2')).not.toContainText('Example');
 });
+
+// v10: the guides' deadline sentences stay true after the day passes, and say who can open each account
+test('the two account guides state the FHSA rule, not a date still to come', async ({ page }) => {
+  await page.goto('/blog/rrsp-vs-fhsa/');
+  const a = page.locator('main');
+  await expect(a).toContainText('can be deducted that year or later, never the year before');
+  await expect(a).toContainText('19 in the provinces and territories where that is the age of majority');
+  await expect(a).toContainText('any yearly repayment you miss is added to your income');
+  await expect(a).not.toContainText('open to everyone');
+  await expect(a).not.toContainText('must be made by December 31, 2026');
+  // The same answer reaches search engines
+  const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
+  expect(ld).toContain('can be deducted only for the year it is made in or a later year');
+  expect(ld).not.toContain('must be made by December 31, 2026');
+  await page.goto('/blog/how-to-reduce-taxes-canada/');
+  await expect(a).toContainText('a deposit made after December 31 counts toward the next year');
+  await expect(a).not.toContainText('must be made by December 31, 2026');
+  await expect(a).not.toContainText('Adult Canadian residents');
+});
