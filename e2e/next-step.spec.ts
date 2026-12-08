@@ -323,3 +323,20 @@ test('the FHSA calculator answers couples, the refund page says where to look wi
   const firstH2 = await page.locator('main h2').first().boundingBox();
   expect(box!.y).toBeLessThan(firstH2!.y);
 });
+
+// v10: "is it safe?" answered at the click: the plan's Wealthsimple questions beside every next-step button
+for (const path of ['/take-home-pay/', '/fhsa-calculator/', '/ontario/', '/blog/rrsp-vs-fhsa/']) {
+  test(`${path}: "Questions about Wealthsimple" opens beside the next-step button`, async ({ page }) => {
+    await page.goto(path);
+    const card = page.locator(path === '/fhsa-calculator/' || path === '/ontario/' ? '[data-cta]' : '[data-next-step]');
+    const fold = card.locator('details.ws-q');
+    await expect(fold).toHaveCount(1);
+    await expect(fold.locator('dd').first()).toBeHidden();
+    await fold.locator('summary').click();
+    await expect(fold).toContainText('you choose the account there');
+    await expect(fold).toContainText('Canadian Investor Protection Fund');
+    await expect(fold).toContainText('Do I have to use Wealthsimple?');
+    expect((await fold.locator('summary').boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
