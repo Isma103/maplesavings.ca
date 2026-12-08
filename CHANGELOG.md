@@ -1,9 +1,9 @@
 # CHANGELOG
 
-## 2026-12-07 (late): the contact address is contact@maplesavings.ca (committed as 0e8d0d9; pushed once forwarding works)
+## 2026-12-07 (late): the contact address is contact@maplesavings.ca, and it forwards to the Gmail inbox
 - **Why:** the owner asked for an address on the site's own domain instead of a Gmail address.
 - **Site:** the footer, /about/, /privacy/ and /terms/ show contact@maplesavings.ca (`SITE.contactEmail` in `src/lib/site.ts`, and the two typed-in copies in `src/content/pages/terms.json`). No other text changed.
-- **Cloudflare (through the owner's Chrome):** Email Routing is on for maplesavings.ca, with contact.maplesavings@gmail.com as the destination (waiting for the owner's verification click). The SPF record went from `v=spf1 -all` to Cloudflare's `v=spf1 include:_spf.mx.cloudflare.net ~all`; DMARC is unchanged. The rule contact@ → the Gmail inbox follows the verification (PROGRESS).
+- **Cloudflare (through the owner's Chrome):** Email Routing is on for maplesavings.ca, with contact.maplesavings@gmail.com as the destination (verified by the owner). The SPF record went from `v=spf1 -all` to Cloudflare's `v=spf1 include:_spf.mx.cloudflare.net ~all`; DMARC is unchanged. The rule contact@maplesavings.ca → contact.maplesavings@gmail.com is active; every other address on the domain is refused. The site change was pushed after the rule went live.
 
 ## 2026-12-07 (late): v9, the next step sits under the answer, on every calculator and in three guides
 - **Why:** the owner asked for the changes most likely to get more referral clicks, found by looking first. A walk of the home page and every calculator at 390 and 1440 (METRICS, "v9") found that five of the eight calculators offered the Wealthsimple link only in the closing band, 1,000 to 1,950px below the end of the result on a phone, and that the FHSA, RRSP and province pages kept theirs 690 to 900px below it. Wealthsimple's own tax calculator puts its one button directly under the result (competitor read, same day).
