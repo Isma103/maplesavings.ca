@@ -11,6 +11,13 @@
   - Province pages: under "$1,000 RRSP saves", a sentence that an FHSA deposit saves the same, who the FHSA is for, its $8,000 a year and $40,000 limits, and a link to the FHSA calculator (tax review: same saving in all 13, Quebec included).
   - Take-home pay, the refund estimator and capital gains say their CRA and Revenu Québec rates were checked December 1, 2026 (`RATES_CHECKED` in `params.ts`, moved by the January tax-year update).
   - Onward links in four "more" lists: province pages, the FHSA calculator, take-home pay, the investment calculator (labels from the SEO review).
+- **From a walk of the site as three first-time visitors (5917853):**
+  - The FHSA and RRSP calculators' next-step heading says "Example: $8,000 in an FHSA by December 31, 2026 cuts 2026 tax by about $1,811" until the visitor changes a figure; it used to state the example's saving as theirs.
+  - Province pages: the example card opens with what an RRSP is; the "Buying a first home?" card spells out FHSA and has "See what an FHSA would save you", which turns the FHSA on in place.
+  - The FHSA calculator's FAQ answers couples (each can have an FHSA; both can withdraw for the same home).
+  - The refund estimator: a "No T4 yet?" note on where a pay stub shows the figures, and "in Quebec, add RL-1 box E" on the tax-taken-off field (the estimate counts Quebec tax, so box 22 alone understated a Quebec refund).
+  - /blog/rrsp-vs-fhsa/ gives its short answer after the intro, with a link to the plan.
+- **"Questions about Wealthsimple" beside every next-step button (67e6c94):** the plan's approved answers (what it is, CIPF and CDIC protection, no minimum, the bonus, other providers), plus "the link opens Wealthsimple's sign-up page, and you choose the account there", in a fold that is one line when closed.
 - **Live earlier the same night (785d3a9, e4ffc63):**
   - The next-step card sits inside five more guides, where each one tells the reader to use an RRSP or FHSA. The 2025 brackets guide has none.
   - The phone results bar is a button (tap or Enter). It leads to the next step on the FHSA and RRSP calculators once a saving is shown, and to the answer elsewhere. It leaves before it can cover the answer or the card.

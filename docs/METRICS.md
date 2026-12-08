@@ -39,6 +39,15 @@ Where the answer's first pixel sits on the page (lower is better: 844 is one pho
 
 Page height at 390: FHSA 8,684 → 7,163; RRSP 8,679 → 7,194; Ontario 9,776 → about 7,830. Desktop (1440x900): the answer was already above the fold on all eight and still is. These are layout measurements, not visitor behaviour: nothing here says whether more people finish a calculation or click through (that needs the event counter that is blocked on the owner).
 
+## v10: a first-time visitor's walk (2026-12-08; local build of 1fcf413, Chromium, reduced motion, 390x844 and 1440x900; seo-cro-specialist's scripts in the v10 worktree's `.scratch/walk-v10/`)
+Layout and wording only: nothing here measures clicks (the visit log started 2026-12-07; read it around 2026-12-21).
+- **/bc/ at 390 (all 13 province pages share the template):** "RRSP" first at 540px, never spelled out; the first referral button at 1,832px; "FHSA (First Home Savings Account)" first spelled out at 3,817px; the "Buying a first home?" card had no link. Fixed in 5917853 (definition in the example card, FHSA spelled out on the card, a button that turns the FHSA on).
+- **/blog/rrsp-vs-fhsa/ at 390 (page 10,998 tall):** the intro ended on "depends on…"; the answer's heading at 4,966px; the first calculator link at 6,990px, anchored "MapleSavings calculator". Fixed in 5917853 (short answer after the intro, link to the plan).
+- **FHSA and RRSP calculators before any typing:** the answer said "Example", the next-step heading stated the example's saving as the visitor's ("Open your FHSA by December 31 to save about $1,811"). Fixed in 5917853.
+- **Home page at 390:** "See the full plan" at 861 to 911px, just under the 844px fold, with 59px of eligibility fine print above the answer. Not changed (the first screen is protected: DECISIONS, design).
+- **Home plan, $45,000 in Ontario, goal "anything else" or "retirement":** the plan says TFSA and never mentions the FHSA; the home-ownership question is not asked. Not changed (PROGRESS, v10 ranked list).
+- No console errors and no horizontal scroll on the 11 pages walked at either width; one H1 each (QA, 320/390/1440, same day).
+
 ## v9: where the referral button sits (2026-12-07; local builds of c308bf4 and v9, `.scratch/walk.mjs`, Chromium, reduced motion)
 Distance down the page of the first referral button after the answer ("result ends" is the bottom of the result panel). Layout only: nothing here measures clicks.
 
