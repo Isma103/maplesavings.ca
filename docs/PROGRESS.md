@@ -2,7 +2,7 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
-## v8: the visit log rebuilt for capacity, health and decisions (2026-12-07; the Worker is LIVE, the site push is next)
+## v8: the visit log rebuilt for capacity, health and decisions (LIVE on 2026-12-07: the Worker since about 21:15 Eastern, the site at dadaebf since 21:45)
 The owner's brief: `.scratch/fable-analytics-prompt.md` in the main checkout (work alone, deploy the Worker and push to `main` when each phase is verified). Work is in the worktree `../maplesavings-analytics-v8` (branch `analytics-v8`, pushed with `git push origin HEAD:main`). What and why: CHANGELOG (v8), DECISIONS (2026-12-07, v8), `analytics/README.md`, `analytics/DEPLOY.md`.
 - **Phase 1, the Worker: LIVE since 2026-12-07, about 21:15 Eastern** (version `c03e533d`; the first v8 version was `32d16ddd`).
   - Migrations `0002_lean.sql` and `0003_drop_v7.sql` are applied to production; the v7 tables (empty) are gone. Backups from before each are in the git-ignored `analytics/worker/backups/`.
@@ -11,7 +11,12 @@ The owner's brief: `.scratch/fable-analytics-prompt.md` in the main checkout (wo
   - Verified on production: 405 / 204 / 401; one real visit in a visible browser (v1 tracker) stored as 1 visit and 3 page views with no typed figure anywhere; the reports' own SQL, run against production, counted it; then that visit was deleted by its `sid`.
   - That check found a bug, fixed and redeployed: a referral click was counted twice when the batch sent on leaving arrived before the click's own. One real visit had `referrals = 2` for one click; corrected to 1.
   - **The dashboard itself was not opened on production by this session** (the password is the owner's). It was exercised locally against 60 days of test data, and its SQL against production.
-- **Phase 2, the site (tracker v2 and /privacy/): gates run in the worktree, then one push to `main`.** Wire v2 adds speed classes, script errors (type, file, line, column), the `input` flag; drops `scroll` events and click positions; counts `plan_viewed` itself. The Worker already accepts v2.
+- **Phase 2, the site: LIVE at dadaebf (2026-12-07, 21:45 Eastern).** Tracker v2 and the /privacy/ text.
+  - v2 adds speed classes, script errors (type, file, line, column), the `input` flag; drops `scroll` events, click positions and field warnings (`validation_shown`: a warning implies an amount range); names a clicked element by its first class only; counts `plan_viewed` itself. 5,590 bytes gzipped (v1: 5,866).
+  - Before the push: an independent privacy review of the script (two leaks found and closed, both older than v8: DECISIONS), `qa-reviewer` (ship), `npm run verify` (227 tests), the full Playwright suite (one test failed on my own late change to error naming; fixed, `e2e/track.spec.ts` rerun: 84 passed; the other 200 rerun green by the QA pass).
+  - After the push: 11 pages 200, both referral links on `/` with the right `rel`, /privacy/ shows the new text; one real visit with v2 in a visible browser stored `v: 2` with `lcp`, `inp`, `cls` and `input`, no typed figure in any payload or row, counted by the reports' SQL on production; then deleted by its `sid`. One real visit (not ours) is in the database.
+  - The Worker was redeployed twice more that evening (the referral double count; the tightened dictionary): version `ae6e9a9d`.
+- **Not verified by this session:** the dashboard page itself on production (it needs the owner's password). If it shows an error, say so to Claude; `npx wrangler@4 rollback` in `analytics/worker/` is not safe past migration 0003 (the v7 tables are gone), so fix forward.
 - **Phase 3: done.** The Cloudflare rate-limiting rule "Limit /api/collect per IP" is active (URI Path equals `/api/collect`, per IP, 30 requests per 10 seconds, Block for 10 seconds), added through the owner's Chrome on 2026-12-07 as the brief authorized. No other Cloudflare setting was changed.
 - Local testing: `analytics/DEPLOY.md`, "Running it locally".
 
@@ -251,8 +256,8 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 - Old `frontend-design` SKILL.md in `MapleSuite/_archive/Website buidling for tax calculation/` isn't installed and overlaps taste-skill. Not adopted (it conflicts with the kept brand; decision D5).
 
 ## Next actions (in order)
-1. **Done 2026-12-07: the visit log is live** (69d0c55; PROGRESS v7). Left for the owner: the rate-limit rule, and opting out their own browsers (Blocked on owner).
-2. **Read the visit log around 2026-12-21** (two weeks of data): `analytics/README.md`, "The first questions to ask after two weeks". Record the readings in METRICS with their date range and "visit log" as the source. A rate built on fewer than about 30 visits is a hint, not a finding.
+1. **Done 2026-12-07: the visit log is live** (69d0c55; PROGRESS v7), **rebuilt the same evening as v8** (dadaebf; PROGRESS v8). The rate-limit rule is on. Left for the owner: open the dashboard once, and opt out their own browsers (Blocked on owner).
+2. **Read the visit log around 2026-12-21** (two weeks of data): open the dashboard, read "What to look at" (`analytics/README.md`, "The questions to ask"). Record the readings in METRICS with their date range and "visit log" as the source. A rate built on fewer than about 30 visits is a hint, not a finding (the dashboard marks those grey). Then pick one finding that is not a hint and work on it.
 3. **MapleGrowth's open requests** (`../MapleGrowth/handoffs/to-maplesavings/`), not done in v7:
    - `2026-12-06-per-reel-links.md` (`/r/<film>` redirects with `utm_content=<film>-link`);
    - `2026-12-06-reel-landings.md`;
@@ -270,12 +275,8 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 ## Blocked on owner
 - **Resolved 2026-12-07: the dashboard password.** The owner set it; the dashboard asks for it (401). To change it: `npx.cmd wrangler@4 secret put DASHBOARD_PASSWORD` in `analytics/worker/`, or the Worker's Settings, Variables and Secrets, in the Cloudflare dashboard.
 - **Resolved 2026-12-07: Wrangler login.** The owner signed Wrangler in, and the Worker is deployed (PROGRESS v7). The login stays in the owner's user profile on this machine, so later sessions can redeploy the Worker.
-- **A rate limit on `/api/collect` (new, 2026-12-07; recommended, free).** Anyone can send invented events to an analytics endpoint. The Worker caps what one request and one page view can store, but not how many visits a script invents. In the Cloudflare dashboard, go to Security, WAF, Rate limiting rules, and create one rule:
-  - URI Path equals `/api/collect`;
-  - counted per IP;
-  - 30 requests per 10 seconds;
-  - Block for 10 seconds.
-  The free plan allows one rule, and a normal visitor sends a few requests a minute.
+- **Resolved 2026-12-07 (v8): the rate limit on `/api/collect`.** The rule "Limit /api/collect per IP" is active in Cloudflare (Security, Security rules, Rate limiting rules): URI Path equals `/api/collect`, per IP, 30 requests per 10 seconds, Block for 10 seconds. Added through the owner's Chrome as the v8 brief authorized; nothing else was changed there.
+- **Open the dashboard once (new, 2026-12-07, v8).** It was rebuilt and this session could not open it on production (the password is yours). Open your workers.dev address, sign in, and check that the line at the top says the log is recording. Then type your Wealthsimple sign-up total under "Sign-ups".
 - **Your own visits (the log is live since 2026-12-07).** Open `https://maplesavings.ca/?ms_optout=1` once in every browser and phone you use, so your checks don't count (`?ms_optout=0` undoes it).
 - **Resolved 2026-12-07 (v8): field warnings are no longer recorded.** A warning appears only past a threshold, which is an amount range, and the v8 brief rules those out (DECISIONS).
 - **Resolved 2026-12-02: a free way to count referral clicks.** The owner created the Ahrefs Web Analytics project; v6.1 installed it (DECISIONS, "Ahrefs Web Analytics counts link clicks").
