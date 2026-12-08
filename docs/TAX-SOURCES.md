@@ -81,5 +81,37 @@ Needs a human: the live referral amount on the owner's in-app referral screen.
 
 Nothing still needs a human check, apart from re-checking the Wealthsimple terms monthly.
 
-## Before adding tax year 2027 to the engine
-Wait for all provincial 2027 indexation (T4127 January 2027), then follow the `tax-year-update` skill. Note BC has paused indexation for 2027–2030.
+## 2026 cross-check, 2026-12-08
+Every 2026 schedule in `brackets.ts` was compared, threshold by threshold and rate by rate, with the CRA page "Tax rates and income brackets for individuals: 2026" (canada.ca …/tax-rates-brackets/current-year.html): federal and the 12 provinces and territories other than Quebec all **match**. Quebec 2026 matches Revenu Québec's "Income tax rates" page (54,345 / 108,680 / 132,245 at 14 / 19 / 24 / 25.75%), read in the owner's Chrome.
+
+## Tax year 2027: ready to enter (CRA T4127, 124th edition, effective January 1, 2027; page dated 2026-11-30; read 2026-12-08)
+Copied from the guide's Chapter 8 tables (`…/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html`). The CRA says the guide reflects changes "if enacted as proposed".
+
+| Jurisdiction | Thresholds (A) | Rates | Basic amount | Index |
+|---|---|---|---|---|
+| Federal | 0 / 60,044 / 120,088 / 186,157 / 265,203 | 14 / 20.5 / 26 / 29 / 33% | BPAF: 16,879, falling to 15,214 between net income 186,157 and 265,203 | 2.6% |
+| AB | 0 / 62,424 / 157,344 / 188,813 / 251,750 / 377,625 | 8 / 10 / 12 / 13 / 14 / 15% | 23,225 | 2.0% (lower of CPI and 2%) |
+| BC | 0 / 50,363 / 100,728 / 115,648 / 140,430 / 190,405 / 265,545 | 5.6 / 7.7 / 10.5 / 12.29 / 14.7 / 16.8 / 20.5% | 13,216 | none (paused 2027–2030) |
+| MB | 0 / 47,000 / 100,000 | 10.8 / 12.75 / 17.4% | BPAMB: 15,780, falling to 0 between 200,000 and 400,000 | none. Note: 2026 thresholds were 47,564 / 101,200 (CRA 2026 page), so 2027 goes back down |
+| NB | 0 / 53,693 / 107,388 / 198,902 | 9.4 / 14 / 16 / 19.5% | 14,019 | 2.6% |
+| NL | 0 / 46,152 / 92,303 / 164,792 / 230,710 / 294,734 / 589,469 / 1,178,938 | 8.7 / 14.5 / 15.8 / 17.8 / 19.8 / 20.8 / 21.3 / 21.8% | 15,495 ($15,000 plus indexation) | 3.3% |
+| NS | 0 / 32,080 / 64,160 / 100,827 / 162,624 | 8.79 / 14.95 / 16.67 / 17.5 / 21% | 12,350 | 3.5% |
+| NT | 0 / 54,381 / 108,765 / 176,827 | 5.9 / 8.6 / 12.2 / 14.05% | 18,672 | 2.6% |
+| NU | 0 / 57,252 / 114,503 / 186,156 | 4 / 7 / 9 / 11.5% | 20,170 | 2.6% |
+| ON | 0 / 55,023 / 110,049 / 150,000 / 220,000 | 5.05 / 9.15 / 11.16 / 12.16 / 13.16% | 13,261; surtax 20% over 5,940 and 36% over 7,603; tax reduction basic amount 306 | 2.1% |
+| PE | 0 / 33,928 / 65,820 / 106,890 / 142,520 / 200,000 | 9.5 / 13.47 / 16.6 / 17.62 / 19 / 20% | 15,000 | none |
+| SK | 0 / 55,950 / 159,856 | 10.5 / 12.5 / 14.5% | 21,411 (includes a $500 increase) | 2.6% |
+| YT | 0 / 60,044 / 120,088 / 186,157 / 500,000 | 6.4 / 9 / 10.9 / 12.8 / 15% | BPAYT = BPAF | 2.6% |
+
+Other 2027 values from the same guide:
+- **CPP:** YMPE 76,700, exemption 3,500, total employee rate **5.75%** (base 4.75%, down from 4.95%: announced April 28, 2026; first additional 1%), employee maximum 4,209.00 (base 3,477.00 + first additional 732.00). CPP2: YAMPE 87,400, 4%, maximum 428.00. In the engine: `cpp.rate` 0.0575, `enhancedRate` 0.01.
+- **QPP:** total 6.30% (base 5.30% + 1%), maximum 4,611.60; QPP2 as CPP2.
+- **EI:** maximum insurable 70,800; 1.64% (maximum 1,161.12); Quebec 1.29% (maximum 913.32). **QPIP:** maximum insurable 106,000; 0.430% (maximum 455.80).
+- **Federal:** Canada employment amount 1,540; Quebec abatement 16.5%.
+- **BC tax reduction:** 690, less 3.56% of income over 25,570 (zero above 44,952): unchanged.
+- **Limits:** RRSP 35,390; TFSA 7,500; FHSA unchanged.
+
+**Still missing before 2027 can enter the engine** (every province must be present for a year):
+- **Quebec:** 2027 brackets, basic personal amount, and deduction for workers maximum. Revenu Québec's "Income tax rates" page shows 2025 and 2026 only, and its "Employers: Principal Changes for 2027" page says "This content will be available soon" (owner's Chrome, 2026-12-08). Check again from mid-December.
+- **PEI low-income tax reduction threshold for 2027** (23,000 in 2026). Not in T4127, which covers withholding only; PEI Income Tax Act s.32 or the 2027 PE428.
+- Then follow the `tax-year-update` skill. Take-home pay uses 2027 from January 1; refund estimates and the RRSP calculator stay on 2026 until the filing season (deadline March 1, 2027).

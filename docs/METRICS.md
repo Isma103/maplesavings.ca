@@ -54,6 +54,10 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - **Production after the deploy (c5bf8f5): inconclusive.** The rerun was stopped by Claude Code because the machine ran low on memory; the 2 runs that finished (home page) had Lighthouse's CPU benchmark at 1,544 and 1,783 against 2,670 to 2,798 before, so blocking time (495 and 1,288 ms against 37 to 78) and the scores are not comparable. Their LCP, which depends mostly on the network, was 3,074 and 3,122 ms against 3,289 to 3,778 before: in the expected direction, not a finding. Rerun `node .scratch/lh.mjs after https://maplesavings.ca` in the v10 worktree on an idle machine.
 - **Search Console, URL inspection, 2026-12-08:** /rrsp-calculator/ is now indexed (it was unknown to Google on 2026-12-02); /tfsa-calculator/ is indexed, and a recrawl was requested after its 2026 & 2027 title went live.
 
+## Tax data cross-check (2026-12-08)
+- **2026 brackets:** 13 of 13 non-Quebec schedules in `brackets.ts` match the CRA page "Tax rates and income brackets for individuals: 2026" exactly (thresholds and rates, compared by script). Quebec matches Revenu Québec's page (read in the owner's Chrome).
+- **Seasonal claims** (tax-accuracy-reviewer, against canada.ca): FHSA, TFSA 2027, RRSP 2026/2027 limits and deadline, filing dates and the referral terms: correct, apart from the two fixes in the v11 fourth batch.
+
 ## v6 versus v5 (2026-12-02; production 5233be8 versus a local build of the v6 branch, same script, 390x844, Chromium)
 Where the answer's first pixel sits on the page (lower is better: 844 is one phone screen), from `.scratch/measure-calc.mjs`:
 

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-08: v11, fourth batch: the new year, checked early
+- **FHSA room:** from January 1 the room card on the FHSA calculator answers for the new year (someone who hasn't opened an FHSA gets $8,000 for 2027, not for 2026), and 2026 becomes a year with its own deposits.
+- **RRSP deadline answer:** contributions from January 1, 2026 that weren't deducted on the 2025 return also count for 2026.
+
 ## 2026-12-08: v11, third batch: measured fixes
 - **Accessibility:** the four tables in three guides can be reached and scrolled with the keyboard and are named for screen readers; the bracket guides' blank header cell has a name. axe (every rule, 36 pages, two widths): 5 failures → 0.
 - **Links:** every province page links to the TFSA room calculator and, in one new sentence, to the capital gains calculator; three guides link their existing words about the TFSA to the calculator.
