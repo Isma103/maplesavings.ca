@@ -340,3 +340,27 @@ for (const path of ['/take-home-pay/', '/fhsa-calculator/', '/ontario/', '/blog/
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
+
+// The same referral for someone who signs up in the Wealthsimple app: the code from the link, beside every button
+for (const path of ['/', '/take-home-pay/', '/fhsa-calculator/', '/ontario/', '/blog/rrsp-vs-fhsa/']) {
+  test(`${path}: the referral code sits beside the button and matches the link`, async ({ page }) => {
+    await page.goto(path);
+    const area = page.locator(path === '/' ? '.plan-act' : path === '/fhsa-calculator/' || path === '/ontario/' ? '[data-cta]' : '[data-next-step]');
+    const href = await area.locator('a[href*="wealthsimple.com/invite/"]').first().getAttribute('href');
+    const code = href!.split('/').pop()!;
+    expect(code).toMatch(/^[A-Z0-9]{6}$/);
+    await expect(area.locator('.ref-code')).toHaveText(code);
+    await expect(area.locator('.ref-app')).toContainText('Signing up in the Wealthsimple app instead?');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+test('the disclosure page and the Wealthsimple questions explain when the code can be entered', async ({ page }) => {
+  await page.goto('/disclosure/');
+  await expect(page.locator('main')).toContainText('in the Wealthsimple app before their first deposit or within 7 days of it');
+  await page.goto('/take-home-pay/');
+  const fold = page.locator('[data-next-step] details.ws-q');
+  await fold.locator('summary').click();
+  await expect(fold).toContainText('Can I sign up in the Wealthsimple app instead?');
+  await expect(fold).toContainText('within 7 days of it');
+});

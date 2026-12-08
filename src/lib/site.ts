@@ -19,8 +19,15 @@ export const REFERRAL = {
   fundingDays: 30,
   holdDays: 180,
   termsUrl: 'https://help.wealthsimple.com/hc/en-ca/articles/19646567019035-Wealthsimple-Referral-Bonus-Promotion-2026',
-  termsChecked: 'December 7, 2026',
+  termsChecked: 'December 8, 2026',
 };
+
+/** The code in the link, for anyone who signs up in the Wealthsimple app instead of through the link.
+ *  It can be entered in the app (gift icon, Invite friends, Enter referral code) before the first deposit,
+ *  or within 7 days of it; after that only Wealthsimple's support can add it. Sources: the terms
+ *  ("Establishment of Referral Relationship") and Wealthsimple's "Confirm your referral" (updated
+ *  November 26, 2026), both read December 8, 2026. */
+export const REFERRAL_CODE = REFERRAL.href.slice(REFERRAL.href.lastIndexOf('/') + 1);
 
 /** One-line referral terms shown under every referral button. Source: REFERRAL.termsUrl. */
 export const REFERRAL_FINE_PRINT = `Referral link. If you’re new to Wealthsimple, you and MapleSavings each get $${REFERRAL.bonus} after you deposit $${REFERRAL.minDeposit} or more from outside Wealthsimple within ${REFERRAL.fundingDays} days and leave it there. It’s paid into a Wealthsimple chequing account and must stay at Wealthsimple ${REFERRAL.holdDays} days. Opening is free; managed portfolios charge a yearly fee.`;
@@ -29,7 +36,7 @@ export const REFERRAL_FINE_PRINT = `Referral link. If you’re new to Wealthsimp
 export const REFERRAL_LEAD = `This is our referral link. If you’re new to Wealthsimple and deposit $${REFERRAL.minDeposit} or more from outside Wealthsimple within ${REFERRAL.fundingDays} days, you and MapleSavings each get $${REFERRAL.bonus}.`;
 export const REFERRAL_CONDITIONS = [
   'You need to be new to Wealthsimple, a Canadian resident and the age of majority in your province.',
-  `The ${REFERRAL.fundingDays} days start when you sign up with the link. Money you take back out in that time is subtracted from the $${REFERRAL.minDeposit}.`,
+  `The ${REFERRAL.fundingDays} days start when you sign up with the link, or when you enter the code in the app. Money you take back out in that time is subtracted from the $${REFERRAL.minDeposit}.`,
   `The $${REFERRAL.bonus} is paid into a Wealthsimple chequing account and has to stay at Wealthsimple for ${REFERRAL.holdDays} days.`,
   'Opening an account is free. Managed portfolios charge a yearly management fee.',
   'The bonus doesn’t change your tax saving, which is the same at any bank or investing app.',
@@ -65,11 +72,12 @@ export const NAV = [
 ];
 
 /** Plain answers about Wealthsimple for someone about to open their first account. Every claim is from
- *  Wealthsimple's published terms (checked December 1, 2026) or CRA rules. Shown in the plan's next steps. */
+ *  Wealthsimple's published terms (checked December 1 and 8, 2026) or CRA rules. Shown beside every next-step button. */
 export const WEALTHSIMPLE_FAQ: { q: string; a: string }[] = [
   { q: 'What is Wealthsimple?', a: 'A Canadian online investing company with an app and website. You can open an RRSP, FHSA or TFSA there without visiting a branch.' },
   { q: 'Is my money protected?', a: 'Investment accounts are held by Wealthsimple Investments Inc., a member of the Canadian Investment Regulatory Organization (CIRO), and protected by the Canadian Investor Protection Fund (CIPF), within its limits, if the firm fails. Cash in a Registered Savings Account is covered by CDIC instead, up to $100,000, through partner banks. Neither covers investment losses, and crypto isn’t covered.' },
   { q: 'Do I need a lot of money or investing experience?', a: 'No. There’s no fee to open an account, you choose how much to add, and you can keep it as cash while you learn. If you want help, a managed portfolio picks and manages the investments for you, for a yearly management fee.' },
   { q: 'How does the $25 bonus work?', a: `If you’re new to Wealthsimple, sign up through our link and deposit or transfer at least $${REFERRAL.minDeposit} from outside Wealthsimple within ${REFERRAL.fundingDays} days, and don’t take it back out, you and MapleSavings each get $${REFERRAL.bonus}. It’s paid into a Wealthsimple chequing account and has to stay at Wealthsimple for ${REFERRAL.holdDays} days. Wealthsimple’s terms apply and can change.` },
+  { q: 'Can I sign up in the Wealthsimple app instead?', a: `Yes. In the app, tap the gift icon, then Invite friends, then Enter referral code, and type ${REFERRAL_CODE}. Enter it before your first deposit, or within 7 days of it: after that, only Wealthsimple’s support can add it. The same conditions apply.` },
   { q: 'Do I have to use Wealthsimple?', a: 'No. Most banks and investing apps offer RRSPs, FHSAs and TFSAs, and the tax rules are the same wherever you open one. We point to Wealthsimple because it’s simple to start online, and we say clearly that we earn a referral bonus.' },
 ];

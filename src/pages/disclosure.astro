@@ -1,13 +1,13 @@
 ---
 import Article from '../layouts/Article.astro';
-import { REFERRAL } from '../lib/site';
+import { REFERRAL, REFERRAL_CODE } from '../lib/site';
 ---
 <Article title="Referral Disclosure" description="How MapleSavings earns money: a Wealthsimple referral link. What it pays, the conditions, and why it never affects our calculations." h1="Referral disclosure" eyebrow="Disclosure" path="/disclosure/" cta={false}>
   <blockquote>Some links on MapleSavings are Wealthsimple referral links. If you open and fund an account through one, Wealthsimple pays MapleSavings a bonus and pays you one too. That is how this free site is funded.</blockquote>
   <h2>The current offer</h2>
   <p>Under Wealthsimple’s referral promotion terms (checked {REFERRAL.termsChecked}), the referrer and the new client each receive a <strong>${REFERRAL.bonus} cash bonus</strong> when the new client:</p>
   <ul>
-    <li>is new to Wealthsimple, signs up through the referral link, and is a Canadian resident of the age of majority,</li>
+    <li>is new to Wealthsimple, signs up through the referral link (or enters our referral code, <strong>{REFERRAL_CODE}</strong>, in the Wealthsimple app before their first deposit or within 7 days of it), and is a Canadian resident of the age of majority,</li>
     <li>deposits or transfers at least ${REFERRAL.minDeposit} from outside Wealthsimple within {REFERRAL.fundingDays} days, counting what they take back out in that time, and</li>
     <li>has a Wealthsimple chequing account to receive the bonus, which must stay at Wealthsimple for {REFERRAL.holdDays} days.</li>
   </ul>

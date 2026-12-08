@@ -1,0 +1,10 @@
+---
+/** For anyone who signs up in the Wealthsimple app instead of through the link (a phone visitor arriving
+ *  from Instagram often does): the same referral, typed in. Tapping the code selects all of it. */
+import { REFERRAL_CODE } from '../lib/site';
+const { class: cls, ...rest } = Astro.props;
+---
+<p class:list={['small', 'ref-app', cls]} {...rest}>Signing up in the Wealthsimple app instead? Enter referral code <strong class="ref-code">{REFERRAL_CODE}</strong> under the gift icon, then Invite friends.</p>
+<style>
+  .ref-code { user-select: all; -webkit-user-select: all; letter-spacing: 0.06em; white-space: nowrap; }
+</style>

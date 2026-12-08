@@ -3,6 +3,7 @@ import { type Province } from '../lib/tax/engine';
 import { REFERRAL, REFERRAL_LEAD } from '../lib/site';
 import SavingsField from './SavingsField.astro';
 import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
+import ReferralCode from './ReferralCode.astro';
 import { RATES_CHECKED } from '../lib/tax/params';
 
 interface Props {
@@ -110,6 +111,7 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
     <div class="cta-side">
       <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn" data-placement="result_panel">Open a Wealthsimple account</a>
       <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts gives the same tax saving. <a href="/disclosure/">How the referral works</a></p>
+      <ReferralCode />
       <WealthsimpleQuestions />
     </div>
   </aside>
