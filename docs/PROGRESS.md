@@ -8,7 +8,7 @@ The owner's brief of 2026-12-07: analytics built into the site, to see how visit
   - **Live since 2026-12-07, 19:37 Eastern (00:37 UTC on 12-08).** The owner signed Wrangler in, then:
     - the Worker `maplesavings-analytics` was deployed at 19:31 Eastern (version `3fc07416`) on the route `maplesavings.ca/api/collect`, with the dashboard (its workers.dev address is in the Cloudflare dashboard, Workers & Pages, `maplesavings-analytics`; it is not written in this public repo because the subdomain carries the owner's name), and the daily clean-up at 07:17 UTC; the database needed no migration;
     - `main` was merged into `analytics-live` (69d0c55), which passed `npm run verify` (207 unit tests) and the full browser suite (200 passed, 9 skipped), and `main` was fast-forwarded to it (Vercel `dpl_83s5M5GcuFrP7ND2ZvXn7CPJdvDY`).
-  - **The dashboard password is not set yet** (Blocked on owner). Until it is, the dashboard answers 503 "Dashboard closed". Collecting doesn't depend on it.
+  - **The dashboard password is set** (by the owner, 2026-12-07): without it the dashboard answers 401 "Password required".
   - The notes below on phase 1 and phase 2 are the history of how it got here.
   - **Phase 1 is on `main` (b720a42, Vercel `dpl_4FW6H6N94bH1AZvvWrzPzmqUws8U`, live at 16:19 UTC):**
     - the browser script ships switched off (`LIVE = false`), so production sends nothing;
@@ -238,7 +238,7 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 - Old `frontend-design` SKILL.md in `MapleSuite/_archive/Website buidling for tax calculation/` isn't installed and overlaps taste-skill. Not adopted (it conflicts with the kept brand; decision D5).
 
 ## Next actions (in order)
-1. **Done 2026-12-07: the visit log is live** (69d0c55; PROGRESS v7). Left for the owner: the dashboard password, the rate-limit rule, and opting out their own browsers (Blocked on owner).
+1. **Done 2026-12-07: the visit log is live** (69d0c55; PROGRESS v7). Left for the owner: the rate-limit rule, and opting out their own browsers (Blocked on owner).
 2. **Read the visit log around 2026-12-21** (two weeks of data): `analytics/README.md`, "The first questions to ask after two weeks". Record the readings in METRICS with their date range and "visit log" as the source. A rate built on fewer than about 30 visits is a hint, not a finding.
 3. **MapleGrowth's open requests** (`../MapleGrowth/handoffs/to-maplesavings/`), not done in v7:
    - `2026-12-06-per-reel-links.md` (`/r/<film>` redirects with `utm_content=<film>-link`);
@@ -255,7 +255,7 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 11. Housekeeping: the scheduled-task prompts in `../*/SKILL.md` are still v1-era.
 
 ## Blocked on owner
-- **The dashboard password (new, 2026-12-07).** In a terminal of your own (not through a Claude session, so the password stays out of every log): `cd C:\Users\ichah\MapleSuite\MapleSavings\analytics\worker`, then `npx wrangler@4 secret put DASHBOARD_PASSWORD`, and type a password of 12 characters or more (keep it in your password manager). Then open the dashboard's workers.dev address, give any user name and the password, and press Load. Until then it answers "Dashboard closed"; the log collects either way.
+- **Resolved 2026-12-07: the dashboard password.** The owner set it; the dashboard asks for it (401). To change it: `npx.cmd wrangler@4 secret put DASHBOARD_PASSWORD` in `analytics/worker/`, or the Worker's Settings, Variables and Secrets, in the Cloudflare dashboard.
 - **Resolved 2026-12-07: Wrangler login.** The owner signed Wrangler in, and the Worker is deployed (PROGRESS v7). The login stays in the owner's user profile on this machine, so later sessions can redeploy the Worker.
 - **A rate limit on `/api/collect` (new, 2026-12-07; recommended, free).** Anyone can send invented events to an analytics endpoint. The Worker caps what one request and one page view can store, but not how many visits a script invents. In the Cloudflare dashboard, go to Security, WAF, Rate limiting rules, and create one rule:
   - URI Path equals `/api/collect`;
