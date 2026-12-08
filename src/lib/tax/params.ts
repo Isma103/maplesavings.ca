@@ -86,6 +86,10 @@ export const DEADLINES = {
   filing: { date: '2027-04-30', label: 'April 30, 2027' },
 } as const;
 
+/** The day the rates every calculator uses were last checked against the CRA and Revenu Québec (TAX-SOURCES.md).
+ *  Shown under each tax result. Move it whenever the rates are checked again, e.g. in the January tax-year update. */
+export const RATES_CHECKED = 'December 1, 2026';
+
 /** 2027 values CRA has published so far (checked 2026-12-01, canada.ca "MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE").
  *  Not a full tax year: never used in 2026 calculations. Add 2027 to BRACKETS/PARAMS once provinces publish. */
 export const PUBLISHED_2027 = { tfsa: 7500, rrspDollar: 35390, ympe: 76700, yampe: 87400 } as const;

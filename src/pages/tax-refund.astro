@@ -4,7 +4,9 @@ import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import NextStep from '../components/NextStep.astro';
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
+import { RATES_CHECKED } from '../lib/tax/params';
 const money = (label: string, id: string, hint = '', ph = '0') => ({ label, id, hint, ph });
 // Named after what people recognise on their slips; the hint says what is inside while the fold is closed
 const groups = [
@@ -62,8 +64,9 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
             <div class="money-input"><input class="input" id="f-employment" data-f="employment" inputmode="numeric" placeholder="For example 75,000" autocomplete="off" /></div>
           </div>
           <div class="field">
-            <label class="field-label" for="f-withheld">Tax already taken off <span class="field-hint">T4 box 22, other slips</span></label>
-            <div class="money-input"><input class="input" id="f-withheld" data-f="withheld" inputmode="numeric" placeholder="For example 14,000" autocomplete="off" /></div>
+            <label class="field-label" for="f-withheld">Tax already taken off <span class="field-hint">T4 box 22, other slips; in Quebec, add RL-1 box E</span></label>
+            <div class="money-input"><input class="input" id="f-withheld" data-f="withheld" inputmode="numeric" placeholder="For example 14,000" autocomplete="off" aria-describedby="f-withheld-t4" /></div>
+            <p class="field-note" id="f-withheld-t4">No T4 yet? Your last pay stub of the year shows year-to-date gross pay and income tax deducted, which are usually close to T4 boxes 14 and 22. In Quebec, add the federal and Quebec income tax lines. Use your T4 when it arrives.</p>
           </div>
           {groups.map((g) => (
             <details class="reveal tool-more" data-fold>
@@ -111,9 +114,10 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
               <div class="sum-row"><dt>Tax on your next dollar (marginal rate)</dt><dd data-o="marg">0%</dd></div>
             </dl>
           </details>
-          <p class="slip-fine">An estimate for one person filing alone. Your numbers stay on this device. <a href="/methodology/">What’s included, and what isn’t</a></p>
+          <p class="slip-fine">An estimate for one person filing alone, from CRA and Revenu Québec rates checked {RATES_CHECKED}. Your numbers stay on this device. <a href="/methodology/">What’s included, and what isn’t</a></p>
         </section>
       </div>
+      <NextStep title="A deposit can lower your tax" button="Open a Wealthsimple account" more={{ href: '/rrsp-calculator/', label: 'See what a deposit would save you' }}>RRSP and FHSA deposits are deductions: they can lower the tax you owe, which raises a refund or shrinks a balance, if you owe tax, have the room and deposit before that year’s deadline. An FHSA is only for first-time home buyers. The account has to be open before you can put money in.</NextStep>
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title="Refund questions" more={[{ href: '/rrsp-calculator/', label: 'RRSP calculator' }, { href: '/blog/rrsp-tax-refund/', label: 'How much tax an RRSP gets you back' }, { href: '/fhsa-calculator/', label: 'FHSA calculator' }, { href: '/blog/how-to-reduce-taxes-canada/', label: 'How to reduce your income tax' }, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' }]} /></div></section>
@@ -164,6 +168,8 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
   function render() {
     const province = provEl.value as Province;
     const year = Number(q<HTMLSelectElement>('#f-year').value) as Year;
+    // A deposit made now can't change a year that is already over: the next step is for the current year only
+    document.querySelector<HTMLElement>('[data-next-step]')!.hidden = year !== 2026;
     const input: RefundInput = {
       year, province,
       employment: num('employment'), selfEmployment: num('selfEmployment'), pension: num('pension'), governmentBenefits: num('governmentBenefits'),

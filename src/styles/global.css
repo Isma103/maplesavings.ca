@@ -298,11 +298,25 @@ h1 em, h2 em { font-style: normal; color: var(--maple); }
   .peek-bar {
     position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; display: flex; justify-content: space-between; align-items: center;
     padding: 0.75rem 1.15rem; border-radius: 999px; background: var(--night); color: var(--night-ink-2); font-size: var(--fs-sm); font-weight: 600;
-    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.5); transform: translateY(140%); transition: transform 280ms var(--ease-out); pointer-events: none;
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.5); transform: translateY(140%); transition: transform 280ms var(--ease-out), visibility 0s 280ms; pointer-events: none;
+    /* Off screen it is out of the tab order too */
+    visibility: hidden;
   }
+  .peek-bar[hidden] { display: none; }
   .peek-bar b { color: #fff; font-size: 1.45rem; }
-  .peek-bar.show { transform: none; }
+  .peek-bar.show { transform: none; visibility: visible; transition-delay: 0s; }
+  /* As a button (the calculators): the label over the figure, then where a tap leads */
+  button.peek-bar { border: 0; font-family: var(--font-sans); text-align: left; cursor: pointer; gap: var(--s3); padding-block: 0.5rem; min-height: 56px; -webkit-tap-highlight-color: transparent; }
+  button.peek-bar.show { pointer-events: auto; }
+  button.peek-bar:focus-visible { outline: 3px solid #9cc3ff; outline-offset: 3px; border-radius: 999px; }
+  .peek-fig { display: grid; min-width: 0; line-height: 1.15; }
+  .peek-fig > span { font-size: var(--fs-xs); white-space: nowrap; }
+  .peek-go { flex: none; display: inline-flex; align-items: center; gap: 0.35em; min-height: 40px; padding: 0 0.9rem; border: 1.5px solid rgba(255, 255, 255, 0.5); border-radius: 999px; color: #fff; font-weight: 650; white-space: nowrap; }
 }
+@media (max-width: 360px) { button.peek-bar { padding-inline: 0.9rem; } .peek-go { padding-inline: 0.7rem; } }
+/* Where the bar's tap lands: clear of the sticky header, and no ring on a card that was only scrolled to */
+[data-next-step], [data-cta], .tool-out { scroll-margin-top: 88px; }
+[data-next-step]:focus, [data-cta]:focus, .tool-out:focus { outline: none; }
 
 /* Rolling-digit odometer */
 .odo-col { display: inline-block; height: 1em; overflow: hidden; font-variant-numeric: tabular-nums; text-align: center; }

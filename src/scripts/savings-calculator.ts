@@ -6,6 +6,7 @@ import { guessProvince, readProfile, writeProfile } from '../lib/profile';
 import { countdown, daysLeft, inWindow, phase, sixtiethDay } from '../lib/dated';
 import { filledNote } from './you-note';
 import { resultShown } from './funnel';
+import { wirePeek } from './peek';
 
 // "Deposits made now count for 2027" stops being true as well: for an FHSA when 2027 ends, for an RRSP on
 // day 60 of 2028 (the CRA has not published that deadline, so it is never shown: it only ends the wording).
@@ -27,6 +28,7 @@ export function initSavingsCalculator(root: HTMLElement) {
   let announceTimer = 0;
   let saveTimer = 0;
   let ready = false;
+  let saving = false; // the answer shows a saving (something is contributed)
   const provinceSel = $<HTMLSelectElement>('#c-province');
   const fhsaToggle = $<HTMLInputElement>('input[name="fhsaOn"]');
   const fhsaWrap = $('[data-fhsa-wrap]');
@@ -185,6 +187,8 @@ export function initSavingsCalculator(root: HTMLElement) {
     const peek = out('peek')[0];
     if (peek) tweenMoney(peek, contrib > 0 ? total : taxBefore);
     setText('peekLabel', contrib > 0 ? 'Less tax' : 'Income tax');
+    saving = contrib > 0 && inc + oth > 0;
+    peekRefresh?.();
     setHTML('savingsLine', inc + oth <= 0
       ? 'Enter your income to see your savings.'
       : contrib <= 0
@@ -248,7 +252,12 @@ export function initSavingsCalculator(root: HTMLElement) {
         ? `Your bracket rate is ${fmtPct(bracket)}, but your marginal rate is ${fmtPct(mBefore)}: at your income a lower taxable income also ${province === 'ON' ? 'gets you more of Ontario’s low-income tax credit (LIFT) or lowers the Ontario health premium' : 'gets you more of a credit that shrinks as income rises, or lowers a surtax or premium'}, so each dollar saves more than the bracket alone.`
         : `Your bracket rate is ${fmtPct(bracket)}, but credits linked to your income bring your marginal rate to ${fmtPct(mBefore)}.`;
     }
-    const named = renderCta(fhsaAmt, rrspAmt, fhsaSave, rrspSave, mAfter);
+    // A province page with nothing contributed: what an example RRSP deposit would do at this income.
+    // $5,000 from $50,000 of pay, $2,000 from $20,000, none below that; never more than a limit the visitor gave.
+    const sampleBase = provincePage && contrib <= 0 ? (inc >= 50000 ? 5000 : inc >= 20000 ? 2000 : 0) : 0;
+    const sampleAmt = roomLimit === null ? sampleBase : Math.min(sampleBase, roomLimit);
+    const sample = sampleAmt > 0 ? { amt: sampleAmt, save: Math.round(deductionSavings(base, sampleAmt)) } : null;
+    const named = renderCta(fhsaAmt, rrspAmt, fhsaSave, rrspSave, mAfter, sample);
     renderInsights({ province, inc, fhsaOn, fhsaAmt, rrspAmt, base, contrib: deducted, mAfter, named });
     recap({ fhsaOn, fhsaAmt, rrspIn, roomLimit, oth, wh });
     resultShown();
@@ -311,7 +320,7 @@ export function initSavingsCalculator(root: HTMLElement) {
 
   function renderInsights(s: { province: Province; inc: number; fhsaOn: boolean; fhsaAmt: number; rrspAmt: number; base: TaxInput; contrib: number; mAfter: number; named: 'fhsa' | 'rrsp' | null }) {
     const box = $('[data-insights]');
-    const cards: { title: string; body: string }[] = [];
+    const cards: { title: string; body: string; act?: string }[] = [];
     const taxableAfter = calculateTax({ ...s.base, deductions: s.contrib }).taxableIncome;
     const bands = combinedBrackets(year, s.province);
     const band = bands.filter((b) => b.lower < taxableAfter).at(-1);
@@ -326,7 +335,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     if (s.fhsaOn && s.fhsaAmt < 8000) {
       cards.push({ title: 'Fill the FHSA before the RRSP', body: 'Both are deductible, but FHSA withdrawals for a first home are tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP must be paid back over 15 years.' });
     } else if (!s.fhsaOn && focus !== 'rrsp') {
-      cards.push({ title: 'Buying a first home? An FHSA gives the same deduction, then tax-free withdrawals', body: 'If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: $8,000 a year, $40,000 in total.' });
+      cards.push({ title: 'Buying a first home? An FHSA (First Home Savings Account) gives the same deduction, then tax-free withdrawals', body: 'If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: $8,000 a year, $40,000 in total.', act: '<button type="button" class="cta-try" data-turn-fhsa>See what an FHSA would save you <span aria-hidden="true">→</span></button>' });
     }
     if (s.mAfter < 0.25 && s.contrib > 0) {
       cards.push({ title: 'You could get more by claiming later', body: s.fhsaAmt > 0
@@ -350,15 +359,18 @@ export function initSavingsCalculator(root: HTMLElement) {
         : rWhen === 'next' ? { title: 'RRSP: deposits made now count for 2027', body: `The 2026 deadline was ${DEADLINES.rrsp.label}. ${stillRates}` } : null;
     // Not when the button's own heading already names that deadline: one idea per block
     if (year === 2026 && dueCard && s.named !== (s.fhsaOn ? 'fhsa' : 'rrsp')) cards.splice(Math.min(1, cards.length), 0, dueCard);
-    box.innerHTML = cards.slice(0, 3).map((c) => `<article class="insight"><h3>${c.title}</h3><p>${c.body}</p></article>`).join('');
+    box.innerHTML = cards.slice(0, 3).map((c) => `<article class="insight"><h3>${c.title}</h3><p>${c.body}</p>${c.act ?? ''}</article>`).join('');
   }
 
   // Returns the deadline the heading names, so the deadline card isn't shown twice
-  function renderCta(fhsaAmt: number, rrspAmt: number, fhsaSave: number, rrspSave: number, mRate: number): 'fhsa' | 'rrsp' | null {
+  function renderCta(fhsaAmt: number, rrspAmt: number, fhsaSave: number, rrspSave: number, mRate: number, sample: { amt: number; save: number } | null = null): 'fhsa' | 'rrsp' | null {
     // On the narrowest phones the button keeps one line: "Open an FHSA"; the disclosure beside it names Wealthsimple
     const btn = (label: string) => setHTML('ctaBtn', label.replace(' at Wealthsimple', '<span class="cta-at"> at Wealthsimple</span>'));
     const left = (iso: string) => { const c = countdown(iso) ?? ''; return c.charAt(0).toUpperCase() + c.slice(1); };
     const steps = (items: string[]) => setHTML('ctaSteps', items.map((s) => `<li>${s}</li>`).join(''));
+    // A Quebec resident claims the RRSP deduction twice: on the federal return and on Quebec's own (line 214)
+    const qc = provinceSel.value === 'QC';
+    const claim = (y: string) => (qc ? `Claim it on line 20800 of your ${y}federal return and line 214 of your Québec return` : `Claim it on line 20800 of your ${y}return`);
     if (year !== 2026) {
       setText('ctaTitle', `Planning ahead? Switch to 2026 to see ${new Date().getFullYear() > 2026 ? 'the latest' : 'this year’s'} savings`);
       const fhsaAhead = daysLeft(DEADLINES.fhsa.date) > 0, rrspAhead = daysLeft(DEADLINES.rrsp.date) > 0;
@@ -382,6 +394,8 @@ export function initSavingsCalculator(root: HTMLElement) {
       return null;
     }
     const fWhen = phase(DEADLINES.fhsa.date, NEXT_ENDS.fhsa), rWhen = phase(DEADLINES.rrsp.date, NEXT_ENDS.rrsp);
+    // While the figures are still the page's own example, the heading says so: the saving is not yet the visitor's
+    const ex = !exampleChip.hidden;
     // More than one year of new room only fits an FHSA that already has room carried forward
     const newRoom = PARAMS[2026].limits.fhsaAnnual;
     const fhsaFirst = fhsaAmt > newRoom ? 'Open an FHSA, or use the one you have' : 'Open an FHSA (a few minutes online)';
@@ -396,23 +410,40 @@ export function initSavingsCalculator(root: HTMLElement) {
       btn('Open an FHSA at Wealthsimple');
       return 'fhsa';
     } else if (fhsaAmt > 0 && fWhen === 'this') {
-      setText('ctaTitle', fhsaAmt > newRoom ? `Contribute by December 31 to save about ${fmt$(fhsaSave)} in tax` : `Open your FHSA by December 31 to save about ${fmt$(fhsaSave)} in tax`);
+      setText('ctaTitle', ex ? `Example: ${fmt$(fhsaAmt)} in an FHSA by ${DEADLINES.fhsa.label} cuts 2026 tax by about ${fmt$(fhsaSave)}`
+        : fhsaAmt > newRoom ? `Contribute by December 31 to save about ${fmt$(fhsaSave)} in tax` : `Open your FHSA by December 31 to save about ${fmt$(fhsaSave)} in tax`);
       setText('ctaBody', rrspSave > 0
         ? `${left(DEADLINES.fhsa.date)} to count for 2026, with no 60-day grace period. That’s the FHSA part of your saving; the other ${fmt$(rrspSave)} comes from your RRSP, which you can fund until ${DEADLINES.rrsp.label}.`
-        : `${left(DEADLINES.fhsa.date)} to count for 2026. Your ${fmt$(fhsaAmt)} only reduces your 2026 tax if it’s in the FHSA by ${DEADLINES.fhsa.label}: there’s no 60-day grace period.`);
+        : `${left(DEADLINES.fhsa.date)} to count for 2026. ${ex ? 'This' : 'Your'} ${fmt$(fhsaAmt)} only reduces ${ex ? '' : 'your '}2026 tax if it’s in the FHSA by ${DEADLINES.fhsa.label}: there’s no 60-day grace period.`);
       steps([fhsaFirst, fhsaPut('December 31, 2026'), 'Claim it on line 20805 of your 2026 return']);
       btn('Open an FHSA at Wealthsimple');
       return 'fhsa';
     } else if (fhsaAmt === 0 && rrspAmt > 0 && rWhen === 'next') {
       setText('ctaTitle', 'An RRSP deposit made now counts for 2027');
       setText('ctaBody', `The 2026 deadline was ${DEADLINES.rrsp.label}. What you put in now is deducted on your 2027 return, or a later one if you choose. At 2026 rates, ${fmt$(rrspAmt)} would save about ${fmt$(rrspSave)}.`);
-      steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} when you’re ready`, 'Claim it on line 20800 of your return']);
+      steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} when you’re ready`, claim('')]);
       btn('Open an RRSP at Wealthsimple');
       return 'rrsp';
     } else if (fhsaAmt === 0 && rrspAmt > 0 && rWhen === 'this') {
-      setText('ctaTitle', `Contribute by ${DEADLINES.rrsp.label} to save about ${fmt$(rrspSave)} in tax`);
+      setText('ctaTitle', ex ? `Example: ${fmt$(rrspAmt)} in an RRSP by ${DEADLINES.rrsp.label} cuts 2026 tax by about ${fmt$(rrspSave)}` : `Contribute by ${DEADLINES.rrsp.label} to save about ${fmt$(rrspSave)} in tax`);
       setText('ctaBody', `${left(DEADLINES.rrsp.date)} to count for 2026. A contribution made in the first 60 days of 2027 still reduces your 2026 tax; opening the account first gives your transfer time to land.`);
-      steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} by ${DEADLINES.rrsp.label}`, 'Claim it on line 20800 of your 2026 return']);
+      steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} by ${DEADLINES.rrsp.label}`, claim('2026 ')]);
+      btn('Open an RRSP at Wealthsimple');
+      return 'rrsp';
+    } else if (sample && sample.save > 0 && rWhen !== 'past') {
+      // A province page before any contribution is typed: an example at the visitor's income, labelled as
+      // one and conditional on room. The figure is the engine's, for exactly this deposit at this income.
+      const needs = `An RRSP (Registered Retirement Savings Plan) is a retirement account: what you put in comes off your taxable income, and it’s taxed when you take it out. You haven’t entered a contribution, so this uses ${fmt$(sample.amt)} as an example. It needs ${fmt$(sample.amt)} of RRSP room (it’s on your notice of assessment): a workplace pension, or low earnings last year, can leave you less.`;
+      const tryIt = '<button type="button" class="cta-try" data-try>Try your own amount <span aria-hidden="true">→</span></button>';
+      if (rWhen === 'this') {
+        setText('ctaTitle', `Example: ${fmt$(sample.amt)} into an RRSP would take about ${fmt$(sample.save)} off this tax`);
+        setHTML('ctaBody', `${needs} It’s tax you’d no longer owe for 2026, not a refund amount.${tryIt}`);
+        steps(['Open an RRSP (a few minutes online)', `Contribute by ${DEADLINES.rrsp.label}`, claim('2026 ')]);
+      } else {
+        setText('ctaTitle', `Example: ${fmt$(sample.amt)} into an RRSP would save about ${fmt$(sample.save)} in tax, at 2026 rates`);
+        setHTML('ctaBody', `${needs} The 2026 deadline was ${DEADLINES.rrsp.label}: a deposit made now is deducted on your 2027 return or a later one.${tryIt}`);
+        steps(['Open an RRSP (a few minutes online)', 'Contribute when you’re ready', claim('')]);
+      }
       btn('Open an RRSP at Wealthsimple');
       return 'rrsp';
     } else {
@@ -424,6 +455,29 @@ export function initSavingsCalculator(root: HTMLElement) {
     return null;
   }
 
+  // "Try your own amount" under the province page's example: open the fold and put the cursor in the RRSP field
+  root.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('[data-try]')) return;
+    const field = $<HTMLInputElement>('#c-rrsp');
+    const fold = field.closest('details');
+    if (fold) fold.open = true;
+    field.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    field.focus({ preventScroll: true });
+  });
+
+  // "See what an FHSA would save you" on the first-home card: turn the FHSA on in this calculator and put
+  // the cursor in its amount. Not a change event: the figures stay labelled as an example until the visitor types.
+  root.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('[data-turn-fhsa]')) return;
+    fhsaToggle.checked = true;
+    render();
+    const field = $<HTMLInputElement>('#c-fhsa');
+    const fold = field.closest('details');
+    if (fold) fold.open = true;
+    field.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    field.focus({ preventScroll: true });
+  });
+
   // Share a scenario: values live in the #fragment, which browsers never send to a server
   const shareBtn = $<HTMLButtonElement>('[data-share]');
   shareBtn.addEventListener('click', async () => {
@@ -434,18 +488,11 @@ export function initSavingsCalculator(root: HTMLElement) {
     setTimeout(() => (shareBtn.textContent = 'Copy a link to this scenario'), 3500);
   });
 
-  // Mobile: show a slim savings bar while the inputs are on screen and the result isn't
+  // Phone: a slim bar shows the saving while the inputs are on screen and the result isn't; a tap
+  // jumps to the next step under the answer (src/scripts/peek.ts)
   const peekEl = root.querySelector<HTMLElement>('[data-peek]');
-  if (peekEl && 'IntersectionObserver' in window) {
-    let formIn = false, resultIn = false, used = false;
-    const update = () => peekEl.classList.toggle('show', used && formIn && !resultIn);
-    // Until something is changed the figure is the example's, and the bar would cover the first field
-    const firstUse = () => { used = true; update(); };
-    root.addEventListener('input', firstUse, { once: true });
-    root.addEventListener('change', firstUse, { once: true });
-    new IntersectionObserver(([e]) => { formIn = e.isIntersecting; update(); }).observe($('.tool-in'));
-    new IntersectionObserver(([e]) => { resultIn = e.isIntersecting; update(); }, { threshold: 0.25 }).observe($('.calc-result'));
-  }
+  // The step is about the bar's figure only when that figure is a saving; a bare tax figure leads to the answer
+  const peekRefresh = peekEl ? wirePeek(peekEl, $('.tool-in'), $('.calc-result'), () => (saving ? $('[data-cta]') : null), root) : null;
 
   render();
   // A fold that already holds a changed setting (a shared link, the room estimate, earlier in the visit)

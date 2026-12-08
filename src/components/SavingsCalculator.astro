@@ -2,6 +2,8 @@
 import { type Province } from '../lib/tax/engine';
 import { REFERRAL, REFERRAL_LEAD } from '../lib/site';
 import SavingsField from './SavingsField.astro';
+import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
+import { RATES_CHECKED } from '../lib/tax/params';
 
 interface Props {
   province?: Province;
@@ -95,9 +97,22 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
       <button type="button" class="share-btn" data-share>Copy a link to this scenario</button>
       </div>
       </details>
-      <p class="slip-fine">An estimate from CRA and Revenu Québec <span data-out="dataYear">2026</span> rates, checked December 1, 2026. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
+      <p class="slip-fine">An estimate from CRA and Revenu Québec <span data-out="dataYear">2026</span> rates, checked {RATES_CHECKED}. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
     </section>
   </div>
+
+  <aside class="calc-cta" data-cta>
+    <div>
+      <h2 data-out="ctaTitle">Open the account, then contribute by the deadline</h2>
+      <p class="muted" data-out="ctaBody">The deduction only exists once the money is in a registered account.</p>
+      <ol class="cta-steps" data-out="ctaSteps"></ol>
+    </div>
+    <div class="cta-side">
+      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn" data-placement="result_panel">Open a Wealthsimple account</a>
+      <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts gives the same tax saving. <a href="/disclosure/">How the referral works</a></p>
+      <WealthsimpleQuestions />
+    </div>
+  </aside>
 
   <details class="reveal calc-ladder" data-ladder-fold>
     <summary><span data-out="ladQ">Why each dollar saves what it does</span></summary>
@@ -113,19 +128,7 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
 
   <div class="calc-insights" data-insights></div>
 
-  <aside class="calc-cta" data-cta>
-    <div>
-      <h2 data-out="ctaTitle">Open the account, then contribute by the deadline</h2>
-      <p class="muted" data-out="ctaBody">The deduction only exists once the money is in a registered account.</p>
-      <ol class="cta-steps" data-out="ctaSteps"></ol>
-    </div>
-    <div class="cta-side">
-      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn" data-placement="result_panel">Open a Wealthsimple account</a>
-      <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts gives the same tax saving. <a href="/disclosure/">How the referral works</a></p>
-    </div>
-  </aside>
-
-  <div class="mobile-peek" data-peek aria-hidden="true"><span data-out="peekLabel">Less tax</span><b class="money" data-out="peek">$0</b></div>
+  <button type="button" class="peek-bar mobile-peek" data-peek><span class="peek-fig"><span data-out="peekLabel">Less tax</span><b class="money" data-out="peek">$0</b></span><span class="peek-go"><span data-peek-go>Next step</span><span aria-hidden="true"> ↓</span></span></button>
 </div>
 
 <script>
@@ -175,29 +178,28 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
   .calc-insights :global(.insight) { padding-top: var(--s4); border-top: 2px solid var(--ink); display: grid; gap: var(--s2); align-content: start; }
   .calc-insights :global(.insight h3) { font-family: var(--font-sans); font-weight: 700; font-size: 1.1rem; letter-spacing: -0.005em; line-height: 1.3; }
   .calc-insights :global(.insight p) { color: var(--ink-2); font-size: var(--fs-sm); }
+  .calc-insights :global(.cta-try) { justify-self: start; display: flex; align-items: center; gap: 0.35em; min-height: 44px; margin-top: var(--s1); padding: 0.55rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 600 var(--fs-sm) var(--font-sans); cursor: pointer; }
+  .calc-insights :global(.cta-try:hover) { background: var(--card); }
 
   .calc-cta { padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem); display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s6); align-items: center; background: var(--paper-2); border-radius: var(--r-3); }
   .calc-cta h2 { font-size: var(--fs-xl); margin-bottom: var(--s2); }
   .cta-side { display: grid; gap: var(--s3); justify-items: start; }
   .cta-side p { color: var(--ink-2); }
+  /* The button is a flex row: its gap already separates "Open an FHSA" from " at Wealthsimple" */
+  .cta-side .btn { gap: 0.28em; }
   .cta-steps { margin: var(--s4) 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: var(--s2); }
   .cta-steps:empty { display: none; }
+  .calc-cta :global(.cta-try) { display: flex; align-items: center; gap: 0.35em; min-height: 44px; margin-top: var(--s3); padding: 0.55rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 600 var(--fs-sm) var(--font-sans); cursor: pointer; }
+  .calc-cta :global(.cta-try:hover) { background: var(--card); }
   .cta-steps :global(li) { counter-increment: s; display: flex; gap: var(--s3); align-items: baseline; font-weight: 600; font-size: var(--fs-sm); }
   .cta-steps :global(li)::before { content: counter(s); display: inline-grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
 
-  .mobile-peek { display: none; }
   .calc.is-empty .calc-ladder, .calc.is-empty .calc-insights, .calc.is-empty .calc-cta, .calc.is-empty .res-tax, .calc.is-empty .res-more, .calc.is-empty .split, .calc.is-empty .res-save .sum { display: none; }
 
   @media (max-width: 900px) {
     .calc-cta { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
     .cta-side .btn { width: 100%; }
-    .mobile-peek {
-      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; display: flex; justify-content: space-between; align-items: center;
-      padding: 0.75rem 1.15rem; border-radius: 999px; background: var(--night); color: var(--night-ink-2); font-size: var(--fs-sm); font-weight: 600;
-      box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55); transform: translateY(140%); transition: transform 260ms var(--ease-out); pointer-events: none;
-    }
-    .mobile-peek b { color: #fff; font-size: 1.45rem; }
-    .mobile-peek.show { transform: none; }
+    /* The bar itself is `.peek-bar` in global.css */
     .calc.is-empty .mobile-peek { display: none; }
   }
   @media (max-width: 360px) { .cta-side :global(.cta-at) { display: none; } }

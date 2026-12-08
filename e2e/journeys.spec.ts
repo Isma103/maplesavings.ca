@@ -441,8 +441,12 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('.cta-band h2')).toHaveText('Open your FHSA by December 31');
     await expect(page.locator('[data-out="ctaBody"]')).toContainText('29 days left to count for 2026');
     await expect(page.locator('[data-insights]')).not.toContainText('days left'); // said once, in the button's heading block
-    await expect(page.locator('[data-out="ctaTitle"]')).toContainText('Open your FHSA by December 31 to save about');
+    // The page's own example is labelled as one, in the heading as on the answer
+    await expect(page.locator('[data-out="ctaTitle"]')).toHaveText(/^Example: \$8,000 in an FHSA by December 31, 2026 cuts 2026 tax by about \$[\d,]+$/);
     await expect(page.locator('[data-out="ctaSteps"]')).toContainText('Contribute $8,000 by December 31, 2026');
+    await page.locator('#c-fhsa').fill('6000');
+    await expect(page.locator('[data-out="ctaTitle"]')).toContainText('Open your FHSA by December 31 to save about');
+    await expect(page.locator('[data-out="ctaBody"]')).toContainText('Your $6,000 only reduces your 2026 tax');
     // More than a year of new room: the steps no longer read as if a new account could take it
     await page.locator('#c-fhsa').fill('16000');
     await page.locator('#c-fhsa').blur();
@@ -451,6 +455,9 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('[data-out="ctaSteps"]')).toContainText('Contribute $16,000 by December 31, 2026 if your FHSA has that much room (a new one has $8,000)');
     await page.goto('/rrsp-calculator/');
     await expect(page.locator('.cta-band h2')).toHaveText('Contribute by March 1, 2027');
+    await expect(page.locator('[data-out="ctaTitle"]')).toHaveText(/^Example: \$[\d,]+ in an RRSP by March 1, 2027 cuts 2026 tax by about \$[\d,]+$/);
+    await page.locator('#c-income').fill('70000');
+    await expect(page.locator('[data-out="ctaTitle"]')).toContainText('Contribute by March 1, 2027 to save about');
     await page.goto('/');
     await expect(page.locator('.fact')).toContainText('Dec 31');
   });
@@ -688,8 +695,8 @@ test('TFSA room: limits since 18, withdrawals added back, contributions taken of
   await expect(page.locator('[data-o="room"]')).toHaveText('$83,500');
   await expect(page.locator('[data-o="sum"] dt')).toHaveCount(1);
   await expect(page.locator('[data-o="sum"] dt')).toHaveText('On January 1, 2027');
-  await expect(page.locator('[data-o="next"] a')).toHaveAttribute('href', '#open-account');
-  await expect(page.locator('#open-account')).toHaveCount(1);
+  await expect(page.locator('[data-o="next"] a')).toHaveAttribute('href', '#next-step');
+  await expect(page.locator('#next-step')).toHaveCount(1);
   await page.locator('[data-fold] summary').click();
   await page.locator('#x-in').fill('24000');
   await page.locator('#x-out').fill('5000');

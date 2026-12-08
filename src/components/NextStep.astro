@@ -1,0 +1,45 @@
+---
+import { REFERRAL, REFERRAL_LEAD } from '../lib/site';
+import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
+/** The one next step under a calculator's answer, with the referral button and its disclosure beside it.
+ *  The same card the FHSA and RRSP calculators show (`.calc-cta`), for the calculators that had only the
+ *  closing band. `start-hidden`: the page's script shows it once the answer allows it (TFSA: an adult with room). */
+/** `guide`: the card sits inside a guide's text column, so it is one column wide and reports as `guide_body`. */
+interface Props { title: string; button: string; more?: { href: string; label: string }; startHidden?: boolean; guide?: boolean }
+const { title, button, more, startHidden = false, guide = false } = Astro.props;
+---
+<aside class:list={['next-step', { 'in-guide': guide }]} id="next-step" data-next-step hidden={startHidden} aria-labelledby="next-step-title">
+  <div>
+    <h2 id="next-step-title" data-next-title>{title}</h2>
+    <p class="muted"><slot /></p>
+    <p class="muted next-note" data-next-note hidden></p>
+    {more && <p class="next-more"><a href={more.href}>{more.label} <span aria-hidden="true">→</span></a></p>}
+  </div>
+  <div class="next-side">
+    <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement={guide ? 'guide_body' : 'result_panel'}>{button}</a>
+    <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts follows the same tax rules. <a href="/disclosure/">How the referral works</a></p>
+    <WealthsimpleQuestions />
+  </div>
+</aside>
+<style>
+  .next-step { margin-top: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem); display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s6); align-items: start; background: var(--paper-2); border-radius: var(--r-3); }
+  .next-step[hidden] { display: none; }
+  /* Inside a guide: one column, and the guide's own heading and link rules must not restyle the card */
+  .next-step.in-guide { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-block: 2em; }
+  .next-step.in-guide h2 { margin-top: 0; font-size: var(--fs-lg); }
+  .next-step.in-guide .next-more { font-size: var(--fs-base); }
+  .next-step.in-guide .next-side { margin-top: var(--s2); }
+  .next-step .next-side .btn { color: var(--btn-ink); }
+  .next-step.in-guide .next-side a:not(.btn) { color: inherit; }
+  h2 { font-size: var(--fs-xl); margin-bottom: var(--s2); }
+  .next-note { margin-top: var(--s2); }
+  .next-more { margin-top: var(--s3); font-weight: 600; font-size: var(--fs-sm); }
+  .next-more a { display: inline-block; padding-block: 0.7rem; }
+  .next-side { display: grid; gap: var(--s3); justify-items: start; }
+  .next-step .next-side p.small, .next-step p.muted { color: var(--ink-2); }
+  @media (max-width: 900px) {
+    .next-step { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+    .next-side .btn { min-width: min(100%, 18rem); }
+  }
+  @media (max-width: 560px) { .next-side .btn { width: 100%; } }
+</style>

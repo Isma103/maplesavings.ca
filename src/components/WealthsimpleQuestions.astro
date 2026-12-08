@@ -1,0 +1,19 @@
+---
+import { WEALTHSIMPLE_FAQ } from '../lib/site';
+/** "Questions about Wealthsimple" beside a next-step button: the plan's answers (what it is, protection,
+ *  no minimum, the bonus, other providers), so "is it safe?" is answered at the click and not only in the plan.
+ *  No data-fold: several calculator scripts select every [data-fold] inside their block. */
+---
+<details class="reveal ws-q">
+  <summary>Questions about Wealthsimple</summary>
+  <dl>
+    <div><dt>Which account do I get?</dt><dd>The link opens Wealthsimple’s sign-up page, and you choose the account there.</dd></div>
+    {WEALTHSIMPLE_FAQ.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
+  </dl>
+</details>
+<style>
+  .ws-q { width: 100%; font-size: var(--fs-sm); }
+  .ws-q dl { margin: var(--s2) 0 0; display: grid; gap: var(--s3); }
+  .ws-q dt { font-weight: 700; color: var(--ink); }
+  .ws-q dd { margin: 0.15rem 0 0; color: var(--ink-2); }
+</style>

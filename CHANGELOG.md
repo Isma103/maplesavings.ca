@@ -1,5 +1,49 @@
 # CHANGELOG
 
+## 2026-12-08: v10, more paths to the next step: guides, the phone bar, province examples, short links
+- **Why:** the owner asked for more honest paths to the referral button. Nothing here is known to have changed clicks: the visit log is one day old.
+- **Live (562baa5, cf97c31, f42510f; push e4ffc63..f42510f, checked on production 2026-12-08 about 09:50 Eastern):**
+  - Province pages show an example RRSP saving at the visitor's income until a contribution is typed ($5,000 from $50,000 of income, $2,000 from $20,000), labelled as an example, with the RRSP room it needs and "Try your own amount". Quebec's steps name line 214. Titles, headings and intro text unchanged.
+  - Two guides (/blog/rrsp-vs-fhsa/, /blog/how-to-reduce-taxes-canada/) state the FHSA rule instead of "must be made by December 31, 2026", so they stay true after the day passes; "the TFSA is open to everyone" and "adult Canadian residents" become the real conditions (tax review wording).
+  - `/ig` and `/r/<film>` short links for Instagram (MapleGrowth's requests), permanent, with four `utm_` tags and the film as `utm_content`. Each is two hops (Vercel adds the trailing slash first); anything else under `/r/` is a 404.
+- **Live (1fcf413; push f42510f..1fcf413):**
+  - The default closing band (province pages, guides) no longer offers a TFSA as a deduction: RRSP and FHSA deposits can come off taxable income, a TFSA's growth is generally not taxed. Its "opening is free" sentence goes (the fine print says it).
+  - Province pages: under "$1,000 RRSP saves", a sentence that an FHSA deposit saves the same, who the FHSA is for, its $8,000 a year and $40,000 limits, and a link to the FHSA calculator (tax review: same saving in all 13, Quebec included).
+  - Take-home pay, the refund estimator and capital gains say their CRA and Revenu Québec rates were checked December 1, 2026 (`RATES_CHECKED` in `params.ts`, moved by the January tax-year update).
+  - Onward links in four "more" lists: province pages, the FHSA calculator, take-home pay, the investment calculator (labels from the SEO review).
+- **From a walk of the site as three first-time visitors (5917853):**
+  - The FHSA and RRSP calculators' next-step heading says "Example: $8,000 in an FHSA by December 31, 2026 cuts 2026 tax by about $1,811" until the visitor changes a figure; it used to state the example's saving as theirs.
+  - Province pages: the example card opens with what an RRSP is; the "Buying a first home?" card spells out FHSA and has "See what an FHSA would save you", which turns the FHSA on in place.
+  - The FHSA calculator's FAQ answers couples (each can have an FHSA; both can withdraw for the same home).
+  - The refund estimator: a "No T4 yet?" note on where a pay stub shows the figures, and "in Quebec, add RL-1 box E" on the tax-taken-off field (the estimate counts Quebec tax, so box 22 alone understated a Quebec refund).
+  - /blog/rrsp-vs-fhsa/ gives its short answer after the intro, with a link to the plan.
+- **"Questions about Wealthsimple" beside every next-step button (67e6c94):** the plan's approved answers (what it is, CIPF and CDIC protection, no minimum, the bonus, other providers), plus "the link opens Wealthsimple's sign-up page, and you choose the account there", in a fold that is one line when closed.
+- **Live earlier the same night (785d3a9, e4ffc63):**
+  - The next-step card sits inside five more guides, where each one tells the reader to use an RRSP or FHSA. The 2025 brackets guide has none.
+  - The phone results bar is a button (tap or Enter). It leads to the next step on the FHSA and RRSP calculators once a saving is shown, and to the answer elsewhere. It leaves before it can cover the answer or the card.
+  - FHSA eligibility: "at least 18 (19 where that is the age of majority) and 71 or younger on December 31 of the year you open it", in the deadline guide, the FHSA calculator and the province pages (each province page names its own age).
+  - Wealthsimple's referral terms re-read on 2026-12-07: unchanged.
+- **Reviews:** tax accuracy on every figure and claim (province example hand-checked in ON, QC and BC; guide deadlines; the band and the FHSA sentence, two wordings required and applied), design and QA on the guide cards, the phone bar and the province example, SEO on the links.
+- **Tests:** new browser tests in `e2e/next-step.spec.ts` (guide cards, the 2025 guide, FHSA age, the phone bar on each calculator, the province example, the guides' deadlines, the band, the FHSA sentence, the rates date and the links), 4 unit tests for the short links in `tests/hosting-headers.test.ts`. Before each push: 785d3a9/e4ffc63: 227 unit tests, browser suite 263 passed and 10 skipped; f42510f: 231 unit, 270 passed and 10 skipped (2 workers); 1fcf413: 231 unit, 272 passed and 10 skipped (2 workers).
+
+## 2026-12-07 (late): the contact address is contact@maplesavings.ca, and it forwards to the Gmail inbox
+- **Why:** the owner asked for an address on the site's own domain instead of a Gmail address.
+- **Site:** the footer, /about/, /privacy/ and /terms/ show contact@maplesavings.ca (`SITE.contactEmail` in `src/lib/site.ts`, and the two typed-in copies in `src/content/pages/terms.json`). No other text changed.
+- **Cloudflare (through the owner's Chrome):** Email Routing is on for maplesavings.ca, with contact.maplesavings@gmail.com as the destination (verified by the owner). The SPF record went from `v=spf1 -all` to Cloudflare's `v=spf1 include:_spf.mx.cloudflare.net ~all`; DMARC is unchanged. The rule contact@maplesavings.ca → contact.maplesavings@gmail.com is active; every other address on the domain is refused. The site change was pushed after the rule went live.
+- **Live and checked** (push 8b0accb..35d791b): the new address on every page, no Gmail address left on the 36 sitemap pages, no console errors; the owner's test email to contact@maplesavings.ca arrived in the Gmail inbox.
+
+## 2026-12-07 (late): v9, the next step sits under the answer, on every calculator and in three guides
+- **Why:** the owner asked for the changes most likely to get more referral clicks, found by looking first. A walk of the home page and every calculator at 390 and 1440 (METRICS, "v9") found that five of the eight calculators offered the Wealthsimple link only in the closing band, 1,000 to 1,950px below the end of the result on a phone, and that the FHSA, RRSP and province pages kept theirs 690 to 900px below it. Wealthsimple's own tax calculator puts its one button directly under the result (competitor read, same day).
+- **1. A next step under the answer on five calculators** (`src/components/NextStep.astro`): TFSA room, take-home pay, tax refund, capital gains, investment growth. One heading, one sentence about what an account does for that result, a link to the calculator that works it out, the button, and the referral sentence with "How the referral works" beside it. Placement `result_panel` (already in the visit log's dictionary: no analytics code changed).
+  - TFSA: shown only to an adult with room and no excess; up to 19 it says "once you can sign a contract" with the 18-or-19 note. The line inside the result now jumps to the card.
+  - Tax refund: hidden for 2024 and 2025 (a deposit made now can't change those years).
+- **2. FHSA, RRSP and the 13 province pages:** the existing next-step card moved from under the bracket chart and the insight cards to directly under the calculator. Position only. The button's double gap ("Open an FHSA  at Wealthsimple") is closed.
+- **3. Three guides** (/blog/rrsp-deadline/, /blog/fhsa-deadline/, /blog/rrsp-tax-refund/): a "No RRSP yet?" or "No FHSA yet?" card in the text, where the guide has just said the account must be open first. Placement `guide_body`. Guides had one button, about 78% of the way down.
+- **Reviews:** tax accuracy (first pass FAIL on five sentences: all reworded as it required; guide cards PASS), design (one P1: the take-home band said "each pay cheque" under a card saying the saving comes at tax time; fixed, with four P2/P3s), QA (ship with notes: nothing introduced).
+- **Wording the tax review set:** a deduction lowers tax "if you owe tax and have the room"; "An FHSA is only for first-time home buyers"; TFSA gains and growth "generally" aren't taxed; an RRSP or FHSA gives a deduction "instead" (RRSP withdrawals are taxed, FHSA withdrawals are tax-free only toward a first home). Two older closing bands got the same "generally".
+- **Tests:** `e2e/next-step.spec.ts` (the card's place, link, rel, placement and disclosure on each page; the TFSA states; the refund year; the guides).
+- **Not claimed:** any change in clicks. The visit log started on 2026-12-07; read it around 2026-12-21.
+
 ## 2026-12-07 (night): v8, the visit log rebuilt: 30 times the room, a health panel, and a dashboard that says what to look at
 - **Why:** the owner asked for the best analytics the site can have at $0: never lose data on a good day, show at a glance whether it is recording, and say what to change to get more referral clicks, without weakening privacy.
 - **Room:** a page view now costs about 4 database writes, not 30 to 60, so a day can hold about 24,000 page views, not 750 (METRICS). Near the limit the Worker keeps visits, calculator steps and referral clicks and leaves the click-by-click detail out; it never stops by surprise.

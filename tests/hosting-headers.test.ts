@@ -19,3 +19,45 @@ describe('hosting headers', () => {
     expect(astro?.headers).toContainEqual({ key: 'Cloudflare-CDN-Cache-Control', value: 'no-store' });
   });
 });
+
+// Short links for Instagram: /ig for the bio and /r/<film> for one film (MapleGrowth's requests of
+// 2026-12-02 and 2026-12-06). Only our own film ID travels, and it becomes the visit's utm_content.
+describe('short links', () => {
+  const redirects = (vercelConfig as unknown as { redirects: { source: string; destination: string; permanent: boolean }[] }).redirects;
+  // The first rule that matches wins, as on Vercel. A source is a path with one optional ":name(pattern)" part.
+  const follow = (path: string): string | undefined => {
+    for (const r of redirects) {
+      const m = /^(.*?):(\w+)\((.+)\)(\/?)$/.exec(r.source);
+      if (!m) { if (r.source === path) return r.destination; continue; }
+      const hit = new RegExp('^' + m[1] + '(' + m[3] + ')' + m[4] + '$').exec(path);
+      if (hit) return r.destination.replace(':' + m[2], hit[1]);
+    }
+    return undefined;
+  };
+  const TAGS = '?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=';
+
+  it('sends the bio link to the home page, tagged', () => {
+    for (const p of ['/ig', '/ig/']) expect(follow(p)).toBe('/' + TAGS + 'bio');
+  });
+
+  it('sends each film to its page, with the film as the tag', () => {
+    for (const end of ['', '/']) {
+      expect(follow('/r/v021' + end)).toBe('/' + TAGS + 'v021-link');
+      expect(follow('/r/v023' + end)).toBe('/take-home-pay/' + TAGS + 'v023-link');
+      expect(follow('/r/v029' + end)).toBe('/take-home-pay/' + TAGS + 'v029-link');
+      expect(follow('/r/v032' + end)).toBe('/investment-calculator/' + TAGS + 'v032-link');
+      expect(follow('/r/v999' + end)).toBe('/' + TAGS + 'v999-link');
+    }
+  });
+
+  it('redirects nothing that is not a film ID', () => {
+    for (const p of ['/r/', '/r/abc', '/r/v12', '/r/v1234', '/r/V021', '/r/v021/x', '/r/../admin', '/igx']) expect(follow(p)).toBeUndefined();
+  });
+
+  it('is permanent, stays on this site and ends on a page with a trailing slash', () => {
+    for (const r of redirects) {
+      expect(r.permanent).toBe(true);
+      expect(r.destination).toMatch(/^\/(take-home-pay\/|investment-calculator\/)?\?utm_source=instagram&/);
+    }
+  });
+});

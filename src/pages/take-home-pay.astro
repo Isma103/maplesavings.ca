@@ -4,7 +4,9 @@ import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import NextStep from '../components/NextStep.astro';
 import { PROVINCES, PROVINCE_NAMES, calculateTax } from '../lib/tax/engine';
+import { RATES_CHECKED } from '../lib/tax/params';
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 const ex = calculateTax({ year: 2026, province: 'ON', employmentIncome: 80000 });
 const exNet = 80000 - ex.incomeTax - ex.payroll.total;
@@ -78,13 +80,14 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
               <div class="sum-row"><dt>Income tax on your next dollar (marginal rate)</dt><dd data-t="marg">0%</dd></div>
             </dl>
           </details>
-          <p class="slip-fine">One employee with no other income, 2026 rates. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
+          <p class="slip-fine">One employee with no other income, from CRA and Revenu Québec 2026 rates, checked {RATES_CHECKED}. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
         </section>
       </div>
+      <NextStep title="Keep more of what you earn" button="Open a Wealthsimple account" more={{ href: '/rrsp-calculator/', label: 'See what a deposit would save you' }}>Money you put into an RRSP or FHSA comes off your taxable income, so you can pay less income tax for the year, if you owe tax and have the room. An FHSA is only for first-time home buyers. The saving usually comes back as a refund when you file, not on your pay cheque.</NextStep>
     </div>
   </section>
-  <section class="section sunk"><div class="wrap"><Faq items={faq} title="Take-home pay questions" more={[{ href: '/blog/marginal-tax-rate-explained/', label: 'Marginal tax rate, explained' }, { href: '/blog/tax-brackets-canada-2026/', label: 'Tax brackets for every province' }, { href: '/rrsp-calculator/', label: 'What an RRSP deposit saves' }]} /></div></section>
-  <CtaBand title="Keep more of each pay cheque" body="Moving part of your pay into an RRSP or FHSA lowers the tax you pay on it. Opening an account takes a few minutes." />
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title="Take-home pay questions" more={[{ href: '/blog/marginal-tax-rate-explained/', label: 'Marginal tax rate, explained' }, { href: '/blog/tax-brackets-canada-2026/', label: 'Tax brackets for every province' }, { href: '/rrsp-calculator/', label: 'What an RRSP deposit saves' }, { href: '/blog/how-to-reduce-taxes-canada/', label: 'How to reduce your income tax' }, { href: '/investment-calculator/', label: 'See what regular savings could grow to' }]} /></div></section>
+  <CtaBand title="Pay less tax on what you earn" body="Moving part of your pay into an RRSP or FHSA lowers the tax you pay on it. Opening an account takes a few minutes." />
 </Base>
 
 <script>

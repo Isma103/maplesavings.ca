@@ -2,6 +2,46 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-08 (v10): four decisions on the paths to the next step
+
+**1. The phone results bar leads to the answer unless the next step is about the bar's own figure.**
+- **Context:** the brief asked that the tappable phone bar "jump to the next step". On take-home pay and the refund page the bar shows a result (pay, a refund) and the card below is a general "a deposit can lower your tax".
+- **Decision:** it says "Next step" and jumps to the card only on the FHSA and RRSP calculators once a saving is shown; everywhere else it says "See the answer" and lands on the worked sum.
+- **Why:** the design review found that skipping the worked answer to land on a sales card read as a funnel, which breaks the honest-conversion rule; the card is one short scroll below the answer anyway.
+- **Revisit when:** the visit log shows (around 2026-12-21, not a hint) that phone visitors who tap the bar rarely reach the card.
+
+**2. Province pages work an example saving until a contribution is typed.**
+- **Context:** the province pages are the best-ranking pages; their card only said "open the account". The answer panel shows no saving until an amount is typed.
+- **Decision:** the card's heading becomes "Example: $5,000 into an RRSP would…" ($5,000 at $50,000 of income or more, $2,000 from $20,000, no example below $20,000; never more than a limit the visitor gave), from the engine at the income on screen, with "It needs $5,000 of RRSP room" and what can leave less, and "Try your own amount" before the button. Titles, headings, intro text and the HTML crawlers get are unchanged.
+- **Why:** a figure at the visitor's own income explains what the account does; labelling it an example and conditional on room keeps it honest. Tax review hand-checked three provinces.
+- **Revisit when:** the January tax-year update (the example follows the engine's year) or if the visit log shows the card is skipped on province pages.
+
+**3. Short links are permanent, so a film's page is fixed once its link is out.**
+- **Context:** MapleGrowth asked for `/ig` and `/r/<film>` as permanent redirects carrying four `utm_` tags (2026-12-02, 2026-12-06).
+- **Decision:** `vercel.json` redirects, 308. Only a lowercase `v` and three digits is a film; listed films go to their page, other IDs to `/`; nothing else under `/r/` redirects. Vercel adds the trailing slash first, so each link is two permanent hops; the tags arrive intact and `fbclid` is passed through.
+- **Why:** browsers cache permanent redirects, so changing an existing film's page later would not reach everyone. MapleGrowth uses a new ID instead (said in the reply, `MapleGrowth/handoffs/from-maplesavings/2026-12-08-short-links.md`). Only our own film ID travels in the URL.
+- **Revisit when:** MapleGrowth needs a film's page changed after sharing (switch that rule to temporary), or the hosting move.
+
+**4. The default closing band says which accounts give the deduction.**
+- **Context:** the band on province pages and guides asked "Ready to put the deduction to work?" and offered a TFSA, which gives none.
+- **Decision:** the body says RRSP and FHSA deposits can come off taxable income and a TFSA's growth is generally not taxed; the "opening is free" sentence goes because the fine print beside the button says it. The title and the button stay, as the v9 decision on the closing band asks.
+- **Revisit when:** the visit log answers the v9 open point (which of the card and the band is clicked).
+
+## 2026-12-07 (late): contact@maplesavings.ca forwards to the existing Gmail inbox through Cloudflare Email Routing
+
+- **Context:** the owner asked for contact@maplesavings.ca, receiving only, at $0. The domain had no MX records and the "sends no mail" set: `v=spf1 -all`, DMARC `p=reject` (strict alignment) and an empty wildcard DKIM key.
+- **Decision:** Cloudflare Email Routing forwards contact@ to contact.maplesavings@gmail.com (the inbox the site already showed; the owner chose it over the brief's maplesavings@gmail.com). The one SPF record is now Cloudflare's exact value, `v=spf1 include:_spf.mx.cloudflare.net ~all` (owner's choice, 2026-12-07). DMARC and the wildcard DKIM record stay.
+- **Why:** a domain may hold only one SPF record, and Cloudflare's onboarding adds its own only when none exists, so the old one had to change. `~all` is the value Cloudflare checks for; DMARC `p=reject` with strict alignment still makes receivers refuse mail that claims to be from @maplesavings.ca, so spoofing protection does not weaken. The wildcard DKIM record does not interfere: Cloudflare's key sits at the specific name `cf2024-1._domainkey`, which takes precedence.
+- **Order:** the site change is pushed only after the routing rule exists (the rule needs a verified destination), so the site never shows an address that bounces.
+- **Revisit when:** the site needs to send mail as @maplesavings.ca (the SPF record and DMARC then need that sender), or the owner moves to a mailbox provider (Email Routing must be disabled first; it owns the MX records).
+
+## 2026-12-07 (v9): One next step directly under every calculator's answer; the closing band stays
+Context: five calculators had the referral link only in the closing band, after the FAQ; three had it under the bracket chart. The visit log has one day of data, so this is judged by review, not by clicks.
+Decision: the next step is the first thing after the calculator on all eight, and three guides carry one in the text where they say the account must be open. Each card says what an account does for the result just shown, offers our own calculator first, and keeps the referral sentence beside the button. It reuses the placements `result_panel` and `guide_body`, so the visit log compares it with the closing band without a dictionary change. The TFSA card follows the result's own rule (an adult with room), and the refund card shows only for the current tax year.
+Why: a visitor who has their answer shouldn't have to pass a FAQ to find what to do with it; the seller's own calculator (Wealthsimple) does the same. Rejected: the visitor's figure in the five new buttons (they aren't savings calculators: a take-home figure isn't a reason to open an account); a sticky button on phones (reads as an ad, and the peek pill is already there); repeating the block a third time, as growsimple.ca does.
+Open point from the design review, not done: with the card above it, the closing band on those pages repeats the same button one FAQ later. Leave both until the visit log shows which is clicked ("buttons seen but not clicked"), then point the weaker one at the plan.
+Revisit: around 2026-12-21 with the visit log's placement report.
+
 ## 2026-12-07 (v8): The visit log stores a row a page view, reads from daily totals, and tells the owner what to look at
 
 The owner asked (brief of 2026-12-07) for the best analytics the site can have at $0, working alone. What was decided, and why:
