@@ -396,9 +396,19 @@ test('no beginner is greeted by a $0 headline, and flexible money is not steered
   // A taxpayer with a flexible goal sees the RRSP only as a closed side question
   await say(page, '#s-income', '60,000');
   await page.locator('#s-goal').selectOption('flex');
-  const fold = page.locator('[data-s="extras"] details.extra-fold');
-  await expect(fold.locator('summary')).toHaveText('Could an RRSP lower my tax?');
+  const folds = page.locator('[data-s="extras"] details.extra-fold');
+  const fold = folds.filter({ hasText: 'Could an RRSP lower my tax?' });
+  await expect(fold).toHaveCount(1);
   await expect(fold).not.toHaveAttribute('open', '');
+  // v11: and, last and closed too, whether a first home is possible: FHSA room starts only once it's opened
+  await expect(folds.last().locator('summary')).toHaveText('Might you buy your first home one day?');
+  await expect(folds.last()).not.toHaveAttribute('open', '');
+  await folds.last().locator('summary').click();
+  await expect(folds.last()).toContainText(/Open one (by December 31, 2026 and 2026|in 2027 and 2027)’s room is yours\./); // the date decides which
+  await expect(folds.last().locator('a[href="/fhsa-calculator/"]')).toBeVisible();
+  // A first-home goal doesn't ask it: the plan itself is about the FHSA
+  await page.locator('#s-goal').selectOption('home');
+  await expect(page.locator('[data-s="extras"]')).not.toContainText('Might you buy your first home one day?');
 });
 
 test('a saver who is not 18 yet is not told to open a TFSA or put money in now', async ({ page }) => {
