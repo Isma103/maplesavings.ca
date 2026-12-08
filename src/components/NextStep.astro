@@ -24,13 +24,15 @@ const { title, button, more, startHidden = false, guide = false } = Astro.props;
   .next-step[hidden] { display: none; }
   /* Inside a guide: one column, and the guide's own heading and link rules must not restyle the card */
   .next-step.in-guide { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-block: 2em; }
-  .next-step.in-guide h2 { margin-top: 0; }
+  .next-step.in-guide h2 { margin-top: 0; font-size: var(--fs-lg); }
+  .next-step.in-guide .next-more { font-size: var(--fs-base); }
+  .next-step.in-guide .next-side { margin-top: var(--s2); }
   .next-step .next-side .btn { color: var(--btn-ink); }
   .next-step.in-guide .next-side a:not(.btn) { color: inherit; }
   h2 { font-size: var(--fs-xl); margin-bottom: var(--s2); }
   .next-note { margin-top: var(--s2); }
   .next-more { margin-top: var(--s3); font-weight: 600; font-size: var(--fs-sm); }
-  .next-more a { display: inline-block; padding-block: 0.6rem; }
+  .next-more a { display: inline-block; padding-block: 0.7rem; }
   .next-side { display: grid; gap: var(--s3); justify-items: start; }
   .next-step .next-side p.small, .next-step p.muted { color: var(--ink-2); }
   @media (max-width: 900px) {

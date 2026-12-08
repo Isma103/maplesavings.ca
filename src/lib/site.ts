@@ -19,7 +19,7 @@ export const REFERRAL = {
   fundingDays: 30,
   holdDays: 180,
   termsUrl: 'https://help.wealthsimple.com/hc/en-ca/articles/19646567019035-Wealthsimple-Referral-Bonus-Promotion-2026',
-  termsChecked: 'December 2, 2026',
+  termsChecked: 'December 7, 2026',
 };
 
 /** One-line referral terms shown under every referral button. Source: REFERRAL.termsUrl. */

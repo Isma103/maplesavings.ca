@@ -7,11 +7,11 @@
 // Dates were set on 2026-12-02 from the last commit that changed each page's source.
 
 /** Every province and territory page is one template fed by the tax engine. */
-export const PROVINCE_PAGES_UPDATED = '2026-12-02';
+export const PROVINCE_PAGES_UPDATED = '2026-12-07';
 
 export const UPDATED: Record<string, string> = {
   '/': '2026-12-02',
-  '/fhsa-calculator/': '2026-12-02',
+  '/fhsa-calculator/': '2026-12-07',
   '/rrsp-calculator/': '2026-12-02',
   '/tfsa-calculator/': '2026-12-07',
   '/take-home-pay/': '2026-12-07',
@@ -22,12 +22,12 @@ export const UPDATED: Record<string, string> = {
   '/blog/fhsa-deadline/': '2026-12-07',
   '/blog/rrsp-deadline/': '2026-12-07',
   '/blog/rrsp-tax-refund/': '2026-12-07',
-  '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-02',
+  '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-07',
   '/blog/tax-brackets-canada-2025/': '2026-12-01',
-  '/blog/tax-brackets-canada-2026/': '2026-12-01',
+  '/blog/tax-brackets-canada-2026/': '2026-12-07',
   '/about/': '2026-12-01',
   '/methodology/': '2026-12-01',
-  '/disclosure/': '2026-12-01',
+  '/disclosure/': '2026-12-07',
   '/privacy/': '2026-12-07',
   '/terms/': '2026-12-02',
 };

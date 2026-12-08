@@ -36,12 +36,14 @@ const save5k = deductionSavings({ year: 2026, province: code, employmentIncome: 
 const prep = code === 'NT' || code === 'YT' ? 'in the' : 'in';
 const where = `${prep} ${name}`;
 
+// An FHSA is a contract: the minimum age is 18, or 19 where that is the age of majority
+const majority = ['BC', 'NB', 'NL', 'NS', 'NT', 'NU', 'YT'].includes(code) ? 19 : 18;
 const faq = [
   { q: `What are the ${name} tax brackets for 2026?`, a: `<p>${bracketRows.map((r) => `${r.range}: ${pct(r.rate)}`).join('; ')}. These are added to the federal rates of 14% to 33%.</p>` },
   { q: `What is the marginal tax rate at $75,000 ${where}?`, a: `<p>On $75,000 of employment income in 2026, the combined federal and ${code === 'NT' || code === 'NU' || code === 'YT' ? 'territorial' : 'provincial'} marginal rate is <strong>${pct(at75.marginal)}</strong>. Your total income tax is about ${money(at75.tax)}, an average rate of ${pct(at75.avg, 1)}.</p>` },
   { q: `How much does a $5,000 RRSP contribution save ${where}?`, a: `<p>At $75,000 of employment income it lowers your 2026 tax by about <strong>${money(save5k)}</strong>. Use the calculator above for your own income: the saving depends on which bracket the deduction comes out of.</p>` },
   { q: `What is the top marginal tax rate ${where}?`, a: `<p>The top combined rate for 2026 is <strong>${pct(top)}</strong> on ordinary income such as salary and interest.</p>` },
-  { q: `Can I open an FHSA ${where}?`, a: '<p>Yes. The FHSA is a federal account available in every province and territory. If you are a Canadian resident aged 18 or older and haven’t lived, this year or in the previous four calendar years, in a home owned by you or your current spouse or common-law partner, you can contribute $8,000 a year, up to $40,000, and deduct it from your income.</p>' },
+  { q: `Can I open an FHSA ${where}?`, a: `<p>Yes. The FHSA is a federal account available in every province and territory. If you are a Canadian resident, at least ${majority}${majority === 19 ? ` (the age of majority ${where})` : ''} when you open it and 71 or younger on December 31 of that year, and haven’t lived, this year or in the previous four calendar years, in a home owned by you or your current spouse or common-law partner, you can contribute $8,000 a year, up to $40,000, and deduct it from your income.</p>` },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 const crumbs = [{ href: '/', label: 'Home' }, { label: name }];

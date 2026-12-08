@@ -3,6 +3,7 @@
 // Evergreen URL: at each tax-year update the years and figures move with PARAMS / PUBLISHED_2027.
 // Sentences that ask for a deposit by a date have a version for after it (DECISIONS, "Wording tied to a date").
 import Article from '../../layouts/Article.astro';
+import NextStep from '../../components/NextStep.astro';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from '../../lib/tax/params';
 import { TFSA_LIMITS, TFSA_FIRST_YEAR, sumLimits } from '../../lib/tfsa';
 import { dayAfter, pick, type DatedText } from '../../lib/dated';
@@ -82,5 +83,8 @@ const faq = [
 
   <h2>Which limit matters to you?</h2>
   <p>Most people starting out are nowhere near any of these limits, so the better question is which account to use first. Saving for a first home: usually the FHSA. Saving for retirement on a good income: the RRSP. Saving for anything else, or on a lower income: the TFSA.</p>
+
+  <NextStep guide title="Open the account that fits" button="Open a Wealthsimple account" more={{ href: '/rrsp-calculator/', label: 'See what a deposit would save you' }}>Whichever account fits, it has to be open before money can go in, and FHSA room only starts the year you open your first one. An FHSA is only for first-time home buyers.</NextStep>
+
   <p class="small muted">Sources: Canada Revenue Agency, “MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE”, “The TFSA dollar limit” and “First Home Savings Account (FHSA)”, checked December 2026. This page is general information, not tax advice.</p>
 </Article>

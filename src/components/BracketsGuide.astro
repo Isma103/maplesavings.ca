@@ -4,6 +4,8 @@ import { BRACKETS } from '../lib/tax/brackets';
 import { PROVINCES, PROVINCE_NAMES, marginalRate, bracketTax, deductionSavings } from '../lib/tax/engine';
 import { PARAMS, type Year } from '../lib/tax/params';
 import { PROVINCE_SLUGS } from '../lib/site';
+import NextStep from './NextStep.astro';
+import { CURRENT_YEAR } from '../lib/tax/params';
 interface Props { year: Year }
 const { year } = Astro.props;
 const prev = (year - 1) as Year;
@@ -66,4 +68,5 @@ const onSave = deductionSavings({ year, province: 'ON', employmentIncome: 120000
 
 <h2>How RRSP and FHSA contributions use the brackets</h2>
 <p>A deduction comes off the top of your income, where your rate is highest. In Ontario, someone earning $120,000 in {year} who contributes $10,000 to an RRSP saves about <strong>{money(onSave)}</strong> in tax, because those dollars come out of the highest federal and Ontario bands you reach. <a href="/#plan">Run your own numbers</a>.</p>
+{year === CURRENT_YEAR && <NextStep guide title="No RRSP or FHSA yet?" button="Open a Wealthsimple account" more={{ href: '/rrsp-calculator/', label: 'See what a deposit would save you' }}>The deduction only exists once the money is in an RRSP or FHSA, and it only lowers your tax if your income is high enough to pay income tax and you have the room. An FHSA is only for first-time home buyers.</NextStep>}
 {year === 2025 ? <p><strong>Filing for 2026?</strong> See the <a href="/blog/tax-brackets-canada-2026/">2026 tax brackets</a>.</p> : <p>Looking for last year? See the <a href="/blog/tax-brackets-canada-2025/">2025 tax brackets</a>.</p>}
