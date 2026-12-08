@@ -10,7 +10,7 @@ describe('referral code', () => {
   it('is explained with the 7-day rule wherever it is offered for the app', () => {
     const app = WEALTHSIMPLE_FAQ.find((f) => f.q === 'Can I sign up in the Wealthsimple app instead?');
     expect(app?.a).toContain(REFERRAL_CODE);
-    expect(app?.a).toContain('within 7 days');
+    expect(app?.a).toContain('before your first deposit or within 7 days after it');
     expect(REFERRAL_CONDITIONS.join(' ')).toContain('when you enter the code in the app');
   });
 });

@@ -351,16 +351,19 @@ for (const path of ['/', '/take-home-pay/', '/fhsa-calculator/', '/ontario/', '/
     expect(code).toMatch(/^[A-Z0-9]{6}$/);
     await expect(area.locator('.ref-code')).toHaveText(code);
     await expect(area.locator('.ref-app')).toContainText('Signing up in the Wealthsimple app instead?');
+    // In the app's own order (Wealthsimple, "Confirm your referral"), with when it can still be entered
+    await expect(area.locator('.ref-app')).toContainText('(gift icon, Invite friends, Enter referral code), before your first deposit or within 7 days after it.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
 
 test('the disclosure page and the Wealthsimple questions explain when the code can be entered', async ({ page }) => {
   await page.goto('/disclosure/');
-  await expect(page.locator('main')).toContainText('in the Wealthsimple app before their first deposit or within 7 days of it');
+  await expect(page.locator('main')).toContainText('in the Wealthsimple app before their first deposit or within 7 days after it');
   await page.goto('/take-home-pay/');
   const fold = page.locator('[data-next-step] details.ws-q');
   await fold.locator('summary').click();
   await expect(fold).toContainText('Can I sign up in the Wealthsimple app instead?');
-  await expect(fold).toContainText('within 7 days of it');
+  await expect(fold).toContainText('before your first deposit or within 7 days after it');
+  await expect(fold).toContainText('ask Wealthsimple’s support');
 });
