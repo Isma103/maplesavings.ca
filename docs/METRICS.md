@@ -51,6 +51,9 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - The cause of the LCP change: every page's styles are now inline (`inlineStylesheets: 'always'`), so 4 to 6 small files no longer hold up the first paint. A test with the page-head fade-in switched off changed nothing (2,851 vs 2,852 ms, 3,002 vs 3,002), so it stays.
 - **Production baseline, the same day before the batch** (Lighthouse, same settings, through Cloudflare): performance 89 to 94, LCP 2.8 to 3.4 s, accessibility and SEO 100 on all 8 pages, best practices 100 except the home page, 82: Cloudflare's challenge script (Bot Fight Mode) calls a deprecated browser API. The same script sets `cf_clearance` on every first visit (3 of 3 fresh visits) and costs 3 requests, about 19 KB, a page. Both go when Bot Fight Mode is off (owner's switch: PROGRESS).
 
+- **Production after the deploy (c5bf8f5): inconclusive.** The rerun was stopped by Claude Code because the machine ran low on memory; the 2 runs that finished (home page) had Lighthouse's CPU benchmark at 1,544 and 1,783 against 2,670 to 2,798 before, so blocking time (495 and 1,288 ms against 37 to 78) and the scores are not comparable. Their LCP, which depends mostly on the network, was 3,074 and 3,122 ms against 3,289 to 3,778 before: in the expected direction, not a finding. Rerun `node .scratch/lh.mjs after https://maplesavings.ca` in the v10 worktree on an idle machine.
+- **Search Console, URL inspection, 2026-12-08:** /rrsp-calculator/ is now indexed (it was unknown to Google on 2026-12-02); /tfsa-calculator/ is indexed, and a recrawl was requested after its 2026 & 2027 title went live.
+
 ## v6 versus v5 (2026-12-02; production 5233be8 versus a local build of the v6 branch, same script, 390x844, Chromium)
 Where the answer's first pixel sits on the page (lower is better: 844 is one phone screen), from `.scratch/measure-calc.mjs`:
 
