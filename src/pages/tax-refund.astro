@@ -6,6 +6,7 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
+import { RATES_CHECKED } from '../lib/tax/params';
 const money = (label: string, id: string, hint = '', ph = '0') => ({ label, id, hint, ph });
 // Named after what people recognise on their slips; the hint says what is inside while the fold is closed
 const groups = [
@@ -112,7 +113,7 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
               <div class="sum-row"><dt>Tax on your next dollar (marginal rate)</dt><dd data-o="marg">0%</dd></div>
             </dl>
           </details>
-          <p class="slip-fine">An estimate for one person filing alone. Your numbers stay on this device. <a href="/methodology/">What’s included, and what isn’t</a></p>
+          <p class="slip-fine">An estimate for one person filing alone, from CRA and Revenu Québec rates checked {RATES_CHECKED}. Your numbers stay on this device. <a href="/methodology/">What’s included, and what isn’t</a></p>
         </section>
       </div>
       <NextStep title="A deposit can lower your tax" button="Open a Wealthsimple account" more={{ href: '/rrsp-calculator/', label: 'See what a deposit would save you' }}>RRSP and FHSA deposits are deductions: they can lower the tax you owe, which raises a refund or shrinks a balance, if you owe tax, have the room and deposit before that year’s deadline. An FHSA is only for first-time home buyers. The account has to be open before you can put money in.</NextStep>

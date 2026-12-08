@@ -2,6 +2,7 @@
 import { type Province } from '../lib/tax/engine';
 import { REFERRAL, REFERRAL_LEAD } from '../lib/site';
 import SavingsField from './SavingsField.astro';
+import { RATES_CHECKED } from '../lib/tax/params';
 
 interface Props {
   province?: Province;
@@ -95,7 +96,7 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
       <button type="button" class="share-btn" data-share>Copy a link to this scenario</button>
       </div>
       </details>
-      <p class="slip-fine">An estimate from CRA and Revenu Québec <span data-out="dataYear">2026</span> rates, checked December 1, 2026. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
+      <p class="slip-fine">An estimate from CRA and Revenu Québec <span data-out="dataYear">2026</span> rates, checked {RATES_CHECKED}. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
     </section>
   </div>
 

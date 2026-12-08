@@ -269,3 +269,22 @@ test('the two account guides state the FHSA rule, not a date still to come', asy
   await expect(a).not.toContainText('must be made by December 31, 2026');
   await expect(a).not.toContainText('Adult Canadian residents');
 });
+
+// v10: the closing band no longer offers a TFSA as a deduction; province pages say an FHSA deposit saves
+// the same as the RRSP column; every tax result says when its rates were checked; the "more" lists link onward
+test('closing band, FHSA line, rates date and onward links say what is true', async ({ request }) => {
+  const get = async (p: string) => (await request.get(p)).text();
+  const on = await get('/ontario/');
+  expect(on).toContain('A TFSA gives no deduction, but what it earns is generally not taxed in Canada');
+  expect(on).not.toContain('Open an RRSP, FHSA or TFSA online');
+  expect(on).toContain('$1,000 into an FHSA you deduct for 2026 saves the same as the “$1,000 RRSP saves” column');
+  expect(on).toContain('up to $8,000 a year and $40,000 in total');
+  expect(on).toContain('Saving for a first home? FHSA calculator');
+  expect(on).toContain('href="/blog/marginal-tax-rate-explained/"');
+  for (const p of ['/take-home-pay/', '/tax-refund/', '/capital-gains/', '/rrsp-calculator/']) {
+    expect(await get(p), p).toContain('checked December 1, 2026');
+  }
+  expect(await get('/investment-calculator/')).toContain('Capital gains tax outside a TFSA or RRSP');
+  expect(await get('/take-home-pay/')).toContain('See what regular savings could grow to');
+  expect(await get('/fhsa-calculator/')).toContain('Not sure the FHSA comes first? Make a plan');
+});

@@ -6,7 +6,7 @@ import { pick, type DatedText } from '../lib/dated';
 interface Props { title?: string | DatedText[]; body?: string | DatedText[]; gated?: boolean }
 const {
   title = 'Ready to put the deduction to work?',
-  body = 'Open an RRSP, FHSA or TFSA online in a few minutes. Opening an account at Wealthsimple is free, and you can hold cash or invest inside it.',
+  body = 'Open an RRSP or FHSA online in a few minutes, and what you put in can come off your taxable income. A TFSA gives no deduction, but what it earns is generally not taxed in Canada, even when you take it out.',
   gated = false,
 } = Astro.props;
 const now = (v: string | DatedText[]) => (Array.isArray(v) ? pick(v)?.text ?? v[v.length - 1].text : v);
