@@ -10,10 +10,10 @@
 export const PROVINCE_PAGES_UPDATED = '2026-12-08';
 
 export const UPDATED: Record<string, string> = {
-  '/': '2026-12-02',
+  '/': '2026-12-08',
   '/fhsa-calculator/': '2026-12-07',
   '/rrsp-calculator/': '2026-12-02',
-  '/tfsa-calculator/': '2026-12-07',
+  '/tfsa-calculator/': '2026-12-08',
   '/take-home-pay/': '2026-12-07',
   '/tax-refund/': '2026-12-07',
   '/capital-gains/': '2026-12-07',
@@ -25,9 +25,9 @@ export const UPDATED: Record<string, string> = {
   '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-07',
   '/blog/tax-brackets-canada-2025/': '2026-12-01',
   '/blog/tax-brackets-canada-2026/': '2026-12-07',
-  '/about/': '2026-12-01',
+  '/about/': '2026-12-08',
   '/methodology/': '2026-12-01',
-  '/disclosure/': '2026-12-07',
+  '/disclosure/': '2026-12-08',
   '/privacy/': '2026-12-07',
   '/terms/': '2026-12-02',
 };

@@ -46,7 +46,7 @@ const onSave = deductionSavings({ year, province: 'ON', employmentIncome: 120000
   <>
     <h2>What changed from {prev} to {year}</h2>
     <div class="table-wrap" tabindex="0" role="region" aria-label={`What changed from ${prev} to ${year}`}><table>
-      <thead><tr><th scope="col"></th><th scope="col" class="r">{prev}</th><th scope="col" class="r">{year}</th></tr></thead>
+      <thead><tr><th scope="col"><span class="visually-hidden">What changed</span></th><th scope="col" class="r">{prev}</th><th scope="col" class="r">{year}</th></tr></thead>
       <tbody>
         <tr><td>Lowest federal rate</td><td class="r">{pct(fedPrev.brackets[0][1])}</td><td class="r">{pct(fed.brackets[0][1])}</td></tr>
         {fed.brackets.slice(1).map(([lo], i) => <tr><td>Bracket {i + 2} starts at</td><td class="r">{money(fedPrev.brackets[i + 1][0])}</td><td class="r">{money(lo)}</td></tr>)}

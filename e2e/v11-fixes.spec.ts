@@ -114,3 +114,43 @@ test('the "Forget it" button has a 44px tap area', async ({ page }) => {
   await forget.click();
   await expect(page.locator('#f-withheld')).toHaveValue('14,000');
 });
+
+// v11 (measured): every province page links to the TFSA and capital gains calculators; three guides
+// link to the TFSA calculator from words they already had
+test('the TFSA and capital gains calculators are linked from the province pages and the guides', async ({ page }) => {
+  await page.goto('/ontario/');
+  await expect(page.locator('.faq-more a[href="/tfsa-calculator/"]')).toHaveText('TFSA room calculator');
+  await expect(page.locator('main a[href="/capital-gains/"]')).toContainText('capital gains calculator');
+  await expect(page.locator('main')).toContainText('estimates the tax on the gain in Ontario');
+  for (const [path, words] of [['/blog/how-to-reduce-taxes-canada/', 'unused room from earlier years'], ['/blog/rrsp-deadline/', 'A TFSA can be the better start'], ['/blog/rrsp-tax-refund/', 'start with a TFSA']]) {
+    await page.goto(path);
+    await expect(page.locator('main a[href="/tfsa-calculator/"]', { hasText: words }), path).toHaveCount(1);
+  }
+});
+
+// v11 (axe, every rule): a table that can scroll is a labelled region the keyboard can reach
+test('every table that can scroll can take keyboard focus and has a name', async ({ page }) => {
+  for (const path of ['/blog/how-to-reduce-taxes-canada/', '/blog/marginal-tax-rate-explained/', '/blog/rrsp-vs-fhsa/', '/blog/tax-brackets-canada-2026/']) {
+    await page.goto(path);
+    const wraps = page.locator('.table-wrap');
+    const n = await wraps.count();
+    expect(n, path).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      await expect(wraps.nth(i), path).toHaveAttribute('tabindex', '0');
+      await expect(wraps.nth(i), path).toHaveAttribute('aria-label', /\S/);
+    }
+  }
+});
+
+// v11: every guide tells search engines when it was first published (from git: 06041e1, b0b513d, and the 2026-12-02 guides)
+test('every guide has a datePublished no later than its dateModified', async ({ page }) => {
+  await page.goto('/blog/');
+  const guides = await page.locator('main a[href^="/blog/"]').evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')))].filter((h) => h !== '/blog/'));
+  expect(guides.length).toBeGreaterThanOrEqual(9);
+  for (const g of guides) {
+    await page.goto(g!);
+    const art = await page.locator('script[type="application/ld+json"]').evaluateAll((ss) => ss.flatMap((s) => { const j = JSON.parse(s.textContent!); return Array.isArray(j) ? j : [j]; }).find((o) => o['@type'] === 'Article'));
+    expect(art?.datePublished, g!).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(art.datePublished <= art.dateModified, g!).toBe(true);
+  }
+});

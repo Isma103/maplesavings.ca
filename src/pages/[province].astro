@@ -100,11 +100,11 @@ const titleName = code === 'NL' ? 'Newfoundland' : name.replace(' and ', ' & ');
       <h2>What’s specific to {name}</h2>
       <p>{note.intro}</p>
       <ul class="notes">{note.notes.map((n) => <li>{n}</li>)}</ul>
-      <p class="small muted">Want the full picture, including CPP or QPP and EI? Try the <a href="/take-home-pay/">take-home pay calculator</a> or the <a href="/tax-refund/">tax refund estimator</a>.</p>
+      <p class="small muted">Want the full picture, including CPP or QPP and EI? Try the <a href="/take-home-pay/">take-home pay calculator</a> or the <a href="/tax-refund/">tax refund estimator</a>. Sold investments outside a TFSA, RRSP or FHSA? The <a href="/capital-gains/">capital gains calculator</a> estimates the tax on the gain {where}.</p>
     </div>
   </section>
 
-  <section class="section sunk"><div class="wrap"><Faq items={faq} title={`${name} tax questions`} more={[{ href: '/take-home-pay/', label: 'Take-home pay after tax' }, { href: '/blog/tax-brackets-canada-2026/', label: '2026 tax brackets for every province' }, { href: '/rrsp-calculator/', label: 'RRSP calculator' }, { href: '/fhsa-calculator/', label: 'Saving for a first home? FHSA calculator' }, { href: '/blog/marginal-tax-rate-explained/', label: 'Marginal tax rate, explained' }]} /></div></section>
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title={`${name} tax questions`} more={[{ href: '/take-home-pay/', label: 'Take-home pay after tax' }, { href: '/blog/tax-brackets-canada-2026/', label: '2026 tax brackets for every province' }, { href: '/rrsp-calculator/', label: 'RRSP calculator' }, { href: '/fhsa-calculator/', label: 'Saving for a first home? FHSA calculator' }, { href: '/tfsa-calculator/', label: 'TFSA room calculator' }, { href: '/blog/marginal-tax-rate-explained/', label: 'Marginal tax rate, explained' }]} /></div></section>
 
   <section class="section-tight others">
     <div class="wrap">

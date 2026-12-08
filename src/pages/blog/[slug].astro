@@ -1,7 +1,7 @@
 ---
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
-const files = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: { title: string; description: string; h1: string; crumb?: string; updated?: string; body: string; faq: { q: string; a: string }[] } }>;
+const files = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: { title: string; description: string; h1: string; crumb?: string; updated?: string; published?: string; body: string; faq: { q: string; a: string }[] } }>;
 const SKIP = ['tax-brackets-canada-2025'];
 export function getStaticPaths() {
   const all = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: unknown }>;
@@ -30,7 +30,7 @@ const [before, after] = page.body.includes(MARK) ? page.body.split(MARK) : [page
 if (step && !after) throw new Error(`${slug}: a next step is written for this guide but its body has no ${MARK}`);
 if (!step && after) throw new Error(`${slug}: the body has ${MARK} but no next step is written for it`);
 ---
-<Article title={title} description={page.description} h1={page.h1} eyebrow={page.crumb} path={`/blog/${slug}/`} faq={page.faq} updated={page.updated}>
+<Article title={title} description={page.description} h1={page.h1} eyebrow={page.crumb} path={`/blog/${slug}/`} faq={page.faq} updated={page.updated} published={page.published}>
   <Fragment set:html={before} />
   {step && <NextStep guide title="No RRSP or FHSA yet?" button="Open a Wealthsimple account" more={step.more}>{step.text}</NextStep>}
   {step && <Fragment set:html={after} />}
