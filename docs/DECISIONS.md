@@ -2,6 +2,13 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-07 (v9): One next step directly under every calculator's answer; the closing band stays
+Context: five calculators had the referral link only in the closing band, after the FAQ; three had it under the bracket chart. The visit log has one day of data, so this is judged by review, not by clicks.
+Decision: the next step is the first thing after the calculator on all eight, and three guides carry one in the text where they say the account must be open. Each card says what an account does for the result just shown, offers our own calculator first, and keeps the referral sentence beside the button. It reuses the placements `result_panel` and `guide_body`, so the visit log compares it with the closing band without a dictionary change. The TFSA card follows the result's own rule (an adult with room), and the refund card shows only for the current tax year.
+Why: a visitor who has their answer shouldn't have to pass a FAQ to find what to do with it; the seller's own calculator (Wealthsimple) does the same. Rejected: the visitor's figure in the five new buttons (they aren't savings calculators: a take-home figure isn't a reason to open an account); a sticky button on phones (reads as an ad, and the peek pill is already there); repeating the block a third time, as growsimple.ca does.
+Open point from the design review, not done: with the card above it, the closing band on those pages repeats the same button one FAQ later. Leave both until the visit log shows which is clicked ("buttons seen but not clicked"), then point the weaker one at the plan.
+Revisit: around 2026-12-21 with the visit log's placement report.
+
 ## 2026-12-07 (v8): The visit log stores a row a page view, reads from daily totals, and tells the owner what to look at
 
 The owner asked (brief of 2026-12-07) for the best analytics the site can have at $0, working alone. What was decided, and why:

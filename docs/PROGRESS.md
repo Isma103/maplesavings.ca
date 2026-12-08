@@ -2,6 +2,15 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
+## v9: the next step under every answer (LIVE on 2026-12-07; changes 1 and 2 at c6169de, change 3 in the commit after it)
+The owner's brief: find the improvements most likely to get more referral clicks, rank them, ship the top three. Worktree `../maplesavings-conversion` (branch `conversion-v9`, pushed with `git push origin HEAD:main`). What and why: CHANGELOG (v9), DECISIONS (v9), METRICS ("v9").
+- **Shipped:** (1) a next-step card under the answer on the five calculators that had none; (2) the FHSA, RRSP and province card moved directly under the calculator; (3) a "No RRSP yet?" / "No FHSA yet?" card inside three guides.
+- **Reviews:** tax accuracy (required rewordings applied; guide cards pass), design (P1 and P2s applied), QA (ship with notes, nothing introduced).
+- **Gates:** `npm run verify` exit 0 before each push. The full browser suite on a busy machine: 233 passed, 3 failed under load (a timeout, a dropped local connection, a layout-shift reading on /about/); each passed when rerun alone.
+- **Production after the first push:** 11 URLs 200; the card on the five pages; every invite link `rel="sponsored noopener noreferrer"`.
+- **Not done:** Wealthsimple's referral terms were not re-read (the page refuses automated fetches and this session could not open it). The cards show only `REFERRAL` terms, last checked 2026-12-02. See Blocked on owner.
+- **The ranked list** (what is next): the session's final message; items 4 to 10 are in Next actions, item 12.
+
 ## v8: the visit log rebuilt for capacity, health and decisions (LIVE on 2026-12-07: the Worker since about 21:15 Eastern, the site at dadaebf since 21:45)
 The owner's brief: `.scratch/fable-analytics-prompt.md` in the main checkout (work alone, deploy the Worker and push to `main` when each phase is verified). Work is in the worktree `../maplesavings-analytics-v8` (branch `analytics-v8`, pushed with `git push origin HEAD:main`). What and why: CHANGELOG (v8), DECISIONS (2026-12-07, v8), `analytics/README.md`, `analytics/DEPLOY.md`.
 - **Phase 1, the Worker: LIVE since 2026-12-07, about 21:15 Eastern** (version `c03e533d`; the first v8 version was `32d16ddd`).
@@ -271,11 +280,20 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 9. **Tax year 2027** when the CRA's T4127 publishes in January (`tax-year-update` skill). The dated lists and the calculators' "2026" and "2027" sentences move a year with it (DECISIONS, "Wording tied to a date"); re-word "the 2027 maximum" and "the 2027 limit" in the growth card; the TFSA calculator and the plan still work out room "for 2026" after January 1. The CRA already lists the 2028 RRSP dollar limit ($36,390, TAX-SOURCES). Confirm the 2027 RRSP deadline when the CRA publishes it (the 60-day rule gives February 29, 2028; the site never shows it).
 10. Small accessibility follow-ups from the v6 QA (older than v6): the guide links' focus order on calculator pages, and the insight card heading level.
 11. Housekeeping: the scheduled-task prompts in `../*/SKILL.md` are still v1-era.
+12. **Conversion list from v9 (2026-12-07), not built; all hypotheses until the visit log has data:**
+   - the closing band repeats the new card on eight calculators: once the log shows which is clicked, point the weaker one at the plan (DECISIONS v9);
+   - the TFSA calculator is the only one that opens on a prompt ("Add your birth year") and not an example;
+   - province pages (the best-ranking pages) show a generic button until a contribution is typed: show what a sample deposit would save at the visitor's income;
+   - the phone "peek" pill is not tappable: let it jump to the next step;
+   - the other six guides (three JSON guides, the two bracket guides, the limits guide) have no step in the text;
+   - the closing band's fine print runs seven lines on a phone: lead sentence plus a fold, as in the plan;
+   - the guide's "18 to 71" for FHSA leaves out 19 where that is the age of majority (tax review note, older than v9).
 
 ## Blocked on owner
 - **Resolved 2026-12-07: the dashboard password.** The owner set it; the dashboard asks for it (401). To change it: `npx.cmd wrangler@4 secret put DASHBOARD_PASSWORD` in `analytics/worker/`, or the Worker's Settings, Variables and Secrets, in the Cloudflare dashboard.
 - **Resolved 2026-12-07: Wrangler login.** The owner signed Wrangler in, and the Worker is deployed (PROGRESS v7). The login stays in the owner's user profile on this machine, so later sessions can redeploy the Worker.
 - **Resolved 2026-12-07 (v8): the rate limit on `/api/collect`.** The rule "Limit /api/collect per IP" is active in Cloudflare (Security, Security rules, Rate limiting rules): URI Path equals `/api/collect`, per IP, 30 requests per 10 seconds, Block for 10 seconds. Added through the owner's Chrome as the v8 brief authorized; nothing else was changed there.
+- **Re-read Wealthsimple's referral terms (new, 2026-12-07, v9).** Rule 3 asks for a re-check whenever buttons change. The help article (the `termsUrl` in `src/lib/site.ts`) refuses automated fetches. Open it and confirm: $25 each, $100 from outside within 30 days, paid into chequing, held 180 days, public sharing still allowed. If anything differs, tell the next session; then set `termsChecked`.
 - **Open the dashboard once (new, 2026-12-07, v8).** It was rebuilt and this session could not open it on production (the password is yours). Open your workers.dev address, sign in, and check that the line at the top says the log is recording. Then type your Wealthsimple sign-up total under "Sign-ups".
 - **Your own visits (the log is live since 2026-12-07).** Open `https://maplesavings.ca/?ms_optout=1` once in every browser and phone you use, so your checks don't count (`?ms_optout=0` undoes it).
 - **Resolved 2026-12-07 (v8): field warnings are no longer recorded.** A warning appears only past a threshold, which is an amount range, and the v8 brief rules those out (DECISIONS).

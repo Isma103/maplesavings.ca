@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 2026-12-07 (late): v9, the next step sits under the answer, on every calculator and in three guides
+- **Why:** the owner asked for the changes most likely to get more referral clicks, found by looking first. A walk of the home page and every calculator at 390 and 1440 (METRICS, "v9") found that five of the eight calculators offered the Wealthsimple link only in the closing band, 1,000 to 1,950px below the end of the result on a phone, and that the FHSA, RRSP and province pages kept theirs 690 to 900px below it. Wealthsimple's own tax calculator puts its one button directly under the result (competitor read, same day).
+- **1. A next step under the answer on five calculators** (`src/components/NextStep.astro`): TFSA room, take-home pay, tax refund, capital gains, investment growth. One heading, one sentence about what an account does for that result, a link to the calculator that works it out, the button, and the referral sentence with "How the referral works" beside it. Placement `result_panel` (already in the visit log's dictionary: no analytics code changed).
+  - TFSA: shown only to an adult with room and no excess; up to 19 it says "once you can sign a contract" with the 18-or-19 note. The line inside the result now jumps to the card.
+  - Tax refund: hidden for 2024 and 2025 (a deposit made now can't change those years).
+- **2. FHSA, RRSP and the 13 province pages:** the existing next-step card moved from under the bracket chart and the insight cards to directly under the calculator. Position only. The button's double gap ("Open an FHSA  at Wealthsimple") is closed.
+- **3. Three guides** (/blog/rrsp-deadline/, /blog/fhsa-deadline/, /blog/rrsp-tax-refund/): a "No RRSP yet?" or "No FHSA yet?" card in the text, where the guide has just said the account must be open first. Placement `guide_body`. Guides had one button, about 78% of the way down.
+- **Reviews:** tax accuracy (first pass FAIL on five sentences: all reworded as it required; guide cards PASS), design (one P1: the take-home band said "each pay cheque" under a card saying the saving comes at tax time; fixed, with four P2/P3s), QA (ship with notes: nothing introduced).
+- **Wording the tax review set:** a deduction lowers tax "if you owe tax and have the room"; "An FHSA is only for first-time home buyers"; TFSA gains and growth "generally" aren't taxed; an RRSP or FHSA gives a deduction "instead" (RRSP withdrawals are taxed, FHSA withdrawals are tax-free only toward a first home). Two older closing bands got the same "generally".
+- **Tests:** `e2e/next-step.spec.ts` (the card's place, link, rel, placement and disclosure on each page; the TFSA states; the refund year; the guides).
+- **Not claimed:** any change in clicks. The visit log started on 2026-12-07; read it around 2026-12-21.
+
 ## 2026-12-07 (night): v8, the visit log rebuilt: 30 times the room, a health panel, and a dashboard that says what to look at
 - **Why:** the owner asked for the best analytics the site can have at $0: never lose data on a good day, show at a glance whether it is recording, and say what to change to get more referral clicks, without weakening privacy.
 - **Room:** a page view now costs about 4 database writes, not 30 to 60, so a day can hold about 24,000 page views, not 750 (METRICS). Near the limit the Worker keeps visits, calculator steps and referral clicks and leaves the click-by-click detail out; it never stops by surprise.
