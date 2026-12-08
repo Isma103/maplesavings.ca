@@ -2,6 +2,14 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-07 (late): contact@maplesavings.ca forwards to the existing Gmail inbox through Cloudflare Email Routing
+
+- **Context:** the owner asked for contact@maplesavings.ca, receiving only, at $0. The domain had no MX records and the "sends no mail" set: `v=spf1 -all`, DMARC `p=reject` (strict alignment) and an empty wildcard DKIM key.
+- **Decision:** Cloudflare Email Routing forwards contact@ to contact.maplesavings@gmail.com (the inbox the site already showed; the owner chose it over the brief's maplesavings@gmail.com). The one SPF record is now Cloudflare's exact value, `v=spf1 include:_spf.mx.cloudflare.net ~all` (owner's choice, 2026-12-07). DMARC and the wildcard DKIM record stay.
+- **Why:** a domain may hold only one SPF record, and Cloudflare's onboarding adds its own only when none exists, so the old one had to change. `~all` is the value Cloudflare checks for; DMARC `p=reject` with strict alignment still makes receivers refuse mail that claims to be from @maplesavings.ca, so spoofing protection does not weaken. The wildcard DKIM record does not interfere: Cloudflare's key sits at the specific name `cf2024-1._domainkey`, which takes precedence.
+- **Order:** the site change is pushed only after the routing rule exists (the rule needs a verified destination), so the site never shows an address that bounces.
+- **Revisit when:** the site needs to send mail as @maplesavings.ca (the SPF record and DMARC then need that sender), or the owner moves to a mailbox provider (Email Routing must be disabled first; it owns the MX records).
+
 ## 2026-12-07 (v9): One next step directly under every calculator's answer; the closing band stays
 Context: five calculators had the referral link only in the closing band, after the FAQ; three had it under the bracket chart. The visit log has one day of data, so this is judged by review, not by clicks.
 Decision: the next step is the first thing after the calculator on all eight, and three guides carry one in the text where they say the account must be open. Each card says what an account does for the result just shown, offers our own calculator first, and keeps the referral sentence beside the button. It reuses the placements `result_panel` and `guide_body`, so the visit log compares it with the closing band without a dictionary change. The TFSA card follows the result's own rule (an adult with room), and the refund card shows only for the current tax year.

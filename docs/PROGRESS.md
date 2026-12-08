@@ -2,6 +2,14 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
+## The contact address moves to contact@maplesavings.ca (2026-12-07, late evening; waiting on the owner's verification click)
+The owner's brief: show contact@maplesavings.ca instead of the Gmail address, and make it forward with Cloudflare Email Routing (receiving only). The site showed `contact.maplesavings@gmail.com`; the owner confirmed that inbox is the forwarding destination (the brief had said `maplesavings@gmail.com`).
+- **Code: committed as 0e8d0d9, not pushed yet.** `src/lib/site.ts` (`contactEmail`, read by the footer, /about/ and /privacy/) and `src/content/pages/terms.json` (twice, typed in). `npm run verify` passed. Pushed only once the routing rule exists, so the site never shows an address that bounces.
+- **Cloudflare, done through the owner's Chrome:** destination `contact.maplesavings@gmail.com` added (status Pending, verification email sent); Email Routing activated on maplesavings.ca (3 MX records `route1..3.mx.cloudflare.net`, DKIM at `cf2024-1._domainkey`, both locked by Cloudflare); the one SPF record changed from `v=spf1 -all` to `v=spf1 include:_spf.mx.cloudflare.net ~all`, with the owner's approval (DECISIONS). Public DNS checked: 3 MX, 1 SPF, the DKIM key. DMARC (`p=reject`), the wildcard empty DKIM record, the Google and Vercel TXT records are unchanged.
+- **Not done yet: the routing rule** contact@maplesavings.ca → contact.maplesavings@gmail.com. Cloudflare's rule form lists only verified destinations. Until the rule exists, mail to any @maplesavings.ca address is refused ("address does not exist"); before today the domain had no MX at all, so nothing that worked has stopped working.
+- **Next, once the owner has clicked the link:** create the rule (Email Routing, maplesavings.ca, Routing rules, Create: `contact` @ maplesavings.ca, Send to an email, the Gmail address), push 0e8d0d9 with the docs, run the `deploy-maplesavings` checks, then the owner sends a test from another account.
+- **Possible follow-up (owner's call, not done):** /privacy/ says what happens to an email sent to us; it could add that messages pass through Cloudflare Email Routing on the way to the inbox. The brief said to change no copy.
+
 ## v9: the next step under every answer (LIVE on 2026-12-07; changes 1 and 2 at c6169de, change 3 in the commit after it)
 The owner's brief: find the improvements most likely to get more referral clicks, rank them, ship the top three. Worktree `../maplesavings-conversion` (branch `conversion-v9`, pushed with `git push origin HEAD:main`). What and why: CHANGELOG (v9), DECISIONS (v9), METRICS ("v9").
 - **Shipped:** (1) a next-step card under the answer on the five calculators that had none; (2) the FHSA, RRSP and province card moved directly under the calculator; (3) a "No RRSP yet?" / "No FHSA yet?" card inside three guides.
@@ -290,6 +298,7 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
    - the guide's "18 to 71" for FHSA leaves out 19 where that is the age of majority (tax review note, older than v9).
 
 ## Blocked on owner
+- **Verify the forwarding address (new, 2026-12-07, late).** Cloudflare emailed a verification link to contact.maplesavings@gmail.com ("Email Routing" / "Verify your email address"). Click it, then tell Claude: the routing rule for contact@maplesavings.ca can only be created after that, and the site change (0e8d0d9) is pushed then. Look in Spam if it isn't in the inbox. If it never came, the address's "..." menu under Email Routing, Destination addresses, is where to resend it, or delete and re-add the address.
 - **Resolved 2026-12-07: the dashboard password.** The owner set it; the dashboard asks for it (401). To change it: `npx.cmd wrangler@4 secret put DASHBOARD_PASSWORD` in `analytics/worker/`, or the Worker's Settings, Variables and Secrets, in the Cloudflare dashboard.
 - **Resolved 2026-12-07: Wrangler login.** The owner signed Wrangler in, and the Worker is deployed (PROGRESS v7). The login stays in the owner's user profile on this machine, so later sessions can redeploy the Worker.
 - **Resolved 2026-12-07 (v8): the rate limit on `/api/collect`.** The rule "Limit /api/collect per IP" is active in Cloudflare (Security, Security rules, Rate limiting rules): URI Path equals `/api/collect`, per IP, 30 requests per 10 seconds, Block for 10 seconds. Added through the owner's Chrome as the v8 brief authorized; nothing else was changed there.
