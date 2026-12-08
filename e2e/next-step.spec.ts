@@ -248,7 +248,8 @@ test('the example on a province page follows the province and the income', async
   if (await title.textContent().then((t) => t!.includes('off this tax'))) await expect(title).toContainText('$514');
   // The account calculators are not province pages: they open on their own example amount, never this card
   await page.goto('/rrsp-calculator/');
-  await expect(page.locator('[data-cta] h2')).not.toContainText('Example');
+  await expect(page.locator('[data-cta] h2')).not.toContainText('into an RRSP would');
+  await expect(page.locator('[data-cta]')).not.toContainText('You haven’t entered a contribution');
 });
 
 // v10: the guides' deadline sentences stay true after the day passes, and say who can open each account
@@ -287,4 +288,38 @@ test('closing band, FHSA line, rates date and onward links say what is true', as
   expect(await get('/investment-calculator/')).toContain('Capital gains tax outside a TFSA or RRSP');
   expect(await get('/take-home-pay/')).toContain('See what regular savings could grow to');
   expect(await get('/fhsa-calculator/')).toContain('Not sure the FHSA comes first? Make a plan');
+});
+
+// v10, from the first-time-visitor walk: say what each account is where a page first names it, give the
+// first-home card a way forward, answer the couple's question, and tell someone with no T4 where to look
+test('province page: the RRSP is defined in the example, and the first-home card turns the FHSA on here @webkit', async ({ page }) => {
+  await page.goto('/bc/');
+  const cta = page.locator('[data-cta]');
+  await expect(cta).toContainText('An RRSP (Registered Retirement Savings Plan) is a retirement account');
+  const card = page.locator('[data-insights] .insight', { hasText: 'Buying a first home?' });
+  await expect(card.locator('h3')).toContainText('An FHSA (First Home Savings Account) gives the same deduction');
+  const go = card.locator('[data-turn-fhsa]');
+  expect((await go.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await go.click();
+  await expect(page.locator('input[name="fhsaOn"]')).toBeChecked();
+  await expect(page.locator('#c-fhsa')).toBeFocused();
+  // Still the page's example until the visitor types: the heading says so
+  await expect(page.locator('[data-out="ctaTitle"]')).toHaveText(/^Example: \$8,000 in an FHSA by December 31, 2026 cuts 2026 tax by about \$[\d,]+$|^An FHSA deposit made now counts for 2027$/);
+  await expect(page.locator('[data-insights]')).not.toContainText('Buying a first home?');
+});
+
+test('the FHSA calculator answers couples, the refund page says where to look without a T4, the guide answers first', async ({ page, request }) => {
+  const fhsa = await (await request.get('/fhsa-calculator/')).text();
+  expect(fhsa).toContain('We’re buying a home together. Can we each have an FHSA?');
+  await page.goto('/tax-refund/');
+  await expect(page.locator('#f-withheld-t4')).toContainText('No T4 yet?');
+  await expect(page.locator('label[for="f-withheld"]')).toContainText('in Quebec, add RL-1 box E');
+  await expect(page.locator('#f-withheld')).toHaveAttribute('aria-describedby', 'f-withheld-t4');
+  await page.goto('/blog/rrsp-vs-fhsa/');
+  const short = page.locator('main blockquote').first();
+  await expect(short).toContainText('The short answer.');
+  await expect(short.locator('a[href="/#plan"]')).toBeVisible();
+  const box = await short.boundingBox();
+  const firstH2 = await page.locator('main h2').first().boundingBox();
+  expect(box!.y).toBeLessThan(firstH2!.y);
 });

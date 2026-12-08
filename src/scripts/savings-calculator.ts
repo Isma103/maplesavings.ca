@@ -320,7 +320,7 @@ export function initSavingsCalculator(root: HTMLElement) {
 
   function renderInsights(s: { province: Province; inc: number; fhsaOn: boolean; fhsaAmt: number; rrspAmt: number; base: TaxInput; contrib: number; mAfter: number; named: 'fhsa' | 'rrsp' | null }) {
     const box = $('[data-insights]');
-    const cards: { title: string; body: string }[] = [];
+    const cards: { title: string; body: string; act?: string }[] = [];
     const taxableAfter = calculateTax({ ...s.base, deductions: s.contrib }).taxableIncome;
     const bands = combinedBrackets(year, s.province);
     const band = bands.filter((b) => b.lower < taxableAfter).at(-1);
@@ -335,7 +335,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     if (s.fhsaOn && s.fhsaAmt < 8000) {
       cards.push({ title: 'Fill the FHSA before the RRSP', body: 'Both are deductible, but FHSA withdrawals for a first home are tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP must be paid back over 15 years.' });
     } else if (!s.fhsaOn && focus !== 'rrsp') {
-      cards.push({ title: 'Buying a first home? An FHSA gives the same deduction, then tax-free withdrawals', body: 'If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: $8,000 a year, $40,000 in total.' });
+      cards.push({ title: 'Buying a first home? An FHSA (First Home Savings Account) gives the same deduction, then tax-free withdrawals', body: 'If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: $8,000 a year, $40,000 in total.', act: '<button type="button" class="cta-try" data-turn-fhsa>See what an FHSA would save you <span aria-hidden="true">→</span></button>' });
     }
     if (s.mAfter < 0.25 && s.contrib > 0) {
       cards.push({ title: 'You could get more by claiming later', body: s.fhsaAmt > 0
@@ -359,7 +359,7 @@ export function initSavingsCalculator(root: HTMLElement) {
         : rWhen === 'next' ? { title: 'RRSP: deposits made now count for 2027', body: `The 2026 deadline was ${DEADLINES.rrsp.label}. ${stillRates}` } : null;
     // Not when the button's own heading already names that deadline: one idea per block
     if (year === 2026 && dueCard && s.named !== (s.fhsaOn ? 'fhsa' : 'rrsp')) cards.splice(Math.min(1, cards.length), 0, dueCard);
-    box.innerHTML = cards.slice(0, 3).map((c) => `<article class="insight"><h3>${c.title}</h3><p>${c.body}</p></article>`).join('');
+    box.innerHTML = cards.slice(0, 3).map((c) => `<article class="insight"><h3>${c.title}</h3><p>${c.body}</p>${c.act ?? ''}</article>`).join('');
   }
 
   // Returns the deadline the heading names, so the deadline card isn't shown twice
@@ -394,6 +394,8 @@ export function initSavingsCalculator(root: HTMLElement) {
       return null;
     }
     const fWhen = phase(DEADLINES.fhsa.date, NEXT_ENDS.fhsa), rWhen = phase(DEADLINES.rrsp.date, NEXT_ENDS.rrsp);
+    // While the figures are still the page's own example, the heading says so: the saving is not yet the visitor's
+    const ex = !exampleChip.hidden;
     // More than one year of new room only fits an FHSA that already has room carried forward
     const newRoom = PARAMS[2026].limits.fhsaAnnual;
     const fhsaFirst = fhsaAmt > newRoom ? 'Open an FHSA, or use the one you have' : 'Open an FHSA (a few minutes online)';
@@ -408,10 +410,11 @@ export function initSavingsCalculator(root: HTMLElement) {
       btn('Open an FHSA at Wealthsimple');
       return 'fhsa';
     } else if (fhsaAmt > 0 && fWhen === 'this') {
-      setText('ctaTitle', fhsaAmt > newRoom ? `Contribute by December 31 to save about ${fmt$(fhsaSave)} in tax` : `Open your FHSA by December 31 to save about ${fmt$(fhsaSave)} in tax`);
+      setText('ctaTitle', ex ? `Example: ${fmt$(fhsaAmt)} in an FHSA by ${DEADLINES.fhsa.label} cuts 2026 tax by about ${fmt$(fhsaSave)}`
+        : fhsaAmt > newRoom ? `Contribute by December 31 to save about ${fmt$(fhsaSave)} in tax` : `Open your FHSA by December 31 to save about ${fmt$(fhsaSave)} in tax`);
       setText('ctaBody', rrspSave > 0
         ? `${left(DEADLINES.fhsa.date)} to count for 2026, with no 60-day grace period. That’s the FHSA part of your saving; the other ${fmt$(rrspSave)} comes from your RRSP, which you can fund until ${DEADLINES.rrsp.label}.`
-        : `${left(DEADLINES.fhsa.date)} to count for 2026. Your ${fmt$(fhsaAmt)} only reduces your 2026 tax if it’s in the FHSA by ${DEADLINES.fhsa.label}: there’s no 60-day grace period.`);
+        : `${left(DEADLINES.fhsa.date)} to count for 2026. ${ex ? 'This' : 'Your'} ${fmt$(fhsaAmt)} only reduces ${ex ? '' : 'your '}2026 tax if it’s in the FHSA by ${DEADLINES.fhsa.label}: there’s no 60-day grace period.`);
       steps([fhsaFirst, fhsaPut('December 31, 2026'), 'Claim it on line 20805 of your 2026 return']);
       btn('Open an FHSA at Wealthsimple');
       return 'fhsa';
@@ -422,7 +425,7 @@ export function initSavingsCalculator(root: HTMLElement) {
       btn('Open an RRSP at Wealthsimple');
       return 'rrsp';
     } else if (fhsaAmt === 0 && rrspAmt > 0 && rWhen === 'this') {
-      setText('ctaTitle', `Contribute by ${DEADLINES.rrsp.label} to save about ${fmt$(rrspSave)} in tax`);
+      setText('ctaTitle', ex ? `Example: ${fmt$(rrspAmt)} in an RRSP by ${DEADLINES.rrsp.label} cuts 2026 tax by about ${fmt$(rrspSave)}` : `Contribute by ${DEADLINES.rrsp.label} to save about ${fmt$(rrspSave)} in tax`);
       setText('ctaBody', `${left(DEADLINES.rrsp.date)} to count for 2026. A contribution made in the first 60 days of 2027 still reduces your 2026 tax; opening the account first gives your transfer time to land.`);
       steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} by ${DEADLINES.rrsp.label}`, claim('2026 ')]);
       btn('Open an RRSP at Wealthsimple');
@@ -430,7 +433,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     } else if (sample && sample.save > 0 && rWhen !== 'past') {
       // A province page before any contribution is typed: an example at the visitor's income, labelled as
       // one and conditional on room. The figure is the engine's, for exactly this deposit at this income.
-      const needs = `You haven’t entered a contribution, so this uses ${fmt$(sample.amt)} as an example. It needs ${fmt$(sample.amt)} of RRSP room (it’s on your notice of assessment): a workplace pension, or low earnings last year, can leave you less.`;
+      const needs = `An RRSP (Registered Retirement Savings Plan) is a retirement account: what you put in comes off your taxable income, and it’s taxed when you take it out. You haven’t entered a contribution, so this uses ${fmt$(sample.amt)} as an example. It needs ${fmt$(sample.amt)} of RRSP room (it’s on your notice of assessment): a workplace pension, or low earnings last year, can leave you less.`;
       const tryIt = '<button type="button" class="cta-try" data-try>Try your own amount <span aria-hidden="true">→</span></button>';
       if (rWhen === 'this') {
         setText('ctaTitle', `Example: ${fmt$(sample.amt)} into an RRSP would take about ${fmt$(sample.save)} off this tax`);
@@ -456,6 +459,19 @@ export function initSavingsCalculator(root: HTMLElement) {
   root.addEventListener('click', (e) => {
     if (!(e.target instanceof Element) || !e.target.closest('[data-try]')) return;
     const field = $<HTMLInputElement>('#c-rrsp');
+    const fold = field.closest('details');
+    if (fold) fold.open = true;
+    field.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    field.focus({ preventScroll: true });
+  });
+
+  // "See what an FHSA would save you" on the first-home card: turn the FHSA on in this calculator and put
+  // the cursor in its amount. Not a change event: the figures stay labelled as an example until the visitor types.
+  root.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('[data-turn-fhsa]')) return;
+    fhsaToggle.checked = true;
+    render();
+    const field = $<HTMLInputElement>('#c-fhsa');
     const fold = field.closest('details');
     if (fold) fold.open = true;
     field.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });

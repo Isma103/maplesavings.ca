@@ -64,8 +64,9 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
             <div class="money-input"><input class="input" id="f-employment" data-f="employment" inputmode="numeric" placeholder="For example 75,000" autocomplete="off" /></div>
           </div>
           <div class="field">
-            <label class="field-label" for="f-withheld">Tax already taken off <span class="field-hint">T4 box 22, other slips</span></label>
-            <div class="money-input"><input class="input" id="f-withheld" data-f="withheld" inputmode="numeric" placeholder="For example 14,000" autocomplete="off" /></div>
+            <label class="field-label" for="f-withheld">Tax already taken off <span class="field-hint">T4 box 22, other slips; in Quebec, add RL-1 box E</span></label>
+            <div class="money-input"><input class="input" id="f-withheld" data-f="withheld" inputmode="numeric" placeholder="For example 14,000" autocomplete="off" aria-describedby="f-withheld-t4" /></div>
+            <p class="field-note" id="f-withheld-t4">No T4 yet? Your last pay stub of the year shows year-to-date gross pay and income tax deducted, which are usually close to T4 boxes 14 and 22. In Quebec, add the federal and Quebec income tax lines. Use your T4 when it arrives.</p>
           </div>
           {groups.map((g) => (
             <details class="reveal tool-more" data-fold>
