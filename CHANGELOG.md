@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-08: the visit log's deploy markers, pushed
+- The hourly job now marks site deploys on the trend chart (`redirect: "manual"` in the commit-feed reader; Workers throw on `"error"`). Live on the Worker since 2026-12-07, about 23:15 Eastern; in `main` at 80f046c.
+
 ## 2026-12-08: v10, more paths to the next step: guides, the phone bar, province examples, short links
 - **Why:** the owner asked for more honest paths to the referral button. Nothing here is known to have changed clicks: the visit log is one day old.
 - **Live (562baa5, cf97c31, f42510f; push e4ffc63..f42510f, checked on production 2026-12-08 about 09:50 Eastern):**
