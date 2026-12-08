@@ -1,0 +1,116 @@
+import { test, expect } from '@playwright/test';
+
+// v11: from January 1 the TFSA calculator answers for the new year, whose limit is already published,
+// instead of "for 2026" until the January tax-year update rebuilds the site. The visitor's clock decides.
+// Figures: CRA's TFSA dollar limits (src/lib/tfsa.ts): 2009 to 2026 add up to $109,000; with 2027's
+// $7,500, $116,500.
+
+test('in December the TFSA room is for 2026, with what January 1 adds', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T10:00:00'));
+  await page.goto('/tfsa-calculator/');
+  await expect(page.locator('h1 [data-tfsa-year]')).toHaveText('2026');
+  await page.locator('#x-born').fill('1990');
+  await expect(page.locator('[data-o="label"]')).toHaveText('Your TFSA room for 2026');
+  await expect(page.locator('[data-o="room"]')).toHaveText('$109,000');
+  await expect(page.locator('[data-o="sum"]')).toContainText('On January 1, 2027');
+  await expect(page.locator('[data-o="sum"]')).toContainText('$116,500');
+  await expect(page.locator('label[for="x-out-now"]')).toContainText('Taken out so far in 2026');
+  await expect(page.locator('#x-since option[value="2027"]')).toHaveCount(0);
+});
+
+test('from January 1, 2027 it answers for 2027: room, labels and the year someone arrived', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-04T10:00:00'));
+  await page.goto('/tfsa-calculator/');
+  await expect(page.locator('h1 [data-tfsa-year]')).toHaveText('2027');
+  await page.locator('#x-born').fill('1990');
+  await expect(page.locator('[data-o="label"]')).toHaveText('Your TFSA room for 2027');
+  await expect(page.locator('[data-o="room"]')).toHaveText('$116,500');
+  // No 2028 limit is published yet, so there is no "On January 1" line
+  await expect(page.locator('[data-o="sum"]')).not.toContainText('On January 1');
+  // What came out in 2026 is now an earlier year's withdrawal, and counts as room again
+  await page.locator('details.tool-more summary').click();
+  await expect(page.locator('label[for="x-out"]')).toContainText('before 2027');
+  await expect(page.locator('label[for="x-out-now"]')).toContainText('Taken out so far in 2027');
+  await page.locator('#x-in').fill('20000');
+  await page.locator('#x-out').fill('5000');
+  await expect(page.locator('[data-o="room"]')).toHaveText('$101,500'); // 116,500 + 5,000 − 20,000
+  // Someone who came to Canada in 2027 has that year's $7,500
+  await page.locator('#x-in').fill('');
+  await page.locator('#x-out').fill('');
+  await page.locator('#x-since').selectOption('2027');
+  await expect(page.locator('[data-o="room"]')).toHaveText('$7,500');
+});
+
+test('a clock years ahead never goes past the last published limit', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2029-06-01T10:00:00'));
+  await page.goto('/tfsa-calculator/');
+  await page.locator('#x-born').fill('1990');
+  await expect(page.locator('[data-o="label"]')).toHaveText('Your TFSA room for 2027');
+  await expect(page.locator('[data-o="room"]')).toHaveText('$116,500');
+});
+
+// v11 (from the v6 QA): the FAQ's "Keep going" links come after the questions for the keyboard,
+// and on wide screens still sit under the heading, left of the questions
+test('the FAQ questions take focus before the "Keep going" links, which stay beside them on wide screens', async ({ page }) => {
+  await page.goto('/fhsa-calculator/');
+  const faq = page.locator('.faq');
+  const firstQ = faq.locator('summary').first();
+  const more = faq.locator('.faq-more a').first();
+  await expect(more).toBeAttached();
+  const questionsFirst = await faq.evaluate((el) => {
+    const q = el.querySelector('summary')!, a = el.querySelector('.faq-more a')!;
+    return !!(q.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(questionsFirst).toBe(true);
+  const [h, q, a, lastQ] = await Promise.all([faq.locator('h2').boundingBox(), firstQ.boundingBox(), more.boundingBox(), faq.locator('summary').last().boundingBox()]);
+  if ((page.viewportSize()?.width ?? 0) > 860) {
+    expect(a!.x + a!.width).toBeLessThan(q!.x); // left of the questions
+    expect(a!.y).toBeGreaterThan(h!.y + h!.height - 1); // under the heading
+    expect(a!.y).toBeLessThan(lastQ!.y + lastQ!.height); // not pushed below the list
+  } else {
+    expect(a!.y).toBeGreaterThan(lastQ!.y); // after the questions on phones
+  }
+});
+
+// v11 (from the v6 QA): the refund example's "Tax already taken off" belongs to the example's pay.
+// Someone who types their own pay must not be shown a refund worked out from it.
+test('typing your own pay on the refund page clears the example tax taken off, and nothing else does', async ({ page }) => {
+  await page.goto('/tax-refund/');
+  const pay = page.locator('#f-employment'), taken = page.locator('#f-withheld');
+  await expect(taken).toHaveValue('14,000');
+  await expect(page.locator('[data-o="label"]')).toHaveText('Estimated refund');
+  await pay.fill('50000');
+  await expect(taken).toHaveValue('');
+  await expect(page.locator('[data-o="label"]')).toHaveText('Income tax for 2026');
+  await expect(page.locator('[data-o="sub"]')).toContainText('Add the tax already taken off your pay');
+  // Their own figure stays when they change their pay again
+  await taken.fill('9000');
+  await expect(page.locator('[data-o="label"]')).toHaveText(/Estimated (refund|balance owing)/);
+  await pay.fill('52000');
+  await expect(taken).toHaveValue('9,000'); // grouped when the field is left
+  // Typing the tax taken off first keeps it too
+  await page.goto('/tax-refund/');
+  await taken.fill('11000');
+  await pay.fill('60000');
+  await expect(taken).toHaveValue('11,000');
+});
+
+// v11 QA: "Forget it" is small text, but its tap area is 44px tall
+test('the "Forget it" button has a 44px tap area', async ({ page }) => {
+  await page.goto('/take-home-pay/');
+  await page.locator('#t-salary').fill('120000');
+  await page.locator('#t-salary').blur();
+  await page.goto('/tax-refund/');
+  const forget = page.locator('[data-forget]');
+  await expect(forget).toBeVisible();
+  await forget.scrollIntoViewIfNeeded(); // the browser only reports what is under a point on screen
+  const hit = await forget.evaluate((el) => {
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2;
+    const at = (y: number) => document.elementFromPoint(x, y) === el;
+    return { above: at(r.top - 10), below: at(r.bottom + 10), h: r.height };
+  });
+  expect(hit).toMatchObject({ above: true, below: true });
+  expect(hit.h + 24).toBeGreaterThanOrEqual(44);
+  await forget.click();
+  await expect(page.locator('#f-withheld')).toHaveValue('14,000');
+});

@@ -1,19 +1,13 @@
 ---
 // `more`: where to go next (a guide, a related calculator). Shown beside the questions on wide
-// screens, where that column is otherwise empty, and after them on phones.
+// screens, where that column is otherwise empty, and after them on phones. It comes after the
+// questions in the page order on every screen, so the keyboard and screen readers reach the
+// questions first (v6 QA); the grid alone puts it under the heading on wide screens.
 interface Props { items: { q: string; a: string }[]; title?: string; more?: { href: string; label: string }[] }
 const { items, title = 'Questions people ask', more = [] } = Astro.props;
 ---
 <div class="faq">
-  <div class="faq-side">
-    <h2>{title}</h2>
-    {more.length > 0 && (
-      <nav class="faq-more" aria-label="Keep going">
-        <p class="faq-more-h">Keep going</p>
-        <ul>{more.map((m) => <li><a class="link-arrow" href={m.href}>{m.label}</a></li>)}</ul>
-      </nav>
-    )}
-  </div>
+  <h2 class="faq-h">{title}</h2>
   <div class="faq-list">
     {items.map((it) => (
       <details class="faq-item">
@@ -22,10 +16,20 @@ const { items, title = 'Questions people ask', more = [] } = Astro.props;
       </details>
     ))}
   </div>
+  {more.length > 0 && (
+    <nav class="faq-more" aria-label="Keep going">
+      <p class="faq-more-h">Keep going</p>
+      <ul>{more.map((m) => <li><a class="link-arrow" href={m.href}>{m.label}</a></li>)}</ul>
+    </nav>
+  )}
 </div>
 <style>
-  .faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: var(--s7); align-items: start; }
-  .faq-list { border-top: 1px solid var(--line); }
+  /* Wide screens: the heading, then the links under it, in the left column; the questions span the
+     right. The second row is 1fr so a long list of questions doesn't push the links down. */
+  .faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); grid-template-rows: auto 1fr; column-gap: var(--s7); row-gap: var(--s5); align-items: start; }
+  .faq-h { grid-column: 1; grid-row: 1; }
+  .faq-list { grid-column: 2; grid-row: 1 / span 2; border-top: 1px solid var(--line); }
+  .faq-more { grid-column: 1; grid-row: 2; }
   .faq-item { border-bottom: 1px solid var(--line); }
   summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: 1.15rem 0; min-height: 56px; }
   summary::-webkit-details-marker { display: none; }
@@ -36,17 +40,13 @@ const { items, title = 'Questions people ask', more = [] } = Astro.props;
   .faq-icon::after { transform: rotate(90deg); }
   details[open] .faq-icon::after { transform: rotate(0deg); }
   .faq-a { padding-bottom: 1.25rem; font-size: 1rem; }
-  .faq-side { display: grid; gap: var(--s5); align-content: start; }
   .faq-more { display: grid; gap: var(--s2); }
   .faq-more-h { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
   .faq-more ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
   .faq-more .link-arrow { display: inline-block; padding-block: 0.6rem; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); }
   .faq-more .link-arrow:hover { color: var(--ink); }
   @media (max-width: 860px) {
-    .faq { grid-template-columns: 1fr; gap: var(--s5); }
-    .faq-side { display: contents; }
-    .faq-side h2 { order: 1; }
-    .faq-list { order: 2; }
-    .faq-more { order: 3; }
+    .faq { grid-template-columns: 1fr; grid-template-rows: none; gap: var(--s5); }
+    .faq-h, .faq-list, .faq-more { grid-column: auto; grid-row: auto; }
   }
 </style>

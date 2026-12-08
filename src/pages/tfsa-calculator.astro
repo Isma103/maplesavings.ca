@@ -23,14 +23,17 @@ const faq = [
   { q: 'TFSA or RRSP: which first?', a: '<p>An RRSP lowers your tax today and is taxed when you take money out; a TFSA gives no tax break today and is never taxed on the way out. If your income is low or you may need the money before retirement, a TFSA usually comes first. <a href="/#plan">Your plan</a> works it out from your numbers.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned 18, what withdrawals give back, and the ${money(TFSA_LIMITS[Y])} limit for ${Y}${TFSA_LIMITS[Y + 1] ? ` (${money(TFSA_LIMITS[Y + 1])} in ${Y + 1})` : ''}.`;
+// Names the next year as soon as its limit is published: from January 1 the calculator answers for it (v11)
+const APP_DESC = TFSA_LIMITS[Y + 1]
+  ? `How much TFSA room do you have? Add up your room since you turned 18, with what past withdrawals give back. Answers for ${Y}, and for ${Y + 1} from January 1.`
+  : `How much TFSA room do you have? Add up your room for ${Y} since you turned 18, with what past withdrawals give back. Your numbers stay on your device.`;
 ---
-<Base title={`TFSA Contribution Room Calculator ${Y}`} description={APP_DESC} schema={[faqSchema, appLd('TFSA room calculator', '/tfsa-calculator/', APP_DESC)]} crumbs={calcCrumbs('TFSA room calculator')} world="lake">
+<Base title={`TFSA Contribution Room Calculator ${Y}${TFSA_LIMITS[Y + 1] ? ` & ${Y + 1}` : ''}`} description={APP_DESC} schema={[faqSchema, appLd('TFSA room calculator', '/tfsa-calculator/', APP_DESC)]} crumbs={calcCrumbs('TFSA room calculator')} world="lake">
   <Masthead crumbs={calcCrumbs('TFSA room calculator')} when={[
     { until: `${Y}-12-31`, text: `${Y} room: ${money(TFSA_LIMITS[Y])}. On January 1: ${money(TFSA_LIMITS[Y + 1])} more` },
     { from: `${Y + 1}-01-01`, until: `${Y + 1}-12-31`, text: `${money(TFSA_LIMITS[Y + 1])} of new room arrived on January 1, ${Y + 1}` },
   ]}>
-    <Fragment slot="title">TFSA room calculator <span class="yr">{Y}</span></Fragment>
+    <Fragment slot="title">TFSA room calculator <span class="yr" data-tfsa-year>{Y}</span></Fragment>
     See how much you can put in a Tax-Free Savings Account (TFSA) this year.
   </Masthead>
   <section class="tool-sec">
@@ -58,11 +61,11 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
                 <div class="money-input"><input class="input" id="x-in" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
               </div>
               <div class="field">
-                <label class="field-label" for="x-out">Taken out in earlier years <span class="field-hint">before {Y}</span></label>
+                <label class="field-label" for="x-out">Taken out in earlier years <span class="field-hint">before <span data-tfsa-year>{Y}</span></span></label>
                 <div class="money-input"><input class="input" id="x-out" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
               </div>
               <div class="field">
-                <label class="field-label" for="x-out-now">Taken out so far in {Y} <span class="field-hint">back on January 1</span></label>
+                <label class="field-label" for="x-out-now">Taken out so far in <span data-tfsa-year>{Y}</span> <span class="field-hint">back on January 1</span></label>
                 <div class="money-input"><input class="input" id="x-out-now" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
               </div>
             </div>
@@ -75,7 +78,7 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
           <dl class="sum" data-o="sum"></dl>
           <p class="note note-warn" data-o="warn" hidden></p>
           <p class="tfsa-next" data-o="next" hidden><a href="#next-step">Next: open a TFSA. It takes a few minutes online.</a></p>
-          <p class="slip-fine">An estimate from what you enter here. The CRA’s record is the one that counts: CRA My Account shows the room it has on file, as of January 1. Your numbers stay on this device.</p>
+          <p class="slip-fine">An estimate from what you enter here. The CRA’s record is the one that counts: CRA My Account shows the room it has on file, as of January 1. Early in the year it may not yet include last year’s deposits and withdrawals, which your bank or other provider reports by the end of February. Your numbers stay on this device.</p>
         </section>
       </div>
       <NextStep startHidden title="Next: open a TFSA" button="Open a TFSA at Wealthsimple">Room does nothing until money is in the account. A TFSA takes a few minutes to open online. You can start with cash and decide about investing later.</NextStep>
@@ -101,7 +104,7 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
 </Base>
 
 <script>
-  import { tfsaRoom, sumLimits, TFSA_FIRST_YEAR } from '../lib/tfsa';
+  import { tfsaRoom, sumLimits, TFSA_FIRST_YEAR, TFSA_LIMITS } from '../lib/tfsa';
   import { CURRENT_YEAR } from '../lib/tax/params';
   import { fmt$, groupDigits, parseMoney, setMoney, setWords, tweenMoney } from '../scripts/format';
   import { readProfile, writeProfile } from '../lib/profile';
@@ -110,7 +113,17 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
   const root = document.querySelector<HTMLElement>('[data-tfsa]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const out = (k: string) => q(`[data-o="${k}"]`);
-  const Y = CURRENT_YEAR;
+  // The page is built for CURRENT_YEAR. From January 1 of the next year until the tax-year update moves
+  // CURRENT_YEAR, the room asked for is the new year's, whose limit is already published (TFSA_LIMITS):
+  // the visitor's clock decides, so January's visitors aren't given their room "for 2026". Never past the
+  // last published limit, never before the year the page was built for.
+  const lastLimit = Math.max(...Object.keys(TFSA_LIMITS).map(Number));
+  const Y = Math.max(CURRENT_YEAR, Math.min(new Date().getFullYear(), lastLimit));
+  if (Y > CURRENT_YEAR) {
+    document.querySelectorAll('[data-tfsa-year]').forEach((el) => { el.textContent = String(Y); });
+    // Someone who arrived in Canada this year can say so (the list was built up to CURRENT_YEAR)
+    q<HTMLSelectElement>('#x-since').add(new Option(`Since ${Y}`, String(Y)), 1);
+  }
   const born = q<HTMLInputElement>('#x-born');
   const fold = q<HTMLDetailsElement>('[data-fold]');
   const you = readProfile();

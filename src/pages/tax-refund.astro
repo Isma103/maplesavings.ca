@@ -147,20 +147,28 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
   const startProvince = guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language);
   provEl.value = startProvince;
   const you = readProfile();
+  const employmentEl = q<HTMLInputElement>('[data-f="employment"]');
+  const withheldEl = q<HTMLInputElement>('[data-f="withheld"]');
+  // The example's $14,000 was taken off the example's $75,000 of pay. Once someone types their own pay, a
+  // refund worked out from the example's tax would be someone else's refund: the example's figure goes,
+  // and the answer becomes the year's tax with a prompt for box 22, as when the visit already knows their
+  // income. Other edits keep it (adding an RRSP deposit to the example shows how a refund grows).
+  let withheldIsExample = false;
+  const showExample = () => { employmentEl.value = '75,000'; withheldEl.value = '14,000'; withheldIsExample = true; };
+  withheldEl.addEventListener('input', () => { withheldIsExample = false; });
+  employmentEl.addEventListener('input', () => { if (withheldIsExample) { withheldIsExample = false; withheldEl.value = ''; } });
   if (you.income !== undefined) {
-    q<HTMLInputElement>('[data-f="employment"]').value = groupDigits(you.income) || '0';
+    employmentEl.value = groupDigits(you.income) || '0';
     if (you.province) provEl.value = you.province;
     chip.hide();
     filledNote(youNote, 'Your income and province are filled in from earlier in this visit. Add the tax already taken off your pay to see your refund.', () => {
-      q<HTMLInputElement>('[data-f="employment"]').value = '75,000';
-      q<HTMLInputElement>('[data-f="withheld"]').value = '14,000';
+      showExample();
       provEl.value = startProvince;
       chip.show();
       ready = false; render(); ready = true; // show the example without saving it as theirs
     });
   } else {
-    q<HTMLInputElement>('[data-f="employment"]').value = '75,000';
-    q<HTMLInputElement>('[data-f="withheld"]').value = '14,000';
+    showExample();
   }
   let ready = false;
   /** The most anyone can have put into FHSAs by the end of a tax year: a year of room for each year since they began, up to the lifetime limit. */
