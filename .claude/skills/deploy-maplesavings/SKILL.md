@@ -26,6 +26,7 @@ curl -s https://maplesavings.ca/ | grep -o 'wealthsimple.com/invite/[A-Za-z0-9]*
 - Confirm the specific change is present (`curl -s <url> | grep -c "<new text>"`). If it isn't there yet, wait and retry; Vercel may still be building. After about 5 minutes, check GitHub (`gh run list`, and the commit status: `gh api repos/Isma103/maplesavings.ca/commits/<sha>/status`) for the Vercel status.
 - Real browser (`playwright-cli`): open the changed pages at 390 and 1440, check there are no console errors, run one calculator journey, and check that the referral link has `rel` containing `sponsored`.
 - Security headers present: `curl -sI https://maplesavings.ca/ | grep -i -E "content-security|x-content-type|referrer-policy"`.
+- Tell Bing and the engines that share IndexNow about pages whose text changed, or new pages: `node scripts/indexnow.mjs blog/new-guide/ tfsa-calculator/` (paths without the leading slash; no arguments sends the whole sitemap, only for site-wide changes). HTTP 200 or 202 is success. Skip it for docs-only or code-only pushes.
 - Record the deploy (commit hash, time, what was verified) in `docs/PROGRESS.md` and `CHANGELOG.md`.
 
 ## Roll back if production is broken
