@@ -2,6 +2,29 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-07 (v8): The visit log stores a row a page view, reads from daily totals, and tells the owner what to look at
+
+The owner asked (brief of 2026-12-07) for the best analytics the site can have at $0, working alone. What was decided, and why:
+
+- **Storage: one row a visit, one a page view.** v7 wrote a row per event (about 2 writes each, 30 to 60 a page view), which capped a day at about 750 page views on D1's free 100,000 writes. v8 keeps the funnel as bit flags, the summary as columns and the other events as one text column on the page view's row: about 4 writes a page view, about 24,000 page views a day. Alternatives rejected: Analytics Engine (a new product with its own terms and sampled data), sampling visits (loses referral clicks, the thing measured), Durable Objects (not needed).
+- **Degrade, never fall over.** From 60% of the day's writes the detail is left out; from 90% only batches with a referral click or a finished calculator are stored. The funnel and referral clicks are the last to go. While saving, nothing from a hosting company's network is stored.
+- **Reading: daily totals in one table (`agg`), today counted live.** D1 bills every row a query steps over (measured locally: sorters, `json_each` rows and CTE reads all count), and a dashboard reading raw rows for 90 days would not fit 5 million reads a day at the traffic the write side now allows. A finished Toronto day is counted once by the hourly job; the dashboard sums those rows and counts today at most once a minute, and stops counting today past 80% of the day's reads. Each report keeps its 300 most common keys a day.
+- **Daily totals outlive the 13 months.** `agg` holds no visit id, and a year-on-year comparison needs it. A row with a count of 1 still describes one visit's attributes (a path, a source), so /privacy/ says daily totals are kept longer.
+- **A day is a Toronto day** in every report; Health's usage is per UTC day because Cloudflare's allowances are.
+- **Automated visits are always left out**; v7's "include suspected bots" box is gone. Three reasons are counted under Health (`network`, `instant`, `no_input`), each with its referral clicks, so a rule that catches people shows. The network number from Cloudflare is compared with a list and dropped; only yes or no is stored. Cloudflare, Akamai and Fastly are not on the list (iCloud Private Relay and WARP are people).
+- **No positions at all.** v7 kept a rounded click position; v8 does not send or store one (the brief rules out click heatmaps), and the Worker strips it from v1 batches.
+- **Script errors carry a type, a bare file name, a line and a column.** The brief said "line only"; the column is kept because the site's scripts are minified to one line, so a line alone finds nothing. Each has a closed format (`name`, `line`, `col` in `checkProp`), never a message, stack or address.
+- **Speed as six classes each**, measured by the browser's own observers in the script (no library), first page view of a document only.
+- **Findings are code, not prose.** `insights.ts` picks them with fixed rules; every rate has a Wilson 95% range, and under 30 visits it is a "hint", shown grey and sorted last. A funnel's last step (clicking the button) is not called the biggest drop: most people never click, on any site; buttons are compared with each other instead.
+- **Sign-ups are a running total the owner types**, because the Wealthsimple app shows a total; the dashboard takes differences.
+- **Deploy notes come from the repository's public commit feed**, read hourly by the Worker; merges and docs-only commits are skipped. No token, no webhook, nothing to set up.
+- **The dashboard remembers the period in its own local storage** (`ms-dash-range`). The "nothing in localStorage except opt-out flags" rule is about visitors on the site; this is the owner's private page on another address.
+- **Hardening after the security review:** a body is never read past 16 KB; `/api/report` needs a header only the dashboard's own script sends (another site's page can't spend the owner's reads); deleting a note can't delete a deploy note; a day older than the visits kept can't be recounted (its totals would be lost).
+- **Field warnings are no longer recorded** (this reverses v7's "decided, tell us if you disagree"). The brief rules out "amount ranges of any kind", and a warning that appears past $8,000 is one. The Worker drops `validation_shown` from tabs still running v1. "The calculator asked for more" (`answer_prompt`) stays: it says only that an answer was not possible yet.
+- **A clicked element is named by its first class only.** Later classes can be set by a result (`owing`, `text`), which would say what the visitor saw.
+- **A script error outside our own files has no position** (`ext`, line 0): an extension's line numbers describe the visitor's browser, not the site.
+- **Not done, on purpose:** the script is about 5.6 KB gzipped (5.0 KB as Brotli), not under 5 KB gzipped. v2 is smaller than v1 while adding speed, errors and the input flag; the remaining 0.6 KB would have to come out of a measurement, and the ranked list puts those above size. A flood of invented visits from many addresses can still use up a day's writes: the rate-limit rule is the defence, and the levels above keep the funnel as long as possible.
+
 ## 2026-12-07 (v7): The site keeps its own visit log, and Ahrefs goes when the log is live
 Context:
 - The owner asked for analytics built into the site, to understand how visitors behave and how to get more of them to click the referral link.

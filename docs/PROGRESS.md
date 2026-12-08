@@ -2,6 +2,19 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
+## v8: the visit log rebuilt for capacity, health and decisions (2026-12-07; the Worker is LIVE, the site push is next)
+The owner's brief: `.scratch/fable-analytics-prompt.md` in the main checkout (work alone, deploy the Worker and push to `main` when each phase is verified). Work is in the worktree `../maplesavings-analytics-v8` (branch `analytics-v8`, pushed with `git push origin HEAD:main`). What and why: CHANGELOG (v8), DECISIONS (2026-12-07, v8), `analytics/README.md`, `analytics/DEPLOY.md`.
+- **Phase 1, the Worker: LIVE since 2026-12-07, about 21:15 Eastern** (version `c03e533d`; the first v8 version was `32d16ddd`).
+  - Migrations `0002_lean.sql` and `0003_drop_v7.sql` are applied to production; the v7 tables (empty) are gone. Backups from before each are in the git-ignored `analytics/worker/backups/`.
+  - Storage is `visits` + `views` (about 4 rows written a page view, was 30 to 60), `agg` (daily totals, counted hourly), `health`, `notes`, `signups`.
+  - The dashboard is new: findings with ranges, trend with notes and site changes, sign-ups, calculators, sources, buttons, and folded sections down to Health. Two `design-reviewer` rounds, a `qa-reviewer` pass and a privacy/security review are done and their findings fixed (DECISIONS).
+  - Verified on production: 405 / 204 / 401; one real visit in a visible browser (v1 tracker) stored as 1 visit and 3 page views with no typed figure anywhere; the reports' own SQL, run against production, counted it; then that visit was deleted by its `sid`.
+  - That check found a bug, fixed and redeployed: a referral click was counted twice when the batch sent on leaving arrived before the click's own. One real visit had `referrals = 2` for one click; corrected to 1.
+  - **The dashboard itself was not opened on production by this session** (the password is the owner's). It was exercised locally against 60 days of test data, and its SQL against production.
+- **Phase 2, the site (tracker v2 and /privacy/): gates run in the worktree, then one push to `main`.** Wire v2 adds speed classes, script errors (type, file, line, column), the `input` flag; drops `scroll` events and click positions; counts `plan_viewed` itself. The Worker already accepts v2.
+- **Phase 3: done.** The Cloudflare rate-limiting rule "Limit /api/collect per IP" is active (URI Path equals `/api/collect`, per IP, 30 requests per 10 seconds, Block for 10 seconds), added through the owner's Chrome on 2026-12-07 as the brief authorized. No other Cloudflare setting was changed.
+- Local testing: `analytics/DEPLOY.md`, "Running it locally".
+
 ## v7: the site's own visit log (LIVE on 2026-12-07 at 69d0c55, 19:37 Eastern; the Worker since 19:31)
 The owner's brief of 2026-12-07: analytics built into the site, to see how visitors behave and how to get more of them to the referral link, with no visible change. What and why: CHANGELOG (v7), DECISIONS (v7). How it works: `analytics/README.md`. Deployment: `analytics/DEPLOY.md`.
 - **Where things stand:**
@@ -264,7 +277,7 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
   - Block for 10 seconds.
   The free plan allows one rule, and a normal visitor sends a few requests a minute.
 - **Your own visits (the log is live since 2026-12-07).** Open `https://maplesavings.ca/?ms_optout=1` once in every browser and phone you use, so your checks don't count (`?ms_optout=0` undoes it).
-- **Field warnings in the visit log (decided, tell us if you disagree).** The log records which field showed a note or warning (for example the FHSA field when an amount is above $8,000 a year), never the amount. /privacy/ says so. They show where people get stuck, which the brief asked for. Say if you'd rather drop them.
+- **Resolved 2026-12-07 (v8): field warnings are no longer recorded.** A warning appears only past a threshold, which is an amount range, and the v8 brief rules those out (DECISIONS).
 - **Resolved 2026-12-02: a free way to count referral clicks.** The owner created the Ahrefs Web Analytics project; v6.1 installed it (DECISIONS, "Ahrefs Web Analytics counts link clicks").
 - **Search Console access: resolved 2026-12-02.** The owner opened Search Console, Vercel, Cloudflare and GitHub in their Chrome for this session (snapshot in METRICS). Earlier note: **Search Console access for the coding session (new, 2026-12-02).** A read-only request to the Chrome session was held for the owner's approval and never delivered; the Ahrefs connection is on the free plan, which does not include its Search Console tools. Either approve cross-session messages, or export the Performance report (queries and pages, 3 months) into `../maplesavings-site-audit/`.
 - **Cloudflare Bot Fight Mode (new, 2026-12-02).** It sets a `cf_clearance` cookie on every visitor and runs a browser check, which the site's own privacy rules exclude; /privacy/ now discloses it. It cannot be configured on the Free plan, only switched off (Cloudflare dashboard, Security, Settings, Bot traffic). Our recommendation: switch it off. The site has no forms or logins to protect, the script cost about 0.4 s of main-thread time in a mobile lab run, and it can challenge crawlers that robots.txt allows on purpose. If it goes off, tell the next session so /privacy/ and the home FAQ can go back to "no cookies".

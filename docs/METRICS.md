@@ -80,6 +80,21 @@ It answers the questions Ahrefs couldn't (above, "What cannot be measured"). Rea
 - Ahrefs stopped at the same moment (its script left the site with 69d0c55). Its history, 2026-12-02 to 2026-12-07, stays in the Ahrefs dashboard (project 10103731). Don't add its counts to the visit log's.
 - First questions to ask after two weeks: `analytics/README.md`, "The first questions to ask after two weeks". At 5 to 18 visitors a day, any rate built on fewer than about 30 visits is a hint, not a finding.
 
+## Visit log v8: what it costs and how much it can take (2026-12-07)
+Source: a local Worker (`wrangler dev`, local D1) reading its own counters, and `tests/track.test.ts`; the limits are Cloudflare's free plan (100,000 Worker requests, 100,000 D1 rows written and 5 million rows read a day).
+
+| Measure | v7 (before) | v8 (after) | How measured |
+|---|---|---|---|
+| Rows written per page view | about 30 to 60 (2 per event) | **4.05** | 20 visits, 40 page views, 820 events sent to the local Worker: 162 rows written. A test holds it to 5 at most |
+| Page views a day before writes run out | about 750 | **about 24,000** (full detail up to about 14,800, then the funnel and referral clicks only) | 100,000 divided by rows per page view; 60% and 90% are the Worker's own thresholds |
+| Rows read to load the dashboard | every row of the period, on each load | about 41,000 for 28 days, 31,000 for 90 days | 60 days of test data, 1,218 visits, daily totals in `agg` plus today counted live |
+| Rows read to count a day live | (not separate) | about 170 per visit | same data; v8's first draft read about 1,090 per visit before the five combined statements |
+| Rows written to count 62 finished days | (none) | about 10,500 (about 170 a day) | hourly job on the same data |
+| Tracker size, gzipped | 5,866 bytes | 5,592 bytes (Brotli 5,047) | `gzip -9` of the built chunk that contains `ms:visit:1`; v2 adds speed classes, script errors and the input flag |
+| Tests | 223 unit | 227 unit (43 for the visit log) | `npm test` |
+
+Production on 2026-12-07 (about 21:20 Eastern), from D1: 1 real visit stored since the log went live (a tablet, Canada, one referral click from the home page's plan). Too little to read anything from; first reading still planned for about 2026-12-21.
+
 ## Competitors: who answers our queries (sampled 2026-12-02)
 Method: 42 queries through the session's web search tool (US-based index, one run each), so this shows which sites and page types get retrieved for a query, not Google.ca positions. Domain Rating from Ahrefs' free endpoint the same day. Not measured: our own position for any query (Search Console only), search volumes, or click share.
 

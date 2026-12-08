@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## 2026-12-07 (night): v8, the visit log rebuilt: 30 times the room, a health panel, and a dashboard that says what to look at
+- **Why:** the owner asked for the best analytics the site can have at $0: never lose data on a good day, show at a glance whether it is recording, and say what to change to get more referral clicks, without weakening privacy.
+- **Room:** a page view now costs about 4 database writes, not 30 to 60, so a day can hold about 24,000 page views, not 750 (METRICS). Near the limit the Worker keeps visits, calculator steps and referral clicks and leaves the click-by-click detail out; it never stops by surprise.
+- **Fast to read:** each finished day is counted once into daily totals; the dashboard adds those up and counts only today live.
+- **The dashboard** (the owner's private page; nothing on the public site changed):
+  - "What to look at": four numbers, then findings in plain words (biggest drop in each calculator, best and worst source, buttons seen but not clicked, the field people stop at, phone against desktop, slow pages, script errors), each with its likely range and the period before; anything resting on fewer than 30 visits is grey and marked a hint;
+  - a trend chart with a marker for every change to the site (added by itself) and every note the owner adds;
+  - sign-ups: the owner types the running total from the Wealthsimple app and gets referral clicks per sign-up;
+  - paths through the site, guides that lead to calculators, time to the first referral click;
+  - speed on visitors' own devices (fast, medium or slow) and script errors (type, file, line, column; never the message);
+  - Health: when the last message arrived, messages per hour, what was refused and why (as counts), script versions, automated visits left out, and today's use of each free limit;
+  - 7, 28 or 90 days or any dates, remembered; a CSV button on every table; a Help section with a weekly routine; usable on a phone.
+- **Automated visits** are left out of every figure: hosting companies' networks (only a yes or no is kept, never the network), instant one-page visits, and desktop visits with no pointer or key at all. A visit with a referral click is never left out by the last two.
+- **The site's script (v2)** is smaller (5.6 KB gzipped, was 5.9) and now sends speed classes, script errors and whether any pointer or key was used; it no longer sends scroll events, click positions or field warnings. /privacy/ says what changed.
+- **Two privacy leaks closed after an independent review of the script** (both were in v7): a warning under a field is no longer recorded, because it only appears past a threshold (over $8,000 in the FHSA field), which is an amount range; and a click on plain text is named by its first class only, because a result can set a later one ("owing" on the refund page). /privacy/ no longer mentions field warnings.
+- **Hardening after an independent security review:** bodies over 16 KB are never read; the report endpoint only answers the dashboard's own script; closed formats for the error fields.
+- **Fixed on the way:** a referral click could be counted twice when two messages arrived out of order (found by the production check; one real visit's count was corrected from 2 to 1).
+- **Cloudflare:** the one free rate-limiting rule is on (`/api/collect`, per IP, 30 requests per 10 seconds, block 10 seconds), added through the owner's Chrome as authorized. Nothing else there was changed.
+- **Not done:** the script is not under 5 KB (it would cost a measurement); no A/B framework, session recording, heatmaps or SQL box, as the brief ruled out.
+- Deploy order used: backup, migration `0002`, Worker, production check with one real visit (deleted afterwards), migration `0003` (drops the empty v7 tables), then the site.
+
 ## 2026-12-07 (evening): v7 is live: the visit log collects, and Ahrefs Web Analytics is gone
 - The owner signed Wrangler in. The Worker `maplesavings-analytics` went up at 19:31 Eastern (version `3fc07416`) on `maplesavings.ca/api/collect`, with its password-protected dashboard on its workers.dev address and the daily clean-up. The database needed no migration.
 - `analytics-live` merged at 19:37 Eastern (69d0c55, Vercel `dpl_83s5M5GcuFrP7ND2ZvXn7CPJdvDY`): `LIVE = true`, Ahrefs removed (script, CSP, check-dist allowlist), and /privacy/ describes the visit log. Gates: `npm run verify` (207 unit tests) and the full browser suite (200 passed, 9 skipped).
