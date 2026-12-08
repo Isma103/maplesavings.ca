@@ -2,7 +2,7 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
-## v11: being found, and credited (2026-12-08; ddd8796, 123380e and 5662c89 LIVE at about 11:35 Eastern; the FHSA question: see CHANGELOG for its deploy)
+## v11: being found, and credited (LIVE on 2026-12-08: ddd8796, 123380e and 5662c89 at about 11:35 Eastern; 428c901, the FHSA question, at about 11:55)
 The owner's request: "do more that is optimal so we get people to the site and to use the referral to create an account". Same worktree as v10. Decisions: DECISIONS, "2026-12-08 (v11)".
 - **What the evidence says (METRICS, 2026-12-08):** about 47 visitors in the week, 18 of them from Instagram or Facebook, 4 from Google, 1 from Bing; Search Console 8 clicks in 28 days, all on the home page and the pages under it (very likely searches for the site's name). Google now indexes 33 pages (23 on 12-02) but shows the home page, not the calculators, for "fhsa calculator" and "rrsp calculator". The pages themselves are sound (titles, H1s, 35 internal links to /fhsa-calculator/): what is missing is time and links from other sites (Ahrefs DR 0). **Traffic, not the buttons, is the bottleneck:** at this volume a better click rate changes less than one sign-up a week (growth-strategist).
 - **Built and live:**
