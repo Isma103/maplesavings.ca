@@ -4,6 +4,16 @@
   "buildCommand": "npm run verify",
   "outputDirectory": "dist",
   "trailingSlash": true,
+  "redirects": [
+    { "source": "/ig", "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=bio", "permanent": true },
+    { "source": "/ig/", "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=bio", "permanent": true },
+    { "source": "/r/:film(v023|v029)", "destination": "/take-home-pay/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true },
+    { "source": "/r/:film(v023|v029)/", "destination": "/take-home-pay/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true },
+    { "source": "/r/:film(v032)", "destination": "/investment-calculator/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true },
+    { "source": "/r/:film(v032)/", "destination": "/investment-calculator/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true },
+    { "source": "/r/:film(v[0-9][0-9][0-9])", "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true },
+    { "source": "/r/:film(v[0-9][0-9][0-9])/", "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
