@@ -2,6 +2,31 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-08 (v10): four decisions on the paths to the next step
+
+**1. The phone results bar leads to the answer unless the next step is about the bar's own figure.**
+- **Context:** the brief asked that the tappable phone bar "jump to the next step". On take-home pay and the refund page the bar shows a result (pay, a refund) and the card below is a general "a deposit can lower your tax".
+- **Decision:** it says "Next step" and jumps to the card only on the FHSA and RRSP calculators once a saving is shown; everywhere else it says "See the answer" and lands on the worked sum.
+- **Why:** the design review found that skipping the worked answer to land on a sales card read as a funnel, which breaks the honest-conversion rule; the card is one short scroll below the answer anyway.
+- **Revisit when:** the visit log shows (around 2026-12-21, not a hint) that phone visitors who tap the bar rarely reach the card.
+
+**2. Province pages work an example saving until a contribution is typed.**
+- **Context:** the province pages are the best-ranking pages; their card only said "open the account". The answer panel shows no saving until an amount is typed.
+- **Decision:** the card's heading becomes "Example: $5,000 into an RRSP would…" ($5,000 at $50,000 of income or more, $2,000 from $20,000, no example below $20,000; never more than a limit the visitor gave), from the engine at the income on screen, with "It needs $5,000 of RRSP room" and what can leave less, and "Try your own amount" before the button. Titles, headings, intro text and the HTML crawlers get are unchanged.
+- **Why:** a figure at the visitor's own income explains what the account does; labelling it an example and conditional on room keeps it honest. Tax review hand-checked three provinces.
+- **Revisit when:** the January tax-year update (the example follows the engine's year) or if the visit log shows the card is skipped on province pages.
+
+**3. Short links are permanent, so a film's page is fixed once its link is out.**
+- **Context:** MapleGrowth asked for `/ig` and `/r/<film>` as permanent redirects carrying four `utm_` tags (2026-12-02, 2026-12-06).
+- **Decision:** `vercel.json` redirects, 308. Only a lowercase `v` and three digits is a film; listed films go to their page, other IDs to `/`; nothing else under `/r/` redirects. Vercel adds the trailing slash first, so each link is two permanent hops; the tags arrive intact and `fbclid` is passed through.
+- **Why:** browsers cache permanent redirects, so changing an existing film's page later would not reach everyone. MapleGrowth uses a new ID instead (said in the reply, `MapleGrowth/handoffs/from-maplesavings/2026-12-08-short-links.md`). Only our own film ID travels in the URL.
+- **Revisit when:** MapleGrowth needs a film's page changed after sharing (switch that rule to temporary), or the hosting move.
+
+**4. The default closing band says which accounts give the deduction.**
+- **Context:** the band on province pages and guides asked "Ready to put the deduction to work?" and offered a TFSA, which gives none.
+- **Decision:** the body says RRSP and FHSA deposits can come off taxable income and a TFSA's growth is generally not taxed; the "opening is free" sentence goes because the fine print beside the button says it. The title and the button stay, as the v9 decision on the closing band asks.
+- **Revisit when:** the visit log answers the v9 open point (which of the card and the band is clicked).
+
 ## 2026-12-07 (late): contact@maplesavings.ca forwards to the existing Gmail inbox through Cloudflare Email Routing
 
 - **Context:** the owner asked for contact@maplesavings.ca, receiving only, at $0. The domain had no MX records and the "sends no mail" set: `v=spf1 -all`, DMARC `p=reject` (strict alignment) and an empty wildcard DKIM key.

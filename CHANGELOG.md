@@ -1,14 +1,23 @@
 # CHANGELOG
 
-## 2026-12-08: v10 (in progress), the next step in five more guides, and a phone bar that is a button
+## 2026-12-08: v10, more paths to the next step: guides, the phone bar, province examples, short links
 - **Why:** the owner asked for more honest paths to the referral button. Nothing here is known to have changed clicks: the visit log is one day old.
-- **Live (785d3a9, e4ffc63):**
+- **Live (562baa5, cf97c31, f42510f; push e4ffc63..f42510f, checked on production 2026-12-08 about 09:50 Eastern):**
+  - Province pages show an example RRSP saving at the visitor's income until a contribution is typed ($5,000 from $50,000 of income, $2,000 from $20,000), labelled as an example, with the RRSP room it needs and "Try your own amount". Quebec's steps name line 214. Titles, headings and intro text unchanged.
+  - Two guides (/blog/rrsp-vs-fhsa/, /blog/how-to-reduce-taxes-canada/) state the FHSA rule instead of "must be made by December 31, 2026", so they stay true after the day passes; "the TFSA is open to everyone" and "adult Canadian residents" become the real conditions (tax review wording).
+  - `/ig` and `/r/<film>` short links for Instagram (MapleGrowth's requests), permanent, with four `utm_` tags and the film as `utm_content`. Each is two hops (Vercel adds the trailing slash first); anything else under `/r/` is a 404.
+- **Live (1fcf413; push f42510f..1fcf413):**
+  - The default closing band (province pages, guides) no longer offers a TFSA as a deduction: RRSP and FHSA deposits can come off taxable income, a TFSA's growth is generally not taxed. Its "opening is free" sentence goes (the fine print says it).
+  - Province pages: under "$1,000 RRSP saves", a sentence that an FHSA deposit saves the same, who the FHSA is for, its $8,000 a year and $40,000 limits, and a link to the FHSA calculator (tax review: same saving in all 13, Quebec included).
+  - Take-home pay, the refund estimator and capital gains say their CRA and Revenu Québec rates were checked December 1, 2026 (`RATES_CHECKED` in `params.ts`, moved by the January tax-year update).
+  - Onward links in four "more" lists: province pages, the FHSA calculator, take-home pay, the investment calculator (labels from the SEO review).
+- **Live earlier the same night (785d3a9, e4ffc63):**
   - The next-step card sits inside five more guides, where each one tells the reader to use an RRSP or FHSA. The 2025 brackets guide has none.
   - The phone results bar is a button (tap or Enter). It leads to the next step on the FHSA and RRSP calculators once a saving is shown, and to the answer elsewhere. It leaves before it can cover the answer or the card.
   - FHSA eligibility: "at least 18 (19 where that is the age of majority) and 71 or younger on December 31 of the year you open it", in the deadline guide, the FHSA calculator and the province pages (each province page names its own age).
   - Wealthsimple's referral terms re-read on 2026-12-07: unchanged.
-- **Committed, waiting for the browser suite (562baa5):** province pages show an example RRSP saving at the visitor's income until a contribution is typed, labelled as an example and conditional on RRSP room; Quebec's steps name line 214.
-- Tests: 12 new browser tests in `e2e/next-step.spec.ts`. Before the push: 227 unit tests, browser suite 263 passed and 10 skipped.
+- **Reviews:** tax accuracy on every figure and claim (province example hand-checked in ON, QC and BC; guide deadlines; the band and the FHSA sentence, two wordings required and applied), design and QA on the guide cards, the phone bar and the province example, SEO on the links.
+- **Tests:** new browser tests in `e2e/next-step.spec.ts` (guide cards, the 2025 guide, FHSA age, the phone bar on each calculator, the province example, the guides' deadlines, the band, the FHSA sentence, the rates date and the links), 4 unit tests for the short links in `tests/hosting-headers.test.ts`. Before each push: 785d3a9/e4ffc63: 227 unit tests, browser suite 263 passed and 10 skipped; f42510f: 231 unit, 270 passed and 10 skipped (2 workers); 1fcf413: 231 unit, 272 passed and 10 skipped (2 workers).
 
 ## 2026-12-07 (late): the contact address is contact@maplesavings.ca, and it forwards to the Gmail inbox
 - **Why:** the owner asked for an address on the site's own domain instead of a Gmail address.
