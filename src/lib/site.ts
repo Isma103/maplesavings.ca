@@ -4,7 +4,7 @@ export const SITE = {
   name: 'MapleSavings',
   url: 'https://maplesavings.ca',
   description: 'Free Canadian tax calculators for the 2026 tax year: see what an RRSP or FHSA contribution saves you, your take-home pay, refund and marginal rate in every province.',
-  contactEmail: 'contact.maplesavings@gmail.com',
+  contactEmail: 'contact@maplesavings.ca',
 };
 
 /** The account a page or a plan is about. It sets the accent colour only (see `[data-world]` in src/styles/global.css). */
