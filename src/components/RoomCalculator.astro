@@ -1,10 +1,17 @@
 ---
 // "How much room do I have?" for the FHSA (a year-by-year ledger, src/lib/fhsa.ts) and the RRSP
 // (18% of last year's earned income). The RRSP figure can be sent up to the calculator above.
+// The FHSA card follows the visitor's clock, like the TFSA calculator: from January 1 it answers for the new
+// year (room then starts in that year), at most one year past the site's tax year. FHSA room rules don't change
+// with the year ($8,000 a year, $40,000 in all), so nothing else depends on it. The RRSP card stays on the site's
+// tax year: until the deadline (March 1), contributions are deducted against that year's limit.
+import { CURRENT_YEAR } from '../lib/tax/params';
+import { FHSA_LIMITS } from '../lib/fhsa';
 interface Props { kind: 'fhsa' | 'rrsp' }
 const { kind } = Astro.props;
+const fhsaYears = Array.from({ length: CURRENT_YEAR - FHSA_LIMITS.firstYear + 1 }, (_, i) => FHSA_LIMITS.firstYear + i);
 ---
-<div class="room" data-room={kind} id="room">
+<div class="room" data-room={kind} data-room-year={CURRENT_YEAR} id="room">
   <div class="sec-head">
     <h2>{kind === 'fhsa' ? 'How much room does your FHSA have?' : 'What is your RRSP deduction limit?'}</h2>
     <p class="lede">{kind === 'fhsa'
@@ -18,14 +25,11 @@ const { kind } = Astro.props;
           <div class="field">
             <label class="field-label" for="r-opened">Year you opened your first FHSA</label>
             <select class="select" id="r-opened">
-              <option value="2026">2026 (or not opened yet)</option>
-              <option value="2025">2025</option>
-              <option value="2024">2024</option>
-              <option value="2023">2023</option>
+              {[...fhsaYears].reverse().map((y) => <option value={y}>{y === CURRENT_YEAR ? `${y} (or not opened yet)` : y}</option>)}
             </select>
           </div>
           <p class="small muted" data-fhsa-years-hint hidden>For each year, add up what you contributed plus anything you transferred in from an RRSP.</p>
-          {[2023, 2024, 2025].map((y) => (
+          {fhsaYears.map((y) => (
             <div class="field" data-fhsa-year={y} hidden>
               <label class="field-label" for={`r-dep-${y}`}>Put in during {y}</label>
               <div class="money-input"><input class="input" id={`r-dep-${y}`} inputmode="numeric" placeholder="0" autocomplete="off" /></div>
@@ -51,7 +55,7 @@ const { kind } = Astro.props;
       )}
     </form>
     <section class="slip slip-light tool-out" aria-live="polite">
-      <p class="slip-label">{kind === 'fhsa' ? 'Your 2026 FHSA room' : 'Your estimated 2026 RRSP limit'}</p>
+      <p class="slip-label">{kind === 'fhsa' ? <>Your <span data-room-y>{CURRENT_YEAR}</span> FHSA room</> : 'Your estimated 2026 RRSP limit'}</p>
       <p class:list={['slip-big', { text: kind === 'rrsp' }]} data-room-out>{kind === 'rrsp' ? 'Add last year’s income' : '$8,000'}</p>
       <p class="slip-sub" data-room-detail></p>
       {kind === 'rrsp' && <button type="button" class="btn btn-ghost room-use" data-room-use hidden>Use this limit in the calculator</button>}
@@ -70,6 +74,14 @@ const { kind } = Astro.props;
     const use = root.querySelector<HTMLButtonElement>('[data-room-use]');
     const val = (id: string) => parseMoney(root.querySelector<HTMLInputElement>(`#${id}`)?.value ?? '0');
     let rrspRoom = 0;
+    const base = Number(root.dataset.roomYear);
+    const Y = kind === 'fhsa' ? Math.min(base + 1, Math.max(base, new Date().getFullYear())) : base;
+    if (Y > base) {
+      const sel = root.querySelector<HTMLSelectElement>('#r-opened')!;
+      sel.options[0].textContent = String(base);
+      sel.add(new Option(`${Y} (or not opened yet)`, String(Y), true, true), 0);
+      root.querySelectorAll<HTMLElement>('[data-room-y]').forEach((el) => { el.textContent = String(Y); });
+    }
     const render = () => {
       // The RRSP card is only a prompt until an income or unused room is entered
       resultShown(kind !== 'rrsp' || val('r-earned') > 0 || val('r-unused') > 0);
@@ -78,17 +90,17 @@ const { kind } = Astro.props;
         const deposits: Record<number, number> = {};
         root.querySelectorAll<HTMLElement>('[data-fhsa-year]').forEach((f) => {
           const y = Number(f.dataset.fhsaYear);
-          f.hidden = y < opened;
-          if (y >= opened) deposits[y] = val(`r-dep-${y}`);
+          f.hidden = y < opened || y >= Y;
+          if (y >= opened && y < Y) deposits[y] = val(`r-dep-${y}`);
         });
-        root.querySelector<HTMLElement>('[data-fhsa-years-hint]')!.hidden = opened >= 2026;
-        const r = fhsaRoom(opened, deposits, 2026);
+        root.querySelector<HTMLElement>('[data-fhsa-years-hint]')!.hidden = opened >= Y;
+        const r = fhsaRoom(opened, deposits, Y);
         big.textContent = fmt$(r.room);
         big.classList.remove('text');
         const excess = r.excessYear ? ` Your ${r.excessYear} deposits were ${fmt$(r.excessAmount)} over that year’s room. We assume it’s still in the account, which lowers this year’s room; if you withdrew it, your room is higher. An over-contribution is taxed at 1% a month until it’s fixed, so check CRA My Account.` : '';
         detail.textContent = r.lifetimeLeft === 0
           ? 'You have reached the $40,000 lifetime limit.' + excess
-          : `$8,000 for 2026${r.carryForward ? ` + ${fmt$(r.carryForward)} carried forward` : ''}${r.room < 8000 + r.carryForward ? ' (capped by your lifetime limit)' : ''}. ${fmt$(r.lifetimeLeft)} of your $40,000 lifetime limit is left.` + excess;
+          : `$8,000 for ${Y}${r.carryForward ? ` + ${fmt$(r.carryForward)} carried forward` : ''}${r.room < 8000 + r.carryForward ? ' (capped by your lifetime limit)' : ''}. ${fmt$(r.lifetimeLeft)} of your $40,000 lifetime limit is left.` + excess;
       } else {
         const earned = val('r-earned');
         // No "$0" before anything is entered: someone arriving from "how much can I put in?" would read it as none

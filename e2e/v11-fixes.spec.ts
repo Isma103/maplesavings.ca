@@ -154,3 +154,61 @@ test('every guide has a datePublished no later than its dateModified', async ({ 
     expect(art.datePublished <= art.dateModified, g!).toBe(true);
   }
 });
+
+// v11, fourth batch (tax-accuracy-reviewer, 2026-12-08): FHSA room starts in the year the account is opened,
+// so from January 1 someone without one has $8,000 for the new year, not for 2026. The room card follows the
+// visitor's clock like the TFSA calculator, at most one year past the site's tax year.
+// Figures (CRA "Contributing to your FHSA"; src/lib/fhsa.ts): $8,000 a year, carry-forward up to $8,000.
+test.describe('the FHSA room card follows the year', () => {
+  test('in December it answers for 2026', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-20T10:00:00'));
+    await page.goto('/fhsa-calculator/');
+    const room = page.locator('#room');
+    await expect(room.locator('.slip-label')).toHaveText('Your 2026 FHSA room');
+    await expect(page.locator('#r-opened')).toHaveValue('2026');
+    await expect(page.locator('#r-opened option[value="2027"]')).toHaveCount(0);
+    await expect(room.locator('[data-room-out]')).toHaveText('$8,000');
+    await expect(room.locator('[data-room-detail]')).toContainText('$8,000 for 2026.');
+    await expect(page.locator('#r-dep-2026')).toBeHidden();
+  });
+
+  test('from January 1, 2027 it answers for 2027, and 2026 becomes a year already lived', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-04T10:00:00'));
+    await page.goto('/fhsa-calculator/');
+    const room = page.locator('#room');
+    await expect(room.locator('.slip-label')).toHaveText('Your 2027 FHSA room');
+    await expect(page.locator('#r-opened')).toHaveValue('2027');
+    await expect(page.locator('#r-opened option').first()).toHaveText('2027 (or not opened yet)');
+    await expect(page.locator('#r-opened option[value="2026"]')).toHaveText('2026');
+    await expect(room.locator('[data-room-out]')).toHaveText('$8,000');
+    await expect(room.locator('[data-room-detail]')).toContainText('$8,000 for 2027.');
+    await expect(page.locator('#r-dep-2026')).toBeHidden();
+    // Opened in 2026 with $3,000 in: $5,000 carries forward
+    await page.locator('#r-opened').selectOption('2026');
+    await expect(page.locator('#r-dep-2026')).toBeVisible();
+    await page.locator('#r-dep-2026').fill('3000');
+    await expect(room.locator('[data-room-out]')).toHaveText('$13,000');
+    await expect(room.locator('[data-room-detail]')).toContainText('$8,000 for 2027 + $5,000 carried forward');
+    await expect(room.locator('[data-room-detail]')).toContainText('$37,000 of your $40,000 lifetime limit is left');
+    // Opened in 2025, $8,000 in that year, nothing in 2026: $8,000 carries into 2027
+    await page.locator('#r-opened').selectOption('2025');
+    await page.locator('#r-dep-2025').fill('8000');
+    await page.locator('#r-dep-2026').fill('0');
+    await expect(room.locator('[data-room-out]')).toHaveText('$16,000');
+    await expect(room.locator('[data-room-detail]')).toContainText('$32,000 of your $40,000 lifetime limit is left');
+  });
+
+  test('a clock years ahead stops one year past the site\'s tax year', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2029-06-01T10:00:00'));
+    await page.goto('/fhsa-calculator/');
+    await expect(page.locator('#room .slip-label')).toHaveText('Your 2027 FHSA room');
+    await expect(page.locator('#r-opened option[value="2028"]')).toHaveCount(0);
+  });
+});
+
+test('the RRSP deadline answer counts undeducted deposits from January 1, 2026', async ({ page }) => {
+  await page.goto('/rrsp-calculator/');
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(ld.join('')).toContain('from January 1, 2026 to March 1, 2027 that you haven’t deducted on your 2025 return');
+  expect(ld.join('')).not.toContain('March 3, 2026');
+});
