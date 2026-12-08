@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 2026-12-07 (evening): v7 is live: the visit log collects, and Ahrefs Web Analytics is gone
+- The owner signed Wrangler in. The Worker `maplesavings-analytics` went up at 19:31 Eastern (version `3fc07416`) on `maplesavings.ca/api/collect`, with its password-protected dashboard on its workers.dev address and the daily clean-up. The database needed no migration.
+- `analytics-live` merged at 19:37 Eastern (69d0c55, Vercel `dpl_83s5M5GcuFrP7ND2ZvXn7CPJdvDY`): `LIVE = true`, Ahrefs removed (script, CSP, check-dist allowlist), and /privacy/ describes the visit log. Gates: `npm run verify` (207 unit tests) and the full browser suite (200 passed, 9 skipped).
+- Checked on production:
+  - the Worker's answers (405, a 204 that stores nothing, the dashboard closed until its password is set, nothing collected on workers.dev);
+  - the 14 pages, the referral links and their `rel`, the CSP;
+  - a real browser at 390 and 1440 with no console errors and no Ahrefs request;
+  - one real visit end to end into D1, with neither typed figure in any payload or stored row, deleted afterwards.
+- Still the owner's: the dashboard password, the rate-limit rule, and opting out their own browsers (PROGRESS, Blocked on owner).
+- An older PROGRESS line named the owner's Vercel user name; it now says "the owner's account" (the repo is public).
+
 ## 2026-12-07: v7, the site's own visit log (built and tested; it starts sending once its Worker is deployed)
 **Not collecting yet.** Phase 1 has been on https://maplesavings.ca since 2026-12-07, 16:19 UTC (b720a42), and sends nothing. The browser script ships switched off (`LIVE = false` in `src/lib/track.ts`), with the Worker, the database schema, the dashboard, the tests and the docs. Phase 2 is the branch `analytics-live`: it switches the log on, removes Ahrefs Web Analytics and updates /privacy/. It merges once the Worker is deployed (PROGRESS, "Next actions"). Why: DECISIONS (v7). How it works and every event: `analytics/README.md`. Deployment: `analytics/DEPLOY.md`.
 - **Why:** the owner asked for analytics built into the site, to see how visitors use the pages and what leads to a click on the referral link. Ahrefs counts pages and clicks, but can't follow a visit through a calculator, and the owner preferred to stop it.

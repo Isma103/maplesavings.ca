@@ -9,7 +9,7 @@ a dependency of the site.
 
 ## First deployment
 
-1. **Sign in** (opens the browser; the login is stored in your user profile, never in the repo):
+1. **Sign in** *(done on 2026-12-07)* (opens the browser; the login is stored in your user profile, never in the repo):
 
    ```bash
    npx wrangler@4 login
@@ -38,7 +38,7 @@ a dependency of the site.
    npx wrangler@4 secret put DASHBOARD_PASSWORD
    ```
 
-5. **Deploy.** This publishes the Worker on its workers.dev address and adds the route
+5. **Deploy.** *Done on 2026-12-07 (version `3fc07416`).* This publishes the Worker on its workers.dev address and adds the route
    `maplesavings.ca/api/collect` to the zone. Only that one path changes hands; every other request
    still goes to Vercel.
 
@@ -46,7 +46,7 @@ a dependency of the site.
    npx wrangler@4 deploy
    ```
 
-6. **Check it** (each should give the status shown):
+6. **Check it** *(done on 2026-12-07, except the dashboard, which waits on step 4)* (each should give the status shown):
 
    ```bash
    curl -s -o /dev/null -w "%{http_code}\n" https://maplesavings.ca/api/collect                     # 405
@@ -58,7 +58,7 @@ a dependency of the site.
    Then open the workers.dev address in a browser, give any user name and the password, and press
    Load: every table should say "No data in this range."
 
-7. **Switch it on:** set `LIVE = true` in `src/lib/track.ts`, update `/privacy/` (the paragraph is in
+7. **Switch it on:** *done on 2026-12-07 (69d0c55), and the test visit deleted.* set `LIVE = true` in `src/lib/track.ts`, update `/privacy/` (the paragraph is in
    `analytics/README.md`), and push to `main`. A minute after Vercel's deploy, open the site in a
    normal browser window (without the opt-out), use a calculator, close the tab, and check:
 

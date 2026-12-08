@@ -59,25 +59,25 @@ Vercel Web Analytics live since 2026-12-01 (project project-9r14e, team ws-ref; 
 
 Read this as "almost no traffic yet", not as a trend: two days, and most of the 66 views are one or two desktop visitors (45 views from 2 Canadian desktop visitors, very likely the owner and people checking the launch). Automated Playwright visits are not counted by Vercel. Pages seen: / 41 views, /blog 6, the four guides 2 to 3 each, /fhsa-calculator 2, /tfsa-calculator 2.
 
-**What cannot be measured at $0 today (2026-12-02)**
+**What could not be measured at $0 on 2026-12-02** (the funnel and referral clicks are in the visit log since 2026-12-07)
 - **The funnel's steps: measurable from v6.2 (2026-12-03).** Ahrefs custom events `calculator_started`, `calculator_completed`, `plan_viewed` (home only) and `referral_clicked`. Each carries a `tool` code, and referral clicks also carry a `placement` code (definitions: DECISIONS v6.2; MapleGrowth's event dictionary v1). Read them in the Ahrefs dashboard under Events. No figures yet.
 - **Clicks on the referral link: measurable from 2026-12-02 (v6.1).** Ahrefs Web Analytics records link clicks (event `x-link-click`, the link's address with numbers removed, and the page it was on). Read it in the Ahrefs dashboard (Web Analytics, project 10103731). The Ahrefs MCP's `web-analytics-*` tools answer "Insufficient plan" on the free plan (checked 2026-12-03). First data: 1 page view on 2026-12-03, the owner's browser during the install check. Before that date nothing after the landing page was counted: Vercel's custom events can't be read on Hobby (API 402, "requires an Enterprise or Pro plan"), and Cloudflare Web Analytics has none. Sign-ups are still counted only by the owner, from the Wealthsimple app.
 - **Search Console.** The Ahrefs connection is on the free plan ("Insufficient plan" for projects and the `gsc-*` tools), and a read-only request to the owner's Chrome session was held for the owner's approval and never delivered. The latest figures are the 2026-12-01 snapshot above.
 - **Real-visitor speed.** Too few visits for field data.
 
-**The site's own visit log (v7, 2026-12-07): built, not yet collecting.** Phase 1 is on `main` with `LIVE = false`, so there are no figures yet. Once it is live (PROGRESS, Next actions), it is the place to read:
+**The site's own visit log (v7): collecting since 2026-12-07, 19:37 Eastern (00:37 UTC on 12-08).** No figures yet; the one test visit was deleted. It is the place to read:
 - the funnel per calculator (viewed, started, answered, completed, result seen, button seen, clicked);
 - referral clicks by placement, and what clickers did first;
 - the field where an unanswered calculator was left;
 - sources by campaign tag, including `utm_content`;
 - exits, rage and dead clicks.
-It answers the questions Ahrefs couldn't (above, "What cannot be measured"). Read it on its dashboard (the workers.dev address in DEPLOY.md, with the password), pick dates, press Load; every table exports to CSV.
+It answers the questions Ahrefs couldn't (above, "What cannot be measured"). Read it on its dashboard (its workers.dev address is in the Cloudflare dashboard, Workers & Pages, `maplesavings-analytics`; the password is the owner's), pick dates, press Load; every table exports to CSV.
 - Record readings here with their date range and "visit log" as the source.
 - It will not match Vercel's or Cloudflare's counts:
   - it sends nothing with Do Not Track or Global Privacy Control, after an opt-out, or from automated browsers;
   - it leaves out suspected bots (one page, under a second, nothing done) unless asked;
   - it counts a visit per browser tab.
-- Ahrefs keeps counting until phase 2 merges, then stops. Its history stays in the Ahrefs dashboard (project 10103731).
+- Ahrefs stopped at the same moment (its script left the site with 69d0c55). Its history, 2026-12-02 to 2026-12-07, stays in the Ahrefs dashboard (project 10103731). Don't add its counts to the visit log's.
 - First questions to ask after two weeks: `analytics/README.md`, "The first questions to ask after two weeks". At 5 to 18 visitors a day, any rate built on fewer than about 30 visits is a hint, not a finding.
 
 ## Competitors: who answers our queries (sampled 2026-12-02)

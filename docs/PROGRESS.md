@@ -2,15 +2,20 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
-## v7: the site's own visit log (phase 1 on `main` at b720a42, switched off; phase 2 waits on the Worker deploy)
+## v7: the site's own visit log (LIVE on 2026-12-07 at 69d0c55, 19:37 Eastern; the Worker since 19:31)
 The owner's brief of 2026-12-07: analytics built into the site, to see how visitors behave and how to get more of them to the referral link, with no visible change. What and why: CHANGELOG (v7), DECISIONS (v7). How it works: `analytics/README.md`. Deployment: `analytics/DEPLOY.md`.
 - **Where things stand:**
+  - **Live since 2026-12-07, 19:37 Eastern (00:37 UTC on 12-08).** The owner signed Wrangler in, then:
+    - the Worker `maplesavings-analytics` was deployed at 19:31 Eastern (version `3fc07416`) on the route `maplesavings.ca/api/collect`, with the dashboard (its workers.dev address is in the Cloudflare dashboard, Workers & Pages, `maplesavings-analytics`; it is not written in this public repo because the subdomain carries the owner's name), and the daily clean-up at 07:17 UTC; the database needed no migration;
+    - `main` was merged into `analytics-live` (69d0c55), which passed `npm run verify` (207 unit tests) and the full browser suite (200 passed, 9 skipped), and `main` was fast-forwarded to it (Vercel `dpl_83s5M5GcuFrP7ND2ZvXn7CPJdvDY`).
+  - **The dashboard password is not set yet** (Blocked on owner). Until it is, the dashboard answers 503 "Dashboard closed". Collecting doesn't depend on it.
+  - The notes below on phase 1 and phase 2 are the history of how it got here.
   - **Phase 1 is on `main` (b720a42, Vercel `dpl_4FW6H6N94bH1AZvvWrzPzmqUws8U`, live at 16:19 UTC):**
     - the browser script ships switched off (`LIVE = false`), so production sends nothing;
     - the Worker, schema, dashboard, tests and docs are in the repo;
     - Ahrefs keeps counting as before.
   - **The database exists:** `maplesavings-analytics` (id in `analytics/worker/wrangler.toml`), created on 2026-12-07 through the Cloudflare connector. Its tables match `migrations/0001_init.sql` and are empty, and `d1_migrations` records 0001.
-  - **The Worker is not deployed.** Wrangler has no login on this machine, and signing in is the owner's (Blocked on owner).
+  - **The Worker was not deployed** until the owner signed Wrangler in (above).
   - **Phase 2 is the branch `analytics-live` (a311032), pushed and not merged.** It sets `LIVE = true`, removes Ahrefs (script, CSP, check-dist allowlist) and updates /privacy/ (the visit log; choices and field warnings; the opt-out). Its gates passed on a311032.
 - **Verified before the push:**
   - Gates: `npm run verify` (207 unit tests) and the full browser suite (199 passed, 9 skipped by viewport, and one older planner test that timed out while the machine was busy. That file then passed 128 of 128 on 2e9bf16, on phase 1 and on phase 2, in the same time (1.3 to 1.4 minutes)).
@@ -40,7 +45,21 @@ The owner's brief of 2026-12-07: analytics built into the site, to see how visit
     - the FHSA calculator answered 91,357 and 6,917 with "take off $2,051";
     - the only cookie is the disclosed `cf_clearance`.
   - GitHub CI passed on b720a42 (16:19 to 16:33 UTC).
-- **Leftovers on this machine:** a few `workerd` processes from local Worker runs may still hold ports 8787 to 8831 (killing them was not allowed in this session); they go away with a restart. The two worktrees `../maplesavings-analytics` and `../maplesavings-analytics-live` can be removed once phase 2 is merged.
+- **Production after the switch (2026-12-07, from 19:31 Eastern):**
+  - The Worker:
+    - `/api/collect` answers 405 to a GET (`Allow: POST`), and 204 to a POST of `{}`, which stores nothing;
+    - the dashboard answers 503 "Dashboard closed" (no password yet), and its robots.txt disallows everything;
+    - a POST to the workers.dev address stores nothing (503);
+    - every other path on the site still reaches Vercel.
+  - The 14 pages return 200, the 2 invite links carry `rel="sponsored noopener noreferrer"`, the CSP no longer names Ahrefs, and /privacy/ shows the visit-log paragraph and `?analytics=off`.
+  - Real browser at 390 and 1440: no console errors, no request to Ahrefs, Vercel Web Analytics as before, the FHSA answer unchanged ("take off $2,051"), `cf_clearance` the only cookie, and nothing sent by an automated browser.
+  - **One real visit, end to end:**
+    - A visible Chromium window, with the script's test switch `__msTrack.force` (automated browsers are otherwise skipped, and the Worker drops headless ones as bots), went from the home page to the FHSA calculator (91357 and 6917) and its referral button (answered locally; Wealthsimple was not contacted).
+    - Three batches, all 204. D1 stored 1 visit (desktop, chrome on windows, CA/QC, 2 pages, completed, 1 referral), 2 page views with their funnel flags, and 23 events.
+    - Neither figure appeared in any payload or stored row.
+    - The visit was then deleted by its id, and the tables were empty again.
+  - GitHub CI on 69d0c55: see the Actions tab (it was still running at the handoff; Vercel's own build passed).
+- **Leftovers on this machine:** a few `workerd` processes from local Worker runs and a local `node` server on port 4390 may still be running (stopping or inspecting them was not allowed in this session); they go away with a restart. Both branches are now in `main`, so the worktrees `../maplesavings-analytics` and `../maplesavings-analytics-live` can be removed with `git worktree remove`.
 
 ## v6.2: the funnel's four events, and a 10-minute browser cache for /_astro/ (LIVE on 2026-12-03 at a9c04ce)
 MapleGrowth's two handoffs: `2026-12-02-analytics-events.md` (items 2 to 4, V1 to V5) and `2026-12-02-cached-404-on-astro-bundles.md`. What and why: CHANGELOG (v6.2), DECISIONS (two v6.2 entries). Reply: `MapleGrowth/handoffs/from-maplesavings/2026-12-03-events-and-caching.md`.
@@ -191,7 +210,7 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 - Analytics: Vercel Web Analytics script loads (same-origin; URL reduced to path). Cloudflare Web Analytics is also on (zone auto-injection); its beacon already strips the query and hash. Vercel sends no pageview under Playwright (automation detected); confirm in the Vercel dashboard after real visits.
 - CSP: Cloudflare injects a per-request bot snippet, so script-src needs 'unsafe-inline' (DECISIONS.md).
 - Vercel build command = npm run verify (typecheck now runs astro sync first; the first deploy failed on a clean checkout and production correctly kept the old build).
-- Vercel tooling for the owner: CLI 68.2.0 logged in as contactismailchahdi-1888; vercel-plugin installed (Claude Code + VS Code, loads after restart); Vercel MCP added at user scope (needs /mcp authentication).
+- Vercel tooling for the owner: CLI 68.2.0 logged in as the owner's account; vercel-plugin installed (Claude Code + VS Code, loads after restart); Vercel MCP added at user scope (needs /mcp authentication).
 
 ## Key findings (verified 2026-12-01, don't redo)
 - **Hosting risk:** Vercel Terms §4 restrict Hobby to "personal or non-commercial use" and allow projects to be shut down without notice. A referral-income site is commercial. The $0 fix is to move to Cloudflare Pages/Workers (commercial use allowed). The owner must authorize this (Cloudflare Git connection plus DNS).
@@ -219,42 +238,33 @@ Open items for v4 are listed at the end of CHANGELOG.md's v4 entry.
 - Old `frontend-design` SKILL.md in `MapleSuite/_archive/Website buidling for tax calculation/` isn't installed and overlaps taste-skill. Not adopted (it conflicts with the kept brand; decision D5).
 
 ## Next actions (in order)
-1. **Switch on the visit log (v7), as soon as the owner has signed Wrangler in.** In the main checkout, after `git pull`:
-   1. `cd analytics/worker`, then `npx wrangler@4 whoami` (it should show the owner's account).
-   2. `npx wrangler@4 d1 migrations apply maplesavings-analytics --remote`: it should report nothing to apply.
-   3. `npx wrangler@4 secret put DASHBOARD_PASSWORD`. The owner types one into the prompt, or the session generates a long random one and shows it to the owner once. It never goes in the repo, a doc or a log.
-   4. `npx wrangler@4 deploy`, then the three `curl` checks and the dashboard check in DEPLOY.md, step 6.
-   5. If `main` has moved, merge it into `analytics-live` (no rebase: the branch is pushed, and force-pushing is off limits). Run `npm ci`, `npm run verify` and `E2E_PORT=4335 npx playwright test --workers=4` in it, then fast-forward `main` to it and push.
-   6. Run the `deploy-maplesavings` checks, plus:
-      - a real visit in a normal browser window reaches D1 (DEPLOY.md, step 7);
-      - Ahrefs' script is gone from the pages;
-      - /privacy/ shows the visit-log paragraph.
-   7. Delete that test visit, and ask the owner to opt out each of their browsers and phones (`https://maplesavings.ca/?ms_optout=1`).
-   8. Update /privacy/'s top comment with the date the live site was checked, and the docs: the v6.1 and v6.2 Ahrefs entries become history, and METRICS records where the funnel is read now.
-2. **MapleGrowth's open requests** (`../MapleGrowth/handoffs/to-maplesavings/`), not done in v7:
+1. **Done 2026-12-07: the visit log is live** (69d0c55; PROGRESS v7). Left for the owner: the dashboard password, the rate-limit rule, and opting out their own browsers (Blocked on owner).
+2. **Read the visit log around 2026-12-21** (two weeks of data): `analytics/README.md`, "The first questions to ask after two weeks". Record the readings in METRICS with their date range and "visit log" as the source. A rate built on fewer than about 30 visits is a hint, not a finding.
+3. **MapleGrowth's open requests** (`../MapleGrowth/handoffs/to-maplesavings/`), not done in v7:
    - `2026-12-06-per-reel-links.md` (`/r/<film>` redirects with `utm_content=<film>-link`);
    - `2026-12-06-reel-landings.md`;
    - `2026-12-02-ig-short-link.md`.
    Once the log is live, its Sources report answers point 3 of the per-Reel request by itself: one row per `utm_content`, with the visits that completed a calculator and the ones that clicked. The reply about v7 is `../MapleGrowth/handoffs/from-maplesavings/2026-12-07-visit-log.md`.
-3. **Done 2026-12-02: v6 is live** (aa4ed3d: calculators for beginners, the RRSP deadline and refund guides). New work starts from `origin/main`.
-4. **Search Console, around 2026-12-15:** indexing for the four pages requested on 2026-12-02 (/blog/rrsp-deadline/, /blog/rrsp-tax-refund/, /rrsp-calculator/, /tfsa-calculator/), the five guides and /fhsa-calculator/ requested on 2026-12-01, and the 403 "Validate fix". Then whether "fhsa calculator" and "rrsp calculator" impressions move to the calculators. If /rrsp-calculator/ is still unknown, look for the reason (it has been in the sitemap since v2).
-5. **MapleStudio Reels landing links** (SEO brief v6, section 4): use the profile's links with UTMs (utm_source=instagram&utm_medium=social&utm_campaign=reels). GoalSwitch → /, BoxTwentyTwo → /tax-refund/, HalfTheTime → /investment-calculator/#m=contributeamount&t=100000&y=20&r=5, MidnightGate → /tfsa-calculator/ (post before December 31), LastHundred → /blog/marginal-tax-rate-explained/. After the January tax-year update the demo figures may change: post the three demo Reels before then, or capture them again.
-6. **Measure the funnel (possible from 2026-12-02, v6.1; four steps from 2026-12-03, v6.2).** **From the switch to the visit log (item 1), read the funnel on its dashboard instead: Ahrefs stops then (METRICS, Analytics).** Ahrefs Web Analytics counts referral-link clicks per page. From v6.2 it also has `calculator_started`, `calculator_completed`, `plan_viewed` and `referral_clicked`, with `tool` and `placement` (METRICS, "What cannot be measured"). MapleGrowth registers the events in Ahrefs and reads them. Collect two to four weeks before judging any CTA change. Until then, conversion changes are judged by review, and no change may be described as having improved clicks. Sign-ups: the owner's count from the Wealthsimple app.
-7. **Mobile lab baseline:** local builds were compared on 2026-12-02 with alternated runs (METRICS, "v5 versus v4.2"); still to do: three runs per page on production after the v5 deploy, on an idle machine.
-8. **Tax year 2027** when the CRA's T4127 publishes in January (`tax-year-update` skill). The dated lists and the calculators' "2026" and "2027" sentences move a year with it (DECISIONS, "Wording tied to a date"); re-word "the 2027 maximum" and "the 2027 limit" in the growth card; the TFSA calculator and the plan still work out room "for 2026" after January 1. The CRA already lists the 2028 RRSP dollar limit ($36,390, TAX-SOURCES). Confirm the 2027 RRSP deadline when the CRA publishes it (the 60-day rule gives February 29, 2028; the site never shows it).
-9. Small accessibility follow-ups from the v6 QA (older than v6): the guide links' focus order on calculator pages, and the insight card heading level.
-10. Housekeeping: the scheduled-task prompts in `../*/SKILL.md` are still v1-era.
+4. **Done 2026-12-02: v6 is live** (aa4ed3d: calculators for beginners, the RRSP deadline and refund guides). New work starts from `origin/main`.
+5. **Search Console, around 2026-12-15:** indexing for the four pages requested on 2026-12-02 (/blog/rrsp-deadline/, /blog/rrsp-tax-refund/, /rrsp-calculator/, /tfsa-calculator/), the five guides and /fhsa-calculator/ requested on 2026-12-01, and the 403 "Validate fix". Then whether "fhsa calculator" and "rrsp calculator" impressions move to the calculators. If /rrsp-calculator/ is still unknown, look for the reason (it has been in the sitemap since v2).
+6. **MapleStudio Reels landing links** (SEO brief v6, section 4): use the profile's links with UTMs (utm_source=instagram&utm_medium=social&utm_campaign=reels). GoalSwitch → /, BoxTwentyTwo → /tax-refund/, HalfTheTime → /investment-calculator/#m=contributeamount&t=100000&y=20&r=5, MidnightGate → /tfsa-calculator/ (post before December 31), LastHundred → /blog/marginal-tax-rate-explained/. After the January tax-year update the demo figures may change: post the three demo Reels before then, or capture them again.
+7. **Measure the funnel (possible from 2026-12-02, v6.1; four steps from 2026-12-03, v6.2).** **Since 2026-12-07, 19:37 Eastern, the funnel is read on the visit log's dashboard (item 2): Ahrefs stopped then (METRICS, Analytics).** Ahrefs Web Analytics counts referral-link clicks per page. From v6.2 it also has `calculator_started`, `calculator_completed`, `plan_viewed` and `referral_clicked`, with `tool` and `placement` (METRICS, "What cannot be measured"). MapleGrowth registers the events in Ahrefs and reads them. Collect two to four weeks before judging any CTA change. Until then, conversion changes are judged by review, and no change may be described as having improved clicks. Sign-ups: the owner's count from the Wealthsimple app.
+8. **Mobile lab baseline:** local builds were compared on 2026-12-02 with alternated runs (METRICS, "v5 versus v4.2"); still to do: three runs per page on production after the v5 deploy, on an idle machine.
+9. **Tax year 2027** when the CRA's T4127 publishes in January (`tax-year-update` skill). The dated lists and the calculators' "2026" and "2027" sentences move a year with it (DECISIONS, "Wording tied to a date"); re-word "the 2027 maximum" and "the 2027 limit" in the growth card; the TFSA calculator and the plan still work out room "for 2026" after January 1. The CRA already lists the 2028 RRSP dollar limit ($36,390, TAX-SOURCES). Confirm the 2027 RRSP deadline when the CRA publishes it (the 60-day rule gives February 29, 2028; the site never shows it).
+10. Small accessibility follow-ups from the v6 QA (older than v6): the guide links' focus order on calculator pages, and the insight card heading level.
+11. Housekeeping: the scheduled-task prompts in `../*/SKILL.md` are still v1-era.
 
 ## Blocked on owner
-- **Wrangler login for the visit log (new, 2026-12-07).** The Worker can't be deployed until Wrangler, Cloudflare's command-line tool, is signed in to the account that holds maplesavings.ca. In a terminal, in `analytics/worker/` of the main checkout, run `npx wrangler@4 login` and approve the page it opens. A session in this repo can then do the rest (Next actions, item 1), or ask the session to run the login and approve the page yourself. The database already exists.
+- **The dashboard password (new, 2026-12-07).** In a terminal of your own (not through a Claude session, so the password stays out of every log): `cd C:\Users\ichah\MapleSuite\MapleSavings\analytics\worker`, then `npx wrangler@4 secret put DASHBOARD_PASSWORD`, and type a password of 12 characters or more (keep it in your password manager). Then open the dashboard's workers.dev address, give any user name and the password, and press Load. Until then it answers "Dashboard closed"; the log collects either way.
+- **Resolved 2026-12-07: Wrangler login.** The owner signed Wrangler in, and the Worker is deployed (PROGRESS v7). The login stays in the owner's user profile on this machine, so later sessions can redeploy the Worker.
 - **A rate limit on `/api/collect` (new, 2026-12-07; recommended, free).** Anyone can send invented events to an analytics endpoint. The Worker caps what one request and one page view can store, but not how many visits a script invents. In the Cloudflare dashboard, go to Security, WAF, Rate limiting rules, and create one rule:
   - URI Path equals `/api/collect`;
   - counted per IP;
   - 30 requests per 10 seconds;
   - Block for 10 seconds.
   The free plan allows one rule, and a normal visitor sends a few requests a minute.
-- **Your own visits (once the log is live).** Open `https://maplesavings.ca/?ms_optout=1` once in every browser and phone you use, so your checks don't count (`?ms_optout=0` undoes it).
-- **Field warnings in the visit log (decided, tell us if you disagree).** The log records which field showed a note or warning (for example the FHSA field when an amount is above $8,000 a year), never the amount. /privacy/ says so in phase 2. They show where people get stuck, which the brief asked for. Say if you'd rather drop them.
+- **Your own visits (the log is live since 2026-12-07).** Open `https://maplesavings.ca/?ms_optout=1` once in every browser and phone you use, so your checks don't count (`?ms_optout=0` undoes it).
+- **Field warnings in the visit log (decided, tell us if you disagree).** The log records which field showed a note or warning (for example the FHSA field when an amount is above $8,000 a year), never the amount. /privacy/ says so. They show where people get stuck, which the brief asked for. Say if you'd rather drop them.
 - **Resolved 2026-12-02: a free way to count referral clicks.** The owner created the Ahrefs Web Analytics project; v6.1 installed it (DECISIONS, "Ahrefs Web Analytics counts link clicks").
 - **Search Console access: resolved 2026-12-02.** The owner opened Search Console, Vercel, Cloudflare and GitHub in their Chrome for this session (snapshot in METRICS). Earlier note: **Search Console access for the coding session (new, 2026-12-02).** A read-only request to the Chrome session was held for the owner's approval and never delivered; the Ahrefs connection is on the free plan, which does not include its Search Console tools. Either approve cross-session messages, or export the Performance report (queries and pages, 3 months) into `../maplesavings-site-audit/`.
 - **Cloudflare Bot Fight Mode (new, 2026-12-02).** It sets a `cf_clearance` cookie on every visitor and runs a browser check, which the site's own privacy rules exclude; /privacy/ now discloses it. It cannot be configured on the Free plan, only switched off (Cloudflare dashboard, Security, Settings, Bot traffic). Our recommendation: switch it off. The site has no forms or logins to protect, the script cost about 0.4 s of main-thread time in a mobile lab run, and it can challenge crawlers that robots.txt allows on purpose. If it goes off, tell the next session so /privacy/ and the home FAQ can go back to "no cookies".

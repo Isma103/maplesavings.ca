@@ -45,9 +45,9 @@ Revisit:
 - Traffic passes about 750 page views a day (the free plan's writes).
 - A calculator gains a field whose name or note would say something personal.
 - MapleGrowth needs an event the dictionary doesn't have.
-Supersedes, once `analytics-live` merges, the v6.1 entry "Ahrefs Web Analytics counts link clicks" and the Ahrefs half of the v6.2 entry: the funnel rules in `src/lib/funnel.ts` stay, and the visit log records their events.
+Supersedes, since `analytics-live` merged on 2026-12-07 (69d0c55), the v6.1 entry "Ahrefs Web Analytics counts link clicks" and the Ahrefs half of the v6.2 entry: the funnel rules in `src/lib/funnel.ts` stay, and the visit log records their events.
 
-## 2026-12-03 (v6.2): Four funnel events, sent with fixed labels only
+## 2026-12-03 (v6.2): Four funnel events, sent with fixed labels only (to the visit log since 2026-12-07, v7)
 Context: MapleGrowth's event dictionary v1 asks for `calculator_started`, `calculator_completed`, `plan_viewed` and `referral_clicked`, with the properties `tool` and `placement` (handoff `2026-12-02-analytics-events.md`). Rule 4 still holds: no calculator input ever leaves the device. Each calculator also shows an example answer at load, before the visitor has done anything.
 Decision:
 - The rules are a small state machine in `src/lib/funnel.ts`, with unit tests. `src/scripts/funnel.ts` feeds it page signals and announces each event as a DOM event (`ms:analytics`). `analytics.ts` forwards those events to `AhrefsAnalytics.sendEvent` only when analytics is on.
@@ -76,7 +76,7 @@ Decision: add `Cloudflare-CDN-Cache-Control: no-store` to /_astro/. Only Cloudfl
 Why: a frozen 404 for a stylesheet or a calculator script would break the site for a year at that edge. Cloudflare's extra cache layer saves little in front of Vercel's own CDN. Rejected: dropping the immutable header (every repeat visit would revalidate each file); a Cloudflare cache rule by status code (dashboard state outside the repo).
 Revisit: if Vercel offers skew protection on the plan in use, or if asset latency through Cloudflare becomes a measured problem. **Superseded in part by v6.2:** browsers now keep these files 10 minutes, without `immutable`.
 
-## 2026-12-02 (v6.1): Ahrefs Web Analytics counts link clicks, behind a cleaner that every request passes through
+## 2026-12-02 (v6.1): Ahrefs Web Analytics counts link clicks, behind a cleaner that every request passes through (Ahrefs removed on 2026-12-07 by v7; the cleaner stays)
 Context: nothing after the landing page could be measured (Vercel Hobby can't read custom events). The owner created an Ahrefs Web Analytics project (free, cookieless) and asked for it to be installed. Ahrefs' script (read on 2026-12-02) records every link click with the link's full address and reports form submissions with the page's full address. It has no hook to change either. The home planner's links carry the visitor's income and amounts after "#".
 Decision: load it from `src/scripts/analytics.ts` under the same conditions as Vercel's. Give it `data-page-location` (origin + path + our utm tags). Pass every request to analytics.ahrefs.com (XHR, sendBeacon, fetch) through `scrubPayload`, which cuts every address at any depth to origin + path + utm tags and sends nothing it can't parse. Prevent every form submission on the site. Use no class-based events: the automatic link clicks already count the referral link per page.
 Why: rule 4 (no calculator input ever leaves the device) must hold whatever links the site builds later, so the guard sits where the data leaves, not in each link. Alternatives rejected: a clean planner link (still fragile for future links); marking links with Ahrefs' internal "tracked" property (undocumented); a proxy endpoint (a server for a static site). Campaign tags are kept because they describe our own links, and the Reels campaign needs them.
