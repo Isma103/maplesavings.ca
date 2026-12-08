@@ -126,7 +126,38 @@ describe('plan view: what the headline promises', () => {
     const rrsp = v.extras.find((e) => e.title === 'Could an RRSP lower my tax?');
     expect(rrsp?.fold).toBe(true);
     expect(rrsp?.text).toContain('if you have the room');
-    expect(view({ goal: 'retire', ownedRecently: undefined, income: 90000, amount: 16000, cadence: 'year', entered: 16000, rrspRoom: 0 }).extras.every((e) => !e.fold)).toBe(true);
+    // A retirement saver with no RRSP room gets no RRSP side question; the only closed one is the FHSA's (v11)
+    expect(view({ goal: 'retire', ownedRecently: undefined, income: 90000, amount: 16000, cadence: 'year', entered: 16000, rrspRoom: 0 }).extras.filter((e) => e.fold).map((e) => e.title)).toEqual(['Might you buy your first home one day?']);
+  });
+  // v11, tax review 2026-12-08: FHSA room only starts the year the first FHSA is opened (CRA, "Contributing to
+  // your FHSA"), and a saver whose goal isn't a home is never asked about one.
+  it('a saver whose goal is not a home gets the FHSA as a closed side question, dated and limited by age', () => {
+    const fhsaQ = (over: Partial<ViewInput>) => view({ ownedRecently: undefined, ...over }).extras.find((e) => e.title === 'Might you buy your first home one day?');
+    for (const goal of ['retire', 'flex'] as Goal[]) {
+      const q = fhsaQ({ goal });
+      expect(q?.fold).toBe(true);
+      expect(q?.text).toContain('Open one by December 31, 2026 and 2026’s room is yours.');
+      expect(q?.text).toContain('$8,000 a year and $40,000 in all');
+      expect(q?.text).toContain('within 15 years of opening the account and by the end of the year you turn 71');
+      expect(q?.text).toContain('since January 1, 2022');
+      expect(q?.text).toContain('<a href="/fhsa-calculator/">');
+    }
+    // It comes after the plan's own side notes, never before them
+    const v = view({ goal: 'flex', ownedRecently: undefined, income: 50000, amount: 16000, cadence: 'year', entered: 16000 });
+    expect(v.extras.at(-1)?.title).toBe('Might you buy your first home one day?');
+    // After the FHSA deadline it speaks of the next year's room and look-back
+    const late = fhsaQ({ goal: 'retire', now: new Date('2027-01-05T12:00:00') });
+    expect(late?.text).toContain('Open one in 2027 and 2027’s room is yours.');
+    expect(late?.text).toContain('since January 1, 2023');
+    expect(late?.text).not.toContain('December 31, 2026');
+    // Not for a home goal (the plan itself is about the FHSA), and not when the birth year rules it out
+    expect(fhsaQ({ goal: 'home', ownedRecently: false })).toBeUndefined();
+    expect(fhsaQ({ goal: 'retire', birthYear: 1954 })).toBeUndefined(); // 72 at the end of 2026
+    expect(fhsaQ({ goal: 'retire', birthYear: 1955 })).toBeDefined(); // 71
+    expect(fhsaQ({ goal: 'flex', birthYear: 2009 })).toBeUndefined(); // 17
+    expect(fhsaQ({ goal: 'flex', birthYear: 2008 })).toBeDefined(); // 18
+    // Its HTML is a closed details element, like the other side questions
+    expect(extrasHtml(v.extras)).toContain('<details class="extra extra-fold"><summary>Might you buy your first home one day?</summary>');
   });
   // Tax review 2026-12-01 (M5): an eligible first-home saver starts with the FHSA even with no tax to
   // lower, because the room only starts once the account is open and the deduction carries forward

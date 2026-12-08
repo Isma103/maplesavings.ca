@@ -297,6 +297,19 @@ export function planView(input: ViewInput): PlanView {
       { kind: 'dest', when: 'When you need it', title: 'Take it out tax-free', text: 'No tax and no penalty. What you take out is added back to your room on January 1 of the next year.' },
     ];
   }
+  // Someone saving for retirement or for anything else is never asked about a home, and FHSA room only
+  // starts the year the first FHSA is opened: a closed side question, for anyone a known birth year doesn't
+  // rule out. Last after the other extras, so it never displaces them. Tax review 2026-12-08: CRA "Opening
+  // your FHSAs", "Contributing to your FHSA", "Withdrawals and transfers", "Closing your FHSA".
+  const openYear = fhsaOpen ? Y : Y + 1;
+  const ageThen = input.birthYear === undefined ? null : openYear - input.birthYear;
+  if (input.goal !== 'home' && !under18 && (ageThen === null || (ageThen >= 18 && ageThen <= 71))) {
+    extras.push({
+      fold: true,
+      title: 'Might you buy your first home one day?',
+      text: `An FHSA (First Home Savings Account) gives the same kind of deduction as an RRSP, and you can take the money out tax-free to buy your first home. Its room, ${money(L.fhsaAnnual)} a year and ${money(L.fhsaLifetime)} in all, only starts the year you open one, even with nothing in it, and up to ${money(L.fhsaCarryForwardMax)} of unused room carries forward. ${fhsaOpen ? `Open one by ${DEADLINES.fhsa.label} and ${Y}’s room is yours.` : `Open one in ${openYear} and ${openYear}’s room is yours.`} If you never buy, you can move the money into your RRSP without using RRSP room, as long as you do it within 15 years of opening the account and by the end of the year you turn 71. It’s for Canadian residents buying their first home who are 18 or older when they open it (19 in some provinces) and 71 or younger on December 31 of that year: you can’t have lived in a home you or your partner owned since January 1, ${openYear - 4}. <a href="/fhsa-calculator/">See your FHSA room and saving</a>`,
+    });
+  }
   const routeNote = 'Inside the account you can hold cash or investments. The tax rules are the same either way, and you can start with cash and decide later.';
 
   // Growth: what regular saving could become, as a range and never as a promise.
