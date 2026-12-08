@@ -4,6 +4,7 @@ import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import NextStep from '../components/NextStep.astro';
 import { CURRENT_YEAR, PARAMS } from '../lib/tax/params';
 const L = PARAMS[CURRENT_YEAR].limits;
 const money = (n: number) => '$' + Math.round(n).toLocaleString('en-CA');
@@ -74,10 +75,11 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
           <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table><thead><tr><th scope="col">Year</th><th scope="col" class="r">Added</th><th scope="col" class="r">Growth</th><th scope="col" class="r">Balance</th></tr></thead><tbody data-rows></tbody></table></div>
         </details>
       </div>
+      <NextStep title="Where it grows matters" button="Open a Wealthsimple account" more={{ href: '/#plan', label: 'Which account first? Make a plan' }}>Inside a TFSA, growth like this generally isn’t taxed in Canada, as long as what you put in fits your room. An RRSP or FHSA gives you a deduction on the way in instead: RRSP withdrawals are taxed, and FHSA withdrawals are tax-free only toward a first home.</NextStep>
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title="Investing questions" more={[{ href: '/tfsa-calculator/', label: 'Check your TFSA room' }, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits' }, { href: '/#plan', label: 'Which account first? Make a plan' }]} /></div></section>
-  <CtaBand title="Let it grow without tax" body="Inside a TFSA, growth like this isn’t taxed in Canada, as long as what you put in fits your room. An RRSP or FHSA also gives you a deduction on the way in." />
+  <CtaBand title="Let it grow without tax" body="Inside a TFSA, growth like this generally isn’t taxed in Canada, as long as what you put in fits your room. Opening an account takes a few minutes online." />
 </Base>
 
 <script>

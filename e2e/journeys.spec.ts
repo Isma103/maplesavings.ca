@@ -688,8 +688,8 @@ test('TFSA room: limits since 18, withdrawals added back, contributions taken of
   await expect(page.locator('[data-o="room"]')).toHaveText('$83,500');
   await expect(page.locator('[data-o="sum"] dt')).toHaveCount(1);
   await expect(page.locator('[data-o="sum"] dt')).toHaveText('On January 1, 2027');
-  await expect(page.locator('[data-o="next"] a')).toHaveAttribute('href', '#open-account');
-  await expect(page.locator('#open-account')).toHaveCount(1);
+  await expect(page.locator('[data-o="next"] a')).toHaveAttribute('href', '#next-step');
+  await expect(page.locator('#next-step')).toHaveCount(1);
   await page.locator('[data-fold] summary').click();
   await page.locator('#x-in').fill('24000');
   await page.locator('#x-out').fill('5000');

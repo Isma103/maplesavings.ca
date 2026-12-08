@@ -4,6 +4,7 @@ import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import NextStep from '../components/NextStep.astro';
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
 const money = (label: string, id: string, hint = '', ph = '0') => ({ label, id, hint, ph });
 // Named after what people recognise on their slips; the hint says what is inside while the fold is closed
@@ -114,6 +115,7 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
           <p class="slip-fine">An estimate for one person filing alone. Your numbers stay on this device. <a href="/methodology/">What’s included, and what isn’t</a></p>
         </section>
       </div>
+      <NextStep title="A deposit can lower your tax" button="Open a Wealthsimple account" more={{ href: '/rrsp-calculator/', label: 'See what a deposit would save you' }}>RRSP and FHSA deposits are deductions: they can lower the tax you owe, which raises a refund or shrinks a balance, if you owe tax, have the room and deposit before that year’s deadline. An FHSA is only for first-time home buyers. The account has to be open before you can put money in.</NextStep>
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title="Refund questions" more={[{ href: '/rrsp-calculator/', label: 'RRSP calculator' }, { href: '/blog/rrsp-tax-refund/', label: 'How much tax an RRSP gets you back' }, { href: '/fhsa-calculator/', label: 'FHSA calculator' }, { href: '/blog/how-to-reduce-taxes-canada/', label: 'How to reduce your income tax' }, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' }]} /></div></section>
@@ -164,6 +166,8 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
   function render() {
     const province = provEl.value as Province;
     const year = Number(q<HTMLSelectElement>('#f-year').value) as Year;
+    // A deposit made now can't change a year that is already over: the next step is for the current year only
+    document.querySelector<HTMLElement>('[data-next-step]')!.hidden = year !== 2026;
     const input: RefundInput = {
       year, province,
       employment: num('employment'), selfEmployment: num('selfEmployment'), pension: num('pension'), governmentBenefits: num('governmentBenefits'),

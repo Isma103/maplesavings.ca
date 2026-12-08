@@ -6,6 +6,7 @@ import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import NextStep from '../components/NextStep.astro';
 import { TFSA_LIMITS, TFSA_FIRST_YEAR, sumLimits } from '../lib/tfsa';
 import { CURRENT_YEAR } from '../lib/tax/params';
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
@@ -73,10 +74,11 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
           <p class="slip-sub" data-o="sub">Room starts the year you turn 18. The yearly limits since {TFSA_FIRST_YEAR} add up to {money(total)} for {Y}.</p>
           <dl class="sum" data-o="sum"></dl>
           <p class="note note-warn" data-o="warn" hidden></p>
-          <p class="tfsa-next" data-o="next" hidden><a href="#open-account">Next: open a TFSA. It takes a few minutes online.</a></p>
+          <p class="tfsa-next" data-o="next" hidden><a href="#next-step">Next: open a TFSA. It takes a few minutes online.</a></p>
           <p class="slip-fine">An estimate from what you enter here. The CRA’s record is the one that counts: CRA My Account shows the room it has on file, as of January 1. Your numbers stay on this device.</p>
         </section>
       </div>
+      <NextStep startHidden title="Next: open a TFSA" button="Open a TFSA at Wealthsimple">Room does nothing until money is in the account. A TFSA takes a few minutes to open online. You can start with cash and decide about investing later.</NextStep>
     </div>
   </section>
 
@@ -125,6 +127,7 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
     const r = tfsaRoom({ year: Y, birthYear: known ? birthYear : 1900, residentFrom: since || undefined, contributed: put, withdrawnBefore: outBefore, withdrawnThisYear: outNow });
     const warn = out('warn');
     const next = out('next');
+    const nextCard = document.querySelector<HTMLElement>('[data-next-step]')!;
     const outTotal = outBefore + outNow;
     recapFold(fold, [put > 0 ? `${fmt$(put)} in` : '', outTotal > 0 ? `${fmt$(outTotal)} out` : ''].filter(Boolean));
     out('room').classList.toggle('text', !known);
@@ -135,7 +138,7 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
       setWords(out('room'), 'Add your birth year');
       out('sub').textContent = `Room starts the year you turn 18. The yearly limits since ${TFSA_FIRST_YEAR} add up to ${fmt$(sumLimits(TFSA_FIRST_YEAR, Y))} for ${Y}.`;
       out('sum').innerHTML = '';
-      warn.hidden = true; next.hidden = true;
+      warn.hidden = true; next.hidden = true; nextCard.hidden = true;
       return;
     }
     if (!r.eligible) {
@@ -143,7 +146,7 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
       setMoney(out('room'), 0);
       out('sub').textContent = `Room starts the year you turn 18. Your first room arrives in ${r.startYear}.`;
       out('sum').innerHTML = '';
-      warn.hidden = true; next.hidden = true;
+      warn.hidden = true; next.hidden = true; nextCard.hidden = true;
       return;
     }
     const entered = put > 0 || outBefore > 0 || outNow > 0;
@@ -164,7 +167,14 @@ const APP_DESC = `Free TFSA room calculator for ${Y}: your room since you turned
     // One next step under the answer, for an adult with room to use (never under 18). Room starts at 18,
     // but some provinces only let you sign the contract at 19 (CRA, "Opening a TFSA").
     next.hidden = !(r.excess === 0 && r.room > 0 && Y - birthYear >= 18);
-    q('[data-o="next"] a').textContent = Y - birthYear >= 19 ? 'Next: open a TFSA. It takes a few minutes online.' : 'Next: open a TFSA once you can sign a contract (18 or 19, depending on your province).';
+    nextCard.hidden = next.hidden;
+    // Someone who turns 18 this year may still be 17 today, and some provinces and territories only let you sign at 19 (CRA, "Opening a TFSA")
+    const young = Y - birthYear <= 19;
+    nextCard.querySelector<HTMLElement>('[data-next-title]')!.textContent = young ? 'Next: open a TFSA once you can sign a contract' : 'Next: open a TFSA';
+    const nextNote = nextCard.querySelector<HTMLElement>('[data-next-note]')!;
+    nextNote.hidden = !young;
+    nextNote.textContent = 'You need to be 18, or 19 in some provinces and territories.';
+    q('[data-o="next"] a').textContent = Y - birthYear >= 20 ? 'Next: open a TFSA. It takes a few minutes online.' : 'Next: open a TFSA once you can sign a contract (18 or 19, depending on your province).';
     warn.hidden = !(outNow > 0 && r.excess === 0);
     if (!warn.hidden) warn.textContent = `The ${fmt$(outNow)} you took out this year isn’t room yet. Putting it back before January 1 uses up other room, and goes over if you have none.`;
     if (known) writeProfile({ birthYear });

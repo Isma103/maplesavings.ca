@@ -4,6 +4,7 @@ import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import NextStep from '../components/NextStep.astro';
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
 const faq = [
   { q: 'How are capital gains taxed in Canada?', a: '<p>Half of a capital gain is added to your income (the 50% inclusion rate) and taxed at your marginal rate. So a $10,000 gain adds $5,000 to your taxable income. A gain inside a TFSA, RRSP or FHSA is not taxed when it happens.</p>' },
@@ -54,10 +55,11 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
           <p class="slip-fine">2026 rates, one person filing alone, gain made outside a registered account. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
         </section>
       </div>
+      <NextStep title="Next time, hold it where gains aren’t taxed" button="Open a TFSA at Wealthsimple" more={{ href: '/tfsa-calculator/', label: 'Check your TFSA room first' }}>A gain on investments held inside a TFSA generally isn’t taxed in Canada, as long as what you put in fits your room. This calculator is for gains made outside a registered account.</NextStep>
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title="Capital gains questions" more={[{ href: '/rrsp-calculator/', label: 'Offset a gain with an RRSP deduction' }, { href: '/tfsa-calculator/', label: 'Gains in a TFSA aren’t taxed: check your room' }, { href: '/blog/marginal-tax-rate-explained/', label: 'Marginal tax rate, explained' }]} /></div></section>
-  <CtaBand title="Shelter the next gain" body="Gains inside a TFSA are never taxed, and gains inside an RRSP or FHSA aren’t taxed while they stay invested." />
+  <CtaBand title="Shelter the next gain" body="Gains inside a TFSA generally aren’t taxed, and gains inside an RRSP or FHSA aren’t taxed while they stay invested." />
 </Base>
 
 <script>
