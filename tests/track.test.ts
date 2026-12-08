@@ -398,6 +398,10 @@ describe('the Worker', () => {
     // 03:10 UTC is still December 7 in Toronto
     expect(db.prepare('SELECT day, kind, text, ref FROM notes').all()).toEqual([{ day: '2026-12-07', kind: 'deploy', text: 'Fix the FHSA button & its label', ref: a }]);
     expect(await noteDeploys(D, 'https://example.com/feed', now, feed)).toBe(0);
+    // Cloudflare Workers throw on any redirect mode but 'follow' and 'manual': one evening no deploy was noted
+    let mode: unknown;
+    await noteDeploys(D, 'https://github.com/x/y/commits/main.atom', now, (async (_u: unknown, init?: RequestInit) => { mode = init?.redirect; return new Response('', { status: 302 }); }) as unknown as typeof fetch);
+    expect(mode).toBe('manual');
     expect(await noteDeploys(D, 'https://github.com/x/y/commits/main.atom', now, (async () => { throw new Error('down'); }) as unknown as typeof fetch)).toBe(0);
   });
 });

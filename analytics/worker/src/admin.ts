@@ -85,8 +85,9 @@ export function deployStatements(db: D1Database, commits: Commit[], known: Set<s
 export async function noteDeploys(db: D1Database, feedUrl: string | undefined, now: number, fetcher: typeof fetch = fetch): Promise<number> {
   try {
     if (!feedUrl || !feedUrl.startsWith('https://github.com/')) return 0;
-    // No redirect is followed, and a feed far larger than GitHub's is not read
-    const res = await fetcher(feedUrl, { redirect: 'error', headers: { 'user-agent': 'maplesavings-visit-log', accept: 'application/atom+xml' } });
+    // No redirect is followed ('manual': a 3xx comes back as it is and is not ok; Workers throw on
+    // 'error'), and a feed far larger than GitHub's is not read
+    const res = await fetcher(feedUrl, { redirect: 'manual', headers: { 'user-agent': 'maplesavings-visit-log', accept: 'application/atom+xml' } });
     if (!res.ok || Number(res.headers.get('content-length') ?? 0) > 1_000_000) return 0;
     const commits = parseFeed((await res.text()).slice(0, 400_000));
     if (!commits.length) return 0;

@@ -139,5 +139,7 @@ under Workers & Pages, `maplesavings-analytics`, and Storage & Databases, D1.
 
 - 2026-12-07, first deployment: database created, `0001_init.sql`, Worker deployed, route added,
   `LIVE = true` (69d0c55). The owner set the dashboard password.
+- 2026-12-07, later: deploy notes were never written, because Workers throw on `redirect: "error"`;
+  the feed is now read with `manual`. Found by checking the hourly job on production.
 - 2026-12-07, version 8: `0002_lean.sql` (visits, views, agg, health, notes, signups), then the
   Worker, then `0003_drop_v7.sql` once it had proved itself. See `docs/PROGRESS.md`.
