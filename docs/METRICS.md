@@ -35,6 +35,22 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - **Settled the same day in the owner's Chrome (Cloudflare, read only, last 7 days):** AI Crawl Control counted about 1,060 AI-crawler requests, 976 allowed: Applebot 312, BingBot 257, Googlebot 181, OAI-SearchBot 122, Claude-SearchBot 65, Claude-User 18, ChatGPT-User 16 (9 unsuccessful, none of them a security event from OpenAI: the only ChatGPT-named events were 2 blocks of a spoofed agent), Perplexity-User 3. **PerplexityBot: 0 allowed, 18 unsuccessful.** Its security events say why: every real PerplexityBot request (from Perplexity's published addresses) got a Managed Challenge from **Bot Fight Mode**, which it cannot pass. The crawler policies are not the cause (Search: allow; Training: disallow; Agents: block on pages with ads; PerplexityBot's own switch is off). The 403s of this machine's curl test came from Cloudflare's managed rules, which block a crawler's name from an address that isn't the crawler's: working as intended. On the Free plan, Bot Fight Mode can't be skipped for one bot, so letting PerplexityBot in means turning Bot Fight Mode off (owner's call; PROGRESS, Blocked on owner).
 - IndexNow (Bing, Copilot, DuckDuckGo, Yandex): key file live with v11; first submission of the whole sitemap on 2026-12-08 (see CHANGELOG).
 
+## v11, third batch: measured before and after (2026-12-08; scripts in the v10 worktree's `.scratch/`: axeall.mjs, seoaudit.mjs, inbound.mjs, lh.mjs, cookies.mjs)
+| Measure | Before | After | Source |
+|---|---|---|---|
+| Accessibility: elements failing any axe rule (best practices included), 36 pages × 390 and 1440 | 5 (2 rules: a blank table header ×4, minor; a scrollable table the keyboard couldn't reach ×1, serious) | **0** | axe-core via Playwright, local build |
+| Pages linking to /tfsa-calculator/ in their main content | 5 | **21** | built HTML |
+| Pages linking to /capital-gains/ | 3 | **16** | built HTML |
+| On-page SEO issues (title 25–60 characters, description 70–160, one h1, canonical, og:image, image alt, 300+ words) | 3 on 2 pages | **1** (/blog/, a list page) | built HTML |
+| /about/: title length, words | 18, 238 | 49, 394 | built HTML |
+| Guides with `datePublished` | 4 of 9 | **9 of 9** (dates from git: 06041e1, b0b513d) | JSON-LD |
+| Lighthouse, 8 pages, median of 3 each: main content shown (LCP), mean | 2,937 ms | **2,777 ms** (−160, −5%) | Lighthouse 12.8.2, mobile defaults, local build (uncompressed) |
+| Requests per page, mean | 25.4 | **19.4** (−24%) | same |
+| Lighthouse performance score, mean | 93.4 | 94.4 | same |
+
+- The cause of the LCP change: every page's styles are now inline (`inlineStylesheets: 'always'`), so 4 to 6 small files no longer hold up the first paint. A test with the page-head fade-in switched off changed nothing (2,851 vs 2,852 ms, 3,002 vs 3,002), so it stays.
+- **Production baseline, the same day before the batch** (Lighthouse, same settings, through Cloudflare): performance 89 to 94, LCP 2.8 to 3.4 s, accessibility and SEO 100 on all 8 pages, best practices 100 except the home page, 82: Cloudflare's challenge script (Bot Fight Mode) calls a deprecated browser API. The same script sets `cf_clearance` on every first visit (3 of 3 fresh visits) and costs 3 requests, about 19 KB, a page. Both go when Bot Fight Mode is off (owner's switch: PROGRESS).
+
 ## v6 versus v5 (2026-12-02; production 5233be8 versus a local build of the v6 branch, same script, 390x844, Chromium)
 Where the answer's first pixel sits on the page (lower is better: 844 is one phone screen), from `.scratch/measure-calc.mjs`:
 

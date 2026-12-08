@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2026-12-08: v11, third batch: measured fixes
+- **Accessibility:** the four tables in three guides can be reached and scrolled with the keyboard and are named for screen readers; the bracket guides' blank header cell has a name. axe (every rule, 36 pages, two widths): 5 failures → 0.
+- **Links:** every province page links to the TFSA room calculator and, in one new sentence, to the capital gains calculator; three guides link their existing words about the TFSA to the calculator.
+- **About:** a descriptive title and a section on how we check the numbers (sources, one engine, checks before every update, dates).
+- **Search data:** every guide gives its first publication date; the dates of the four pages whose content changed today are current.
+- **Speed:** each page's styles are inline, so phones show the main content sooner (local Lighthouse: −160 ms, −6 requests a page).
+
 ## 2026-12-08: v11, second batch (7c1739e, live about 12:50 Eastern): the TFSA calculator for January, and two fixes from the v6 QA
 - **The TFSA calculator answers for 2027 from January 1** by the visitor's date (until the January rebuild); its title and description name 2026 and 2027; one sentence on My Account early in the year.
 - **The refund calculator:** typing your own pay empties the example's "Tax already taken off", so no one sees a refund worked out from the example's tax.
