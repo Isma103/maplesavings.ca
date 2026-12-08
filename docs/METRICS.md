@@ -23,6 +23,17 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - Sitemap last read 2026-12-01 (31 URLs). Production listed 34 before v6; v6 lists 36.
 - After the v6 deploy (same day): sitemap resubmitted and read (36 pages). URL inspection: /blog/rrsp-deadline/ discovered, not indexed; /blog/rrsp-tax-refund/ and /rrsp-calculator/ unknown to Google; /tfsa-calculator/ discovered, not indexed; /tax-refund/ and /take-home-pay/ indexed. Indexing requested for the first four. 403 validation: started.
 
+### GSC snapshot 2026-12-08 (owner's Chrome, read-only; data to 2026-12-06)
+- **28 days (Nov 9 to Dec 6): 8 clicks, 128 impressions, CTR 6.2%, average position 58.1.** By page: / 8 clicks and 117 impressions; /methodology/, /about/, /blog/ and /disclosure/ 1 click each (11 to 14 impressions); /take-home-pay/ 6 impressions, /terms/ 4, /quebec/, /bc/, /capital-gains/ 3 each. Clicks only on the home page and the pages under it suggest searches for the site's name (Google hides those queries), not calculator searches.
+- **90 days: 8 clicks, 317 impressions, position 71.1.** Queries (impressions): fhsa calculator 86, tax savings 44, rrsp contribution calculator 21, rrsp calculator canada 15, how to find tax rate on income statement 9, canadian rrsp calculator 7, rrsp calculator ontario 7, fhsa tax deduction calculator 7, fhsa deduction calculator 7, rsp contribution calculator 6, rrsp calculator bc 5, tax free calculator 5, bc income tax calculator 4, rrsp return calculator 4, fhsa tax return calculator 4; 57 queries in all, no TFSA query above 1.
+- **Google shows the home page for the calculator searches;** /rrsp-calculator/ and /fhsa-calculator/ have no impressions yet. Their titles, H1s and internal links already target those words (35 pages link to /fhsa-calculator/, the home page with the anchor "FHSA calculator"), so this is read as a new page with no outside links, not a page problem: re-read on 2026-12-15.
+- **Indexing: 33 indexed (was 23 on 12-02), 2 not indexed (the July 403s, validation started), 0 "crawled, not indexed" (was 5).**
+
+### Crawler access (2026-12-08, curl to production with each crawler's user agent from this machine)
+- robots.txt allows search and answer crawlers (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot) and blocks training crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot, Amazonbot, FacebookBot, Bytespider).
+- HTTP 200: Googlebot, bingbot, OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, Perplexity-User, DuckAssistBot. **HTTP 403: PerplexityBot** (which robots.txt invites), GPTBot and ClaudeBot (meant to be blocked). The 403 comes from Cloudflare, not the site: Blocked on owner. A curl from this machine is not from the crawler's own network, so a crawler verified by Cloudflare could be treated differently; the PerplexityBot result is a strong hint, not proof.
+- IndexNow (Bing, Copilot, DuckDuckGo, Yandex): key file live with v11; first submission of the whole sitemap on 2026-12-08 (see CHANGELOG).
+
 ## v6 versus v5 (2026-12-02; production 5233be8 versus a local build of the v6 branch, same script, 390x844, Chromium)
 Where the answer's first pixel sits on the page (lower is better: 844 is one phone screen), from `.scratch/measure-calc.mjs`:
 
@@ -82,6 +93,9 @@ Vercel Web Analytics live since 2026-12-01 (project project-9r14e, team ws-ref; 
 | 2026-12-02 (to about 08:00 Toronto) | 3 | 35 | | | same |
 | Both days | 7 | 66 | 2 visitors, 6 pageviews | phone 4 visitors / 15 views, desktop 3 / 51; Canada 5 visitors, US 2 | same, by referrer, device and country |
 | 2026-12-02, re-read in the afternoon (v5 session) | 4 | 52 | google.com still 2 visitors / 6 views over both days; vercel.com 1 / 1 | | same |
+| 2026-12-01 to 2026-12-08 (read 12-08, about 11:00 Toronto) | 47 | 255 | 4 visitors, 14 views | | Vercel MCP, `aggregate_pageviews` by referrer, day and path |
+
+The week to 2026-12-08, by referrer (visitors): none or direct 29, l.instagram.com 10, m.facebook.com 5, facebook.com 3, google.com 4, bing.com 1, linkedin.com 1, vercel.com 1. By day: 4, 6, 18, 4, 7, 2, 4, 2 (Dec 1 to 8). By page: / 40, /blog 7, /tfsa-calculator 7, /rrsp-calculator 6, /fhsa-calculator 5, /disclosure 4, everything else 1 to 3. About 18 of 47 came through Instagram or Facebook, mostly in their in-app browsers: the reason for the referral code beside the buttons (v11). The visit log, same day: 2 visits since 2026-12-07 19:37 Eastern, 1 referral click on / (read-only query of D1 counts; it leaves out Do Not Track, opted-out and automated browsers).
 
 **Referral sign-ups:** 0 as of 2026-12-02 (the owner, from the Wealthsimple app, before the v5 deploy). This is the only count of sign-ups; the owner checks it by hand.
 

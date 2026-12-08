@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-08: v11, being found and credited
+- **IndexNow (ddd8796, live about 11:35 Eastern):** Bing, Copilot, DuckDuckGo and the other IndexNow engines are told about new and changed pages. Whole sitemap submitted once (36 URLs, HTTP 202).
+- **The referral code for app sign-ups (123380e, 5662c89, live about 11:35):** beside every referral button with a disclosure, the code E7IMSP and where to enter it in the Wealthsimple app, before the first deposit or within 7 days after it; the rule in "Questions about Wealthsimple" and on /disclosure/. The code is set in a monospace face so its I can't be read as an l. Referral terms re-read; `termsChecked` is December 8, 2026.
+- **The plan's FHSA question:** savers whose goal is retirement or anything else get a closed "Might you buy your first home one day?": FHSA room starts only when the account is opened, so opening by December 31 gives 2026's $8,000. Tax-reviewed against CRA's FHSA pages.
+
 ## 2026-12-08: the visit log's deploy markers, pushed
 - The hourly job now marks site deploys on the trend chart (`redirect: "manual"` in the commit-feed reader; Workers throw on `"error"`). Live on the Worker since 2026-12-07, about 23:15 Eastern; in `main` at 80f046c.
 
