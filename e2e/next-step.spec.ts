@@ -195,3 +195,58 @@ test('the phone bar on the refund page leads to the worked answer, not past it',
   await bar.click();
   await expect(page.locator('.tr-out')).toBeFocused();
 });
+
+// v10: a province page with nothing contributed shows what an example RRSP deposit would save at the visitor's income
+test('a province page shows a labelled example saving until a contribution is typed @webkit', async ({ page, request }) => {
+  // The page as crawlers get it is unchanged: same title, headline and card heading as before
+  const html = await (await request.get('/ontario/')).text();
+  expect(html).toContain('<title>Ontario Income Tax Calculator 2026 | MapleSavings</title>');
+  expect(html).toContain('Open the account, then contribute by the deadline');
+  expect(html).not.toContain('Example: $');
+
+  await page.goto('/ontario/');
+  const cta = page.locator('[data-cta]');
+  const title = cta.locator('h2');
+  await expect(title).toHaveText(/^Example: \$5,000 into an RRSP would (take about \$[\d,]+ off this tax|save about \$[\d,]+ in tax, at 2026 rates)$/);
+  await expect(cta).toContainText('You haven’t entered a contribution, so this uses $5,000 as an example.');
+  await expect(cta).toContainText('It needs $5,000 of RRSP room');
+  await expect(cta).toContainText('line 20800');
+  await expect(cta).not.toContainText('line 214');
+  expect((await cta.locator('[data-try]').boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(cta).toContainText('This is our referral link');
+  await expect(cta.locator('a[href*="wealthsimple.com/invite"]')).toHaveText('Open an RRSP at Wealthsimple');
+  await expect(page.locator('.res-save')).toBeHidden(); // still no saving in the answer itself
+  const shown = (await title.textContent())!.match(/about (\$[\d,]+)/)![1];
+
+  // A lower income gets a smaller example, and a very low one gets none
+  await page.locator('#c-income').fill('38000');
+  await expect(title).not.toContainText('$5,000');
+  await page.locator('#c-income').fill('12000');
+  await expect(title).not.toContainText('Example');
+  await page.locator('#c-income').fill('60000');
+  await expect(title).toContainText(shown);
+
+  // "Try your own amount" opens the fold on the RRSP field; the same deposit gives the same figure in the answer
+  await cta.locator('[data-try]').click();
+  const rrsp = page.locator('#c-rrsp');
+  await expect(rrsp).toBeFocused();
+  await rrsp.fill('5000');
+  await expect(page.locator('.res-save')).toBeVisible();
+  await expect(page.locator('[data-out="savings"]')).toHaveText(shown);
+  await expect(title).not.toContainText('Example');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('the example on a province page follows the province and the income', async ({ page }) => {
+  await page.goto('/quebec/');
+  const title = page.locator('[data-cta] h2');
+  await page.locator('#c-income').fill('30000');
+  await expect(title).toHaveText(/^Example: \$2,000 into an RRSP would /);
+  // Quebec has its own return, and part of the saving is claimed there
+  await expect(page.locator('[data-cta]')).toContainText('line 214 of your Québec return');
+  // Hand-checked by the tax review: 2,000 × (14% × 0.835 + 14%) = $513.80
+  if (await title.textContent().then((t) => t!.includes('off this tax'))) await expect(title).toContainText('$514');
+  // The account calculators are not province pages: they open on their own example amount, never this card
+  await page.goto('/rrsp-calculator/');
+  await expect(page.locator('[data-cta] h2')).not.toContainText('Example');
+});

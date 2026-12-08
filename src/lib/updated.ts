@@ -7,7 +7,7 @@
 // Dates were set on 2026-12-02 from the last commit that changed each page's source.
 
 /** Every province and territory page is one template fed by the tax engine. */
-export const PROVINCE_PAGES_UPDATED = '2026-12-07';
+export const PROVINCE_PAGES_UPDATED = '2026-12-08';
 
 export const UPDATED: Record<string, string> = {
   '/': '2026-12-02',

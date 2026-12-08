@@ -252,7 +252,12 @@ export function initSavingsCalculator(root: HTMLElement) {
         ? `Your bracket rate is ${fmtPct(bracket)}, but your marginal rate is ${fmtPct(mBefore)}: at your income a lower taxable income also ${province === 'ON' ? 'gets you more of Ontario’s low-income tax credit (LIFT) or lowers the Ontario health premium' : 'gets you more of a credit that shrinks as income rises, or lowers a surtax or premium'}, so each dollar saves more than the bracket alone.`
         : `Your bracket rate is ${fmtPct(bracket)}, but credits linked to your income bring your marginal rate to ${fmtPct(mBefore)}.`;
     }
-    const named = renderCta(fhsaAmt, rrspAmt, fhsaSave, rrspSave, mAfter);
+    // A province page with nothing contributed: what an example RRSP deposit would do at this income.
+    // $5,000 from $50,000 of pay, $2,000 from $20,000, none below that; never more than a limit the visitor gave.
+    const sampleBase = provincePage && contrib <= 0 ? (inc >= 50000 ? 5000 : inc >= 20000 ? 2000 : 0) : 0;
+    const sampleAmt = roomLimit === null ? sampleBase : Math.min(sampleBase, roomLimit);
+    const sample = sampleAmt > 0 ? { amt: sampleAmt, save: Math.round(deductionSavings(base, sampleAmt)) } : null;
+    const named = renderCta(fhsaAmt, rrspAmt, fhsaSave, rrspSave, mAfter, sample);
     renderInsights({ province, inc, fhsaOn, fhsaAmt, rrspAmt, base, contrib: deducted, mAfter, named });
     recap({ fhsaOn, fhsaAmt, rrspIn, roomLimit, oth, wh });
     resultShown();
@@ -358,11 +363,14 @@ export function initSavingsCalculator(root: HTMLElement) {
   }
 
   // Returns the deadline the heading names, so the deadline card isn't shown twice
-  function renderCta(fhsaAmt: number, rrspAmt: number, fhsaSave: number, rrspSave: number, mRate: number): 'fhsa' | 'rrsp' | null {
+  function renderCta(fhsaAmt: number, rrspAmt: number, fhsaSave: number, rrspSave: number, mRate: number, sample: { amt: number; save: number } | null = null): 'fhsa' | 'rrsp' | null {
     // On the narrowest phones the button keeps one line: "Open an FHSA"; the disclosure beside it names Wealthsimple
     const btn = (label: string) => setHTML('ctaBtn', label.replace(' at Wealthsimple', '<span class="cta-at"> at Wealthsimple</span>'));
     const left = (iso: string) => { const c = countdown(iso) ?? ''; return c.charAt(0).toUpperCase() + c.slice(1); };
     const steps = (items: string[]) => setHTML('ctaSteps', items.map((s) => `<li>${s}</li>`).join(''));
+    // A Quebec resident claims the RRSP deduction twice: on the federal return and on Quebec's own (line 214)
+    const qc = provinceSel.value === 'QC';
+    const claim = (y: string) => (qc ? `Claim it on line 20800 of your ${y}federal return and line 214 of your Québec return` : `Claim it on line 20800 of your ${y}return`);
     if (year !== 2026) {
       setText('ctaTitle', `Planning ahead? Switch to 2026 to see ${new Date().getFullYear() > 2026 ? 'the latest' : 'this year’s'} savings`);
       const fhsaAhead = daysLeft(DEADLINES.fhsa.date) > 0, rrspAhead = daysLeft(DEADLINES.rrsp.date) > 0;
@@ -410,13 +418,29 @@ export function initSavingsCalculator(root: HTMLElement) {
     } else if (fhsaAmt === 0 && rrspAmt > 0 && rWhen === 'next') {
       setText('ctaTitle', 'An RRSP deposit made now counts for 2027');
       setText('ctaBody', `The 2026 deadline was ${DEADLINES.rrsp.label}. What you put in now is deducted on your 2027 return, or a later one if you choose. At 2026 rates, ${fmt$(rrspAmt)} would save about ${fmt$(rrspSave)}.`);
-      steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} when you’re ready`, 'Claim it on line 20800 of your return']);
+      steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} when you’re ready`, claim('')]);
       btn('Open an RRSP at Wealthsimple');
       return 'rrsp';
     } else if (fhsaAmt === 0 && rrspAmt > 0 && rWhen === 'this') {
       setText('ctaTitle', `Contribute by ${DEADLINES.rrsp.label} to save about ${fmt$(rrspSave)} in tax`);
       setText('ctaBody', `${left(DEADLINES.rrsp.date)} to count for 2026. A contribution made in the first 60 days of 2027 still reduces your 2026 tax; opening the account first gives your transfer time to land.`);
-      steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} by ${DEADLINES.rrsp.label}`, 'Claim it on line 20800 of your 2026 return']);
+      steps(['Open an RRSP (a few minutes online)', `Contribute ${fmt$(rrspAmt)} by ${DEADLINES.rrsp.label}`, claim('2026 ')]);
+      btn('Open an RRSP at Wealthsimple');
+      return 'rrsp';
+    } else if (sample && sample.save > 0 && rWhen !== 'past') {
+      // A province page before any contribution is typed: an example at the visitor's income, labelled as
+      // one and conditional on room. The figure is the engine's, for exactly this deposit at this income.
+      const needs = `You haven’t entered a contribution, so this uses ${fmt$(sample.amt)} as an example. It needs ${fmt$(sample.amt)} of RRSP room (it’s on your notice of assessment): a workplace pension, or low earnings last year, can leave you less.`;
+      const tryIt = '<button type="button" class="cta-try" data-try>Try your own amount <span aria-hidden="true">→</span></button>';
+      if (rWhen === 'this') {
+        setText('ctaTitle', `Example: ${fmt$(sample.amt)} into an RRSP would take about ${fmt$(sample.save)} off this tax`);
+        setHTML('ctaBody', `${needs} It’s tax you’d no longer owe for 2026, not a refund amount.${tryIt}`);
+        steps(['Open an RRSP (a few minutes online)', `Contribute by ${DEADLINES.rrsp.label}`, claim('2026 ')]);
+      } else {
+        setText('ctaTitle', `Example: ${fmt$(sample.amt)} into an RRSP would save about ${fmt$(sample.save)} in tax, at 2026 rates`);
+        setHTML('ctaBody', `${needs} The 2026 deadline was ${DEADLINES.rrsp.label}: a deposit made now is deducted on your 2027 return or a later one.${tryIt}`);
+        steps(['Open an RRSP (a few minutes online)', 'Contribute when you’re ready', claim('')]);
+      }
       btn('Open an RRSP at Wealthsimple');
       return 'rrsp';
     } else {
@@ -427,6 +451,16 @@ export function initSavingsCalculator(root: HTMLElement) {
     }
     return null;
   }
+
+  // "Try your own amount" under the province page's example: open the fold and put the cursor in the RRSP field
+  root.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('[data-try]')) return;
+    const field = $<HTMLInputElement>('#c-rrsp');
+    const fold = field.closest('details');
+    if (fold) fold.open = true;
+    field.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    field.focus({ preventScroll: true });
+  });
 
   // Share a scenario: values live in the #fragment, which browsers never send to a server
   const shareBtn = $<HTMLButtonElement>('[data-share]');
