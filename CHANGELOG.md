@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 2026-12-08: v11, second batch: the TFSA calculator for January, and two fixes from the v6 QA
+## 2026-12-08: v11, second batch (7c1739e, live about 12:50 Eastern): the TFSA calculator for January, and two fixes from the v6 QA
 - **The TFSA calculator answers for 2027 from January 1** by the visitor's date (until the January rebuild); its title and description name 2026 and 2027; one sentence on My Account early in the year.
 - **The refund calculator:** typing your own pay empties the example's "Tax already taken off", so no one sees a refund worked out from the example's tax.
 - **FAQs:** the "Keep going" links come after the questions for keyboard and screen-reader users, everywhere; no visual change.
