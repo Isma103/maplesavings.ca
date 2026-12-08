@@ -99,6 +99,18 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
     </section>
   </div>
 
+  <aside class="calc-cta" data-cta>
+    <div>
+      <h2 data-out="ctaTitle">Open the account, then contribute by the deadline</h2>
+      <p class="muted" data-out="ctaBody">The deduction only exists once the money is in a registered account.</p>
+      <ol class="cta-steps" data-out="ctaSteps"></ol>
+    </div>
+    <div class="cta-side">
+      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn" data-placement="result_panel">Open a Wealthsimple account</a>
+      <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts gives the same tax saving. <a href="/disclosure/">How the referral works</a></p>
+    </div>
+  </aside>
+
   <details class="reveal calc-ladder" data-ladder-fold>
     <summary><span data-out="ladQ">Why each dollar saves what it does</span></summary>
     <div class="ladder-in">
@@ -112,18 +124,6 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
   </details>
 
   <div class="calc-insights" data-insights></div>
-
-  <aside class="calc-cta" data-cta>
-    <div>
-      <h2 data-out="ctaTitle">Open the account, then contribute by the deadline</h2>
-      <p class="muted" data-out="ctaBody">The deduction only exists once the money is in a registered account.</p>
-      <ol class="cta-steps" data-out="ctaSteps"></ol>
-    </div>
-    <div class="cta-side">
-      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn" data-placement="result_panel">Open a Wealthsimple account</a>
-      <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts gives the same tax saving. <a href="/disclosure/">How the referral works</a></p>
-    </div>
-  </aside>
 
   <div class="mobile-peek" data-peek aria-hidden="true"><span data-out="peekLabel">Less tax</span><b class="money" data-out="peek">$0</b></div>
 </div>
@@ -180,6 +180,8 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
   .calc-cta h2 { font-size: var(--fs-xl); margin-bottom: var(--s2); }
   .cta-side { display: grid; gap: var(--s3); justify-items: start; }
   .cta-side p { color: var(--ink-2); }
+  /* The button is a flex row: its gap already separates "Open an FHSA" from " at Wealthsimple" */
+  .cta-side .btn { gap: 0.28em; }
   .cta-steps { margin: var(--s4) 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: var(--s2); }
   .cta-steps:empty { display: none; }
   .cta-steps :global(li) { counter-increment: s; display: flex; gap: var(--s3); align-items: baseline; font-weight: 600; font-size: var(--fs-sm); }
