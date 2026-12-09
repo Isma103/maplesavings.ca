@@ -92,13 +92,14 @@ function start(root: HTMLElement, lang: Lang, words: PlanCopy) {
     el.style.fontSize = '';
     const extra = el instanceof HTMLSelectElement ? parseFloat(getComputedStyle(el).paddingRight) + 4 : 3;
     let width = m.getBoundingClientRect().width + extra;
-    // A word longer than the line (Newfoundland and Labrador on a phone) is set smaller, never cut off.
+    // A word longer than the line (Newfoundland and Labrador on a phone, « dans les Territoires du
+    // Nord-Ouest » at 320 px) is set smaller, never cut off.
     const cs = getComputedStyle(tok);
     const sign = tok.querySelector<HTMLElement>('.tok-sign');
     const around = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight) + (sign ? sign.getBoundingClientRect().width + 1 : 0);
     const room = (tok.closest('p')?.clientWidth ?? 0) - around;
     if (room > 60 && width > room) {
-      const scale = Math.max(0.6, room / width);
+      const scale = Math.max(0.5, room / width);
       el.style.fontSize = `${(scale * 100).toFixed(1)}%`;
       el.style.width = `${Math.floor(Math.min(room, width * scale))}px`;
       return;

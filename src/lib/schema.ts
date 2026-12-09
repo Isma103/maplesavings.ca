@@ -15,7 +15,7 @@ export function appLd(name: string, path: string, description: string, lang: Lan
     url: new URL(link(lang, path), SITE.url).href,
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'Any',
-    browserRequirements: 'Requires JavaScript',
+    browserRequirements: lang === 'fr' ? 'Nécessite JavaScript' : 'Requires JavaScript',
     isAccessibleForFree: true,
     inLanguage: HTML_LANG[lang],
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' },

@@ -231,6 +231,15 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     .frame { padding-bottom: 3rem; }
     .hero-tool :global(.say-main) { font-size: 1.5rem; }
     .hero-tool :global([data-hint]) { display: none; }
+    /* French runs about a quarter longer: the short-screen spacing below, the account's name and the
+       "Exemple" stamp on one row, a title that holds on one line, so the card still ends on its button */
+    :global(html:lang(fr)) .frame { padding-top: 2rem; }
+    :global(html:lang(fr)) .hero-copy { padding-top: 0.25rem; gap: var(--s4); }
+    :global(html:lang(fr)) .hero-tool :global(.pb) { padding: 1.5rem 1.75rem; }
+    :global(html:lang(fr)) .hero-tool :global(.plan-acct) { flex-wrap: nowrap; align-items: flex-start; }
+    :global(html:lang(fr)) .hero-tool :global(.plan-stamp) { flex-shrink: 0; }
+    :global(html:lang(fr)) .hero-tool :global(.pb-answer h2) { font-size: 1.9rem; }
+    :global(html:lang(fr)) .hero-tool :global(.split-key) { column-gap: var(--s2); }
   }
   /* A short laptop screen: start higher too */
   @media (min-width: 1021px) and (max-height: 780px) {

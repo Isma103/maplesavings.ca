@@ -63,6 +63,7 @@ test('the French about page is French from header to footer @webkit', async ({ p
 });
 
 test('French pages link only to French pages, except the language switch @webkit', async ({ page }) => {
+  test.setTimeout(180_000); // every French page, one after the other
   for (const path of await frenchPages(page)) {
     await page.goto(path);
     const english = await page.evaluate(() =>
@@ -75,6 +76,7 @@ test('French pages link only to French pages, except the language switch @webkit
 });
 
 test('every referral button on a French page has the French disclosure before it, in the same block @webkit', async ({ page }) => {
+  test.setTimeout(180_000);
   const paths = await frenchPages(page);
   expect(paths.length).toBeGreaterThan(0);
   for (const path of paths) {
@@ -145,6 +147,7 @@ test('the 404 page answers in the language of the address @webkit', async ({ pag
 });
 
 test('French pages pass the same accessibility and layout checks as the English ones', async ({ page }) => {
+  test.setTimeout(300_000); // axe on every French page
   for (const path of [...(await frenchPages(page)), '/fr/nulle-part/']) {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));

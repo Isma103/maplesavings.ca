@@ -8,4 +8,6 @@ if (lang === 'fr') {
   const fr = [...blocks].find((el) => el.dataset.notFound === 'fr');
   document.documentElement.lang = 'fr-CA';
   if (fr?.dataset.title) document.title = fr.dataset.title;
+  // The header, the footer and the skip link stay English (404.astro): marked so, a screen reader reads them in English
+  document.querySelectorAll('.skip-link, .site-header, .site-footer').forEach((el) => el.setAttribute('lang', 'en-CA'));
 }

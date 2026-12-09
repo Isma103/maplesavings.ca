@@ -187,6 +187,9 @@ a.card-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift);
 .money-input { position: relative; }
 .money-input::before { content: '$'; position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); font-weight: 650; color: var(--ink-3); pointer-events: none; }
 .money-input .input { padding-left: 1.8rem; }
+/* French: the sign follows the amount (72 500 $), at the field's end, as in the home page's sentence */
+html:lang(fr) .money-input::before { left: auto; right: 0.95rem; }
+html:lang(fr) .money-input .input { padding-left: 0.95rem; padding-right: 1.8rem; }
 .field-error { color: var(--maple-ink); font-size: var(--fs-xs); font-weight: 700; }
 
 /* Range slider */
