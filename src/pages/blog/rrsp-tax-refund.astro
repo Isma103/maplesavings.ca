@@ -9,7 +9,7 @@
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
 import { DEADLINES, ONTARIO_LIFT, PARAMS } from '../../lib/tax/params';
-import { calculateTax, deductionSavings, marginalRate, savingsBreakdown, PROVINCES, type Province } from '../../lib/tax/engine';
+import { calculateTax, deductionSavings, marginalRate, omitsLowIncomeReduction, savingsBreakdown, LOW_INCOME_REDUCTION_LEFT_OUT, PROVINCES, type Province } from '../../lib/tax/engine';
 import { estimateRefund, type RefundInput } from '../../lib/tax/refund';
 import { BRACKETS } from '../../lib/tax/brackets';
 import { dayAfter, pick, sixtiethDay, type DatedText } from '../../lib/dated';
@@ -45,6 +45,9 @@ const AT = 60000;
 const BIG = 10000;
 const all = PROVINCES.map((p) => ({ p, name: provinceName(lang, p), rate: marginalRate(job(p, AT), 1000), saved: saved(p, AT), saved10: saved(p, AT, BIG) }))
   .sort((a, b) => a.name.localeCompare(b.name, lang === 'fr' ? 'fr-CA' : undefined));
+// The low-income reductions the engine leaves out, where a column's net income falls under one (New Brunswick at
+// $60,000 less $10,000): the note under the table says so (wave-1 tax review F8)
+const lowLeft = all.filter((r) => omitsLowIncomeReduction(r.p, calculateTax(job(r.p, AT)).taxableIncome - BIG));
 const low60 = Math.min(...all.map((r) => r.saved));
 const high60 = Math.max(...all.map((r) => r.saved));
 
@@ -80,6 +83,8 @@ const liftEnds = ONTARIO_LIFT.threshold + ONTARIO_LIFT.max / ONTARIO_LIFT.reduct
 // The line names Ontario's LIFT credit: fail the build if what the brackets leave out is ever something else
 const liftGain = calculateTax({ ...job('ON', 60000), deductions: BIG }).provincial.reduction - calculateTax(job('ON', 60000)).provincial.reduction;
 if (Math.abs(dropOther - liftGain) > 1.5) throw new Error(`rrsp-tax-refund: the slice example's last line is no longer only the LIFT credit (${dropOther} vs ${liftGain}); reword body.dropOther`);
+// The sentence before the table walks down to the federal line, then Ontario's: fail the build if the slices ever stop there
+if (dropB.slices.length !== 3 || dropB.slices[0].lower !== fedLine || dropB.slices[1].lower !== BRACKETS[Y].ON.brackets[1][0]) throw new Error('rrsp-tax-refund: the $10,000 slices no longer stop at the federal line, then Ontario’s; reword body.drop');
 
 // Tax saved against the refund, with the same estimator as /tax-refund/ and its opening example
 const WITHHELD = 14000;
@@ -109,7 +114,7 @@ const x = {
   withheld: money(WITHHELD), owed0: money(owed0), owed1: money(owed1), refund0: money(refund0), refund1: money(refund1), diff: to10(owed0 - owed1),
   k1: money(1000), on60k1: money(on60k1),
   k10: money(BIG),
-  drop: { after: money(dropB.after), total: money(dropTotal), double: money(2 * Math.round(on60)), liftEnds: money(liftEnds) },
+  drop: { after: money(dropB.after), total: money(dropTotal), double: money(2 * Math.round(on60)), liftEnds: money(liftEnds), toFed: money(dropB.slices[0].amount), toProv: money(dropB.slices[0].amount + dropB.slices[1].amount), provLine: money(dropB.slices[1].lower) },
 };
 const deadlineLine: DatedText[] = [
   { until: due.date, text: t.deadline.before(x) },
@@ -151,7 +156,7 @@ const b = t.body;
       <tbody>{all.map((r) => <tr><td>{r.name}</td><td class="r">{pct2(r.rate)}</td><td class="r">{money(r.saved)}</td><td class="r">{money(r.saved10)}</td></tr>)}</tbody>
     </table>
   </div>
-  <p class="small muted" set:html={b.same} />
+  <p class="small muted" set:html={[b.same, ...lowLeft.map((r) => b.lowLeftOut(r.p, r.name, money(LOW_INCOME_REDUCTION_LEFT_OUT[r.p]!)))].join(' ')} />
 
   <NextStep guide title={b.nextStep.title} button={b.nextStep.button}>{b.nextStep.text}</NextStep>
 

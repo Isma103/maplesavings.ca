@@ -111,6 +111,8 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     if (rrsp.get() <= 0) rrsp.set(Math.min(5000, (e as CustomEvent<number>).detail));
     const fold = roomEl.closest('details'); // the limit field lives in a fold: show where the figure went
     if (fold) fold.open = true;
+    // The visitor's own room estimate: the figures are no longer the page's example (wave-1 code review CODE-6)
+    edited();
     remember();
     render();
     root.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -194,7 +196,9 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     $('[data-room-wrap]').hidden = rrspIn <= 0;
     root.classList.toggle('is-empty', inc + oth <= 0);
     // While the figures are the example, the sentence beside its label says what they are worked out for
-    if (exampleSays && !exampleChip.hidden) exampleSays.textContent = s.example[provincePage ? 'tax' : focus === 'fhsa' ? 'fhsa' : 'rrsp']({ amount: inc, income: fmt$(inc), fhsa: fmt$(fhsaAmt), rrsp: fmt$(rrspIn), code: province, name: provinceName(lang, province), year });
+    // On a province page the first-home card can turn the FHSA on while the figures are still the example: the
+    // sentence then names the deposit it now includes (wave-1 code review CODE-6)
+    if (exampleSays && !exampleChip.hidden) exampleSays.textContent = s.example[provincePage ? (fhsaAmt > 0 ? 'fhsa' : 'tax') : focus === 'fhsa' ? 'fhsa' : 'rrsp']({ amount: inc, income: fmt$(inc), fhsa: fmt$(fhsaAmt), rrsp: fmt$(rrspIn), code: province, name: provinceName(lang, province), year });
     // Screen readers hear the slider's amount, not a bare number (audit F5)
     range('c-income')?.setAttribute('aria-valuetext', fmt$(inc));
     range('c-rrsp')?.setAttribute('aria-valuetext', fmt$(rrspIn));

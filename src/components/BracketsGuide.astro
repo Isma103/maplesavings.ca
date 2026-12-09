@@ -41,7 +41,7 @@ const onSave = deductionSavings({ year, province: 'ON', employmentIncome: ON_EXA
 const RATE_CUT = '2025-07-01';
 const fp = PARAMS[year].federal;
 ---
-<p>{t.intro(year)}</p>
+<p>{t.intro(year, { low: pct(fed.brackets[0][1]), lowTo: money(fed.brackets[1][0]), top: pct(fed.brackets[fed.brackets.length - 1][1]), topFrom: money(fed.brackets[fed.brackets.length - 1][0]) })}</p>
 
 <h2>{t.fed.h(year)}</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label={t.fed.h(year)}><table>

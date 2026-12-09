@@ -382,6 +382,14 @@ for (const [path, { html, ids }] of pages) {
 //     inside `[data-zero-ok]`.
 // R2: the example line names a figure; on a tax calculator (one with a province list), the year and a province too.
 // R3: the first 100 words of <main> after the breadcrumb hold a money amount, and on a tax calculator a year.
+// R4 (wave-1 code review, 2026-12-09): the panel's visible text holds at least one money amount; the masthead holds
+//     exactly one `[data-answer]` sentence with a money amount (and a year on a tax calculator); and every calculator
+//     that answers an example has its panel, in both languages (EXAMPLE_PAGES), so a page that loses its
+//     `data-example` marker fails instead of going unchecked. R1 also catches a zero in cents ("0¢", « 0 ¢ »).
+const EXAMPLE_PAGES = ['/fhsa-calculator/', '/rrsp-calculator/', '/take-home-pay/', '/tax-refund/', '/capital-gains/', '/investment-calculator/',
+  '/alberta/', '/bc/', '/manitoba/', '/new-brunswick/', '/newfoundland/', '/nova-scotia/', '/northwest-territories/', '/nunavut/', '/ontario/',
+  '/pei/', '/quebec/', '/saskatchewan/', '/yukon/'];
+const examplePages = new Set();
 /** The index just past the end of the element whose start tag is at `start` (our own well-formed output). */
 function elementEnd(html, start) {
   let depth = 0;
@@ -403,8 +411,8 @@ function dropHidden(html) {
   }
 }
 const textOf = (html) => decode(stripScriptsAndStyles(html).replace(/<[^>]+>/g, ' ')).replace(/&nbsp;/g, ' ');
-const ZERO_NODE = /^[−-]?(?:\$0(?:\.0+)?|0(?:,0+)?[\s  ]\$|0(?:[.,]0+)?[   ]?%)$/;
-const ZERO_IN_TEXT = /(?:^|[ (])[−-]?(?:\$0(?![\d,.]*\d)|0(?:,0+)?[  ]\$|0(?:[.,]0+)?[  ]?%)/;
+const ZERO_NODE = /^[−-]?(?:\$0(?:\.0+)?|0(?:,0+)?[\s  ]\$|0(?:[.,]0+)?[   ]?%|0[   ]?¢)$/;
+const ZERO_IN_TEXT = /(?:^|[ (])[−-]?(?:\$0(?![\d,.]*\d)|0(?:,0+)?[  ]\$|0(?:[.,]0+)?[  ]?%|0[  ]?¢)/;
 const PROVINCE_WORDS = /Alberta|British Columbia|Colombie-Britannique|Manitoba|New Brunswick|Nouveau-Brunswick|Newfoundland|Terre-Neuve|Nova Scotia|Nouvelle-Écosse|Northwest Territories|Territoires du Nord-Ouest|Nunavut|Ontario|Prince Edward Island|Île-du-Prince-Édouard|Quebec|Québec|Saskatchewan|Yukon/;
 const MONEY = /\$\s?\d|\d[   ]?\$/;
 for (const [path, { html }] of pages) {
@@ -425,13 +433,31 @@ for (const [path, { html }] of pages) {
     const line = ex ? textOf(panel.slice(ex.index, elementEnd(panel, ex.index))) : '';
     if (!/\d/.test(line)) err(path, `the example line names no figure: "${line.trim().slice(0, 80)}" (TS-01)`);
     if (taxCalc && !(/\b20\d\d\b/.test(line) && PROVINCE_WORDS.test(line))) err(path, `the example line names no year or no province: "${line.trim().slice(0, 80)}" (TS-01)`);
+    // R4: an answer to read beside the example line, so a hidden or emptied panel can't pass R1 by showing nothing
+    const exShown = shown.match(/<[a-zA-Z][\w-]*\b[^>]*\sdata-example(?=[\s>=])[^>]*>/);
+    const answerPart = exShown ? shown.slice(0, exShown.index) + shown.slice(elementEnd(shown, exShown.index)) : shown;
+    if (!MONEY.test(textOf(answerPart))) err(path, 'the answer panel shows no money amount beside its example line before any script runs (TS-01)');
   }
   if (!panels) continue;
+  examplePages.add(path);
+  // R4: one answer sentence, in the masthead, with its figure (and its year on a tax calculator)
+  const mh = main.match(/<header\b[^>]*\sclass="[^"]*\bmasthead\b[^"]*"[^>]*>/);
+  const masthead = mh ? main.slice(mh.index, elementEnd(main, mh.index)) : '';
+  const answers = [...masthead.matchAll(/<[a-zA-Z][\w-]*\b[^>]*\sdata-answer(?=[\s>=])[^>]*>/g)];
+  const inMain = (main.match(/<[a-zA-Z][\w-]*\b[^>]*\sdata-answer(?=[\s>=])/g) || []).length;
+  if (answers.length !== 1 || inMain !== 1) err(path, `want one [data-answer] sentence, in the masthead; found ${answers.length} there and ${inMain} in <main> (TS-01)`);
+  else {
+    const said = textOf(masthead.slice(answers[0].index, elementEnd(masthead, answers[0].index)));
+    if (!MONEY.test(said) || (taxCalc && !/\b20\d\d\b/.test(said))) err(path, `the answer sentence names no money amount${taxCalc ? ' or no year' : ''}: "${said.trim().slice(0, 80)}" (TS-01)`);
+  }
   // R3
   const afterCrumbs = main.replace(/<nav\b[^>]*aria-label="(?:Breadcrumb|Fil d’Ariane)"[\s\S]*?<\/nav>/, '');
   const first = textOf(dropHidden(afterCrumbs)).replace(/\s+/g, ' ').trim().split(' ').slice(0, 100).join(' ');
   if (!MONEY.test(first) || (taxCalc && !/\b20\d\d\b/.test(first))) err(path, `no answer with a money amount${taxCalc ? ' and a year' : ''} in the first 100 words (TS-01)`);
 }
+// R4: every calculator that answers its example still has its panel, in English and in French
+for (const p of EXAMPLE_PAGES) if (!examplePages.has(p)) err(p, 'no answer panel with [data-example]: the page no longer answers its example in the HTML (TS-01)');
+if (examplePages.size !== EXAMPLE_PAGES.length * 2) err('dist', `${examplePages.size} pages answer an example in the HTML, want ${EXAMPLE_PAGES.length * 2} (${EXAMPLE_PAGES.length} in each language; update EXAMPLE_PAGES when a calculator is added)`);
 
 // JS chunk budget
 for (const f of files.filter((f) => f.endsWith('.js'))) {

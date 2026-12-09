@@ -33,7 +33,7 @@ export const en = {
   h1: 'Take-home pay calculator',
   lede: 'What lands in your account after income tax, CPP or QPP (the Canada or Quebec Pension Plan), EI (Employment Insurance) and, in Quebec, QPIP (the Quebec Parental Insurance Plan).',
   /** The example's answer, after the lede: a figure and a year in the page's first lines (TS-01). */
-  answer: (x: X) => `In ${x.year}, ${aOrAn(x.ex.amount)} ${x.ex.salary} salary ${inProvince(x.ex.code, x.ex.province)} takes home about ${x.ex.net} a year (${x.ex.biweekly} every two weeks) after income tax, ${x.ex.code === 'QC' ? 'QPP, EI and QPIP' : 'CPP and EI'}.`,
+  answer: (x: X) => `Example: in ${x.year}, ${aOrAn(x.ex.amount)} ${x.ex.salary} salary ${inProvince(x.ex.code, x.ex.province)} takes home about ${x.ex.net} a year (${x.ex.biweekly} every two weeks) after income tax, ${x.ex.code === 'QC' ? 'QPP, EI and QPIP' : 'CPP and EI'}.`,
   form: {
     label: 'Your salary',
     salary: 'Your salary for the year',

@@ -29,6 +29,10 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - **Google shows the home page for the calculator searches;** /rrsp-calculator/ and /fhsa-calculator/ have no impressions yet. Their titles, H1s and internal links already target those words (35 pages link to /fhsa-calculator/, the home page with the anchor "FHSA calculator"), so this is read as a new page with no outside links, not a page problem: re-read on 2026-12-15.
 - **Indexing: 33 indexed (was 23 on 12-02), 2 not indexed (the July 403s, validation started), 0 "crawled, not indexed" (was 5).**
 
+### GSC baseline for the search season, read 2026-12-09 (owner's Search Console; exports stay in the private audit folder)
+- **28 days, 2026-11-10 to 2026-12-07: 8 clicks, 130 impressions, average position 57.3.** 33 pages indexed. Sitemap last read by Google on 2026-12-07, with 36 pages (the 72-URL sitemap with the French pages had not been read yet).
+- **21 of those 28 days (Nov 10 to Nov 30) were the old site,** whose home page *was* the RRSP and FHSA calculator ("Canada Income Tax Calculator 2025"); /rrsp-calculator/ only exists since 2026-12-01. So the home page drawing "rrsp calculator" impressions is a leftover of the old site, not a verdict on the new pages. The 2026-12-15 reading splits Nov 10 to 30 from Dec 2 to 14 (PROGRESS, Next actions 1).
+
 ### Crawler access (2026-12-08, curl to production with each crawler's user agent from this machine)
 - robots.txt allows search and answer crawlers (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot) and blocks training crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot, Amazonbot, FacebookBot, Bytespider).
 - HTTP 200: Googlebot, bingbot, OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, Perplexity-User, DuckAssistBot. **HTTP 403: PerplexityBot** (which robots.txt invites), GPTBot and ClaudeBot (meant to be blocked). The 403 comes from Cloudflare, not the site: Blocked on owner. A curl from this machine is not from the crawler's own network, so a crawler verified by Cloudflare could be treated differently; the PerplexityBot result is a strong hint, not proof.
@@ -70,6 +74,17 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - From 5179ab6 every referral block reads: one disclosure sentence, the button, the terms. Before (since v9) the button came first. The app-code line of v11 went live the same day at about 11:35. **Referral clicks per placement from 2026-12-09 on are "after" for both changes; they cannot be told apart, and the earlier days are "before".**
 - On an iPhone 13 profile (WebKit, 390x664), after the phone bar's "Next step" jump on /rrsp-calculator/: the button sits at 571 to 627px of 664 (production, 5179ab6). With the full terms above the button it sat at 749 to 805, off the screen (local build, the first version of the change).
 - Cookies on production after the owner switched Bot Fight Mode off (dashboard read at about 20:15): `cf_clearance` in Chromium and WebKit at about 20:00; at about 20:50, none in a nine-page Chromium visit, `cf_clearance` in a WebKit iPhone-profile visit; Cloudflare's script found by curl in the home page's HTML only.
+
+## v14, 2026-12-09: search season, wave 1 (before: ae99837, production; after: the review-fix commit on top of 4366f7c, local build, not pushed)
+| Measure | Before | After | Source |
+|---|---|---|---|
+| Zero amounts ("$0", « 0 $ », "0%", "0¢") in the visible answer panels of the HTML, before any script runs | 376, on 38 of 38 calculator and province pages | 0 on 38 of 38; the build now fails on any (check-dist R1 to R4) | the same counting script on production pages fetched by HTTP and on `dist/` (private scratch `measure.mjs`), 2026-12-09 |
+| JavaScript per page, raw / gzip (the page's scripts and every chunk they import; French words load later and are not counted) | /rrsp-calculator/ 80.1 / 33.7 KB; /ontario/ 74.6 / 31.2; /take-home-pay/ 45.7 / 21.1; /tax-refund/ 51.2 / 23.4; /capital-gains/ 42.9 / 19.8 | 82.2 / 34.6; 76.7 / 32.2; 46.5 / 21.6; 52.6 / 24.1; 44.3 / 20.6 (the shared view functions now ship with each calculator) | same script |
+| JavaScript, unchanged pages | /, /tfsa-calculator/, /investment-calculator/, /blog/rrsp-tax-refund/: 88.0, 45.1, 36.4, 20.9 KB raw | the same | same script |
+| Unit tests | 584 | 611 (41 files) | `npm run verify` |
+| check-dist | 0 errors, 0 warnings, 73 pages | 0 errors, 0 warnings, 73 pages; mutation checks: a missing answer sentence, a "0¢", a page without its panel and a panel with its figures hidden each fail the build | `npm run verify`; mutated copies of `dist/` in scratch |
+| Browser tests | 569 passed, 26 skipped (45216bf) | 690 tests: 664 passed, 26 skipped, 0 failed (first run 659 passed and 5 failed: four tests pinning the old $10,000 question, updated and rerun 18 of 18; one local-server ECONNRESET, rerun 2 of 2) | `E2E_PORT=4335 npx playwright test --workers=2` |
+| /rrsp-calculator/'s first link in the home page's `<main>` | at 54% of its characters | at 15% | SEO review of 4366f7c, 2026-12-09 |
 
 ## v13, 2026-12-09: the French site and the review's fixes (before: db4551a, production on 2026-12-08; after: 53c264b, live 2026-12-09)
 | Measure | Before | After | Source |

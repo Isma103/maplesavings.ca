@@ -41,11 +41,12 @@ export const en = {
     guidesTitle: 'Guides',
     guides: (year: number) => [
       { to: '/blog/rrsp-deadline/', label: 'RRSP deadline' },
-      { to: '/blog/rrsp-tax-refund/', label: 'What an RRSP saves you' },
+      { to: '/blog/rrsp-tax-refund/', label: 'How much tax an RRSP gets you back' },
       { to: '/blog/fhsa-deadline/', label: 'FHSA deadline' },
       { to: '/blog/rrsp-vs-fhsa/', label: 'RRSP or FHSA first' },
       { to: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits' },
-      { to: '/blog/tax-brackets-canada-2026/', label: `Tax brackets ${year}` },
+      // The address follows the year, so a year with no guide yet fails the build's link check instead of mislabelling it
+      { to: `/blog/tax-brackets-canada-${year}/`, label: `Tax brackets ${year}` },
       { to: '/blog/how-to-reduce-taxes-canada/', label: 'How to pay less tax' },
     ],
     links: { guides: 'All guides', method: 'How we calculate', about: 'About', disclosure: 'Referral disclosure', privacy: 'Privacy', terms: 'Terms' },

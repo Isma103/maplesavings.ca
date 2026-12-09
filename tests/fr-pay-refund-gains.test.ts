@@ -109,7 +109,7 @@ describe('English: the figures from params.ts print what the pages printed befor
     // The answer adds the panel's rounded lines (src/lib/take-home-view.ts): $4,446 of CPP and CPP2 and $1,123 of EI
     // make $5,569 (the unrounded sum, $5,569.52, used to print $5,570 under a panel that showed the two lines)
     expect(faq[1].a).toBe('<p>About <strong>$60,303</strong> a year in 2026, or $2,319 every two weeks. Income tax is about $14,128 and CPP, CPP2 and EI add up to $5,569.</p>');
-    expect(thpEn.en.answer(thpArgs(en, 'en'))).toBe('In 2026, an $80,000 salary in Ontario takes home about $60,303 a year ($2,319 every two weeks) after income tax, CPP and EI.');
+    expect(thpEn.en.answer(thpArgs(en, 'en'))).toBe('Example: in 2026, an $80,000 salary in Ontario takes home about $60,303 a year ($2,319 every two weeks) after income tax, CPP and EI.');
     expect(thpEn.enScript.example(80000, '$80,000', 'ON', 'Ontario', 2026)).toBe('An $80,000 salary in Ontario, 2026.');
     expect(thpEn.en.title(YEAR)).toBe('Take-Home Pay Calculator Canada 2026');
     expect(thpEn.en.out.fine(thpArgs(en, 'en'))).toBe('An estimate for one employee with no other income, from CRA and Revenu Québec 2026 rates, checked December 8, 2026. Your CRA assessment may differ. Your numbers stay on this device.');
@@ -203,7 +203,7 @@ describe('French: the same page, said in French', () => {
     const qc = takeHome(YEAR, 'QC', 80000);
     expect(faq[1].a).toContain(`Environ <strong>${fr.money(qc.net)}</strong> par année en 2026, soit ${fr.money(qc.biweekly)} aux deux semaines`);
     expect(faq[1].a).toContain(`le RRQ, la deuxième cotisation au RRQ, l’assurance-emploi et le RQAP totalisent ${fr.money(qc.cpp + qc.ei + qc.qpip)}`);
-    expect(thpFr.fr.answer(thpArgs(fr, 'fr'))).toBe(`En 2026, un salaire de 80${NBSP}000${NBSP}$ au Québec donne un salaire net d’environ ${fr.money(qc.net)} par année (${fr.money(qc.biweekly)} aux deux semaines), après l’impôt, le RRQ, l’assurance-emploi et le RQAP.`);
+    expect(thpFr.fr.answer(thpArgs(fr, 'fr'))).toBe(`Par exemple, en 2026, un salaire de 80${NBSP}000${NBSP}$ au Québec donne un salaire net d’environ ${fr.money(qc.net)} par année (${fr.money(qc.biweekly)} aux deux semaines), après l’impôt, le RRQ, l’assurance-emploi et le RQAP.`);
     const ref = refArgs(fr, 'fr');
     expect(refFr.fr.faq(ref)[1].a).toContain('le 30 avril 2027, ou le 15 juin 2027');
     expect(refFr.fr.form.employmentPh(ref)).toBe(`Par exemple 75${NBSP}000`);

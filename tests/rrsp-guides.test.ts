@@ -106,14 +106,24 @@ describe('RRSP refund guide: why $10,000 does not save twice $5,000 (savingsBrea
   it('the guide’s sentences state those figures, in both languages', () => {
     const args = (F: ReturnType<typeof formatter>, L: (to: string) => string) => ({
       L, amount: F.money(5000), k10: F.money(10000), on60: F.money(1217), s60: F.money(60000), net60: F.money(59435),
-      drop: { after: F.money(49435), total: F.money(2220), double: F.money(2434), liftEnds: F.money(50000) },
+      fedLine: F.money(58523),
+      drop: { after: F.money(49435), total: F.money(2220), double: F.money(2434), liftEnds: F.money(50000), toFed: F.money(912), toProv: F.money(5544), provLine: F.money(53891) },
     }) as unknown as Parameters<typeof refundEn.body.dropAfter>[0];
     const e = args(formatter('en'), (to) => link('en', to));
     expect(refundEn.body.dropAfter(e)).toBe('So $5,000 saves $1,217, and $10,000 saves $2,220 rather than $2,434: the second $5,000 sits lower in your income, where each dollar is taxed less. The <a href="/rrsp-calculator/">RRSP calculator</a> works this out slice by slice for your own salary.');
     expect(refundEn.body.dropOther(e)).toBe('Ontario’s low-income credit (LIFT), which begins below $50,000 of net income');
     const f = args(formatter('fr'), (to) => link('fr', to));
     expect(refundFr.body.dropAfter(f)).toContain(`10\u00a0000\u00a0$ font économiser 2\u00a0220\u00a0$ plutôt que 2\u00a0434\u00a0$`);
-    expect(refundFr.body.dropAfter(f)).toContain('href="/fr/calculateur-reer/"');
+    expect(refundFr.body.dropAfter(f)).toContain('href="/fr/calculateur-reer/">calculateur de REER</a>');
+    // How much of the deposit reaches each bracket line (wave-1 SEO review S1): 59,435 − 58,523 = 912; 58,523 − 53,891 = 4,632
+    expect(refundEn.body.drop(e)).toContain('The first $912 of a deposit brings it down to the federal bracket line at $58,523, and $5,544 in total reaches Ontario’s line at $53,891. A $10,000 deposit brings it down to $49,435, across both lines:');
+    expect(refundFr.body.drop(f)).toContain('Les premiers 912\u00a0$ d’une cotisation le ramènent à la limite du palier fédéral, à 58\u00a0523\u00a0$, et 5\u00a0544\u00a0$ au total, à la limite ontarienne de 53\u00a0891\u00a0$.');
+    expect(refundEn.body.dropH(e)).toBe('How much a $10,000 RRSP deposit saves, and when it drops you to a lower tax bracket');
+    // The CRA's French name for Ontario's LIFT credit (form 5006-A, ON428-A), not the English acronym (wave-1 reviews)
+    expect(refundFr.body.dropOther(f)).toBe('Crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu (CIPFR), qui commence sous 50\u00a0000\u00a0$ de revenu net');
+    // New Brunswick's low-income reduction, left out of the $10,000 column (wave-1 tax review F8)
+    expect(refundEn.body.lowLeftOut('NB', 'New Brunswick', '$50,000')).toBe('New Brunswick’s low-income tax reduction, which can apply below about $50,000 of net income, is left out.');
+    expect(refundFr.body.lowLeftOut('NB', 'Nouveau-Brunswick', '50\u00a0000\u00a0$')).toBe('La réduction d’impôt pour les personnes à faible revenu du Nouveau-Brunswick, possible sous environ 50\u00a0000\u00a0$ de revenu net, n’est pas comptée.');
   });
 });
 
@@ -130,11 +140,16 @@ describe('/rrsp-calculator/: the FAQ on a bigger deposit states the guide’s ow
     };
     const qa = (faq: { q: string; a: string }[]) => faq.find((x) => x.a.includes('#drop'))!;
     const e = qa(en.faq(args('en')));
-    expect(e.q).toBe('Does a $10,000 RRSP contribution save twice what $5,000 does?');
-    expect(e.a).toBe('<p>Only when both stay inside one tax bracket. On a $60,000 salary in Ontario, the estimated tax saving (not a refund amount) is about $1,217 for $5,000 and about $2,220 for $10,000: the second $5,000 comes off income taxed at a lower rate. <a href="/blog/rrsp-tax-refund/#drop">See it worked out slice by slice</a>.</p>');
+    // Worded as people search (wave-1 SEO review S2), still an estimated saving, never a refund
+    expect(e.q).toBe('How much tax does a $10,000 RRSP contribution save?');
+    expect(e.a).toBe('<p>On a $60,000 salary in Ontario, about $2,220: an estimated tax saving, not a refund amount. That is less than twice the $1,217 that $5,000 saves, because the second $5,000 comes off income taxed at a lower rate. <a href="/blog/rrsp-tax-refund/#drop">See it worked out slice by slice</a>.</p>');
     const f = qa(fr.faq(args('fr')));
-    expect(f.q).toBe('Une cotisation REER de 10\u00a0000\u00a0$ fait-elle économiser deux fois plus que 5\u00a0000\u00a0$\u00a0?');
-    expect(f.a).toContain('d’environ 1\u00a0217\u00a0$ pour 5\u00a0000\u00a0$ et d’environ 2\u00a0220\u00a0$ pour 10\u00a0000\u00a0$');
+    expect(f.q).toBe('Combien d’impôt une cotisation REER de 10\u00a0000\u00a0$ fait-elle économiser\u00a0?');
+    expect(f.a).toContain('environ 2\u00a0220\u00a0$\u00a0: c’est une économie d’impôt estimée, pas un montant de remboursement. C’est moins que le double des 1\u00a0217\u00a0$');
+    // The Quebec question the critique kept (W1-C2; SEO review S10), with the abatement from params
+    const q = (faq: { q: string; a: string }[], start: string) => faq.find((x) => x.q.startsWith(start))!;
+    expect(q(en.faq({ ...args('en'), abatement: '16.5%' }), 'Does this RRSP calculator work in Quebec').a).toContain('the federal one after the 16.5% Quebec abatement, and the Quebec one at Quebec’s rates');
+    expect(q(fr.faq({ ...args('fr'), abatement: '16,5\u00a0%' }), 'Ce calculateur REER fonctionne-t-il au Québec').a).toContain('la fédérale après l’abattement du Québec de 16,5\u00a0%');
     expect(f.a).toContain(`href="${link('fr', '/blog/rrsp-tax-refund/')}#drop"`);
   });
 });

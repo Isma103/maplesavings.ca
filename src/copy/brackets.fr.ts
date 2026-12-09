@@ -7,7 +7,7 @@ const NBSP = ' ';
 const MOTS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
 
 export const fr: Copy = {
-  intro: (year) => `Au Canada, le revenu est imposé par paliers${NBSP}: chaque taux s’applique seulement à la tranche de revenu comprise dans son palier, jamais à la totalité de votre revenu. L’impôt fédéral est calculé en premier, puis votre province ou votre territoire ajoute ses propres paliers. Voici les paliers fédéraux de ${year}, ainsi que les taux le plus bas et le plus élevé de chaque province et territoire.`,
+  intro: (year, f) => `En ${year}, les taux fédéraux vont de ${f.low} sur les premiers ${f.lowTo} de revenu imposable à ${f.top} au-delà de ${f.topFrom}. Au Canada, le revenu est imposé par paliers${NBSP}: chaque taux s’applique seulement à la tranche de revenu comprise dans son palier, jamais à la totalité de votre revenu. L’impôt fédéral est calculé en premier, puis votre province ou votre territoire ajoute ses propres paliers. Voici les paliers fédéraux de ${year}, ainsi que les taux le plus bas et le plus élevé de chaque province et territoire.`,
   range: (from, to) => `${from} à ${to}`,
   over: (from) => `Plus de ${from}`,
   fed: {

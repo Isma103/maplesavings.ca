@@ -130,6 +130,9 @@ const notes: Record<Province, NoteFn> = {
 export const fr: Copy = {
   // Moins de 60 caractères avec « | MapleSavings » quand c’est possible : les noms longs prennent une forme plus courte.
   title: (x) => {
+    // Québec : les mots que l’on cherche, « taux d’imposition … combinés » (PLAN-CRITIQUE, section 4 ; 58 caractères
+    // avec « | MapleSavings »). Les titres restent ensuite tels quels jusqu’au 1er février 2027.
+    if (x.code === 'QC') return `Impôt Québec ${x.year} : calcul et taux combinés`;
     const full = `Calculateur d’impôt ${dans(x)} ${x.year}`;
     if (full.length <= 45) return full;
     const mid = `Calcul d’impôt ${dans(x)} ${x.year}`;
@@ -158,16 +161,16 @@ export const fr: Copy = {
     rate: 'Taux',
   },
   combined: {
-    h: (x) => `Taux fédéral et québécois combinés, ${x.year}`,
-    intro: (_x, abatement) => `Le taux sur chaque dollar de plus de revenu imposable, fédéral et Québec ensemble. Les taux fédéraux sont ceux qui restent après l’abattement du Québec remboursable de ${abatement}, qui réduit l’impôt fédéral de base des résidents du Québec (ligne 44000 de la déclaration fédérale).`,
+    h: (x) => `Taux d’imposition combinés fédéral et Québec ${x.year}`,
+    intro: (_x, abatement) => `Les taux des paliers fédéral et québécois qui s’appliquent à chaque dollar additionnel de revenu imposable, additionnés. Les taux fédéraux sont ceux qui restent après l’abattement du Québec remboursable de ${abatement}, qui réduit l’impôt fédéral de base des résidents du Québec (ligne 44000 de la déclaration fédérale).`,
     caption: (x) => `Taux d’imposition marginaux combinés, fédéral et Québec, ${x.year}`,
     income: 'Revenu imposable',
     fed: 'Fédéral',
     prov: 'Québec',
     total: 'Combiné',
     note: (x, w) => [
-      `Taux des paliers sur le revenu imposable, avant les crédits. Le Québec impose le revenu après la déduction pour travailleurs (${w.rate} du revenu de travail, jusqu’à ${w.max} en ${x.year}) : pour un salarié, chaque palier québécois commence donc jusqu’à ${w.max} plus haut. Sources : `,
-      { href: x.src.craYear, text: `les taux ${x.year} de l’ARC` }, ' et ', { href: x.src.rq, text: 'Revenu Québec, taux d’imposition' }, '.',
+      `Taux des paliers sur le revenu imposable seulement. Entre ${w.from} et ${w.to}, le montant personnel de base fédéral diminue à mesure que le revenu augmente, ce qui ajoute environ ${w.extra} point de pourcentage au taux (le tableau de l’impôt selon le revenu, sur cette page, en tient compte). Les prestations et crédits qui dépendent du revenu, comme le crédit pour la TPS/TVH, l’Allocation canadienne pour enfants, le crédit d’impôt pour solidarité et la prime au travail, ne sont pas comptés. Le Québec impose le revenu après la déduction pour travailleur (${w.rate} du revenu de travail, jusqu’à ${w.max} en ${x.year}) : pour un salarié, chaque palier québécois commence donc jusqu’à ${w.max} plus haut. Sources : `,
+      { href: x.src.craYear, text: `ARC, taux ${x.year}` }, ` ; `, { href: x.src.rq, text: 'Revenu Québec, taux d’imposition' }, '.',
     ],
   },
   byIncome: {

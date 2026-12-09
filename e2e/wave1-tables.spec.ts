@@ -78,8 +78,8 @@ for (const [path, total] of [['/blog/rrsp-tax-refund/', '$2,220'], ['/fr/guides/
 }
 
 for (const [path, q] of [
-  ['/rrsp-calculator/', 'Does a $10,000 RRSP contribution save twice what $5,000 does?'],
-  ['/fr/calculateur-reer/', 'Une cotisation REER de 10 000 $ fait-elle économiser deux fois plus que 5 000 $ ?'],
+  ['/rrsp-calculator/', 'How much tax does a $10,000 RRSP contribution save?'],
+  ['/fr/calculateur-reer/', 'Combien d’impôt une cotisation REER de 10 000 $ fait-elle économiser ?'],
 ] as const) {
   test(`${path}: the question on a bigger deposit opens and leads to the guide's worked slices`, async ({ page }) => {
     await page.goto(path);

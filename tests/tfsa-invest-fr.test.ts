@@ -119,8 +119,13 @@ describe('English: the words the scripts write are the ones they wrote before', 
     expect(tfsaEn.title(x, true)).toBe('TFSA Contribution Room Calculator 2026 & 2027');
     expect(tfsaEn.title(x, false)).toBe('TFSA Contribution Room Calculator 2026');
     // Rewritten 2026-12-09 (PLAN-CRITIQUE W1-A1): "by year of birth" and the answer itself, from the CRA's limits
-    expect(tfsaEn.description(x, false)).toBe('TFSA contribution room by year of birth: $109,000 for 2026 if you were born in 1991 or earlier and never put money in. Past withdrawals counted.');
-    expect(tfsaEn.description(x, true)).toBe('TFSA contribution room by year of birth: $109,000 for 2026 if you were born in 1991 or earlier and never put money in, $116,500 for 2027. Withdrawals counted.');
+    // and the condition the total depends on, in Canada since 2009 (wave-1 review: a newcomer has less room)
+    expect(tfsaEn.description(x, false)).toBe('TFSA contribution room by year of birth: $109,000 for 2026 if born in 1991 or earlier, in Canada since 2009 and never contributed. Past withdrawals counted.');
+    expect(tfsaEn.description(x, true)).toBe('TFSA contribution room by year of birth: $109,000 for 2026 if born in 1991 or earlier, in Canada since 2009 and never contributed; $116,500 for 2027.');
+    const xf = tfsaArgs('fr');
+    expect(tfsaFr.description(xf, false)).toBe('Droits de cotisation CELI par année de naissance : 109 000 $ en 2026 si né ou née en 1991 ou avant, au Canada depuis 2009, jamais cotisé. Retraits compris.');
+    expect(tfsaFr.description(xf, true)).toBe('Droits de cotisation CELI par année de naissance : 109 000 $ en 2026 si né ou née en 1991 ou avant, au Canada depuis 2009, jamais cotisé ; 116 500 $ en 2027.');
+    for (const nextPublished of [true, false]) expect(tfsaFr.description(xf, nextPublished).length).toBeLessThanOrEqual(158);
   });
   it('investment answer', () => {
     const w = investScriptEn;

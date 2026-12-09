@@ -11,7 +11,7 @@ export const fr: Copy = {
   name: 'Calculateur d’impôt sur le gain en capital',
   h1: 'Calculateur d’impôt sur le gain en capital',
   lede: 'Quand vous vendez plus cher que ce que vous avez payé, la moitié du profit est imposée à votre taux.',
-  answer: (e) => `En ${e.year}, un gain en capital de ${e.gain} qui s’ajoute à un salaire de ${e.income} ${PROVINCE_IN[e.code]} ajoute environ ${e.tax} d’impôt : il vous reste ${e.keep}.`,
+  answer: (e) => `Par exemple, en ${e.year}, un gain en capital de ${e.gain} réalisé en plus d’un salaire de ${e.income} ${PROVINCE_IN[e.code]} ajoute environ ${e.tax} d’impôt : il vous reste ${e.keep} du gain.`,
   form: {
     label: 'Votre gain',
     gain: 'Votre gain',
@@ -64,7 +64,7 @@ export const fr: Copy = {
 
 export const frScript: ScriptCopy = {
   filled: 'Votre revenu et votre province viennent de ce que vous avez entré plus tôt pendant cette visite. Ces données restent sur cet appareil.',
-  example: (e) => `Un gain de ${e.gain} sur un salaire de ${e.income} ${PROVINCE_IN[e.code]}, en ${e.year}.`,
+  example: (e) => `Un gain de ${e.gain} en plus d’un salaire de ${e.income} ${PROVINCE_IN[e.code]}, en ${e.year}.`,
   loss: (years) => `Une perte en capital n’est pas imposée. Inscrivez-la dans votre déclaration de revenus : une perte en capital nette peut être déduite des gains en capital imposables des ${years} années précédentes ou de toute année future. Une perte sur des biens à usage personnel, comme une voiture ou des meubles, ne peut pas être utilisée de cette façon.`,
   gain: (cents) => `L’impôt prend environ ${cents} ¢ par dollar de gain, à votre niveau de revenu. Dans un CELI, un REER ou un CELIAPP, le même gain ne serait pas imposé au moment où vous le réalisez.`,
   empty: 'Entrez un gain pour voir l’impôt.',

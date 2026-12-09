@@ -35,7 +35,7 @@ export const fr: Copy = {
       { to: '/blog/fhsa-deadline/', label: 'Date limite du CELIAPP' },
       { to: '/blog/rrsp-vs-fhsa/', label: 'REER ou CELIAPP en premier' },
       { to: '/blog/rrsp-tfsa-fhsa-limits/', label: 'Plafonds REER, CELI et CELIAPP' },
-      { to: '/blog/tax-brackets-canada-2026/', label: `Paliers d’imposition ${year}` },
+      { to: `/blog/tax-brackets-canada-${year}/`, label: `Paliers d’imposition ${year}` },
       { to: '/blog/how-to-reduce-taxes-canada/', label: 'Payer moins d’impôt' },
     ],
     links: { guides: 'Tous les guides', method: 'Notre méthode', about: 'À propos', disclosure: 'Divulgation du parrainage', privacy: 'Confidentialité', terms: 'Conditions d’utilisation' },

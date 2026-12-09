@@ -42,14 +42,14 @@ const fhsaPage = (lang: Lang): FhsaPageArgs => {
   return {
     L: (to) => link(lang, to), y: CURRENT_YEAR, next: CURRENT_YEAR + 1, due: F.longDate(DEADLINES.fhsa.date), dueDay: F.monthDay(DEADLINES.fhsa.date), january: F.month(1),
     annual: F.money(room.fhsaAnnual), carry: F.money(room.fhsaCarryForwardMax), max: F.money(room.fhsaAnnual + room.fhsaCarryForwardMax), lifetime: F.money(room.fhsaLifetime),
-    zero: F.money(0), hbp: F.money(60000), inc60: F.money(60000), s60: F.money(1776), inc100: F.money(100000), s100: F.money(2380),
+    zero: F.money(0), hbp: F.money(60000), incLow: F.money(60000), sLow: F.money(1776), incHigh: F.money(100000), sHigh: F.money(2380),
   };
 };
 const rrspPage = (lang: Lang): RrspPageArgs => {
   const F = formatter(lang);
   return {
     L: (to) => link(lang, to), y: CURRENT_YEAR, prev: CURRENT_YEAR - 1, next: CURRENT_YEAR + 1, due: F.longDate(DEADLINES.rrsp.date), yearStart: F.longDate(`${CURRENT_YEAR}-01-01`),
-    share: F.pct(0.18), max: F.money(PARAMS[CURRENT_YEAR].limits.rrspDollar), nextMaxYear: 2027, nextMax: F.money(PUBLISHED_2027.rrspDollar), buffer: F.money(2000), penalty: F.pct(0.01), big: { k5: F.money(5000), k10: F.money(10000), salary: F.money(60000), on5: F.money(1217), on10: F.money(2220) },
+    share: F.pct(0.18), max: F.money(PARAMS[CURRENT_YEAR].limits.rrspDollar), nextMaxYear: 2027, nextMax: F.money(PUBLISHED_2027.rrspDollar), buffer: F.money(2000), penalty: F.pct(0.01), big: { k5: F.money(5000), k10: F.money(10000), salary: F.money(60000), on5: F.money(1217), on10: F.money(2220) }, abatement: F.pct(0.165),
   };
 };
 
@@ -84,7 +84,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
       }
       for (const fhsaOn of [true, false]) expect(s.savingsLine.none(fhsaOn)).toBe(`Add an amount for your ${fhsaOn ? 'FHSA or RRSP' : 'RRSP'} to see what it takes off your tax.`);
       for (const ifRoom of [true, false]) {
-        expect(s.savingsLine.back(a % 100, ifRoom, $(b))).toBe(`About <b>${a % 100}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your Notice of Assessment)' : ''}. You still put in the full ${$(b)}; the saving arrives when you file.`);
+        expect(s.savingsLine.back(a % 100, ifRoom, $(b))).toBe(`About <b>${a % 100}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your Notice of Assessment)' : ''}. You still put in the full ${$(b)}. It is an estimated tax saving, not a refund amount, and it arrives when you file.`);
       }
       expect(s.youLabel($(a))).toBe(`${$(a)} from you`);
       // An estimated saving, never a refund (audit CRO-05)

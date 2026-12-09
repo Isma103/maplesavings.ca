@@ -24,15 +24,18 @@ const next = CURRENT_YEAR + 1;
 // "Counts for next year" is only true during that year: after it, the chip leaves and the band says nothing about years
 const nextEnd = `${next}-12-31`;
 const room = PARAMS[CURRENT_YEAR].limits;
-const s60 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 60000 }, room.fhsaAnnual);
-const s100 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 100000 }, room.fhsaAnnual);
+// The FAQ's two salaries, in the province the page opens on: in French, Quebec at 50 000 $ and at the page's own 70 000 $
+// (100 000 $ saves the same as 70 000 $ there, one bracket); in English, Ontario at $60,000 and $100,000.
+const FAQ_AT: { province: Province; low: number; high: number } = lang === 'fr' ? { province: 'QC', low: 50000, high: 70000 } : { province: 'ON', low: 60000, high: 100000 };
+const sLow = deductionSavings({ year: 2026, province: FAQ_AT.province, employmentIncome: FAQ_AT.low }, room.fhsaAnnual);
+const sHigh = deductionSavings({ year: 2026, province: FAQ_AT.province, employmentIncome: FAQ_AT.high }, room.fhsaAnnual);
 /** The most a Home Buyers' Plan withdrawal can be (CRA, since April 16, 2024). */
 const HBP_LIMIT = 60000;
 // Every figure the page states, written once in the page's language
 const a = {
   L: (to: string) => link(lang, to), y: CURRENT_YEAR, next, due: F.longDate(due.date), dueDay: F.monthDay(due.date), january: F.month(1),
   annual: F.money(room.fhsaAnnual), carry: F.money(room.fhsaCarryForwardMax), max: F.money(room.fhsaAnnual + room.fhsaCarryForwardMax), lifetime: F.money(room.fhsaLifetime),
-  zero: F.money(0), hbp: F.money(HBP_LIMIT), inc60: F.money(60000), s60: F.money(s60), inc100: F.money(100000), s100: F.money(s100),
+  zero: F.money(0), hbp: F.money(HBP_LIMIT), incLow: F.money(FAQ_AT.low), sLow: F.money(sLow), incHigh: F.money(FAQ_AT.high), sHigh: F.money(sHigh),
 };
 const chip = [
   { until: due.date, text: t.chip.before(a), urgent: true },

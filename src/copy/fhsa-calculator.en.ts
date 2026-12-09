@@ -25,11 +25,12 @@ export interface FhsaPageArgs {
   zero: string;
   /** The most a Home Buyers' Plan withdrawal can be. */
   hbp: string;
-  /** The worked example: the yearly room deposited in Ontario at two salaries, and what it saves at each. */
-  inc60: string;
-  s60: string;
-  inc100: string;
-  s100: string;
+  /** The worked example in the FAQ: the yearly room deposited at two salaries, and what it saves at each, in the
+   *  province the page opens on (Ontario in English, $60,000 and $100,000; Quebec in French, 50 000 $ and 70 000 $). */
+  incLow: string;
+  sLow: string;
+  incHigh: string;
+  sHigh: string;
 }
 type A = FhsaPageArgs;
 
@@ -42,7 +43,7 @@ export const en = {
   h1: 'FHSA calculator',
   lede: 'See what a First Home Savings Account (FHSA) takes off your tax this year.',
   /** After the lede: the page's example, worked out by the calculator below it (TS-01). A saving, never a refund. */
-  answer: (e: DepositAnswer) => `On ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${e.deposit} put into an FHSA for ${e.year} saves about ${e.saved} in income tax.`,
+  answer: (e: DepositAnswer) => `Example: on ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${e.deposit} put into an FHSA for ${e.year} saves about ${e.saved} in income tax.`,
   /** The chip above the headline: before the deadline, then until the next year ends. */
   chip: {
     before: (a: A) => `Contributions must be in by ${a.due}`,
@@ -68,7 +69,7 @@ export const en = {
   faq: (a: A) => [
     { q: `How much can I contribute to an FHSA in ${a.y}?`, a: `<p>${a.annual} for ${a.y}, plus up to ${a.carry} of unused room carried forward from earlier years, so at most ${a.max}. The lifetime limit is ${a.lifetime}. Room only starts building the year you open your first FHSA, so opening one now, even with ${a.zero}, starts your room.</p>` },
     { q: `What is the FHSA deadline for ${a.y}?`, a: `<p><strong>${a.due}.</strong> Unlike the RRSP, there is no 60-day grace period: a contribution made in ${a.january} ${a.next} counts toward ${a.next}, not ${a.y}.</p>` },
-    { q: `How much tax will an ${a.annual} FHSA contribution save at tax time?`, a: `<p>It depends on your marginal rate. In Ontario, ${a.annual} saves about ${a.s60} at a ${a.inc60} salary and ${a.s100} at ${a.inc100}. The calculator above works it out for your province and income, including when the deduction crosses a bracket. That saving lowers the tax you owe for the year: it shows up as a bigger refund or a smaller balance owing, depending on how much tax was already taken off your pay.</p>` },
+    { q: `How much tax will an ${a.annual} FHSA contribution save at tax time?`, a: `<p>It depends on your marginal rate. In Ontario, ${a.annual} saves about ${a.sLow} at a ${a.incLow} salary and ${a.sHigh} at ${a.incHigh}. The calculator above works it out for your province and income, including when the deduction crosses a bracket. That saving lowers the tax you owe for the year: it shows up as a bigger refund or a smaller balance owing, depending on how much tax was already taken off your pay.</p>` },
     { q: 'Who can open an FHSA?', a: '<p>A Canadian resident who is at least 18 (19 in some provinces and territories) when the account is opened and 71 or younger on December 31 of that year, and who is a first-time home buyer: at no time this year or in the previous four calendar years did you live in a home that you or your current spouse or common-law partner owned. (A partner’s home you never lived in doesn’t count.) You can keep contributing for up to 15 years, until the end of the year you turn 71, or until you buy.</p>' },
     { q: 'What makes an FHSA withdrawal tax-free?', a: `<p>The CRA calls it a qualifying withdrawal, and it has to meet all of these conditions: you’re a first-time home buyer when you take the money out; you have a written agreement to buy or build a home in Canada that you’ll own, or that will be finished, before October 1 of the year after the withdrawal; you didn’t acquire that home more than 30 days before the withdrawal; you stay a resident of Canada from your first qualifying withdrawal until you buy; you live in the home, or intend to, as your main residence within a year of buying or building it; and you fill out Form RC725 and give it to your FHSA provider. If a condition isn’t met, what you take out may be taxed as income. <a href="${CRA_LINKS.en.fhsaWithdrawals}">The CRA’s conditions</a>.</p>` },
     { q: 'We’re buying a home together. Can we each have an FHSA?', a: `<p>Yes, if each of you qualifies as a first-time home buyer. Each of you opens your own FHSA, with its own room (${a.annual} a year, ${a.lifetime} in total), and you can both make tax-free withdrawals for the same home, as long as each of you meets the conditions for a qualifying withdrawal. Only you can contribute to your FHSA and claim its deduction, but you can give your partner the money to put into theirs. Run the calculator once for each of you, with your own income.</p>` },

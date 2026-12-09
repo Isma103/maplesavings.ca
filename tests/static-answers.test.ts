@@ -43,9 +43,21 @@ describe('FHSA and RRSP calculators: the example under the headline and in the p
     expect(qc.total).toBe(2889);
     const ans = { depositAmount: 8000, year: YEAR };
     expect(fhsaEn.en.answer({ ...ans, amount: 60000, income: en.money(60000), deposit: en.money(8000), saved: en.money(on.total), code: 'ON', name: 'Ontario' }))
-      .toBe('On a $60,000 salary in Ontario, $8,000 put into an FHSA for 2026 saves about $1,811 in income tax.');
+      .toBe('Example: on a $60,000 salary in Ontario, $8,000 put into an FHSA for 2026 saves about $1,811 in income tax.');
     expect(fhsaFr.fr.answer({ ...ans, amount: 70000, income: fr.money(70000), deposit: fr.money(8000), saved: fr.money(qc.total), code: 'QC', name: 'Québec' }))
-      .toBe(`Pour un salaire de 70${NBSP}000${NBSP}$ au Québec, 8${NBSP}000${NBSP}$ versés dans un CELIAPP pour 2026 font économiser environ 2${NBSP}889${NBSP}$ d’impôt.`);
+      .toBe(`Par exemple, pour un salaire de 70${NBSP}000${NBSP}$ au Québec, 8${NBSP}000${NBSP}$ versés dans un CELIAPP pour 2026 font économiser environ 2${NBSP}889${NBSP}$ d’impôt.`);
+  });
+  it('the French FHSA question answers for Quebec, like the example above it (wave-1 French review F2, SEO review S3)', () => {
+    // By hand, 2026: at 70 000 $, 8 000 × (20.5% × 0.835 + 19%) = 2 889.40 (tax review); at 50 000 $, the whole
+    // deposit sits in the lowest brackets (federal taxable 49 535 $, Quebec 48 085 $): 8 000 × (14% × 0.835 + 14%) = 2 055.20
+    expect(deductionSavings({ year: YEAR, province: 'QC', employmentIncome: 70000 }, 8000)).toBeCloseTo(2889.4, 1);
+    expect(deductionSavings({ year: YEAR, province: 'QC', employmentIncome: 50000 }, 8000)).toBeCloseTo(2055.2, 1);
+    const a = { incLow: fr.money(50000), sLow: fr.money(2055), incHigh: fr.money(70000), sHigh: fr.money(2889), annual: fr.money(8000), L: (to: string) => to } as unknown as Parameters<typeof fhsaFr.fr.faq>[0];
+    const q = fhsaFr.fr.faq(a).find((x) => x.q.includes('retour d’impôt'))!;
+    expect(q.a).toContain(`Au Québec, 8${NBSP}000${NBSP}$ font économiser environ 2${NBSP}055${NBSP}$ avec un salaire de 50${NBSP}000${NBSP}$, et 2${NBSP}889${NBSP}$ avec un salaire de 70${NBSP}000${NBSP}$.`);
+    expect(q.a).toContain('pas un montant de remboursement');
+    expect(q.a).toContain('un remboursement plus élevé ou par un solde à payer plus petit');
+    expect(q.a).not.toContain('Ontario');
   });
 
   it('the RRSP example: $5,000 on $80,000, in Ontario (English) and Quebec (French)', () => {
@@ -57,9 +69,9 @@ describe('FHSA and RRSP calculators: the example under the headline and in the p
     expect(qc.total).toBe(1806);
     const ans = { amount: 80000, depositAmount: 5000, year: YEAR };
     expect(rrspEn.en.answer({ ...ans, income: en.money(80000), deposit: en.money(5000), saved: en.money(on.total), code: 'ON', name: 'Ontario' }))
-      .toBe('On an $80,000 salary in Ontario, a $5,000 RRSP contribution deducted for 2026 saves about $1,483 in income tax.');
+      .toBe('Example: on an $80,000 salary in Ontario, a $5,000 RRSP contribution deducted for 2026 saves about $1,483 in income tax.');
     expect(rrspFr.fr.answer({ ...ans, income: fr.money(80000), deposit: fr.money(5000), saved: fr.money(qc.total), code: 'QC', name: 'Québec' }))
-      .toBe(`Pour un salaire de 80${NBSP}000${NBSP}$ au Québec, une cotisation REER de 5${NBSP}000${NBSP}$ déduite pour 2026 fait économiser environ 1${NBSP}806${NBSP}$ d’impôt.`);
+      .toBe(`Par exemple, pour un salaire de 80${NBSP}000${NBSP}$ au Québec, une cotisation REER de 5${NBSP}000${NBSP}$ déduite pour 2026 fait économiser environ 1${NBSP}806${NBSP}$ d’impôt.`);
   });
 
   it('an estimated saving is never called a refund in the answers', () => {
@@ -165,7 +177,7 @@ describe('capital gains: a $20,000 gain on an $80,000 salary', () => {
       expect(v.taxable, code).toBe(10000);
     }
     expect(cgEn.en.answer({ gainAmount: 20000, gain: '$20,000', incomeAmount: 80000, income: '$80,000', tax: '$2,965', keep: '$17,035', code: 'ON', name: 'Ontario', year: YEAR }))
-      .toBe('In 2026, a $20,000 capital gain on top of an $80,000 salary in Ontario adds about $2,965 of income tax, so you keep $17,035.');
+      .toBe('Example: in 2026, a $20,000 capital gain on top of an $80,000 salary in Ontario adds about $2,965 of income tax, so you keep $17,035.');
   });
 });
 

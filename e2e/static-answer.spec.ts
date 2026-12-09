@@ -113,3 +113,21 @@ test('opening a calculator on its example is not a person typing: the visit logâ
     await expect.poll(() => summary()?.input, { timeout: 5000 }).toBe(false);
   }
 });
+
+// Wave-1 code review CODE-6: the "Example" label never sits on figures the example doesn't name
+test('the example label follows what the figures are: a room estimate makes them the visitorâ€™s, an FHSA turned on is named', async ({ page }) => {
+  await page.goto('/rrsp-calculator/');
+  await settled(page);
+  await expect(page.locator('[data-example]')).toBeVisible();
+  // The room card further down hands its figure to the calculator: the visitor's own number, not the example
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('ms:rrsp-room', { detail: 12000 })));
+  await expect(page.locator('[data-example]')).toBeHidden();
+
+  await page.goto('/bc/');
+  await settled(page);
+  await expect(page.locator('[data-example-says]')).not.toContainText('FHSA');
+  await page.locator('[data-insights] [data-turn-fhsa]').click();
+  // Still the page's example (the visitor typed nothing), and its sentence now names the deposit it includes
+  await expect(page.locator('[data-example]')).toBeVisible();
+  await expect(page.locator('[data-example-says]')).toHaveText('$8,000 into an FHSA on a $60,000 salary in British Columbia, 2026.');
+});

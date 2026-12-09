@@ -36,7 +36,9 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 
 export const en = {
   /** What the guide shows; its sources are listed under the provincial table (prov.sources). */
-  intro: (year: number) => `Canada taxes income in brackets: each rate applies only to the slice of income inside its band, never to your whole income. Federal tax is calculated first, then your province or territory adds its own brackets on top. Here are the ${year} federal brackets, and each province’s and territory’s lowest and top rates.`,
+  /** `f`: the lowest federal rate and the top of its band, the top rate and where it starts, already written (a rate and
+   *  a threshold in the first 100 words; wave-1 SEO review S9). */
+  intro: (year: number, f: { low: string; lowTo: string; top: string; topFrom: string }) => `In ${year}, federal rates run from ${f.low} on the first ${f.lowTo} of taxable income to ${f.top} above ${f.topFrom}. Canada taxes income in brackets: each rate applies only to the slice of income inside its band, never to your whole income. Federal tax is calculated first, then your province or territory adds its own brackets on top. Here are the ${year} federal brackets, and each province’s and territory’s lowest and top rates.`,
   range: (from: string, to: string) => `${from} to ${to}`,
   over: (from: string) => `Over ${from}`,
   fed: {

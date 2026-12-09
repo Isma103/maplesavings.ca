@@ -2,8 +2,9 @@
 // engine's own statutory rate (federal after the Quebec abatement), each row's two rates add up to its combined
 // rate as printed, and no other province page carries the table.
 import { describe, expect, it } from 'vitest';
-import { provinceView } from '../src/lib/provinces';
-import { combinedBrackets, PROVINCES, statutoryRates } from '../src/lib/tax/engine';
+import { bpaStep, num, provinceView } from '../src/lib/provinces';
+import { combinedBrackets, marginalRate, PROVINCES, statutoryRates } from '../src/lib/tax/engine';
+import { formatter } from '../src/lib/i18n/format';
 import { PARAMS, CURRENT_YEAR } from '../src/lib/tax/params';
 
 const NBSP = ' ';
@@ -60,5 +61,54 @@ describe('the combined federal + Quebec rate table', () => {
       'https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/taux-imposition-tranches-revenu/annee-en-cours.html',
       'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/taux-dimposition/',
     ]);
+  });
+
+  it('says what the bracket rates leave out: the federal basic personal amount phase-out, by the engine’s own amount', () => {
+    const P = PARAMS[CURRENT_YEAR];
+    const [from, to] = P.federal.bpaPhaseOut;
+    // By hand (2026): (16,452 − 14,829) / (258,482 − 181,440) × 14% × (1 − 16.5%) = 0.2463 points
+    expect(bpaStep(CURRENT_YEAR)).toBeCloseTo(((P.federal.bpaMax - P.federal.bpaMin) / (to - from)) * 0.14 * 0.835, 10);
+    expect(bpaStep(2026)).toBeCloseTo(0.002463, 6);
+    // The table's row for that range, plus the step, is the engine's marginal rate there (tax review F2: 50.2113% at $250,000)
+    const row = combinedBrackets(2026, 'QC', 0).find((b) => b.lower === 181440)!;
+    expect(row.combined).toBeCloseTo(0.49965, 8);
+    expect(row.combined + bpaStep(2026)).toBeCloseTo(marginalRate({ year: 2026, province: 'QC', employmentIncome: 250000 }), 4);
+    expect(marginalRate({ year: 2026, province: 'QC', employmentIncome: 250000 })).toBeCloseTo(0.502113, 5);
+    const note = (parts: typeof en.note) => parts.map((p) => (typeof p === 'string' ? p : p.text)).join('');
+    expect(note(en.note)).toContain('Between $181,440 and $258,482 the federal basic personal amount shrinks as income rises, which adds about 0.25 percentage points to the rate');
+    expect(note(en.note)).toContain('the solidarity tax credit and the work premium, are left out');
+    expect(note(fr.note)).toContain(`Entre 181${NBSP}440${NBSP}$ et 258${NBSP}482${NBSP}$, le montant personnel de base fédéral diminue`);
+    expect(note(fr.note)).toContain(`ajoute environ 0,25${NBSP}point de pourcentage au taux`);
+    expect(en.intro.startsWith('The federal and Quebec bracket rates on each extra dollar of taxable income, added together.')).toBe(true);
+  });
+
+  it('the French Quebec page is titled with the words searched for, the headings in both languages too', () => {
+    expect(provinceView('fr', 'QC').title).toBe(`Impôt Québec ${CURRENT_YEAR}${NBSP}: calcul et taux combinés`);
+    expect(`${provinceView('fr', 'QC').title} | MapleSavings`.length).toBeLessThanOrEqual(60);
+    expect(provinceView('en', 'QC').title).toBe(`Quebec Income Tax Calculator ${CURRENT_YEAR}`);
+    expect(fr.h).toBe(`Taux d’imposition combinés fédéral et Québec ${CURRENT_YEAR}`);
+    expect(en.h).toBe(`Combined federal and Quebec tax rates for ${CURRENT_YEAR}`);
+  });
+});
+
+// Wave-1 tax review F5: one rate, one way of printing it. 0.2965 is stored as 0.29649999…, and the tables' own rounding
+// (toFixed) wrote it "29.6%" while the formatter wrote "29.7%" a few lines above.
+describe('a rate is rounded the same way in the sentence, the description and the tables', () => {
+  it('half up from the printed value, in both languages', () => {
+    const stored = 0.205 + 0.0915; // 0.29650000000000004 or 0.2964999…, depending on the sum
+    for (const v of [0.2965, 0.2964999999999964, 0.2965000000000001, stored]) {
+      expect(num('en').pct(v, 1)).toBe('29.7%');
+      expect(formatter('en').pct(v, 1)).toBe('29.7%');
+      expect(num('fr').pct(v, 1)).toBe(`29,7${NBSP}%`);
+      expect(formatter('fr').pct(v, 1)).toBe(`29,7${NBSP}%`);
+    }
+    expect(num('en').pct(0.53305)).toBe('53.31%');
+    expect(num('en').pct(0.2405, 1)).toBe('24.1%');
+  });
+  it('the Ontario page states 29.7% wherever the rate is 29.65%', () => {
+    const v = provinceView('en', 'ON');
+    expect(v.answer).toContain('taxed at 29.7%');
+    expect(v.description).toContain('(29.7% at $75k)');
+    for (const r of v.byIncome.rows.filter((r) => ['$60,000', '$75,000'].includes(r.inc))) expect(r.marginal).toBe('29.7%');
   });
 });

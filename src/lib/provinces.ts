@@ -18,7 +18,9 @@ import { fr as bracketsFr } from '../copy/brackets.fr';
 export type { Num, Note, Part };
 
 const NBSP = ' ';
-const fixed = (n: number, digits: number) => (n * 100).toFixed(digits);
+// Half up from the value as printed, not as stored: 0.2965 is 0.29649999… in floating point, and `toFixed` alone wrote
+// it "29.6%" in one table and "29.7%" (through the formatter) in the sentence above it (wave-1 tax review F5).
+const fixed = (n: number, digits: number) => (Math.round(n * 100 * 10 ** digits + 1e-6) / 10 ** digits).toFixed(digits);
 /** Two decimals at most, trailing zeros dropped: 0.08 → "8", 0.205 → "20.5", 0.1405 → "14.05". */
 const trimmed = (n: number) => fixed(n, 2).replace(/\.?0+$/, '');
 
@@ -258,12 +260,26 @@ export function pageFigures(code: Province) {
 /** A rate to four decimals at most, trailing zeros dropped ("17.1175%", "11.69%"): a combined Quebec rate is exact. */
 const rate4 = (lang: Lang, n: number) => { const s = String(+(n * 100).toFixed(4)); return lang === 'fr' ? `${s.replace('.', ',')}${NBSP}%` : `${s}%`; };
 
+/**
+ * What the federal basic personal amount's phase-out adds to a Quebec resident's marginal rate between its two
+ * thresholds, as a share: the amount falls from bpaMax to bpaMin across the range, the credit is worth the lowest
+ * federal rate, and the Quebec abatement takes its share off (engine.ts, federalBpa and calculateTax). The bracket
+ * table leaves it out; its note says how much it is (wave-1 tax review F2).
+ */
+export function bpaStep(year: Year): number {
+  const { bpaMax, bpaMin, bpaPhaseOut: [from, to], quebecAbatement } = PARAMS[year].federal;
+  return ((bpaMax - bpaMin) / (to - from)) * BRACKETS[year].federal.brackets[0][1] * (1 - quebecAbatement);
+}
+/** Percentage points to two decimals, no % sign ("0.25" / "0,25"). */
+const points = (lang: Lang, share: number) => { const s = (Math.round(share * 1e4 + 1e-6) / 100).toFixed(2); return lang === 'fr' ? s.replace('.', ',') : s; };
+
 /** Quebec's page: the federal and Quebec bracket rates side by side, on the published thresholds (no deduction for
  *  workers: a guide table shows the law's lines; the note says how far that deduction moves them for an employee). */
 function quebecCombined(lang: Lang, x: PageArgs) {
   const t = (lang === 'fr' ? provinceFr : provinceEn);
   const n = num(lang);
   const P = PARAMS[YEAR];
+  const [from, to] = P.federal.bpaPhaseOut;
   return {
     h: t.combined.h(x),
     intro: t.combined.intro(x, n.rate(P.federal.quebecAbatement)),
@@ -273,7 +289,7 @@ function quebecCombined(lang: Lang, x: PageArgs) {
       range: b.upper === Infinity ? t.over(n.money(b.lower)) : t.range(n.money(b.lower), n.money(b.upper)),
       fed: rate4(lang, b.federal), prov: rate4(lang, b.provincial), total: rate4(lang, b.combined),
     })),
-    note: t.combined.note(x, { rate: n.rate(QUEBEC_WORKER_RATE), max: n.money(P.quebecWorkerDeductionMax) }),
+    note: t.combined.note(x, { rate: n.rate(QUEBEC_WORKER_RATE), max: n.money(P.quebecWorkerDeductionMax), from: n.money(from), to: n.money(to), extra: points(lang, bpaStep(YEAR)) }),
   };
 }
 

@@ -110,7 +110,7 @@ export const fr: Copy = {
       noTax: (year) => `À ce revenu, vous ne paieriez pas d’impôt sur le revenu pour ${year} : ce dépôt n’a donc rien à réduire cette année. Une déduction que vous ne demandez pas maintenant peut être demandée une année suivante, quand elle fera économiser davantage.`,
       noRoom: (w) => `Sans droits de cotisation REER, aucune partie de ces ${w.amt} ne peut être déduite pour ${w.year}, et la partie qui dépasse votre maximum de plus de ${w.buffer} est imposée à ${w.penalty} par mois.`,
       over: 'Vous versez plus que ce que vous gagnez : une partie de la déduction n’a donc rien à réduire. Vous pourrez déduire la partie inutilisée au cours d’une année suivante.',
-      back: (cents, ifRoom, contrib) => `Environ <b>${cents} ¢</b> vous reviennent pour chaque dollar versé${ifRoom ? ', si vous avez assez de droits de cotisation REER (votre maximum figure sur votre avis de cotisation)' : ''}. Vous versez quand même les ${contrib} au complet ; l’économie arrive quand vous produisez votre déclaration.`,
+      back: (cents, ifRoom, contrib) => `Environ <b>${cents} ¢</b> vous reviennent pour chaque dollar versé${ifRoom ? ', si vous avez assez de droits de cotisation REER (votre maximum figure sur votre avis de cotisation)' : ''}. Vous versez quand même les ${contrib} au complet. C’est une économie d’impôt estimée, pas un montant de remboursement, et elle arrive quand vous produisez votre déclaration.`,
     },
     ladderQuestion: {
       nothing: 'Pourquoi une déduction ne fait rien économiser à ce revenu',

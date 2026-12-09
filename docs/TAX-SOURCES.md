@@ -141,6 +141,23 @@ Read 2026-12-09 by the reviewer unless the row says otherwise. Tests: `tests/eng
 
 Still open: the two Quebec rules above (Revenu Québec, in the owner's Chrome); the NL, NS and NB cut-offs against the 2026 forms (January 2027).
 
+## Verified 2026-12-09 (search wave 1: the independent tax and French reviews of f3a7e72, 41d4db1 and 4366f7c)
+Every figure the wave added was recomputed by hand and matched the built pages in both languages; tests pin the hand values (`tests/static-answers.test.ts`, `tests/quebec-combined-rates.test.ts`, `tests/rrsp-guides.test.ts`).
+
+| Item | Value | Source |
+|---|---|---|
+| Federal 2026 brackets | 58,523 / 117,045 / 181,440 / 258,482 at 14 / 20.5 / 26 / 29 / 33% | CRA "Tax rates and income brackets for individuals: 2026", …/canadian-income-tax-rates-individuals-current-previous-years/current-year.html (page modified 2026-06-25), read 2026-12-09 |
+| Ontario 2026 brackets | 53,891 / 107,785 / 150,000 / 220,000 | same CRA page |
+| EI 2026 | maximum insurable earnings $68,900; 1.63% (maximum $1,123.07); Quebec 1.30% (maximum $895.70) | CRA "EI premium rates and maximums" (page modified 2025-09-16), read 2026-12-09 |
+| Quebec 2026 indexation | 2.05%: indexing the 2025 values reproduces 54,345 / 108,680 / 132,245 and the $1,450 deduction for workers | quebec.ca news, "Indexing of the parameters of the personal income tax system … for the 2026 taxation year", read 2026-12-09 |
+| What the federal basic personal amount's phase-out adds to a Quebec marginal rate (`bpaStep()` in `provinces.ts`, said under the combined table) | (16,452 − 14,829) / (258,482 − 181,440) × 14% × (1 − 16.5%) = 0.2463 points; 49.965% + 0.2463 = 50.2113%, the engine's marginal rate at $250,000 | `PARAMS[2026].federal` (sourced above); hand-checked by the tax reviewer |
+| French name of Ontario's LIFT credit | « crédit d'impôt pour les personnes et les familles à faible revenu (CIPFR) » | CRA form 5006-A, « Annexe ON428-A », canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/5006-a.html, read 2026-12-09. ontario.ca/fr may now title the credit « Crédit d'impôt pour les travailleurs à faible revenu »: re-check both names on the 2026 ON428-A in January |
+| Quebec's deduction for workers, French name | « déduction pour travailleur » (singular) | Revenu Québec, TP-1 line 201 |
+| Hand-checked examples (2026) | Ontario $60,000: income tax $8,320.51, marginal 29.65%. Quebec $60,000: abatement $874.86, Quebec tax $5,646.62, income tax $10,073.97, marginal 36.1175%. Take-home $80,000: Ontario $60,302.62 (health premium $750), Quebec $57,012.32 (QPP $4,695.30, EI $895.70, QPIP $344). Refund $75,000: Ontario with $14,000 withheld $1,295.34; Quebec with $16,500 withheld $1,178.44. FHSA $8,000: Ontario $60,000 $1,810.59; Quebec $70,000 $2,889.40; Quebec $50,000 $2,055.20. RRSP $5,000 at $80,000: Ontario $1,482.50, Quebec $1,805.88. $10,000 at $60,000 in Ontario: slices 912 × 29.65% + 4,632 × 23.15% + 4,456 × 19.05% plus LIFT $28.25 = $2,219.84 | the engine against hand arithmetic |
+| New Brunswick at $60,000 less $10,000 (net about $49,435) | under the $50,000 cut-off of NB's low-income reduction, which the engine leaves out; the guide's note says so (worth about $6 at most there) | NB428 2025 (above, "Verified 2026-12-09", pre-merge section) |
+
+Still to read in the owner's Chrome (403 or encrypted to automated reads): Finances Québec, "Parameters of the Personal Income Tax System for 2026", Table 3 (the PDF is encrypted); Revenu Québec's income tax rates and line 201 pages; QPP 6.30% and QPIP 0.430% / $103,000 on Revenu Québec's rate pages; Ontario's LIFT page (ontario.ca/page/low-income-workers-tax-credit).
+
 ## Tax year 2027: ready to enter (CRA T4127, 124th edition, effective January 1, 2027; page dated 2026-11-30; read 2026-12-08)
 Copied from the guide's Chapter 8 tables (`…/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html`). The CRA says the guide reflects changes "if enacted as proposed".
 

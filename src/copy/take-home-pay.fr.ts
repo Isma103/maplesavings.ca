@@ -11,7 +11,7 @@ export const fr: Copy = {
   name: 'Calculateur de salaire net',
   h1: 'Calculateur de salaire net',
   lede: 'Ce qui arrive dans votre compte après l’impôt, le RRQ ou le RPC (Régime de rentes du Québec ou Régime de pensions du Canada), l’assurance-emploi et, au Québec, le RQAP (Régime québécois d’assurance parentale).',
-  answer: (x) => `En ${x.year}, un salaire de ${x.ex.salary} ${PROVINCE_IN[x.ex.code]} donne un salaire net d’environ ${x.ex.net} par année (${x.ex.biweekly} aux deux semaines), après l’impôt, ${x.ex.code === 'QC' ? 'le RRQ, l’assurance-emploi et le RQAP' : 'le RPC et l’assurance-emploi'}.`,
+  answer: (x) => `Par exemple, en ${x.year}, un salaire de ${x.ex.salary} ${PROVINCE_IN[x.ex.code]} donne un salaire net d’environ ${x.ex.net} par année (${x.ex.biweekly} aux deux semaines), après l’impôt, ${x.ex.code === 'QC' ? 'le RRQ, l’assurance-emploi et le RQAP' : 'le RPC et l’assurance-emploi'}.`,
   form: {
     label: 'Votre salaire',
     salary: 'Votre salaire pour l’année',

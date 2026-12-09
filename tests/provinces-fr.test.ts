@@ -348,7 +348,7 @@ describe('bracket guides', () => {
       const n = N[lang];
       const F = formatter(lang);
       return {
-        intro: t.intro(year),
+        intro: t.intro(year, { low: n.rate(fed[0][1]), lowTo: n.money(fed[1][0]), top: n.rate(fed.at(-1)![1]), topFrom: n.money(fed.at(-1)![0]) }),
         sources: guideSources(lang, year).map((p) => (typeof p === 'string' ? p : p.text)).join(''),
         fed: t.fed.h(year),
         bpa: t.fed.bpa({ year, max: fp.bpaMax, min: fp.bpaMin, from: fp.bpaPhaseOut[0], to: fp.bpaPhaseOut[1], low: fed[0][1] }, n),
@@ -399,7 +399,8 @@ describe('bracket guides', () => {
       for (const lang of ['en', 'fr'] as const) {
         const p = guidePage(lang, year);
         expect(p.description).not.toMatch(/CRA|ARC|basic personal|montants personnels/);
-        expect(bracketsCopy(lang).intro(year)).not.toMatch(/checked against|vérifiés auprès/);
+        const b = BRACKETS[year].federal.brackets, nn = num(lang);
+        expect(bracketsCopy(lang).intro(year, { low: nn.rate(b[0][1]), lowTo: nn.money(b[1][0]), top: nn.rate(b.at(-1)![1]), topFrom: nn.money(b.at(-1)![0]) })).not.toMatch(/checked against|vérifiés auprès/);
       }
     }
   });

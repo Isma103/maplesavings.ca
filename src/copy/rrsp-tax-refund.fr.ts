@@ -2,6 +2,8 @@
 // appelée « remboursement » : la page explique justement la différence entre les deux.
 //   : espace insécable avant « : ; ? ! % $ » et à l’intérieur des guillemets.
 import type { Copy } from './rrsp-tax-refund.en';
+import type { Province } from '../lib/tax/engine';
+import { PROVINCE_OF } from './calc-province.fr';
 
 export const fr: Copy = {
   // « Retour d’impôt REER » : la recherche que ce guide porte seul (PLAN-CRITIQUE, section 4) ; il explique pourquoi
@@ -41,18 +43,20 @@ export const fr: Copy = {
     savedOn: (x) => `Économie sur ${x.amount}`,
     savedOn10: (x) => `Économie sur ${x.k10}`,
     same: 'Mêmes hypothèses que dans le tableau ci-dessus.',
-    dropH: (x) => `Pourquoi ${x.k10} ne font pas économiser deux fois plus que ${x.amount}`,
-    drop: (x) => `Une cotisation retranche le haut de votre revenu imposable, soit les dollars imposés à votre taux le plus élevé. Dès qu’elle franchit la limite d’un palier, chaque dollar sous cette limite fait économiser au taux plus bas. Pour un salaire de ${x.s60} en Ontario, le revenu imposable est d’environ ${x.net60} (une partie de ce que vous versez au RPC est déduite d’abord). Une cotisation de ${x.k10} le ramène à ${x.drop.after}, en franchissant deux limites de palier :`,
+    lowLeftOut: (code, _name, below) => `La réduction d’impôt pour les personnes à faible revenu ${PROVINCE_OF[code as Province]}, possible sous environ ${below} de revenu net, n’est pas comptée.`,
+    dropH: (x) => `Combien d’impôt ${x.k10} dans un REER font économiser, et quand on passe à un palier inférieur`,
+    drop: (x) => `Une cotisation retranche le haut de votre revenu imposable, soit les dollars imposés à votre taux le plus élevé. Dès qu’elle franchit la limite d’un palier, chaque dollar sous cette limite fait économiser au taux plus bas. Pour un salaire de ${x.s60} en Ontario, le revenu imposable est d’environ ${x.net60} (une partie de ce que vous versez au RPC est déduite d’abord). Les premiers ${x.drop.toFed} d’une cotisation le ramènent à la limite du palier fédéral, à ${x.fedLine}, et ${x.drop.toProv} au total, à la limite ontarienne de ${x.drop.provLine}. Une cotisation de ${x.k10} le ramène à ${x.drop.after}, en franchissant les deux limites :`,
     dropLabel: (x) => `Impôt économisé grâce à une cotisation REER de ${x.k10} pour un salaire de ${x.s60} en Ontario, tranche par tranche`,
     dropSlice: 'Revenu imposable retranché',
     dropDollars: 'Montant',
     dropRate: 'Taux combiné',
     dropSaved: 'Impôt économisé',
     dropRange: (from, to) => `De ${from} à ${to}`,
-    dropOther: (x) => `Crédit de l’Ontario pour les personnes et les familles à faible revenu (crédit LIFT), qui commence sous ${x.drop.liftEnds} de revenu net`,
+    // Le nom de l’ARC (formulaire 5006-A, annexe ON428-A) : « crédit d’impôt pour les personnes et les familles à faible revenu (CIPFR) »
+    dropOther: (x) => `Crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu (CIPFR), qui commence sous ${x.drop.liftEnds} de revenu net`,
     dropTotal: 'Économie d’impôt totale',
-    dropAfter: (x) => `Ainsi, ${x.amount} font économiser ${x.on60}, et ${x.k10} font économiser ${x.drop.total} plutôt que ${x.drop.double} : les ${x.amount} de plus se trouvent plus bas dans votre revenu, là où chaque dollar est moins imposé. Le <a href="${x.L('/rrsp-calculator/')}">calculateur REER</a> fait ce calcul tranche par tranche pour votre propre salaire.`,
-    dropNote: 'Taux combiné : taux des paliers fédéral et ontarien additionnés. Chaque ligne est arrondie au dollar pour que les lignes donnent le total.',
+    dropAfter: (x) => `Ainsi, ${x.amount} font économiser ${x.on60}, et ${x.k10} font économiser ${x.drop.total} plutôt que ${x.drop.double} : les ${x.amount} de plus se trouvent plus bas dans votre revenu, là où chaque dollar est moins imposé. Le <a href="${x.L('/rrsp-calculator/')}">calculateur de REER</a> fait ce calcul tranche par tranche pour votre propre salaire.`,
+    dropNote: 'Taux combiné : taux des paliers fédéral et ontarien additionnés. Chaque ligne est arrondie au dollar, et la dernière absorbe l’écart d’arrondi pour que les lignes donnent le total.',
     nextStep: { title: 'Pas encore de REER ?', button: 'Ouvrir un REER chez Wealthsimple', text: 'Le compte doit être ouvert pour qu’une cotisation puisse compter. Dans un REER autogéré, vous pouvez garder l’argent en espèces jusqu’à ce que vous soyez prêt à investir : la déduction est la même dans les deux cas.' },
     whyH: 'Pourquoi votre montant peut être plus petit ou plus grand',
     bracket: (x) => `<strong>La limite d’un palier.</strong> En Ontario, le taux marginal à ${x.s60} est de ${x.on60rate}, mais une cotisation de ${x.amount} fait économiser ${x.on60}, soit environ ${x.on60pct}. Une partie de ce que vous versez au RPC est déduite de votre revenu : votre revenu imposable est donc d’environ ${x.net60} au départ. La cotisation le ramène à ${x.net60after}, et la plupart de ces dollars se trouvent sous la limite fédérale de ${x.fedLine}, où le taux fédéral est de ${x.fedLow} au lieu de ${x.fedHigh}.`,

@@ -80,7 +80,12 @@ describe('redirect safety nets', () => {
       '/fr/tfsa-calculator/': '/fr/calculateur-celi/',
       '/fr/take-home-pay/': '/fr/salaire-net/',
       '/fr/tax-refund/': '/fr/remboursement-impot/',
+      '/fr/capital-gains/': '/fr/gain-en-capital/',
+      '/fr/investment-calculator/': '/fr/calculateur-placement/',
       '/british-columbia/': '/bc/',
+      // The long names (wave-1 SEO review N2): both answered 404 on production on 2026-12-09
+      '/prince-edward-island/': '/pei/',
+      '/newfoundland-and-labrador/': '/newfoundland/',
     });
   });
 

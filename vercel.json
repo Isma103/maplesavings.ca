@@ -19,7 +19,11 @@
     { "source": "/fr/tfsa-calculator/", "destination": "/fr/calculateur-celi/", "permanent": true },
     { "source": "/fr/take-home-pay/", "destination": "/fr/salaire-net/", "permanent": true },
     { "source": "/fr/tax-refund/", "destination": "/fr/remboursement-impot/", "permanent": true },
-    { "source": "/british-columbia/", "destination": "/bc/", "permanent": true }
+    { "source": "/fr/capital-gains/", "destination": "/fr/gain-en-capital/", "permanent": true },
+    { "source": "/fr/investment-calculator/", "destination": "/fr/calculateur-placement/", "permanent": true },
+    { "source": "/british-columbia/", "destination": "/bc/", "permanent": true },
+    { "source": "/prince-edward-island/", "destination": "/pei/", "permanent": true },
+    { "source": "/newfoundland-and-labrador/", "destination": "/newfoundland/", "permanent": true }
   ],
   "headers": [
     {

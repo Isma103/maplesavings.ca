@@ -39,10 +39,11 @@ export const en = {
   /** `nextPublished`: next year's limit is published, so the page answers for it from January 1. */
   title: (x: X, nextPublished: boolean) => `TFSA Contribution Room Calculator ${x.year}${nextPublished ? ` & ${x.next}` : ''}`,
   // "by year of birth" in the headline, this line and one question (PLAN-CRITIQUE W1-A1); the title keeps "Contribution
-  // Room Calculator", the words people type first.
+  // Room Calculator", the words people type first. The total holds only for someone in Canada every year since the TFSA
+  // began, so the snippet says so (wave-1 review: a newcomer must not read it as their room).
   description: (x: X, nextPublished: boolean) => nextPublished
-    ? `TFSA contribution room by year of birth: ${x.total} for ${x.year} if you were born in ${x.oldestBorn} or earlier and never put money in, ${x.nextTotal} for ${x.next}. Withdrawals counted.`
-    : `TFSA contribution room by year of birth: ${x.total} for ${x.year} if you were born in ${x.oldestBorn} or earlier and never put money in. Past withdrawals counted.`,
+    ? `TFSA contribution room by year of birth: ${x.total} for ${x.year} if born in ${x.oldestBorn} or earlier, in Canada since ${x.first} and never contributed; ${x.nextTotal} for ${x.next}.`
+    : `TFSA contribution room by year of birth: ${x.total} for ${x.year} if born in ${x.oldestBorn} or earlier, in Canada since ${x.first} and never contributed. Past withdrawals counted.`,
   /** The calculator's name in the breadcrumb and the structured data. */
   name: 'TFSA room calculator',
   /** The dated chip above the headline: until December 31, then from January 1 of the next year. */

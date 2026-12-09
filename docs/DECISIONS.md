@@ -22,6 +22,27 @@ Format: context → decision → why → revisit when. Older v1 decisions: `../m
 - **Decision 2: « retour d’impôt » only where it names a refund.** The refund estimator is now « Calculateur de retour d’impôt » and its first sentence defines the word as the refund; the RRSP refund guide and the FHSA calculator carry it in their titles; the REER calculator only in its description and one question that links to the guide. Every one of those sits near « une économie d’impôt estimée, pas un montant de remboursement » or the refund-or-balance explanation. *Why:* it is what people in Quebec type, and an estimated saving is still never "your refund" (non-negotiable 1). *Revisit:* with Search Console's French queries after the season (METRICS).
 - **Decision 3: French titles at 60 characters at most with " | MapleSavings", descriptions 120 to 158**, so Google shows them whole. check-dist still warns only above 65 and 165.
 - **Decision 4: inbound links to the least-linked guides** (tech-seo TS-08): a Guides column in the footer, the RRSP deadline and refund guides in every province page's "Keep going", a row of calculator links under the home page's first-screen answer (the first screen itself unchanged).
+- **Decision 5: the overlap map (PLAN-CRITIQUE section 4).** One page owns each intent; the others only link to it:
+
+  | Intent (searchers' words) | Owner | Links to it, never competes |
+  |---|---|---|
+  | rrsp (contribution) calculator (canada) | /rrsp-calculator/ | the home page (calculator row), province pages, guides |
+  | rrsp tax refund / how much back / drop a bracket / $10,000 | /blog/rrsp-tax-refund/ | /rrsp-calculator/ (one question), /tax-refund/ |
+  | tax refund calculator | /tax-refund/ | no other English title says "refund" |
+  | FHSA, RRSP or TFSA, which first | / (the plan) | /blog/rrsp-vs-fhsa/ keeps RRSP versus FHSA; no TFSA-versus-RRSP guide this season |
+  | retour d'impôt (calcul) | /fr/remboursement-impot/ | /fr/calculateur-reer/ (description and one question) |
+  | retour d'impôt REER (combien, 10 000) | /fr/guides/remboursement-impot-reer/ | /fr/calculateur-reer/ |
+  | calculateur CELIAPP / CELIAPP retour d'impôt | /fr/calculateur-celiapp/ | |
+  | income tax {province}, {province} brackets | the province page | the bracket guides |
+  | taux d'imposition combiné Québec | /fr/quebec/ (and /quebec/) | the French bracket guides |
+  | $X after tax / salaire net | /take-home-pay/, /fr/salaire-net/ | province pages (a question and a link) |
+  | tfsa contribution room (by birth year) | /tfsa-calculator/ | the limits guide |
+
+  *Why:* two of our pages on one query split what little a new domain gets, and Google picks one anyway. The CELIAPP calculator carries « retour d'impôt » in its title only because the sentence under its answer says "an estimated tax saving, not a refund amount" (wave-1 reviews: added to that sentence on every FHSA and RRSP result, both languages).
+- **Decision 6: titles, headlines and descriptions are frozen until 2027-02-01**, except a factual fix. *Why:* with 130 impressions in 28 days (most from the old site) a title "test" can't be read; changing them again before the February readings would only reset what Google has learned. *Revisit:* the February Search Console readings, split by language.
+- **Decision 7: no programmatic pages this season.** No salary-by-province pages, no per-province copies of a guide, no extra tables on the 26 province pages beyond the RRSP slice (Next actions 8). *Why:* the province pages share most of their text (91 to 96% template before v13's per-province examples), a new domain has no authority to carry near-identical pages, and each table must hold something the page above it doesn't. A new page must answer a query no existing page answers, from the engine or an official source, in both languages, with the tax reviewer.
+- **Decision 8 (wave-1 review fixes): a rate prints the same everywhere.** Percentages on province pages and guides round half up from the printed value (`provinces.ts`, `fixed`), as the formatter already did: 0.2965 is stored as 0.29649999…, and `toFixed` alone had printed Ontario's 29.65% as "29.6%" in a table and "29.7%" in the sentence above it. Bracket rates in the Quebec combined table stay exact (four decimals), so 53.305% there and 53.31% in the comparison are the same rate at two precisions.
+- **Decision 9: the "Example" label follows what the figures are.** A room estimate handed up from the room card makes them the visitor's (the label goes); a province page's first-home card that turns the FHSA on keeps them an example, and the sentence beside the label then names the $8,000 deposit (the code review asked to drop the label; keeping it, named, is the earlier deliberate behaviour, `e2e/next-step.spec.ts`).
 
 ## 2026-12-09 (v13.1): wide tables scroll, said out loud; the 404 swaps in its French header and footer
 - **Context.** The production design pass after the French launch found tables that hid columns on phones (the home comparison, guide tables) and a French 404 under an English header and footer (Vercel serves one `404.html` for every address).

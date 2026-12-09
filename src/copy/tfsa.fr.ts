@@ -12,8 +12,8 @@ export const fr: Copy = {
   // dépasserait ce qu’un résultat de recherche affiche en entier (60 caractères avec « | MapleSavings »).
   title: (x, nextPublished) => (nextPublished ? `Droits de cotisation CELI ${x.year} et ${x.next}` : `Calculateur de droits de cotisation CELI ${x.year}`),
   description: (x, nextPublished) => nextPublished
-    ? `Droits de cotisation CELI selon l’année de naissance : ${x.total} en ${x.year} pour les personnes nées en ${x.oldestBorn} ou avant n’ayant jamais cotisé, ${x.nextTotal} en ${x.next}.`
-    : `Droits de cotisation CELI selon l’année de naissance : ${x.total} en ${x.year} pour les personnes nées en ${x.oldestBorn} ou avant n’ayant jamais cotisé. Retraits compris.`,
+    ? `Droits de cotisation CELI par année de naissance : ${x.total} en ${x.year} si né ou née en ${x.oldestBorn} ou avant, au Canada depuis ${x.first}, jamais cotisé ; ${x.nextTotal} en ${x.next}.`
+    : `Droits de cotisation CELI par année de naissance : ${x.total} en ${x.year} si né ou née en ${x.oldestBorn} ou avant, au Canada depuis ${x.first}, jamais cotisé. Retraits compris.`,
   name: 'Calculateur de droits CELI',
   chip: {
     now: (x) => `Droits ${x.year} : ${x.limit}. Le 1er janvier : +${x.nextLimit}`,

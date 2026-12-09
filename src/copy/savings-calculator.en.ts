@@ -150,7 +150,7 @@ export const en = {
       noRoom: (w: { amt: string; year: number; buffer: string; penalty: string }) => `With no RRSP room left, none of this ${w.amt} can be deducted for ${w.year}, and more than ${w.buffer} over your limit is taxed at ${w.penalty} a month.`,
       over: 'You’re putting in more than you earn, so part of the deduction has nothing to reduce. You can claim the unused part in a later year.',
       /** HTML. */
-      back: (cents: number, ifRoom: boolean, contrib: string) => `About <b>${cents}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your Notice of Assessment)' : ''}. You still put in the full ${contrib}; the saving arrives when you file.`,
+      back: (cents: number, ifRoom: boolean, contrib: string) => `About <b>${cents}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your Notice of Assessment)' : ''}. You still put in the full ${contrib}. It is an estimated tax saving, not a refund amount, and it arrives when you file.`,
     },
     ladderQuestion: {
       nothing: 'Why a deduction saves nothing at this income',

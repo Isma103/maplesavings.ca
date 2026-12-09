@@ -33,7 +33,7 @@ export const en = {
   h1: 'Capital gains tax calculator',
   lede: 'When you sell for more than you paid, half the profit is taxed at your rate.',
   /** After the lede: the calculator's example, worked out by it (TS-01). */
-  answer: (e: GainExample) => `In ${e.year}, ${aOrAn(e.gainAmount)} ${e.gain} capital gain on top of ${aOrAn(e.incomeAmount)} ${e.income} salary ${inProvince(e.code, e.name)} adds about ${e.tax} of income tax, so you keep ${e.keep}.`,
+  answer: (e: GainExample) => `Example: in ${e.year}, ${aOrAn(e.gainAmount)} ${e.gain} capital gain on top of ${aOrAn(e.incomeAmount)} ${e.income} salary ${inProvince(e.code, e.name)} adds about ${e.tax} of income tax, so you keep ${e.keep}.`,
   form: {
     label: 'Your gain',
     gain: 'Your gain',

@@ -250,15 +250,17 @@ export const en = {
   },
   /** Quebec only: federal and Quebec bracket rates side by side (search wave 1, item 6). */
   combined: {
-    h: (x: X) => `Federal and Quebec rates combined, ${x.year}`,
-    intro: (x: X, abatement: string) => `The rate on each extra dollar of taxable income, federal and Quebec together. Federal rates are shown after the ${abatement} refundable Quebec abatement, which lowers basic federal tax for Quebec residents (line 44000 of the federal return).`,
+    h: (x: X) => `Combined federal and Quebec tax rates for ${x.year}`,
+    intro: (x: X, abatement: string) => `The federal and Quebec bracket rates on each extra dollar of taxable income, added together. Federal rates are shown after the ${abatement} refundable Quebec abatement, which lowers basic federal tax for Quebec residents (line 44000 of the federal return).`,
     caption: (x: X) => `Combined federal and Quebec marginal tax rates, ${x.year}`,
     income: 'Taxable income',
     fed: 'Federal',
     prov: 'Quebec',
     total: 'Combined',
-    note: (x: X, w: { rate: string; max: string }): Part[] => [
-      `Bracket rates on taxable income, before credits. Quebec taxes income after its deduction for workers (${w.rate} of work income, up to ${w.max} in ${x.year}), so for an employee each Quebec bracket starts up to ${w.max} higher. Sources: `,
+    /** `from`, `to`: where the federal basic personal amount shrinks; `extra`: the percentage points that adds there
+     *  (written without a % sign, "0.25"), all from params.ts (wave-1 tax review F2). */
+    note: (x: X, w: { rate: string; max: string; from: string; to: string; extra: string }): Part[] => [
+      `Bracket rates on taxable income only. Between ${w.from} and ${w.to} the federal basic personal amount shrinks as income rises, which adds about ${w.extra} percentage points to the rate (the table of tax by income on this page includes it). Income-tested benefits and credits, such as the GST/HST credit, the Canada child benefit, the solidarity tax credit and the work premium, are left out. Quebec taxes income after its deduction for workers (${w.rate} of work income, up to ${w.max} in ${x.year}), so for an employee each Quebec bracket starts up to ${w.max} higher. Sources: `,
       { href: x.src.craYear, text: `the CRA’s ${x.year} rates` }, ' and ', { href: x.src.rq, text: 'Revenu Québec, income tax rates' }, '.',
     ],
   },

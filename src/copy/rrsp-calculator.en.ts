@@ -26,6 +26,8 @@ export interface RrspPageArgs {
   penalty: string;
   /** The question on a bigger deposit: two deposits on a salary in Ontario and the tax each saves (deductionSavings). */
   big: { k5: string; k10: string; salary: string; on5: string; on10: string };
+  /** The Quebec abatement of basic federal tax ("16.5%"), from params.ts. */
+  abatement: string;
 }
 type A = RrspPageArgs;
 
@@ -33,14 +35,14 @@ export const en = {
   // One query per page (PLAN-CRITIQUE section 4): the words Search Console shows for this calculator, "rrsp contribution
   // calculator" and "rrsp calculator canada". No "refund": the page works out tax saved (the refund guide owns that query).
   title: (a: A) => `RRSP Contribution Calculator Canada ${a.y}`,
-  description: (a: A) => `Free RRSP contribution calculator for ${a.y}: the tax a contribution saves in your province, what it really costs, and your deduction limit. Deadline ${a.due}.`,
+  description: (a: A) => `Free RRSP contribution calculator for ${a.y}: the tax a contribution saves in your province, its real cost and your deduction limit. Deadline ${a.due}.`,
   /** The calculator's name: breadcrumbs and structured data. */
   name: 'RRSP calculator',
   /** The headline, before the year. */
   h1: 'RRSP calculator',
   lede: 'See what a Registered Retirement Savings Plan (RRSP) takes off your tax this year.',
   /** After the lede: the page's example, worked out by the calculator below it (TS-01). A saving, never a refund. */
-  answer: (e: DepositAnswer) => `On ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${aOrAn(e.depositAmount)} ${e.deposit} RRSP contribution deducted for ${e.year} saves about ${e.saved} in income tax.`,
+  answer: (e: DepositAnswer) => `Example: on ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${aOrAn(e.depositAmount)} ${e.deposit} RRSP contribution deducted for ${e.year} saves about ${e.saved} in income tax.`,
   /** The chip above the headline: until the deadline, then until next year's deadline. */
   chip: {
     before: (a: A) => `Counts for ${a.y} until ${a.due}`,
@@ -63,7 +65,9 @@ export const en = {
     { q: `When is the RRSP deadline for the ${a.y} tax year?`, a: `<p><strong>${a.due}.</strong> Contributions made from ${a.yearStart} to ${a.due} that you haven’t deducted on your ${a.prev} return can be deducted on your ${a.y} return, up to your deduction limit. What counts by then, and what if you miss it: <a href="${a.L('/blog/rrsp-deadline/')}">the RRSP deadline, explained</a>.</p>` },
     { q: 'How much will my RRSP contribution get back?', a: `<p>Your tax saving is roughly the contribution times your marginal rate, but a large contribution can drop you into a lower bracket, so later dollars save less. The calculator above works through that bracket by bracket. Whether you see the saving as a refund depends on how much tax was already withheld from your pay. <a href="${a.L('/blog/rrsp-tax-refund/')}">See the ${a.y} table by income and province</a>.</p>` },
     { q: 'What happens if I over-contribute to my RRSP?', a: `<p>If you were 18 or older at any time last year, you can go up to ${a.buffer} over your limit without penalty, but that part can’t be deducted until new room covers it. Beyond that, the excess is taxed at ${a.penalty} a month until you withdraw it or new room absorbs it.</p>` },
-    { q: `Does a ${a.big.k10} RRSP contribution save twice what ${a.big.k5} does?`, a: `<p>Only when both stay inside one tax bracket. On a ${a.big.salary} salary in Ontario, the estimated tax saving (not a refund amount) is about ${a.big.on5} for ${a.big.k5} and about ${a.big.on10} for ${a.big.k10}: the second ${a.big.k5} comes off income taxed at a lower rate. <a href="${a.L('/blog/rrsp-tax-refund/')}#drop">See it worked out slice by slice</a>.</p>` },
+    // In searchers' words, "how much tax back on 10000 rrsp" (wave-1 SEO review S2); the refund guide owns the answer
+    { q: `How much tax does a ${a.big.k10} RRSP contribution save?`, a: `<p>On a ${a.big.salary} salary in Ontario, about ${a.big.on10}: an estimated tax saving, not a refund amount. That is less than twice the ${a.big.on5} that ${a.big.k5} saves, because the second ${a.big.k5} comes off income taxed at a lower rate. <a href="${a.L('/blog/rrsp-tax-refund/')}#drop">See it worked out slice by slice</a>.</p>` },
+    { q: 'Does this RRSP calculator work in Quebec?', a: `<p>Yes. In Quebec you file two returns, a federal one and a Quebec one (TP-1), and an RRSP deduction lowers the tax on both. The calculator works out each saving separately: the federal one after the ${a.abatement} Quebec abatement, and the Quebec one at Quebec’s rates. You claim the deduction on line 20800 of your federal return and line 214 of your Quebec return.</p>` },
     { q: 'Should I use an RRSP or a TFSA?', a: '<p>If your marginal rate today is higher than you expect in retirement, the RRSP usually wins: you deduct at a high rate and withdraw at a lower one. If your rate is low now, a TFSA is often better, and you can save RRSP room for higher-income years.</p>' },
   ],
   /** Where to go next, beside the questions. */
