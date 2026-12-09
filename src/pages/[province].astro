@@ -113,7 +113,7 @@ const lede = '\n    ' + v.lede + ' ';
       <div class="table-wrap" tabindex="0" role="region" aria-label={v.example.h}>
         <table class="example">
           <tbody>{v.example.rows.map((r) => (r.total
-            ? <tr><th scope="row">{r.label}</th><td class="r"><strong>{r.amount}</strong></td></tr>
+            ? <tr class="row-total"><th scope="row">{r.label}</th><td class="r"><strong>{r.amount}</strong></td></tr>
             : <tr><td>{r.label}</td><td class="r">{r.amount}</td></tr>))}</tbody>
         </table>
       </div>

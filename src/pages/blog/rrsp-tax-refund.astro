@@ -17,6 +17,7 @@ import { langOf, link, pickLang, formatter, provinceName } from '../../lib/chrom
 import { en } from '../../copy/rrsp-tax-refund.en';
 import { fr } from '../../copy/rrsp-tax-refund.fr';
 import GuideSources from '../../components/GuideSources.astro';
+import NoBreak from '../../components/NoBreak.astro';
 
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
@@ -153,7 +154,7 @@ const b = t.body;
   <div class="table-wrap" tabindex="0" role="region" aria-label={b.everyLabel(x)}>
     <table class="table-compact">
       <thead><tr><th scope="col">{b.province}</th><th scope="col" class="r">{b.marginal}</th><th scope="col" class="r">{b.savedOn(x)}</th><th scope="col" class="r">{b.savedOn10(x)}</th></tr></thead>
-      <tbody>{all.map((r) => <tr><td>{r.name}</td><td class="r">{pct2(r.rate)}</td><td class="r">{money(r.saved)}</td><td class="r">{money(r.saved10)}</td></tr>)}</tbody>
+      <tbody>{all.map((r) => <tr><td><NoBreak text={r.name} /></td><td class="r">{pct2(r.rate)}</td><td class="r">{money(r.saved)}</td><td class="r">{money(r.saved10)}</td></tr>)}</tbody>
     </table>
   </div>
   <p class="small muted" set:html={[b.same, ...lowLeft.map((r) => b.lowLeftOut(r.p, r.name, money(LOW_INCOME_REDUCTION_LEFT_OUT[r.p]!)))].join(' ')} />
@@ -174,7 +175,7 @@ const b = t.body;
       <tbody>
         {dropRows.map((r) => <tr><td>{r.range}</td><td class="r">{r.amount}</td><td class="r">{r.rate}</td><td class="r">{money(r.saved)}</td></tr>)}
         {dropOther !== 0 && <tr><td colspan="3">{b.dropOther(x)}</td><td class="r">{money(dropOther)}</td></tr>}
-        <tr><th scope="row" colspan="3">{b.dropTotal}</th><td class="r"><strong>{money(dropTotal)}</strong></td></tr>
+        <tr class="row-total"><th scope="row" colspan="3">{b.dropTotal}</th><td class="r"><strong>{money(dropTotal)}</strong></td></tr>
       </tbody>
     </table>
   </div>

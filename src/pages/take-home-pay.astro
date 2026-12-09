@@ -7,6 +7,7 @@ import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
+import NoBreak from '../components/NoBreak.astro';
 import { PROVINCES, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
 import { PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
 // With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
@@ -138,6 +139,8 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
     <div class="wrap wrap-narrow stack">
       <h2 id="common-salaries">{t.common.h(YEAR)}</h2>
       <p>{t.common.intro}</p>
+      {/* What the two figures in each cell are, in sight (QA-W2-03); a screen reader hears it after every figure */}
+      <p class="thp-legend" aria-hidden="true"><b>{t.common.perYear}</b> · <span>{t.common.perTwoWeeks}</span></p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="common-cap" data-common-table>
         <table class="table-compact thp-common">
           <caption id="common-cap" class="visually-hidden">{t.common.caption(YEAR, tableProvinces.map((p) => ({ code: p, name: provinceName(lang, p) })))}</caption>
@@ -155,7 +158,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
         <table class="table-compact thp-breakdown">
           <caption id="breakdown-cap" class="visually-hidden">{t.breakdown.caption(YEAR, EX_PROVINCE, exName)}</caption>
           <thead><tr>
-            <th scope="col">{bth.salary}</th><th scope="col" class="r">{bth.fed}</th><th scope="col" class="r">{bth.prov}</th><th scope="col" class="r">{bth.cpp}</th><th scope="col" class="r">{bth.ei}</th>
+            <th scope="col">{bth.salary}</th><th scope="col" class="r">{bth.fed}</th><th scope="col" class="r">{bth.prov}</th><th scope="col" class="r">{bth.cpp}</th><th scope="col" class="r"><NoBreak text={bth.ei} /></th>
             {EX_PROVINCE === 'QC' && <th scope="col" class="r">{bth.qpip}</th>}
             <th scope="col" class="r">{bth.net}</th>
           </tr></thead>
@@ -283,6 +286,9 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
   .thp-rates { font-size: var(--fs-sm); padding-top: var(--s3); border-top: 1px solid var(--line); }
   /* The tables of common salaries (search wave 2, item 11): each cell's year, and under it every two weeks */
   .thp-common .per { display: block; margin-top: 0.15rem; font-size: var(--fs-xs); color: var(--ink-3); }
+  .thp-legend { margin-block: var(--s3) var(--s2); font-size: var(--fs-sm); color: var(--ink-2); }
+  .thp-legend span { font-size: var(--fs-xs); color: var(--ink-3); }
+  .thp-legend + .table-wrap { margin-top: 0; }
   /* The words read after each figure are positioned out of sight: the box that scrolls must hold them, or they
      widen the page on a phone */
   .thp-tables .table-wrap { position: relative; }
@@ -293,6 +299,8 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
     .thp-common thead th { white-space: normal; vertical-align: bottom; }
     .thp-common { font-size: var(--fs-xs); }
     table.thp-common :is(th, td) { padding-inline: 0.2rem; }
+    /* The salaries keep the inset of the heading above them and of the other tables (QA-W2-03) */
+    table.thp-common :is(th, td):first-child { padding-inline-start: 0.6rem; }
     .thp-common .per { font-size: 0.75rem; }
     table.thp-common th { letter-spacing: 0.01em; }
   }

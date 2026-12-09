@@ -167,6 +167,9 @@ export function filingDeadlineView(lang: Lang) {
     return {
       datetime: d.date,
       label: `${dayName(d.date)}${lang === 'fr' ? ' ' : ', '}${F.longDate(d.date)}`,
+      /** The label in two parts, shown on two lines in the table (QA-W2-02): `day` ends with its comma in English. */
+      day: `${dayName(d.date)}${lang === 'fr' ? '' : ','}`,
+      date: F.longDate(d.date),
       what: what[d.kind],
       link: to && label ? { href: link(lang, to), label } : undefined,
     };

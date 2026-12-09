@@ -87,17 +87,14 @@ for (const [path, first, lineCols] of [['/take-home-pay/', 'Ontario', 6], ['/fr/
       expect(norm(await common.locator('thead th').nth(1).textContent())).toBe(first);
       const rows = common.locator('tbody tr');
       await expect(rows).toHaveCount(9);
-      for (const r of await rows.all()) {
-        for (const cell of await r.locator('td.r').all()) {
-          const year = money((await cell.locator('b').textContent())!);
-          const twoWeeks = money((await cell.locator('.per').textContent())!);
-          expect(Math.abs(twoWeeks - year / 26)).toBeLessThanOrEqual(0.5);
-        }
-      }
+      // Read in one call per table: cell by cell, WebKit took longer than the test's 30 seconds on three widths
+      const cells = await common.locator('tbody td.r').evaluateAll((tds) => tds.map((td) => [td.querySelector('b')!.textContent!, td.querySelector('.per')!.textContent!]));
+      expect(cells.length).toBe(36);
+      for (const [y, w] of cells) expect(Math.abs(money(w) - money(y) / 26)).toBeLessThanOrEqual(0.5);
       const lines = page.locator('[data-breakdown-table]');
       await expect(lines.locator('thead th')).toHaveCount(lineCols);
-      for (const r of await lines.locator('tbody tr').all()) {
-        const v = (await r.locator('td').allTextContents()).map(money);
+      for (const texts of await lines.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent ?? '')))) {
+        const v = texts.map(money);
         const [salary, ...rest] = v;
         const net = rest[rest.length - 1];
         expect(salary - rest.slice(0, -1).reduce((a, b) => a + b, 0), `${path} ${salary}`).toBe(net);

@@ -55,7 +55,7 @@ const fp = PARAMS[year].federal;
   <tbody>
     <tr><td>{t.example.first(money(t1), pct(fed.brackets[0][1]))}</td><td class="r">{money(exLines[0])}</td></tr>
     <tr><td>{t.example.next(money(EXAMPLE - t1), pct(fed.brackets[1][1]))}</td><td class="r">{money(exLines[1])}</td></tr>
-    <tr><th scope="row">{t.example.total}</th><td class="r"><strong>{money(exTotal)}</strong></td></tr>
+    <tr class="row-total"><th scope="row">{t.example.total}</th><td class="r"><strong>{money(exTotal)}</strong></td></tr>
   </tbody>
 </table></div>
 <p>{t.example.after(money(t1), pct(fed.brackets[1][1]))}</p>

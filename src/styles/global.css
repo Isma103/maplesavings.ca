@@ -348,6 +348,14 @@ h1 em, h2 em { font-style: normal; color: var(--maple); }
   /* A worked sum whose last column is the answer: narrower cells, so that column is on screen at 390px */
   .prose .table-wrap.fit :is(th, td) { min-width: 0; padding-inline: 0.4rem; }
 }
+/* A table's total row is one band, edge to edge, in its heading cell's colour (QA-W2-05) */
+.table-wrap tr.row-total > :is(th, td) { background: var(--paper); }
+/* Words kept whole on their line: a hyphenated name, a date (src/components/NoBreak.astro; QA-W2-02, 04, 05) */
+.nobr { white-space: nowrap; }
+/* The filing guide's dates (QA-W2-02): the weekday on its own line, above a date that never breaks */
+.prose [data-dates-table] td:first-child { min-width: 9.5rem; }
+@media (min-width: 768px) { .prose [data-dates-table] td:first-child { min-width: 12rem; } }
+[data-dates-table] .dt-day { display: block; }
 
 /* Mobile results bar (see src/scripts/peek.ts) */
 .peek-bar { display: none; }

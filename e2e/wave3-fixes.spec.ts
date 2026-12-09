@@ -86,3 +86,58 @@ test('QA-W2-01: an RRSP calculator line never says "$0 into an RRSP"; the growth
   await page.locator('[data-mode="contributeamount"]').click();
   await expect(page.locator('[data-example-says]')).toHaveText('Working out: how much to put in.');
 });
+
+// The design notes of the same QA (QA-W2-02 to 05), both languages.
+/** Every element matched lays out on one line (a name or a date never broken). */
+const oneLine = (page: Page, sel: string) => page.locator(sel).evaluateAll((els) => els.filter((e) => e.getClientRects().length !== 1 || e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.5).map((e) => e.textContent));
+
+for (const path of ['/blog/tax-filing-deadline/', '/fr/guides/date-limite-impot/']) {
+  test(`QA-W2-02 ${path}: each date reads as a weekday above a date that never breaks @webkit`, async ({ page }) => {
+    await page.goto(path);
+    const table = page.locator('[data-dates-table]');
+    await expect(table.locator('.dt-day')).toHaveCount(9);
+    expect(await oneLine(page, '[data-dates-table] td .nobr')).toEqual([]);
+    const { day, date, width } = await table.locator('tbody tr').first().evaluate((tr) => {
+      const td = tr.querySelector('td')!; const r = (s: string) => td.querySelector(s)!.getBoundingClientRect();
+      return { day: r('.dt-day'), date: r('.nobr'), width: td.getBoundingClientRect().width };
+    });
+    expect(date.top, 'the date sits under its weekday').toBeGreaterThanOrEqual(day.bottom - 1);
+    expect(width).toBeGreaterThanOrEqual((page.viewportSize()!.width >= 768 ? 12 : 9.5) * 16 - 1);
+  });
+}
+
+for (const [path, legend] of [['/take-home-pay/', 'a year · every two weeks'], ['/fr/salaire-net/', 'par année · aux deux semaines']]) {
+  test(`QA-W2-03 ${path}: the common-salaries table says what its two figures are, and its first column keeps its inset`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('.thp-legend')).toBeVisible();
+    expect(plain(await page.locator('.thp-legend').textContent())).toBe(legend);
+    const pads = await page.locator('[data-common-table] tr').evaluateAll((trs) => trs.map((tr) => getComputedStyle(tr.firstElementChild!).paddingLeft));
+    expect(new Set(pads).size, 'the heading and the salaries share their left padding').toBe(1);
+    expect(parseFloat(pads[0])).toBeGreaterThanOrEqual(8);
+  });
+}
+
+test('QA-W2-04: French province names never break at a hyphen, in the RRSP refund table and in the footer, and the footer fits 320px @webkit', async ({ page }) => {
+  await page.goto('/fr/guides/remboursement-impot-reer/');
+  expect(await page.locator('main td .nobr').count()).toBeGreaterThanOrEqual(6);
+  expect(await oneLine(page, 'main td .nobr')).toEqual([]);
+  expect(await oneLine(page, '.site-footer .nobr')).toEqual([]);
+  // The name is still written as it is, hyphens and all
+  await expect(page.locator('.site-footer a', { hasText: 'Terre-Neuve-et-Labrador' })).toHaveAttribute('href', /\/fr\//);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/fr/');
+  expect(await oneLine(page, '.site-footer .nobr')).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('QA-W2-05: a total row is one band, and « Assurance-emploi » heads its column on one line @webkit', async ({ page }) => {
+  for (const path of ['/blog/rrsp-tax-refund/', '/fr/guides/remboursement-impot-reer/']) {
+    await page.goto(path);
+    const bg = await page.locator('[data-drop] tr.row-total > *').evaluateAll((cells) => cells.map((c) => getComputedStyle(c).backgroundColor));
+    expect(bg.length).toBe(2);
+    expect(bg[0], `${path}: the total's figure sits on its row's colour`).toBe(bg[1]);
+  }
+  await page.goto('/fr/salaire-net/');
+  await expect(page.locator('[data-breakdown-table] th .nobr', { hasText: 'Assurance-emploi' })).toHaveCount(1);
+  expect(await oneLine(page, '[data-breakdown-table] th .nobr')).toEqual([]);
+});

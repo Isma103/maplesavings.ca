@@ -39,7 +39,7 @@ const b = t.body;
     <table>
       <caption id="dates-cap" class="visually-hidden">{b.caption(x)}</caption>
       <thead><tr><th scope="col">{b.dateCol}</th><th scope="col">{b.whatCol}</th></tr></thead>
-      <tbody>{rows.map((r) => <tr><td><time datetime={r.datetime}>{r.label}</time></td><td>{r.what}{r.link && <> <a href={r.link.href}>{r.link.label}</a></>}</td></tr>)}</tbody>
+      <tbody>{rows.map((r) => <tr><td><time datetime={r.datetime}><span class="dt-day">{r.day}</span> <span class="nobr">{r.date}</span></time></td><td>{r.what}{r.link && <> <a href={r.link.href}>{r.link.label}</a></>}</td></tr>)}</tbody>
     </table>
   </div>
 

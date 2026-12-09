@@ -1,5 +1,6 @@
 ---
 import Logo from './Logo.astro';
+import NoBreak from './NoBreak.astro';
 import { calculators, provinceLinks, referralCopy, SITE, CURRENT_YEAR, YEARS, langOf, link, chromeCopy } from '../lib/chrome';
 interface Props {
   /** Only the 404 page sets it, for its French footer (Base.astro); every other page takes its language from its URL. */
@@ -27,7 +28,7 @@ const L = (to: string) => link(lang, to);
       </nav>
       <nav aria-label={t.provinces}>
         <p class="col-title">{t.provincesTitle}</p>
-        <ul class="two">{provinceLinks(lang).map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
+        <ul class="two">{provinceLinks(lang).map((p) => <li><a href={p.href}><NoBreak text={p.name} /></a></li>)}</ul>
       </nav>
       <nav aria-label={t.company}>
         <p class="col-title">MapleSavings</p>
@@ -56,6 +57,9 @@ const L = (to: string) => link(lang, to);
   .col-title { color: var(--night-ink); font-weight: 650; margin-bottom: var(--s3); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
   ul.two { grid-template-columns: 1fr 1fr; column-gap: var(--s4); }
+  /* French province names are kept whole (NoBreak, QA-W2-04): under 390px two columns can't hold
+     "Terre-Neuve-et-Labrador" beside "Colombie-Britannique", so the list takes one */
+  @media (max-width: 389px) { :global(html:lang(fr)) ul.two { grid-template-columns: 1fr; } }
   a { color: var(--night-ink-2); text-decoration: none; display: inline-flex; min-height: 34px; align-items: center; transition: color 140ms var(--ease); }
   a:hover { color: #fff; text-decoration: underline; }
   .legal { margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid var(--night-line); display: grid; gap: var(--s2); font-size: var(--fs-xs); }

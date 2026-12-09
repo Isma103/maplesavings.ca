@@ -1,0 +1,10 @@
+---
+// Words with a hyphen kept whole: a line may break between the words of a name, never at its hyphens
+// ("Territoires du / Nord-Ouest", never "Terre-Neuve-et- / Labrador"; production QA of wave 2, QA-W2-04 and 05).
+// The text is unchanged, so a copy, a search engine or a screen reader gets the name as written. One outer span, so
+// a link laid out as a flex box (the footer's) keeps the name as one piece of text.
+interface Props { text: string }
+const { text } = Astro.props;
+const parts = text.split(/(\s+)/);
+---
+<span>{parts.map((p) => (p.includes('-') ? <span class="nobr">{p}</span> : p))}</span>
