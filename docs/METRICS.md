@@ -66,6 +66,11 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 | Unit tests / browser tests | 236 / 329 passed in the first full run | 252 / 331 passed, 10 skipped | `npm test`; Playwright, 2 workers |
 | Cookies on a first production visit | `cf_clearance` (Bot Fight Mode) | `cf_clearance` (unchanged: the owner's switch) | Chromium, 2026-12-08 |
 
+## v12.1: the disclosure before the button (2026-12-08, about 20:48 Eastern; read this before any referral-click reading)
+- From 5179ab6 every referral block reads: one disclosure sentence, the button, the terms. Before (since v9) the button came first. The app-code line of v11 went live the same day at about 11:35. **Referral clicks per placement from 2026-12-09 on are "after" for both changes; they cannot be told apart, and the earlier days are "before".**
+- On an iPhone 13 profile (WebKit, 390x664), after the phone bar's "Next step" jump on /rrsp-calculator/: the button sits at 571 to 627px of 664 (production, 5179ab6). With the full terms above the button it sat at 749 to 805, off the screen (local build, the first version of the change).
+- Cookies on production after the owner switched Bot Fight Mode off (dashboard read at about 20:15): `cf_clearance` in Chromium and WebKit at about 20:00; at about 20:50, none in a nine-page Chromium visit, `cf_clearance` in a WebKit iPhone-profile visit; Cloudflare's script found by curl in the home page's HTML only.
+
 ## Tax data cross-check (2026-12-08)
 - **2026 brackets:** 13 of 13 non-Quebec schedules in `brackets.ts` match the CRA page "Tax rates and income brackets for individuals: 2026" exactly (thresholds and rates, compared by script). Quebec matches Revenu Québec's page (read in the owner's Chrome). **Corrected the same evening (v12):** matching that CRA page was not enough for Manitoba, whose figures on it (47,564 / 101,200) contradict the Manitoba Income Tax Act (47,000 / 100,000); the engine now follows the Act.
 - **Seasonal claims** (tax-accuracy-reviewer, against canada.ca): FHSA, TFSA 2027, RRSP 2026/2027 limits and deadline, filing dates and the referral terms: correct, apart from the two fixes in the v11 fourth batch.
