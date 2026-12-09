@@ -10,6 +10,9 @@ const ref = referralCopy(lang);
 const { title = t.title, body = t.body, gated = false } = Astro.props;
 const now = (v: string | DatedText[]) => (Array.isArray(v) ? pick(v)?.text ?? v[v.length - 1].text : v);
 const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) : undefined);
+// The terms, word for word, one sentence a line instead of one dense paragraph under the button (post-deploy F10).
+// A sentence ends at a full stop followed by a capital letter; the terms themselves are untouched.
+const terms = ref.finePrint.split(/(?<=\.)\s+(?=\p{Lu})/u);
 ---
 <section class="cta-band" id="open-account" data-act-open={gated ? '' : undefined}>
   <div class="wrap">
@@ -25,7 +28,8 @@ const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) :
       <div class="side">
         <p class="xsmall">{ref.before}</p>
         <a class="btn btn-light btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement="closing_band">{t.button}<span class="visually-hidden">{t.newTab}</span></a>
-        <p class="xsmall">{ref.finePrint} {t.checked(ref.termsChecked)} <a href={link(lang, '/disclosure/')}>{t.disclosure}</a></p>
+        <ul class="xsmall terms">{terms.map((s) => <li>{s}</li>)}</ul>
+        <p class="xsmall">{t.checked(ref.termsChecked)} <a href={link(lang, '/disclosure/')}>{t.disclosure}</a></p>
       </div>
     </div>
   </div>
@@ -38,6 +42,8 @@ const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) :
   .copy p { max-width: 50ch; font-size: var(--fs-base); }
   .side { display: grid; gap: var(--s4); justify-items: start; }
   .side p { color: var(--night-ink-2); max-width: 52ch; }
+  .terms { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s2); max-width: 52ch; color: var(--night-ink-2); line-height: 1.5; }
+  .terms li::marker { color: var(--night-accent); }
   .side a:not(.btn) { color: #fff; }
   @media (max-width: 860px) { .inner { grid-template-columns: 1fr; gap: var(--s5); } .btn { width: 100%; } }
   /* One line from 360px up; at 320 two balanced lines (measured, audit 2026-12-08). No nowrap: it spills at 320. */

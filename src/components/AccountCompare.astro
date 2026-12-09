@@ -8,6 +8,8 @@ const t = lang === 'fr' ? (await import('../copy/account-compare.fr')).fr : (awa
 const F = formatter(lang);
 // The tax year and its deadlines come from params.ts, so the January tax-year update moves the table too.
 const L = PARAMS[CURRENT_YEAR].limits;
+/** The columns, in the order of t.heads */
+const ACCOUNTS = ['rrsp', 'fhsa', 'tfsa'] as const;
 const fmt = lang === 'fr' ? F.money : (n: number) => `$${n.toLocaleString('en-CA')}`;
 const rows = t.rows({
   year: CURRENT_YEAR, prevYear: CURRENT_YEAR - 1, rate: F.pct(0.18), rrspMax: fmt(L.rrspDollar), fhsaAnnual: fmt(L.fhsaAnnual), fhsaLifetime: fmt(L.fhsaLifetime),
@@ -18,10 +20,10 @@ const rows = t.rows({
   <div class="table-wrap" tabindex="0" role="region" aria-label={t.region}>
     <table>
       <caption class="visually-hidden">{t.caption(CURRENT_YEAR)}</caption>
-      <thead><tr><th scope="col"><span class="visually-hidden">{t.feature}</span></th>{t.heads.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+      <thead><tr><th scope="col"><span class="visually-hidden">{t.feature}</span></th>{t.heads.map((h, i) => <th scope="col" data-acct={ACCOUNTS[i]}>{h}</th>)}</tr></thead>
       <tbody>
         {rows.map(([label, a, b, c]) => (
-          <tr><th scope="row">{label}</th><td>{a}</td><td class="hl">{b}</td><td>{c}</td></tr>
+          <tr><th scope="row">{label}</th><td data-acct="rrsp">{a}</td><td data-acct="fhsa">{b}</td><td data-acct="tfsa">{c}</td></tr>
         ))}
       </tbody>
     </table>
@@ -30,6 +32,21 @@ const rows = t.rows({
 <style>
   .compare table th[scope='row'] { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--ink); background: var(--card); font-weight: 700; white-space: normal; min-width: 180px; }
   .compare td { white-space: normal; min-width: 170px; color: var(--ink-2); }
-  .compare td.hl { background: var(--paper); color: var(--ink); font-weight: 600; }
+  /* The column of the account the plan above leads with (its data-world: sun FHSA, pine RRSP, lake TFSA), in the
+     built example and after every change the visitor makes; it once stayed on the FHSA whatever the plan said
+     (post-deploy F15). A page without the plan tints none. */
+  :global(body:has([data-planner][data-world='sun'])) .compare td[data-acct='fhsa'],
+  :global(body:has([data-planner][data-world='pine'])) .compare td[data-acct='rrsp'],
+  :global(body:has([data-planner][data-world='lake'])) .compare td[data-acct='tfsa'] { background: var(--paper); color: var(--ink); font-weight: 600; }
+  /* A phone: a narrower label column, so the next account's column shows at the edge (the table slides sideways) */
+  @media (max-width: 600px) {
+    .compare table th[scope='row'] { min-width: 9rem; }
+    .compare td { min-width: 10.5rem; }
+    .compare table :is(th, td) { padding-inline: 0.75rem; }
+  }
+  @media (max-width: 359px) {
+    .compare table th[scope='row'] { min-width: 8rem; }
+    .compare td { min-width: 9rem; }
+  }
   .compare thead th { font-size: var(--fs-sm); letter-spacing: 0; text-transform: none; color: var(--ink); font-family: var(--font-serif); font-weight: 600; }
 </style>

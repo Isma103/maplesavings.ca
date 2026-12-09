@@ -2,8 +2,13 @@
 import Logo from './Logo.astro';
 // One import besides Logo, as before the French side: see src/lib/chrome.ts for why.
 import { nav, calculators, provinceLinks, ACCOUNT_TOOLS, langOf, link, alternate, HTML_LANG, chromeCopy, menuCopy, type Lang } from '../lib/chrome';
+interface Props {
+  /** Only the 404 page sets it: it carries the French header too, for the unknown addresses under /fr/ (Base.astro).
+   *  Every other page takes its language from its URL. */
+  lang?: Lang;
+}
 const path = Astro.url.pathname;
-const lang = langOf(path);
+const lang = Astro.props.lang ?? langOf(path);
 const t = chromeCopy(lang).header;
 const menu = menuCopy(lang);
 const home = link(lang, '/');
@@ -188,7 +193,10 @@ const switchHref = alternate(path)?.href ?? link(other, '/');
   .mm-inner .eyebrow { margin-top: var(--s5); }
   .mm-list, .mm-provinces { list-style: none; margin: 0; padding: 0; }
   .mm-list a { display: flex; align-items: center; gap: var(--s3); min-height: 52px; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: 1.3rem; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-soft); }
-  .mm-list .mdot { margin-top: 0; }
+  /* A name on two lines (« Estimateur de remboursement d’impôt ») keeps its dot beside its first line, not between
+     the two; a one-line name sits where it did, in the middle of its 52px row */
+  .mm-list a { align-items: flex-start; padding-block: calc((52px - 1lh) / 2); }
+  .mm-list .mdot { margin-top: calc((1lh - 10px) / 2); }
   .mm-provinces { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
   .mm-provinces a { display: flex; align-items: center; min-height: 44px; padding-block: 0.55rem; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 550; line-height: 1.3; text-decoration: none; }
   .mm-list a[aria-current='page'], .mm-provinces a[aria-current='page'] { color: var(--ink); text-decoration: underline 2px var(--maple); text-underline-offset: 0.3em; }
@@ -230,6 +238,12 @@ const switchHref = alternate(path)?.href ?? link(other, '/');
   /* "Faire mon plan" is longer than "Build my plan": below 390px the bar's button steps aside in French
      (the menu has it), as it does in both languages from 380px down. */
   @media (max-width: 389px) { :global(html:lang(fr)) .header-cta { display: none; } }
+  /* From 390 to 399px it shows, 8px longer than the English: a little less padding and gap, so the logo and the
+     button stand apart (they were 7px apart; the English ones 15px) */
+  @media (min-width: 390px) and (max-width: 399px) {
+    :global(html:lang(fr)) .bar:has(> .lang-switch) { gap: 4px; }
+    :global(html:lang(fr)) .bar:has(> .lang-switch) .header-cta { padding-inline: 0.5rem; }
+  }
   /* French province names are long (Territoires du Nord-Ouest, Île-du-Prince-Édouard): in the
      Calculators panel they wrap inside their column instead of running past the panel's edge. */
   :global(html:lang(fr)) .mega-prov ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

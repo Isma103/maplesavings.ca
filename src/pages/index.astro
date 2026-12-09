@@ -244,6 +244,16 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     :global(html:lang(fr)) .hero-tool :global(.plan-stamp) { flex-shrink: 0; }
     :global(html:lang(fr)) .hero-tool :global(.pb-answer h2) { font-size: 1.9rem; }
     :global(html:lang(fr)) .hero-tool :global(.split-key) { column-gap: var(--s2); }
+    /* The French headline a size down, so it sets in three lines instead of four with "en" hanging (post-deploy F2) */
+    :global(html:lang(fr)) .hero-copy h1 { font-size: clamp(2.75rem, 1.4rem + 3.4vw, 4.25rem); max-width: 14ch; }
+    /* The longer card sets the frame's height: a little less landscape under it, so the frame ends on a 900px screen */
+    :global(html:lang(fr)) .frame { padding-bottom: 2.25rem; }
+  }
+  /* A tablet, where the headline and its line sit above the card: the French ones a size down, so the
+     answer's figure stays on a 768 x 1024 first screen as the English one does (post-deploy F2) */
+  @media (min-width: 761px) and (max-width: 1020px) {
+    :global(html:lang(fr)) .hero-copy h1 { font-size: 2.75rem; }
+    :global(html:lang(fr)) .hero-copy .lede { font-size: 1rem; max-width: 58ch; }
   }
   /* A short laptop screen: start higher too */
   @media (min-width: 1021px) and (max-height: 780px) {
@@ -293,6 +303,12 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     .prov-grid li { display: flex; }
     .prov-grid a { flex: 1; align-content: space-between; }
     .prov-grid a { min-height: 52px; padding: 0.5rem 0.75rem; font-size: var(--fs-xs); }
+  }
+  /* A phone: a card is too narrow for a name and its figure side by side ("Saskatchewan $1,382" ran off a
+     320 to 360px screen). The figure goes under the name, and the figures of a row line up above their bars. */
+  @media (max-width: 440px) {
+    .prov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .prov-grid a { min-width: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; row-gap: 2px; }
   }
   @media (max-width: 560px) {
     .frame { border-radius: var(--r-lg); margin-inline: calc(var(--gutter) * -0.5); }

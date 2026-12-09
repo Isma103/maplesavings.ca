@@ -464,8 +464,10 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
   function renderCta(v: { fhsaAmt: number; rrspIn: number; rrspAmt: number; roomLimit: number | null; fhsaSave: number; rrspSave: number; mRate: number; taxLeft: number }, sample: { amt: number; save: number } | null = null): Named {
     const { fhsaAmt, rrspAmt, fhsaSave, rrspSave, mRate } = v;
     const say = c.script.cta;
-    // " at Wealthsimple" is its own span, so the button names Wealthsimple at every width (it once hid under 360px)
-    const btn = (label: string) => setHTML('ctaBtn', label.replace(say.at, `<span class="cta-at">${say.at}</span>`));
+    // The label is one run of text, so it wraps as one centred block ("Ouvrir un CELIAPP / chez Wealthsimple").
+    // A span around " at Wealthsimple" made it a second flex item of the button, and the French label split
+    // into two side-by-side columns at 390px (post-deploy design review, F1).
+    const btn = (label: string) => setText('ctaBtn', label);
     const left = (iso: string) => { const c = countdown(iso, new Date(), lang) ?? ''; return c.charAt(0).toUpperCase() + c.slice(1); };
     const steps = (items: string[]) => setHTML('ctaSteps', items.map((s) => `<li>${s}</li>`).join(''));
     // A Quebec resident claims the RRSP deduction twice: on the federal return and on Quebec's own (line 214)

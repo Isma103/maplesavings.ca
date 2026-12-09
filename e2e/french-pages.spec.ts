@@ -97,9 +97,16 @@ test('the 404 page answers in the language of the address, under /fr/ and at the
   await expect(page.locator('[data-not-found="fr"] h1')).toBeVisible();
   await expect(page.locator('[data-not-found="en"]')).toBeHidden();
   await expect(page.locator('h1:visible')).toHaveCount(1);
-  // The header and footer stay English on this one page (404.astro), and say so for screen readers
-  await expect(page.locator('.site-header')).toHaveAttribute('lang', 'en-CA');
-  await expect(page.locator('.site-footer')).toHaveAttribute('lang', 'en-CA');
+  // The header and footer are the French ones (Base.astro swaps them in before the first paint): French
+  // labels, the brand and the plan button to the French home page, the switch back to English
+  await expect(page.locator('.site-header')).toHaveCount(1);
+  await expect(page.locator('.site-footer')).toHaveCount(1);
+  await expect(page.locator('.brand')).toHaveAttribute('href', '/fr/');
+  await expect(page.locator('.bar > [data-lang-switch]')).toHaveText('EN');
+  await expect(page.locator('.bar > [data-lang-switch]')).toHaveAttribute('href', '/');
+  expect((await englishOnPage(page, '.site-header')).map((f) => `${f.re} …${f.at}…`)).toEqual([]);
+  expect((await englishOnPage(page, '.site-footer')).map((f) => `${f.re} …${f.at}…`)).toEqual([]);
+  await expect(page.locator('.skip-link')).toHaveText('Aller au contenu');
   // Its links lead to French pages, and it is French throughout
   const links = await page.locator('[data-not-found="fr"] a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
   expect(links.length).toBeGreaterThan(0);

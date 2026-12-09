@@ -28,35 +28,41 @@ const OPC = { en: 'https://www.priv.gc.ca/', fr: 'https://www.priv.gc.ca/fr/' };
 // 24 hours: Vercel's temporary identifier. 13 months: the visit log's retention (analytics/worker/src/collect.ts,
 // RETENTION_MS). 30 days: our answer to a request about personal information.
 const x = { L: (to: string) => link(lang, to), email: SITE.contactEmail, vercelHours: 24, retentionMonths: 13, replyDays: 30, caiUrl: 'https://www.cai.gouv.qc.ca/', opcUrl: OPC[lang], other: alternate(Astro.url.pathname)!.href };
+// The sections, in order: their headings make the list under the short version, so a reader can go straight to one.
+const S = { inputs: t.inputs.h, session: t.session.h, share: t.share.h, cookies: t.cookies.h, hosting: t.hosting.h, stats: t.stats.h, fonts: t.fonts.h, wealthsimple: t.wealthsimple.h, language: t.language.h, email: t.email.h, responsible: t.responsible.h, rights: t.rights.h };
+/** A long list item, one sentence a line: its first sentence, then the others under it. Not a word changes
+ *  (the visit log's item ran to about 40 lines on a phone: post-deploy review F12). */
+const sentences = (html: string) => html.split(/(?<=\.)\s+(?=<strong>|\p{Lu})/u);
 ---
 <Article title={t.title} description={t.description} h1={t.h1} eyebrow={t.eyebrow} path="/privacy/" cta={false}>
   <blockquote set:html={t.short} />
+  <nav class="toc" aria-labelledby="toc-h"><p class="eyebrow" id="toc-h">{t.toc}</p><ul>{Object.entries(S).map(([id, h]) => <li><a href={`#${id}`}>{h}</a></li>)}</ul></nav>
   <p set:html={t.alsoIn(x)} />
-  <h2>{t.inputs.h}</h2>
+  <h2 id="inputs">{t.inputs.h}</h2>
   <p set:html={t.inputs.p} />
-  <h2>{t.session.h}</h2>
+  <h2 id="session">{t.session.h}</h2>
   <p set:html={t.session.p} />
-  <h2>{t.share.h}</h2>
+  <h2 id="share">{t.share.h}</h2>
   <p set:html={t.share.p} />
-  <h2>{t.cookies.h}</h2>
+  <h2 id="cookies">{t.cookies.h}</h2>
   <p set:html={t.cookies.p} />
   <p set:html={t.cookies.cloudflare} />
-  <h2>{t.hosting.h}</h2>
+  <h2 id="hosting">{t.hosting.h}</h2>
   <p set:html={t.hosting.p} />
-  <h2>{t.stats.h}</h2>
+  <h2 id="stats">{t.stats.h}</h2>
   <p set:html={t.stats.p} />
-  <ul>{t.stats.items(x).map((item) => <li set:html={item} />)}</ul>
+  <ul>{t.stats.items(x).map((item) => { const [first, ...rest] = sentences(item); return rest.length > 2 ? <li><Fragment set:html={first} /><ul class="sub">{rest.map((s) => <li set:html={s} />)}</ul></li> : <li set:html={item} />; })}</ul>
   <p set:html={t.stats.after} />
-  <h2>{t.fonts.h}</h2>
+  <h2 id="fonts">{t.fonts.h}</h2>
   <p set:html={t.fonts.p} />
-  <h2>{t.wealthsimple.h}</h2>
+  <h2 id="wealthsimple">{t.wealthsimple.h}</h2>
   <p set:html={t.wealthsimple.p(x)} />
-  <h2>{t.language.h}</h2>
+  <h2 id="language">{t.language.h}</h2>
   <p set:html={t.language.p} />
-  <h2>{t.email.h}</h2>
+  <h2 id="email">{t.email.h}</h2>
   <p set:html={t.email.p(x)} />
-  <h2>{t.responsible.h}</h2>
+  <h2 id="responsible">{t.responsible.h}</h2>
   <p set:html={t.responsible.p(x)} />
-  <h2>{t.rights.h}</h2>
+  <h2 id="rights">{t.rights.h}</h2>
   <p set:html={t.rights.p(x)} />
 </Article>

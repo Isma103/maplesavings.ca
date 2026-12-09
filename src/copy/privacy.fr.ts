@@ -17,6 +17,7 @@ export const fr: Copy = {
   eyebrow: 'Confidentialité',
   short: 'En bref : ce que vous tapez dans un calculateur reste sur votre appareil. Il n’y a ni publicité, ni pixel de suivi, ni témoin (cookie) de notre part. Nous tenons un registre de l’utilisation des pages qui ne contient jamais votre nom, votre adresse IP ni rien de ce que vous tapez. En temps normal, Cloudflare, le réseau qui diffuse le site, ne dépose aucun témoin non plus ; il ne peut en déposer un que si ses systèmes de sécurité demandent à votre navigateur de passer une vérification.',
   alsoIn: (x) => `Cette politique existe aussi <a href="${x.other}" hreflang="en-CA" data-lang-switch>en anglais</a>.`,
+  toc: 'Sur cette page',
   inputs: {
     h: 'Ce que vous entrez dans les calculateurs',
     p: 'Chaque calcul s’effectue en JavaScript dans votre navigateur. Votre revenu, vos cotisations et vos autres données ne sont jamais envoyés à notre serveur ni à celui de qui que ce soit, et ne sont jamais enregistrés dans des témoins.',

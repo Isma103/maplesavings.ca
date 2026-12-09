@@ -199,8 +199,6 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
   .calc-cta h2 { font-size: var(--fs-xl); margin-bottom: var(--s2); }
   .cta-side { display: grid; gap: var(--s3); justify-items: start; }
   .cta-side p { color: var(--ink-2); }
-  /* The button is a flex row: its gap already separates "Open an FHSA" from " at Wealthsimple" */
-  .cta-side .btn { gap: 0.28em; }
   .cta-steps { margin: var(--s4) 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: var(--s2); }
   .cta-steps:empty { display: none; }
   .cta-who { margin-top: var(--s3); color: var(--ink-2); max-width: 60ch; }
@@ -213,6 +211,9 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
 
   .calc.is-empty .calc-ladder, .calc.is-empty .calc-insights, .calc.is-empty .calc-cta, .calc.is-empty .res-tax, .calc.is-empty .res-more, .calc.is-empty .split, .calc.is-empty .res-save .sum { display: none; }
 
+  /* A phone: the French heading carries the same figures as the English in about a quarter more words, so it
+     is set a size down instead of running to five lines (post-deploy F14) */
+  @media (max-width: 480px) { :global(html:lang(fr)) .calc-cta h2 { font-size: 1.25rem; line-height: 1.15; } }
   @media (max-width: 900px) {
     .calc-cta { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
     .cta-side .btn { width: 100%; }

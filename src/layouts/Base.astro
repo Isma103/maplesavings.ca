@@ -27,8 +27,15 @@ interface Props {
   kind?: 'website' | 'article';
   /** YYYY-MM-DD a guide first went up, when known: article:published_time. */
   published?: string;
+  /** The 404 page. Vercel serves it for every unknown address, those under /fr/ included, so it also carries the
+   *  French header, skip link and footer in templates; under /fr/ two small inline scripts make the page French
+   *  and swap them in as the page is read, before anything is painted. Without JavaScript it stays English. */
+  notFound?: boolean;
 }
-const { title, description, schema = [], noindex = false, world = 'paper', crumbs, kind = 'website', published } = Astro.props;
+const { title, description, schema = [], noindex = false, world = 'paper', crumbs, kind = 'website', published, notFound = false } = Astro.props;
+const fr404 = notFound ? { title: `${chromeCopy('fr').notFound.title} | MapleSavings`, skip: chromeCopy('fr').base.skip } : null;
+// Under /fr/, each element named takes its French twin from the template just before the script
+const swap404 = (names: string[]) => `(function(t){if(!t||document.documentElement.getAttribute('data-nf-lang')!=='fr')return;${JSON.stringify(names)}.forEach(function(s){var a=document.querySelector(s),b=t.content.querySelector(s);if(a&&b)a.replaceWith(b);});})(document.currentScript.previousElementSibling);`;
 // The language is the URL's (/fr/ is French); a French page takes its date from its English page.
 const path = Astro.url.pathname;
 const lang = langOf(path);
@@ -91,6 +98,7 @@ const ogDefault = ogImage === SHARE_IMAGE[lang];
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    {fr404 && <script is:inline set:html={`(function(){var fr=/^\\/fr(\\/|$)/.test(location.pathname),h=document.documentElement;h.setAttribute('data-nf-lang',fr?'fr':'en');if(fr){h.lang='fr-CA';document.title=${JSON.stringify(fr404.title)};}})();`} />}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {pair && <link rel="alternate" hreflang="en-CA" href={new URL(pair.en, SITE.url).href} />}
@@ -126,17 +134,22 @@ const ogDefault = ogImage === SHARE_IMAGE[lang];
     <script type="application/ld+json" set:html={JSON.stringify(allSchema)} />
     <slot name="head" />
   </head>
-  <body data-world={world}>
+  <body data-world={world} data-table-hint={t.tableHint}>
     <a class="skip-link" href="#main">{t.skip}</a>
     <Header />
+    {fr404 && <template data-nf-chrome><a class="skip-link" href="#main">{fr404.skip}</a><Header lang="fr" /></template>}
+    {fr404 && <script is:inline set:html={swap404(['.skip-link', '.site-header'])} />}
     <main id="main">
       <slot />
     </main>
     <Footer />
+    {fr404 && <template data-nf-chrome><Footer lang="fr" /></template>}
+    {fr404 && <script is:inline set:html={swap404(['.site-footer'])} />}
     {lang === 'fr' && <template data-load-failed><p class="field-warn" role="alert" data-load-failed-note>{t.loadFailed}</p></template>}
     <script src="../scripts/dated.ts"></script>
     <script src="../scripts/funnel.ts"></script>
     <script src="../scripts/analytics.ts"></script>
     <script src="../scripts/track.ts"></script>
+    <script src="../scripts/tables.ts"></script>
   </body>
 </html>

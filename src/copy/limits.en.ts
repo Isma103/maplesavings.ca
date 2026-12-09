@@ -52,7 +52,7 @@ export const en = {
   description: (x: X) => `RRSP limit: ${x.rrsp} for ${x.Y}, ${x.rrspNext} for ${x.N}. TFSA: ${x.tfsa} for ${x.Y}, ${x.tfsaNext} for ${x.N}. Plus the FHSA limits and the ${x.Y} deadlines.`,
   h1: (x: X) => `RRSP, TFSA and FHSA limits for ${x.Y} and ${x.N}`,
   eyebrow: 'Limits and deadlines',
-  callout: { title: 'Which account first?', body: 'Limits tell you the most you can put in. The plan on the home page tells you where your money does the most, from one sentence about you.', label: 'Make my plan' },
+  callout: { title: 'Which account first?', body: 'Limits tell you the most you can put in. The plan on the home page tells you where your money does the most, from one sentence about you.', label: 'Build my plan' },
   rrspNow: {
     before: (x: X) => `Deposits made from ${x.jan1Y} to ${x.rrspDue} that you haven’t already deducted on your ${x.prev} return can go on your ${x.Y} return, up to your deduction limit. Bank transfers take a few business days, so don’t leave it to the last day.`,
     after: (x: X) => `The deadline for the ${x.Y} tax year has passed. Deposits made now go on a later return, and any room you didn’t use carries forward with no time limit.`,

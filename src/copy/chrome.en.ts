@@ -13,6 +13,8 @@ export const en = {
     /** Shown at the top of a calculator whose words could not be fetched (src/scripts/lazy-words.ts). English pages
      *  never fetch words, so only the French one is rendered (in a <template>, src/layouts/Base.astro). */
     loadFailed: 'The calculator could not load. Reload the page to use it.',
+    /** Above a table wider than the screen, while it is (src/scripts/tables.ts). Its first column stays put. */
+    tableHint: 'Slide sideways to see every column',
   },
   header: {
     home: 'MapleSavings home',
@@ -44,7 +46,7 @@ export const en = {
     home: 'Home',
     guides: 'Guides',
     guide: 'Guide',
-    callout: { title: 'See what this means for you', body: 'One sentence about you, and the plan that follows: which account to use first and what it does to your tax.', label: 'Make my plan' },
+    callout: { title: 'See what this means for you', body: 'One sentence about you, and the plan that follows: which account to use first and what it does to your tax.', label: 'Build my plan' },
     /** Under the headline. `date` is already written out ("December 8, 2026"). */
     updated: (date: string) => `Updated ${date}.`,
     /** A guide's line goes on: "Figures checked against official sources." (the link goes to /methodology/). */

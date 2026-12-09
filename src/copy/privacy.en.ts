@@ -31,6 +31,8 @@ export const en = {
   short: 'The short version: what you type into a calculator stays on your device. There are no ads, no tracking pixels and no cookies of ours. We keep a record of how the pages are used that never holds your name, your IP address or anything you type. In normal use, Cloudflare, the network that delivers the site, sets no cookie either; it may set one security cookie only if its security systems ask your browser to pass a check.',
   /** Said right after the short version: the policy in the other language (Charter of the French Language). */
   alsoIn: (x: X) => `This policy is also available <a href="${x.other}" hreflang="fr-CA" data-lang-switch>in French</a>.`,
+  /** The name of the list of the page's sections, under the short version. */
+  toc: 'On this page',
   inputs: {
     h: 'Calculator inputs',
     p: 'Every calculation runs as JavaScript in your browser. Your income, contributions and other entries are never sent to our server or anyone else’s, and are never stored in cookies.',

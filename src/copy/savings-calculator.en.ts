@@ -217,8 +217,7 @@ export const en = {
       },
     },
     cta: {
-      /** The part of a button label that the narrowest phones hide (the disclosure beside it names Wealthsimple). */
-      at: ' at Wealthsimple',
+      /** Every label names Wealthsimple, at every width: it is one run of text that wraps as a centred block. */
       button: { any: 'Open a Wealthsimple account', tfsa: 'Open a TFSA at Wealthsimple', fhsa: 'Open an FHSA at Wealthsimple', rrsp: 'Open an RRSP at Wealthsimple' },
       /** Where the RRSP deduction is claimed; a Quebec resident claims it twice. `year` is left out when the return's year is open. */
       claim: (quebec: boolean, year?: number) => {

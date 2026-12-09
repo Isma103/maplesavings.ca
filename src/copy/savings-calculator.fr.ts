@@ -174,7 +174,6 @@ export const fr: Copy = {
       },
     },
     cta: {
-      at: ' chez Wealthsimple',
       button: { any: 'Ouvrir un compte Wealthsimple', tfsa: 'Ouvrir un CELI chez Wealthsimple', fhsa: 'Ouvrir un CELIAPP chez Wealthsimple', rrsp: 'Ouvrir un REER chez Wealthsimple' },
       claim: (quebec, year) => {
         const y = year ? ` de ${year}` : '';
@@ -218,7 +217,7 @@ export const fr: Copy = {
         bodyNoTax: (x) => `La date limite pour ${x.y} était le ${x.fhsaDue}. Ouvrir le compte fait quand même démarrer vos droits pour ${x.next}. À ce revenu, un dépôt ne fait économiser aucun impôt aux taux de ${x.y}, et une déduction que vous ne demandez pas maintenant peut être demandée une année suivante, quand elle fera économiser davantage.`,
       },
       fhsaThis: {
-        example: (x, amt, save) => `Exemple : ${amt} dans un CELIAPP au plus tard le ${x.fhsaDue} réduit l’impôt de ${x.y} d’environ ${save}`,
+        example: (x, amt, save) => `Exemple : ${amt} dans un CELIAPP d’ici le ${x.fhsaDue} réduit l’impôt de ${x.y} d’environ ${save}`,
         contribute: (x, save) => `Cotisez au plus tard le ${x.fhsaDay} pour économiser environ ${save} d’impôt`,
         open: (x, save) => `Ouvrez votre CELIAPP au plus tard le ${x.fhsaDay} pour économiser environ ${save} d’impôt`,
         noTax: (x) => `Ouvrez votre CELIAPP au plus tard le ${x.fhsaDay} pour faire démarrer vos droits`,
@@ -233,7 +232,7 @@ export const fr: Copy = {
         put: (amt) => `Cotisez ${amt} au moment qui vous convient`,
       },
       rrspThis: {
-        example: (x, amt, save) => `Exemple : ${amt} dans un REER au plus tard le ${x.rrspDue} réduit l’impôt de ${x.y} d’environ ${save}`,
+        example: (x, amt, save) => `Exemple : ${amt} dans un REER d’ici le ${x.rrspDue} réduit l’impôt de ${x.y} d’environ ${save}`,
         title: (x, save) => `Cotisez au plus tard le ${x.rrspDue} pour économiser environ ${save} d’impôt`,
         body: (x, left) => `${left} pour que vos cotisations comptent pour ${x.y}. Une cotisation versée dans les 60 premiers jours de ${x.next} réduit quand même votre impôt de ${x.y} ; en ouvrant le compte d’abord, vous laissez à votre virement le temps d’arriver.`,
         put: (x, amt) => `Cotisez ${amt} au plus tard le ${x.rrspDue}`,

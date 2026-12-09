@@ -1,7 +1,11 @@
 ---
 import Logo from './Logo.astro';
 import { calculators, provinceLinks, referralCopy, SITE, CURRENT_YEAR, YEARS, langOf, link, chromeCopy } from '../lib/chrome';
-const lang = langOf(Astro.url.pathname);
+interface Props {
+  /** Only the 404 page sets it, for its French footer (Base.astro); every other page takes its language from its URL. */
+  lang?: 'en' | 'fr';
+}
+const lang = Astro.props.lang ?? langOf(Astro.url.pathname);
 const t = chromeCopy(lang).footer;
 const L = (to: string) => link(lang, to);
 ---

@@ -8,6 +8,7 @@ export const fr: Copy = {
     org: 'Calculateurs d’impôt canadiens gratuits et guides en langage clair, vérifiés auprès de sources officielles.',
     ogAlt: 'MapleSavings : un plan d’épargne en une phrase et l’impôt qu’il peut faire économiser',
     loadFailed: 'Le calculateur n’a pas pu se charger. Rechargez la page pour l’utiliser.',
+    tableHint: 'Glissez de côté pour voir toutes les colonnes',
   },
   header: {
     home: 'Accueil de MapleSavings',

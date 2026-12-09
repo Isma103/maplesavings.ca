@@ -162,11 +162,11 @@ describe('English: every sentence of the script, as the old template wrote it', 
 
   it('the next step: titles, bodies, steps and buttons', () => {
     const c = s.cta;
-    const btn = (label: string) => label.replace(c.at, `<span class="cta-at">${c.at}</span>`);
-    expect(btn(c.button.fhsa)).toBe('Open an FHSA<span class="cta-at"> at Wealthsimple</span>');
-    expect(btn(c.button.rrsp)).toBe('Open an RRSP<span class="cta-at"> at Wealthsimple</span>');
-    expect(btn(c.button.tfsa)).toBe('Open a TFSA<span class="cta-at"> at Wealthsimple</span>');
-    expect(btn(c.button.any)).toBe('Open a Wealthsimple account');
+    // One run of text each (the script writes it with textContent), and every one names Wealthsimple
+    expect(c.button.fhsa).toBe('Open an FHSA at Wealthsimple');
+    expect(c.button.rrsp).toBe('Open an RRSP at Wealthsimple');
+    expect(c.button.tfsa).toBe('Open a TFSA at Wealthsimple');
+    expect(c.button.any).toBe('Open a Wealthsimple account');
     for (const qc of [true, false]) {
       const old = (y: string) => (qc ? `Claim it on line 20800 of your ${y}federal return and line 214 of your Québec return` : `Claim it on line 20800 of your ${y}return`);
       expect(c.claim(qc)).toBe(old(''));
@@ -367,7 +367,7 @@ describe('French: the same figures and the same structure', () => {
     }
     // The script's sentences: the same amounts, rates and dates
     const x = ctx(Fr);
-    expect(calcFr.script.cta.fhsaThis.example(x, Fr.money(8000), Fr.money(1776))).toBe(`Exemple${NBSP}: 8${NBSP}000${NBSP}$ dans un CELIAPP au plus tard le 31 décembre 2026 réduit l’impôt de 2026 d’environ 1${NBSP}776${NBSP}$`);
+    expect(calcFr.script.cta.fhsaThis.example(x, Fr.money(8000), Fr.money(1776))).toBe(`Exemple${NBSP}: 8${NBSP}000${NBSP}$ dans un CELIAPP d’ici le 31 décembre 2026 réduit l’impôt de 2026 d’environ 1${NBSP}776${NBSP}$`);
     expect(calcFr.script.cta.rrspThis.put(x, Fr.money(5000))).toBe(`Cotisez 5${NBSP}000${NBSP}$ au plus tard le 1er mars 2027`);
     expect(calcFr.script.rrspWarn({ deductible: Fr.money(3000), later: Fr.money(2000), year: 2026, buffer: Fr.money(2000), penalty: Fr.pct(0.01) })).toContain(`de plus de 2${NBSP}000${NBSP}$ est imposée à 1${NBSP}% par mois`);
     expect(calcFr.fields.fhsa.warn(fhsaFigures(Fr))).toBe(`Le maximum que vous pouvez verser dans un CELIAPP en une année est de 16${NBSP}000${NBSP}$ (8${NBSP}000${NBSP}$ plus jusqu’à 8${NBSP}000${NBSP}$ de droits reportés). Nous avons utilisé 16${NBSP}000${NBSP}$.`);

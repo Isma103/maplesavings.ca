@@ -16,7 +16,7 @@ export const fr: Copy = {
     : `Combien pouvez-vous cotiser à votre CELI ? Calculez vos droits pour ${x.year} depuis vos 18 ans, retraits passés compris. Vos chiffres restent sur votre appareil.`,
   name: 'Calculateur de droits CELI',
   chip: {
-    now: (x) => `Droits ${x.year} : ${x.limit}. Le 1er janvier : ${x.nextLimit} de plus`,
+    now: (x) => `Droits ${x.year} : ${x.limit}. Le 1er janvier : +${x.nextLimit}`,
     next: (x) => `${x.nextLimit} de nouveaux droits se sont ajoutés le 1er janvier ${x.next}`,
   },
   h1: 'Calculateur de droits CELI',

@@ -250,7 +250,7 @@ for (const [path, { html, ids }] of pages) {
 
   // Exactly one H1
   const h1s = (body.match(/<h1[\s>]/gi) || []).length;
-  // The 404 page says it in both languages, one block each, and shows one of them (src/scripts/not-found.ts)
+  // The 404 page says it in both languages, one block each, and shows one of them (src/pages/404.astro)
   const h1Expected = is404 ? Math.max(1, (body.match(/\sdata-not-found="/g) || []).length) : 1;
   if (h1s !== h1Expected) err(path, `expected ${h1Expected} <h1>, found ${h1s}`);
 

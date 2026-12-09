@@ -144,6 +144,9 @@ p { margin: 0; text-wrap: pretty; }
   display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
   min-height: 50px; padding: 0.75rem 1.5rem;
   font: 650 var(--fs-sm)/1.2 var(--font-sans); letter-spacing: -0.005em; text-decoration: none; text-align: center;
+  /* A label that needs two lines splits into two even lines ("Ouvrir un CELIAPP / chez Wealthsimple").
+     Keep each label one run of text: a second element inside would be a second flex item, side by side. */
+  text-wrap: balance;
   color: var(--btn-ink); background: var(--btn-bg); border: 1.5px solid var(--btn-line); border-radius: 999px;
   cursor: pointer; transition: transform 180ms var(--ease-out), background-color 160ms var(--ease), box-shadow 180ms var(--ease), color 160ms var(--ease);
 }
@@ -226,18 +229,31 @@ html:lang(fr) .money-input .input { padding-left: 0.95rem; padding-right: 1.8rem
 .switch input:checked::after { transform: translateX(18px); }
 
 /* Tables */
-/* A table wider than its box scrolls inside it. A soft shadow on the side that has more shows there is more:
-   the two `local` layers scroll with the content and cover the two fixed shadows at either end
-   (no shadow when nothing is hidden). Opaque cells (the header row) hide it; the body rows show it. */
+/* A table wider than its box scrolls inside it (every .table-wrap is a labelled region you can focus), the
+   same way on every page and in both languages. Its first column stays put, so each row keeps its label
+   while the other columns slide under it. A soft shadow on the side that has more shows there is more:
+   the two `local` layers scroll with the content and cover the two fixed shadows at either end (no shadow
+   when nothing is hidden). src/scripts/tables.ts makes it plain (post-deploy review F3, F4): a line above
+   the table while it is wider than its box, a fade on the edge that has more (data-overflow), and a shadow on
+   the first column once the rest has slid under it. A focused table drops the fade, so its ring shows whole. */
 .table-wrap {
   background:
     linear-gradient(to right, var(--card) 30%, rgb(255 255 255 / 0)) left center / 2.5rem 100% no-repeat local,
     linear-gradient(to left, var(--card) 30%, rgb(255 255 255 / 0)) right center / 2.5rem 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, rgb(28 23 19 / 0.2), rgb(28 23 19 / 0)) left center / 0.85rem 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, rgb(28 23 19 / 0.2), rgb(28 23 19 / 0)) right center / 0.85rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 0 50%, rgb(28 23 19 / 0.28), rgb(28 23 19 / 0)) left center / 1.25rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(28 23 19 / 0.28), rgb(28 23 19 / 0)) right center / 1.25rem 100% no-repeat scroll,
     var(--card);
 }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--r-md); }
+.table-wrap :is(th, td):first-child { position: sticky; left: 0; z-index: 1; }
+.table-wrap td:first-child { background: var(--card); }
+.table-wrap[data-overflow~='left'] :is(th, td):first-child { box-shadow: 10px 0 12px -10px rgb(28 23 19 / 0.4); }
+.table-wrap[data-overflow~='right'] { -webkit-mask-image: linear-gradient(to left, rgb(0 0 0 / 0.12), #000 3.5rem); mask-image: linear-gradient(to left, rgb(0 0 0 / 0.12), #000 3.5rem); }
+.table-wrap:focus-visible { -webkit-mask-image: none; mask-image: none; }
+.table-hint { margin: 0 0 var(--s2); font-size: var(--fs-xs); font-weight: 600; line-height: 1.4; color: var(--ink-3); }
+.table-hint::after { content: '\00a0→'; }
+.prose .table-hint { margin-top: 1.5em; }
+.table-hint:not([hidden]) + .table-wrap, .prose .table-hint:not([hidden]) + .table-wrap { margin-top: 0; }
 /* Tabular figures only where figures line up (right-aligned columns): on words, Inter's tabular forms
    space out hyphens ("Take - home", "Tax - free"). */
 table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
@@ -259,12 +275,22 @@ td.r, th.r { text-align: right; }
 .prose strong { color: var(--ink); }
 .prose a { color: var(--maple-ink); }
 .prose .table-wrap { margin-block: 1.5em; }
+/* A long list item's other sentences, one a line (the privacy pages) */
+.prose ul.sub { margin-top: 0.45em; }
+/* The sections of a long page, under its short version (the privacy pages) */
+.prose .toc ul { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+.prose .toc li + li { margin-top: 0; }
+.prose .toc a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.35rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; line-height: 1.3; text-decoration: none; }
+.prose .toc a:hover { border-color: var(--ink); color: var(--ink); }
 .prose blockquote { margin: 1.5em 0; padding: 1rem 1.25rem; border-left: 3px solid var(--maple); background: var(--card); border-radius: 0 var(--r-sm) var(--r-sm) 0; color: var(--ink); }
 
 /* Chips and badges */
 .chip { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.3rem 0.75rem; border-radius: 99px; font-size: var(--fs-xs); font-weight: 700; background: var(--paper-sunk); color: var(--ink-2); }
 .chip-maple { background: var(--maple-tint); color: var(--maple-ink); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+/* A chip whose words need two lines (a 320px phone) keeps its dot beside the first line, not between the two */
+.chip:has(> .dot) { align-items: flex-start; }
+.chip > .dot { flex: none; margin-top: 0.49em; margin-top: calc((1lh - 8px) / 2); }
 
 /* Grid helpers */
 .grid { display: grid; gap: var(--s5); }
@@ -314,6 +340,12 @@ h1 em, h2 em { font-style: normal; color: var(--maple); }
 /* Safety net: a bare table in long-form content scrolls inside itself instead of widening the page */
 .prose > table { display: block; overflow-x: auto; max-width: 100%; }
 .prose td, .prose th { white-space: normal; min-width: 7rem; vertical-align: top; }
+/* A phone: a comparison of two or three columns fits the screen when it can (the French RRSP-vs-FHSA table was
+   43px too wide); a wider one slides, as above */
+@media (max-width: 600px) {
+  .prose .table-wrap :is(th, td) { min-width: 6rem; padding: 0.7rem 0.65rem; }
+  .prose .table-wrap th { letter-spacing: 0.03em; }
+}
 
 /* Mobile results bar (see src/scripts/peek.ts) */
 .peek-bar { display: none; }
@@ -422,6 +454,11 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 }
 /* Two short answers that belong together (province and tax year) stay side by side at every width */
 .tool-row-fixed { grid-template-columns: minmax(0, 1fr) 7.5rem; }
+/* Their labels start on one line and their fields end on one, when a label needs two lines (« Année d’imposition ») */
+.tool-row-fixed { align-items: stretch; }
+.tool-row-fixed > .field { grid-template-rows: 1fr auto; }
+/* Where there is room, the French year's label holds on one line */
+@media (min-width: 421px) { html:lang(fr) .tool-row-fixed { grid-template-columns: minmax(0, 1fr) 10rem; } }
 @media (max-width: 420px) { .tool-row:not(.tool-row-fixed) { grid-template-columns: minmax(0, 1fr); } }
 
 /* The night panel: where a result is written out. Inside it the ordinary tokens mean their night
@@ -477,7 +514,8 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 @media (max-width: 480px) { .sum-row::after { border-bottom-color: transparent; } .sum-row { grid-template-columns: minmax(0, max-content) minmax(0.75rem, 1fr) auto; } }
 
 .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--s2) var(--s4); margin: 0; }
-.pairs div { padding: 0.65rem 0; border-top: 1px solid var(--line); display: grid; gap: 1px; }
+/* A name that needs two lines (« Aux deux semaines ») keeps its figure on the same line as its neighbours' */
+.pairs div { padding: 0.65rem 0; border-top: 1px solid var(--line); display: grid; gap: 1px; align-content: space-between; }
 .pairs dt { font-size: var(--fs-xs); color: var(--ink-2); font-weight: 600; }
 .pairs dd { margin: 0; font-weight: 750; font-size: 1.1rem; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
 /* What a deposit really costs: your share, and the share that comes back as lower tax (night panels) */

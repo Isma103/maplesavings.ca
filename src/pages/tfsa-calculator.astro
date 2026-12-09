@@ -271,8 +271,14 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
   .limits-next { margin-top: clamp(3rem, 2rem + 4vw, 5.5rem); }
   .limits-table { display: grid; gap: var(--s3); }
   /* Year of birth reads as the row's name, in the body's type rather than the small capitals of a column head */
-  .by-birth tbody th { text-transform: none; letter-spacing: normal; font-size: inherit; font-weight: 600; color: var(--ink); background: none; }
+  .by-birth tbody th { text-transform: none; letter-spacing: normal; font-size: inherit; font-weight: 600; color: var(--ink); background: var(--card); } /* opaque: the column stays put while the rest slides under it */
   /* "Room for 2027" / « Droits pour 2027 » may wrap on a phone rather than push a column off the screen */
   .by-birth thead th { white-space: normal; }
   @media (max-width: 860px) { .limits { grid-template-columns: minmax(0, 1fr); } .limits .sec-head { position: static; } }
+  /* French: « Depuis avant vos 18 ans » is wider than the row's second column, which showed "Depuis avant vo…"
+     beside the result on a laptop. Where the form is too narrow for both questions side by side, they stack. */
+  [data-tfsa] .tool-in { container-type: inline-size; }
+  @container (max-width: 38rem) { :global(html:lang(fr)) [data-tfsa] .tool-row { grid-template-columns: minmax(0, 1fr); } }
+  /* A 320px phone: a little less padding, so the whole choice still shows */
+  @media (max-width: 359px) { :global(html:lang(fr)) #x-since { padding-inline: 0.75rem 2.1rem; background-position: right 0.75rem center; } }
 </style>
