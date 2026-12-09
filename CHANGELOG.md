@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 2026-12-09: v14.2: search season, wave 3, in both languages (f61f326, 7cef4b8, 982f480, 3f21b15 and the year-rollover commit; not pushed)
+## 2026-12-09: v14.2: search season, wave 3, in both languages (f61f326, 7cef4b8, 982f480, 3f21b15 and bb647b6; not pushed)
 - **The 2027 tax brackets:** /blog/tax-brackets-canada-2027/ and /fr/guides/paliers-imposition-canada-2027/ give the federal and twelve provincial and territorial 2027 brackets and basic personal amounts the CRA has published, each beside 2026 with the change, each with its source and check date; Quebec says it has not published yet and links Revenu Québec. The 2026 guide links to it.
 - **"When will I get my refund?":** the refund estimator now answers in the CRA's and Revenu Québec's own terms: 2 weeks for a return filed online by the due date (16 for non-residents), 14 days online and 28 by mail in Quebec, and why a refund can take longer. The old answer tied the 2 weeks to direct deposit; the CRA does not.
 - **Steadier answers:** typing the first figure no longer makes the answer jump; province names with a hyphen never break at it; the French footer reads in one column on the smallest phones; the deadline table's day names sit above their dates; total rows keep their background; the take-home table explains its abbreviations on phones.

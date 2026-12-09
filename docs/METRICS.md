@@ -75,6 +75,18 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - On an iPhone 13 profile (WebKit, 390x664), after the phone bar's "Next step" jump on /rrsp-calculator/: the button sits at 571 to 627px of 664 (production, 5179ab6). With the full terms above the button it sat at 749 to 805, off the screen (local build, the first version of the change).
 - Cookies on production after the owner switched Bot Fight Mode off (dashboard read at about 20:15): `cf_clearance` in Chromium and WebKit at about 20:00; at about 20:50, none in a nine-page Chromium visit, `cf_clearance` in a WebKit iPhone-profile visit; Cloudflare's script found by curl in the home page's HTML only.
 
+## v14.2, 2026-12-09: search season, wave 3 (before: 237c441, production; after: bb647b6, local build, not pushed)
+| Measure | Before | After | Source |
+|---|---|---|---|
+| Pages built / sitemap URLs | 75 / 74 | 77 / 76 (38 French pages, plus the bilingual 404) | check-dist |
+| Unit tests | 650 (44 files) | 677 (46 files; typecheck clean) | `npm run verify` |
+| check-dist | 0 errors, 0 warnings | 0 errors, 0 warnings; new: every `[data-dated]` element (74) read on 7 days | `npm run verify` |
+| Browser tests, the full suite alone | 728: 702 passed, 26 skipped | 802: 771 passed, 26 skipped, 5 failed (40.6 min, about 2.5 times v14.1's 16.4 min on the same machine) | `npm run build && E2E_PORT=4335 npx playwright test --workers=2` |
+| The 5 failures, run again alone | | 3 passed (2 local-server `ECONNRESET`, 1 page that ended with the server); the tracker test's "same picture" (`e2e/track.spec.ts:563`, desktop) failed again on other pages | the same command, those two tests |
+| `track.spec.ts:563`, desktop only, 7 groups | 237c441: passed twice | bb647b6: failed 2 of 2 (`/fr/`, `/fr/manitoba/`); f61f326 and 982f480 passed once each; 3f21b15 failed once (`/fr/nouvelle-ecosse/`), on a page byte-identical in 982f480 and 3f21b15 (and every script it loads) | `E2E_PORT=4336 npx playwright test e2e/track.spec.ts:563 --project=desktop --workers=2` against each commit's build |
+| What differs when it fails | | with the tracker's script blocked, one page renders 1 RGB unit differently along a 2-pixel column of a calculator input's right border (`/fr/manitoba/`: x 645 to 646, y 599 to 638 of 1440 x 8896); the three blocked loads match each other, the six with the tracker on or its endpoint blocked match each other; the tracker writes nothing to the page | screenshots saved by a temporary copy of the test (not committed) |
+| HTML of the new guides (with the inlined CSS) | | /blog/tax-brackets-canada-2027/ 118.2 KB, /fr/guides/paliers-imposition-canada-2027/ 124.2 KB | `wc -c` on dist |
+
 ## v14.1, 2026-12-09: search season, wave 2 (before: 203a889, production; after: the review-fix commit on top of ca37330, local build, not pushed)
 | Measure | Before | After | Source |
 |---|---|---|---|
