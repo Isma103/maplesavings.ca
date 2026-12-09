@@ -88,7 +88,8 @@ const provinces: readonly Province[] = lang === 'fr' ? [...PROVINCES].sort((a, b
 )}
 {name === 'withheld' && (
   <div class="field">
-    <label class="field-label" for="c-withheld">{t.withheld.label} <span class="field-hint">{t.withheld.hint}</span></label>
+    {/* A Quebec employee's Quebec tax is on the RL-1 (audit D15): the script shows the hint for the province picked */}
+    <label class="field-label" for="c-withheld">{t.withheld.label} <span class="field-hint" data-withheld-hint="other" hidden={province === 'QC'}>{t.withheld.hint}</span><span class="field-hint" data-withheld-hint="qc" hidden={province !== 'QC'}>{t.withheld.hintQc}</span></label>
     <div class="money-input"><input class="input" id="c-withheld" name="withheld" inputmode="numeric" autocomplete="off" placeholder={t.withheld.placeholder} /></div>
   </div>
 )}

@@ -28,4 +28,7 @@ export const fr: Copy = {
   added: 'Ce que vous avez ajouté',
   growth: 'Croissance',
   bar: (year, balance) => `Année ${year} : ${balance}`,
+  rateValue: (pct) => `${pct} par année`,
+  yearsValue: (n) => ans(n),
+  say: (label, value, more) => `${label} : ${value}.${more ? ` ${more}` : ''}`,
 };

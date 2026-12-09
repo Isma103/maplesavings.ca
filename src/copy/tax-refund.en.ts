@@ -43,7 +43,7 @@ export const en = {
     withheld: 'Tax already taken off',
     withheldHint: 'T4 box 22, other slips; in Quebec, add RL-1 box E',
     withheldPh: (x: X) => `For example ${x.exampleWithheld}`,
-    noT4: 'No T4 yet? Your last pay stub of the year shows year-to-date gross pay and income tax deducted, which are usually close to T4 boxes 14 and 22. In Quebec, add the federal and Quebec income tax lines. Use your T4 when it arrives.',
+    noT4: 'Your T4 (and, in Quebec, your RL-1) is the tax slip your employer gives you by the end of February. No T4 yet? Your last pay stub of the year shows year-to-date gross pay and income tax deducted, which are usually close to T4 boxes 14 and 22. In Quebec, add the federal and Quebec income tax lines. Use your slips when they arrive.',
     // Named after what people recognise on their slips; the hint says what is inside while the fold is closed
     groups: {
       income: { title: 'Other income', hint: 'side work, pension, benefits, investments' },
@@ -62,7 +62,7 @@ export const en = {
       rrsp: { label: 'RRSP contributions', hint: 'up to your deduction limit' },
       fhsa: { label: 'FHSA contributions', hint: 'deposits you made, not transfers from an RRSP' },
       otherDeductions: { label: 'Union dues, child care and moving expenses', hint: '' },
-      tuition: { label: 'Tuition fees', hint: 'T2202' },
+      tuition: { label: 'Tuition fees', hint: 'T2202, the tuition slip your school gives you by the end of February' },
       medical: { label: 'Medical expenses', hint: 'for you and your family' },
       donations: { label: 'Charitable donations', hint: '' },
     } satisfies Record<FieldId, { label: string; hint: string }>,
@@ -86,7 +86,7 @@ export const en = {
     se: 'CPP/QPP on self-employment',
     avg: 'Share of your income that goes to income tax',
     marg: 'Tax on your next dollar (marginal rate)',
-    fine: (x: X) => `An estimate for one person filing alone, from CRA and Revenu Québec rates checked ${x.ratesChecked}. Your numbers stay on this device.`,
+    fine: (x: X) => `An estimate for one person, with no spouse or dependants taken into account, from CRA and Revenu Québec rates checked ${x.ratesChecked}. Your CRA assessment may differ. Your numbers stay on this device.`,
     fineLink: 'What’s included, and what isn’t',
   },
   next: {
@@ -100,7 +100,7 @@ export const en = {
     { q: 'How is my tax refund calculated?', a: '<p>Your refund is the income tax already deducted from your pay or pension (box 22 of your T4 and similar boxes) minus the tax you actually owe for the year. If more was withheld than you owe, you get the difference back; if less, you have a balance owing. Self-employed people owe CPP or QPP on their earnings as well.</p>' },
     { q: `When will I get my ${x.year} refund?`, a: `<p>The CRA usually issues a refund within about two weeks of an electronic return filed with direct deposit, and later for paper returns. The ${x.year} return is due ${x.due}, or ${x.dueSelfEmployed} if you or your spouse are self-employed (any balance owing is still due ${x.dueDay}).</p>` },
     { q: 'Why is my refund smaller than my RRSP saving?', a: `<p>The RRSP lowers the tax you owe. Your refund also depends on how much your employer withheld. If too little was withheld during the year, part of the RRSP saving goes toward covering that shortfall. <a href="${x.L('/blog/rrsp-tax-refund/')}">How much an RRSP deposit saves, by income</a>.</p>` },
-    { q: 'What does this estimator leave out?', a: '<p>Spousal and dependant credits, the GST/HST credit, the Canada workers benefit (which adds to a refund for workers with a low income) and other benefits, the repayment of Old Age Security or EI benefits at higher incomes, most provincial-only credits, foreign tax credits, non-eligible dividends, the alternative minimum tax and QPIP premiums on self-employment income in Quebec. Provincial age, pension, disability and medical credits are approximated with the federal amounts. Use it as a close estimate, then confirm with your return.</p>' },
+    { q: 'What does this estimator leave out?', a: '<p>Spousal and dependant credits, the GST/HST credit, the Canada workers benefit (which adds to a refund for workers with a low income) and other benefits, the repayment of Old Age Security or EI benefits at higher incomes, most provincial-only credits, foreign tax credits, non-eligible dividends, the alternative minimum tax and QPIP premiums on self-employment income in Quebec. It also leaves out the low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick. Provincial age, pension, disability and medical credits are estimated using the federal amounts. Use it as a close estimate, then confirm with your return.</p>' },
   ],
   /** Where to go next, beside the questions. Keys are English paths. */
   more: [
@@ -111,8 +111,8 @@ export const en = {
     { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' },
   ],
   cta: {
-    title: 'Turn next year’s refund into a bigger one',
-    body: 'RRSP and FHSA contributions are the most common way to cut your tax bill. Opening the account comes first.',
+    title: 'Lower the tax on your next return',
+    body: 'RRSP and FHSA deposits are deductions: if you have the room, they lower the tax you owe for the year, which shows up as a bigger refund or a smaller balance owing. Opening the account comes first.',
   },
 };
 
@@ -142,6 +142,10 @@ export const enScript = {
   result: { owing: 'Balance owing', refund: 'Refund' },
   /** The provincial row's name: `name` is the province's English name. */
   provName: (_code: Province, name: string) => name,
+  /** Said once by screen readers, a moment after the last change: the headline label, then the amount. */
+  announce: (label: string, amount: string) => `${label}: ${amount}.`,
+  /** Under the answer in Newfoundland and Labrador, Nova Scotia and New Brunswick at a low income (src/lib/low-income-note.ts). */
+  lowIncome: (_code: Province, name: string) => `If your income is low, ${name}’s low-income tax reduction can lower your provincial tax further, sometimes to zero. This estimate leaves it out.`,
 };
 
 export type ScriptCopy = typeof enScript;

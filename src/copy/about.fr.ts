@@ -13,20 +13,20 @@ export const fr: Copy = {
   intro: (x) => `MapleSavings est un ensemble de calculateurs d’impôt canadiens gratuits. Tout est parti d’une question à laquelle bien des gens ne savent pas répondre avant de cotiser : <strong>combien d’impôt mon REER ou mon CELIAPP va-t-il vraiment me faire économiser ?</strong> Le site couvre maintenant le salaire net, les remboursements, le gain en capital, la croissance des placements et les ${x.provinces} provinces et territoires.`,
   who: {
     h: 'Qui s’en occupe',
-    p: (x) => `MapleSavings est conçu et géré par une seule personne, Ismail, étudiant en comptabilité au Québec. Ismail n’est pas conseiller financier et n’est inscrit auprès d’aucun organisme de réglementation des valeurs mobilières. Chaque chiffre est vérifié auprès de l’ARC et de Revenu Québec, comme expliqué plus bas, et les corrections sont les bienvenues à ${mail(x)}.`,
+    p: (x) => `MapleSavings est conçu et géré par une seule personne, Ismail, étudiant en comptabilité au Québec. Ismail n’est pas conseiller financier et n’est inscrit auprès d’aucun organisme de réglementation des valeurs mobilières. Chaque chiffre est vérifié auprès de sources officielles (l’ARC, Revenu Québec et les gouvernements provinciaux), comme expliqué plus bas, et les corrections sont les bienvenues à ${mail(x)}.`,
   },
   values: {
     h: 'Ce qui compte pour nous',
     items: (x) => [
-      `<strong>L’exactitude.</strong> Chaque taux vient de l’ARC ou de Revenu Québec, et le moteur de calcul est testé avec des scénarios calculés à la main à chaque modification. Voyez <a href="${x.L('/methodology/')}">notre méthode de calcul</a>.`,
+      `<strong>L’exactitude.</strong> Chaque taux vient d’une source officielle (l’ARC, Revenu Québec, le ministère des Finances du Canada ou un gouvernement provincial), et le moteur de calcul est testé avec des scénarios calculés à la main à chaque modification. Voyez <a href="${x.L('/methodology/')}">notre méthode de calcul</a>.`,
       `<strong>La confidentialité.</strong> Les calculateurs fonctionnent dans votre navigateur. Nous ne recevons jamais ce que vous tapez. Consultez notre <a href="${x.L('/privacy/')}">politique de confidentialité</a>.`,
-      `<strong>L’honnêteté au sujet de l’argent.</strong> Nous recevons une prime de parrainage quand quelqu’un ouvre un compte Wealthsimple par notre lien. Elle ne change jamais un calcul, et vous n’avez jamais besoin d’un compte pour utiliser le site. Consultez la <a href="${x.L('/disclosure/')}">divulgation</a>.`,
+      `<strong>L’honnêteté au sujet de l’argent.</strong> Nous recevons une prime de parrainage quand quelqu’un ouvre et approvisionne un compte Wealthsimple par notre lien. Elle ne change jamais un calcul, et vous n’avez jamais besoin d’un compte pour utiliser le site. Consultez la <a href="${x.L('/disclosure/')}">divulgation</a>.`,
     ],
   },
   checks: {
     h: 'Comment nous vérifions les chiffres',
     items: (x) => [
-      `<strong>Des sources officielles seulement.</strong> Les paliers d’imposition, les crédits, le RPC, le RRQ, l’assurance-emploi et les plafonds des comptes viennent de l’ARC, de Revenu Québec, du ministère des Finances du Canada et des ministères des Finances des provinces. Nous notons d’où vient chaque chiffre et quand il a été vérifié pour la dernière fois. Les taux ont été vérifiés pour la dernière fois le ${x.ratesChecked}.`,
+      `<strong>Des sources officielles seulement.</strong> Les paliers d’imposition, les crédits, le RPC, le RRQ, l’assurance-emploi et les plafonds des comptes viennent de l’ARC, de Revenu Québec, du ministère des Finances du Canada et des gouvernements provinciaux (les paliers du Manitoba, par exemple, viennent de sa Loi de l’impôt sur le revenu). La <a href="${x.L('/methodology/')}#sources">page Méthodologie</a> donne le lien vers chaque source. Nous notons d’où vient chaque chiffre et quand il a été vérifié pour la dernière fois. Les taux ont été vérifiés pour la dernière fois le ${x.ratesChecked}.`,
       '<strong>Un seul moteur de calcul.</strong> Chaque calculateur, chaque page de province et chaque tableau des guides utilise le même moteur : une correction s’applique donc à toutes les pages à la fois.',
       `<strong>Vérifié avant chaque mise à jour.</strong> Plus de ${x.checks} vérifications automatiques ont lieu avant qu’une modification soit mise en ligne, dont des scénarios fiscaux calculés à la main, les règles des droits de cotisation au REER et au CELI et des droits de participation au CELIAPP, et chaque exemple chiffré des guides. Si une seule échoue, la mise à jour n’est pas mise en ligne.`,
       `<strong>Daté.</strong> Chaque guide indique la date de sa dernière mise à jour. Nous passons à chaque nouvelle année d’imposition dès que ses taux sont publiés, et nous ajoutons les nouveaux plafonds dès que l’ARC les annonce. Les plafonds ${x.nextYear} du CELI et du REER ont été ajoutés le ${x.limitsAdded}.`,

@@ -10,6 +10,8 @@ interface Props { title: string; button: string; more?: { href: string; label: s
 const { title, button, more, startHidden = false, guide = false } = Astro.props;
 const lang = langOf(Astro.url.pathname);
 const t = chromeCopy(lang).nextStep;
+/** Said by screen readers inside the button: it opens Wealthsimple in a new tab. */
+const newTab = chromeCopy(lang).cta.newTab;
 const ref = referralCopy(lang);
 ---
 <aside class:list={['next-step', { 'in-guide': guide }]} id="next-step" data-next-step hidden={startHidden} aria-labelledby="next-step-title">
@@ -21,7 +23,7 @@ const ref = referralCopy(lang);
   </div>
   <div class="next-side">
     <p class="small">{ref.before}</p>
-    <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement={guide ? 'guide_body' : 'result_panel'}>{button}</a>
+    <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement={guide ? 'guide_body' : 'result_panel'}>{button}<span class="visually-hidden">{newTab}</span></a>
     <p class="small">{ref.lead} {t.sameRules} <a href={link(lang, '/disclosure/')}>{t.howReferral}</a></p>
     <ReferralCode />
     <WealthsimpleQuestions />

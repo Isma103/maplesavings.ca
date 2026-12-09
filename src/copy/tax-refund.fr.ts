@@ -23,7 +23,7 @@ export const fr: Copy = {
     withheld: 'Impôt déjà retenu',
     withheldHint: 'case 22 du feuillet T4 et autres feuillets ; au Québec, ajoutez la case E du relevé 1',
     withheldPh: (x: X) => `Par exemple ${x.exampleWithheld}`,
-    noT4: 'Pas encore de feuillet T4 ? Votre dernier talon de paie de l’année indique le salaire brut et l’impôt retenu depuis le début de l’année, qui sont habituellement proches des cases 14 et 22 du feuillet T4. Au Québec, additionnez les lignes de l’impôt fédéral et de l’impôt du Québec. Utilisez votre feuillet T4 dès que vous le recevez.',
+    noT4: 'Le feuillet T4 (et, au Québec, le relevé 1) est le document que votre employeur vous remet au plus tard à la fin de février. Pas encore de feuillet T4 ? Votre dernier talon de paie de l’année indique le salaire brut et l’impôt retenu depuis le début de l’année, qui sont habituellement proches des cases 14 et 22 du feuillet T4. Au Québec, additionnez les lignes de l’impôt fédéral et de l’impôt du Québec. Utilisez vos feuillets dès que vous les recevez.',
     groups: {
       income: { title: 'Autres revenus', hint: 'travail autonome, pension, prestations, placements' },
       deductions: { title: 'REER, CELIAPP et autres déductions', hint: '' },
@@ -41,7 +41,7 @@ export const fr: Copy = {
       rrsp: { label: 'Cotisations à un REER', hint: 'jusqu’à votre maximum déductible' },
       fhsa: { label: 'Cotisations à un CELIAPP', hint: 'les sommes que vous avez versées, pas les transferts d’un REER' },
       otherDeductions: { label: 'Cotisations syndicales, frais de garde d’enfants et frais de déménagement', hint: '' },
-      tuition: { label: 'Frais de scolarité', hint: 'formulaire T2202' },
+      tuition: { label: 'Frais de scolarité', hint: 'formulaire T2202, que votre établissement d’enseignement vous remet au plus tard à la fin de février' },
       medical: { label: 'Frais médicaux', hint: 'pour vous et votre famille' },
       donations: { label: 'Dons de bienfaisance', hint: '' },
     },
@@ -63,7 +63,7 @@ export const fr: Copy = {
     se: 'RPC ou RRQ sur le travail autonome',
     avg: 'Part de votre revenu qui va à l’impôt',
     marg: 'Impôt sur votre prochain dollar (taux marginal)',
-    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Calcul fait pour la déclaration d’une seule personne, avec les taux de l’ARC et de Revenu Québec vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
+    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Calcul fait pour une seule personne, sans tenir compte d’un conjoint ni de personnes à charge, avec les taux de l’ARC et de Revenu Québec vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
     fineLink: 'Ce qui est inclus, et ce qui ne l’est pas',
   },
   next: {
@@ -77,7 +77,7 @@ export const fr: Copy = {
     { q: 'Comment mon remboursement d’impôt est-il calculé ?', a: '<p>Votre remboursement est l’impôt déjà retenu sur votre paie ou votre pension (case 22 de votre feuillet T4 et cases semblables) moins l’impôt que vous devez réellement pour l’année. Si on a retenu plus que ce que vous devez, on vous rembourse la différence ; sinon, vous avez un solde à payer. Les travailleurs autonomes doivent aussi payer des cotisations au RPC ou au RRQ sur leurs gains.</p>' },
     { q: `Quand vais-je recevoir mon remboursement de ${x.year} ?`, a: `<p>L’ARC verse généralement un remboursement environ deux semaines après une déclaration transmise par voie électronique avec le dépôt direct, et plus tard pour une déclaration papier. La déclaration de ${x.year} doit être produite au plus tard le ${x.due}, ou le ${x.dueSelfEmployed} si vous ou votre époux ou conjoint de fait êtes travailleur autonome (tout solde à payer doit quand même être réglé au plus tard le ${x.dueDay}).</p>` },
     { q: 'Pourquoi mon remboursement est-il plus petit que l’économie d’impôt de mon REER ?', a: `<p>Le REER réduit l’impôt que vous devez. Votre remboursement dépend aussi de ce que votre employeur a retenu. Si on a retenu trop peu pendant l’année, une partie de l’économie d’impôt du REER sert à combler ce manque. <a href="${x.L('/blog/rrsp-tax-refund/')}">Ce qu’une cotisation REER fait économiser, selon le revenu</a>.</p>` },
-    { q: 'Qu’est-ce que cet estimateur ne prend pas en compte ?', a: '<p>Les crédits pour époux ou conjoint de fait et pour personnes à charge, le crédit pour la TPS/TVH, l’Allocation canadienne pour les travailleurs (qui augmente le remboursement des travailleurs à faible revenu) et d’autres prestations, le remboursement des prestations de la Sécurité de la vieillesse ou de l’assurance-emploi exigé aux revenus plus élevés, la plupart des crédits propres à une province, les crédits pour impôt étranger, les dividendes non déterminés, l’impôt minimum de remplacement et les cotisations au RQAP sur le revenu de travail autonome au Québec. Les crédits provinciaux pour âge, pour revenu de pension, pour personnes handicapées et pour frais médicaux sont estimés avec les montants fédéraux. Servez-vous-en comme d’une estimation proche de la réalité, puis confirmez avec votre déclaration de revenus.</p>' },
+    { q: 'Qu’est-ce que cet estimateur ne prend pas en compte ?', a: '<p>Les crédits pour époux ou conjoint de fait et pour personnes à charge, le crédit pour la TPS/TVH, l’Allocation canadienne pour les travailleurs (qui augmente le remboursement des travailleurs à faible revenu) et d’autres prestations, le remboursement des prestations de la Sécurité de la vieillesse ou de l’assurance-emploi exigé aux revenus plus élevés, la plupart des crédits propres à une province, les crédits pour impôt étranger, les dividendes non déterminés, l’impôt minimum de remplacement et les cotisations au RQAP sur le revenu de travail autonome au Québec. Il ne tient pas compte non plus des réductions d’impôt pour les personnes à faible revenu de Terre-Neuve-et-Labrador, de la Nouvelle-Écosse et du Nouveau-Brunswick. Les crédits provinciaux pour âge, pour revenu de pension, pour personnes handicapées et pour frais médicaux sont estimés avec les montants fédéraux. Servez-vous-en comme d’une estimation proche de la réalité, puis confirmez avec votre déclaration de revenus.</p>' },
   ],
   more: [
     { href: '/rrsp-calculator/', label: 'Calculateur de REER' },
@@ -87,8 +87,8 @@ export const fr: Copy = {
     { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'Plafonds et dates limites du REER, du CELI et du CELIAPP' },
   ],
   cta: {
-    title: 'Faites grossir votre remboursement de l’an prochain',
-    body: 'Les cotisations à un REER ou à un CELIAPP sont le moyen le plus courant de réduire votre impôt. La première étape : ouvrir le compte.',
+    title: 'Réduisez l’impôt de votre prochaine déclaration',
+    body: 'Les cotisations à un REER ou à un CELIAPP sont des déductions : si vous avez les droits nécessaires, elles réduisent l’impôt que vous devez pour l’année, ce qui donne un remboursement plus élevé ou un solde à payer moins élevé. La première étape : ouvrir le compte.',
   },
 };
 
@@ -107,4 +107,6 @@ export const frScript: ScriptCopy = {
   },
   result: { owing: 'Solde à payer', refund: 'Remboursement' },
   provName: (code) => PROVINCE_OF[code],
+  announce: (label, amount) => `${label} : ${amount}.`,
+  lowIncome: (code) => `Si votre revenu est faible, la réduction d’impôt pour les personnes à faible revenu ${PROVINCE_OF[code]} peut diminuer encore votre impôt provincial, parfois jusqu’à zéro. Cette estimation n’en tient pas compte.`,
 };

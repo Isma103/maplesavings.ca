@@ -21,18 +21,25 @@ export const en = {
     title: 'Canadian Tax and Savings Guides',
     description: 'Plain-language guides for Canadians: RRSP, TFSA and FHSA limits and deadlines, tax brackets, marginal rates and how to lower your tax bill.',
     h1: 'Canadian tax, explained plainly',
-    lede: (year: number) => `Short, accurate guides for the ${year} tax year. Every figure comes from the CRA or Revenu Québec, and every example from the same engine that runs our calculators.`,
+    lede: (year: number) => `Short guides for the ${year} tax year. Every rate and limit comes from an official source (the CRA, Revenu Québec or a provincial government), and every example from the same engine that runs our calculators.`,
+    /** The beginner path, read in order, then the reference pages (audit 2026-12-08, F19). */
+    startH: 'Start here',
+    startLede: 'New to the RRSP, TFSA and FHSA? These explain the basics, in this order.',
+    restH: 'Dates, limits and brackets',
     /** Under each guide. `date` is already written out. */
     updated: (date: string) => `Updated ${date}`,
-    guides: (x: X): GuideEntry[] => [
-      { href: '/blog/rrsp-deadline/', title: 'The RRSP deadline, explained', blurb: `What has to happen by ${x.rrspDue}, which tax year a deposit counts for, and what happens if you miss it.` },
-      { href: '/blog/rrsp-tax-refund/', title: 'How much tax an RRSP gets you back', blurb: 'What a deposit saves at your income, in every province, and why your refund can be different.' },
-      { href: '/blog/fhsa-deadline/', title: 'The FHSA deadline, explained', blurb: `What has to happen by ${x.fhsaDue}, why opening the account early gives you room, and what happens if you miss it.` },
-      { href: '/blog/rrsp-tfsa-fhsa-limits/', title: 'RRSP, TFSA and FHSA limits', blurb: 'This year’s and next year’s limits for all three accounts, and the deadlines for this tax year, in one table.' },
-      { href: '/blog/tax-brackets-canada-2026/', title: brackets(2026), blurb: `Every federal, provincial and territorial rate for ${2026}, with the top combined rate in each province.` },
+    start: (): GuideEntry[] => [
+      { href: '/#which-account', title: 'The three accounts in plain English', blurb: 'What the RRSP, TFSA and FHSA each do, side by side, and which one usually comes first.' },
       { href: '/blog/rrsp-vs-fhsa/', title: 'RRSP vs FHSA', blurb: 'Which account to fill first when you’re saving for a home, and how to use both.' },
       { href: '/blog/marginal-tax-rate-explained/', title: 'Marginal tax rate, explained', blurb: 'Why your next dollar is taxed differently from your average dollar, and why it matters for every deduction.' },
-      { href: '/blog/how-to-reduce-taxes-canada/', title: 'How to reduce your income tax in Canada', blurb: 'The deductions and credits that actually move your tax bill, in order of impact.' },
+      { href: '/blog/rrsp-tax-refund/', title: 'How much tax an RRSP gets you back', blurb: 'What a deposit saves at your income, in every province, and why your refund can be different.' },
+      { href: '/blog/how-to-reduce-taxes-canada/', title: 'How to reduce your income tax in Canada', blurb: 'The accounts, deductions and credits that lower your tax, with real numbers.' },
+    ],
+    guides: (x: X): GuideEntry[] => [
+      { href: '/blog/rrsp-deadline/', title: 'The RRSP deadline, explained', blurb: `What has to happen by ${x.rrspDue}, which tax year a deposit counts for, and what happens if you miss it.` },
+      { href: '/blog/fhsa-deadline/', title: 'The FHSA deadline, explained', blurb: `What has to happen by ${x.fhsaDue}, why opening the account early gives you room, and what happens if you miss it.` },
+      { href: '/blog/rrsp-tfsa-fhsa-limits/', title: 'RRSP, TFSA and FHSA limits', blurb: 'This year’s and next year’s limits for all three accounts, and the deadlines for this tax year, in one table.' },
+      { href: '/blog/tax-brackets-canada-2026/', title: brackets(2026), blurb: `Every ${2026} federal bracket, each province’s lowest and top rate, and a link to its full brackets.` },
       { href: '/blog/tax-brackets-canada-2025/', title: brackets(2025), blurb: `Last year’s rates, for filing or comparing your ${2025} return.` },
     ],
   },
@@ -43,8 +50,16 @@ export const en = {
     open: 'The account has to be open before a deposit can count, and FHSA room only starts the year you open your first one.',
     first: 'An FHSA is only for first-time home buyers.',
     marginal: 'An RRSP or FHSA deposit only lowers your tax once the money is in the account, and only if your income is high enough to pay income tax and you have the room.',
-    plan: 'Not sure which? Make a plan first',
+    plan: 'Not sure which? Build my plan',
     save: 'See what a deposit would save you',
+  },
+  /** Under every guide: the official pages it rests on (src/copy/guide-sources.ts), who wrote it and how it was
+   *  checked (src/components/GuideSources.astro). `name` is AUTHOR.name (src/lib/site.ts), `method` the link
+   *  to the methodology page in the page's language, `date` the day the pages were read, written out. */
+  sources: {
+    h: 'Sources and who wrote this',
+    read: (date: string) => `The official pages this guide relies on, read ${date}:`,
+    note: (x: { name: string; method: string }) => `Written by ${x.name}, an accounting student in Quebec who runs MapleSavings. He isn’t a financial adviser or a tax professional. The figures come from the same tax engine as our calculators, and the rules are checked against the pages above: <a href="${x.method}">how we calculate</a> explains the method and its limits. This guide is general information, not advice for your situation.`,
   },
 };
 

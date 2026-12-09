@@ -12,6 +12,7 @@ import { en as homeEn } from '../src/copy/home.en';
 import { fr as homeFr } from '../src/copy/home.fr';
 import { PROV_IN, PROV_OF } from '../src/copy/plan-view.fr';
 import plannerSrc from '../src/components/Planner.astro?raw';
+import compareSrc from '../src/components/AccountCompare.astro?raw';
 
 const NB = ' ';
 /** "1 234 $" or "−1 234 $" (French) to a number. */
@@ -129,7 +130,7 @@ describe('home page in French: the example', () => {
     expect(v.big).toBe(`${e.bigValue}${NB}$`);
     expect(v.bigNote).toBe(`Estimation aux taux d’imposition de 2026 pour 2${NB}400${NB}$ par année.`);
     expect(v.sum[0].value).toBe(`2${NB}400${NB}$`);
-    expect(v.workNote).toContain('de l’impôt de l’Ontario');
+    expect(v.workNote).toContain(`d’impôt${NB}de l’Ontario`);
     expect(v.route.map((s) => s.text).join(' ')).toContain('Ligne 20805 de votre déclaration');
     expect(v.route[1].when).toBe(`D’ici le 31 déc. 2026`);
     expect(v.detail.href.startsWith('/fr/')).toBe(true);
@@ -154,8 +155,8 @@ describe('home page in French: the example', () => {
   });
   it('Quebec: the deduction is also claimed on the provincial return', () => {
     const v = planView({ ...base, province: 'QC' }, 'fr');
-    expect(v.route.map((s) => s.text).join(' ')).toContain('déclaration de revenus provinciale');
-    expect(v.workNote).toContain('de l’impôt du Québec');
+    expect(v.route.map((s) => s.text).join(' ')).toContain('déclaration de revenus du Québec');
+    expect(v.workNote).toContain(`d’impôt${NB}du Québec`);
   });
   it('every province has its preposition', () => {
     for (const p of PROVINCES) { expect(PROV_IN[p]).toMatch(/^(en|au|à|dans) /); expect(PROV_OF[p]).toMatch(/^(de|du|des) /); }
@@ -171,14 +172,21 @@ describe('home page in French: the words around the plan', () => {
     };
     walk(plannerEn, plannerFr, 'planner');
     walk({ ...homeEn, faq: undefined, accounts: undefined }, { ...homeFr, faq: undefined, accounts: undefined }, 'home');
-    const faq = homeFr.faq({ year: 2026, small: `50${NB}$`, big: `5${NB}000${NB}$`, income: `60${NB}000${NB}$`, amount: `5${NB}000${NB}$`, p: 'ON', save: `1${NB}000${NB}$`, fhsaDue: '31 décembre 2026', rrspDue: '1er mars 2027', filingDue: '30 avril 2027', rrspGuide: '/fr/guides/x/', privacy: '/fr/confidentialite/' });
+    const faq = homeFr.faq({ year: 2026, small: `50${NB}$`, big: `5${NB}000${NB}$`, income: `60${NB}000${NB}$`, amount: `5${NB}000${NB}$`, p: 'ON', save: `1${NB}000${NB}$`, fhsaDue: '31 décembre 2026', rrspDue: '1er mars 2027', filingDue: '30 avril 2027', rrspGuide: '/fr/guides/x/', privacy: '/fr/confidentialite/', deposit: `100${NB}$`, rrspRate: `25${NB}%`, rrspFrom: `58${NB}500${NB}$` });
     expect(faq).toHaveLength(homeEn.faq({} as never).length);
     for (const f of faq) for (const s of [f.q, f.a.replace(/<[^>]+>/g, '')]) expect(frenchProblems(s), s).toEqual([]);
     const cards = homeFr.accounts.cards({ year: 2026, fhsaAnnual: `8${NB}000${NB}$`, fhsaLifetime: `40${NB}000${NB}$`, rate: `18${NB}%`, rrspMax: `33${NB}810${NB}$`, tfsa: `7${NB}000${NB}$` });
     for (const c of cards) for (const s of [c.name, c.full, c.one, c.link, ...c.facts.flat()]) expect(frenchProblems(s), s).toEqual([]);
   });
-  it('the English first-home line written in Planner.astro is the one in planner.en.ts', () => {
-    expect(plannerSrc).toContain(`: '${plannerEn.card.fine}'}</span>`);
+  it('the first-home line comes from the copy files in both languages, not from words written in Planner.astro', () => {
+    expect(plannerSrc).toContain('<span class="say-fine">{t.card.fine}</span>');
+    expect(plannerSrc).not.toContain(plannerEn.card.fine);
+  });
+  it('the comparison table takes its year and deadlines from params.ts (no year written in the component)', () => {
+    expect(compareSrc).toContain('CURRENT_YEAR');
+    expect(compareSrc).toContain('DEADLINES.rrsp.date');
+    expect(compareSrc).toContain('DEADLINES.fhsa.date');
+    expect(compareSrc).not.toMatch(/\b20\d\d\b/);
   });
   it('the title and description fit what search results show', () => {
     expect(`${homeFr.title} | MapleSavings`.length).toBeLessThanOrEqual(65);
@@ -196,5 +204,29 @@ describe('home page in French: the sentence reads what a Quebec visitor types', 
     ['5 000 $ par an', 5000], ['5 000 $ par année', 5000], ['400 $ par mois', 400], ['200', 200],
   ])('%s', (typed, value) => {
     expect(Math.round(parseMoney(typed, 'fr'))).toBe(value);
+  });
+});
+
+describe('home page in French: the card fits a phone’s first screen (e2e/french-plan.spec.ts checks it in a browser)', () => {
+  it('the pill above the answer gives the short name in French and the full name in English', () => {
+    expect(planView(base, 'fr').tag).toBe('CELIAPP');
+    expect(planView(base, 'en').tag).toBe('FHSA · First Home Savings Account');
+    expect(planView({ ...base, goal: 'retire', ownedRecently: undefined, income: 120000 }, 'fr').tag).toBe('REER');
+  });
+  it('the shortened card keeps every qualifier of the first-home rule', () => {
+    const fine = plannerFr.card.fine;
+    expect(fine).toContain('copropriétaire compte'); // a co-owned home counts
+    expect(fine).toContain('louer ou vivre chez un parent, non'); // renting or a parent's home doesn't
+    expect(fine).toContain('résidence principale, même à l’étranger'); // any main home, even abroad
+    expect(fine).toContain('époux ou conjoint de fait actuel'); // partner: current spouse or common-law
+    expect(fine).not.toMatch(/copropriété/); // "copropriété" means a condo in Quebec
+    expect(plannerFr.card.ownedAfter).toContain('mon conjoint');
+  });
+  it('the card’s words stay about as short as the English ones they replace', () => {
+    // Measured lines at 390 px (Inter 13 px): the hint fits one line under about 40 characters, the fine print four lines under about 160.
+    // The sentence was 107 characters before (« par année », « et je peux mettre de côté »), five lines on a phone; at 91 it takes four.
+    expect(plannerFr.card.hint.length).toBeLessThanOrEqual(40);
+    expect(plannerFr.card.fine.length).toBeLessThanOrEqual(160);
+    expect(`${plannerFr.card.earn} 60 000 $ ${plannerFr.card.yearIn} en Ontario ${plannerFr.card.putAside} 200 $ ${plannerFr.card.cadence.month} ${plannerFr.card.for} ${plannerFr.card.goals.home}.`.length).toBeLessThanOrEqual(92);
   });
 });

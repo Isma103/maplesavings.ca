@@ -3,7 +3,8 @@
 // (MapleGrowth/analytics/event-dictionary.md, 2026-12-02). Every value is a fixed code from the lists
 // below: never an amount, a year, an age, a province choice, an answer or an account recommendation.
 // Pure and unit-tested (tests/funnel.test.ts); src/scripts/funnel.ts wires it to the page.
-import { PROVINCE_SLUGS } from './site';
+import { englishPath } from './i18n';
+import { PROVINCE_SLUGS_EN as PROVINCE_SLUGS } from './i18n/routes';
 
 export type FunnelEvent = 'calculator_started' | 'calculator_completed' | 'plan_viewed' | 'referral_clicked';
 
@@ -27,9 +28,12 @@ const PAGE_TOOLS: Record<string, Tool> = {
 };
 const PROVINCE_PATHS = new Set(Object.values(PROVINCE_SLUGS).map((slug) => `/${slug}/`));
 
-/** The tool code for a page, from its path alone. */
+/** The tool code for a page, from its path alone. A French page gets its English twin's code
+ *  (/fr/calculateur-celiapp/ is 'fhsa'), so the visit log counts both languages the same way;
+ *  the language itself is recorded separately. */
 export function toolFor(path: string): Tool {
-  const p = path.endsWith('/') ? path : `${path}/`;
+  const q = path.endsWith('/') ? path : `${path}/`;
+  const p = englishPath(q) ?? q;
   if (PAGE_TOOLS[p]) return PAGE_TOOLS[p];
   if (PROVINCE_PATHS.has(p)) return 'province';
   if (p.startsWith('/blog/') && p !== '/blog/') return 'guide';

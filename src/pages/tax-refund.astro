@@ -94,7 +94,9 @@ const zero = F.money(0);
           <p class="you-note" data-you hidden></p>
         </form>
 
-        <section class="slip tool-out tr-out" aria-live="polite" aria-label={t.out.label}>
+        <section class="slip tool-out tr-out" aria-label={t.out.label}>
+          {/* Screen readers hear one sentence once the figures settle, not every digit of the count (audit 2026-12-08, a11y F1) */}
+          <p class="visually-hidden" aria-live="polite" data-announce></p>
           <span class="chip res-example" data-example>{t.out.example}</span>
           <p class="slip-label" data-o="label">{t.out.slipLabel}</p>
           <p class="slip-big" data-o="amount">{zero}</p>
@@ -117,6 +119,7 @@ const zero = F.money(0);
               <div class="sum-row"><dt>{t.out.marg}</dt><dd data-o="marg">{F.pct(0)}</dd></div>
             </dl>
           </details>
+          <p class="slip-fine" data-low-income hidden></p>
           <p class="slip-fine">{`${t.out.fine(x)} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
@@ -140,6 +143,7 @@ const zero = F.money(0);
   import { resultShown } from '../scripts/funnel';
   import { pageLang, pickLang } from '../lib/i18n';
   import { formatter } from '../lib/i18n/format';
+  import { lowIncomeLeftOut } from '../lib/low-income-note';
   import { enScript } from '../copy/tax-refund.en';
   import { frScript } from '../copy/tax-refund.fr';
   // The words this script writes, in the page's language (<html lang>), and the day a balance owing is due
@@ -182,6 +186,7 @@ const zero = F.money(0);
     showExample();
   }
   let ready = false;
+  let announceTimer = 0;
   /** The most anyone can have put into FHSAs by the end of a tax year: a year of room for each year since they began, up to the lifetime limit. */
   const fhsaMost = (year: Year) => Math.min(PARAMS[year].limits.fhsaLifetime, PARAMS[year].limits.fhsaAnnual * (year - FHSA_LIMITS.firstYear + 1));
   function render() {
@@ -219,7 +224,8 @@ const zero = F.money(0);
     const diff = withheld - owed;
     const owing = known && diff < 0;
     root.classList.toggle('owing', owing);
-    set('label', !known ? t.label.tax(year) : owing ? t.label.owing : t.label.refund);
+    const headline = !known ? t.label.tax(year) : owing ? t.label.owing : t.label.refund;
+    set('label', headline);
     tweenMoney(q('[data-o="amount"]'), known ? Math.abs(diff) : owed);
     peek(!known ? t.peek.tax(year) : owing ? t.peek.owing : t.peek.refund, fmt$(known ? Math.abs(diff) : owed));
     set('sub', !known ? t.sub.tax : owing ? t.sub.owing(dueDay) : t.sub.refund);
@@ -237,6 +243,13 @@ const zero = F.money(0);
     // calculateTax takes the enhanced CPP/QPP and CPP2 deductions off employment income itself: don't pass them twice
     const payDeductions = r.tax.payroll.cppEnhanced + r.tax.payroll.cpp2;
     set('marg', fmtPct(marginalRate({ year, province, employmentIncome: input.employment, otherIncome: r.tax.totalIncome - input.employment, deductions: r.tax.totalIncome - r.tax.netIncome - payDeductions })));
+    // The engine leaves out some provinces' low-income tax reductions: say so where they can matter
+    const lowNote = q('[data-low-income]');
+    lowNote.hidden = !lowIncomeLeftOut(province, r.tax.netIncome, prov);
+    lowNote.textContent = lowNote.hidden ? '' : t.lowIncome(province, PROVINCE_NAMES[province]);
+    // One sentence for screen readers once the typing stops; not on the first render, which nobody asked for
+    clearTimeout(announceTimer);
+    if (ready) announceTimer = window.setTimeout(() => (q('[data-announce]').textContent = t.announce(headline, fmt$(known ? Math.abs(diff) : owed))), 700);
     if (ready) { writeProfile({ income: input.employment, province }); youNote.hidden = true; }
     resultShown(); // without the tax taken off, the year's tax is still a real answer
   }

@@ -6,19 +6,23 @@
 // the language comes from the URL, the words from src/copy/fhsa-deadline.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
-import { CURRENT_YEAR, DEADLINES, PARAMS } from '../../lib/tax/params';
+import { DEADLINES, PARAMS, type Year } from '../../lib/tax/params';
 import { deductionSavings } from '../../lib/tax/engine';
 import { dayAfter, pick, type DatedText } from '../../lib/dated';
 import { langOf, link, pickLang, formatter } from '../../lib/chrome';
 import { en } from '../../copy/fhsa-deadline.en';
 import { fr } from '../../copy/fhsa-deadline.fr';
+import GuideSources from '../../components/GuideSources.astro';
 
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
 const F = formatter(lang);
-const Y = CURRENT_YEAR;
-const next = Y + 1;
 const due = DEADLINES.fhsa;
+// The year is the deadline's own, not CURRENT_YEAR: the January tax-year update moves CURRENT_YEAR before the
+// deadlines move, and this page must keep saying which December 31 it is about (audit 2026-12-08, F1).
+const Y = Number(due.date.slice(0, 4)) as Year;
+if (!PARAMS[Y]) throw new Error(`fhsa-deadline: no tax parameters for ${Y}, the year of DEADLINES.fhsa`);
+const next = Y + 1;
 const nextEnd = `${next}-12-31`;
 const L = PARAMS[Y].limits;
 const SALARIES = [60000, 90000] as const;
@@ -35,7 +39,6 @@ const x = {
   save60: F.money(save60), save90: F.money(save90), salary60: F.money(SALARIES[0]), salary90: F.money(SALARIES[1]),
   rrspDue: F.longDate(DEADLINES.rrsp.date),
   penalty: F.pct(PENALTY),
-  checked: `${F.month(12)} 2026`,
 };
 
 const chip: DatedText[] = [
@@ -52,14 +55,27 @@ const openNow: DatedText[] = [
   { from: dayAfter(due.date), until: nextEnd, text: t.openNow.after(x) },
   { from: dayAfter(nextEnd), text: t.openNow.later(x) },
 ];
+// What a deposit saves: this year's tax until the deadline; after it, the same figures "at Y rates" (G4).
+const saves: DatedText[] = [
+  { until: due.date, text: t.body.saves.before(x) },
+  { from: dayAfter(due.date), text: t.body.saves.after(x) },
+];
+// The title and description search engines read are the build day's (F8): after the deadline they answer the
+// January question, "can I still contribute for last year?".
+const meta = pick([
+  { until: due.date, text: 'before' },
+  { from: dayAfter(due.date), text: 'after' },
+]);
+const after = meta?.text === 'after';
 const s = pick(short);
+const sv = pick(saves);
 const o = pick(openNow);
 const b = t.body;
 ---
 <Article
-  title={t.title(x)}
+  title={after ? t.titleAfter(x) : t.title(x)}
   published={lang === 'en' ? '2026-12-02' : undefined}
-  description={t.description(x)}
+  description={after ? t.descriptionAfter(x) : t.description(x)}
   h1={t.h1(x)}
   path="/blog/fhsa-deadline/"
   eyebrow={t.eyebrow}
@@ -101,9 +117,9 @@ const b = t.body;
   <p set:html={b.later} />
 
   <h2>{b.savesH}</h2>
-  <p set:html={b.saves(x)} />
+  <p><span data-dated={JSON.stringify(saves)}>{sv?.text}</span> <Fragment set:html={b.savesRest(x)} /></p>
 
   <h2>{b.afterH}</h2>
   <p set:html={b.after(x)} />
-  <p class="small muted" set:html={b.sources(x)} />
+  <GuideSources ids={['fhsaDeduct', 'fhsaContrib', 'fhsaOpen', 'fhsaClose', 'fhsa']} />
 </Article>

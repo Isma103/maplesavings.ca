@@ -12,6 +12,6 @@ export const fr: Copy = {
     ['Les droits inutilisés sont reportés', 'Oui, indéfiniment', `Jusqu’à ${a.carry}`, 'Oui, indéfiniment'],
     ['Les retraits sont imposés', 'Oui, comme un revenu', 'Non, pour une première habitation admissible', 'Non'],
     [`Date limite pour ${a.year}`, a.rrspDeadline, a.fhsaDeadline, 'Aucune date limite'],
-    ['Idéal pour', 'Les personnes à revenu plus élevé qui épargnent pour la retraite', 'Les acheteurs d’une première habitation, avant tout le reste', 'L’épargne flexible, les personnes dans un palier d’imposition plus bas'],
+    ['Idéal pour', 'Les personnes à revenu plus élevé qui épargnent pour la retraite', 'Les acheteurs d’une première habitation qui y sont admissibles', 'L’épargne flexible, les personnes dans un palier d’imposition plus bas'],
   ],
 };

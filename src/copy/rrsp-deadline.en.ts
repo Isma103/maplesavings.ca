@@ -52,8 +52,8 @@ export interface RrspDeadlineArgs {
   /** Rates: the share of earned income that becomes room (18%), and the monthly tax on an excess (1%). */
   rate: string;
   penalty: string;
-  /** The day the sources were checked, written out. */
-  checked: string;
+  /** The CRA's sign-in page for My Account, in the page's language. */
+  cra: string;
 }
 type X = RrspDeadlineArgs;
 
@@ -116,23 +116,23 @@ export const en = {
     schedule7: (x: X) => `You don’t have to deduct it all now. If your income will be higher next year, you can keep part of the deduction for then, when it saves more. Either way, list every deposit from ${x.windowStart} to ${x.due} on <strong>Schedule 7</strong> of your ${x.Y} return, including the part you aren’t deducting yet. Otherwise the CRA may refuse it later. Your RRSP provider sends you a receipt for each deposit; keep them with your tax papers.`,
     quebec: 'In Quebec, the same deposits count on your provincial return: the deduction on line 214 is the one on line 20800 of your federal return.',
     howMuchH: 'How much you can put in',
-    limit: (x: X) => `The CRA calls it your RRSP deduction limit. You’ll find it on your latest notice of assessment, in your CRA account online, or on Form T1028 if the CRA sent you one. For ${x.Y} it is ${x.rate} of your ${x.prev} earned income (mainly pay and self-employment income; investment income doesn’t count), up to ${x.rrspDollar}, minus any pension adjustment from a workplace pension, plus room you haven’t used since you started filing. See <a href="${x.L('/blog/rrsp-tfsa-fhsa-limits/')}">this year’s RRSP limit</a> next to the TFSA and FHSA limits, or <a href="${x.L('/rrsp-calculator/#room')}">estimate your own limit</a> from last year’s income.`,
+    limit: (x: X) => `The CRA calls it your RRSP deduction limit. You’ll find it on your latest notice of assessment (the summary the CRA sends after you file), in <a href="${x.cra}">CRA My Account</a>, the CRA’s online account, or on Form T1028 if the CRA sent you one. For ${x.Y} it is ${x.rate} of your ${x.prev} earned income (mainly pay and self-employment income; investment income doesn’t count), up to ${x.rrspDollar}, minus any pension adjustment from a workplace pension, plus room you haven’t used since you started filing. See <a href="${x.L('/blog/rrsp-tfsa-fhsa-limits/')}">this year’s RRSP limit</a> next to the TFSA and FHSA limits, or <a href="${x.L('/rrsp-calculator/#room')}">estimate your own limit</a> from last year’s income.`,
     neverFiled: (x: X) => `If you have never filed a tax return, the CRA has no record of your earnings and your limit shows as ${x.zero}. Filing, even late and even for a year with little income, is how the CRA records the earnings that give you room.`,
-    over: (x: X) => `Going over your limit by up to ${x.buffer} has no penalty, but only once you turned 18 in an earlier year. Beyond that, the excess is taxed at ${x.penalty} a month until you take it out or new room covers it. If you owe it, file Form T1-OVP and pay by ${x.overDue}.`,
+    over: (x: X) => `Going over your limit by up to ${x.buffer} has no penalty, but only once you turned 18 in an earlier year, and you can’t deduct that ${x.buffer} until new room covers it. Beyond that, the excess is taxed at ${x.penalty} a month until you take it out or new room covers it. If you owe it, file Form T1-OVP and pay by ${x.overDue}.`,
     savesH: (x: X) => `What a deposit before ${x.short} saves you`,
     saves: (x: X) => `A deposit lowers your taxable income, so it saves the tax you would have paid on those dollars. In Ontario, a ${x.deposit} deposit for ${x.Y} saves about <strong>${x.save60}</strong> of tax on a ${x.salary60} salary, and about <strong>${x.save90}</strong> on ${x.salary90}. That is an estimate of tax saved, not your refund: the refund also depends on how much tax was taken off your pay.`,
     work: (x: X) => `<a href="${x.L('/rrsp-calculator/')}">Work out what your deposit saves</a> for your own province and income, or see <a href="${x.L('/blog/rrsp-tax-refund/')}">how much tax you get back, by income and province</a>.`,
     onTimeH: 'Getting your money in on time',
     open: 'If you don’t have an RRSP yet, open one first, which can take a day or two. You don’t have to choose investments before the deadline: cash sitting in your RRSP counts as a deposit, and you can invest it later. The deduction is the same either way.',
-    nextStep: { title: 'No RRSP yet?', button: 'Open an RRSP at Wealthsimple', text: 'The account has to be open before a deposit can count. You can open one online and keep the money as cash until you’re ready to invest: the deduction is the same either way.' },
+    nextStep: { title: 'No RRSP yet?', button: 'Open an RRSP at Wealthsimple', text: 'The account has to be open before a deposit can count. In a self-directed RRSP you can keep the money as cash until you’re ready to invest: the deduction is the same either way.' },
     missH: 'If you miss the deadline',
     datesH: (x: X) => `Other dates for the ${x.Y} tax year`,
     datesLabel: (x: X) => `Dates for the ${x.Y} tax year`,
     dateCol: 'Date',
     whatCol: 'What happens',
     rightH: 'Not sure an RRSP is the right account?',
-    right: (x: X) => `If your income is low this year, an RRSP deposit may save little now. <a href="${x.L('/tfsa-calculator/')}">A TFSA can be the better start</a>. If you’re saving for a first home, an FHSA gives you the same kind of deduction, and you can take the money out tax-free to buy it. <a href="${x.L('/#plan')}">Make a plan</a> from one sentence about you, or compare <a href="${x.L('/blog/rrsp-vs-fhsa/')}">RRSP vs FHSA</a>.`,
-    sources: (x: X) => `Examples: one person with employment income only, ${x.Y} rules, from the same engine as our calculators (<a href="${x.L('/methodology/')}">how we calculate</a>). Sources: Canada Revenue Agency, “Important dates for RRSPs”, “What are unused RRSP contributions”, “Where you find your RRSP deduction limit”, “What happens if you go over your RRSP deduction limit” and guide T4040; Revenu Québec, “Line 214”. Checked ${x.checked}. This page is general information, not tax advice.`,
+    right: (x: X) => `If your income is low this year, an RRSP deposit may save little now. <a href="${x.L('/tfsa-calculator/')}">A TFSA can be the better start</a>. If you’re saving for a first home, an FHSA gives you the same kind of deduction, and you can take the money out tax-free to buy it. Not sure which account? <a href="${x.L('/#plan')}">Build my plan</a>: it picks one from a single sentence about you. Or compare <a href="${x.L('/blog/rrsp-vs-fhsa/')}">RRSP vs FHSA</a>.`,
+    examples: (x: X) => `Examples: one person with employment income only, ${x.Y} rules, from the same engine as our calculators.`,
   },
 };
 

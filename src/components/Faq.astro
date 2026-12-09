@@ -46,7 +46,7 @@ const { items, title = t.title, more = [] } = Astro.props;
   .faq-more { display: grid; gap: var(--s2); }
   .faq-more-h { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
   .faq-more ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-  .faq-more .link-arrow { display: inline-block; padding-block: 0.6rem; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); }
+  .faq-more .link-arrow { display: inline-flex; padding-block: 0.6rem; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); }
   .faq-more .link-arrow:hover { color: var(--ink); }
   @media (max-width: 860px) {
     .faq { grid-template-columns: 1fr; grid-template-rows: none; gap: var(--s5); }

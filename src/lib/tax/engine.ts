@@ -1,5 +1,5 @@
 import { BRACKETS, type Bracket } from './brackets';
-import { PARAMS, ONTARIO_LIFT, type Year } from './params';
+import { PARAMS, ONTARIO_LIFT, QUEBEC_WORKER_RATE, type Year } from './params';
 
 export const PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'] as const;
 export type Province = (typeof PROVINCES)[number];
@@ -32,7 +32,9 @@ export interface TaxInput {
   provincialDividendCredit?: number;
   /** 65 or older at year end (PEI low-income reduction add-on) */
   age65?: boolean;
-
+  /** Quebec only: eligible work income for the deduction for workers (employment income plus net income from a
+   *  business you actively carry on). Unset means employment income alone, which is right for an employee. */
+  quebecWorkIncome?: number;
 }
 
 export interface Payroll {
@@ -97,9 +99,15 @@ function federalBpa(year: Year, netIncome: number): number {
   return bpaMax - ((bpaMax - bpaMin) * (netIncome - from)) / (to - from);
 }
 
-/** Provincial BPA, with the Yukon (mirrors federal) and Manitoba (2025+, $200k-$400k) phase-outs */
+/** Provincial BPA, with the Yukon (mirrors federal), Manitoba (2025+, $200k-$400k) and Nova Scotia (2024) phase-outs */
 function provincialBpa(year: Year, province: Province, bpa: number, netIncome: number): number {
   if (province === 'YT') return federalBpa(year, netIncome);
+  const ns = PARAMS[year].nsBpa;
+  if (province === 'NS' && ns) {
+    // TD1NS-WS 2024 line 1: 8,481 + (75,000 - taxable income) x 6%, the supplement at most 3,000 and never below 0.
+    // Taxable income equals net income in this engine.
+    return ns.base + Math.min(ns.supplement, Math.max(0, ns.rate * (ns.threshold - netIncome)));
+  }
   if (province === 'MB' && year >= 2025 && netIncome > 200000) {
     return Math.max(0, bpa - (Math.min(netIncome, 400000) - 200000) * (bpa / 200000));
   }
@@ -115,8 +123,18 @@ function ontarioHealthPremium(taxable: number): number {
   return Math.min(900, 750 + 0.25 * (taxable - 200000));
 }
 
+/** Quebec's deduction for workers for a given eligible work income (QUEBEC_WORKER_RATE of it, capped). */
+export function quebecWorkerDeduction(year: Year, workIncome: number): number {
+  return Math.min(Math.max(0, workIncome) * QUEBEC_WORKER_RATE, PARAMS[year].quebecWorkerDeductionMax);
+}
+
 /** Full income tax calculation for one person. */
 export function calculateTax(input: TaxInput): TaxResult {
+  return compute(input).result;
+}
+
+/** calculateTax, plus total income tax before rounding to the cent (for marginal rates: see marginalRate). */
+function compute(input: TaxInput): { result: TaxResult; raw: number } {
   const { year, province } = input;
   const p = PARAMS[year];
   const fedSchedule = BRACKETS[year].federal;
@@ -146,9 +164,10 @@ export function calculateTax(input: TaxInput): TaxResult {
 
   // Provincial / territorial
   const provLow = provSchedule.brackets[0][1];
-  // Quebec taxes a smaller base: the deduction for workers (6% of employment income, capped)
+  // Quebec taxes a smaller base: the deduction for workers (6% of eligible work income, capped), which counts
+  // net self-employment income as well as employment income (Revenu Québec line 201; audit 2026-12-08, S2-T01)
   const provTaxable = province === 'QC'
-    ? Math.max(0, taxableIncome - Math.min(employment * 0.06, p.quebecWorkerDeductionMax))
+    ? Math.max(0, taxableIncome - quebecWorkerDeduction(year, input.quebecWorkIncome ?? employment))
     : taxableIncome;
   const provBpa = provincialBpa(year, province, provSchedule.bpa, netIncome);
   const provCreditBase =
@@ -188,7 +207,7 @@ export function calculateTax(input: TaxInput): TaxResult {
   }
   const provNet = beforeReduction - reduction + healthPremium;
 
-  return {
+  const result: TaxResult = {
     totalIncome: round2(totalIncome),
     netIncome: round2(netIncome),
     taxableIncome: round2(taxableIncome),
@@ -200,15 +219,18 @@ export function calculateTax(input: TaxInput): TaxResult {
     payroll: pay,
     incomeTax: round2(fedNet + provNet),
   };
+  return { result, raw: fedNet + provNet };
 }
 
 /**
  * Combined marginal rate on the next dollar of ordinary income,
  * measured on a $100 step so surtaxes, BPA phase-out and premiums are included.
+ * The step is measured on tax before rounding to the cent: a cent of rounding on a $100 step moves the
+ * rate by 0.01 point, which showed Quebec's 36.1175% as 36.11% on some pages and 36.12% on others (G6).
  */
 export function marginalRate(input: TaxInput, step = 100): number {
-  const base = calculateTax(input).incomeTax;
-  const more = calculateTax({ ...input, otherIncome: (input.otherIncome ?? 0) + step }).incomeTax;
+  const base = compute(input).raw;
+  const more = compute({ ...input, otherIncome: (input.otherIncome ?? 0) + step }).raw;
   return (more - base) / step;
 }
 
@@ -219,21 +241,54 @@ export function deductionSavings(input: TaxInput, amount: number): number {
   return round2(before - after);
 }
 
-/** Statutory federal + provincial bracket rates at a taxable income (for bracket charts). */
-export function statutoryRates(year: Year, province: Province, taxable: number) {
-  const fed = statutoryRate(taxable, BRACKETS[year].federal.brackets) * (province === 'QC' ? 1 - PARAMS[year].federal.quebecAbatement : 1);
-  const prov = statutoryRate(taxable, BRACKETS[year][province].brackets);
+/**
+ * Statutory federal + provincial bracket rates at a taxable income (for bracket charts).
+ * @param quebecDeduction Quebec only: the person's deduction for workers (quebecWorkerDeduction()). Quebec taxes
+ *   taxable income less that deduction, so each Quebec threshold is reached that much later. Leave it at 0 for the
+ *   published (statutory) thresholds, as a guide table should show.
+ */
+export function statutoryRates(year: Year, province: Province, taxable: number, quebecDeduction = 0) {
+  const qc = province === 'QC';
+  const fed = statutoryRate(taxable, BRACKETS[year].federal.brackets) * (qc ? 1 - PARAMS[year].federal.quebecAbatement : 1);
+  const prov = statutoryRate(qc ? taxable - Math.max(0, quebecDeduction) : taxable, BRACKETS[year][province].brackets);
   return { federal: fed, provincial: prov, combined: fed + prov };
 }
 
-/** The combined (federal + provincial) bracket schedule, merged on every threshold. */
-export function combinedBrackets(year: Year, province: Province) {
+/**
+ * The combined (federal + provincial) bracket schedule, merged on every threshold, in taxable income.
+ * @param quebecDeduction Quebec only, as in statutoryRates: moves each Quebec threshold up by the person's
+ *   deduction for workers, so the schedule shows where their own rate changes (audit 2026-12-08, S2-T06).
+ */
+export function combinedBrackets(year: Year, province: Province, quebecDeduction = 0) {
   const fed = BRACKETS[year].federal.brackets;
-  const prov = BRACKETS[year][province].brackets;
-  const cuts = [...new Set([...fed.map((b) => b[0]), ...prov.map((b) => b[0])])].sort((a, b) => a - b);
+  const shift = province === 'QC' ? Math.max(0, quebecDeduction) : 0;
+  const prov = BRACKETS[year][province].brackets.map(([lower]) => (lower > 0 ? lower + shift : 0));
+  const cuts = [...new Set([...fed.map((b) => b[0]), ...prov])].sort((a, b) => a - b);
   return cuts.map((lower, i) => ({
     lower,
     upper: i + 1 < cuts.length ? cuts[i + 1] : Infinity,
-    ...statutoryRates(year, province, lower + 0.01),
+    ...statutoryRates(year, province, lower + 0.01, shift),
   }));
+}
+
+/**
+ * The low-income tax reductions the engine leaves out (Ontario, BC and PEI are modelled; /methodology/), with the
+ * net income below which each can still apply to a single person. From the CRA's 2025 provincial forms (read
+ * 2026-12-08): reduction less a share of net income over a base amount.
+ *   NL428 (5001-C 2025): $997 less 16% over $23,928 -> ends at $30,159.
+ *   NS428 (5003-C 2025): $300 less 5% over $15,000 -> ends at $21,000.
+ *   NB428 (5004-C 2025): $802 less 3% over $21,920 -> ends at $48,653 (the form's own "less than $48,653").
+ * Each is rounded up to the next $1,000 and then some, because the 2026 base amounts are indexed and not all
+ * published; the note that uses this names no figure. A spouse or dependant raises every range (NB: $75,387 of
+ * family income), which a one-person estimate can't see.
+ */
+export const LOW_INCOME_REDUCTION_LEFT_OUT: Readonly<Partial<Record<Province, number>>> = { NL: 32000, NS: 22000, NB: 50000 };
+
+/**
+ * True when a result should say that the province's low-income tax reduction, which can cut provincial tax
+ * further (sometimes to zero), is left out of the estimate (audit 2026-12-08, S2-T08). Pass net income.
+ */
+export function omitsLowIncomeReduction(province: Province, netIncome: number): boolean {
+  const below = LOW_INCOME_REDUCTION_LEFT_OUT[province];
+  return below !== undefined && netIncome < below;
 }

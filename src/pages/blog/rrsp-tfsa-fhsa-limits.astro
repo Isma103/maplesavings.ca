@@ -6,21 +6,28 @@
 // this file): the language comes from the URL, the words from src/copy/limits.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
-import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from '../../lib/tax/params';
+import { DEADLINES, PARAMS, PUBLISHED_2027, type Year } from '../../lib/tax/params';
+import { BRACKETS } from '../../lib/tax/brackets';
 import { TFSA_LIMITS, TFSA_FIRST_YEAR, sumLimits } from '../../lib/tfsa';
 import { dayAfter, pick, type DatedText } from '../../lib/dated';
 import { langOf, link, pickLang, formatter } from '../../lib/chrome';
 import { en } from '../../copy/limits.en';
 import { fr } from '../../copy/limits.fr';
+import GuideSources from '../../components/GuideSources.astro';
+import { GUIDE_SOURCES } from '../../copy/guide-sources';
 
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
 const F = formatter(lang);
-const Y = CURRENT_YEAR;
+// The tax year the deadlines belong to, not CURRENT_YEAR: until March 1 the RRSP limit people ask about is last
+// year's (audit 2026-12-08, F1; DEADLINES.taxYear). Next year's figures come from PARAMS once that year is entered,
+// and before that from what the CRA has published; the build stops if either is missing.
+const Y: Year = DEADLINES.taxYear;
 const N = Y + 1;
 const L = PARAMS[Y].limits;
-const rrspNext = PUBLISHED_2027.rrspDollar;
+const rrspNext = (PARAMS as Partial<Record<number, (typeof PARAMS)[Year]>>)[N]?.limits.rrspDollar ?? (N === 2027 ? PUBLISHED_2027.rrspDollar : undefined);
 const tfsaNext = TFSA_LIMITS[N];
+if (rrspNext === undefined || tfsaNext === undefined) throw new Error(`rrsp-tfsa-fhsa-limits: no published RRSP or TFSA limit for ${N}`);
 const money = F.money;
 const D = DEADLINES;
 const tfsaTotalNow = sumLimits(TFSA_FIRST_YEAR, Y);
@@ -41,7 +48,8 @@ const x = {
   fullRoomIncome: money(fullRoomIncome), salary: money(SALARY), salaryRoom: money(rrsp60),
   rate: F.pct(RULES.rate), step: money(RULES.tfsaStep), penalty: F.pct(RULES.penalty),
   fhsaDue: F.longDate(D.fhsa.date), rrspDue: F.longDate(D.rrsp.date), jan1: F.monthDay(`${N}-01-01`), jan1Y: F.longDate(`${Y}-01-01`), jan1N: F.longDate(`${N}-01-01`),
-  checked: `${F.month(12)} 2026`,
+  cra: GUIDE_SOURCES[lang].login.href,
+  rrspFrom: money(Math.round(BRACKETS[Y].federal.brackets[1][0] / 500) * 500),
 };
 
 const rrspNow: DatedText[] = [
@@ -97,9 +105,9 @@ const b = t.body;
   <p set:html={b.fhsa(x)} />
 
   <h2>{b.whichH}</h2>
-  <p set:html={b.which} />
+  <p set:html={b.which(x)} />
 
   <NextStep guide title={b.nextStep.title} button={b.nextStep.button} more={{ href: link(lang, '/rrsp-calculator/'), label: b.nextStep.more }}>{b.nextStep.text}</NextStep>
 
-  <p class="small muted" set:html={b.sources(x)} />
+  <GuideSources ids={['limits', 'tfsaContrib', 'fhsa', 'fhsaContrib', 'rrspLimit', 'login']} />
 </Article>

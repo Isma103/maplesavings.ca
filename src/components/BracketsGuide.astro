@@ -3,12 +3,12 @@
 // Also in French (/fr/guides/paliers-imposition-canada-<year>/): the language comes from the URL and the
 // words from src/copy/brackets.*.ts; the figures are the same, written the French way.
 import { BRACKETS } from '../lib/tax/brackets';
-import { PROVINCES, marginalRate, bracketTax, deductionSavings } from '../lib/tax/engine';
+import { PROVINCES, marginalRate, deductionSavings } from '../lib/tax/engine';
 import { PARAMS, type Year } from '../lib/tax/params';
 import { PROVINCE_SLUGS, provinceName, langOf, link, formatter } from '../lib/chrome';
 import NextStep from './NextStep.astro';
 import { CURRENT_YEAR } from '../lib/tax/params';
-import { num, bracketsCopy } from '../lib/provinces';
+import { num, bracketsCopy, guideSources, guideExample } from '../lib/provinces';
 interface Props { year: Year }
 const { year } = Astro.props;
 const lang = langOf(Astro.url.pathname);
@@ -20,10 +20,13 @@ const fedPrev = BRACKETS[prev]?.federal;
 const money = n.money;
 const pct = n.rate;
 const rows = (b: readonly (readonly [number, number])[]) => b.map(([lo, r], i) => ({ range: b[i + 1] ? t.range(money(lo), money(b[i + 1][0])) : t.over(money(lo)), rate: r }));
-/** The worked example: federal tax on this taxable income. */
-const EXAMPLE = 100000;
-const ex100 = bracketTax(EXAMPLE, fed.brackets);
-const t1 = fed.brackets[1][0];
+/** The worked example: federal tax on this taxable income, its two lines in whole dollars and their sum as the
+ *  total, so the table adds up on screen (guideExample; tests/provinces-fr.test.ts holds it to bracketTax). */
+const ex = guideExample(year);
+const EXAMPLE = ex.income;
+const t1 = ex.t1;
+const exLines = ex.lines;
+const exTotal = ex.total;
 const provRows = PROVINCES.map((p) => {
   const b = BRACKETS[year][p].brackets;
   return { p, name: provinceName(lang, p), low: b[0][1], top: b[b.length - 1][1], topFrom: b[b.length - 1][0], n: b.length, bpa: BRACKETS[year][p].bpa,
@@ -38,7 +41,7 @@ const onSave = deductionSavings({ year, province: 'ON', employmentIncome: ON_EXA
 const RATE_CUT = '2025-07-01';
 const fp = PARAMS[year].federal;
 ---
-<p>{t.intro(year, year >= 2026)}</p>
+<p>{t.intro(year)}</p>
 
 <h2>{t.fed.h(year)}</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label={t.fed.h(year)}><table>
@@ -50,9 +53,9 @@ const fp = PARAMS[year].federal;
 <h2>{t.example.h(money(EXAMPLE))}</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label={t.example.aria(money(EXAMPLE))}><table>
   <tbody>
-    <tr><td>{t.example.first(money(t1), pct(fed.brackets[0][1]))}</td><td class="r">{money(t1 * fed.brackets[0][1])}</td></tr>
-    <tr><td>{t.example.next(money(EXAMPLE - t1), pct(fed.brackets[1][1]))}</td><td class="r">{money((EXAMPLE - t1) * fed.brackets[1][1])}</td></tr>
-    <tr><th scope="row">{t.example.total}</th><td class="r"><strong>{money(ex100)}</strong></td></tr>
+    <tr><td>{t.example.first(money(t1), pct(fed.brackets[0][1]))}</td><td class="r">{money(exLines[0])}</td></tr>
+    <tr><td>{t.example.next(money(EXAMPLE - t1), pct(fed.brackets[1][1]))}</td><td class="r">{money(exLines[1])}</td></tr>
+    <tr><th scope="row">{t.example.total}</th><td class="r"><strong>{money(exTotal)}</strong></td></tr>
   </tbody>
 </table></div>
 <p>{t.example.after(money(t1), pct(fed.brackets[1][1]))}</p>
@@ -74,14 +77,20 @@ const fp = PARAMS[year].federal;
 
 <h2>{t.prov.h(year)}</h2>
 <p>{t.prov.intro(pct(fed.brackets[fed.brackets.length - 1][1]), pct(fp.quebecAbatement))}</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label={t.prov.h(year)}><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label={t.prov.h(year)}><table class="table-compact prov-table">
   <thead><tr><th scope="col">{t.prov.name}</th><th scope="col" class="r">{t.prov.low}</th><th scope="col" class="r">{t.prov.top}</th><th scope="col" class="r">{t.prov.topFrom}</th><th scope="col" class="r">{t.prov.combined}</th></tr></thead>
   <tbody>{provRows.map((r) => (
     <tr><td><a href={link(lang, `/${PROVINCE_SLUGS[r.p]}/`)}>{r.name}</a></td><td class="r">{pct(r.low)}</td><td class="r">{pct(r.top)}</td><td class="r">{money(r.topFrom)}</td><td class="r"><strong>{pct(r.combinedTop)}</strong></td></tr>
   ))}</tbody>
 </table></div>
+<p class="small muted">{guideSources(lang, year).map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
 
 <h2>{t.rrsp.h}</h2>
 <p set:html={t.rrsp.p({ year, income: ON_EXAMPLE.income, amount: ON_EXAMPLE.amount, saved: onSave, plan: link(lang, '/#plan') }, n)} />
 {year === CURRENT_YEAR && <NextStep guide title={t.next.title} button={t.next.button} more={{ href: link(lang, '/rrsp-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>}
 {year === 2025 ? <p set:html={t.toNext(2026, link(lang, '/blog/tax-brackets-canada-2026/'))} /> : <p set:html={t.toPrev(2025, link(lang, '/blog/tax-brackets-canada-2025/'))} />}
+
+<style>
+  /* The province names and headers wrap, so the five columns fit a phone (audit 2026-12-08, design F1) */
+  .prov-table th, .prov-table td:first-child { white-space: normal; }
+</style>

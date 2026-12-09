@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE, UPDATED, langOf, englishPath, alternate, HTML_LANG, OG_LOCALE, chromeCopy, type World } from '../lib/chrome';
+import { SITE, UPDATED, ORG_ID, WEBSITE_ID, langOf, englishPath, alternate, HTML_LANG, OG_LOCALE, chromeCopy, type World } from '../lib/chrome';
 import { isBuilt } from '../lib/i18n/built';
 // Preload the two Latin font files every page paints first (headline + body), so text doesn't swap late.
 import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
@@ -22,10 +22,12 @@ interface Props {
   crumbs?: { href?: string; label: string }[];
   /** YYYY-MM-DD the page last changed. Defaults to its entry in src/lib/updated.ts. */
   updated?: string;
-  /** 'article' for reading pages (sets og:type and article:modified_time). */
+  /** 'article' for guides (sets og:type and article:modified_time). */
   kind?: 'website' | 'article';
+  /** YYYY-MM-DD a guide first went up, when known: article:published_time. */
+  published?: string;
 }
-const { title, description, schema = [], ogImage = '/og-image.png', noindex = false, world = 'paper', crumbs, kind = 'website' } = Astro.props;
+const { title, description, schema = [], ogImage = '/og-image.png', noindex = false, world = 'paper', crumbs, kind = 'website', published } = Astro.props;
 // The language is the URL's (/fr/ is French); a French page takes its date from its English page.
 const path = Astro.url.pathname;
 const lang = langOf(path);
@@ -37,12 +39,26 @@ const updated = Astro.props.updated ?? UPDATED[englishPath(path) ?? path];
 // The same page in the other language, once it is built: hreflang links to both and x-default to English.
 const alt = alternate(path);
 const pair = alt && isBuilt(alt.href) ? { en: lang === 'en' ? path : alt.href, fr: lang === 'fr' ? path : alt.href } : null;
+// One identity for the site, referred to by @id from every page, article and calculator (src/lib/schema.ts).
 const baseSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': ORG_ID,
   name: 'MapleSavings',
-  url: SITE.url,
+  url: `${SITE.url}/`,
   logo: `${SITE.url}/favicon.svg`,
+  description: t.org,
+  email: SITE.contactEmail,
+  areaServed: 'CA',
+};
+const siteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': WEBSITE_ID,
+  name: 'MapleSavings',
+  url: `${SITE.url}/`,
+  inLanguage: [HTML_LANG.en, HTML_LANG.fr],
+  publisher: { '@id': ORG_ID },
 };
 const crumbSchema = crumbs && crumbs.length > 1 ? {
   '@context': 'https://schema.org',
@@ -53,14 +69,18 @@ const crumbSchema = crumbs && crumbs.length > 1 ? {
 const pageSchema = !noindex && updated ? {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
+  '@id': `${canonical}#webpage`,
   name: fullTitle,
   url: canonical,
   description,
   inLanguage: HTML_LANG[lang],
   dateModified: updated,
-  isPartOf: { '@type': 'WebSite', name: 'MapleSavings', url: SITE.url },
+  isPartOf: { '@id': WEBSITE_ID },
+  publisher: { '@id': ORG_ID },
 } : null;
-const allSchema = [baseSchema, pageSchema, crumbSchema, ...schema].filter(Boolean);
+const allSchema = [baseSchema, siteSchema, pageSchema, crumbSchema, ...schema].filter(Boolean);
+// The share image's size and type, given so the first share of a page shows it (Facebook and Instagram read them)
+const ogDefault = ogImage === '/og-image.png';
 ---
 <!doctype html>
 <html lang={HTML_LANG[lang]}>
@@ -79,17 +99,24 @@ const allSchema = [baseSchema, pageSchema, crumbSchema, ...schema].filter(Boolea
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content={kind} />
+    {kind === 'article' && published && <meta property="article:published_time" content={published} />}
     {kind === 'article' && updated && <meta property="article:modified_time" content={updated} />}
     <meta property="og:site_name" content="MapleSavings" />
     <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {pair && <meta property="og:locale:alternate" content={OG_LOCALE[lang === 'fr' ? 'en' : 'fr']} />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogUrl} />
+    {ogDefault && <meta property="og:image:width" content="1200" />}
+    {ogDefault && <meta property="og:image:height" content="630" />}
+    {ogDefault && <meta property="og:image:type" content="image/png" />}
+    {ogDefault && <meta property="og:image:alt" content={t.ogAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogUrl} />
+    {ogDefault && <meta name="twitter:image:alt" content={t.ogAlt} />}
     <script type="application/ld+json" set:html={JSON.stringify(allSchema)} />
     <slot name="head" />
   </head>

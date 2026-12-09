@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildPlan, projectSavings, GROWTH_RATES, type Cadence, type Goal } from '../src/lib/plan';
-import { planView, growthPaths, tfsaRoomFromBirthYear, rowsHtml, routeHtml, extrasHtml, type ViewInput } from '../src/lib/plan-view';
+import { planView, growthPaths, tfsaRoomFromBirthYear, rowsHtml, routeHtml, extrasHtml, rrspFirstFrom, RRSP_FIRST_RATE, type ViewInput } from '../src/lib/plan-view';
 import { PROVINCES, deductionSavings } from '../src/lib/tax/engine';
 import { cleanProfile, clearProfile, guessProvince, readProfile, writeProfile } from '../src/lib/profile';
 
@@ -344,5 +344,65 @@ describe('plan view: the card and the plan section', () => {
     expect(capped.extras[0].title).toBe('The other $4,000');
     expect(view().sum[0].label).toBe('You put in ($200 a month)');
     expect(view({ cadence: 'year', amount: 5000, entered: 5000 }).sum[0].label).toBe('You put in');
+  });
+});
+
+describe('plan view: wording fixed in the review of 2026-12-08', () => {
+  const at = { goal: 'home' as Goal, ownedRecently: false, income: 60000, province: 'ON' as const, amount: 2400, cadence: 'month' as Cadence, entered: 200, now: new Date('2026-12-01T12:00:00') };
+  it('the Home Buyers’ Plan note says money must stay in the RRSP 90 days before a withdrawal, or it may not be deductible (CRA, the 89-day rule)', () => {
+    const en = view({ fhsaRoom: 0 }).extras.find((x) => x.title === 'What about an RRSP?');
+    expect(en?.text).toContain('It works with money already in your RRSP: what you put in has to stay there at least 90 days before you take it out under the plan, or it may not be deductible.');
+    expect(en?.text).not.toContain('if you have RRSP room');
+    const fr = planView({ ...at, fhsaRoom: 0 }, 'fr').extras.find((x) => x.text.includes('(RAP)'));
+    expect(fr?.text).toContain('au moins 90\u00a0jours');
+  });
+  it('what a TFSA earns is "generally" not taxed in Canada; the plan never says "never"', () => {
+    for (const lang of ['en', 'fr'] as const) {
+      for (const v of [planView({ ...at, goal: 'flex', ownedRecently: undefined }, lang), planView({ ...at, ownedRecently: true }, lang)]) {
+        const said = JSON.stringify([v.why, v.bigNote, v.extras, v.route]);
+        expect(said).not.toMatch(/never pay Canadian tax|ne payez jamais/);
+        expect(said).toMatch(lang === 'en' ? /generally isn’t taxed in Canada/ : /n’est généralement pas imposé au Canada/);
+      }
+    }
+  });
+  it('the bar under the answer calls the saving "less tax", not money back, and its figure is the saving', () => {
+    const v = view();
+    expect(v.split?.backLabel).toBe(v.plan.leadSave.toLocaleString('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).replace('CA', '') + ' less tax');
+    expect(planView(at, 'fr').split?.backLabel).toMatch(/ d’impôt en moins$/);
+  });
+  it('opening an account is "usually" free, and the plan says why it suggests Wealthsimple', () => {
+    for (const goal of ['home', 'flex'] as Goal[]) {
+      const v = view({ goal, ownedRecently: goal === 'home' ? false : undefined });
+      expect(JSON.stringify(v.route)).not.toMatch(/Free at any bank|free at any bank/);
+      expect(JSON.stringify(v.route)).toContain('Usually free to open');
+    }
+    expect(view().cta.lead).toBe('We suggest Wealthsimple because it’s easy to start online. For tax, any bank or app works the same.');
+  });
+});
+
+describe('home FAQ: where an RRSP starts to come first (the plan’s 25% rule, F06 of the 2026-12-08 review)', () => {
+  it('the combined federal + provincial bracket rate reaches 25% at the second federal bracket in ON, AB, BC and the territories, lower everywhere else', () => {
+    // 2026 federal brackets: 14% to $58,523, then 20.5%. ON: 14% + 5.05% = 19.05% below $53,891, 14% + 9.15% = 23.15% to $58,523,
+    // then 20.5% + 9.15% = 29.65%. QC: 14% x (1 - 16.5% abatement) + 14% = 25.69% from the first dollar.
+    // NS: 14% + 8.79% = 22.79% to $30,995, then 14% + 14.95% = 28.95%.
+    const fedStep = 58523;
+    for (const p of ['ON', 'AB', 'BC', 'NT', 'NU', 'YT'] as const) expect(rrspFirstFrom(2026, p), p).toBe(fedStep);
+    for (const p of ['QC', 'NB', 'NS', 'PE', 'NL', 'MB', 'SK'] as const) expect(rrspFirstFrom(2026, p), p).toBeLessThan(fedStep);
+    expect(rrspFirstFrom(2026, 'QC')).toBe(0);
+    expect(rrspFirstFrom(2026, 'NS')).toBe(30995);
+    expect(RRSP_FIRST_RATE).toBe(0.25);
+  });
+  it('the plan agrees: a retirement saver in Ontario gets "compare" (TFSA first) below the step and an RRSP above it', () => {
+    expect(buildPlan({ goal: 'retire', income: 50000, province: 'ON', amount: 1000 }).kind).toBe('compare');
+    expect(buildPlan({ goal: 'retire', income: 70000, province: 'ON', amount: 1000 }).kind).toBe('rrsp');
+  });
+});
+
+describe('plan view: the FHSA withdrawal step names the conditions of a qualifying withdrawal (F02, CRA "Withdrawals and transfers out of your FHSAs", 2026-02-10)', () => {
+  it('in English and French', () => {
+    const en = view().route.map((s) => s.text).join(' ');
+    for (const s of ['if the withdrawal qualifies', 'still a first-time buyer', 'written agreement to buy or build a home in Canada before October 1', 'more than 30 days', 'Canadian resident until you buy', 'live in it within a year', 'Form RC725']) expect(en).toContain(s);
+    const fr = planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200, now: new Date('2026-12-01T12:00:00') }, 'fr').route.map((s) => s.text).join(' ');
+    for (const s of ['si le retrait est admissible', 'avant le 1er octobre', 'plus de 30\u00a0jours', 'formulaire RC725']) expect(fr).toContain(s);
   });
 });

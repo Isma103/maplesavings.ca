@@ -22,26 +22,26 @@ const mail = (x: X) => `<a href="mailto:${x.email}">${x.email}</a>`;
 
 export const en = {
   title: 'About MapleSavings: Free Canadian Tax Calculators',
-  description: 'MapleSavings builds free, accurate Canadian tax calculators that run in your browser. Who we are, how we make money and what we stand for.',
+  description: 'Free Canadian tax calculators that run in your browser, checked against official sources. Who runs MapleSavings, how it makes money and what it stands for.',
   h1: 'About MapleSavings',
   eyebrow: 'About',
   intro: (x: X) => `MapleSavings is a set of free Canadian tax calculators. It started with one question many people can’t answer before they contribute: <strong>how much tax will my RRSP or FHSA actually save me?</strong> It now covers take-home pay, refunds, capital gains, investment growth and all ${x.provinces} provinces and territories.`,
   who: {
     h: 'Who runs it',
-    p: (x: X) => `MapleSavings is built and run by one person, Ismail, an accounting student in Quebec. Ismail is not a financial adviser and is not registered with any securities regulator. Every figure is checked against the CRA and Revenu Québec, as described below, and corrections are welcome at ${mail(x)}.`,
+    p: (x: X) => `MapleSavings is built and run by one person, Ismail, an accounting student in Quebec. Ismail is not a financial adviser and is not registered with any securities regulator. Every figure is checked against official sources (the CRA, Revenu Québec and provincial governments), as described below, and corrections are welcome at ${mail(x)}.`,
   },
   values: {
     h: 'What we care about',
     items: (x: X) => [
-      `<strong>Accuracy.</strong> Every rate comes from the CRA or Revenu Québec, and the tax engine is tested against hand-calculated scenarios on every change. See <a href="${x.L('/methodology/')}">how we calculate</a>.`,
+      `<strong>Accuracy.</strong> Every rate comes from an official source (the CRA, Revenu Québec, Finance Canada or a provincial government), and the tax engine is tested against hand-calculated scenarios on every change. See <a href="${x.L('/methodology/')}">how we calculate</a>.`,
       `<strong>Privacy.</strong> The calculators run in your browser. We never receive what you type. See our <a href="${x.L('/privacy/')}">privacy policy</a>.`,
-      `<strong>Honesty about money.</strong> We earn a referral bonus when someone opens a Wealthsimple account through our link. It never changes a calculation, and you never need an account to use the site. See the <a href="${x.L('/disclosure/')}">disclosure</a>.`,
+      `<strong>Honesty about money.</strong> We earn a referral bonus when someone opens and funds a Wealthsimple account through our link. It never changes a calculation, and you never need an account to use the site. See the <a href="${x.L('/disclosure/')}">disclosure</a>.`,
     ],
   },
   checks: {
     h: 'How we check the numbers',
     items: (x: X) => [
-      `<strong>Official sources only.</strong> Tax brackets, credits, CPP, QPP, EI and account limits come from the CRA, Revenu Québec, Finance Canada and the provincial finance ministries. We record where each figure comes from and when it was last checked. Rates were last checked ${x.ratesChecked}.`,
+      `<strong>Official sources only.</strong> Tax brackets, credits, CPP, QPP, EI and account limits come from the CRA, Revenu Québec, Finance Canada and provincial governments (Manitoba’s brackets, for example, come from its Income Tax Act). The <a href="${x.L('/methodology/')}#sources">methodology page</a> links each source. We record where each figure comes from and when it was last checked. Rates were last checked ${x.ratesChecked}.`,
       '<strong>One tax engine.</strong> Every calculator, province page and guide table uses the same engine, so a correction reaches every page at once.',
       `<strong>Checked before every update.</strong> More than ${x.checks} automated checks run before any change goes live, including hand-worked tax scenarios, the contribution room rules for RRSPs, TFSAs and FHSAs, and every worked example in the guides. If one fails, the update doesn’t go live.`,
       `<strong>Dated.</strong> Each guide shows the date it was last updated. We move the site to each new tax year once its rates are published, and add new limits when the CRA announces them. The ${x.nextYear} TFSA and RRSP limits were added on ${x.limitsAdded}.`,

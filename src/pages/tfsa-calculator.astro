@@ -12,8 +12,8 @@ import NextStep from '../components/NextStep.astro';
 import { TFSA_LIMITS, TFSA_FIRST_YEAR, TFSA_EXCESS_TAX, sumLimits } from '../lib/tfsa';
 import { CURRENT_YEAR, langOf, link, pickLang, formatter } from '../lib/chrome';
 // The copy with await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
-const [{ en }, { fr }, { en: scriptEn }, { fr: scriptFr }] = await Promise.all([
-  import('../copy/tfsa.en'), import('../copy/tfsa.fr'), import('../copy/tfsa-script.en'), import('../copy/tfsa-script.fr'),
+const [{ en }, { fr }, { en: scriptEn }, { fr: scriptFr }, { birthTableYears, roomByBirthYear }] = await Promise.all([
+  import('../copy/tfsa.en'), import('../copy/tfsa.fr'), import('../copy/tfsa-script.en'), import('../copy/tfsa-script.fr'), import('../lib/tfsa-birth'),
 ]);
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
@@ -25,12 +25,34 @@ const years = Object.keys(TFSA_LIMITS).map(Number).sort((a, b) => a - b);
 const residentYears = years.filter((y) => y <= Y).reverse();
 // Names the next year as soon as its limit is published: from January 1 the calculator answers for it (v11)
 const nextPublished = Boolean(TFSA_LIMITS[Y + 1]);
+/** The combined bracket rate under which the plan leads with a TFSA (src/lib/plan.ts: `bracket < 0.25`). */
+const TFSA_FIRST_BELOW = 0.25;
+/** Official pages, checked 2026-12-08: the CRA account sign-in; the CRA's table of TFSA dollar limits
+ *  (2027: $7,500, page of 2026-12-01); "Opening a TFSA" (room from 18, an account at 19 in some provinces). */
+const SRC = {
+  en: {
+    account: 'https://www.canada.ca/en/revenue-agency/services/e-services/digital-services-individuals/account-individuals.html',
+    limits: 'https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html',
+    opening: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/opening.html',
+  },
+  fr: {
+    account: 'https://www.canada.ca/fr/agence-revenu/services/services-electroniques/services-numeriques-particuliers/dossier-particuliers.html',
+    limits: 'https://www.canada.ca/fr/agence-revenu/services/impot/administrateurs-regimes-enregistres/fesp/plafonds-cd-reer-rpdb-celi-mgap.html',
+    opening: 'https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/compte-epargne-libre-impot/ouvrir.html',
+  },
+};
 const x = {
   L: (to: string) => link(lang, to), year: Y, next: Y + 1, first: TFSA_FIRST_YEAR,
   limit: F.money(TFSA_LIMITS[Y]), nextLimit: F.money(TFSA_LIMITS[Y + 1]), total: F.money(total), excessTax: F.pct(TFSA_EXCESS_TAX, 0),
+  tfsaFirstBelow: F.pct(TFSA_FIRST_BELOW, 0), src: SRC[lang],
 };
+/** Room by year of birth, for this year and the next once its limit is published (F6, 2026-12-08). */
+const birthYears = birthTableYears(Y);
+const birthRows = roomByBirthYear(birthYears);
 const faq = t.faq(x);
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+/** An answer as plain text for the FAQ markup, with a space where one paragraph ends and the next begins. */
+const plain = (html: string) => html.replace(/<\/(p|li)>/g, '</$1> ').replace(/<[^>]+>/g, '').replace(/ {2,}/g, ' ').trim();
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })) };
 const APP_DESC = t.description(x, nextPublished);
 /** The words before and after the year, which sits in its own element (the script changes it from January 1). */
 const aroundYear = (text: string) => text.split('{year}') as [string, string];
@@ -73,36 +95,53 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
                 <div class="money-input"><input class="input" id="x-out" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
               </div>
               <div class="field">
-                <label class="field-label" for="x-out-now">{outNow[0]}<span data-tfsa-year>{Y}</span>{`${outNow[1]} `}<span class="field-hint">{t.form.outNowHint}</span></label>
+                <label class="field-label" for="x-out-now"><span>{outNow[0]}<span data-tfsa-year>{Y}</span>{outNow[1]}</span>{' '}<span class="field-hint">{t.form.outNowHint}</span></label>
                 <div class="money-input"><input class="input" id="x-out-now" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
               </div>
             </div>
           </details>
         </form>
-        <section class="slip tool-out tfsa-out" aria-live="polite" aria-label={t.out.label}>
+        <section class="slip tool-out tfsa-out" aria-label={t.out.label}>
           <p class="slip-label" data-o="label">{s.label(Y)}</p>
           <p class="slip-big text" data-o="room">{s.ask}</p>
           <p class="slip-sub" data-o="sub">{s.subAsk(TFSA_FIRST_YEAR, F.money(total), Y)}</p>
           <dl class="sum" data-o="sum"></dl>
           <p class="note note-warn" data-o="warn" hidden></p>
           <p class="tfsa-next" data-o="next" hidden><a href="#next-step">{s.nextLink}</a></p>
-          <p class="slip-fine">{t.out.fine}</p>
+          <p class="slip-fine" set:html={t.out.fine(x)} />
+          {/* One sentence for screen readers, once typing stops: the panel itself counts up digit by digit (a11y F1) */}
+          <p class="visually-hidden" aria-live="polite" data-o="say"></p>
         </section>
       </div>
       <NextStep startHidden title={s.nextTitle} button={t.nextStep.button}>{t.nextStep.body}</NextStep>
     </div>
   </section>
 
-  <section class="section sunk" aria-labelledby="limits-h">
+  <section class="section sunk" aria-labelledby="by-birth">
     <div class="wrap limits">
+      <div class="sec-head">
+        <h2 id="by-birth">{t.byBirth.h}</h2>
+        <p class="lede">{t.byBirth.lede}</p>
+      </div>
+      <div class="limits-table">
+        <div class="table-wrap" tabindex="0" role="region" aria-label={t.byBirth.table}>
+          <table class="table-compact by-birth">
+            <thead><tr><th scope="col">{t.byBirth.born}</th>{birthYears.map((y) => <th scope="col" class="r">{t.byBirth.roomFor(y)}</th>)}</tr></thead>
+            <tbody>{birthRows.map((r) => <tr><th scope="row">{r.orEarlier ? t.byBirth.orEarlier(r.born) : r.born}</th>{r.room.map((v, i) => <td class="r">{i === r.room.length - 1 ? <b>{F.money(v)}</b> : F.money(v)}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+        <p class="small muted" set:html={t.byBirth.note(x)} />
+      </div>
+    </div>
+    <div class="wrap limits limits-next">
       <div class="sec-head">
         <h2 id="limits-h">{t.limits.h}</h2>
         <p class="lede">{t.limits.lede}</p>
       </div>
       <div class="table-wrap" tabindex="0" role="region" aria-label={t.limits.table}>
-        <table>
-          <thead><tr><th scope="col">{t.limits.year}</th><th scope="col" class="r">{t.limits.added}</th><th scope="col" class="r">{t.limits.total(TFSA_FIRST_YEAR)}</th></tr></thead>
-          <tbody>{years.map((y) => <tr><td>{y}</td><td class="r">{F.money(TFSA_LIMITS[y])}</td><td class="r"><b>{F.money(sumLimits(TFSA_FIRST_YEAR, y))}</b></td></tr>)}</tbody>
+        <table class="table-compact">
+          <thead><tr><th scope="col">{t.limits.year}</th><th scope="col" class="r">{t.limits.added}</th></tr></thead>
+          <tbody>{years.map((y) => <tr><td>{y}</td><td class="r">{F.money(TFSA_LIMITS[y])}</td></tr>)}</tbody>
         </table>
       </div>
     </div>
@@ -142,6 +181,13 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
   const you = readProfile();
   if (you.birthYear !== undefined) born.value = String(you.birthYear);
   const row = (label: string, value: string, cls = '') => `<div class="sum-row ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
+  // The answer for a screen reader, once: 700 ms after the last change, the final figure (the panel
+  // counts up digit by digit and is not a live region). Nothing is said while it only asks for a birth year.
+  let sayTimer = 0;
+  const say = (text: string) => {
+    clearTimeout(sayTimer);
+    if (text) sayTimer = window.setTimeout(() => { out('say').textContent = text; }, 700);
+  };
   function render() {
     const birthYear = Number(born.value);
     const put = parseMoney(q<HTMLInputElement>('#x-in').value);
@@ -165,6 +211,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
       out('sub').textContent = t.subAsk(TFSA_FIRST_YEAR, fmt$(sumLimits(TFSA_FIRST_YEAR, Y)), Y);
       out('sum').innerHTML = '';
       warn.hidden = true; next.hidden = true; nextCard.hidden = true;
+      say('');
       return;
     }
     if (!r.eligible) {
@@ -173,6 +220,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
       out('sub').textContent = t.subYoung(r.startYear);
       out('sum').innerHTML = '';
       warn.hidden = true; next.hidden = true; nextCard.hidden = true;
+      say(t.say(t.label(Y), fmt$(0), t.subYoung(r.startYear)));
       return;
     }
     const entered = put > 0 || outBefore > 0 || outNow > 0;
@@ -201,6 +249,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
     q('[data-o="next"] a').textContent = Y - birthYear >= 20 ? t.nextLink : t.nextLinkYoung;
     warn.hidden = !(outNow > 0 && r.excess === 0);
     if (!warn.hidden) warn.textContent = t.warn(fmt$(outNow));
+    say(t.say(r.excess > 0 ? t.overLabel(Y) : t.label(Y), fmt$(r.excess > 0 ? r.excess : r.room), r.excess > 0 ? t.subOver(fmtPct(TFSA_EXCESS_TAX, 0)) : warn.hidden ? '' : t.warn(fmt$(outNow))));
     if (known) writeProfile({ birthYear });
   }
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
@@ -218,5 +267,11 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
   .tfsa-next { font-weight: 650; }
   .limits { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 1rem + 3vw, 4.5rem); align-items: start; }
   .limits .sec-head { margin-bottom: 0; position: sticky; top: 96px; }
+  .limits-next { margin-top: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .limits-table { display: grid; gap: var(--s3); }
+  /* Year of birth reads as the row's name, in the body's type rather than the small capitals of a column head */
+  .by-birth tbody th { text-transform: none; letter-spacing: normal; font-size: inherit; font-weight: 600; color: var(--ink); background: none; }
+  /* "Room for 2027" / « Droits pour 2027 » may wrap on a phone rather than push a column off the screen */
+  .by-birth thead th { white-space: normal; }
   @media (max-width: 860px) { .limits { grid-template-columns: minmax(0, 1fr); } .limits .sec-head { position: static; } }
 </style>

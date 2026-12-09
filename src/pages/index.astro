@@ -3,11 +3,10 @@
 // src/copy/home.*.ts and the figures are written with formatter(lang).
 import Base from '../layouts/Base.astro';
 import Planner from '../components/Planner.astro';
-import GettingStarted from '../components/GettingStarted.astro';
 import AccountCompare from '../components/AccountCompare.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { provinceLinks, calculators, langOf, link, formatter } from '../lib/chrome';
+import { provinceLinks, calculators, langOf, link, formatter, REFERRAL } from '../lib/chrome';
 import { deductionSavings, type Province } from '../lib/tax/engine';
 import { DEADLINES, PARAMS, CURRENT_YEAR } from '../lib/tax/params';
 import { dayAfter, localDay, pick, shortDay } from '../lib/dated';
@@ -15,6 +14,7 @@ import { dayAfter, localDay, pick, shortDay } from '../lib/dated';
 const lang = langOf(Astro.url.pathname);
 // A dynamic import, because a static one would move this page's CSS (src/lib/chrome.ts).
 const t = lang === 'fr' ? (await import('../copy/home.fr')).fr : (await import('../copy/home.en')).en;
+const { rrspFirstFrom, RRSP_FIRST_RATE } = await import('../lib/plan-view');
 const F = formatter(lang);
 const to = (path: string) => link(lang, path);
 const L = PARAMS[CURRENT_YEAR].limits;
@@ -46,11 +46,15 @@ const factText = [
 const calcHref = { fhsa: '/fhsa-calculator/', rrsp: '/rrsp-calculator/', tfsa: '/tfsa-calculator/' } as const;
 const accounts = t.accounts.cards({ year: CURRENT_YEAR, fhsaAnnual: money(L.fhsaAnnual), fhsaLifetime: money(L.fhsaLifetime), rate: F.pct(0.18), rrspMax: money(L.rrspDollar), tfsa: money(L.tfsa) })
   .map((a) => ({ ...a, href: to(calcHref[a.id]) }));
-const tools = calculators(lang).filter((c) => c.href !== to('/'));
+// Every calculator, and the plan last (it is on this page: the card links to it), so the grid fills 4 x 2 and 2 x 4
+const tools = [...calculators(lang).filter((c) => c.href !== to('/')), ...calculators(lang).filter((c) => c.href === to('/')).map((c) => ({ ...c, href: `${to('/')}#plan` }))];
 
 const faq = t.faq({
   year: CURRENT_YEAR, small: money(50), big: money(5000), income: money(60000), amount: money(5000), p: 'ON', save: money(ex),
   fhsaDue: due(DEADLINES.fhsa), rrspDue: due(DEADLINES.rrsp), filingDue: due(DEADLINES.filing), rrspGuide: to('/blog/rrsp-deadline/'), privacy: to('/privacy/'),
+  deposit: money(REFERRAL.minDeposit),
+  // The plan's own rule (RRSP first from a 25% combined bracket rate) and where Ontario reaches it, to the nearest $500
+  rrspRate: F.pct(RRSP_FIRST_RATE), rrspFrom: money(Math.round(rrspFirstFrom(CURRENT_YEAR, 'ON') / 500) * 500),
 });
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.appName, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', url: `https://maplesavings.ca${to('/')}`, ...(lang === 'fr' ? { inLanguage: 'fr-CA' } : {}), offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } };
@@ -90,7 +94,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   <section class="section accounts" id="which-account" aria-labelledby="accounts-h">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">{t.accounts.eyebrow}</p>
         <h2 id="accounts-h">{t.accounts.h2}</h2>
         <p class="lede">{t.accounts.lede}</p>
       </div>
@@ -118,7 +121,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   <section class="section tools" aria-labelledby="tools-h">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">{t.tools.eyebrow}</p>
         <h2 id="tools-h">{t.tools.h2}</h2>
       </div>
       <ul class="tool-grid">
@@ -216,10 +218,11 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .tool:hover .go { transform: translateX(4px); color: var(--maple-ink); }
 
   .provinces { background: var(--paper-sunk); border-radius: var(--r-xl); margin-inline: clamp(0rem, -0.5rem + 1.5vw, 1rem); }
+  /* On a wide screen the band lines up with the hero and the closing band (the content width) */
+  @media (min-width: 1021px) { .provinces { margin-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter))); } }
   .prov-head { display: grid; gap: var(--s2); max-width: 70ch; }
-  .prov-head h2 { font-size: var(--fs-xl); }
   .prov-grid { list-style: none; margin: var(--s5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--s2); }
-  .prov-grid a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s1) var(--s3); min-height: 60px; padding: 0.6rem 1rem; border-radius: var(--r-md); background: var(--card); text-decoration: none; color: var(--ink); font-weight: 550; font-size: var(--fs-sm); border: 1.5px solid transparent; transition: border-color 140ms var(--ease), transform 200ms var(--ease-out); }
+  .prov-grid a { display: grid; grid-template-columns: 1fr auto; align-items: first baseline; gap: var(--s1) var(--s3); min-height: 60px; padding: 0.6rem 1rem; border-radius: var(--r-md); background: var(--card); text-decoration: none; color: var(--ink); font-weight: 550; font-size: var(--fs-sm); border: 1.5px solid transparent; transition: border-color 140ms var(--ease), transform 200ms var(--ease-out); }
   .prov-grid a:hover { border-color: var(--ink); transform: translateY(-2px); color: var(--ink); }
   .prov-grid b { font-weight: 700; }
   .pbar { grid-column: 1 / -1; height: 4px; border-radius: 99px; background: var(--paper-sunk); overflow: hidden; }

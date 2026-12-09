@@ -4,9 +4,13 @@
 // Mon dossier de l’ARC, formulaire RC243. Espace insécable avant « : ; ? ! % $ ».
 import type { Copy, TfsaArgs } from './tfsa.en';
 type X = TfsaArgs;
+/** Le compte de l’ARC, avec un lien là où le texte le nomme. */
+const monDossier = (x: X) => `<a href="${x.src.account}" rel="noopener noreferrer" target="_blank">Mon dossier de l’ARC</a>`;
 
 export const fr: Copy = {
-  title: (x, nextPublished) => `Calculateur de droits de cotisation CELI ${x.year}${nextPublished ? ` et ${x.next}` : ''}`,
+  // « droits de cotisation CELI » : ce que l’on cherche au Québec. Avec les deux années, « Calculateur de… »
+  // dépasserait ce qu’un résultat de recherche affiche en entier (60 caractères avec « | MapleSavings »).
+  title: (x, nextPublished) => (nextPublished ? `Droits de cotisation CELI ${x.year} et ${x.next}` : `Calculateur de droits de cotisation CELI ${x.year}`),
   description: (x, nextPublished) => nextPublished
     ? `Combien pouvez-vous cotiser à votre CELI ? Calculez vos droits depuis vos 18 ans, retraits passés compris. Pour ${x.year}, et pour ${x.next} dès le 1er janvier.`
     : `Combien pouvez-vous cotiser à votre CELI ? Calculez vos droits pour ${x.year} depuis vos 18 ans, retraits passés compris. Vos chiffres restent sur votre appareil.`,
@@ -16,7 +20,7 @@ export const fr: Copy = {
     next: (x) => `${x.nextLimit} de nouveaux droits se sont ajoutés le 1er janvier ${x.next}`,
   },
   h1: 'Calculateur de droits CELI',
-  lede: 'Voyez combien vous pouvez verser cette année dans un compte d’épargne libre d’impôt (CELI).',
+  lede: 'Voyez combien vous pouvez verser cette année dans un compte d’épargne libre d’impôt (CELI). Ce montant, ce sont vos droits de cotisation.',
   form: {
     label: 'Votre CELI jusqu’ici',
     born: 'Votre année de naissance',
@@ -34,36 +38,45 @@ export const fr: Copy = {
   },
   out: {
     label: 'Vos droits de cotisation au CELI',
-    fine: 'Estimation seulement, faite à partir de ce que vous inscrivez ici. C’est le dossier de l’ARC qui compte : Mon dossier de l’ARC indique les droits qu’elle a au dossier, au 1er janvier. En début d’année, ils peuvent ne pas encore tenir compte des cotisations et des retraits de l’an dernier, que votre banque ou une autre institution financière déclare d’ici la fin février. Vos chiffres restent sur cet appareil.',
+    fine: (x) => `Estimation seulement, faite à partir de ce que vous inscrivez ici. C’est le dossier de l’ARC qui compte : ${monDossier(x)} indique les droits qu’elle a au dossier, au 1er janvier. En début d’année, ils peuvent ne pas encore tenir compte des cotisations et des retraits de l’an dernier, que votre banque ou une autre institution financière déclare d’ici la fin février. Vos chiffres restent sur cet appareil.`,
   },
   nextStep: {
     button: 'Ouvrir un CELI chez Wealthsimple',
-    body: 'Vos droits ne rapportent rien tant que l’argent n’est pas dans le compte. Un CELI s’ouvre en ligne en quelques minutes. Vous pouvez commencer avec des liquidités et décider plus tard d’investir ou non.',
+    // « en espèces » : le mot de Wealthsimple, et celui des autres phrases du site à côté d’un bouton
+    body: 'Vos droits ne rapportent rien tant que l’argent n’est pas dans le compte. Un CELI s’ouvre en ligne en quelques minutes. Vous pouvez commencer avec de l’argent en espèces et décider plus tard d’investir ou non.',
+  },
+  byBirth: {
+    h: 'Vos droits CELI selon votre année de naissance',
+    lede: 'Si vous n’avez jamais cotisé à un CELI et que vous résidez au Canada depuis l’année de vos 18 ans, voici vos droits de cotisation. Les droits commencent l’année de vos 18 ans, même là où il faut avoir 19 ans pour ouvrir un compte.',
+    table: 'Droits CELI selon l’année de naissance',
+    born: 'Année de naissance',
+    roomFor: (year) => `Droits pour ${year}`,
+    orEarlier: (born) => `${born} ou avant`,
+    note: (x) => `Vous avez déjà versé ou retiré de l’argent ? Le calculateur ci-dessus en tient compte. Sources : les <a href="${x.src.limits}" rel="noopener noreferrer" target="_blank">plafonds du CELI</a> et la page <a href="${x.src.opening}" rel="noopener noreferrer" target="_blank">Ouvrir un CELI</a> de l’ARC.`,
   },
   limits: {
     h: 'Le plafond du CELI, année par année',
     lede: 'Chaque année ajoute de nouveaux droits, et les droits inutilisés n’expirent jamais. Ils commencent l’année de vos 18 ans, pour les années où vous résidez au Canada.',
-    table: 'Tableau à faire défiler',
+    table: 'Plafond du CELI par année',
     year: 'Année',
     added: 'Nouveaux droits cette année-là',
-    total: (first) => `Total depuis ${first}`,
   },
   faqTitle: 'Questions sur le CELI',
   faq: (x: X) => [
     { q: `Quel est le plafond du CELI pour ${x.year} ?`, a: `<p><strong>${x.limit}</strong>. C’est le montant de nouveaux droits que reçoit pour ${x.year} toute personne de 18 ans ou plus qui réside au Canada. Le plafond pour ${x.next} est de ${x.nextLimit}.</p>` },
-    { q: 'Combien de droits CELI ai-je si je n’ai jamais cotisé ?', a: `<p>Additionnez le plafond de chaque année depuis vos 18 ans, à partir de ${x.first} au plus tôt, pour les années où vous résidiez au Canada. Une personne qui avait 18 ans ou plus en ${x.first} et qui a toujours résidé au Canada a <strong>${x.total}</strong> de droits pour ${x.year}.</p>` },
+    { q: 'Combien de droits CELI ai-je si je n’ai jamais cotisé ?', a: `<p>Additionnez le plafond de chaque année depuis vos 18 ans, à partir de ${x.first} au plus tôt, pour les années où vous résidiez au Canada. Une personne qui avait 18 ans ou plus en ${x.first} et qui a toujours résidé au Canada a <strong>${x.total}</strong> de droits pour ${x.year}. <a href="#by-birth">Le tableau selon l’année de naissance</a> donne ceux des autres.</p>` },
     { q: 'Qu’arrive-t-il à mes droits quand je retire de l’argent ?', a: '<p>Vous les récupérez, mais pas tout de suite. Le montant retiré s’ajoute à vos droits le <strong>1er janvier de l’année suivante</strong>. Si vous remettez l’argent plus tôt sans avoir d’autres droits, vous dépasserez votre plafond.</p>' },
-    { q: 'Et si je cotise trop ?', a: `<p>L’excédent est imposé à <strong>${x.excessTax} par mois</strong>, sur l’excédent le plus élevé de chaque mois, tant qu’il reste dans le compte. Le retirer dans le même mois n’évite pas l’impôt : ce mois compte quand même. Retirez donc l’excédent dès que vous le remarquez, ou attendez que les nouveaux droits du 1er janvier l’absorbent.</p><p>Vous devez aussi produire le formulaire RC243, Déclaration compte d’épargne libre d’impôt (CELI), au plus tard le 30 juin de l’année suivante, même si vous avez déjà retiré l’argent. S’il s’agit d’une erreur de bonne foi que vous avez vite corrigée, vous pouvez demander par écrit à l’ARC d’annuler l’impôt ou d’y renoncer.</p><p>Cela arrive surtout de deux façons : remettre de l’argent retiré plus tôt dans la même année, et déplacer soi-même un CELI au lieu de demander un transfert direct entre institutions financières. Mon dossier de l’ARC indique les droits que l’ARC a au dossier, mais en début d’année ils peuvent ne pas être à jour : les institutions déclarent les cotisations et les retraits de l’année passée seulement à la fin février.</p>` },
-    { q: 'Faut-il investir dans un CELI ?', a: '<p>Non. Malgré son nom, un CELI peut contenir des liquidités, des CPG (certificats de placement garanti), des fonds ou des actions. Vous pouvez en ouvrir un, y garder des liquidités et décider plus tard. Les intérêts, les dividendes et les gains dans un CELI ne sont pas imposés au Canada, tant que vous respectez vos droits. (Les dividendes d’actions américaines peuvent tout de même subir une retenue d’impôt américaine.)</p>' },
-    { q: 'CELI ou REER : lequel d’abord ?', a: `<p>Un REER réduit votre impôt aujourd’hui et est imposé quand vous retirez l’argent ; un CELI ne donne aucun avantage fiscal aujourd’hui et n’est jamais imposé au retrait. Si votre revenu est faible ou si vous pourriez avoir besoin de l’argent avant la retraite, le CELI passe généralement en premier. <a href="${x.L('/#plan')}">Votre plan</a> le détermine à partir de vos chiffres.</p>` },
+    { q: 'Et si je cotise trop ?', a: `<p>L’excédent est imposé à <strong>${x.excessTax} par mois</strong>, sur l’excédent le plus élevé de chaque mois, tant qu’il reste dans le compte. Le retirer dans le même mois n’évite pas l’impôt : ce mois compte quand même. Retirez donc l’excédent dès que vous le remarquez, ou attendez que les nouveaux droits du 1er janvier l’absorbent.</p><p>Vous devez aussi produire le formulaire RC243, Déclaration compte d’épargne libre d’impôt (CELI), au plus tard le 30 juin de l’année suivante, même si vous avez déjà retiré l’argent. S’il s’agit d’une erreur de bonne foi que vous avez vite corrigée, vous pouvez demander par écrit à l’ARC d’annuler l’impôt ou d’y renoncer.</p><p>Cela arrive surtout de deux façons : remettre de l’argent retiré plus tôt dans la même année, et déplacer soi-même un CELI au lieu de demander un transfert direct entre institutions financières. ${monDossier(x)} indique les droits que l’ARC a au dossier, mais en début d’année ils peuvent ne pas être à jour : les institutions déclarent les cotisations et les retraits de l’année passée seulement à la fin février.</p>` },
+    { q: 'Faut-il investir dans un CELI ?', a: '<p>Non. Malgré son nom, un CELI peut contenir de l’argent en espèces, des CPG (certificats de placement garanti), des fonds ou des actions. Vous pouvez en ouvrir un, y garder l’argent en espèces et décider plus tard. Les intérêts, les dividendes et les gains dans un CELI ne sont généralement pas imposés au Canada, tant que vous respectez vos droits. (Les dividendes d’actions américaines peuvent tout de même subir une retenue d’impôt américaine.)</p>' },
+    { q: 'CELI ou REER : lequel d’abord ?', a: `<p>Un REER réduit votre impôt aujourd’hui et est imposé quand vous retirez l’argent ; un CELI ne donne aucun avantage fiscal aujourd’hui et n’est pas imposé quand vous retirez l’argent. Une cotisation REER vous fait économiser de l’impôt à peu près à votre taux marginal (l’impôt sur votre prochain dollar de revenu) : elle vaut donc plus à mesure que votre revenu augmente. Si ce taux est inférieur à environ ${x.tfsaFirstBelow}, ou si vous pourriez avoir besoin de l’argent avant la retraite, le CELI passe généralement en premier. <a href="${x.L('/#plan')}">Votre plan</a> le détermine à partir de votre revenu et de votre province.</p>` },
   ],
   more: (x) => [
     { href: x.L('/blog/rrsp-tfsa-fhsa-limits/'), label: 'Les plafonds de cette année et de l’an prochain' },
     { href: x.L('/investment-calculator/'), label: 'Voyez comment un CELI pourrait croître' },
-    { href: x.L('/#plan'), label: 'CELI, REER ou CELIAPP d’abord ? Faites un plan' },
+    { href: x.L('/#plan'), label: 'CELI, REER ou CELIAPP d’abord ? Faire mon plan' },
   ],
   cta: {
     title: 'Mettez vos droits à profit',
-    body: 'Un CELI s’ouvre en ligne en quelques minutes. Vous pouvez commencer avec des liquidités et décider plus tard d’investir ou non, et ce qu’il rapporte n’est pas imposé au Canada.',
+    body: 'Un CELI s’ouvre en ligne en quelques minutes. Vous pouvez commencer avec de l’argent en espèces et décider plus tard d’investir ou non, et ce qu’il rapporte n’est généralement pas imposé au Canada, tant que ce que vous y versez respecte vos droits.',
   },
 };

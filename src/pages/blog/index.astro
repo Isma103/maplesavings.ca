@@ -4,7 +4,7 @@ import Masthead from '../../components/Masthead.astro';
 // Its third import was ../../lib/updated; ../../lib/chrome gives the dates and the language helpers, and
 // the words are loaded with await import(), so the page's CSS keeps its place (docs/FRENCH.md).
 // Also /fr/guides/ (src/pages/fr/guides/index.astro renders this file).
-import { UPDATED, CURRENT_YEAR, langOf, link, pickLang, formatter, chromeCopy } from '../../lib/chrome';
+import { UPDATED, langOf, link, pickLang, formatter, chromeCopy } from '../../lib/chrome';
 import { DEADLINES } from '../../lib/tax/params';
 const { en } = await import('../../copy/guides.en');
 const { fr } = await import('../../copy/guides.fr');
@@ -14,11 +14,15 @@ const c = chromeCopy(lang).article;
 const F = formatter(lang);
 const jsonDates = import.meta.glob<{ default: { updated?: string } }>('../../content/pages/blog__*.json', { eager: true });
 const dateOf = (href: string) => UPDATED[href] ?? Object.entries(jsonDates).find(([k]) => href.includes(k.match(/blog__(.+).json$/)![1]))?.[1].default.updated;
+// The tax year the deadlines belong to (DEADLINES.taxYear), which stays put from January 1 to the RRSP deadline.
+const year = DEADLINES.taxYear;
+// First the beginner path, read in order; then the dated reference pages (audit 2026-12-08, F19).
+const start = t.start();
 // Each guide keeps its English path: its date is filed under it, and link() gives its address in the page's language.
-const guides = t.guides({ year: CURRENT_YEAR, rrspDue: F.monthDay(DEADLINES.rrsp.date), fhsaDue: F.monthDay(DEADLINES.fhsa.date) });
+const guides = t.guides({ year, rrspDue: F.monthDay(DEADLINES.rrsp.date), fhsaDue: F.monthDay(DEADLINES.fhsa.date) });
 // The line break and indent around the lede are what Astro kept when the English words were written
 // straight into the template; keeping them keeps the English markup as it was.
-const lede = '\n    ' + t.lede(CURRENT_YEAR) + '\n  ';
+const lede = '\n    ' + t.lede(year) + '\n  ';
 ---
 <Base crumbs={[{ href: link(lang, '/'), label: c.home }, { label: c.guides }]} title={t.title} description={t.description} world="paper">
   <Masthead lift={false}>
@@ -27,10 +31,22 @@ const lede = '\n    ' + t.lede(CURRENT_YEAR) + '\n  ';
   </Masthead>
   <section class="section-tight">
     <div class="wrap">
-      <ul class="guides">
+      <h2 class="group-h" id="start-here">{t.startH}</h2>
+      <p class="group-lede">{t.startLede}</p>
+      <ol class="guides" aria-labelledby="start-here">
+        {start.map((g) => (
+          <li><a href={link(lang, g.href)}>
+            <h3>{g.title}</h3>
+            <p>{g.blurb}</p>
+            <span class="when">{dateOf(g.href) ? t.updated(F.longDate(dateOf(g.href)!)) : ""}</span>
+          </a></li>
+        ))}
+      </ol>
+      <h2 class="group-h" id="reference">{t.restH}</h2>
+      <ul class="guides" aria-labelledby="reference">
         {guides.map((g) => (
           <li><a href={link(lang, g.href)}>
-            <h2>{g.title}</h2>
+            <h3>{g.title}</h3>
             <p>{g.blurb}</p>
             <span class="when">{dateOf(g.href) ? t.updated(F.longDate(dateOf(g.href)!)) : ""}</span>
           </a></li>
@@ -40,11 +56,14 @@ const lede = '\n    ' + t.lede(CURRENT_YEAR) + '\n  ';
   </section>
 </Base>
 <style>
+  .group-h { margin: 0 0 var(--s2); }
+  .group-lede { color: var(--ink-2); margin: 0 0 var(--s4); }
   .guides { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .guides + .group-h { margin-top: var(--s7); }
   .guides a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: var(--s2) var(--s6); align-items: baseline; padding: var(--s5) var(--s2); border-bottom: 1px solid var(--line); text-decoration: none; transition: background-color 140ms var(--ease); }
   .guides a:hover { background: var(--paper-2); }
-  .guides h2 { font-size: var(--fs-xl); }
-  .guides a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+  .guides h3 { font-size: var(--fs-xl); }
+  .guides a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
   .guides p { color: var(--ink-2); }
   .when { font-size: var(--fs-sm); color: var(--ink-3); white-space: nowrap; }
   @media (max-width: 860px) { .guides a { grid-template-columns: minmax(0, 1fr); } }

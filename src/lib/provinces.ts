@@ -2,14 +2,14 @@
 // guides (src/components/BracketsGuide.astro and the two guide pages): their figures, computed once from the
 // tax engine, and their words in the page's language (src/copy/province.*.ts, src/copy/brackets.*.ts).
 // No figure is typed into the copy: every rate, threshold and amount the pages state is read here.
-import { calculateTax, deductionSavings, marginalRate, type Province } from './tax/engine';
+import { calculateTax, deductionSavings, marginalRate, statutoryRates, PROVINCES, type Province } from './tax/engine';
 import { BRACKETS } from './tax/brackets';
-import { PARAMS, ONTARIO_LIFT, type Year } from './tax/params';
+import { PARAMS, ONTARIO_LIFT, YEARS, type Year } from './tax/params';
 import { link, type Lang } from './i18n';
 import { formatter } from './i18n/format';
 import { provinceName, provinceLinks } from './site';
 import { chromeCopy } from './chrome';
-import { en as provinceEn, type Num, type NoteFigures, type Note, type PageArgs, type Part } from '../copy/province.en';
+import { en as provinceEn, type Num, type NoteFigures, type Note, type PageArgs, type Part, type Sources, type ExampleLine, type Rank } from '../copy/province.en';
 import { fr as provinceFr } from '../copy/province.fr';
 import { en as bracketsEn, type GuideFigures } from '../copy/brackets.en';
 import { fr as bracketsFr } from '../copy/brackets.fr';
@@ -46,6 +46,47 @@ export const num = (lang: Lang): Num => NUM[lang];
 const YEAR: Year = 2026;
 const PREV: Year = 2025;
 
+/** The official pages the province pages and bracket guides link as their sources, in each language, all read
+ *  2026-12-08 (docs/TAX-SOURCES.md). `craYear` is the CRA's page for the current tax year, the year the province
+ *  pages show: check it again at each tax-year update. `craAll` lists every year, so the guides keep a stable link.
+ *  Manitoba's Income Tax Act is one bilingual PDF (its HTML pages answer "File not found"). */
+export const SOURCES: Record<Lang, Sources> = {
+  en: {
+    craYear: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html',
+    craAll: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/all-years.html',
+    rq: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/',
+    mbAct: 'https://web2.gov.mb.ca/laws/statutes/ccsm/_pdf.php?cap=i10',
+  },
+  fr: {
+    craYear: 'https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/taux-imposition-tranches-revenu/annee-en-cours.html',
+    craAll: 'https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/taux-imposition-tranches-revenu/toutes-annees.html',
+    rq: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/taux-dimposition/',
+    mbAct: 'https://web2.gov.mb.ca/laws/statutes/ccsm/_pdf.php?cap=i10',
+  },
+};
+
+/** Manitoba's two thresholds as the CRA's rates pages print them: "Last year" (2025) and "Current year" (2026, page
+ *  date 2026-06-25), both read 2026-12-08. They are the 2024 thresholds raised 1.2%, an indexation Manitoba cancelled:
+ *  its Income Tax Act, s. 4.1(2), keeps 47,000 and 100,000 "for the 2024 taxation year and each subsequent taxation
+ *  year", and so do the CRA's own payroll formulas (T4127, 2026) and its 2025 MB428. The engine uses the Act
+ *  (BRACKETS); the pages say why they differ from the CRA page they link. */
+export const MB_CRA_PAGE: Partial<Record<Year, readonly [number, number]>> = { 2025: [47564, 101200], 2026: [47564, 101200] };
+/** The latest Manitoba MB428 the CRA has published (5007-c-25e.pdf, read 2026-12-08: 47,000 and 100,000; the 2026
+ *  form, 5007-c-26e.pdf, returned 404). */
+export const MB428_YEAR = 2025;
+
+/** The first year from which a province's brackets and basic personal amount are the same as `year`'s. */
+function unchangedSince(code: Province, year: Year): number {
+  const key = (y: Year) => JSON.stringify(BRACKETS[y][code]);
+  let since: number = year;
+  for (const y of [...YEARS].reverse()) {
+    if (y >= year) continue;
+    if (key(y) !== key(year)) break;
+    since = y;
+  }
+  return since;
+}
+
 // Rules the engine writes into its code rather than reading from PARAMS (src/lib/tax/engine.ts): the same
 // numbers, so the notes say what the calculator does. Move them with the engine.
 const ENGINE = {
@@ -64,6 +105,7 @@ export function noteFigures(code: Province): NoteFigures {
   const p = PARAMS[YEAR];
   const on = BRACKETS[YEAR].ON.brackets;
   const [s1, s2] = ENGINE.ontarioSurtaxRates;
+  const pe = p.peiLowIncome ?? { base: 0, threshold: 0, rate: 0 };
   return {
     year: YEAR,
     bpa: BRACKETS[YEAR][code].bpa,
@@ -78,7 +120,10 @@ export function noteFigures(code: Province): NoteFigures {
       lift: { max: ONTARIO_LIFT.max, threshold: ONTARIO_LIFT.threshold, reduction: ONTARIO_LIFT.reduction, end: ONTARIO_LIFT.threshold + ONTARIO_LIFT.max / ONTARIO_LIFT.reduction },
     },
     qc: { qpp: p.qpp.rate, ei: p.ei.quebecRate, qpip: p.qpip.rate, workerRate: ENGINE.quebecWorkerRate, workerMax: p.quebecWorkerDeductionMax, abatement: p.federal.quebecAbatement },
-    mb: { phaseOut: ENGINE.manitobaPhaseOut },
+    mb: { phaseOut: ENGINE.manitobaPhaseOut, since: unchangedSince('MB', YEAR), craPage: MB_CRA_PAGE[YEAR] ?? BRACKETS[YEAR].MB.brackets.slice(1, 3).map(([lo]) => lo) as unknown as readonly [number, number], formYear: MB428_YEAR },
+    // calculateTax(): the PEI low-income tax reduction for a single filer, gone where `rate` of the income over
+    // `threshold` has used up `base`
+    pe: { ...pe, end: pe.rate ? pe.threshold + pe.base / pe.rate : pe.threshold },
   };
 }
 
@@ -97,6 +142,85 @@ const COLUMN = 1000;
 const FHSA_MAX_AGE = 71;
 /** An FHSA is a contract: the minimum age is 18, or 19 where that is the age of majority. */
 const MAJORITY_19: readonly Province[] = ['BC', 'NB', 'NL', 'NS', 'NT', 'NU', 'YT'];
+/** The salary of the worked example and of the comparison between the 13: one of the table's incomes. */
+export const SALARY = 50000;
+
+/** Whole dollars for `items` that add up to `target`: each rounded, then any dollar left over moved to the line
+ *  it changes least (largest remainder), so no line is more than a dollar from its own value. */
+function roundTo(items: [ExampleLine['key'], number][], target: number): ExampleLine[] {
+  const lines = items.filter(([, v]) => v !== 0).map(([key, v]) => ({ key, v, amount: Math.round(v) }));
+  let diff = target - lines.reduce((s, l) => s + l.amount, 0);
+  while (diff !== 0 && lines.length) {
+    const step = Math.sign(diff);
+    const best = lines.reduce((b, l) => (Math.abs(l.amount + step - l.v) < Math.abs(b.amount + step - b.v) ? l : b));
+    best.amount += step;
+    diff -= step;
+  }
+  return lines.map(({ key, amount }) => ({ key, amount }));
+}
+
+/**
+ * The income tax on SALARY, line by line, as the page prints it, in whole dollars that add up on screen: the
+ * federal lines to federal tax (the engine's, rounded), the provincial lines to the rest of the total, and the
+ * total to the table's SALARY row (Math.round of the engine's figure, as the table prints it). Lines the engine
+ * leaves at zero are left out.
+ */
+export function workedExample(code: Province) {
+  const t = calculateTax({ year: YEAR, province: code, employmentIncome: SALARY });
+  const F = t.federal;
+  const P = t.provincial;
+  const total = Math.round(t.incomeTax);
+  const fed = Math.round(F.net);
+  const lines: ExampleLine[] = [
+    ...roundTo([['fedBasic', F.basic], ['fedCredits', -F.credits], ['abatement', -F.abatement]], fed),
+    { key: 'fed', amount: fed },
+    ...roundTo([['provBasic', P.basic], ['provCredits', -P.credits], ['surtax', P.surtax], ['reduction', -P.reduction], ['healthPremium', P.healthPremium]], total - fed),
+    { key: 'prov', amount: total - fed },
+    { key: 'total', amount: total },
+  ];
+  // Quebec taxes a smaller base: the deduction for workers (calculateTax, ENGINE.quebecWorkerRate)
+  const worker = code === 'QC' ? Math.min(SALARY * ENGINE.quebecWorkerRate, PARAMS[YEAR].quebecWorkerDeductionMax) : 0;
+  return { salary: SALARY, taxable: t.taxableIncome, worker, provTaxable: t.taxableIncome - worker, abatement: PARAMS[YEAR].federal.quebecAbatement, lines, tax: t.incomeTax };
+}
+
+/** The same three figures for all 13, computed once: income tax on SALARY, and the lowest and top combined rates. */
+let ALL: Record<Province, { tax: number; low: number; top: number }> | undefined;
+function allProvinces() {
+  ALL ??= Object.fromEntries(PROVINCES.map((p) => [p, {
+    tax: calculateTax({ year: YEAR, province: p, employmentIncome: SALARY }).incomeTax,
+    // The rate on the first dollars of the lowest brackets: Quebec's federal rate net of the abatement
+    low: statutoryRates(YEAR, p, 1).combined,
+    top: marginalRate({ year: YEAR, province: p, employmentIncome: 0, otherIncome: 2000000 }),
+  }])) as Record<Province, { tax: number; low: number; top: number }>;
+  return ALL;
+}
+
+/** Where a province stands among the 13 on a figure, compared as the page prints it (`key`). */
+function rankOf(code: Province, pick: (f: { tax: number; low: number; top: number }) => number, key: (v: number) => number): Rank {
+  const all = allProvinces();
+  const v = key(pick(all[code]));
+  const others = PROVINCES.filter((p) => p !== code);
+  return {
+    value: pick(all[code]),
+    low: 1 + others.filter((p) => key(pick(all[p])) < v).length,
+    high: 1 + others.filter((p) => key(pick(all[p])) > v).length,
+    ties: others.filter((p) => key(pick(all[p])) === v),
+  };
+}
+
+/** How a province compares with the other 12: dollars compared to the dollar, rates to two decimals of a percent. */
+export function comparison(code: Province) {
+  const dollars = (v: number) => Math.round(v);
+  const rate = (v: number) => Math.round(v * 10000);
+  const fedLow = BRACKETS[YEAR].federal.brackets[0][1];
+  return {
+    count: PROVINCES.length,
+    salary: SALARY,
+    tax: rankOf(code, (f) => f.tax, dollars),
+    low: { ...rankOf(code, (f) => f.low, rate), fed: fedLow, prov: BRACKETS[YEAR][code].brackets[0][1] },
+    top: rankOf(code, (f) => f.top, rate),
+  };
+}
 
 /** Every figure a province page shows, from the engine. */
 export function pageFigures(code: Province) {
@@ -123,6 +247,8 @@ export function pageFigures(code: Province) {
     top: marginalRate({ year: YEAR, province: code, employmentIncome: 0, otherIncome: 2000000 }),
     fed: { low: fed[0][1], top: fed[fed.length - 1][1] },
     fhsa: { annual: PARAMS[YEAR].limits.fhsaAnnual, lifetime: PARAMS[YEAR].limits.fhsaLifetime, minAge: MAJORITY_19.includes(code) ? 19 : 18, maxAge: FHSA_MAX_AGE },
+    example: workedExample(code),
+    compare: comparison(code),
   };
 }
 
@@ -131,7 +257,10 @@ export function provinceView(lang: Lang, code: Province) {
   const t = lang === 'fr' ? provinceFr : provinceEn;
   const n = num(lang);
   const f = pageFigures(code);
-  const x: PageArgs = { ...f, name: provinceName(lang, code), n, L: (to) => link(lang, to) };
+  const names = Object.fromEntries(PROVINCES.map((p) => [p, provinceName(lang, p)])) as Record<Province, string>;
+  const x: PageArgs = { ...f, name: provinceName(lang, code), names, src: SOURCES[lang], n, L: (to) => link(lang, to) };
+  // A credit or reduction takes dollars off: "−$2,950" (a minus sign, U+2212)
+  const signed = (v: number) => (v < 0 ? `−${n.money(-v)}` : n.money(v));
   const rows = f.rows.map((r) => ({ range: r.upper ? t.range(n.money(r.lower), n.money(r.upper)) : t.over(n.money(r.lower)), rate: n.pct(r.rate) }));
   // The other provinces, in the alphabetical order of the page's language
   const others = provinceLinks(lang).filter((p) => p.code !== code);
@@ -153,6 +282,13 @@ export function provinceView(lang: Lang, code: Province) {
       fhsa: t.byIncome.fhsa(x),
     },
     specific: { h: t.specific.h(x), ...t.notes[code](noteFigures(code), n), more: t.specific.more(x) },
+    example: {
+      h: t.example.h(x),
+      intro: t.example.intro(x),
+      rows: f.example.lines.map((l) => ({ label: t.example.line(x, l.key), amount: signed(l.amount), total: l.key === 'fed' || l.key === 'prov' || l.key === 'total' })),
+      credits: t.example.credits(x),
+    },
+    compare: { h: t.compare.h(x), items: t.compare.items(x) },
     faq: t.faq(x, rows),
     faqTitle: t.faqTitle(x),
     faqMore: t.faqMore(x),
@@ -167,6 +303,23 @@ export const bracketsCopy = (lang: Lang) => (lang === 'fr' ? bracketsFr : bracke
 export function guideFigures(year: Year): GuideFigures {
   const fed = BRACKETS[year].federal.brackets;
   return { year, count: fed.length, low: fed[0][1], top: fed[fed.length - 1][1], bpa: PARAMS[year].federal.bpaMax, abatement: PARAMS[year].federal.quebecAbatement };
+}
+
+/** A bracket guide's worked example: federal tax on `income` across the first two brackets, each line in whole
+ *  dollars and the total their sum, so the table adds up on screen (2025: 57,375 × 14.5% = 8,319.375 → 8,319 and
+ *  42,625 × 20.5% = 8,738.125 → 8,738, total 17,057; the unrounded 17,057.50 printed as 17,058). */
+export function guideExample(year: Year, income = 100000) {
+  const fed = BRACKETS[year].federal.brackets;
+  const t1 = fed[1][0];
+  const lines = [Math.round(t1 * fed[0][1]), Math.round((income - t1) * fed[1][1])] as const;
+  return { income, t1, rates: [fed[0][1], fed[1][1]] as const, lines, total: lines[0] + lines[1] };
+}
+
+/** The sources line under a bracket guide's provincial table, linked, in a language: the CRA and Revenu Québec,
+ *  and Manitoba's Act with the CRA page's other figures (MB_CRA_PAGE). */
+export function guideSources(lang: Lang, year: Year): Part[] {
+  const mb = BRACKETS[year].MB.brackets;
+  return bracketsCopy(lang).prov.sources({ year, mb: [mb[1][0], mb[2][0]], since: unchangedSince('MB', year), cra: MB_CRA_PAGE[year], payrollYear: YEAR, formYear: MB428_YEAR, src: SOURCES[lang] }, num(lang));
 }
 
 /** A bracket guide page's title, description, headline and questions, in a language. */

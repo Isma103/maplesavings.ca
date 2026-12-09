@@ -5,6 +5,7 @@
 // writes the figures in the page's language (formatter(lang)). English is the default.
 import { buildPlan, projectSavings, roomRule, rrspNewRoom, GROWTH_RATES, LAST_ROOM_YEAR, type Cadence, type Goal, type Plan, type PlanInput, type Projection } from './plan';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from './tax/params';
+import { combinedBrackets } from './tax/engine';
 import { TFSA_FIRST_YEAR, TFSA_LIMITS } from './tfsa';
 import { link, type Lang } from './i18n';
 import { formatter } from './i18n/format';
@@ -66,6 +67,8 @@ export interface PlanView {
   announce: string;
   /** The account's name as the page shows it: FHSA / CELIAPP, RRSP / REER, TFSA / CELI. */
   name: string;
+  /** The pill above the answer: "FHSA · First Home Savings Account"; in French the short name alone (plan-view.fr.ts). */
+  tag: string;
 }
 
 /** Whole dollars the way the English plan has always written them: "$2,400". */
@@ -95,6 +98,13 @@ const AGE_19: readonly string[] = ['BC', 'NB', 'NL', 'NS', 'NT', 'NU', 'YT'];
  *  withdraw, the share of earned income that becomes RRSP room, and the tax on a TFSA excess, per month (CRA). */
 const HBP_MAX = 60000;
 const RRSP_RATE = 0.18;
+/** The combined (federal + provincial) bracket rate from which the plan puts an RRSP before a TFSA for a
+ *  retirement saver (plan.ts: `bracket < 0.25 ? 'compare' : 'rrsp'`). The home page's FAQ quotes it. */
+export const RRSP_FIRST_RATE = 0.25;
+/** The taxable income from which a province's combined bracket rate reaches RRSP_FIRST_RATE (0: from the first dollar). */
+export function rrspFirstFrom(year: Parameters<typeof combinedBrackets>[0], province: Parameters<typeof combinedBrackets>[1]): number {
+  return combinedBrackets(year, province).find((b) => b.combined >= RRSP_FIRST_RATE - 1e-9)?.lower ?? Infinity;
+}
 const TFSA_EXCESS_TAX = 0.01;
 
 export const HORIZONS: Record<Goal, { options: number[]; start: number }> = {
@@ -408,6 +418,7 @@ export function planViewIn(input: ViewInput, lang: Lang, t: PlanCopy): PlanView 
         ? t.announce.noTax(title)
         : t.announce.saving({ title, save: M(leadSave), ifRoom: lead === 'rrsp' && !plan.rrspRoomKnown }),
     name: t.name[lead],
+    tag: t.tag(t.name[lead], full),
   };
 }
 

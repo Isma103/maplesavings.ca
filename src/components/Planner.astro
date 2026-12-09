@@ -63,7 +63,7 @@ const W = t.card.widths;
         {t.card.since} <span data-lookback>{lookback}</span>{t.card.sinceAfter}
         <label class="tok tok-pick"><span class="visually-hidden">{t.card.ownedLabel} <span data-lookback>{lookback}</span></span><select id="s-owned" name="owned" style={`width:${W.owned}`}><option value="no" selected>{t.card.owned.no}</option><option value="yes">{t.card.owned.yes}</option></select></label>
         {t.card.ownedAfter}
-        <span class="say-fine">{lang === 'fr' ? t.card.fine : 'Co-owned counts; renting or a parent’s home doesn’t. Any main home, even abroad. Partner: current spouse or common-law.'}</span>
+        <span class="say-fine">{t.card.fine}</span>
       </p>
     </form>
     <p class="say-hint" data-hint>{t.card.hint}</p>
@@ -71,7 +71,7 @@ const W = t.card.widths;
 
     <div class="pb-answer">
       <p class="visually-hidden" aria-live="polite" data-s="announce"></p>
-      <p class="plan-acct"><span data-s="acct">{v.name} · {v.full}</span><span class="plan-stamp" data-stamp>{t.card.stamp}</span></p>
+      <p class="plan-acct"><span data-s="acct">{v.tag}</span><span class="plan-stamp" data-stamp>{t.card.stamp}</span></p>
       <h2 data-s="title" tabindex="-1">{v.title}</h2>
       <div class="plan-answer night">
         <p class="slip-label" data-s="bigLabel">{v.bigLabel}</p>
@@ -102,7 +102,7 @@ const W = t.card.widths;
           <div class="plan-act" data-act-open>
             <p class="small act-lead" data-s="ctaLead">{v.cta.lead}</p>
             <p class="small" data-act-open>{ref.before}</p>
-            <a class="btn btn-lg" data-s="cta" data-r-cta data-placement="plan_steps" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">{v.cta.button}</a>
+            <a class="btn btn-lg" data-s="cta" data-r-cta data-placement="plan_steps" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" aria-describedby="plan-cta-tab">{v.cta.button}</a><span class="visually-hidden" id="plan-cta-tab">{t.plan.newTab}</span>
             <p class="small ref-terms" data-act-open>{ref.lead} {t.plan.chooseThere} <a href={L('/disclosure/')}>{t.plan.howReferral}</a></p>
             <ReferralCode data-act-open />
             <details class="reveal" data-act-open>
@@ -132,7 +132,7 @@ const W = t.card.widths;
             <p class="plan-timing" data-s="timing">{v.timing}</p>
             <div class="plan-try" data-act-open>
               <label for="p-try">{t.plan.tryAnother}</label>
-              <input class="range" id="p-try" type="range" min="0" max="1500" step="25" value="200" style="--pct:13.33%" />
+              <input class="range" id="p-try" type="range" min="0" max="1500" step="25" value="200" aria-valuetext={c.each(f.money(200), true)} style="--pct:13.33%" />
             </div>
             <details class="reveal plan-work" data-work hidden={v.work.length === 0}>
               <summary>{t.plan.howLower}</summary>
@@ -151,7 +151,7 @@ const W = t.card.widths;
             <p class="note room-switch" data-s="roomSwitch" hidden></p>
             <div class="plan-room" data-room="fhsa" hidden={v.room.kind !== 'fhsa'}>
               <div class="field">
-                <label class="field-label" for="r-fhsa">{t.plan.fhsaBefore} <span data-room-year>{v.plan.roomYear}</span>{t.plan.fhsaAfter} <span class="field-hint">{t.plan.optional}</span></label>
+                <label class="field-label" for="r-fhsa"><span>{t.plan.fhsaBefore} <span data-room-year>{v.plan.roomYear}</span>{t.plan.fhsaAfter}</span> <span class="field-hint">{t.plan.optional}</span></label>
                 <div class="money-input"><input class="input" id="r-fhsa" inputmode="numeric" autocomplete="off" placeholder={t.plan.fhsaPlaceholder} /></div>
               </div>
               <p class="xsmall muted">{t.plan.fhsaNote} <a href={L('/fhsa-calculator/#room')}>{t.plan.fhsaLink}</a></p>
@@ -237,7 +237,9 @@ const W = t.card.widths;
   /* French: the sign follows the amount (60 000 $), with a thin gap before it */
   html:lang(fr) .tok-sign { margin-right: 0; margin-left: 0.18em; }
   .say-hint { font-size: var(--fs-xs); color: var(--ink-3); }
-  .say-reset { font: inherit; font-weight: 650; color: var(--ink-2); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; min-height: 24px; }
+  .say-reset { font: inherit; font-weight: 650; color: var(--ink-2); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; min-height: 24px; position: relative; }
+  /* A 44 px tap target around a small text link, without moving the text */
+  .say-reset::after { content: ''; position: absolute; inset: -10px -8px; }
   .say-reset:hover { color: var(--maple-ink); }
 
   /* The answer, in the card */

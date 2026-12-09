@@ -4,7 +4,13 @@
 // Figures (the tax years, the referral's days and dates) come in as arguments.
 
 export const en = {
-  base: { skip: 'Skip to content' },
+  base: {
+    skip: 'Skip to content',
+    /** The Organization's description in the structured data. */
+    org: 'Free Canadian tax calculators and plain-language guides, checked against official sources.',
+    /** The share image's alt text (public/og-image.png: the home page's example plan). */
+    ogAlt: 'MapleSavings: a one-sentence savings plan and the tax it can save',
+  },
   header: {
     home: 'MapleSavings home',
     nav: 'Main',
@@ -18,7 +24,7 @@ export const en = {
     switchTo: { code: 'FR', name: 'Français' },
   },
   footer: {
-    about: (year: number) => `Independent tax calculators for Canadians. Built on CRA and Revenu Québec data for the ${year} tax year, run entirely in your browser.`,
+    about: (year: number) => `Independent tax calculators for Canadians. Built on official federal, Quebec and provincial tax data for the ${year} tax year, run entirely in your browser.`,
     contact: 'Questions or a number that looks off?',
     calculators: 'Calculators',
     /** The provinces column: its name for screen readers, and its title. */
@@ -27,7 +33,7 @@ export const en = {
     company: 'Company',
     links: { guides: 'Guides', method: 'How we calculate', about: 'About', disclosure: 'Referral disclosure', privacy: 'Privacy', terms: 'Terms' },
     howReferral: 'How the referral works',
-    legal: (from: number, to: number) => `Estimates and general information only, not tax, legal or investment advice. MapleSavings is not a registered dealer or adviser, and its opinions are its own, not Wealthsimple’s. Tax data: CRA and Revenu Québec, ${from}–${to} tax years. © 2026 MapleSavings.`,
+    legal: (from: number, to: number) => `Estimates and general information only, not tax, legal or investment advice. MapleSavings is not a registered dealer or adviser, and its opinions are its own, not Wealthsimple’s. Tax data: CRA, Revenu Québec and provincial law, ${from}–${to} tax years. © 2026 MapleSavings.`,
   },
   masthead: { crumbs: 'Breadcrumb' },
   faq: { title: 'Questions people ask', more: 'Keep going' },
@@ -37,12 +43,16 @@ export const en = {
     guide: 'Guide',
     callout: { title: 'See what this means for you', body: 'One sentence about you, and the plan that follows: which account to use first and what it does to your tax.', label: 'Make my plan' },
     /** Under the headline. `date` is already written out ("December 8, 2026"). */
-    updated: (date: string, guide: boolean) => `Updated ${date}${guide ? '. Figures from the CRA and Revenu Québec.' : '.'}`,
+    updated: (date: string) => `Updated ${date}.`,
+    /** A guide's line goes on: "Figures checked against official sources." (the link goes to /methodology/). */
+    checked: { before: 'Figures checked against ', link: 'official sources', after: '.' },
   },
   cta: {
-    title: 'Ready to put the deduction to work?',
+    title: 'Open the account that fits',
     body: 'Open an RRSP or FHSA online in a few minutes, and what you put in can come off your taxable income. A TFSA gives no deduction, but what it earns is generally not taxed in Canada, even when you take it out.',
     button: 'Open a Wealthsimple account',
+    /** Read by screen readers inside every referral button (they open Wealthsimple in a new tab). */
+    newTab: ' (opens in a new tab)',
     checked: (date: string) => `Terms checked ${date}.`,
     disclosure: 'Full disclosure',
   },
@@ -52,12 +62,12 @@ export const en = {
     before: 'Signing up in the Wealthsimple app instead? Use our referral code, ',
     after: (days: number) => ` (gift icon, Invite friends, Enter referral code), before your first deposit or within ${days} days after it.`,
   },
-  wsQuestions: { summary: 'Questions about Wealthsimple', which: { q: 'Which account do I get?', a: 'The link opens Wealthsimple’s sign-up page, and you choose the account there.' } },
+  wsQuestions: { summary: 'Questions about Wealthsimple', which: { q: 'Which account do I get?', a: 'Wealthsimple’s sign-up page opens in a new tab, so this page stays open with your numbers, and you choose the account there. A registered account (FHSA, RRSP or TFSA) needs your Social Insurance Number.' } },
   notFound: {
     title: 'Page not found',
     description: 'This page doesn\'t exist. Try one of our tax calculators.',
     h1: 'That page isn’t here.',
-    lede: 'It may have moved. These are:',
+    lede: 'It may have moved. Try one of these:',
   },
 };
 

@@ -4,8 +4,15 @@
 //    CRA T4032ON "Payroll Deductions Tables, January 2026, general information".
 //  - CPP/CPP2/EI: canada.ca CPP, CPP2 and EI rate pages. QPP/QPIP: revenuquebec.ca rate tables.
 //  - RRSP/TFSA dollar limits: canada.ca "MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and YAMPE".
-//  - BC tax reduction 2026 ($690, 3.56% over $25,570): CRA T4032BC Jan 2026. Ontario LIFT: budget.ontario.ca 2026 Fall Statement.
-//  - Quebec deduction for workers max ($1,450 for 2026, $1,420 for 2025): Revenu Québec.
+//  - BC tax reduction 2026 ($690, 3.56% over $25,570): CRA T4032BC Jan 2026.
+//  - Ontario LIFT credit: Ontario, "Low-income workers tax credit" (ontario.ca/page/low-income-workers-tax-credit,
+//    read 2026-07-15) and CRA T4127 July 2026. (Not the 2026 Fall Statement, which changed no personal tax.)
+//  - Quebec deduction for workers ($1,450 for 2026, $1,420 for 2025): Revenu Québec, line 201 ("6% of your eligible
+//    work income"); eligible work income is employment income plus net income from a business you actively carry on
+//    (CFFP Sherbrooke fiche "Déduction pour travailleurs", 2025 parameters; TaxTips.ca; read 2026-12-08, RQ's own
+//    definition page returns 403 to automated reads).
+//  - Nova Scotia 2024 basic personal amount: $8,481, plus up to $3,000 reduced by 6% of taxable income over $25,000
+//    (gone at $75,000): CRA TD1NS 2024 line 1 and TD1NS-WS 2024 (read 2026-12-08). Flat from 2025 (BRACKETS).
 //  - Manitoba BPA phase-out ($200k-$400k, from 2025) and Yukon BPA mirroring the federal phase-out: CRA T4127.
 //  - PEI low-income tax reduction ($350 single, 5% over $21,500 / $22,650 / $23,000 for 2024-26): PE428 2024-25, PEI Income Tax Act s.32.
 // 2024 and 2025 values are the published values for those years.
@@ -33,10 +40,14 @@ export interface YearParams {
   };
   /** BC tax reduction: up to `max`, reduced by 3.56% of net income over `threshold` */
   bcReduction: { max: number; threshold: number; rate: number };
-  /** Quebec deduction for workers: 6% of employment income up to `max` (Quebec return only) */
+  /** Quebec deduction for workers: QUEBEC_WORKER_RATE of eligible work income (employment and net
+   *  self-employment income) up to `max` (Quebec return only) */
   quebecWorkerDeductionMax: number;
   /** PEI low-income tax reduction for a single filer: `base` less `rate` of net income over `threshold` */
   peiLowIncome?: { base: number; threshold: number; rate: number };
+  /** Nova Scotia's basic personal amount when it still phased out (2024): `base`, plus `rate` x (`threshold` -
+   *  taxable income), at most `supplement` and never below 0. Absent: BRACKETS' flat amount applies. */
+  nsBpa?: { base: number; supplement: number; threshold: number; rate: number };
   limits: { rrspDollar: number; tfsa: number; fhsaAnnual: number; fhsaLifetime: number; fhsaCarryForwardMax: number };
 }
 
@@ -51,6 +62,7 @@ export const PARAMS: Record<Year, YearParams> = {
     bcReduction: { max: 521, threshold: 24338, rate: 0.0356 },
     quebecWorkerDeductionMax: 1380,
     peiLowIncome: { base: 350, threshold: 21500, rate: 0.05 },
+    nsBpa: { base: 8481, supplement: 3000, threshold: 75000, rate: 0.06 },
     limits: { rrspDollar: 31560, tfsa: 7000, fhsaAnnual: 8000, fhsaLifetime: 40000, fhsaCarryForwardMax: 8000 },
   },
   2025: {
@@ -79,8 +91,16 @@ export const PARAMS: Record<Year, YearParams> = {
   },
 };
 
+/** Quebec deduction for workers: this share of eligible work income, up to PARAMS[year].quebecWorkerDeductionMax
+ *  (Revenu Québec, line 201: "equal to 6% of your eligible work income"). */
+export const QUEBEC_WORKER_RATE = 0.06;
+
 /** Contribution deadlines that matter for the 2026 tax year */
 export const DEADLINES = {
+  /** The tax year these deadlines belong to. It moves only when the CRA publishes the next year's RRSP
+   *  deadline, not with CURRENT_YEAR: from January 1 to the RRSP deadline (day 60) the RRSP pages still
+   *  speak about this year (audit 2026-12-08, F1). Every date below must belong to it (tests/engine-session2). */
+  taxYear: 2026,
   fhsa: { date: '2026-12-31', label: 'December 31, 2026' },
   rrsp: { date: '2027-03-01', label: 'March 1, 2027' },
   filing: { date: '2027-04-30', label: 'April 30, 2027' },

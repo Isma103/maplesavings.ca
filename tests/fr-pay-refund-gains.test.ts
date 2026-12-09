@@ -11,6 +11,8 @@ import { formatter, parseMoney, type Formatter } from '../src/lib/i18n/format';
 import { PROVINCES, PROVINCE_NAMES, calculateTax, type Province } from '../src/lib/tax/engine';
 import { PARAMS, DEADLINES, RATES_CHECKED_ON } from '../src/lib/tax/params';
 import { estimateRefund } from '../src/lib/tax/refund';
+import { BRACKETS } from '../src/lib/tax/brackets';
+import { lowIncomeLeftOut } from '../src/lib/low-income-note';
 import { provinceName } from '../src/lib/site';
 import * as thpEn from '../src/copy/take-home-pay.en';
 import * as thpFr from '../src/copy/take-home-pay.fr';
@@ -38,6 +40,7 @@ function thpArgs(F: Formatter, lang: 'en' | 'fr'): thpEn.ThpArgs {
       eiRate: F.pct(P.ei.rate, 2), eiInsurable: F.money(P.ei.maxInsurable), eiMax: F.cents(P.ei.maxInsurable * P.ei.rate),
       qppRate: F.pct(P.qpp.rate, 2), qppMax: F.cents(pensionable * P.qpp.rate), eiQcRate: F.pct(P.ei.quebecRate, 2),
       qpipRate: F.pct(P.qpip.rate, 3), qpipInsurable: F.money(P.qpip.maxInsurable),
+      ceaCredit: F.money(P.federal.canadaEmploymentAmount * BRACKETS[YEAR].federal.brackets[0][1]),
     },
   };
 }
@@ -78,8 +81,11 @@ function frenchStrings(): string[] {
   out.push(...strings(cgFr.fr, (f, k) => (k === 'title' ? (f as (y: number) => string)(YEAR) : (f as (x: cgEn.CgArgs) => unknown)(cg))));
   const t = thpFr.frScript, r = refFr.frScript, c = cgFr.frScript;
   const m = fr.money(36000), max = fr.money(P.limits.rrspDollar);
-  out.push(t.peek, t.filled, t.over(m), t.beyond(m, max), t.assumes(m), t.recap(m), t.pension(true), t.pension(false));
+  out.push(t.peek, t.filled, t.over(m), t.beyond(m, max), t.assumes(m), t.recap(m));
+  out.push(t.pension(true, true), t.pension(true, false), t.pension(false, true), t.pension(false, false), t.announce(YEAR, m, fr.money(3000)));
   for (const code of PROVINCES) out.push(t.provName(code, PROVINCE_NAMES[code]), r.provName(code, PROVINCE_NAMES[code]));
+  for (const code of ['NL', 'NS', 'NB'] as const) out.push(t.lowIncome(code, PROVINCE_NAMES[code]), r.lowIncome(code, PROVINCE_NAMES[code]));
+  out.push(r.announce(r.label.refund, m), r.announce(r.label.tax(YEAR), m), c.announce(m, fr.money(60000)));
   out.push(r.filled, r.rrsp(m, max), r.fhsaCut(2023, fr.money(32000), YEAR), r.fhsaCarry(fr.money(8000), fr.money(16000)), r.added(1), r.added(3));
   out.push(r.label.tax(YEAR), r.label.owing, r.label.refund, r.peek.tax(YEAR), r.peek.owing, r.peek.refund);
   out.push(r.sub.tax, r.sub.owing(fr.monthDay(DEADLINES.filing.date)), r.sub.refund, r.result.owing, r.result.refund);
@@ -104,6 +110,42 @@ describe('English: the figures from params.ts print what the pages printed befor
     expect(refEn.en.form.withheldPh(x)).toBe('For example 14,000');
     expect(refEn.enScript.sub.owing(x.dueDay)).toBe('More tax is owed than was taken off during the year. The balance is due by April 30.');
     expect(refEn.enScript.added(2)).toBe('2 added');
+  });
+
+  it('take-home pay: the Canada employment amount, the pension row and what a screen reader hears', () => {
+    // 2026: the Canada employment amount is $1,501 and the lowest federal rate 14%: 1,501 × 0.14 = 210.14, about $210
+    const faq = thpEn.en.faq(thpArgs(en, 'en'));
+    expect(faq[0].a).toContain('the Canada employment amount (a federal credit for employees, worth up to about $210 for 2026)');
+    expect(faq[0].a).toContain('CPP2 or QPP2, on pay above $74,600');
+    expect(faq[0].a).toContain('In Quebec, the credits for QPP, EI and QPIP contributions are on the federal return only.');
+    // CPP2 only above the first ceiling ($74,600): the example's $80,000 has it, $48,000 doesn't
+    expect(thpEn.en.out.pension).toBe('CPP, including CPP2');
+    expect(thpEn.enScript.pension(false, true)).toBe('CPP, including CPP2');
+    expect(thpEn.enScript.pension(true, true)).toBe('QPP, including QPP2');
+    expect(thpEn.enScript.pension(false, false)).toBe('CPP');
+    expect(calculateTax({ year: YEAR, province: 'ON', employmentIncome: 48000 }).payroll.cpp2).toBe(0);
+    expect(Math.round(calculateTax({ year: YEAR, province: 'ON', employmentIncome: 80000 }).payroll.cpp2)).toBe(216); // (80,000 − 74,600) × 4%
+    expect(thpEn.enScript.announce(YEAR, '$55,099', '$4,592')).toBe('Take-home pay for 2026: $55,099 a year, $4,592 a month.');
+    expect(thpEn.en.out.marg).toBe('Marginal tax rate (about what each $1 of RRSP or FHSA deduction saves)');
+  });
+
+  it('refund: the closing band speaks of tax owed, not of a bigger refund, and the estimate line says so', () => {
+    const x = refArgs(en, 'en');
+    expect(refEn.en.cta.title).toBe('Lower the tax on your next return');
+    expect(refEn.en.cta.body).not.toMatch(/most common/);
+    expect(refEn.en.out.fine(x)).toContain('Your CRA assessment may differ.');
+    expect(refEn.en.faq(x)[3].a).toContain('low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick');
+    expect(refEn.enScript.announce('Estimated refund', '$351')).toBe('Estimated refund: $351.');
+  });
+
+  it('capital gains: selling a home held under 365 days (CRA flipping rule)', () => {
+    const faq = cgEn.en.faq(cgArgs(en, 'en'));
+    expect(faq[3].a).toContain('less than 365 days in a row, the whole profit is generally taxed as business income');
+    expect(faq[3].a).toContain('href="https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/federal-government-budgets/residential-property-flipping-rule.html"');
+    const fq = cgFr.fr.faq(cgArgs(fr, 'fr'));
+    expect(fq[3].a).toContain(`moins de 365${NBSP}jours consécutifs`);
+    expect(fq[3].a).toContain('href="https://www.canada.ca/fr/agence-revenu/');
+    expect(cgEn.enScript.announce('$11,006', '$60,994')).toBe('Tax on your gain: $11,006. You keep $60,994.');
   });
 
   it('capital gains: the inclusion rate, the cancelled proposal and the FHSA room', () => {
@@ -199,11 +241,32 @@ describe('French typography and leftovers (docs/FRENCH.md)', () => {
   });
   it('the official names of the slips and the boxes', () => {
     const joined = text.join(' ');
-    for (const s of ['case 14 du feuillet T4', 'case 22 du feuillet T4', 'case E du relevé 1', 'case 24 du feuillet T5', 'formulaire T2202', 'avis de cotisation', 'économie REER']) {
+    // « l’économie d’impôt de mon REER » (readers' correction of « économie REER », 2026-12-08)
+    for (const s of ['case 14 du feuillet T4', 'case 22 du feuillet T4', 'case E du relevé 1', 'case 24 du feuillet T5', 'formulaire T2202', 'avis de cotisation', 'économie d’impôt']) {
       expect(joined, s).toContain(s);
     }
     // An estimated saving is never called a refund, and "retour d’impôt" appears once, as what people call it
     expect(joined.match(/retour d’impôt/g)?.length).toBe(1);
+  });
+});
+
+describe('the note that a province’s low-income tax reduction is left out', () => {
+  it('shows in Newfoundland and Labrador, Nova Scotia and New Brunswick at a low income with provincial tax to cut', () => {
+    // NL, $25,000 of pay: net income 25,000 − enhanced CPP (25,000 − 3,500) × 1% = 24,785, NL tax about $889 (audit S2-T08)
+    const nl = calculateTax({ year: YEAR, province: 'NL', employmentIncome: 25000 });
+    expect(nl.netIncome).toBe(24785);
+    expect(nl.provincial.net).toBeGreaterThan(800);
+    expect(lowIncomeLeftOut('NL', nl.netIncome, Math.round(nl.provincial.net))).toBe(true);
+    for (const code of ['NS', 'NB'] as const) {
+      const r = calculateTax({ year: YEAR, province: code, employmentIncome: 25000 });
+      expect(lowIncomeLeftOut(code, r.netIncome, Math.round(r.provincial.net)), code).toBe(true);
+    }
+  });
+  it('stays out above the line, with no provincial tax, and in the provinces whose reduction the engine models', () => {
+    const ns = calculateTax({ year: YEAR, province: 'NS', employmentIncome: 45000 });
+    expect(lowIncomeLeftOut('NS', ns.netIncome, Math.round(ns.provincial.net))).toBe(false);
+    expect(lowIncomeLeftOut('NB', 5000, 0)).toBe(false);
+    for (const code of ['ON', 'BC', 'PE', 'QC', 'AB'] as const) expect(lowIncomeLeftOut(code, 20000, 500), code).toBe(false);
   });
 });
 

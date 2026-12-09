@@ -1,22 +1,23 @@
 ---
 // Also on /fr/: the language comes from the URL, the words are in src/copy/account-compare.*.ts.
-import { PARAMS } from '../lib/tax/params';
+import { PARAMS, DEADLINES, CURRENT_YEAR } from '../lib/tax/params';
 // Dynamic imports, because a static one would move this component's CSS on every page (src/lib/chrome.ts).
 const { langOf, formatter } = await import('../lib/chrome');
 const lang = langOf(Astro.url.pathname);
 const t = lang === 'fr' ? (await import('../copy/account-compare.fr')).fr : (await import('../copy/account-compare.en')).en;
 const F = formatter(lang);
-const L = PARAMS[2026].limits;
+// The tax year and its deadlines come from params.ts, so the January tax-year update moves the table too.
+const L = PARAMS[CURRENT_YEAR].limits;
 const fmt = lang === 'fr' ? F.money : (n: number) => `$${n.toLocaleString('en-CA')}`;
 const rows = t.rows({
-  year: 2026, prevYear: 2025, rate: F.pct(0.18), rrspMax: fmt(L.rrspDollar), fhsaAnnual: fmt(L.fhsaAnnual), fhsaLifetime: fmt(L.fhsaLifetime),
-  tfsa: fmt(L.tfsa), carry: fmt(L.fhsaCarryForwardMax), rrspDeadline: F.longDate('2027-03-01'), fhsaDeadline: F.longDate('2026-12-31'),
+  year: CURRENT_YEAR, prevYear: CURRENT_YEAR - 1, rate: F.pct(0.18), rrspMax: fmt(L.rrspDollar), fhsaAnnual: fmt(L.fhsaAnnual), fhsaLifetime: fmt(L.fhsaLifetime),
+  tfsa: fmt(L.tfsa), carry: fmt(L.fhsaCarryForwardMax), rrspDeadline: F.longDate(DEADLINES.rrsp.date), fhsaDeadline: F.longDate(DEADLINES.fhsa.date),
 });
 ---
 <div class="compare">
   <div class="table-wrap" tabindex="0" role="region" aria-label={t.region}>
     <table>
-      <caption class="visually-hidden">{t.caption(2026)}</caption>
+      <caption class="visually-hidden">{t.caption(CURRENT_YEAR)}</caption>
       <thead><tr><th scope="col"><span class="visually-hidden">{t.feature}</span></th>{t.heads.map((h) => <th scope="col">{h}</th>)}</tr></thead>
       <tbody>
         {rows.map(([label, a, b, c]) => (

@@ -1,4 +1,5 @@
-import { calculateTax, combinedBrackets, deductionSavings, marginalRate, statutoryRates, PROVINCE_NAMES, type Province, type TaxInput } from '../lib/tax/engine';
+import { calculateTax, combinedBrackets, deductionSavings, marginalRate, quebecWorkerDeduction, statutoryRates, PROVINCE_NAMES, type Province, type TaxInput } from '../lib/tax/engine';
+import { lowIncomeLeftOut } from '../lib/low-income-note';
 import { DEADLINES, PARAMS, PUBLISHED_2027, type Year } from '../lib/tax/params';
 import { bindMoney, fmt$, fmtK, fmtPct, parseMoney, tweenMoney } from './format';
 import { FHSA_LIMITS, rrspDeductible } from '../lib/fhsa';
@@ -20,6 +21,9 @@ const NEXT_ENDS = {
   rrsp: sixtiethDay(Number(DEADLINES.rrsp.date.slice(0, 4)) + 1),
 };
 
+/** The account the call to action names: the deadline card leaves it out, and a TFSA has no deadline at all. */
+type Named = 'fhsa' | 'rrsp' | 'tfsa' | null;
+
 export function initSavingsCalculator(root: HTMLElement) {
   // The page's language (<html lang>, set from the URL): every word below comes from the copy files, and
   // every figure is written the way that language writes it. The component never needs the page's help.
@@ -38,6 +42,12 @@ export function initSavingsCalculator(root: HTMLElement) {
   const out = (key: string) => root.querySelectorAll<HTMLElement>(`[data-out="${key}"]`);
   const setText = (key: string, text: string) => out(key).forEach((el) => (el.textContent = text));
   const setHTML = (key: string, html: string) => out(key).forEach((el) => (el.innerHTML = html));
+  // The CTA heading: a written-out deadline never breaks across two lines ("December 31, | 2026"). Spans, not
+  // non-breaking spaces, so the heading's text stays what the copy says.
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const keep = [...new Set([x.fhsaDue, x.rrspDue, x.fhsaDay].map(esc))].sort((a, b) => b.length - a.length);
+  const keepRe = new RegExp(keep.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  const setTitle = (text: string) => setHTML('ctaTitle', esc(text).replace(keepRe, (m) => `<span class="nw">${m}</span>`));
   const row = (key: string) => root.querySelector<HTMLElement>(`[data-row="${key}"]`)!;
   const focus = root.dataset.focus ?? 'both';
   const provincePage = $('.calc-result').dataset.lead === 'tax';
@@ -56,6 +66,11 @@ export function initSavingsCalculator(root: HTMLElement) {
   const showExample = (on: boolean) => { exampleChip.hidden = !on; };
   const folds = [...root.querySelectorAll<HTMLDetailsElement>('[data-fold]')];
   const ladderFold = $<HTMLDetailsElement>('[data-ladder-fold]');
+  // The chart's labels are spaced for its width: again when that changes, or when its fold opens
+  if ('ResizeObserver' in window) {
+    const chart = $('[data-ladder]');
+    new ResizeObserver(() => spaceLabels(chart)).observe(chart);
+  }
   const range = (id: string) => root.querySelector<HTMLInputElement>(`input[type=range][data-for="${id}"]`);
   const schedule = () => requestAnimationFrame(render);
   // What the visitor types here follows them to the other calculators for the rest of the visit.
@@ -163,6 +178,14 @@ export function initSavingsCalculator(root: HTMLElement) {
     $('[data-room-wrap]').hidden = rrspIn <= 0;
     const base: TaxInput = { year, province, employmentIncome: inc, otherIncome: oth };
     root.classList.toggle('is-empty', inc + oth <= 0);
+    // Screen readers hear the slider's amount, not a bare number (audit F5)
+    range('c-income')?.setAttribute('aria-valuetext', fmt$(inc));
+    range('c-rrsp')?.setAttribute('aria-valuetext', fmt$(rrspIn));
+    range('c-fhsa')?.setAttribute('aria-valuetext', fmt$(fhsa.get()));
+    // A Quebec employee's own Quebec tax is on the RL-1, so the hint names both slips there (audit D15)
+    root.querySelectorAll<HTMLElement>('[data-withheld-hint]').forEach((el) => { el.hidden = (el.dataset.withheldHint === 'qc') !== (province === 'QC'); });
+    // Quebec taxes taxable income less the deduction for workers: the chart and the rates move by it (audit S2-T06)
+    const qcDed = province === 'QC' ? quebecWorkerDeduction(year, inc) : 0;
 
     const before = calculateTax(base);
     // FHSA first (it's the better account for buyers), then the RRSP on top of it.
@@ -206,13 +229,21 @@ export function initSavingsCalculator(root: HTMLElement) {
     setText('peekLabel', contrib > 0 ? s.peek.saving : s.peek.tax);
     saving = contrib > 0 && inc + oth > 0;
     peekRefresh?.();
+    // An income of 0 that was typed is an answer too: no tax, so nothing for a deposit to lower (audit CRO-01).
+    // A deposit that saves nothing says why instead of "about 0¢ comes back" (CRO-01, CRO-02).
+    const incomeTyped = $<HTMLInputElement>('#c-income').value.trim() !== '';
+    const noRoom = rrspIn > 0 && rrspAmt === 0 && roomLimit !== null && fhsaAmt === 0;
     setHTML('savingsLine', inc + oth <= 0
-      ? s.savingsLine.empty
+      ? incomeTyped ? s.savingsLine.zero(fmt$(0), year) : s.savingsLine.empty
       : contrib <= 0
         ? s.savingsLine.none(fhsaOn)
         : overIncome
           ? s.savingsLine.over
-          : s.savingsLine.back(Math.round((total / contrib) * 100), rrspIn > 0 && roomLimit === null, fmt$(contrib)));
+          : taxBefore === 0
+            ? s.savingsLine.noTax(year)
+            : noRoom
+              ? s.savingsLine.noRoom({ amt: fmt$(rrspIn), year, buffer: fmt$(2000), penalty: fmtPct(0.01) })
+              : s.savingsLine.back(Math.round((total / contrib) * 100), rrspIn > 0 && roomLimit === null, fmt$(contrib)));
     setText('fhsaIn', fmt$(fhsaAmt));
     setText('rrspIn', fmt$(rrspIn));
     row('fhsaIn').hidden = !fhsaOn;
@@ -230,8 +261,10 @@ export function initSavingsCalculator(root: HTMLElement) {
     setText('avgNow', inc + oth > 0 ? fmtPct(taxBefore / (inc + oth)) : fmtPct(0));
     $('.res-save').hidden = provincePage && contrib <= 0;
     {
-      const cents = Math.round((contrib > 0 ? total / contrib : mBefore) * 100);
-      setText('ladQ', cents <= 0 ? s.ladderQuestion.nothing : contrib > 0 ? s.ladderQuestion.each(cents) : s.ladderQuestion.next(cents));
+      // A deposit that saves nothing while there is tax (no RRSP room left): the question is about the next dollar
+      const byNext = contrib <= 0 || (total === 0 && taxBefore > 0);
+      const cents = Math.round((byNext ? mBefore : total / contrib) * 100);
+      setText('ladQ', cents <= 0 ? s.ladderQuestion.nothing : byNext ? s.ladderQuestion.next(cents) : s.ladderQuestion.each(cents));
     }
     setText('fhsaSave', fmt$(fhsaSave));
     setText('rrspSave', fmt$(rrspSave));
@@ -256,12 +289,22 @@ export function initSavingsCalculator(root: HTMLElement) {
       setText('refund', fmt$(Math.abs(diff)));
     }
 
+    // One sentence, the answer's own label and figure, once the visitor stops typing; nothing on load (audit a11y)
     clearTimeout(announceTimer);
-    announceTimer = window.setTimeout(() => setText('announce', s.announce(fmt$(taxBefore), fmt$(total), fmt$(contrib - total))), 700);
-    renderLadder(province, before.taxableIncome, deducted);
+    if (ready && inc + oth > 0) {
+      const said = contrib > 0 ? s.announce.saving(year, fmt$(total)) : s.announce.tax(year, fmt$(taxBefore));
+      announceTimer = window.setTimeout(() => setText('announce', said), 700);
+    }
+    // Newfoundland and Labrador, Nova Scotia, New Brunswick: their low-income reductions aren't modelled (S2-T08)
+    const lowNote = root.querySelector<HTMLElement>('[data-out="lowNote"]');
+    if (lowNote) {
+      lowNote.hidden = !(inc + oth > 0 && lowIncomeLeftOut(province, after.netIncome, Math.round(before.provincial.net)));
+      if (!lowNote.hidden) lowNote.textContent = s.lowIncome(s.provOf(province, provName));
+    }
+    renderLadder(province, before.taxableIncome, deducted, qcDed);
     {
       // The chart shows bracket rates; say so when credits or premiums make the real saving per dollar differ
-      const bracket = statutoryRates(year, province, before.taxableIncome).combined;
+      const bracket = statutoryRates(year, province, before.taxableIncome, qcDed).combined;
       const lad = root.querySelector<HTMLElement>('[data-out="ladNote"]')!;
       const gap = mBefore - bracket;
       lad.hidden = inc + oth <= 0 || Math.abs(gap) <= 0.015;
@@ -272,8 +315,11 @@ export function initSavingsCalculator(root: HTMLElement) {
     const sampleBase = provincePage && contrib <= 0 ? (inc >= 50000 ? 5000 : inc >= 20000 ? 2000 : 0) : 0;
     const sampleAmt = roomLimit === null ? sampleBase : Math.min(sampleBase, roomLimit);
     const sample = sampleAmt > 0 ? { amt: sampleAmt, save: Math.round(deductionSavings(base, sampleAmt)) } : null;
-    const named = renderCta(fhsaAmt, rrspAmt, fhsaSave, rrspSave, mAfter, sample);
-    renderInsights({ province, inc, fhsaOn, fhsaAmt, rrspAmt, base, contrib: deducted, mAfter, named });
+    const named = renderCta({ fhsaAmt, rrspIn, rrspAmt, roomLimit, fhsaSave, rrspSave, mRate: mAfter, taxLeft: taxBefore - total }, sample);
+    // Who can open an FHSA, under the steps that ask the visitor to open one (audit CRO-09)
+    const who = root.querySelector<HTMLElement>('[data-out="ctaWho"]');
+    if (who) { who.hidden = named !== 'fhsa'; who.textContent = s.cta.who; }
+    renderInsights({ province, inc, fhsaOn, fhsaAmt, rrspAmt, base, contrib: deducted, mAfter, named, qcDed });
     recap({ fhsaOn, fhsaAmt, rrspIn, roomLimit, oth, wh });
     resultShown();
   }
@@ -300,9 +346,9 @@ export function initSavingsCalculator(root: HTMLElement) {
     }
   }
 
-  function renderLadder(province: Province, taxable: number, cut: number) {
+  function renderLadder(province: Province, taxable: number, cut: number, qcDed: number) {
     const el = $('[data-ladder]');
-    const bands = combinedBrackets(year, province);
+    const bands = combinedBrackets(year, province, qcDed);
     const top = Math.max(60000, taxable * 1.12);
     const visible = bands.filter((b) => b.lower < top);
     const maxRate = Math.max(...visible.map((b) => b.combined));
@@ -318,7 +364,9 @@ export function initSavingsCalculator(root: HTMLElement) {
           const fedShare = b.federal / b.combined;
           const cutShare = Math.max(0, Math.min(upper, taxable) - Math.max(b.lower, cutFrom)) / (upper - b.lower);
           const cutLeft = Math.max(0, Math.max(b.lower, cutFrom) - b.lower) / (upper - b.lower);
-          return `<div class="lad-band ${filled > 0 ? 'on' : ''} ${w < 9 ? 'narrow' : ''}" style="flex:${w} 0 0">
+          // `here`: the band the taxable income is in, whose rate wins when two labels collide
+          const here = taxable > b.lower && taxable <= b.upper;
+          return `<div class="lad-band ${filled > 0 ? 'on' : ''} ${w < 9 ? 'narrow' : ''} ${here ? 'here' : ''}" style="flex:${w} 0 0">
             <span class="lad-rate">${fmtPct(b.combined)}</span>
             <div class="lad-col" style="height:${h}%">
               <div class="lad-fill" style="width:${filled * 100}%">
@@ -332,19 +380,44 @@ export function initSavingsCalculator(root: HTMLElement) {
       </div>
       <div class="lad-marker ${pos > 70 ? 'end' : pos < 22 ? 'start' : ''}" style="left:${pos}%"><span>${s.marker(fmtK(taxable))}</span></div>`;
     el.setAttribute('aria-label', s.chartLabel(fmt$(taxable), fmtPct(bands.filter((b) => b.lower < taxable).at(-1)?.combined ?? 0), fmt$(cut)));
+    spaceLabels(el);
   }
 
-  function renderInsights(s: { province: Province; inc: number; fhsaOn: boolean; fhsaAmt: number; rrspAmt: number; base: TaxInput; contrib: number; mAfter: number; named: 'fhsa' | 'rrsp' | null }) {
+  // Thresholds close together put two labels on top of each other ("$58k" over "$59k", and longer in French:
+  // "58 k$"). Left to right, a label that would touch the last one kept is hidden; a rate label of the band the
+  // income is in wins over its neighbour. Visibility only, so nothing moves. Runs again when the chart's width
+  // changes (a closed fold has no width: nothing is measured or hidden until it opens).
+  function spaceLabels(el: HTMLElement) {
+    for (const sel of ['.lad-tick', '.lad-rate']) {
+      const labels = [...el.querySelectorAll<HTMLElement>(sel)];
+      for (const l of labels) l.style.visibility = '';
+      let kept: { el: HTMLElement; right: number } | null = null;
+      for (const l of labels) {
+        const r = l.getBoundingClientRect();
+        if (r.width === 0 || getComputedStyle(l).visibility === 'hidden') continue;
+        if (kept && r.left < kept.right + 2) {
+          const wins = sel === '.lad-rate' && !!l.closest('.here') && !kept.el.closest('.here');
+          (wins ? kept.el : l).style.visibility = 'hidden';
+          if (wins) kept = { el: l, right: r.right };
+          continue;
+        }
+        kept = { el: l, right: r.right };
+      }
+    }
+  }
+
+  function renderInsights(s: { province: Province; inc: number; fhsaOn: boolean; fhsaAmt: number; rrspAmt: number; base: TaxInput; contrib: number; mAfter: number; named: Named; qcDed: number }) {
     const say = c.script.insights;
     const box = $('[data-insights]');
     const cards: { title: string; body: string; act?: string }[] = [];
     const taxableAfter = calculateTax({ ...s.base, deductions: s.contrib }).taxableIncome;
-    const bands = combinedBrackets(year, s.province);
+    const bands = combinedBrackets(year, s.province, s.qcDed);
     const band = bands.filter((b) => b.lower < taxableAfter).at(-1);
     if (band && band.lower > 0 && s.inc > 0) {
       const room = taxableAfter - band.lower;
       const below = marginalRate({ ...s.base, deductions: s.contrib + room + 100 });
-      cards.push({ title: say.band.title(fmt$(room), Math.round(s.mAfter * 100)), body: say.band.body(Math.round(below * 100)) });
+      // Only when the next band down really saves less per dollar (credits can make the two rates equal)
+      if (Math.round(below * 100) < Math.round(s.mAfter * 100)) cards.push({ title: say.band.title(fmt$(room), Math.round(s.mAfter * 100)), body: say.band.body(Math.round(below * 100)) });
     }
     if (s.fhsaOn && s.fhsaAmt < 8000) {
       cards.push(say.fhsaFirst);
@@ -370,13 +443,15 @@ export function initSavingsCalculator(root: HTMLElement) {
       : rWhen === 'this'
         ? { title: say.rrspThis.title(x, countdown(DEADLINES.rrsp.date, new Date(), lang) ?? ''), body: say.rrspThis.body(x) }
         : rWhen === 'next' ? { title: say.rrspNext.title(x), body: say.rrspNext.body(x, stillRates) } : null;
-    // Not when the button's own heading already names that deadline: one idea per block
-    if (year === 2026 && dueCard && s.named !== (s.fhsaOn ? 'fhsa' : 'rrsp')) cards.splice(Math.min(1, cards.length), 0, dueCard);
+    // Not when the button's own heading already names that deadline: one idea per block. Not either when the
+    // heading points to a TFSA, which has no deadline (audit CRO-06).
+    if (year === 2026 && dueCard && s.named !== 'tfsa' && s.named !== (s.fhsaOn ? 'fhsa' : 'rrsp')) cards.splice(Math.min(1, cards.length), 0, dueCard);
     box.innerHTML = cards.slice(0, 3).map((c) => `<article class="insight"><h3>${c.title}</h3><p>${c.body}</p>${c.act ?? ''}</article>`).join('');
   }
 
-  // Returns the deadline the heading names, so the deadline card isn't shown twice
-  function renderCta(fhsaAmt: number, rrspAmt: number, fhsaSave: number, rrspSave: number, mRate: number, sample: { amt: number; save: number } | null = null): 'fhsa' | 'rrsp' | null {
+  // Returns the account the heading names, so the deadline card isn't shown twice (or at all, for a TFSA)
+  function renderCta(v: { fhsaAmt: number; rrspIn: number; rrspAmt: number; roomLimit: number | null; fhsaSave: number; rrspSave: number; mRate: number; taxLeft: number }, sample: { amt: number; save: number } | null = null): Named {
+    const { fhsaAmt, rrspAmt, fhsaSave, rrspSave, mRate } = v;
     const say = c.script.cta;
     // On the narrowest phones the button keeps one line: "Open an FHSA"; the disclosure beside it names Wealthsimple
     const btn = (label: string) => setHTML('ctaBtn', label.replace(say.at, `<span class="cta-at">${say.at}</span>`));
@@ -385,25 +460,38 @@ export function initSavingsCalculator(root: HTMLElement) {
     // A Quebec resident claims the RRSP deduction twice: on the federal return and on Quebec's own (line 214)
     const qc = provinceSel.value === 'QC';
     const claim = (y?: number) => say.claim(qc, y);
+    // The FHSA deduction can wait for a later year (CRA): say so when it saves little now, or only in part
+    const fhsaClaim = (y: number) => v.taxLeft <= 0 ? say.claimFhsaPart(y) : mRate < 0.25 ? say.claimFhsaLow(y) : say.claimFhsa(y);
     if (year !== 2026) {
-      setText('ctaTitle', say.pastYear.title(new Date().getFullYear() > 2026, x.y));
+      setTitle(say.pastYear.title(new Date().getFullYear() > 2026, x.y));
       const fhsaAhead = daysLeft(DEADLINES.fhsa.date) > 0, rrspAhead = daysLeft(DEADLINES.rrsp.date) > 0;
       setText('ctaBody', say.pastYear.body(x, year, fhsaAhead ? 'both' : rrspAhead ? 'rrsp' : 'none'));
       steps([]); btn(say.button.any);
       return null;
     }
-    if (mRate < 0.25 && fhsaAmt === 0) {
-      setText('ctaTitle', say.tfsa.title);
-      setText('ctaBody', say.tfsa.body(25));
-      // New room arrives every January 1: say which, for as long as it is the latest
+    // New TFSA room arrives every January 1: say which, for as long as it is the latest
+    const tfsaRoomStep = () => {
       const today = new Date();
-      steps([say.tfsa.open, inWindow(today, undefined, '2026-12-31')
+      return inWindow(today, undefined, '2026-12-31')
         ? say.tfsa.before(fmt$(PARAMS[2026].limits.tfsa), 2026, fmt$(PUBLISHED_2027.tfsa), F.longDate('2027-01-01'))
         : inWindow(today, '2027-01-01', '2027-12-31')
           ? say.tfsa.arrived(fmt$(PUBLISHED_2027.tfsa), F.longDate('2027-01-01'))
-          : say.tfsa.room, say.tfsa.keep]);
+          : say.tfsa.room;
+    };
+    // An RRSP deposit with an RRSP limit of 0 given: never ask for it (audit CRO-02). The TFSA has its own room.
+    if (fhsaAmt === 0 && v.rrspIn > 0 && rrspAmt === 0 && v.roomLimit !== null) {
+      setTitle(say.noRoom.title);
+      setText('ctaBody', say.noRoom.body(x, fmt$(Math.max(0, v.roomLimit))));
+      steps([say.tfsa.open, tfsaRoomStep(), say.noRoom.wait]);
       btn(say.button.tfsa);
-      return null;
+      return 'tfsa';
+    }
+    if (mRate < 0.25 && fhsaAmt === 0) {
+      setTitle(say.tfsa.title);
+      setText('ctaBody', say.tfsa.body(25));
+      steps([say.tfsa.open, tfsaRoomStep(), say.tfsa.keep]);
+      btn(say.button.tfsa);
+      return 'tfsa';
     }
     const fWhen = phase(DEADLINES.fhsa.date, NEXT_ENDS.fhsa), rWhen = phase(DEADLINES.rrsp.date, NEXT_ENDS.rrsp);
     // While the figures are still the page's own example, the heading says so: the saving is not yet the visitor's
@@ -414,28 +502,41 @@ export function initSavingsCalculator(root: HTMLElement) {
     const fhsaPut = (by: string) => say.fhsaPut(fmt$(fhsaAmt), by, fhsaAmt > newRoom ? fmt$(newRoom) : null);
     if (fhsaAmt > 0 && fWhen === 'next') {
       // The 2026 FHSA deadline has passed: nothing here may ask for a deposit "by December 31, 2026"
-      setText('ctaTitle', say.fhsaNext.title(x));
-      setText('ctaBody', say.fhsaNext.body(x, fmt$(fhsaAmt), fmt$(fhsaSave)));
-      steps([fhsaFirst, fhsaPut(F.longDate(NEXT_ENDS.fhsa)), say.claimFhsa(x.next)]);
+      setTitle(say.fhsaNext.title(x));
+      // No tax to lower: no "would save about $0", and no amount asked for (audit CRO-01)
+      if (fhsaSave === 0) {
+        setText('ctaBody', say.fhsaNext.bodyNoTax(x));
+        steps([fhsaFirst, say.fhsaPutSome(F.longDate(NEXT_ENDS.fhsa)), say.claimFhsaLater(x.next)]);
+      } else {
+        setText('ctaBody', say.fhsaNext.body(x, fmt$(fhsaAmt), fmt$(fhsaSave)));
+        steps([fhsaFirst, fhsaPut(F.longDate(NEXT_ENDS.fhsa)), fhsaClaim(x.next)]);
+      }
+      btn(say.button.fhsa);
+      return 'fhsa';
+    } else if (fhsaAmt > 0 && fWhen === 'this' && fhsaSave === 0) {
+      // No tax to lower: opening the account still starts its room (audit CRO-01)
+      setTitle(say.fhsaThis.noTax(x));
+      setText('ctaBody', say.fhsaThis.noTaxBody(x, fmt$(newRoom)));
+      steps([fhsaFirst, say.fhsaPutSome(x.fhsaDue), say.claimFhsaLater(x.y)]);
       btn(say.button.fhsa);
       return 'fhsa';
     } else if (fhsaAmt > 0 && fWhen === 'this') {
-      setText('ctaTitle', ex ? say.fhsaThis.example(x, fmt$(fhsaAmt), fmt$(fhsaSave))
+      setTitle(ex ? say.fhsaThis.example(x, fmt$(fhsaAmt), fmt$(fhsaSave))
         : fhsaAmt > newRoom ? say.fhsaThis.contribute(x, fmt$(fhsaSave)) : say.fhsaThis.open(x, fmt$(fhsaSave)));
       setText('ctaBody', rrspSave > 0
         ? say.fhsaThis.withRrsp(x, left(DEADLINES.fhsa.date), fmt$(rrspSave))
         : say.fhsaThis.alone(x, left(DEADLINES.fhsa.date), ex, fmt$(fhsaAmt)));
-      steps([fhsaFirst, fhsaPut(x.fhsaDue), say.claimFhsa(x.y)]);
+      steps([fhsaFirst, fhsaPut(x.fhsaDue), fhsaClaim(x.y)]);
       btn(say.button.fhsa);
       return 'fhsa';
     } else if (fhsaAmt === 0 && rrspAmt > 0 && rWhen === 'next') {
-      setText('ctaTitle', say.rrspNext.title(x));
+      setTitle(say.rrspNext.title(x));
       setText('ctaBody', say.rrspNext.body(x, fmt$(rrspAmt), fmt$(rrspSave)));
       steps([say.rrspOpen, say.rrspNext.put(fmt$(rrspAmt)), claim()]);
       btn(say.button.rrsp);
       return 'rrsp';
     } else if (fhsaAmt === 0 && rrspAmt > 0 && rWhen === 'this') {
-      setText('ctaTitle', ex ? say.rrspThis.example(x, fmt$(rrspAmt), fmt$(rrspSave)) : say.rrspThis.title(x, fmt$(rrspSave)));
+      setTitle(ex ? say.rrspThis.example(x, fmt$(rrspAmt), fmt$(rrspSave)) : say.rrspThis.title(x, fmt$(rrspSave)));
       setText('ctaBody', say.rrspThis.body(x, left(DEADLINES.rrsp.date)));
       steps([say.rrspOpen, say.rrspThis.put(x, fmt$(rrspAmt)), claim(x.y)]);
       btn(say.button.rrsp);
@@ -445,11 +546,11 @@ export function initSavingsCalculator(root: HTMLElement) {
       // one and conditional on room. The figure is the engine's, for exactly this deposit at this income.
       const tryIt = `<button type="button" class="cta-try" data-try>${say.sample.tryIt} <span aria-hidden="true">→</span></button>`;
       if (rWhen === 'this') {
-        setText('ctaTitle', say.sample.thisTitle(fmt$(sample.amt), fmt$(sample.save)));
+        setTitle(say.sample.thisTitle(fmt$(sample.amt), fmt$(sample.save)));
         setHTML('ctaBody', `${say.sample.thisBody(x, fmt$(sample.amt))}${tryIt}`);
         steps([say.rrspOpen, say.sample.put(x), claim(x.y)]);
       } else {
-        setText('ctaTitle', say.sample.nextTitle(x, fmt$(sample.amt), fmt$(sample.save)));
+        setTitle(say.sample.nextTitle(x, fmt$(sample.amt), fmt$(sample.save)));
         setHTML('ctaBody', `${say.sample.nextBody(x, fmt$(sample.amt))}${tryIt}`);
         steps([say.rrspOpen, say.sample.putLater, claim()]);
       }
@@ -457,7 +558,7 @@ export function initSavingsCalculator(root: HTMLElement) {
       return 'rrsp';
     } else {
       // No amount yet, or a page so old that neither "for 2026" nor "for 2027" is true any more
-      setText('ctaTitle', c.cta.title);
+      setTitle(c.cta.title);
       setText('ctaBody', c.cta.body);
       steps([]); btn(say.button.any);
     }

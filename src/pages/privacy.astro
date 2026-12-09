@@ -1,6 +1,11 @@
 ---
 // Keep this page true to what the site does. Checked against the live site with a real browser on
-// 2026-12-02 and, with the visit log on, on 2026-12-07: one cookie (Cloudflare's cf_clearance, from Bot Fight Mode's JavaScript detections),
+// 2026-12-02 and, with the visit log on, on 2026-12-07. Cookies: none from our code. Cloudflare's JavaScript
+// Detections set cf_clearance on the home page until 2026-12-08, when "no-transform" on / and /fr/ (vercel.json)
+// stopped that injection and the beacon there; Cloudflare can still set cf_clearance if a challenge (managed
+// rules, DDoS or Under Attack mode) runs, which the page says. Cloudflare's Network Error Logging (Nel and
+// Report-To headers on every response, reports to a.nel.cloudflare.com) is on at the edge: the owner can
+// switch it off in the dashboard, and then the sentence under Hosting goes. Also:
 // session storage key "ms:you:1", Vercel Web Analytics (same-origin script, path only) and
 // Cloudflare Web Analytics (beacon to /cdn-cgi/rum; it sends the page address and the referrer
 // without their query string or #fragment). From 2026-12-07, our own visit log: src/scripts/track.ts
@@ -13,7 +18,7 @@
 // renders this file): the language comes from the URL.
 import Article from '../layouts/Article.astro';
 import { SITE } from '../lib/site';
-import { langOf, link, pickLang } from '../lib/i18n';
+import { alternate, langOf, link, pickLang } from '../lib/i18n';
 import { en } from '../copy/privacy.en';
 import { fr } from '../copy/privacy.fr';
 const lang = langOf(Astro.url.pathname);
@@ -22,10 +27,11 @@ const t = pickLang(lang, en, fr);
 const OPC = { en: 'https://www.priv.gc.ca/', fr: 'https://www.priv.gc.ca/fr/' };
 // 24 hours: Vercel's temporary identifier. 13 months: the visit log's retention (analytics/worker/src/collect.ts,
 // RETENTION_MS). 30 days: our answer to a request about personal information.
-const x = { L: (to: string) => link(lang, to), email: SITE.contactEmail, vercelHours: 24, retentionMonths: 13, replyDays: 30, caiUrl: 'https://www.cai.gouv.qc.ca/', opcUrl: OPC[lang] };
+const x = { L: (to: string) => link(lang, to), email: SITE.contactEmail, vercelHours: 24, retentionMonths: 13, replyDays: 30, caiUrl: 'https://www.cai.gouv.qc.ca/', opcUrl: OPC[lang], other: alternate(Astro.url.pathname)!.href };
 ---
-<Article title={t.title} description={t.description} h1={t.h1} eyebrow={t.eyebrow} path="/privacy/" updated="2026-12-08" cta={false}>
+<Article title={t.title} description={t.description} h1={t.h1} eyebrow={t.eyebrow} path="/privacy/" cta={false}>
   <blockquote set:html={t.short} />
+  <p set:html={t.alsoIn(x)} />
   <h2>{t.inputs.h}</h2>
   <p set:html={t.inputs.p} />
   <h2>{t.session.h}</h2>
@@ -45,6 +51,8 @@ const x = { L: (to: string) => link(lang, to), email: SITE.contactEmail, vercelH
   <p set:html={t.fonts.p} />
   <h2>{t.wealthsimple.h}</h2>
   <p set:html={t.wealthsimple.p(x)} />
+  <h2>{t.language.h}</h2>
+  <p set:html={t.language.p} />
   <h2>{t.email.h}</h2>
   <p set:html={t.email.p(x)} />
   <h2>{t.responsible.h}</h2>

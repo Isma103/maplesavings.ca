@@ -50,11 +50,12 @@ export interface RrspRefundArgs {
   owed1: string;
   refund0: string;
   refund1: string;
+  /** What the deposit saved (owed0 − owed1, also refund1 − refund0), to the nearest $10: the table on the same
+   *  page rounds the saving once ($1,633 at $75,000 in Ontario), this sentence rounds each tax line first ($1,632). */
+  diff: string;
   /** FAQ: $1,000, and what it saves at $60,000 in Ontario. */
   k1: string;
   on60k1: string;
-  /** The day the sources were checked, written out. */
-  checked: string;
 }
 type X = RrspRefundArgs;
 
@@ -94,7 +95,7 @@ export const en = {
     marginal: 'Marginal rate',
     savedOn: (x: X) => `Saved on ${x.amount}`,
     same: 'Same assumptions as the table above.',
-    nextStep: { title: 'No RRSP yet?', button: 'Open an RRSP at Wealthsimple', text: 'The account has to be open before a deposit can count. You can open one online and keep the money as cash until you’re ready to invest: the deduction is the same either way.' },
+    nextStep: { title: 'No RRSP yet?', button: 'Open an RRSP at Wealthsimple', text: 'The account has to be open before a deposit can count. In a self-directed RRSP you can keep the money as cash until you’re ready to invest: the deduction is the same either way.' },
     whyH: 'Why your number can be smaller or bigger',
     bracket: (x: X) => `<strong>A bracket line.</strong> In Ontario, the marginal rate at ${x.s60} is ${x.on60rate}, but a ${x.amount} deposit saves ${x.on60}, about ${x.on60pct}. Part of what you pay into the CPP is deducted from your income, so your taxable income starts at about ${x.net60}. The deposit brings it down to ${x.net60after}, and most of those dollars sit below the federal line at ${x.fedLine}, where the federal rate is ${x.fedLow} instead of ${x.fedHigh}.`,
     low: (x: X) => `<strong>Income too low to be taxed.</strong> On a ${x.low} salary in Ontario, a ${x.lowDeposit} deposit saves ${x.onLow} this year, because tax credits already cancel the tax on that income. You can still deposit and keep the deduction for later (see below).`,
@@ -103,16 +104,16 @@ export const en = {
     premium: (x: X) => `<strong>Credits and premiums that change with income.</strong> In Ontario, a ${x.amount} deposit saves about ${x.on75} on a ${x.s75} salary, more than the ${x.on90} it saves on ${x.s90}. At ${x.s75} the deposit also brings your income below a step in the Ontario Health Premium, which takes another ${x.ohpStep} off. Benefits based on your income, like the Canada child benefit, aren’t counted here, so the real gain can be larger still.`,
     quebec: (x: X) => `<strong>Quebec has its own return.</strong> If you live in Quebec, the deposit is deducted on both returns: line 20800 of your federal return and line 214 of your Quebec return. Federal tax in Quebec is ${x.abatement} lower (the Quebec abatement), so the federal part of the saving is smaller and the Quebec part larger.`,
     refundH: 'Tax saved isn’t the same as your refund',
-    refund: (x: X) => `Your refund is the tax already taken off your pay, minus the tax you owe for the year. Take an Ontario salary of ${x.s75} with ${x.withheld} of tax taken off (box 22 of the T4). The tax owed for ${x.Y} is about ${x.owed0}, so the refund is about <strong>${x.refund0}</strong>. Put ${x.amount} in an RRSP and the tax owed drops to about ${x.owed1}, so the refund grows to about <strong>${x.refund1}</strong>, by what the deposit saved.`,
+    refund: (x: X) => `Your refund is the tax already taken off your pay, minus the tax you owe for the year. Take an Ontario salary of ${x.s75} with ${x.withheld} of tax taken off (box 22 of the T4). The tax owed for ${x.Y} is about ${x.owed0}, so the refund is about <strong>${x.refund0}</strong>. Put ${x.amount} in an RRSP and the tax owed drops to about ${x.owed1}, so the refund grows to about <strong>${x.refund1}</strong>. The difference, about ${x.diff}, is the tax the deposit saved.`,
     gap: (x: X) => `If too little tax was taken off your pay during the year, part of the saving covers that gap instead of coming back to you. Saving every month? Form T1213 asks the CRA to let your employer take less tax off each pay, so the saving comes with each pay cheque instead of as a refund. <a href="${x.L('/tax-refund/')}">Estimate your whole refund</a> with your own slips.`,
     laterH: 'Low income this year? Keep the deduction for later',
     later: (x: X) => `You don’t have to deduct a deposit in the year you make it. If your income is low now and will be higher later, you can deposit now and claim the deduction in a later year, when each dollar saves more. List the deposit on Schedule 7 of your return for the year you made it anyway, or the CRA may refuse the deduction later. How much you can put in is <a href="${x.L('/blog/rrsp-tfsa-fhsa-limits/')}">your RRSP limit</a>.`,
-    tfsa: (x: X) => `Or <a href="${x.L('/tfsa-calculator/')}">start with a TFSA</a>: there is no deduction, but what it earns generally isn’t taxed in Canada, and your RRSP room waits for a better year. <a href="${x.L('/#plan')}">Make a plan</a> to see which account to start with.`,
+    tfsa: (x: X) => `Or <a href="${x.L('/tfsa-calculator/')}">start with a TFSA</a>: there is no deduction, but what it earns generally isn’t taxed in Canada, and your RRSP room waits for a better year. Which account first? <a href="${x.L('/#plan')}">Build my plan</a>.`,
     outH: 'What happens when you take money out',
     out: (x: X) => `The RRSP delays the tax until you take the money out. A withdrawal is added to your income for that year and taxed at your rate then. Your provider holds back part of it for tax when you withdraw, and the difference is settled when you file: you may owe more or get some back. Taking money out doesn’t give you the room back. The RRSP pays off most when your tax rate is lower when you take the money out, usually in retirement, than when you put it in. Buying a first home? <a href="${x.L('/blog/rrsp-vs-fhsa/')}">RRSP vs FHSA</a> compares the two accounts.`,
-    ownH: 'Work out your own number',
+    ownH: 'Your own number, bracket by bracket',
     own: (x: X) => `The <a href="${x.L('/rrsp-calculator/')}">RRSP calculator</a> works out the saving for your income and province, bracket by bracket, and what the deposit really costs you.`,
-    sources: (x: X) => `Figures: MapleSavings tax engine with ${x.Y} CRA and Revenu Québec rates (federal and provincial brackets, credits and premiums), employment income only, single filer. Sources: Canada Revenue Agency, “Tax rates and income brackets for individuals”, “Line 20800 – RRSP deduction”, “Tax rates on withdrawals”, guide T4040 and Form T1213; Revenu Québec, “Income tax rates” and “Line 214”. Checked ${x.checked}. This page is general information, not tax advice.`,
+    examples: (x: X) => `Figures: MapleSavings tax engine with ${x.Y} CRA and Revenu Québec rates (federal and provincial brackets, credits and premiums), employment income only, single filer.`,
   },
 };
 

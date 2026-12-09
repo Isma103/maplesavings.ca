@@ -10,8 +10,8 @@ import NextStep from '../components/NextStep.astro';
 import { PROVINCES, calculateTax } from '../lib/tax/engine';
 import { PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
 // With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
-const [{ langOf, link, pickLang, formatter, provinceName }, { en }, { fr }] = await Promise.all([
-  import('../lib/chrome'), import('../copy/take-home-pay.en'), import('../copy/take-home-pay.fr'),
+const [{ langOf, link, pickLang, formatter, provinceName }, { en }, { fr }, { BRACKETS }] = await Promise.all([
+  import('../lib/chrome'), import('../copy/take-home-pay.en'), import('../copy/take-home-pay.fr'), import('../lib/tax/brackets'),
 ]);
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
@@ -26,6 +26,8 @@ const ex = calculateTax({ year: YEAR, province: EX_PROVINCE, employmentIncome: E
 const exNet = EX_SALARY - ex.incomeTax - ex.payroll.total;
 const P = PARAMS[YEAR];
 const pensionable = P.cpp.ympe - P.cpp.exemption;
+/** The lowest federal rate: what the Canada employment amount is worth, at most, off federal tax. */
+const fedLow = BRACKETS[YEAR].federal.brackets[0][1];
 const x = {
   L, year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON),
   ex: { salary: F.money(EX_SALARY), code: EX_PROVINCE, province: provinceName(lang, EX_PROVINCE), net: F.money(exNet), biweekly: F.money(exNet / 26), tax: F.money(ex.incomeTax), payroll: F.money(ex.payroll.total) },
@@ -35,6 +37,7 @@ const x = {
     eiRate: F.pct(P.ei.rate, 2), eiInsurable: F.money(P.ei.maxInsurable), eiMax: F.cents(P.ei.maxInsurable * P.ei.rate),
     qppRate: F.pct(P.qpp.rate, 2), qppMax: F.cents(pensionable * P.qpp.rate), eiQcRate: F.pct(P.ei.quebecRate, 2),
     qpipRate: F.pct(P.qpip.rate, 3), qpipInsurable: F.money(P.qpip.maxInsurable),
+    ceaCredit: F.money(P.federal.canadaEmploymentAmount * fedLow),
   },
 };
 const faq = t.faq(x);
@@ -54,7 +57,7 @@ const zero = F.money(0);
           <div class="field">
             <label class="field-label" for="t-salary">{`${t.form.salary} `}<span class="field-hint">{t.form.salaryHint}</span></label>
             <div class="money-input"><input class="input" id="t-salary" inputmode="numeric" value={F.digits(EX_SALARY)} autocomplete="off" /></div>
-            <input class="range" type="range" min="0" max="300000" step="1000" value="80000" aria-label={t.form.slider} data-for="t-salary" />
+            <input class="range" type="range" min="0" max="300000" step="1000" value="80000" aria-label={t.form.slider} aria-valuetext={F.money(EX_SALARY)} data-for="t-salary" />
           </div>
           <div class="field">
             <label class="field-label" for="t-province">{t.form.province}</label>
@@ -72,7 +75,9 @@ const zero = F.money(0);
           </details>
           <p class="you-note" data-you hidden></p>
         </form>
-        <section class="slip tool-out thp-out" aria-live="polite" aria-label={t.out.label}>
+        <section class="slip tool-out thp-out" aria-label={t.out.label}>
+          {/* Screen readers hear one sentence once the figures settle, not every digit of the count (audit 2026-12-08, a11y F1) */}
+          <p class="visually-hidden" aria-live="polite" data-announce></p>
           <span class="chip res-example" data-example>{t.out.example}</span>
           <p class="slip-label">{t.out.slipLabel(YEAR)}</p>
           <p class="slip-big" data-t="net">{zero}</p>
@@ -89,7 +94,7 @@ const zero = F.money(0);
             <div class="sum-row"><dt>{t.out.gross}</dt><dd data-t="gross">{zero}</dd></div>
             <div class="sum-row"><dt><i class="key k-fed"></i>{t.out.fed}</dt><dd data-t="fed">{zero}</dd></div>
             <div class="sum-row"><dt><i class="key k-prov"></i>{t.out.prov.before}<span data-t="provName">{t.out.prov.name}</span>{t.out.prov.after}</dt><dd data-t="prov">{zero}</dd></div>
-            <div class="sum-row"><dt><i class="key k-pay"></i><span data-t="pensionName">{t.out.pension.name}</span>{t.out.pension.after}</dt><dd data-t="cpp">{zero}</dd></div>
+            <div class="sum-row"><dt><i class="key k-pay"></i><span data-t="pensionName">{t.out.pension}</span></dt><dd data-t="cpp">{zero}</dd></div>
             <div class="sum-row"><dt><i class="key k-pay"></i>{t.out.ei}</dt><dd data-t="ei">{zero}</dd></div>
             <div class="sum-row" data-qpip hidden><dt><i class="key k-pay"></i>{t.out.qpip}</dt><dd data-t="qpip">{zero}</dd></div>
             <div class="sum-row" data-rrsp-row hidden><dt>{t.out.rrsp}</dt><dd data-t="rrsp">{zero}</dd></div>
@@ -102,6 +107,7 @@ const zero = F.money(0);
               <div class="sum-row"><dt>{t.out.marg}</dt><dd data-t="marg">{F.pct(0)}</dd></div>
             </dl>
           </details>
+          <p class="slip-fine" data-low-income hidden></p>
           <p class="slip-fine">{`${t.out.fine(x)} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
@@ -122,6 +128,7 @@ const zero = F.money(0);
   import { filledNote } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
   import { pageLang, pickLang } from '../lib/i18n';
+  import { lowIncomeLeftOut } from '../lib/low-income-note';
   import { enScript } from '../copy/take-home-pay.en';
   import { frScript } from '../copy/take-home-pay.fr';
   // The words this script writes, in the page's language (<html lang>)
@@ -131,7 +138,10 @@ const zero = F.money(0);
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-t="${k}"]`).forEach((e) => (e.textContent = v));
   const prov = q<HTMLSelectElement>('#t-province');
   const youNote = q('[data-you]');
+  const slider = q<HTMLInputElement>('input[data-for="t-salary"]');
+  const lowNote = q('[data-low-income]');
   let ready = false;
+  let announceTimer = 0;
   const remember = () => { if (ready) { writeProfile({ income: salary.get(), province: prov.value as Province }); youNote.hidden = true; } };
   const salary = bindMoney(q<HTMLInputElement>('#t-salary'), q<HTMLInputElement>('input[data-for="t-salary"]'), () => { remember(); requestAnimationFrame(render); });
   const rrsp = bindMoney(q<HTMLInputElement>('#t-rrsp'), null, () => requestAnimationFrame(render));
@@ -168,7 +178,7 @@ const zero = F.money(0);
     const neg = (n: number) => `−${fmt$(n)}`;
     set('gross', fmt$(s));
     set('fed', neg(fed)); set('prov', neg(pr)); set('provName', t.provName(province, PROVINCE_NAMES[province]));
-    set('pensionName', t.pension(province === 'QC')); set('cpp', neg(cpp)); set('ei', neg(ei)); set('qpip', neg(qpip));
+    set('pensionName', t.pension(province === 'QC', Math.round(pay.cpp2) > 0)); set('cpp', neg(cpp)); set('ei', neg(ei)); set('qpip', neg(qpip));
     q('[data-qpip]').hidden = province !== 'QC';
     q('[data-rrsp-row]').hidden = put <= 0; set('rrsp', neg(put));
     // The saving only exists if there is RRSP room for the deposit; one year adds the yearly maximum at most
@@ -183,6 +193,14 @@ const zero = F.money(0);
     const tot = s || 1;
     const w = (k: string, v: number) => (q<HTMLElement>(`[data-w="${k}"]`).style.width = `${(Math.max(0, v) / tot) * 100}%`);
     w('net', net + put); w('fed', fed); w('prov', pr); w('pay', cpp + ei + qpip);
+    // The engine leaves out some provinces' low-income tax reductions: say so where they can matter
+    lowNote.hidden = !lowIncomeLeftOut(province, r.netIncome, pr);
+    lowNote.textContent = lowNote.hidden ? '' : t.lowIncome(province, PROVINCE_NAMES[province]);
+    // The slider says its amount, not a bare number, however it was moved (typing moves it too)
+    slider.setAttribute('aria-valuetext', fmt$(Number(slider.value)));
+    // One sentence for screen readers once the typing stops; not on the first render, which nobody asked for
+    clearTimeout(announceTimer);
+    if (ready) announceTimer = window.setTimeout(() => (q('[data-announce]').textContent = t.announce(input.year, fmt$(net), fmt$(net / 12))), 700);
     resultShown();
   }
   render();

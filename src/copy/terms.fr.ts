@@ -11,7 +11,8 @@ export const fr: Copy = {
   description: 'Conditions d’utilisation de MapleSavings : des estimations d’impôt gratuites, à titre informatif, et non des conseils fiscaux, financiers ou juridiques.',
   h1: 'Conditions d’utilisation',
   eyebrow: 'Conditions',
-  short: '<strong>En bref :</strong> MapleSavings fournit gratuitement des estimations d’impôt, à titre informatif seulement. Ce ne sont pas des conseils fiscaux, financiers ou juridiques, et les résultats peuvent différer de votre avis de cotisation officiel. Utiliser ce site signifie que vous acceptez les présentes conditions.',
+  short: 'En bref : MapleSavings fournit gratuitement des estimations d’impôt, à titre informatif seulement. Ce ne sont pas des conseils fiscaux, financiers ou juridiques, et les résultats peuvent différer de votre avis de cotisation officiel. Utiliser ce site signifie que vous acceptez les présentes conditions.',
+  alsoIn: (x) => `Ces conditions existent aussi <a href="${x.other}" hreflang="en-CA" data-lang-switch>en anglais</a>.`,
   clauses: (x: X) => [
     {
       h: 'Acceptation des présentes conditions',
@@ -35,7 +36,7 @@ export const fr: Copy = {
     },
     {
       h: 'Limitation de responsabilité',
-      p: 'Dans toute la mesure permise par la loi applicable, MapleSavings et son exploitant ne pourront être tenus responsables d’aucune perte ni d’aucun dommage — y compris la perte de profits, les pénalités fiscales, les frais d’intérêts ou les pertes de placement — découlant de votre utilisation de ce site ou de ses calculateurs, ou du fait que vous vous y êtes fié. Vous utilisez le site à vos propres risques et vous êtes seul responsable des décisions que vous prenez en vous fondant sur ses résultats.',
+      p: 'Dans toute la mesure permise par la loi applicable, MapleSavings et son exploitant ne pourront être tenus responsables d’aucune perte ni d’aucun dommage (y compris la perte de profits, les pénalités fiscales, les frais d’intérêts ou les pertes de placement) découlant de votre utilisation de ce site ou de ses calculateurs, ou du fait que vous vous y êtes fié. Vous utilisez le site à vos propres risques et vous êtes seul responsable des décisions que vous prenez en vous fondant sur ses résultats.',
     },
     {
       h: 'Propriété intellectuelle',

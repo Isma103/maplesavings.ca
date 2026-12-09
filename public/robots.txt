@@ -39,4 +39,10 @@ Disallow: /
 User-agent: Bytespider
 Disallow: /
 
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
 Sitemap: https://maplesavings.ca/sitemap.xml

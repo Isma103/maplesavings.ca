@@ -30,14 +30,16 @@ export interface FhsaDeadlineArgs {
   rrspDue: string;
   /** The monthly tax on an over-contribution ("1%"). */
   penalty: string;
-  /** When the sources were checked ("December 2026"). */
-  checked: string;
 }
 type X = FhsaDeadlineArgs;
 
 export const en = {
   title: (x: X) => `FHSA Deadline ${x.Y}: What Counts by ${x.dueShort}`,
   description: (x: X) => `The FHSA deadline for ${x.Y} is ${x.dueDay}, with no grace period. What counts, how opening early gives you room, and what happens if you miss it.`,
+  /** Title and description from the day after the deadline, picked when the page is built (audit 2026-12-08, F8):
+   *  in January people search whether they can still contribute for last year. */
+  titleAfter: (x: X) => `FHSA Deadline: ${x.dueShort}, No 60-Day Grace Period`,
+  descriptionAfter: (x: X) => `An FHSA deposit made in January or February counts for ${x.next}, not ${x.Y}. The RRSP is the account with 60 extra days: see what it can still save for ${x.Y}.`,
   h1: (x: X) => `FHSA deadline: what counts by ${x.dueDay}`,
   eyebrow: 'FHSA deadline',
   callout: { title: 'Check your FHSA room', body: 'Enter the year you opened your FHSA and what you’ve put in. You’ll see how much you can still deposit and what it saves in tax.', label: 'Open the FHSA calculator' },
@@ -69,7 +71,7 @@ export const en = {
     lands: 'What matters is when the money lands in your FHSA, not when you file your taxes. Bank transfers can take a few business days to arrive, so send the money a week or so before the end of December rather than on the last day.',
     openH: 'Opening the account is what starts your room',
     open: (x: X) => `Your FHSA room (how much you’re allowed to put in) doesn’t build up from age 18 like a TFSA’s. It starts the year you open your first FHSA. That makes opening the account the most useful thing to do before ${x.dueDay}, even if you don’t have money to put in yet.`,
-    who: (x: X) => `You can open one if you live in Canada, are at least 18 (19 in the provinces and territories where that is the age of majority) and 71 or younger on ${x.dueDay} of the year you open it, and haven’t lived in a home you or your partner owned this year or in the previous four. Opening also starts a 15-year limit on how long the account can stay open.`,
+    who: (x: X) => `You can open one if you live in Canada, are at least 18 (19 in the provinces and territories where that is the age of majority) and 71 or younger on ${x.dueDay} of the year you open it, and haven’t lived in a home you or your partner owned this year or in the previous four. Opening your first FHSA also starts the 15-year limit on how long your FHSAs can stay open; a second one doesn’t restart it.`,
     nextStep: { title: 'No FHSA yet?', button: 'Open an FHSA at Wealthsimple', text: 'Your room starts the year you open the account, so opening comes first, even before you have money to put in. An FHSA is only for first-time home buyers.' },
     howMuchH: 'How much you can put in',
     table: {
@@ -88,10 +90,15 @@ export const en = {
     laterH: 'You don’t have to use the deduction this year',
     later: 'A deposit lowers your taxable income, which is why it saves tax. But you choose when to claim it. If you’re a student or your income is low this year, you can deposit now and keep the deduction for a year when you earn more, because the same deduction saves more at a higher tax rate.',
     savesH: 'What it saves you',
-    saves: (x: X) => `In Ontario, an ${x.annual} deposit lowers ${x.Y} income tax by about <strong>${x.save60}</strong> on a ${x.salary60} salary, and about <strong>${x.save90}</strong> on ${x.salary90}. That is an estimate of tax saved, not your refund: the refund also depends on how much tax was taken off your pay. The <a href="${x.L('/fhsa-calculator/')}">FHSA calculator</a> works it out for your own province and income.`,
+    /** Dated (plain text): until the deadline a deposit still lowers this year's tax; after it, a deposit
+     *  counts for the next year, so the figures are given as what they are, at this year's rates (audit 2026-12-08, G4). */
+    saves: {
+      before: (x: X) => `In Ontario, an ${x.annual} deposit lowers ${x.Y} income tax by about ${x.save60} on a ${x.salary60} salary, and about ${x.save90} on ${x.salary90}.`,
+      after: (x: X) => `In Ontario, an ${x.annual} deposit lowers your income tax by about ${x.save60} on a ${x.salary60} salary and ${x.save90} on ${x.salary90}, at ${x.Y} rates.`,
+    },
+    savesRest: (x: X) => `That is an estimate of tax saved, not your refund: the refund also depends on how much tax was taken off your pay. The <a href="${x.L('/fhsa-calculator/')}">FHSA calculator</a> works it out for your own province and income.`,
     afterH: 'After the deadline',
     after: (x: X) => `When you file, claim the deduction on your tax return, or carry it forward to a later year. For the year you open your first FHSA, file Schedule 15 with your return even if you put nothing in. For the RRSP, which has a later deadline, see <a href="${x.L('/blog/rrsp-deadline/')}">the RRSP deadline</a> (${x.rrspDue}) and <a href="${x.L('/blog/rrsp-tfsa-fhsa-limits/')}">this year’s limits</a>. Not sure the FHSA is the right account for you? <a href="${x.L('/blog/rrsp-vs-fhsa/')}">RRSP vs FHSA</a> compares the two, and the <a href="${x.L('/#plan')}">plan on the home page</a> picks one from a single sentence about you.`,
-    sources: (x: X) => `Sources: Canada Revenue Agency, “First Home Savings Account (FHSA)” and “Contributing to your FHSA”, checked ${x.checked}. This page is general information, not tax advice.`,
   },
 };
 

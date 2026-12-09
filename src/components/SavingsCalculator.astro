@@ -61,7 +61,9 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
     <section class="slip tool-out calc-result" data-lead={lead} aria-label={t.result}>
       <p class="visually-hidden" aria-live="polite" data-out="announce"></p>
       <span class="chip res-example" data-example>{t.example}</span>
-      <div class="res res-save">
+      {/* A province page shows no saving until something is contributed: hidden from the start, so the script's
+          first run moves nothing (audit F2) */}
+      <div class="res res-save" hidden={taxPage}>
         <p class="slip-label">{t.saveLabel[0]}<span data-out="year">2026</span>{t.saveLabel[1]}</p>
         <p class="res-num money" data-out="savings">{F.money(0)}</p>
         <p class="slip-sub" data-out="savingsLine">{t.script.savingsLine.empty}</p>
@@ -104,6 +106,7 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
       <button type="button" class="share-btn" data-share>{t.share}</button>
       </div>
       </details>
+      <p class="slip-fine" data-out="lowNote" hidden></p>
       <p class="slip-fine">{t.fine.before}<span data-out="dataYear">2026</span>{t.fine.after(F.longDate(RATES_CHECKED_ON))}<a href={link(lang, '/methodology/')}>{t.fine.link}</a></p>
     </section>
   </div>
@@ -113,10 +116,12 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
       <h2 data-out="ctaTitle">{t.cta.title}</h2>
       <p class="muted" data-out="ctaBody">{t.cta.body}</p>
       <ol class="cta-steps" data-out="ctaSteps"></ol>
+      <p class="small cta-who" data-out="ctaWho" hidden></p>
     </div>
     <div class="cta-side">
       <p class="small">{ref.before}</p>
-      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn" data-placement="result_panel">{t.cta.button}</a>
+      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn" data-placement="result_panel" aria-describedby="cta-newtab">{t.cta.button}</a>
+      <span id="cta-newtab" class="visually-hidden">{t.cta.newTab}</span>
       <p class="small">{ref.lead} {t.cta.sameSaving} <a href={link(lang, '/disclosure/')}>{t.cta.howReferral}</a></p>
       <ReferralCode />
       <WealthsimpleQuestions />
@@ -198,6 +203,9 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
   .cta-side .btn { gap: 0.28em; }
   .cta-steps { margin: var(--s4) 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: var(--s2); }
   .cta-steps:empty { display: none; }
+  .cta-who { margin-top: var(--s3); color: var(--ink-2); max-width: 60ch; }
+  /* A written-out deadline in the heading stays on one line (set by the script) */
+  .calc-cta :global(.nw) { white-space: nowrap; }
   .calc-cta :global(.cta-try) { display: flex; align-items: center; gap: 0.35em; min-height: 44px; margin-top: var(--s3); padding: 0.55rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 600 var(--fs-sm) var(--font-sans); cursor: pointer; }
   .calc-cta :global(.cta-try:hover) { background: var(--card); }
   .cta-steps :global(li) { counter-increment: s; display: flex; gap: var(--s3); align-items: baseline; font-weight: 600; font-size: var(--fs-sm); }

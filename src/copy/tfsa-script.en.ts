@@ -17,7 +17,7 @@ export const en = {
   subYoung: (start: number) => `Room starts the year you turn 18. Your first room arrives in ${start}.`,
   /** `excessTax`: the tax on an excess, a month ("1%"). */
   subOver: (excessTax: string) => `You have put in more than your room allows. The extra is taxed at ${excessTax} a month until you take it out or new room absorbs it.`,
-  subRoom: (start: number) => `Your room started in ${start}. What it earns inside a TFSA isn’t taxed in Canada.`,
+  subRoom: (start: number) => `Your room started in ${start}. What it earns inside a TFSA generally isn’t taxed in Canada.`,
   /** The January 1 line; `back` is this year's withdrawals, written out, or '' when there are none. */
   january: (nextYear: number, back: string) => `On January 1, ${nextYear}${back ? `, with this year’s ${back} back` : ''}`,
   overBy: (amount: string) => `over by ${amount}`,
@@ -35,6 +35,8 @@ export const en = {
   nextLink: 'Next: open a TFSA. It takes a few minutes online.',
   nextLinkYoung: 'Next: open a TFSA once you can sign a contract (18 or 19, depending on your province).',
   warn: (amount: string) => `The ${amount} you took out this year isn’t room yet. Putting it back before January 1 uses up other room, and goes over if you have none.`,
+  /** What a screen reader hears once the visitor stops typing: the answer's label and figure, and `more` (a sentence, or ''). */
+  say: (label: string, value: string, more: string) => `${label}: ${value}.${more ? ` ${more}` : ''}`,
 };
 
 export type Copy = typeof en;

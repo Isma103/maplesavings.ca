@@ -1,0 +1,22 @@
+---
+// The end of every guide: the official pages it rests on, linked (audit 2026-12-08, F01/TS-03), and who wrote
+// it and how it was checked (F04), with a link to the methodology page. A French guide links the French
+// official pages. The addresses and titles are in src/copy/guide-sources.ts, the words in src/copy/guides.*.ts.
+// No <style> of its own: it sits in the guide's .prose column and uses its heading, list and small-print styles.
+import { AUTHOR, langOf, link, pickLang, formatter } from '../lib/chrome';
+import { sourcesFor, SOURCES_READ, type SourceId } from '../copy/guide-sources';
+import { en } from '../copy/guides.en';
+import { fr } from '../copy/guides.fr';
+interface Props {
+  /** The official pages this guide relies on, in the order a reader meets them. */
+  ids: readonly SourceId[];
+}
+const lang = langOf(Astro.url.pathname);
+const s = pickLang(lang, en, fr).sources;
+const items = sourcesFor(lang, Astro.props.ids);
+if (!items.length) throw new Error(`${Astro.url.pathname}: a guide lists no official source`);
+---
+<h2 id="sources">{s.h}</h2>
+<p>{s.read(formatter(lang).longDate(SOURCES_READ))}</p>
+<ul>{items.map((i) => <li>{i.org}{lang === 'fr' ? ' : ' : ': '}<a href={i.href}>{i.label}</a></li>)}</ul>
+<p class="small muted" set:html={s.note({ name: AUTHOR.name, method: link(lang, '/methodology/') })} />

@@ -32,13 +32,11 @@ test('the French sentence card: the amount before its "$", and the first screen 
   }
 });
 
-// Known gap, left for a copy or design decision (2026-12-08): on a phone the French sentence, its
-// fine print, the hint and the account's full name run about 200 px longer than the English, so the
-// answer's figure falls below the first screen (the English page keeps it there). Expected to fail
-// until then; Playwright reports it the day it passes.
+// The French card was about 200 px longer than the English on a phone, which put the answer below the
+// first screen. Since 2026-12-08 it is shorter (the pill gives « CELIAPP » alone, « par an », « et j’épargne »,
+// a shorter fine print and hint: tests/home-fr.test.ts), and the answer's figure is back on the first screen.
 test('on a phone, the French first screen shows the answer, as the English one does', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
-  test.fail(true, 'the French sentence card is about 200 px longer than the English on a phone');
   await page.goto('/fr/');
   const box = (await page.locator('[data-s="big"]').boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);

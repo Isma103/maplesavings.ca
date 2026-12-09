@@ -3,7 +3,21 @@
 // the engine, written with `n` (src/lib/provinces.ts, `num`). The English is exactly what the guides said
 // before the site had a French side. Entries with links or emphasis are HTML (rendered with set:html).
 // The French twin is ./brackets.fr.ts.
-import type { Num } from './province.en';
+import type { Num, Part, Sources } from './province.en';
+
+/** The sources line under the provincial table: what Manitoba's Act keeps and what the CRA's page prints
+ *  (src/lib/provinces.ts, guideSources). */
+export interface GuideSources {
+  year: number;
+  /** Manitoba's thresholds (the Act's), the first year they applied, and the CRA rates page's figures for `year`. */
+  mb: readonly [number, number];
+  since: number;
+  cra?: readonly [number, number];
+  /** The years of the CRA's payroll formulas (T4127) and Manitoba form (MB428) that use the Act's figures. */
+  payrollYear: number;
+  formYear: number;
+  src: Sources;
+}
 
 /** What a guide's questions state (src/lib/provinces.ts, guideFigures). */
 export interface GuideFigures {
@@ -21,8 +35,8 @@ export interface GuideFigures {
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
 export const en = {
-  /** `rq`: the year's rates were checked against Revenu Québec too. */
-  intro: (year: number, rq: boolean) => `Canada taxes income in brackets: each rate applies only to the slice of income inside its band, never to your whole income. Federal tax is calculated first, then your province or territory adds its own brackets on top. Here are all the ${year} rates, checked against the CRA${rq ? ' and Revenu Québec' : ''}.`,
+  /** What the guide shows; its sources are listed under the provincial table (prov.sources). */
+  intro: (year: number) => `Canada taxes income in brackets: each rate applies only to the slice of income inside its band, never to your whole income. Federal tax is calculated first, then your province or territory adds its own brackets on top. Here are the ${year} federal brackets, and each province’s and territory’s lowest and top rates.`,
   range: (from: string, to: string) => `${from} to ${to}`,
   over: (from: string) => `Over ${from}`,
   fed: {
@@ -56,6 +70,16 @@ export const en = {
     top: 'Top rate',
     topFrom: 'Top rate starts',
     combined: 'Top combined',
+    /** Linked; Manitoba's thresholds come from its Act, not from the CRA page (audit 2026-12-08, F03, TS-02). */
+    sources: (x: GuideSources, n: Num): Part[] => [
+      'Sources: ',
+      { href: x.src.craAll, text: 'the CRA’s tax rates and income brackets' },
+      ' for federal, provincial and territorial rates, and ',
+      { href: x.src.rq, text: 'Revenu Québec’s income tax rates' },
+      ' for Quebec. Manitoba is the exception: ',
+      { href: x.src.mbAct, text: 'its Income Tax Act' },
+      ` has kept its thresholds at ${n.money(x.mb[0])} and ${n.money(x.mb[1])} since ${x.since}, as the CRA’s ${x.payrollYear} payroll formulas (T4127) and its ${x.formYear} Manitoba form (MB428) do.${x.cra ? ` The CRA’s ${x.year} rates page lists ${n.money(x.cra[0])} and ${n.money(x.cra[1])}.` : ''}`,
+    ],
   },
   rrsp: {
     h: 'How RRSP and FHSA contributions use the brackets',
@@ -74,7 +98,7 @@ export const en = {
   page: {
     title: (year: number) => `Canada Tax Brackets ${year}: Federal & Provinces`,
     eyebrow: (year: number) => `Tax brackets ${year}`,
-    description: (year: number) => `All ${year} Canadian income tax brackets: federal rates, every province and territory, basic personal amounts and top combined rates, checked against the CRA.`,
+    description: (year: number) => `${year} Canadian tax brackets: every federal bracket, and each province and territory’s lowest rate, top rate and top combined rate, with a link to its full brackets.`,
     h1: (year: number) => `Canada tax brackets ${year}: federal and provincial rates`,
     faq: (g: GuideFigures, n: Num) => [
       { q: `What are the federal tax brackets for ${g.year}?`, a: `<p>See the table above: ${WORDS[g.count]} federal brackets from ${n.rate(g.low)} to ${n.rate(g.top)}. Each rate applies only to income inside its band.</p>` },

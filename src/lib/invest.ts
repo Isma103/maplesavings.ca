@@ -7,13 +7,22 @@ import { fr } from '../copy/invest-duration.fr';
 export type Compound = 'annually' | 'semiannually' | 'quarterly' | 'monthly' | 'daily' | 'continuously';
 export type Mode = 'endamount' | 'contributeamount' | 'returnrate' | 'startingamount' | 'investlength';
 
+/**
+ * How the yearly return is compounded when nothing else is chosen: once a year. The return a visitor types is a
+ * yearly rate, the way the FP Canada / IQPF projection guidelines quote theirs (6.3% for Canadian shares in 2026), so
+ * a 6% return grows $10,000 to $17,908 in 10 years. Compounding 6% monthly (0.5% a month) would quietly turn it into
+ * 6.17% a year (audit 2026-12-08, S2-T04). The plan's growth picture uses the same convention.
+ */
+export const DEFAULT_COMPOUND: Compound = 'annually';
+
 export interface InvestParams {
   startingAmount: number;
   contributionAmount: number;
   contributionFreq: 'monthly' | 'annually';
   contributionTiming: 'beginning' | 'end';
   annualRate: number;
-  compoundFreq: Compound;
+  /** Unset: DEFAULT_COMPOUND. */
+  compoundFreq?: Compound;
   years: number;
   targetAmount: number;
 }
@@ -24,10 +33,15 @@ export type Solved = (SimResult & { totalMonths: number; solvedValue: number; ac
 
 const COMPOUND_N: Record<string, number> = { annually: 1, semiannually: 2, quarterly: 4, monthly: 12, daily: 365 };
 
-export function effectiveMonthlyRate(annualRate: number, compound: Compound) {
+export function effectiveMonthlyRate(annualRate: number, compound: Compound = DEFAULT_COMPOUND) {
   if (compound === 'continuously') return Math.exp(annualRate / 12) - 1;
   const n = COMPOUND_N[compound] ?? 12;
   return Math.pow(1 + annualRate / n, n / 12) - 1;
+}
+
+/** What `start` grows to in `years` at `annualRate`, with no deposits: the same arithmetic as the calculator. */
+export function growth(start: number, annualRate: number, years: number, compound: Compound = DEFAULT_COMPOUND): number {
+  return start * Math.pow(1 + effectiveMonthlyRate(annualRate, compound), Math.max(0, Math.round(years * 12)));
 }
 
 /**
@@ -43,7 +57,11 @@ export function simulate(p: InvestParams & { totalMonths: number; yearlyCaps?: r
   for (let m = 1; m <= months; m++) {
     const y = Math.ceil(m / 12);
     const row = yearly[y - 1] ?? (yearly[y - 1] = { year: y, deposit: 0, interest: 0, balance: 0 });
-    const contribMonth = p.contributionFreq === 'annually' ? m % 12 === 0 : true;
+    // A yearly deposit goes in on the first month of each year when made at the start of the period (so it earns
+    // the whole year), and on the last month when made at the end (audit 2026-12-08, S2-T03).
+    const contribMonth = p.contributionFreq === 'annually'
+      ? (p.contributionTiming === 'beginning' ? m % 12 === 1 : m % 12 === 0)
+      : true;
     let deposit = contribMonth && p.contributionAmount > 0 ? p.contributionAmount : 0;
     if (p.yearlyCaps && deposit) deposit = Math.min(deposit, Math.max(0, (p.yearlyCaps[y - 1] ?? 0) - row.deposit));
     if (p.contributionTiming === 'beginning' && deposit) { balance += deposit; totalContributions += deposit; }

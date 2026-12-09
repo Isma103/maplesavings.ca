@@ -108,12 +108,9 @@ test.describe('each French calculator, end to end', () => {
   }
 });
 
-// Known gap, reported, not changed here (what is sent is the owner's to change): toolFor() in
-// src/lib/funnel.ts knows only the English paths, so a French calculator is recorded as "none" and
-// drops out of every calculator report. Marked as expected to fail: when toolFor maps French paths to
-// their twin's code, this starts passing, and the marker comes off.
+// toolFor() in src/lib/funnel.ts reads a French path as its English twin's, so a French calculator is
+// counted in the same calculator reports as the English one (the page's path still says which language).
 test('a French calculator is recorded under its English twin’s calculator code', async ({ page }) => {
-  test.fail(true, 'toolFor() does not know French paths yet (see the comment above)');
   const c = await capture(page);
   await page.goto('/fr/calculateur-celiapp/');
   await expect.poll(() => c.bodies().length, { timeout: 5000 }).toBeGreaterThan(0);

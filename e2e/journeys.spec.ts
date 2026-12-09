@@ -891,8 +891,9 @@ test('the phone menu works on a small, short phone too @webkit', async ({ page, 
 });
 
 // /privacy/ says the site sets no cookies of its own and keeps the visit's numbers in session storage
-// only. (On production Cloudflare adds one security cookie, which the page names; that cannot be
-// tested against a local build.)
+// only. (On production, since no-transform on the home pages (2026-12-08), Cloudflare sets no cookie in
+// normal use; the page names the one a Cloudflare security check may still set, cf_clearance. That
+// cannot be tested against a local build: the deploy skill's production cookie check covers it.)
 test('our own pages set no cookies and keep only the visit’s numbers, in session storage', async ({ page, context }) => {
   await page.goto('/');
   await say(page, '#s-income', '82000');
@@ -904,6 +905,7 @@ test('our own pages set no cookies and keep only the visit’s numbers, in sessi
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual(['ms:you:1']);
   await expect(page.locator('main')).toContainText('MapleSavings sets no cookies of its own');
+  await expect(page.locator('main')).toContainText('In normal use, Cloudflare, the network the site is served through, sets no cookie either.');
   await expect(page.locator('main')).toContainText('cf_clearance');
   await expect(page.locator('main')).toContainText('Cloudflare Web Analytics');
 });

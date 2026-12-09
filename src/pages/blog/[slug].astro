@@ -4,6 +4,8 @@ import NextStep from '../../components/NextStep.astro';
 import { langOf, link, pickLang } from '../../lib/chrome';
 import { en } from '../../copy/guides.en';
 import { fr } from '../../copy/guides.fr';
+import GuideSources from '../../components/GuideSources.astro';
+import type { SourceId } from '../../copy/guide-sources';
 type Guide = { title: string; description: string; h1: string; crumb?: string; updated?: string; published?: string; body: string; faq: { q: string; a: string }[] };
 const files = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: Guide }>;
 // The same guides in French, under the same file names (src/pages/fr/guides/[slug].astro renders this page
@@ -33,6 +35,15 @@ const STEPS: Record<string, { text: string; more: { href: string; label: string 
   'marginal-tax-rate-explained': { text: `${n.marginal} ${n.first}`, more: { href: link(lang, '/rrsp-calculator/'), label: n.save } },
 };
 const step = STEPS[slug as string];
+// The official pages each guide relies on, linked under it with who wrote it (src/components/GuideSources.astro).
+// The same list serves both languages: GuideSources gives the French pages on a French guide.
+const SOURCES: Record<string, SourceId[]> = {
+  'rrsp-vs-fhsa': ['rrspLimit', 'rrspOver', 'rrsp71', 'hbp', 'fhsa', 'fhsaOpen', 'fhsaDeduct', 'fhsaWithdraw', 'fhsaClose', 'tfsaWhat', 'limits'],
+  'how-to-reduce-taxes-canada': ['rrspLimit', 'rrspDates', 'rrspOver', 'rrsp71', 'fhsaOpen', 'fhsaDeduct', 'fhsaWithdraw', 'fhsaClose', 'tfsaWhat', 'tfsaTax', 'hbp', 'line21200', 'line21400', 'line21900', 'line32300', 'tuitionCarry', 'medical', 'line34900', 'line31260', 'gstCredit', 'cwb', 'line30000', 'limits'],
+  'marginal-tax-rate-explained': ['rates', 'mbAct', 'rqRates', 'line30000'],
+};
+const sources = SOURCES[slug as string];
+if (!sources) throw new Error(`${slug}: no official sources listed for this guide in src/pages/blog/[slug].astro`);
 const [before, after] = page.body.includes(MARK) ? page.body.split(MARK) : [page.body, ''];
 if (step && !after) throw new Error(`${slug}: a next step is written for this guide but its body has no ${MARK}`);
 if (!step && after) throw new Error(`${slug}: the body has ${MARK} but no next step is written for it`);
@@ -41,4 +52,5 @@ if (!step && after) throw new Error(`${slug}: the body has ${MARK} but no next s
   <Fragment set:html={before} />
   {step && <NextStep guide title={n.title} button={n.button} more={step.more}>{step.text}</NextStep>}
   {step && <Fragment set:html={after} />}
+  <GuideSources ids={sources} />
 </Article>

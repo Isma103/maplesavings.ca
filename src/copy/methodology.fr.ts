@@ -7,6 +7,26 @@
 import type { Copy, MethodologyArgs } from './methodology.en';
 type X = MethodologyArgs;
 
+/** La page officielle de chaque source, en français (vérifiées le 8 décembre 2026; docs/TAX-SOURCES.md). La Loi du
+ *  Manitoba est bilingue : le même document sert les deux langues. */
+const SRC = {
+  rates: 'https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/foire-questions-particuliers/taux-imposition-canadiens-particuliers-annee-courante-annees-passees.html',
+  rqRates: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/taux-dimposition/',
+  mbAct: 'https://web2.gov.mb.ca/laws/statutes/ccsm/_pdf.php?cap=i10',
+  td1: 'https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/td1-declarations-credits-impot-personnels.html',
+  t4032: 'https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/retenues-paie/t4032-tables-retenues-paie.html',
+  cpp: 'https://www.canada.ca/fr/agence-revenu/services/impot/entreprises/sujets/retenues-paie/retenues-paie-cotisations/regime-pensions-canada-rpc/taux-cotisations-rpc-maximums-exemptions.html',
+  ei: 'https://www.canada.ca/fr/agence-revenu/services/impot/entreprises/sujets/retenues-paie/retenues-paie-cotisations/assurance-emploi-ae/taux-cotisation-a-ae-maximums.html',
+  qpp: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/payer-ou-etre-rembourse/paiement-des-cotisations/cotisations-du-salarie/cotisation-du-salarie-au-regime-de-rentes-du-quebec/',
+  qpip: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/payer-ou-etre-rembourse/paiement-des-cotisations/cotisations-du-salarie/cotisation-du-salarie-au-regime-quebecois-dassurance-parentale/',
+  t4032on: 'https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/retenues-paie/t4032-tables-retenues-paie/t4032on-jan.html',
+  lift: 'https://www.ontario.ca/fr/page/credit-dimpot-pour-les-travailleurs-faible-revenu',
+  t4032bc: 'https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/retenues-paie/t4032-tables-retenues-paie/t4032bc-jan.html',
+  workers: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/comment-remplir-votre-declaration-de-revenus/aide-par-ligne/201-a-260-revenu-net/ligne-201/',
+  limits: 'https://www.canada.ca/fr/agence-revenu/services/impot/administrateurs-regimes-enregistres/fesp/plafonds-cd-reer-rpdb-celi-mgap.html',
+};
+const a = (href: string, text: string) => `<a href="${href}">${text}</a>`;
+
 export const fr: Copy = {
   title: (x) => `Calcul de l’impôt ${x.year} : méthode et sources`,
   description: (x) => `Comment MapleSavings calcule l’impôt de ${x.year} au Canada et au Québec : sources officielles, étapes du calcul, ce qui est inclus ou non, et nos tests.`,
@@ -16,12 +36,12 @@ export const fr: Copy = {
   sources: {
     h: 'Sources',
     items: (x: X) => [
-      `<strong>Paliers et taux d’imposition, de ${x.firstYear} à ${x.year} :</strong> page de l’ARC « Taux d’imposition et tranches de revenu » et, pour le Québec, Revenu Québec.`,
-      `<strong>Montants personnels de base et montants des crédits fédéraux :</strong> formulaires TD1 de l’ARC pour ${x.year} (Déclaration des crédits d’impôt personnels) et tables des retenues sur la paie de l’ARC (T4032).`,
-      '<strong>RPC, RPC2 et assurance-emploi :</strong> pages de l’ARC sur les taux de cotisation. <strong>RRQ et RQAP :</strong> tableaux des taux de Revenu Québec.',
-      `<strong>Surtaxe, contribution-santé et réduction d’impôt de l’Ontario :</strong> T4032ON de l’ARC, janvier ${x.year}. <strong>Crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu (CIPFR) :</strong> Perspectives économiques et revue financière de l’Ontario ${x.year}.`,
-      `<strong>Réduction d’impôt de la Colombie-Britannique :</strong> T4032BC de l’ARC, janvier ${x.year}. <strong>Déduction pour travailleur (Québec) :</strong> Revenu Québec.`,
-      '<strong>Plafonds du REER et du CELI :</strong> page de l’ARC « Plafonds des CD, des PD, des REER, des RPDB, des RVDAA, des CELI, MGAP et le MSGAP ».',
+      `<strong>Paliers et taux d’imposition, de ${x.firstYear} à ${x.year} :</strong> page de l’ARC ${a(SRC.rates, '« Taux d’imposition et tranches de revenu »')} et, pour le Québec, les ${a(SRC.rqRates, 'taux d’imposition')} de Revenu Québec. Le <strong>${x.MB}</strong> fait exception : sa ${a(SRC.mbAct, 'Loi de l’impôt sur le revenu')}, au paragraphe 4.1(2), fixe ses seuils à ${x.mbLow} et à ${x.mbHigh} à compter de l’année d’imposition ${x.mbSince}, sans indexation, et ce sont eux que nous utilisons. La page de l’ARC pour 2026 montre plutôt des montants indexés.`,
+      `<strong>Montants personnels de base et montants des crédits fédéraux :</strong> ${a(SRC.td1, `formulaires TD1 de l’ARC pour ${x.year}`)} (Déclaration des crédits d’impôt personnels) et ${a(SRC.t4032, 'tables des retenues sur la paie de l’ARC (T4032)')}.`,
+      `<strong>RPC, RPC2 et assurance-emploi :</strong> pages de l’ARC sur les ${a(SRC.cpp, 'taux de cotisation au RPC')} et les ${a(SRC.ei, 'taux de cotisation à l’assurance-emploi')}. <strong>RRQ et RQAP :</strong> pages de Revenu Québec sur la ${a(SRC.qpp, 'cotisation du salarié au RRQ')} et la ${a(SRC.qpip, 'cotisation du salarié au RQAP')}.`,
+      `<strong>Surtaxe, contribution-santé et réduction d’impôt de l’Ontario :</strong> ${a(SRC.t4032on, `T4032ON de l’ARC, janvier ${x.year}`)}. <strong>Crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu (CIPFR) :</strong> page du gouvernement de l’Ontario sur le ${a(SRC.lift, 'crédit d’impôt pour les travailleurs à faible revenu')}.`,
+      `<strong>Réduction d’impôt de la Colombie-Britannique :</strong> ${a(SRC.t4032bc, `T4032BC de l’ARC, janvier ${x.year}`)}. <strong>Déduction pour travailleur (Québec) :</strong> Revenu Québec, ${a(SRC.workers, 'ligne 201 de la déclaration du Québec')}.`,
+      `<strong>Plafonds du REER et du CELI :</strong> page de l’ARC ${a(SRC.limits, '« Plafonds des CD, des PD, des REER, des RPDB, des RVDAA, des CELI, MGAP et le MSGAP »')}.`,
     ],
   },
   steps: {
@@ -39,7 +59,10 @@ export const fr: Copy = {
     items: (x: X) => [
       `<strong>${x.ON} :</strong> surtaxe (${x.surtaxLow} de l’impôt de base de l’Ontario au-delà de ${x.surtaxLowOver}, et ${x.surtaxHigh} au-delà de ${x.surtaxHighOver}), contribution-santé de l’Ontario, réduction d’impôt de l’Ontario, crédit CIPFR (personne seule).`,
       `<strong>${x.QC} :</strong> abattement du Québec remboursable de ${x.abatement} (impôt fédéral), RRQ et RQAP, déduction pour travailleur (jusqu’à ${x.workerMax}), aucun crédit provincial pour le RRQ, l’assurance-emploi ou le RQAP.`,
-      `<strong>${x.BC} :</strong> réduction d’impôt de la Colombie-Britannique (jusqu’à ${x.bcMax}). <strong>${x.MB} :</strong> réduction graduelle du montant personnel de base de ${x.mbFrom} à ${x.mbTo}. <strong>${x.YT} :</strong> réduction graduelle du montant personnel de base calquée sur la réduction fédérale, et montant canadien pour emploi. <strong>${x.PE} :</strong> réduction d’impôt pour les personnes à faible revenu, pour une personne seule de ${x.peiAge} ans ou plus (${x.peiBase}, plus ${x.peiSenior} à ${x.seniorAge} ans ou plus, moins ${x.peiRate} du revenu net au-delà de ${x.peiOver}).`,
+      `<strong>${x.BC} :</strong> réduction d’impôt de la Colombie-Britannique (jusqu’à ${x.bcMax}).`,
+      `<strong>${x.MB} :</strong> réduction graduelle du montant personnel de base de ${x.mbFrom} à ${x.mbTo}.`,
+      `<strong>${x.YT} :</strong> réduction graduelle du montant personnel de base calquée sur la réduction fédérale, et montant canadien pour emploi.`,
+      `<strong>${x.PE} :</strong> réduction d’impôt pour les personnes à faible revenu, pour une personne seule de ${x.peiAge} ans ou plus (${x.peiBase}, plus ${x.peiSenior} à ${x.seniorAge} ans ou plus, moins ${x.peiRate} du revenu net au-delà de ${x.peiOver}).`,
       '<strong>Ordre des crédits :</strong> nous suivons l’ordre des formulaires provinciaux 428, soit les crédits non remboursables (y compris les dons), puis la surtaxe de l’Ontario, puis le crédit d’impôt pour dividendes, puis les réductions pour faible revenu, puis la contribution-santé de l’Ontario, qu’aucun crédit ne peut réduire.',
     ],
   },
@@ -57,6 +80,6 @@ export const fr: Copy = {
   tests: {
     h: 'Comment nous le testons',
     p: (x) => `Le moteur est soumis à des tests automatiques fondés sur des scénarios calculés à la main : les maximums des retenues sur la paie comparés aux maximums publiés par l’ARC et Revenu Québec, l’impôt total à ${x.testLow} et à ${x.testHigh} en Ontario et à ${x.testHigh} au Québec, des déductions qui chevauchent deux paliers, les taux marginaux les plus élevés en Ontario (${x.onTop}), au Québec et en Alberta, et chacune des règles provinciales ci-dessus. Une vérification distincte a comparé le moteur aux formules de calcul des retenues sur la paie de l’ARC. Chaque modification doit réussir ces tests avant d’être mise en ligne.`,
-    contact: 'Vous avez repéré une erreur ? Écrivez-nous et nous la vérifierons à la source.',
+    contact: (x) => `Vous avez repéré une erreur ? Écrivez-nous à <a href="mailto:${x.email}">${x.email}</a> et nous la vérifierons à la source.`,
   },
 };

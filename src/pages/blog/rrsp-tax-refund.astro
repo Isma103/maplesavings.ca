@@ -8,7 +8,7 @@
 // this file): the language comes from the URL, the words from src/copy/rrsp-tax-refund.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
-import { CURRENT_YEAR, DEADLINES, PARAMS } from '../../lib/tax/params';
+import { DEADLINES, PARAMS } from '../../lib/tax/params';
 import { calculateTax, deductionSavings, marginalRate, PROVINCES, type Province } from '../../lib/tax/engine';
 import { estimateRefund, type RefundInput } from '../../lib/tax/refund';
 import { BRACKETS } from '../../lib/tax/brackets';
@@ -16,11 +16,14 @@ import { dayAfter, pick, sixtiethDay, type DatedText } from '../../lib/dated';
 import { langOf, link, pickLang, formatter, provinceName } from '../../lib/chrome';
 import { en } from '../../copy/rrsp-tax-refund.en';
 import { fr } from '../../copy/rrsp-tax-refund.fr';
+import GuideSources from '../../components/GuideSources.astro';
 
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
 const F = formatter(lang);
-const Y = CURRENT_YEAR;
+// The tax year the RRSP deadline belongs to, not CURRENT_YEAR: until March 1 this page is about last year's
+// refund, even after the January tax-year update (audit 2026-12-08, F1; DEADLINES.taxYear).
+const Y = DEADLINES.taxYear;
 const next = Y + 1;
 const AMOUNT = 5000;
 const money = F.money;
@@ -92,9 +95,8 @@ const x = {
   low: money(LOW), lowDeposit: money(LOW_DEPOSIT), onLow: money(onLow),
   on30: money(on30), on75: money(on75), ohpStep: money(ohpStep),
   abatement: pct(abatement),
-  withheld: money(WITHHELD), owed0: money(owed0), owed1: money(owed1), refund0: money(refund0), refund1: money(refund1),
+  withheld: money(WITHHELD), owed0: money(owed0), owed1: money(owed1), refund0: money(refund0), refund1: money(refund1), diff: to10(owed0 - owed1),
   k1: money(1000), on60k1: money(on60k1),
-  checked: F.longDate('2026-12-02'),
 };
 const deadlineLine: DatedText[] = [
   { until: due.date, text: t.deadline.before(x) },
@@ -160,5 +162,6 @@ const b = t.body;
   <h2>{b.ownH}</h2>
   <p set:html={b.own(x)} />
   <p data-dated-group hidden={!dl}><span data-dated={JSON.stringify(deadlineLine)}>{dl?.text}</span> <a href={link(lang, '/blog/rrsp-deadline/')}>{t.deadline.link}</a>.</p>
-  <p class="small muted" set:html={b.sources(x)} />
+  <p class="small muted">{b.examples(x)}</p>
+  <GuideSources ids={['rates', 'mbAct', 'rqRates', 'line20800', 'rq214', 'withdrawalRates', 't4040', 't1213']} />
 </Article>

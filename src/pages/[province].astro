@@ -41,7 +41,7 @@ const lede = '\n    ' + v.lede + '\n  ';
     <div class="wrap two">
       <div>
         <h2>{v.rates.h}</h2>
-        <p class="muted small">{v.rates.source}</p>
+        <p class="muted small">{v.rates.source.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label={v.rates.h}>
           <table>
             <thead><tr><th scope="col">{v.rates.income}</th><th scope="col" class="r">{v.rates.rate}</th></tr></thead>
@@ -53,7 +53,7 @@ const lede = '\n    ' + v.lede + '\n  ';
         <h2>{v.byIncome.h}</h2>
         <p class="muted small">{v.byIncome.intro}</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label={v.byIncome.h}>
-          <table>
+          <table class="table-compact by-income">
             <thead><tr><th scope="col">{v.byIncome.th.income}</th><th scope="col" class="r">{v.byIncome.th.tax}</th><th scope="col" class="r">{v.byIncome.th.marginal}</th><th scope="col" class="r">{v.byIncome.th.saves}</th></tr></thead>
             <tbody>{v.byIncome.rows.map((r) => (
               <tr><td>{r.inc}</td><td class="r">{r.tax}</td><td class="r">{r.marginal}</td><td class="r"><b>{r.saves}</b></td></tr>
@@ -70,6 +70,18 @@ const lede = '\n    ' + v.lede + '\n  ';
       <h2>{v.specific.h}</h2>
       <p>{v.specific.intro}</p>
       <ul class="notes">{v.specific.notes.map((n) => <li>{n}</li>)}</ul>
+      <h3 class="spec-h">{v.example.h}</h3>
+      <p class="small muted">{v.example.intro}</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label={v.example.h}>
+        <table class="example">
+          <tbody>{v.example.rows.map((r) => (r.total
+            ? <tr><th scope="row">{r.label}</th><td class="r"><strong>{r.amount}</strong></td></tr>
+            : <tr><td>{r.label}</td><td class="r">{r.amount}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p class="small muted">{v.example.credits}</p>
+      <h3 class="spec-h">{v.compare.h}</h3>
+      <ul class="notes">{v.compare.items.map((n) => <li>{n}</li>)}</ul>
       <p class="small muted">{v.specific.more.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
     </div>
   </section>
@@ -94,6 +106,9 @@ const lede = '\n    ' + v.lede + '\n  ';
   .fhsa-line { margin-top: var(--s3); }
   .notes { margin: 0; padding: 0; list-style: none; display: grid; }
   .notes li { padding: var(--s3) 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .spec-h { margin-top: var(--s6); font-size: var(--fs-lg); }
+  /* Labels and headers wrap, so the tables fit a phone instead of hiding their last column */
+  .example :is(th, td):first-child, .by-income th { white-space: normal; }
   .others-h { font-size: var(--fs-xl); margin-bottom: var(--s4); }
   .others-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
   .others-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1.5px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); background: var(--card); transition: border-color 140ms var(--ease), transform 140ms var(--ease-out); }

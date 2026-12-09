@@ -30,7 +30,7 @@ export const en = {
     ownedLabel: 'Whether you have lived in a home that you or your spouse or partner owned since January 1,',
     owned: { no: 'have not', yes: 'have' },
     ownedAfter: 'lived in a home that I or my partner owned.',
-    /** Also written out in Planner.astro, where tests/plan.test.ts checks the English (tests/home-fr.test.ts keeps the two the same). */
+    /** The qualifiers of the first-home line (tests/plan.test.ts checks them). */
     fine: 'Co-owned counts; renting or a parent’s home doesn’t. Any main home, even abroad. Partner: current spouse or common-law.',
     hint: 'Example: change any underlined word.',
     hintYours: 'Kept on this device until you close this tab.',
@@ -41,6 +41,8 @@ export const en = {
   plan: {
     nextSteps: 'Your next steps',
     chooseThere: 'The link opens Wealthsimple’s sign-up page, and you choose the account there.',
+    /** Read by screen readers with the button (aria-describedby): it opens a new tab. */
+    newTab: 'Opens Wealthsimple’s sign-up page in a new tab.',
     howReferral: 'How the referral works',
     conditions: 'The conditions, in full',
     /** `date`: the day the terms were checked, in words. A link to the terms follows. */
@@ -63,12 +65,12 @@ export const en = {
     fhsaLink: 'Work out your room from past deposits',
     rrspLabel: 'Your RRSP deduction limit',
     rrspPlaceholder: 'On your Notice of Assessment',
-    rrspNote: (rate: string) => `New room is ${rate} of last year’s earned income, up to a yearly maximum, less any workplace pension adjustment, plus room you haven’t used.`,
+    rrspNote: (rate: string) => `New room is ${rate} of last year’s earned income (mostly pay from work), up to a yearly maximum, less any workplace pension adjustment, plus room you haven’t used.`,
     rrspLink: 'Estimate it',
     bornLabel: 'The year you were born',
     bornPlaceholder: 'For example 1998',
     tfsaNote: 'To open a TFSA you need to live in Canada, have a Social Insurance Number and be 18 or older (19 in some provinces, where the room from 18 waits for you). Already put money in, or taken some out?',
-    tfsaLink: 'Work out your exact room',
+    tfsaLink: 'Work out your room',
     yearsAhead: 'Years to look ahead',
     chart: 'Chart: what you put in, and the range it could grow to',
     legend: {

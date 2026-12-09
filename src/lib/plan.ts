@@ -1,7 +1,7 @@
 // The homepage plan: a few beginner facts in, one plain recommendation out.
 // Pure and framework-free so it is unit-tested (tests/plan.test.ts). All tax figures come from
 // the shared engine; the account logic matches the long-standing quick estimate and account finder.
-import { calculateTax, deductionSavings, marginalRate, statutoryRates, type Province } from './tax/engine';
+import { calculateTax, deductionSavings, marginalRate, quebecWorkerDeduction, statutoryRates, type Province } from './tax/engine';
 import { CURRENT_YEAR, PARAMS, PUBLISHED_2027 } from './tax/params';
 import { simulate } from './invest';
 import { tfsaRoom as tfsaRoomFor, TFSA_LIMITS } from './tfsa';
@@ -141,7 +141,9 @@ export function buildPlan(input: PlanInput): Plan {
   const taxSaved = fhsaSave + rrspSave;
   const rateBefore = marginalRate(base);
   const rateAfter = marginalRate({ ...base, deductions: fhsaAmt + rrspAmt });
-  const bracket = statutoryRates(year, input.province, before.taxableIncome).combined;
+  // Quebec's thresholds apply to income after the deduction for workers (S2-T06). Every Quebec rate is at least
+  // 25.69%, so this never changes the choice below; it keeps `bracket` true for a Quebec saver.
+  const bracket = statutoryRates(year, input.province, before.taxableIncome, quebecWorkerDeduction(year, income)).combined;
 
   // RRSP-or-TFSA-first is decided on the combined federal + provincial bracket rate, which only
   // changes at published bracket thresholds. Point marginal rates and even average savings jump

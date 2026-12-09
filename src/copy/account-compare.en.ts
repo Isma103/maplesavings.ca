@@ -20,7 +20,7 @@ export const en = {
     ['Unused room carries forward', 'Yes, indefinitely', `Up to ${a.carry}`, 'Yes, indefinitely'],
     ['Withdrawals are taxed', 'Yes, as income', 'No, for a qualifying first home', 'No'],
     [`Deadline to count for ${a.year}`, a.rrspDeadline, a.fhsaDeadline, 'No deadline'],
-    ['Best for', 'Higher earners saving for retirement', 'First-time buyers, before anything else', 'Flexible savings, lower brackets'],
+    ['Best for', 'Higher earners saving for retirement', 'First-time home buyers who qualify', 'Flexible savings, lower brackets'],
   ],
 };
 

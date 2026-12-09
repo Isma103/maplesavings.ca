@@ -108,13 +108,44 @@ describe('French guide: réduire son impôt', () => {
 
 describe('French guides: rules stated the way the CRA states them', () => {
   it('an FHSA closes on the earliest of three dates, not two', () => {
-    expect(guide(rrspVsFhsa as Guide)).toContain(`Combien de temps il reste ouvert${NBSP}: jusqu’à la fin de l’année qui suit votre premier retrait pour une habitation, de la 15e année suivant son ouverture ou de l’année de vos 71 ans, selon la première de ces dates`);
+    expect(guide(rrspVsFhsa as Guide)).toContain(`Combien de temps il reste ouvert${NBSP}: jusqu’à la fin de l’année qui suit votre premier retrait pour une habitation, de la 15e année suivant l’ouverture de votre premier CELIAPP ou de l’année de vos 71 ans, selon la première de ces dates. Ouvrir un deuxième CELIAPP ne remet pas le compteur à zéro`);
   });
   it('RRSP contributions need room, not current earned income, and stop at 71', () => {
     expect(guide(reduceGuide as Guide)).toContain('Vous pouvez continuer à cotiser tant que vous avez des droits, jusqu’à la fin de l’année de vos 71 ans.');
   });
   it('a deduction is called an estimated saving, never a refund promise', () => {
     for (const [, fr] of PAIRS) expect(guide(fr)).not.toMatch(/vous recevrez un remboursement/i);
+  });
+});
+
+describe('French guides: the smaller worked examples (audit 2026-12-08, F08/F14)', () => {
+  const reduce = guide(reduceGuide as Guide);
+  const fed = PARAMS[2026].federal;
+  it('3 000 $ at 45 000 $ in Ontario saves about 722 $, in all three guides', () => {
+    // 3 000 x 24,05 % (14 % fédéral + 5,05 % Ontario + 5 % de récupération du CIPFR) = 721,50
+    expect(deductionSavings(emp('ON', 45000), 3000)).toBeCloseTo(721.5, 2);
+    expect(reduce).toContain(`Avec un salaire de ${money(45000)}, une cotisation de ${money(3000)} fait économiser environ ${money(721.5)}.`);
+    expect(reduce).toContain(`Avec un salaire de ${money(45000)} en Ontario, une cotisation de ${money(3000)} fait économiser environ ${money(721.5)}.`);
+    expect(guide(rrspVsFhsa as Guide)).toContain(`à ${money(45000)} en Ontario, ${money(3000)} versés dans un CELIAPP réduisent votre impôt de 2026 d’environ ${money(721.5)}, autant que ${money(3000)} versés dans un REER`);
+    expect(marginalRate(emp('ON', 45000))).toBeCloseTo(marginalRate(emp('ON', 40000)), 4);
+    expect(guide(marginalGuide as Guide)).toContain(`À ${money(45000)}, le taux est le même${NBSP}: une cotisation REER ou CELIAPP de ${money(3000)} fait donc économiser environ ${money(721.5)}.`);
+  });
+  it('the deductions and credits section uses the engine and the federal rate', () => {
+    // 600 x 24,05 % = 144,30; 6 000 x 14 % = 840; 1 501 x 14 % = 210,14
+    expect(deductionSavings(emp('ON', 45000), 600)).toBeCloseTo(144.3, 2);
+    expect(reduce).toContain(`Avec un salaire de ${money(45000)} en Ontario, ${money(600)} de cotisations font économiser environ ${money(144.3)}.`);
+    const low = BRACKETS[2026].federal.brackets[0][1];
+    expect(reduce).toContain(`Des frais de scolarité de ${money(6000)} réduisent votre impôt fédéral de ${money(6000 * low)} (14${NBSP}%)`);
+    expect(reduce).toContain(`sur un maximum de ${money(fed.canadaEmploymentAmount)} de paie pour 2026, soit environ ${money(fed.canadaEmploymentAmount * low)} de moins d’impôt fédéral`);
+  });
+  it('states the rules the CRA states (G2, G3, G5, G10)', () => {
+    for (const text of [reduce, guide(rrspVsFhsa as Guide)]) {
+      expect(text).toContain(`vous ne pouvez pas déduire ces ${money(2000)} tant que de nouveaux droits ne les couvrent pas`);
+      expect(text).toContain('la règle des 89 jours de l’ARC');
+      expect(text).toContain('n’est généralement pas imposé au Canada, même quand vous le retirez');
+      expect(text).not.toMatch(/la croissance et les retraits sont libres d’impôt/);
+    }
+    expect(guide(rrspVsFhsa as Guide)).toContain('de la 15e année suivant l’ouverture de votre premier CELIAPP');
   });
 });
 

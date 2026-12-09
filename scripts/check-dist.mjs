@@ -168,6 +168,13 @@ for (const [path, { html, ids }] of pages) {
       }
     } else if (french) err(path, 'French page without hreflang links');
     else if (sitemapAlternates.get(SITE + path)?.size) err(path, 'sitemap.xml lists alternates the page does not carry');
+    // Open Graph says the same language as the page, and names the other language when the page has a twin
+    const ogLocale = attr((head.match(/<meta[^>]+property="og:locale"[^>]*>/i) || [''])[0], 'content');
+    const ogAlternates = [...head.matchAll(/<meta[^>]+property="og:locale:alternate"[^>]*>/gi)].map((m) => attr(m[0], 'content'));
+    if (ogLocale !== lang.replace('-', '_')) err(path, `og:locale ${ogLocale} does not match <html lang="${lang}">`);
+    const otherLocale = french ? 'en_CA' : 'fr_CA';
+    if (hreflang.size && (ogAlternates.length !== 1 || ogAlternates[0] !== otherLocale)) err(path, `og:locale:alternate should be ${otherLocale} (the page has hreflang links), found ${ogAlternates.join(', ') || 'none'}`);
+    if (!hreflang.size && ogAlternates.length) err(path, 'og:locale:alternate on a page with no twin in the other language');
     // Parity: an English page has a built French twin, or is listed as pending
     if (!french) {
       if (hreflang.size && PENDING.has(path)) err(path, 'has a French page: remove it from scripts/fr-pending.json');
@@ -235,10 +242,14 @@ for (const [path, { html, ids }] of pages) {
           const xmlMod = sitemapLastmod.get(SITE + path);
           if (xmlMod && it.dateModified !== xmlMod) err(path, `dateModified ${it.dateModified} differs from sitemap lastmod ${xmlMod}`);
         }
+        // Structured data in one language says so, and it is the page's
+        if (['WebPage', 'Article', 'FAQPage', 'WebApplication'].includes(it['@type']) && typeof it.inLanguage === 'string' && it.inLanguage !== lang) err(path, `${it['@type']} inLanguage ${it.inLanguage} differs from <html lang="${lang}">`);
         if (it['@type'] === 'FAQPage') {
           const qs = it.mainEntity || [];
           if (!qs.length) err(path, 'FAQPage JSON-LD has no questions');
           for (const q of qs) if (!q.name || !q.acceptedAnswer?.text) err(path, 'FAQPage question missing name or answer');
+          // Two paragraphs stripped of their tags without a space ("…absorb it.You also…"): use faqLd() (src/lib/schema.ts)
+          for (const q of qs) if (/[a-zà-ÿ0-9%)][.!?][A-ZÀ-Ý]/.test(q.acceptedAnswer?.text ?? '')) err(path, `FAQ answer has sentences joined without a space: "${q.name}"`);
         }
       }
     } catch (e) {

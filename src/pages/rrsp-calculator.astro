@@ -9,6 +9,7 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from '../lib/tax/params';
 import { dayAfter, sixtiethDay } from '../lib/dated';
+import { faqText } from '../lib/faq-text';
 // The words come by dynamic import: a static one would move this page's CSS (src/lib/chrome.ts).
 const { langOf, link, pickLang, formatter } = await import('../lib/chrome');
 const { en } = await import('../copy/rrsp-calculator.en');
@@ -39,12 +40,12 @@ const bandTitle = [
   { from: dayAfter(due.date), text: t.band.title.after },
 ];
 const bandBody = [
-  { until: due.date, text: t.band.body.before },
+  { until: due.date, text: t.band.body.before(a) },
   { from: dayAfter(due.date), until: nextEnd, text: t.band.body.next(a) },
   { from: dayAfter(nextEnd), text: t.band.body.later },
 ];
 const faq = t.faq(a);
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: faqText(f.a) } })) };
 const APP_DESC = t.description(a);
 const crumbs = calcCrumbs(t.name, lang);
 ---

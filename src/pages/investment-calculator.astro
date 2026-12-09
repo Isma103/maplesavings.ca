@@ -9,8 +9,8 @@ import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
 import { CURRENT_YEAR, PARAMS } from '../lib/tax/params';
 // The rest with await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
-const [{ langOf, link, pickLang, formatter }, { TFSA_FIRST_YEAR }, { en }, { fr }, { en: scriptEn }, { fr: scriptFr }] = await Promise.all([
-  import('../lib/chrome'), import('../lib/tfsa'),
+const [{ langOf, link, pickLang, formatter }, { TFSA_FIRST_YEAR }, { EXAMPLE, compoundExample }, { en }, { fr }, { en: scriptEn }, { fr: scriptFr }] = await Promise.all([
+  import('../lib/chrome'), import('../lib/tfsa'), import('../lib/invest-example'),
   import('../copy/invest.en'), import('../copy/invest.fr'), import('../copy/invest-script.en'), import('../copy/invest-script.fr'),
 ]);
 const lang = langOf(Astro.url.pathname);
@@ -20,14 +20,17 @@ const F = formatter(lang);
 const L = PARAMS[CURRENT_YEAR].limits;
 /** An RRSP takes this share of the year before's earned income, up to the dollar limit (CRA). */
 const RRSP_SHARE = 0.18;
-/** The compound-growth example in the questions: $10,000 at 6% a year, compounded yearly, after 10 and 20 years (to the nearest $100). */
-const EXAMPLE = { rate: 0.06, start: 10_000, y1: 10, y2: 20 };
-const grown = (years: number) => Math.round((EXAMPLE.start * (1 + EXAMPLE.rate) ** years) / 100) * 100;
+/** The compound-growth example in the questions, worked out by the calculator's own engine with the page's
+ *  defaults (src/lib/invest-example.ts), so the answer says what the calculator does (S2-T04, 2026-12-08). */
+const ex = compoundExample();
 /** The 2026 Projection Assumption Guidelines of the Institute of Financial Planning and FP Canada (« Normes d’hypothèses de projection »): returns before fees, checked 2026-12-08. */
 const PAG = { year: 2026, bonds: 0.032, shares: 0.063, href: { en: 'https://institutpf.org/en/projection-assumption-guidelines', fr: 'https://institutpf.org/normes-hypotheses-projection' } };
 const x = {
   L: (to: string) => link(lang, to), year: CURRENT_YEAR,
-  ex: { rate: F.pct(EXAMPLE.rate, 0), start: F.money(EXAMPLE.start), y1: EXAMPLE.y1, at1: F.money(grown(EXAMPLE.y1)), y2: EXAMPLE.y2, at2: F.money(grown(EXAMPLE.y2)) },
+  ex: {
+    rate: F.pct(EXAMPLE.rate, 0), start: F.money(EXAMPLE.start), y1: EXAMPLE.y1, at1: F.money(ex.at1), y2: EXAMPLE.y2, at2: F.money(ex.at2),
+    monthlyStep: F.pct(ex.monthlyStep, 1), monthlyYear: F.pct(ex.monthlyYear, 2),
+  },
   pag: { year: PAG.year, href: PAG.href[lang], bonds: F.pct(PAG.bonds), shares: F.pct(PAG.shares) },
   tfsa: F.money(L.tfsa), tfsaFirst: TFSA_FIRST_YEAR, fhsaAnnual: F.money(L.fhsaAnnual), fhsaLifetime: F.money(L.fhsaLifetime),
   rrspRate: F.pct(RRSP_SHARE, 0), rrspDollar: F.money(L.rrspDollar),
@@ -35,7 +38,9 @@ const x = {
 // The page opens on "what it grows to"; the other four questions wait in "Work backwards from a goal"
 const modes = (['contributeamount', 'investlength', 'returnrate', 'startingamount', 'endamount'] as const).map((id) => [id, t.form.modeButtons[id]]);
 const faq = t.faq(x);
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+/** An answer as plain text for the FAQ markup, with a space where one paragraph ends and the next begins. */
+const plain = (html: string) => html.replace(/<\/(p|li)>/g, '</$1> ').replace(/<[^>]+>/g, '').replace(/ {2,}/g, ' ').trim();
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })) };
 const APP_DESC = t.description;
 /** The note under the answer, around its link to the plan (marked [like this] in the copy). */
 const fine = t.out.fine.split(/[[\]]/) as [string, string, string];
@@ -57,11 +62,11 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
             <div class="field" data-field="contribution"><label class="field-label" for="i-contrib"><span>{`${t.form.add} `}<span data-freq-word>{s.each.month}</span></span></label><div class="money-input"><input class="input" id="i-contrib" inputmode="numeric" value={F.digits(START.add)} autocomplete="off" /></div></div>
             <div class="field" data-field="rate">
               <label class="field-label" for="i-rate">{`${t.form.rate} `}<span class="field-hint" data-rate-label>{F.points(START.ratePoints, 0)}</span></label>
-              <input class="range" id="i-rate" type="range" min="0" max="15" step="0.25" value={START.ratePoints} />
+              <input class="range" id="i-rate" type="range" min="0" max="15" step="0.25" value={START.ratePoints} aria-valuetext={s.rateValue(F.pct(START.ratePoints / 100, Number.isInteger(START.ratePoints) ? 0 : 2))} />
             </div>
             <div class="field" data-field="years">
               <label class="field-label" for="i-years">{`${t.form.years} `}<span class="field-hint" data-years-label>{START.years}</span></label>
-              <input class="range" id="i-years" type="range" min="1" max="50" step="1" value={START.years} />
+              <input class="range" id="i-years" type="range" min="1" max="50" step="1" value={START.years} aria-valuetext={s.yearsValue(START.years)} />
             </div>
             <details class="reveal tool-more" data-fold="goal">
               <summary><span>{t.form.goal}<span class="field-hint" data-recap data-empty={t.form.goalEmpty}>{t.form.goalEmpty}</span></span></summary>
@@ -75,12 +80,12 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
               <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty}>{t.form.moreEmpty}</span></span></summary>
               <div>
                 <div class="field"><label class="field-label" for="i-cfreq">{t.form.freq}</label><select class="select" id="i-cfreq"><option value="monthly">{t.form.freqOptions.monthly}</option><option value="annually">{t.form.freqOptions.annually}</option></select></div>
-                <div class="field"><label class="field-label" for="i-comp">{t.form.comp}</label><select class="select" id="i-comp"><option value="annually">{t.form.compOptions.annually}</option><option value="semiannually">{t.form.compOptions.semiannually}</option><option value="quarterly">{t.form.compOptions.quarterly}</option><option value="monthly" selected>{t.form.compOptions.monthly}</option><option value="daily">{t.form.compOptions.daily}</option><option value="continuously">{t.form.compOptions.continuously}</option></select></div>
+                <div class="field"><label class="field-label" for="i-comp">{t.form.comp}</label><select class="select" id="i-comp"><option value="annually" selected>{t.form.compOptions.annually}</option><option value="semiannually">{t.form.compOptions.semiannually}</option><option value="quarterly">{t.form.compOptions.quarterly}</option><option value="monthly">{t.form.compOptions.monthly}</option><option value="daily">{t.form.compOptions.daily}</option><option value="continuously">{t.form.compOptions.continuously}</option></select></div>
                 <div class="field"><label class="field-label" for="i-timing">{t.form.timing}</label><select class="select" id="i-timing"><option value="end">{t.form.timingOptions.end}</option><option value="beginning">{t.form.timingOptions.beginning}</option></select></div>
               </div>
             </details>
           </form>
-          <section class="slip tool-out inv-out" aria-live="polite" aria-label={t.out.label}>
+          <section class="slip tool-out inv-out" aria-label={t.out.label}>
             <span class="chip res-example" data-example>{t.out.example}</span>
             <p class="slip-label" data-o="label">{s.balanceAfter(START.years)}</p>
             <p class="slip-big" data-o="value">{F.money(0)}</p>
@@ -88,11 +93,13 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
             <div class="chart" data-chart aria-hidden="true"></div>
             <div class="legend small"><span><i class="key k-start"></i>{s.started}</span><span><i class="key k-contrib"></i>{s.added}</span><span><i class="key k-growth"></i>{s.growth}</span></div>
             <p class="slip-fine">{fine[0]}<a href={link(lang, '/#plan')}>{fine[1]}</a>{fine[2]}</p>
+            {/* One sentence for screen readers, once typing stops: the panel itself counts up digit by digit (a11y F1) */}
+            <p class="visually-hidden" aria-live="polite" data-o="say"></p>
           </section>
         </div>
         <details class="reveal sched">
           <summary>{t.schedule.summary}</summary>
-          <div class="table-wrap" tabindex="0" role="region" aria-label={t.schedule.table}><table><thead><tr><th scope="col">{t.schedule.year}</th><th scope="col" class="r">{t.schedule.added}</th><th scope="col" class="r">{t.schedule.growth}</th><th scope="col" class="r">{t.schedule.balance}</th></tr></thead><tbody data-rows></tbody></table></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label={t.schedule.table}><table class="table-compact"><thead><tr><th scope="col">{t.schedule.year}</th><th scope="col" class="r">{t.schedule.added}</th><th scope="col" class="r">{t.schedule.growth}</th><th scope="col" class="r">{t.schedule.balance}</th></tr></thead><tbody data-rows></tbody></table></div>
         </details>
       </div>
       <NextStep title={t.nextStep.title} button={t.nextStep.button} more={{ href: link(lang, '/#plan'), label: t.nextStep.more }}>{t.nextStep.body}</NextStep>
@@ -156,12 +163,20 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
     const sel = (id: string) => q<HTMLSelectElement>(`#${id}`);
     const parts: string[] = [];
     if (sel('i-cfreq').value !== 'monthly') parts.push(w.addedEveryYear);
-    if (sel('i-comp').value !== 'monthly') parts.push(w.compounding(sel('i-comp').selectedOptions[0].text));
+    // Yearly is the default: the return typed is a yearly rate (src/lib/invest.ts, DEFAULT_COMPOUND; S2-T04)
+    if (sel('i-comp').value !== 'annually') parts.push(w.compounding(sel('i-comp').selectedOptions[0].text));
     if (sel('i-timing').value !== 'end') parts.push(w.addedAtStart);
     q('[data-freq-word]').textContent = sel('i-cfreq').value === 'monthly' ? w.each.month : w.each.year;
     return { goal: mode !== 'endamount', more: recapFold(moreFold, parts) > 0 };
   }
   const rowHtml = (label: string, value: string, cls = '') => `<div class="sum-row ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
+  // The answer for a screen reader, once: 700 ms after the last change, the final figure (the panel
+  // counts up digit by digit and is not a live region).
+  let sayTimer = 0;
+  const say = (text: string) => {
+    clearTimeout(sayTimer);
+    sayTimer = window.setTimeout(() => { q('[data-o="say"]').textContent = text; }, 700);
+  };
   function render() {
     recaps();
     root.querySelectorAll<HTMLElement>('[data-field]').forEach((f) => (f.hidden = f.dataset.field === HIDE[mode]));
@@ -169,6 +184,10 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
     const years = Number(q<HTMLInputElement>('#i-years').value);
     q('[data-rate-label]').textContent = fmtPct(rate, 2);
     q('[data-years-label]').textContent = String(years);
+    // The sliders say what they mean, not a bare number ("6% a year", "25 years")
+    const points = Number(q<HTMLInputElement>('#i-rate').value);
+    q('#i-rate').setAttribute('aria-valuetext', w.rateValue(fmtPct(rate, Number.isInteger(points) ? 0 : 2)));
+    q('#i-years').setAttribute('aria-valuetext', w.yearsValue(years));
     for (const id of ['i-rate', 'i-years']) { const r = q<HTMLInputElement>(`#${id}`); r.style.setProperty('--pct', `${((Number(r.value) - Number(r.min)) / (Number(r.max) - Number(r.min))) * 100}%`); }
     const p = {
       startingAmount: parseMoney(q<HTMLInputElement>('#i-start').value), contributionAmount: Math.min(parseMoney(q<HTMLInputElement>('#i-contrib').value), MAX_ADD),
@@ -184,6 +203,7 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
       value.classList.add('text');
       sum.innerHTML = rowHtml(w.tryLabel, w.tryValue);
       q('[data-chart]').innerHTML = ''; q('[data-rows]').innerHTML = '';
+      say(w.say(w.notReachableLabel, w.outOfReach, `${w.tryLabel} ${w.tryValue}.`));
       return;
     }
     const monthly = p.contributionFreq === 'monthly';
@@ -200,6 +220,9 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
       : w.total.reached;
     const start = Math.round(r.startingAmount), added = Math.round(r.totalContributions), end = Math.round(r.endBalance);
     sum.innerHTML = rowHtml(w.started, fmt$(start)) + rowHtml(w.added, fmt$(added)) + rowHtml(w.growth, fmt$(end - start - added), 'is-mark') + rowHtml(totalLabel, fmt$(end), 'is-total');
+    // The answer as it ends (a money answer is still counting up at this point), then the balance it reaches
+    const answer = mode === 'returnrate' || mode === 'investlength' ? value.textContent ?? '' : fmt$(r.solvedValue);
+    say(w.say(label.textContent ?? '', answer, mode === 'endamount' ? '' : w.say(totalLabel, fmt$(end), '')));
     // Stacked bars per year
     const ys = r.yearly; const max = Math.max(...ys.map((y) => y.balance), 1);
     let put = r.startingAmount;

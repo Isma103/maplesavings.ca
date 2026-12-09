@@ -7,7 +7,7 @@ const NBSP = ' ';
 const MOTS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
 
 export const fr: Copy = {
-  intro: (year, rq) => `Au Canada, le revenu est imposé par paliers${NBSP}: chaque taux s’applique seulement à la tranche de revenu comprise dans son palier, jamais à la totalité de votre revenu. L’impôt fédéral est calculé en premier, puis votre province ou votre territoire ajoute ses propres paliers. Voici tous les taux de ${year}, vérifiés auprès de l’ARC${rq ? ' et de Revenu Québec' : ''}.`,
+  intro: (year) => `Au Canada, le revenu est imposé par paliers${NBSP}: chaque taux s’applique seulement à la tranche de revenu comprise dans son palier, jamais à la totalité de votre revenu. L’impôt fédéral est calculé en premier, puis votre province ou votre territoire ajoute ses propres paliers. Voici les paliers fédéraux de ${year}, ainsi que les taux le plus bas et le plus élevé de chaque province et territoire.`,
   range: (from, to) => `${from} à ${to}`,
   over: (from) => `Plus de ${from}`,
   fed: {
@@ -40,6 +40,15 @@ export const fr: Copy = {
     top: 'Taux le plus élevé',
     topFrom: 'Seuil du taux le plus élevé',
     combined: 'Taux combiné maximal',
+    sources: (x, n) => [
+      `Sources${NBSP}: `,
+      { href: x.src.craAll, text: 'taux d’imposition et tranches de revenu de l’ARC' },
+      ' pour les taux fédéraux, provinciaux et territoriaux, et ',
+      { href: x.src.rq, text: 'taux d’imposition de Revenu Québec' },
+      ` pour le Québec. Le Manitoba fait exception${NBSP}: `,
+      { href: x.src.mbAct, text: 'sa Loi de l’impôt sur le revenu' },
+      ` maintient ses seuils à ${n.money(x.mb[0])} et à ${n.money(x.mb[1])} depuis ${x.since}, comme les formules de calcul des retenues sur la paie de l’ARC pour ${x.payrollYear} (T4127) et le formulaire du Manitoba de ${x.formYear} de l’ARC (MB428).${x.cra ? ` La page des taux de ${x.year} de l’ARC indique ${n.money(x.cra[0])} et ${n.money(x.cra[1])}.` : ''}`,
+    ],
   },
   rrsp: {
     h: 'Comment les cotisations au REER et au CELIAPP utilisent les paliers',
@@ -56,7 +65,7 @@ export const fr: Copy = {
   page: {
     title: (year) => `Paliers d’imposition ${year}${NBSP}: fédéral et provinces`,
     eyebrow: (year) => `Paliers d’imposition ${year}`,
-    description: (year) => `Paliers d’imposition ${year}${NBSP}: taux fédéraux, provinciaux et territoriaux, montants personnels de base et taux combinés maximaux, vérifiés auprès de l’ARC.`,
+    description: (year) => `Paliers d’imposition ${year}${NBSP}: tous les paliers fédéraux et, par province ou territoire, le taux le plus bas, le taux le plus élevé et le taux combiné maximal.`,
     h1: (year) => `Paliers d’imposition ${year} au Canada${NBSP}: taux fédéraux et provinciaux`,
     faq: (g, n) => [
       { q: `Quels sont les paliers d’imposition fédéraux pour ${g.year}${NBSP}?`, a: `<p>Voyez le tableau ci-dessus${NBSP}: ${MOTS[g.count]} paliers fédéraux, de ${n.rate(g.low)} à ${n.rate(g.top)}. Chaque taux s’applique seulement au revenu compris dans son palier.</p>` },

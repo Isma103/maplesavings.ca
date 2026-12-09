@@ -44,9 +44,40 @@ export interface NoteFigures {
     lift: { max: number; threshold: number; reduction: number; end: number };
   };
   qc: { qpp: number; ei: number; qpip: number; workerRate: number; workerMax: number; abatement: number };
-  /** Manitoba's basic personal amount shrinks between these net incomes. */
-  mb: { phaseOut: readonly [number, number] };
+  mb: {
+    /** Manitoba's basic personal amount shrinks between these net incomes. */
+    phaseOut: readonly [number, number];
+    /** The first year with the same brackets and basic personal amount as `year`. */
+    since: number;
+    /** The two thresholds the CRA's rates page prints for `year`, and the year of the latest MB428 form. */
+    craPage: readonly [number, number];
+    formYear: number;
+  };
+  /** PEI low-income tax reduction (single filer): `base` less `rate` of net income over `threshold`; gone at `end`. */
+  pe: { base: number; threshold: number; rate: number; end: number };
 }
+
+/** The official pages a page links as its sources, in its language (src/lib/provinces.ts, SOURCES). */
+export interface Sources {
+  /** The CRA's rates and brackets for the current tax year, and the page that lists every year. */
+  craYear: string;
+  craAll: string;
+  /** Revenu Québec's income tax rates. */
+  rq: string;
+  /** The Income Tax Act (Manitoba), C.C.S.M. c. I10 (one bilingual PDF). */
+  mbAct: string;
+}
+
+/** A line of the worked example: an amount in whole dollars, negative when it takes tax off. `fed`, `prov` and
+ *  `total` are the subtotals and the total. */
+export interface ExampleLine {
+  key: 'fedBasic' | 'fedCredits' | 'abatement' | 'fed' | 'provBasic' | 'provCredits' | 'surtax' | 'reduction' | 'healthPremium' | 'prov' | 'total';
+  amount: number;
+}
+
+/** Where a province stands among the 13 on a figure: 1 + how many are lower (`low`) and higher (`high`), and the
+ *  provinces with the same figure as printed. */
+export interface Rank { value: number; low: number; high: number; ties: Province[] }
 
 export interface Note { intro: string; notes: string[] }
 export type NoteFn = (a: NoteFigures, n: Num) => Note;
@@ -72,6 +103,14 @@ export interface PageArgs {
   /** The federal rates, lowest and highest. */
   fed: { low: number; top: number };
   fhsa: { annual: number; lifetime: number; minAge: number; maxAge: number };
+  /** The income tax on one salary, line by line, and the taxable incomes it is worked out on. */
+  example: { salary: number; taxable: number; worker: number; provTaxable: number; abatement: number; lines: ExampleLine[]; tax: number };
+  /** How the province compares with the other 12: income tax on the example salary, the lowest combined rate
+   *  (`fed` and `prov`: the two lowest rates it adds up) and the top combined rate. */
+  compare: { count: number; salary: number; tax: Rank; low: Rank & { fed: number; prov: number }; top: Rank };
+  /** Every province's name in the page's language. */
+  names: Record<Province, string>;
+  src: Sources;
   n: Num;
   /** link(lang, englishPath). */
   L: (to: string) => string;
@@ -86,6 +125,19 @@ const level = (x: X) => (x.territory ? 'territorial' : 'provincial');
 /** "Newfoundland and Labrador" → "Newfoundland & Labrador": titles stay under about 60 characters. */
 const short = (x: X) => x.name.replace(' and ', ' & ');
 const column = (x: X) => `${x.n.money(x.column)} RRSP saves`;
+/** "2nd", "3rd", "11th". */
+const ordinal = (k: number) => `${k}${k % 100 >= 11 && k % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] ?? 'th'}`;
+/** A province named in a sentence: "the Yukon", "the Northwest Territories", "Alberta". */
+const named = (x: X, code: Province) => `${code === 'NT' || code === 'YT' ? 'the ' : ''}${x.names[code]}`;
+/** "the lowest", "the 6th lowest", "the 2nd highest (tied with Alberta)": counted from the nearer end. */
+const ranked = (x: X, r: Rank) => {
+  const low = r.low <= r.high;
+  const k = low ? r.low : r.high;
+  const tied = r.ties.length ? ` (tied with ${list(r.ties.map((c) => named(x, c)))})` : '';
+  return `the ${k === 1 ? '' : `${ordinal(k)} `}${low ? 'lowest' : 'highest'}${tied}`;
+};
+/** The label of a low-income reduction in the worked example. */
+const REDUCTION: Partial<Record<Province, string>> = { ON: 'Ontario tax reduction and LIFT credit', BC: 'BC tax reduction', PE: 'PEI low-income tax reduction' };
 
 /** Province-specific rules the calculator models, for the page's tax year. Facts only. */
 const notes: Record<Province, NoteFn> = {
@@ -98,24 +150,36 @@ const notes: Record<Province, NoteFn> = {
     notes: [`The BC tax reduction (up to ${n.money(bc.max)} for ${year}) lowers tax for modest incomes. It shrinks by ${n.rate(bc.rate)} of net income over ${n.money(bc.threshold)}, so in that range each RRSP dollar saves an extra ${n.cents(bc.rate)}.`, `BC has ${WORDS[b.length]} brackets, the most of any province after Newfoundland and Labrador.`],
   }),
   MB: ({ bpa, year, brackets: b, mb }, n) => ({
-    intro: `Manitoba’s brackets stay at ${n.money(b[1][0])} and ${n.money(b[2][0])} for ${year}: Manitoba stopped indexing them, and its basic personal amount, from 2025.`,
-    notes: [`From 2025, Manitoba’s basic personal amount (${n.money(bpa)}) shrinks for net income between ${n.money(mb.phaseOut[0])} and ${n.money(mb.phaseOut[1])}, which raises the marginal rate in that range.`],
+    intro: `Manitoba’s brackets (${n.money(b[1][0])} and ${n.money(b[2][0])}) and its basic personal amount (${n.money(bpa)}) are the same for ${year} as for ${mb.since}: Manitoba no longer indexes them to inflation.`,
+    notes: [
+      `From 2025, Manitoba’s basic personal amount (${n.money(bpa)}) shrinks for net income between ${n.money(mb.phaseOut[0])} and ${n.money(mb.phaseOut[1])}, which raises the marginal rate in that range.`,
+      `The CRA’s ${year} rates page lists Manitoba’s thresholds as ${n.money(mb.craPage[0])} and ${n.money(mb.craPage[1])}. Manitoba’s Income Tax Act, the CRA’s ${year} payroll formulas (T4127) and its ${mb.formYear} Manitoba tax form (MB428) use ${n.money(b[1][0])} and ${n.money(b[2][0])}, and so do we.`,
+    ],
   }),
   NB: ({ bpa, year, brackets: b }, n) => ({
     intro: `New Brunswick taxes income in ${WORDS[b.length]} brackets from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])} for ${year}, with a basic personal amount of ${n.money(bpa)}.`,
-    notes: [`Credits are calculated at ${n.rate(b[0][1])}, New Brunswick’s lowest rate.`],
+    notes: [
+      `Credits are calculated at ${n.rate(b[0][1])}, New Brunswick’s lowest rate.`,
+      'At lower incomes, the New Brunswick low-income tax reduction can cut provincial tax further, sometimes to zero. The figures on this page and the calculator leave it out.',
+    ],
   }),
   NL: ({ bpa, year, brackets: b }, n) => ({
     intro: `Newfoundland and Labrador has ${WORDS[b.length]} brackets, from ${n.rate(b[0][1])} up to ${n.rate(top(b)[1])} on income above ${n.money(top(b)[0])}.`,
-    notes: [`The basic personal amount is ${n.money(bpa)} for ${year}.`],
+    notes: [
+      `The basic personal amount is ${n.money(bpa)} for ${year}.`,
+      'At lower incomes, the Newfoundland and Labrador low-income tax reduction can cut provincial tax further, sometimes to zero. The figures on this page and the calculator leave it out.',
+    ],
   }),
   NS: ({ year, brackets: b }, n) => ({
     intro: `Nova Scotia began indexing its brackets and basic personal amount in 2025. For ${year} the first bracket ends at ${n.money(b[1][0])} and the top rate of ${n.rate(top(b)[1])} starts above ${n.money(top(b)[0])}.`,
-    notes: [`Nova Scotia’s second bracket rate of ${n.rate(b[1][1])} starts at a lower income than most provinces, so middle incomes reach a high marginal rate earlier.`],
+    notes: [
+      `Nova Scotia’s second bracket rate of ${n.rate(b[1][1])} starts at a lower income than most provinces, so middle incomes reach a high marginal rate earlier.`,
+      'At lower incomes, the Nova Scotia low-income tax reduction can cut provincial tax further, sometimes to zero. The figures on this page and the calculator leave it out.',
+    ],
   }),
   NT: ({ bpa, year, brackets: b }, n) => ({
     intro: `The Northwest Territories has ${WORDS[b.length]} brackets from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])} for ${year} and a basic personal amount of ${n.money(bpa)}.`,
-    notes: [`Credits are calculated at ${n.rate(b[0][1])}, the lowest territorial rate.`],
+    notes: [`Credits are calculated at ${n.rate(b[0][1])}, the territory’s lowest rate.`],
   }),
   NU: ({ bpa, year, brackets: b }, n) => ({
     intro: `Nunavut has the lowest territorial rates in Canada for ${year}: ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}, with a basic personal amount of ${n.money(bpa)}.`,
@@ -129,16 +193,19 @@ const notes: Record<Province, NoteFn> = {
       `The LIFT credit (up to ${n.money(on.lift.max)}) shrinks by ${n.rate(on.lift.reduction)} of net income over ${n.money(on.lift.threshold)}, so between about ${n.money(on.lift.threshold)} and ${n.money(on.lift.end)} each RRSP dollar saves an extra ${n.cents(on.lift.reduction)}.`,
     ],
   }),
-  PE: ({ bpa, year, brackets: b }, n) => ({
+  PE: ({ bpa, year, brackets: b, pe }, n) => ({
     intro: `Prince Edward Island taxes income in ${WORDS[b.length]} brackets from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])} for ${year}, with a basic personal amount of ${n.money(bpa)}.`,
-    // The bracket below the top one, then the top one
-    notes: [`PEI’s ${n.rate(b[b.length - 2][1])} bracket starts at ${n.money(b[b.length - 2][0])} and its ${n.rate(top(b)[1])} top bracket above ${n.money(top(b)[0])}.`],
+    notes: [
+      // The bracket below the top one, then the top one
+      `PEI’s ${n.rate(b[b.length - 2][1])} bracket starts at ${n.money(b[b.length - 2][0])} and its ${n.rate(top(b)[1])} top bracket above ${n.money(top(b)[0])}.`,
+      `The calculator includes PEI’s low-income tax reduction: up to ${n.money(pe.base)} for a single person, less ${n.rate(pe.rate)} of net income over ${n.money(pe.threshold)}, so it is gone at ${n.money(pe.end)}. In that range each RRSP dollar saves an extra ${n.cents(pe.rate)}.`,
+    ],
   }),
   QC: ({ year, brackets: b, qc }, n) => ({
-    intro: `Quebec residents file a separate provincial return with Revenu Québec. For ${year} the Quebec rates run from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}, and federal tax is cut by the ${n.rate(qc.abatement)} Quebec abatement.`,
+    intro: `Quebec residents file two returns: the federal T1 with the CRA and the TP-1 with Revenu Québec. For ${year} the Quebec rates run from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}, and federal tax is cut by the ${n.rate(qc.abatement)} Quebec abatement.`,
     notes: [
       `Quebec employees pay QPP (${n.pct(qc.qpp)} for ${year}) instead of CPP, a lower EI rate (${n.pct(qc.ei)}) and QPIP premiums (${n.pct(qc.qpip, 3)}).`,
-      `The deduction for workers (${n.rate(qc.workerRate)} of employment income, up to ${n.money(qc.workerMax)} for ${year}) lowers Quebec taxable income only.`,
+      `The deduction for workers (${n.rate(qc.workerRate)} of your employment income and net self-employment income, up to ${n.money(qc.workerMax)} for ${year}) lowers Quebec taxable income only.`,
       'RRSP and FHSA deductions reduce both your federal and your Quebec taxable income.',
     ],
   }),
@@ -159,7 +226,7 @@ export const en = {
     const titleName = x.code === 'NL' ? 'Newfoundland' : short(x);
     return `${titleName} ${titleName.length > 18 ? 'Tax' : 'Income Tax'} Calculator ${x.year}`;
   },
-  description: (x: X) => `${short(x)} ${x.year} income tax calculator: your tax, marginal rate (${x.n.pct(x.at.marginal, 1)} at ${x.n.short(x.at.income)}) and what an RRSP or FHSA saves you. CRA-checked brackets.`,
+  description: (x: X) => `${short(x)} ${x.year} income tax calculator: your tax, marginal rate (${x.n.pct(x.at.marginal, 1)} at ${x.n.short(x.at.income)}) and what an RRSP or FHSA saves you. Official ${x.year} brackets.`,
   /** The headline; the page puts the year after it. */
   h1: (x: X) => `${x.name} income tax calculator`,
   lede: (x: X) => `Your ${x.year} income tax in ${x.name}, and the tax on your next dollar.`,
@@ -168,7 +235,13 @@ export const en = {
   over: (from: string) => `Over ${from}`,
   rates: {
     h: (x: X) => `${x.name} tax rates for ${x.year}`,
-    source: (x: X) => `Basic personal amount: ${x.n.money(x.bpa)}. Source: CRA${x.quebec ? ' and Revenu Québec' : ''}, ${x.year}.`,
+    /** Linked: Quebec's rates are Revenu Québec's, Manitoba's come from its Act (the CRA's page differs: see the notes). */
+    source: (x: X): Part[] => {
+      const bpa = `Basic personal amount: ${x.n.money(x.bpa)}. `;
+      if (x.quebec) return [`${bpa}Source: `, { href: x.src.rq, text: 'Revenu Québec, income tax rates' }, `, ${x.year}.`];
+      if (x.code === 'MB') return [`${bpa}Sources: `, { href: x.src.mbAct, text: 'The Income Tax Act (Manitoba)' }, ` and the CRA’s ${x.year} payroll formulas (T4127).`];
+      return [`${bpa}Source: `, { href: x.src.craYear, text: `the CRA’s ${x.year} tax rates and income brackets` }, '.'];
+    },
     income: 'Taxable income',
     rate: 'Rate',
   },
@@ -186,7 +259,7 @@ export const en = {
     ],
   },
   specific: {
-    h: (x: X) => `What’s specific to ${x.name}`,
+    h: (x: X) => `What’s specific to ${named(x, x.code)}`,
     more: (x: X): Part[] => [
       'Want the full picture, including CPP or QPP and EI? Try the ',
       { href: x.L('/take-home-pay/'), text: 'take-home pay calculator' },
@@ -198,6 +271,58 @@ export const en = {
     ],
   },
   notes,
+  /** The income tax on one salary, worked out line by line (src/lib/provinces.ts, workedExample). */
+  example: {
+    h: (x: X) => `Worked example: a ${x.n.money(x.example.salary)} salary`,
+    intro: (x: X) => {
+      const e = x.example;
+      const n = x.n;
+      const qc = x.quebec ? `, and ${n.money(e.provTaxable)} for Quebec tax after the deduction for workers (${n.money(e.worker)})` : '';
+      return `A ${n.money(e.salary)} salary in ${x.year}, with no other income or deductions. After the deduction for enhanced ${x.quebec ? 'QPP' : 'CPP'} contributions, taxable income is ${n.money(e.taxable)}${qc}. Amounts are in whole dollars, rounded so the lines add up to the totals.`;
+    },
+    line: (x: X, key: ExampleLine['key']): string => {
+      const e = x.example;
+      const n = x.n;
+      switch (key) {
+        case 'fedBasic': return `Federal tax on ${n.money(e.taxable)}`;
+        case 'fedCredits': return 'Federal credits';
+        case 'abatement': return `Quebec abatement (${n.rate(e.abatement)} of federal tax)`;
+        case 'fed': return 'Federal tax';
+        case 'provBasic': return `${x.name} tax on ${n.money(e.provTaxable)}`;
+        case 'provCredits': return `${x.name} credits`;
+        case 'surtax': return 'Ontario surtax';
+        case 'reduction': return REDUCTION[x.code] ?? 'Low-income tax reduction';
+        case 'healthPremium': return 'Ontario Health Premium';
+        case 'prov': return `${x.name} tax`;
+        case 'total': return 'Income tax';
+      }
+    },
+    /** What the credit lines count, as calculateTax counts them for an employee. */
+    credits: (x: X) => {
+      const n = x.n;
+      const fed = n.rate(x.compare.low.fed);
+      const prov = n.rate(x.compare.low.prov);
+      if (x.quebec) return `Federal credits are the basic personal amount, the Canada employment amount and QPP, EI and QPIP contributions, at ${fed}. The Quebec credit is the basic personal amount, at ${prov}.`;
+      if (x.code === 'YT') return `Credits are the basic personal amount, the Canada employment amount and CPP and EI contributions, at each government’s lowest rate (${fed} federal, ${prov} territorial).`;
+      return `Credits are the basic personal amount and CPP and EI contributions, at each government’s lowest rate (${fed} federal, ${prov} ${level(x)}). Federal credits also count the Canada employment amount.`;
+    },
+  },
+  /** How the province compares with the other 12 (src/lib/provinces.ts, comparison). */
+  compare: {
+    h: (x: X) => `How ${named(x, x.code)} compares`,
+    items: (x: X) => {
+      const c = x.compare;
+      const n = x.n;
+      const parts = x.quebec
+        ? `${n.rate(c.low.fed)} federal less the Quebec abatement, plus ${n.rate(c.low.prov)} for Quebec`
+        : `${n.rate(c.low.fed)} federal plus ${n.rate(c.low.prov)} ${level(x)}`;
+      return [
+        `Income tax on a ${n.money(c.salary)} salary: ${n.money(c.tax.value)}, ${ranked(x, c.tax)} of the ${c.count} provinces and territories.`,
+        `Combined rate in the lowest brackets: ${n.pct(c.low.value)} (${parts}), ${ranked(x, c.low)}.`,
+        `Top combined rate: ${n.pct(c.top.value)}, ${ranked(x, c.top)}.`,
+      ];
+    },
+  },
   /** `rows`: the brackets as the table writes them. */
   faq: (x: X, rows: { range: string; rate: string }[]) => {
     const n = x.n;

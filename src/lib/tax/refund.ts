@@ -86,7 +86,7 @@ export function estimateRefund(i: RefundInput): RefundResult {
   const pensionable = (x: number) => Math.max(0, Math.min(x, p.cpp.ympe) - p.cpp.exemption);
   const sePens = pensionable(emp + se) - pensionable(emp);
   const seCpp2Base = Math.max(0, Math.min(emp + se, p.cpp.yampe) - Math.max(emp, p.cpp.ympe));
-  const seBaseHalf = sePens * (rate - enh); // employee-equivalent half: a credit
+  const seBaseHalf = sePens * (rate - enh); // employee-equivalent half: a federal credit (and a provincial one outside Quebec)
   const seDeduction = sePens * (rate - enh) + sePens * enh * 2 + seCpp2Base * p.cpp.cpp2Rate * 2; // employer half + enhanced + CPP2
   const selfEmployedCpp = sePens * rate * 2 + seCpp2Base * p.cpp.cpp2Rate * 2;
 
@@ -94,13 +94,18 @@ export function estimateRefund(i: RefundInput): RefundResult {
   const other = i.pension + i.governmentBenefits + i.rrspWithdrawals + i.interestOther + i.rental + se + grossedUp;
   const deductions = i.rrsp + i.fhsa + i.otherDeductions + seDeduction;
 
-  // Net income needed for income-tested credits: run once without them
-  const base = { year: i.year, province: i.province, employmentIncome: emp, otherIncome: other, capitalGains: i.capitalGains, deductions };
+  // Net income needed for income-tested credits: run once without them.
+  // Quebec's deduction for workers counts net self-employment income too (Revenu Québec line 201; S2-T01).
+  const base = { year: i.year, province: i.province, employmentIncome: emp, otherIncome: other, capitalGains: i.capitalGains, deductions, quebecWorkIncome: emp + se };
   const net = calculateTax(base).netIncome;
 
   const ageAmt = i.age65 ? Math.max(0, c.age - 0.15 * Math.max(0, net - c.ageThreshold)) : 0;
   const medAmt = Math.max(0, i.medical - Math.min(0.03 * net, c.medicalThreshold));
-  const shared = ageAmt + Math.min(i.pension, c.pensionMax) + (i.disability ? c.disability : 0) + medAmt + seBaseHalf;
+  const shared = ageAmt + Math.min(i.pension, c.pensionMax) + (i.disability ? c.disability : 0) + medAmt;
+  // The base QPP on self-employment is a federal credit only: Quebec gives no credit for it, as for an employee's
+  // QPP, EI and QPIP (CFFP Sherbrooke, "Cotisations RRQ, RQAP et AE"; /methodology/). Audit 2026-12-08, S2-T01.
+  const fedShared = shared + seBaseHalf;
+  const provShared = qc ? shared : shared + seBaseHalf;
   const first = calculateTax(base);
 
   // Donations (federal: 14% / 29%, 33% on the part matching income in the top bracket)
@@ -123,8 +128,8 @@ export function estimateRefund(i: RefundInput): RefundResult {
   const tax = calculateTax({
     ...base,
     age65: i.age65,
-    extraFederalCreditAmounts: shared + Math.max(0, i.tuition),
-    extraProvincialCreditAmounts: shared,
+    extraFederalCreditAmounts: fedShared + Math.max(0, i.tuition),
+    extraProvincialCreditAmounts: provShared,
     federalCreditTax: fedDon,
     provincialCreditTax: provDon + qcTuition,
     federalDividendCredit: grossedUp * DTC_FED,

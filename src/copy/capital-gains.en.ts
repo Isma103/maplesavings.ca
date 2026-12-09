@@ -49,11 +49,11 @@ export const en = {
     how: 'How it’s worked out',
     taxable: 'The half that’s added to your income',
     rrspSave: 'Tax your RRSP or FHSA deduction saves',
-    fine: (x: X) => `An estimate from CRA and Revenu Québec ${x.year} rates, checked ${x.ratesChecked}, for one person filing alone, gain made outside a registered account. Your CRA assessment may differ. Your numbers stay on this device.`,
+    fine: (x: X) => `An estimate from CRA and Revenu Québec ${x.year} rates, checked ${x.ratesChecked}, for one person (no spouse taken into account), on a gain made outside a registered account. Your CRA assessment may differ. Your numbers stay on this device.`,
     fineLink: 'How we calculate',
   },
   next: {
-    title: 'Next time, hold it where gains aren’t taxed',
+    title: 'Next time, hold it where gains generally aren’t taxed',
     button: 'Open a TFSA at Wealthsimple',
     more: 'Check your TFSA room first',
     body: 'A gain on investments held inside a TFSA generally isn’t taxed in Canada, as long as what you put in fits your room. This calculator is for gains made outside a registered account.',
@@ -63,12 +63,13 @@ export const en = {
     { q: 'How are capital gains taxed in Canada?', a: `<p>Half of a capital gain is added to your income (the ${x.inclusion} inclusion rate) and taxed at your marginal rate. So a ${x.faq.exGain} gain adds ${x.faq.exTaxable} to your taxable income. A gain inside a TFSA, RRSP or FHSA is not taxed when it happens.</p>` },
     { q: 'Is the capital gains inclusion rate going up?', a: `<p>No. The federal government proposed raising the inclusion rate to two-thirds on gains above ${x.faq.threshold}, deferred it in ${x.faq.deferred}, then cancelled it on ${x.faq.cancelled}. The rate stays at ${x.inclusion} for individuals.</p>` },
     { q: 'Can an RRSP contribution reduce tax on a capital gain?', a: '<p>Yes. An RRSP or FHSA deduction lowers your taxable income, including the taxable half of the gain, so it offsets tax at your marginal rate. The calculator shows the effect.</p>' },
-    { q: 'Is the sale of my home taxed?', a: '<p>Usually not. The principal residence exemption generally shelters the gain on a home you lived in for every year you owned it. You still report the sale on your return.</p>' },
+    // The flipping rule: CRA, "Residential Property Flipping Rule" (page date 2024-10-21, read 2026-12-08), for sales from January 1, 2023
+    { q: 'Is the sale of my home taxed?', a: '<p>Usually not. The principal residence exemption generally shelters the gain on a home you lived in for every year you owned it. You still report the sale on your return. One exception: if you sell a home you owned for less than 365 days in a row, the whole profit is generally taxed as business income and the exemption doesn’t apply, unless the sale was caused by a life event such as a death in the family, a new child in the household, a separation, a serious illness, losing your job or moving for work (<a href="https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/federal-government-budgets/residential-property-flipping-rule.html">the CRA’s property flipping rule</a>).</p>' },
   ],
   /** Where to go next, beside the questions. Keys are English paths. */
   more: [
     { href: '/rrsp-calculator/', label: 'Offset a gain with an RRSP deduction' },
-    { href: '/tfsa-calculator/', label: 'Gains in a TFSA aren’t taxed: check your room' },
+    { href: '/tfsa-calculator/', label: 'Gains in a TFSA generally aren’t taxed: check your room' },
     { href: '/blog/marginal-tax-rate-explained/', label: 'Marginal tax rate, explained' },
   ],
   cta: {
@@ -87,6 +88,8 @@ export const enScript = {
   /** Under the answer for a gain: `cents` of each dollar of gain go to tax. */
   gain: (cents: number) => `About ${cents}¢ of every dollar of gain goes to tax at your income. Inside a TFSA, RRSP or FHSA the same gain would not be taxed when you make it.`,
   empty: 'Enter a gain to see the tax.',
+  /** Said once by screen readers, a moment after the last change: the tax on the gain and what is left. */
+  announce: (tax: string, keep: string) => `Tax on your gain: ${tax}. You keep ${keep}.`,
   /** The closed fold's summary once a deposit is typed. */
   recap: (amount: string) => `RRSP or FHSA ${amount}`,
 };

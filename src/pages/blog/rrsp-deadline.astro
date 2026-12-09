@@ -8,22 +8,29 @@
 // the language comes from the URL, the words from src/copy/rrsp-deadline.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
-import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from '../../lib/tax/params';
+import { DEADLINES, PARAMS } from '../../lib/tax/params';
 import { deductionSavings } from '../../lib/tax/engine';
 import { dayAfter, pick, sixtiethDay, type DatedText } from '../../lib/dated';
 import { langOf, link, pickLang, formatter } from '../../lib/chrome';
 import { en } from '../../copy/rrsp-deadline.en';
 import { fr } from '../../copy/rrsp-deadline.fr';
+import GuideSources from '../../components/GuideSources.astro';
+import { GUIDE_SOURCES } from '../../copy/guide-sources';
+import { TFSA_LIMITS } from '../../lib/tfsa';
 
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
 const F = formatter(lang);
-const Y = CURRENT_YEAR;
+// The tax year the deadlines belong to, not CURRENT_YEAR: from January 1 to the RRSP deadline this page is about
+// last year's return, even after the January tax-year update (audit 2026-12-08, F1; DEADLINES.taxYear).
+const Y = DEADLINES.taxYear;
 const next = Y + 1;
 const due = DEADLINES.rrsp;
 const filing = DEADLINES.filing;
 const fhsa = DEADLINES.fhsa;
 const L = PARAMS[Y].limits;
+const tfsaNext = TFSA_LIMITS[Y + 1];
+if (tfsaNext === undefined) throw new Error(`rrsp-deadline: no TFSA limit for ${Y + 1} in src/lib/tfsa.ts`);
 const weekdayOf = (iso: string) => t.days[new Date(`${iso}T00:00:00Z`).getUTCDay()];
 /** "March 1", or "Feb 29" when the month is long, so the title stays within 60 characters. */
 const shortDate = (iso: string) => (F.month(Number(iso.slice(5, 7))).length > 5 ? F.shortDay(iso) : F.monthDay(iso));
@@ -58,10 +65,10 @@ const x = {
   moved: prevMoved, prevDay60: F.longDate(prevDay60), prevDay60Weekday: weekdayOf(prevDay60), prevDue: F.longDate(prevDue), prevDueWeekday: weekdayOf(prevDue), prevDueDay: F.monthDay(prevDue),
   filing: F.longDate(filing.date), selfEmployed: F.longDate(businessDay(`${next}-06-15`)), fhsaDue: F.longDate(fhsa.date),
   jan1: F.monthDay(`${next}-01-01`), dec31: F.monthDay(`${Y}-12-31`), jan1Next: F.longDate(`${next}-01-01`), dec31Y: F.longDate(`${Y}-12-31`), dec31Next: F.longDate(`${next}-12-31`), overDue: F.longDate(`${next}-03-31`),
-  rrspDollar: F.money(L.rrspDollar), tfsaNext: F.money(PUBLISHED_2027.tfsa), deposit: F.money(DEPOSIT),
+  rrspDollar: F.money(L.rrspDollar), tfsaNext: F.money(tfsaNext), deposit: F.money(DEPOSIT),
   save60: F.money(save60), save90: F.money(save90), salary60: F.money(SALARIES[0]), salary90: F.money(SALARIES[1]),
   zero: F.money(0), buffer: F.money(RULES.buffer), rate: F.pct(RULES.rate), penalty: F.pct(RULES.penalty),
-  checked: F.longDate('2026-12-02'),
+  cra: GUIDE_SOURCES[lang].login.href,
 };
 
 const chip: DatedText[] = [
@@ -155,5 +162,6 @@ const b = t.body;
 
   <h2>{b.rightH}</h2>
   <p set:html={b.right(x)} />
-  <p class="small muted" set:html={b.sources(x)} />
+  <p class="small muted">{b.examples(x)}</p>
+  <GuideSources ids={['rrspDates', 'rrspLimit', 'rrspWhere', 'rrspUnused', 'rrspOver', 'rrspClaim', 't4040', 'rq214', 'login']} />
 </Article>

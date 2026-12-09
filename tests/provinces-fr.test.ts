@@ -4,8 +4,8 @@
 // sentence, nothing left in English, French typography, and each province named with its own
 // preposition and article ("au Québec", "en Ontario", "dans les Territoires du Nord-Ouest").
 import { describe, expect, it } from 'vitest';
-import { provinceView, provinceNotes, noteFigures, guidePage, guideFigures, bracketsCopy, num } from '../src/lib/provinces';
-import { PROVINCES, PROVINCE_NAMES } from '../src/lib/tax/engine';
+import { provinceView, provinceNotes, noteFigures, guidePage, guideFigures, bracketsCopy, num, workedExample, comparison, guideExample, guideSources, SALARY, SOURCES, MB_CRA_PAGE } from '../src/lib/provinces';
+import { PROVINCES, PROVINCE_NAMES, calculateTax, marginalRate, statutoryRates, bracketTax } from '../src/lib/tax/engine';
 import { BRACKETS } from '../src/lib/tax/brackets';
 import { PARAMS, YEARS } from '../src/lib/tax/params';
 import { provinceName } from '../src/lib/site';
@@ -36,7 +36,12 @@ function numbersFr(s: string): number[] {
 function sentences(v: ReturnType<typeof provinceView>) {
   const parts = (p: typeof v.byIncome.fhsa) => p.map((x) => (typeof x === 'string' ? x : x.text)).join('');
   return {
-    source: v.rates.source,
+    source: parts(v.rates.source),
+    exampleH: v.example.h,
+    exampleIntro: v.example.intro,
+    exampleRows: v.example.rows.map((r) => `${r.label} ${r.amount}`).join(' | '),
+    exampleCredits: v.example.credits,
+    compare: v.compare.items.join(' | '),
     rows: v.rates.rows.map((r) => `${r.range} ${r.rate}`).join(' | '),
     intro: v.byIncome.intro,
     byIncome: v.byIncome.rows.map((r) => `${r.inc} ${r.tax} ${r.marginal} ${r.saves}`).join(' | '),
@@ -109,6 +114,8 @@ describe('province pages', () => {
       // Every link goes to a French page
       for (const href of [...v.faqMore.map((m) => m.href), ...v.others.links.map((p) => p.href), ...v.crumbs.flatMap((c) => (c.href ? [c.href] : []))]) expect(href).toMatch(/^\/fr\//);
       for (const p of [...v.byIncome.fhsa, ...v.specific.more]) if (typeof p !== 'string') expect(p.href).toMatch(/^\/fr\//);
+      // The official source is linked in French
+      for (const p of v.rates.source) if (typeof p !== 'string') expect(p.href).toMatch(/\/fr\/|cap=i10$/);
       // Named with its own preposition, never as "in <name>"
       expect(v.h1).toContain(PROVINCE_IN[code]);
       expect(v.faqTitle).toContain(PROVINCE_IN[code]);
@@ -118,7 +125,11 @@ describe('province pages', () => {
     it(`${code}: the title fits a results page and the description is 120 to 160 characters`, () => {
       for (const lang of ['en', 'fr'] as const) {
         const v = provinceView(lang, code);
-        expect(`${v.title} | MapleSavings`.length, v.title).toBeLessThanOrEqual(60);
+        // The French readers chose "Calcul d’impôt 2026, Territoires du Nord-Ouest" (the territory's whole name,
+        // 5bba7dc): with " | MapleSavings" it is 61 characters, one over the guideline. Results pages cut titles
+        // by width, not by count, and the name comes before the site's, so nothing that matters is cut.
+        const max = lang === 'fr' && code === 'NT' ? 61 : 60;
+        expect(`${v.title} | MapleSavings`.length, v.title).toBeLessThanOrEqual(max);
         if (lang === 'fr') {
           expect(v.description.length, v.description).toBeGreaterThanOrEqual(120);
           expect(v.description.length, v.description).toBeLessThanOrEqual(160);
@@ -156,7 +167,134 @@ describe('province pages', () => {
     const F = formatter('fr');
     expect(all).toContain(`${F.money(p.quebecWorkerDeductionMax)}`);
     expect(all).toContain(`16,5${NBSP}%`);
-    expect(v.rates.source).toContain('Revenu Québec');
+    expect(v.rates.source.map((p) => (typeof p === 'string' ? p : p.text)).join('')).toContain('Revenu Québec');
+  });
+});
+
+describe('province pages: what is specific to each (audit 2026-12-08, F09, F03, G6, G11)', () => {
+  const textOf = (parts: (string | { href: string; text: string })[]) => parts.map((p) => (typeof p === 'string' ? p : p.text)).join('');
+
+  it('the worked example adds up line by line, and its total is the table’s $50,000 row', () => {
+    for (const code of PROVINCES) {
+      for (const lang of ['en', 'fr'] as const) {
+        const v = provinceView(lang, code);
+        const e = workedExample(code);
+        const sum = (keys: string[]) => e.lines.filter((l) => keys.includes(l.key)).reduce((s, l) => s + l.amount, 0);
+        const at = (key: string) => e.lines.find((l) => l.key === key)!.amount;
+        expect(sum(['fedBasic', 'fedCredits', 'abatement']), code).toBe(at('fed'));
+        expect(sum(['provBasic', 'provCredits', 'surtax', 'reduction', 'healthPremium']), code).toBe(at('prov'));
+        expect(at('fed') + at('prov'), code).toBe(at('total'));
+        // The same dollars as the table's row and the comparison
+        const row = v.byIncome.rows.find((r) => r.inc === num(lang).money(SALARY))!;
+        expect(v.example.rows.at(-1)!.amount, code).toBe(row.tax);
+        expect(v.compare.items[0], code).toContain(row.tax);
+        // Every line is within a dollar of the engine's own figure for it
+        const t = calculateTax({ year: 2026, province: code, employmentIncome: SALARY });
+        const own: Record<string, number> = { fedBasic: t.federal.basic, fedCredits: -t.federal.credits, abatement: -t.federal.abatement, provBasic: t.provincial.basic, provCredits: -t.provincial.credits, surtax: t.provincial.surtax, reduction: -t.provincial.reduction, healthPremium: t.provincial.healthPremium };
+        for (const l of e.lines) if (l.key in own) expect(Math.abs(l.amount - own[l.key]), `${code} ${l.key}`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('the worked example by hand: Ontario and Quebec at $50,000', () => {
+    // Ontario: taxable 49,535 (50,000 less the enhanced CPP deduction, 1% of 50,000 − 3,500 = 465).
+    // Federal 49,535 × 14% = 6,934.90; credits 2,949.77; federal tax 3,985.13 → $3,985.
+    // Ontario 49,535 × 5.05% = 2,501.52; credits 813.34; Health Premium 600 (48,600 to 72,000 step);
+    // LIFT 875 − 5% × (49,535 − 32,500) = 23.25. Ontario tax 2,264.93; total 6,250.06 → $6,250.
+    // Ontario prints 6,250 − 3,985 = $2,265. Rounded one by one, its lines say 2,502 − 813 − 23 + 600 = 2,266, a
+    // dollar too many: it comes off the line it changes least, 2,501.52 → 2,501 (0.52 away; −814 would be 0.66).
+    const on = workedExample('ON').lines.map((l) => [l.key, l.amount]);
+    expect(on).toEqual([['fedBasic', 6935], ['fedCredits', -2950], ['fed', 3985], ['provBasic', 2501], ['provCredits', -813], ['reduction', -23], ['healthPremium', 600], ['prov', 2265], ['total', 6250]]);
+    // Quebec: federal 6,934.90 − 2,979.55 = 3,955.35, less the 16.5% abatement (652.63) = 3,302.72 → $3,303.
+    // Quebec tax on 49,535 − 1,450 (6% of 50,000, capped at 1,450) = 48,085 × 14% = 6,731.90, less 18,952 × 14% = 2,653.28,
+    // so 4,078.62. Total 3,302.72 + 4,078.62 = 7,381.34 → $7,381, so Quebec tax prints as 7,381 − 3,303 = $4,078.
+    // Federal lines one by one: 6,935 − 2,980 − 653 = 3,302, a dollar short: −2,979.55 → −2,979 (0.55 away).
+    // Quebec lines: 6,732 − 2,653 = 4,079, a dollar too many: −2,653.28 → −2,654 (0.72 away; 6,731 would be 0.90).
+    const qc = workedExample('QC');
+    expect(qc.provTaxable).toBe(48085);
+    expect(qc.lines.map((l) => [l.key, l.amount])).toEqual([['fedBasic', 6935], ['fedCredits', -2979], ['abatement', -653], ['fed', 3303], ['provBasic', 6732], ['provCredits', -2654], ['prov', 4078], ['total', 7381]]);
+    // PEI needs no move: 5,325.42 → 5,325 and −1,721.09 → −1,721 give 3,604 = 7,589 − 3,985
+    expect(workedExample('PE').lines.filter((l) => l.key.startsWith('prov')).map((l) => l.amount)).toEqual([5325, -1721, 3604]);
+    expect(provinceView('en', 'QC').example.rows.map((r) => r.amount)).toContain('−$2,979');
+    expect(provinceView('fr', 'QC').example.rows.at(-1)!.amount).toBe(`7${NBSP}381${NBSP}$`);
+  });
+
+  it('the comparison ranks all 13 the way the page prints them', () => {
+    const en = (c: (typeof PROVINCES)[number]) => provinceView('en', c).compare.items;
+    // Income tax on $50,000: Nunavut 5,056 is the lowest, Nova Scotia 8,159 the highest, Ontario 6,250 the 6th lowest
+    expect(en('NU')[0]).toBe('Income tax on a $50,000 salary: $5,056, the lowest of the 13 provinces and territories.');
+    expect(en('NS')[0]).toContain('$8,159, the highest of the 13');
+    expect(en('ON')[0]).toContain('$6,250, the 6th lowest');
+    // Lowest combined rate: 14% + 5.05% = 19.05% (2nd lowest, after Nunavut's 18%); Quebec 14% × (1 − 16.5%) + 14% = 25.69%
+    expect(en('ON')[1]).toBe('Combined rate in the lowest brackets: 19.05% (14% federal plus 5.05% provincial), the 2nd lowest.');
+    expect(en('QC')[1]).toBe('Combined rate in the lowest brackets: 25.69% (14% federal less the Quebec abatement, plus 14% for Quebec), the highest.');
+    // Top combined rate: Alberta and Yukon both 33% + 15% = 48%, with Saskatchewan, NWT and Nunavut below them
+    expect(en('AB')[2]).toBe('Top combined rate: 48.00%, the 4th lowest (tied with the Yukon).');
+    expect(provinceView('fr', 'YT').compare.items[2]).toBe(`Taux combiné maximal${NBSP}: 48,00${NBSP}%, le 4e plus bas (à égalité avec l’Alberta).`);
+    expect(en('NL')[2]).toBe('Top combined rate: 54.80%, the highest.');
+    // Each rank counts the provinces above and below it, so the 13 positions add up
+    const ranks = PROVINCES.map((c) => comparison(c).tax);
+    expect(ranks.map((r) => r.low).sort((a, b) => a - b)).toEqual(PROVINCES.map((_, i) => i + 1));
+  });
+
+  it('the $75,000 marginal rate is the statutory rate in all 13, and Quebec shows 36.12% (G6)', () => {
+    for (const code of PROVINCES) {
+      const v = provinceView('en', code);
+      const t = calculateTax({ year: 2026, province: code, employmentIncome: 75000 });
+      const quebecDeduction = code === 'QC' ? Math.min(75000 * 0.06, PARAMS[2026].quebecWorkerDeductionMax) : 0;
+      const statutory = statutoryRates(2026, code, t.taxableIncome, quebecDeduction).combined;
+      expect(v.faq[1].a, code).toContain(`<strong>${num('en').pct(statutory)}</strong>`);
+    }
+    // 20.5% × (1 − 16.5%) + 19% = 36.1175%
+    expect(provinceView('en', 'QC').faq[1].a).toContain('<strong>36.12%</strong>');
+    expect(provinceView('fr', 'QC').faq[1].a).toContain(`<strong>36,12${NBSP}%</strong>`);
+  });
+
+  it('Manitoba: the source is its Act, and the note says why the CRA page shows other thresholds (F03, TS-02)', () => {
+    const v = provinceView('en', 'MB');
+    expect(textOf(v.rates.source)).toBe('Basic personal amount: $15,780. Sources: The Income Tax Act (Manitoba) and the CRA’s 2026 payroll formulas (T4127).');
+    expect(v.rates.source.some((p) => typeof p !== 'string' && p.href === SOURCES.en.mbAct)).toBe(true);
+    // Unchanged since 2024 in the engine's own tables, as the Act's s. 4.1(2) says
+    expect(BRACKETS[2024].MB).toEqual(BRACKETS[2026].MB);
+    expect(BRACKETS[2025].MB).toEqual(BRACKETS[2026].MB);
+    expect(v.specific.intro).toBe('Manitoba’s brackets ($47,000 and $100,000) and its basic personal amount ($15,780) are the same for 2026 as for 2024: Manitoba no longer indexes them to inflation.');
+    expect(v.specific.notes[1]).toBe('The CRA’s 2026 rates page lists Manitoba’s thresholds as $47,564 and $101,200. Manitoba’s Income Tax Act, the CRA’s 2026 payroll formulas (T4127) and its 2025 Manitoba tax form (MB428) use $47,000 and $100,000, and so do we.');
+    // The CRA page's figures are the Act's raised 1.2%, the indexation Manitoba cancelled
+    expect(MB_CRA_PAGE[2026]).toEqual([Math.round(47000 * 1.012), Math.round(100000 * 1.012)]);
+    // No province page says its brackets were "checked against the CRA" any more
+    for (const code of PROVINCES) expect(provinceView('en', code).description, code).not.toContain('CRA-checked');
+  });
+
+  it('each source line links the official page in the page’s language', () => {
+    expect(provinceView('en', 'ON').rates.source[1]).toEqual({ href: SOURCES.en.craYear, text: 'the CRA’s 2026 tax rates and income brackets' });
+    expect(provinceView('fr', 'ON').rates.source[1]).toEqual({ href: SOURCES.fr.craYear, text: 'taux d’imposition et tranches de revenu de 2026 de l’ARC' });
+    expect(provinceView('en', 'QC').rates.source[1]).toEqual({ href: SOURCES.en.rq, text: 'Revenu Québec, income tax rates' });
+    expect(provinceView('fr', 'QC').rates.source[1]).toEqual({ href: SOURCES.fr.rq, text: 'Revenu Québec, taux d’imposition' });
+  });
+
+  it('PEI: the low-income reduction the engine applies is on the page (F09)', () => {
+    // 350 less 5% of net income over 23,000: gone at 23,000 + 350 / 5% = 30,000
+    const f = noteFigures('PE');
+    expect(f.pe).toEqual({ base: 350, threshold: 23000, rate: 0.05, end: 30000 });
+    const note = provinceView('en', 'PE').specific.notes[1];
+    expect(note).toBe('The calculator includes PEI’s low-income tax reduction: up to $350 for a single person, less 5% of net income over $23,000, so it is gone at $30,000. In that range each RRSP dollar saves an extra 5¢.');
+    // The extra 5¢ is the engine's: at $25,000 (net 24,785) the marginal rate is 14% + 9.5% + 5% = 28.5%
+    expect(marginalRate({ year: 2026, province: 'PE', employmentIncome: 25000 })).toBeCloseTo(0.285, 6);
+  });
+
+  it('NL, NS and NB say their low-income reduction is left out; the NWT note names its own lowest rate (S2-T08, G11)', () => {
+    for (const code of ['NL', 'NS', 'NB'] as const) {
+      expect(provinceView('en', code).specific.notes.join(' '), code).toContain('low-income tax reduction can cut provincial tax further, sometimes to zero');
+      expect(provinceView('fr', code).specific.notes.join(' '), code).toContain('pour les personnes à faible revenu peut réduire davantage l’impôt provincial');
+    }
+    expect(provinceView('en', 'NT').specific.notes[0]).toBe('Credits are calculated at 5.9%, the territory’s lowest rate.');
+  });
+
+  it('Quebec: two returns, and the deduction for workers counts self-employment income too (S2-T01)', () => {
+    const en = provinceView('en', 'QC').specific;
+    expect(en.intro).toContain('two returns: the federal T1 with the CRA and the TP-1 with Revenu Québec');
+    expect(en.notes[1]).toContain('6% of your employment income and net self-employment income, up to $1,450 for 2026');
+    expect(provinceView('fr', 'QC').specific.notes[1]).toContain(`6${NBSP}% de vos revenus d’emploi et de vos revenus nets de travail autonome`);
   });
 });
 
@@ -210,7 +348,8 @@ describe('bracket guides', () => {
       const n = N[lang];
       const F = formatter(lang);
       return {
-        intro: t.intro(year, true),
+        intro: t.intro(year),
+        sources: guideSources(lang, year).map((p) => (typeof p === 'string' ? p : p.text)).join(''),
         fed: t.fed.h(year),
         bpa: t.fed.bpa({ year, max: fp.bpaMax, min: fp.bpaMin, from: fp.bpaPhaseOut[0], to: fp.bpaPhaseOut[1], low: fed[0][1] }, n),
         range: t.range(n.money(0), n.money(fed[1][0])),
@@ -236,6 +375,33 @@ describe('bracket guides', () => {
     for (const s of [...Object.values(f), ...strings(fr)].filter((s) => typeof s === 'string')) expectFrench(s as string);
     expect(e.note).toBe('The lowest federal rate fell to 14% on July 1, 2025, so 2025 used a blended 14.5% for the year. 2026 is the first full year at 14%. Thresholds rose 2% with inflation.');
     expect(f.note).toContain('1er juillet 2025');
+  });
+
+  it('the worked example adds up on screen in both years (LEFT.json: 17,058 was printed under 8,319 + 8,738)', () => {
+    // 2025: 57,375 × 14.5% = 8,319.375 → 8,319; 42,625 × 20.5% = 8,738.125 → 8,738; 8,319 + 8,738 = 17,057
+    expect(guideExample(2025)).toMatchObject({ t1: 57375, lines: [8319, 8738], total: 17057 });
+    // 2026: 58,523 × 14% = 8,193.22 → 8,193; 41,477 × 20.5% = 8,502.785 → 8,503; total 16,696
+    expect(guideExample(2026)).toMatchObject({ t1: 58523, lines: [8193, 8503], total: 16696 });
+    for (const year of [2025, 2026] as const) expect(Math.abs(guideExample(year).total - bracketTax(100000, BRACKETS[year].federal.brackets))).toBeLessThanOrEqual(1);
+  });
+
+  it('the sources under the provincial table link the official pages and explain Manitoba (F03, TS-02, F13)', () => {
+    const en = guideSources('en', 2026);
+    const links = en.filter((p): p is { href: string; text: string } => typeof p !== 'string').map((p) => p.href);
+    expect(links).toEqual([SOURCES.en.craAll, SOURCES.en.rq, SOURCES.en.mbAct]);
+    expect(guideSources('fr', 2026).filter((p) => typeof p !== 'string').map((p) => (p as { href: string }).href)).toEqual([SOURCES.fr.craAll, SOURCES.fr.rq, SOURCES.fr.mbAct]);
+    expect(en.at(-1)).toBe(' has kept its thresholds at $47,000 and $100,000 since 2024, as the CRA’s 2026 payroll formulas (T4127) and its 2025 Manitoba form (MB428) do. The CRA’s 2026 rates page lists $47,564 and $101,200.');
+    for (const year of [2025, 2026] as const) {
+      const n = { en: guideSources('en', year), fr: guideSources('fr', year) };
+      const join = (p: typeof n.en) => p.map((x) => (typeof x === 'string' ? x : x.text)).join('');
+      expect(numbersFr(join(n.fr))).toEqual(numbersEn(join(n.en)));
+      // The guide promises only what its tables show: no "checked against the CRA", no provincial basic amounts
+      for (const lang of ['en', 'fr'] as const) {
+        const p = guidePage(lang, year);
+        expect(p.description).not.toMatch(/CRA|ARC|basic personal|montants personnels/);
+        expect(bracketsCopy(lang).intro(year)).not.toMatch(/checked against|vérifiés auprès/);
+      }
+    }
   });
 
   it('guide figures come from the bracket tables', () => {

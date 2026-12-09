@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildPlan } from '../src/lib/plan';
 import { calculateTax, deductionSavings } from '../src/lib/tax/engine';
 import { REFERRAL_FINE_PRINT, REFERRAL_LEAD, REFERRAL_CONDITIONS, WEALTHSIMPLE_FAQ } from '../src/lib/site';
-import plannerSrc from '../src/components/Planner.astro?raw';
+import { en as plannerEn } from '../src/copy/planner.en';
 
 describe('plan builder', () => {
   it('first-home saver who has not owned: FHSA, saving equals the engine deduction saving', () => {
@@ -78,8 +78,11 @@ describe('Wealthsimple answers and eligibility wording (tax review 2026-12-02)',
     expect(protectedA).toContain('CDIC');
   });
   it('the first-home line says a co-owned home counts and never says "family" (a spouse is family)', () => {
-    const fine = plannerSrc.match(/<span class="say-fine">([^<]*)<\/span>/)![1];
+    const fine = plannerEn.card.fine;
     expect(fine).toContain('Co-owned counts');
+    expect(fine).toContain('renting or a parent’s home doesn’t');
+    expect(fine).toContain('even abroad');
+    expect(fine).toContain('current spouse or common-law');
     expect(fine).not.toMatch(/family/i);
   });
 });

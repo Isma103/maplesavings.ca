@@ -59,7 +59,9 @@ const zero = F.money(0);
           </details>
           <p class="you-note" data-you hidden></p>
         </form>
-        <section class="slip tool-out cg-out" aria-live="polite" aria-label={t.out.label}>
+        <section class="slip tool-out cg-out" aria-label={t.out.label}>
+          {/* Screen readers hear one sentence once the figures settle, not every digit of the count (audit 2026-12-08, a11y F1) */}
+          <p class="visually-hidden" aria-live="polite" data-announce></p>
           <span class="chip res-example" data-example>{t.out.example}</span>
           <p class="slip-label">{t.out.slipLabel}</p>
           <p class="slip-big" data-o="tax">{zero}</p>
@@ -122,6 +124,8 @@ const zero = F.money(0);
   if (you.province) q<HTMLSelectElement>('#g-province').value = you.province;
   // A loss typed with a minus sign or in brackets is a loss, not a gain (parseMoney drops the sign)
   const isLoss = (s: string) => /^\s*\$?\s*[-−(]/.test(s) && parseMoney(s) > 0;
+  let ready = false;
+  let announceTimer = 0;
   function render() {
     const province = q<HTMLSelectElement>('#g-province').value as Province;
     const loss = isLoss(q<HTMLInputElement>('#g-gain').value);
@@ -145,6 +149,10 @@ const zero = F.money(0);
     recapFold(fold, rrsp > 0 ? [t.recap(fmt$(rrsp))] : []);
     q('[data-rrsp-note]').hidden = rrsp <= 0;
     if (rrsp > 0) set('rrspSave', fmt$(deductionSavings({ ...base, deductions: 0, capitalGains: gain }, rrsp)));
+    // One sentence for screen readers once the typing stops; not on the first render, which nobody asked for
+    clearTimeout(announceTimer);
+    const said = loss ? t.loss(CARRY_BACK_YEARS) : gain ? t.announce(fmt$(tax), fmt$(gain - tax)) : t.empty;
+    if (ready) announceTimer = window.setTimeout(() => (q('[data-announce]').textContent = said), 700);
     resultShown(gain > 0 || loss); // with no gain the answer is only "Enter a gain to see the tax"
   }
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
@@ -153,6 +161,7 @@ const zero = F.money(0);
     if (el instanceof HTMLInputElement) el.addEventListener('blur', () => { el.value = (el.id === 'g-gain' && isLoss(el.value) ? '-' : '') + groupDigits(parseMoney(el.value)); });
   });
   render();
+  ready = true;
 </script>
 
 <style>

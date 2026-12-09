@@ -7,6 +7,7 @@ import marginalGuide from '../src/content/pages/blog__marginal-tax-rate-explaine
 import reduceGuide from '../src/content/pages/blog__how-to-reduce-taxes-canada.json';
 import { calculateTax, deductionSavings, marginalRate, type Province } from '../src/lib/tax/engine';
 import { PARAMS } from '../src/lib/tax/params';
+import { BRACKETS } from '../src/lib/tax/brackets';
 import { REFERRAL, REFERRAL_FINE_PRINT, REFERRAL_LEAD } from '../src/lib/site';
 
 /** A guide's text as a reader sees it: tags removed, spaces collapsed. */
@@ -77,13 +78,48 @@ describe('guide: how to reduce your income tax', () => {
 describe('guides: rules stated the way the CRA states them (tax review, second pass)', () => {
   it('an FHSA closes on the earliest of three dates, not two', () => {
     const text = guide(rrspVsFhsa);
-    expect(text).toContain('How long it stays open: Until the end of the year after you first withdraw for a home, the 15th year after you open it, or the year you turn 71, whichever comes first');
+    expect(text).toContain('How long it stays open: Until the end of the year after you first withdraw for a home, the 15th year after you open your first FHSA, or the year you turn 71, whichever comes first. Opening a second FHSA doesn\'t restart the clock');
     expect(text).not.toContain('Up to 15 years, or until the end of the year you turn 71');
   });
   it('RRSP contributions need room, not current earned income, and stop at 71', () => {
     const text = guide(reduceGuide);
     expect(text).toContain('You can keep contributing while you have room, until the end of the year you turn 71.');
     expect(text).not.toContain('as long as you have earned income');
+  });
+});
+
+describe('guides: the smaller worked examples (audit 2026-12-08, F08/F14)', () => {
+  const reduce = guide(reduceGuide);
+  const fed = PARAMS[2026].federal;
+  it('$3,000 at $45,000 in Ontario saves about $722, in all three guides', () => {
+    // 3,000 x 24.05% (14% federal + 5.05% Ontario + 5% as the Ontario LIFT credit is clawed back) = 721.50
+    expect(deductionSavings(emp('ON', 45000), 3000)).toBeCloseTo(721.5, 2);
+    expect(reduce).toContain(`On a $45,000 salary, a $3,000 contribution saves about ${money(721.5)}.`);
+    expect(reduce).toContain(`On a $45,000 salary in Ontario, a $3,000 contribution saves about ${money(721.5)}.`);
+    expect(guide(rrspVsFhsa)).toContain(`at $45,000 in Ontario, $3,000 into an FHSA takes about ${money(721.5)} off your 2026 tax, the same as $3,000 into an RRSP`);
+    // The marginal guide says the rate at $45,000 is the one it gave for $40,000
+    expect(marginalRate(emp('ON', 45000))).toBeCloseTo(marginalRate(emp('ON', 40000)), 4);
+    expect(guide(marginalGuide)).toContain(`At $45,000 the rate is the same, so a $3,000 RRSP or FHSA contribution saves about ${money(721.5)}.`);
+  });
+  it('the deductions and credits section uses the engine and the federal rate', () => {
+    // Union dues are a deduction like an RRSP deposit: 600 x 24.05% = 144.30
+    expect(deductionSavings(emp('ON', 45000), 600)).toBeCloseTo(144.3, 2);
+    expect(reduce).toContain(`On a $45,000 salary in Ontario, $600 of dues saves about ${money(144.3)}.`);
+    // Federal credits are worth the lowest federal rate: 6,000 x 14% = 840; 1,501 x 14% = 210.14
+    const low = BRACKETS[2026].federal.brackets[0][1];
+    expect(low).toBe(0.14);
+    expect(reduce).toContain(`$6,000 of tuition takes ${money(6000 * low)} off your federal tax (14%)`);
+    expect(fed.canadaEmploymentAmount).toBe(1501);
+    expect(reduce).toContain(`on up to ${money(fed.canadaEmploymentAmount)} of pay for 2026, so about ${money(fed.canadaEmploymentAmount * low)} off federal tax`);
+  });
+  it('states the rules the CRA states (G2, G3, G5, G10)', () => {
+    for (const text of [reduce, guide(rrspVsFhsa)]) {
+      expect(text).toContain("can't deduct that $2,000 until new room covers it");
+      expect(text).toContain("the CRA's 89-day rule");
+      expect(text).toContain("generally isn't taxed in Canada, even when you take it out");
+      expect(text).not.toMatch(/withdrawals are tax-free\./);
+    }
+    expect(guide(rrspVsFhsa)).toContain('15th year after you open your first FHSA');
   });
 });
 

@@ -11,6 +11,9 @@ import { FHSA_LIMITS } from '../lib/fhsa';
 interface Props { kind: 'fhsa' | 'rrsp' }
 const { kind } = Astro.props;
 const fhsaYears = Array.from({ length: CURRENT_YEAR - FHSA_LIMITS.firstYear + 1 }, (_, i) => FHSA_LIMITS.firstYear + i);
+// What was put in during each year, the year the card answers for included (audit S2-T05): what is already in
+// counts against that year's room. One more year than the picker, for January, when the card moves on a year.
+const depositYears = [...fhsaYears, CURRENT_YEAR + 1];
 // Dynamic imports: a static one would move this component's CSS on every page (src/lib/chrome.ts).
 const { langOf, pickLang, formatter } = await import('../lib/chrome');
 const { en } = await import('../copy/room-calculator.en');
@@ -38,14 +41,14 @@ const lastYear = CURRENT_YEAR - 1;
               {[...fhsaYears].reverse().map((y) => <option value={y}>{y === CURRENT_YEAR ? t.fhsa.notYet(y) : y}</option>)}
             </select>
           </div>
-          <p class="small muted" data-fhsa-years-hint hidden>{t.fhsa.yearsHint}</p>
-          {fhsaYears.map((y) => (
-            <div class="field" data-fhsa-year={y} hidden>
-              <label class="field-label" for={`r-dep-${y}`}>{t.fhsa.putIn(y)}</label>
+          <p class="small muted" data-fhsa-years-hint>{t.fhsa.yearsHint}</p>
+          {depositYears.map((y) => (
+            <div class="field" data-fhsa-year={y} hidden={y !== CURRENT_YEAR}>
+              <label class="field-label" for={`r-dep-${y}`}>{y >= CURRENT_YEAR ? t.fhsa.putInSoFar(y) : t.fhsa.putIn(y)}</label>
               <div class="money-input"><input class="input" id={`r-dep-${y}`} inputmode="numeric" placeholder="0" autocomplete="off" /></div>
             </div>
           ))}
-          <p class="small muted">{t.fhsa.shortcut}</p>
+          <p class="small muted" set:html={t.fhsa.shortcut} />
         </>
       ) : (
         <>
@@ -54,8 +57,9 @@ const lastYear = CURRENT_YEAR - 1;
             <div class="money-input"><input class="input" id="r-earned" inputmode="numeric" placeholder={t.rrsp.earnedPlaceholder(F.num(60000))} autocomplete="off" /></div>
           </div>
           <div class="field">
-            <label class="field-label" for="r-unused">{t.rrsp.unused} <span class="field-hint">{t.rrsp.unusedHint(lastYear)}</span></label>
-            <div class="money-input"><input class="input" id="r-unused" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+            <label class="field-label" for="r-unused">{t.rrsp.unused(lastYear)} <span class="field-hint">{t.rrsp.unusedHint(lastYear)}</span></label>
+            <div class="money-input"><input class="input" id="r-unused" inputmode="numeric" placeholder="0" autocomplete="off" aria-describedby="r-unused-note" /></div>
+            <p class="small muted" id="r-unused-note">{t.rrsp.unusedNote(CURRENT_YEAR)}</p>
           </div>
           <div class="field">
             <label class="field-label" for="r-pa">{t.rrsp.pa(lastYear)} <span class="field-hint">{t.rrsp.paHint}</span></label>
@@ -64,8 +68,10 @@ const lastYear = CURRENT_YEAR - 1;
         </>
       )}
     </form>
-    <section class="slip slip-light tool-out" aria-live="polite">
-      <p class="slip-label">{kind === 'fhsa' ? <>{t.fhsa.out[0]}<span data-room-y>{CURRENT_YEAR}</span>{t.fhsa.out[1]}</> : t.rrsp.out(CURRENT_YEAR)}</p>
+    {/* Not a live region itself: screen readers hear one sentence, once the visitor stops typing (data-room-say) */}
+    <section class="slip slip-light tool-out">
+      <p class="visually-hidden" aria-live="polite" data-room-say></p>
+      <p class="slip-label" data-room-label>{kind === 'fhsa' ? t.fhsa.out(CURRENT_YEAR) : t.rrsp.out(CURRENT_YEAR)}</p>
       <p class:list={['slip-big', { text: kind === 'rrsp' }]} data-room-out>{kind === 'rrsp' ? t.rrsp.empty : F.money(FHSA_LIMITS.annual)}</p>
       <p class="slip-sub" data-room-detail></p>
       {kind === 'rrsp' && <button type="button" class="btn btn-ghost room-use" data-room-use hidden>{t.rrsp.use}</button>}
@@ -75,7 +81,8 @@ const lastYear = CURRENT_YEAR - 1;
 
 <script>
   import { parseMoney, groupDigits, fmt$, fmtPct } from '../scripts/format';
-  import { fhsaRoom, FHSA_LIMITS } from '../lib/fhsa';
+  import { FHSA_LIMITS } from '../lib/fhsa';
+  import { fhsaRoomLeft } from '../lib/fhsa-room-left';
   import { resultShown } from '../scripts/funnel';
   import { pageLang, pickLang } from '../lib/i18n';
   import { en } from '../copy/room-calculator.en';
@@ -91,6 +98,8 @@ const lastYear = CURRENT_YEAR - 1;
     const big = root.querySelector<HTMLElement>('[data-room-out]')!;
     const detail = root.querySelector<HTMLElement>('[data-room-detail]')!;
     const use = root.querySelector<HTMLButtonElement>('[data-room-use]');
+    const label = root.querySelector<HTMLElement>('[data-room-label]')!;
+    const say = root.querySelector<HTMLElement>('[data-room-say]')!;
     const val = (id: string) => parseMoney(root.querySelector<HTMLInputElement>(`#${id}`)?.value ?? '0');
     let rrspRoom = 0;
     const base = Number(root.dataset.roomYear);
@@ -99,7 +108,9 @@ const lastYear = CURRENT_YEAR - 1;
       const sel = root.querySelector<HTMLSelectElement>('#r-opened')!;
       sel.options[0].textContent = String(base);
       sel.add(new Option(t.fhsa.notYet(Y), String(Y), true, true), 0);
-      root.querySelectorAll<HTMLElement>('[data-room-y]').forEach((el) => { el.textContent = String(Y); });
+      // Last year is a past year now: what went in during all of it
+      const lastLabel = root.querySelector<HTMLElement>(`label[for="r-dep-${base}"]`);
+      if (lastLabel) lastLabel.textContent = t.fhsa.putIn(base);
     }
     const render = () => {
       // The RRSP card is only a prompt until an income or unused room is entered
@@ -107,19 +118,21 @@ const lastYear = CURRENT_YEAR - 1;
       if (kind === 'fhsa') {
         const opened = Number(root.querySelector<HTMLSelectElement>('#r-opened')!.value);
         const deposits: Record<number, number> = {};
+        // Every year from the opening to the year answered for, that year included (audit S2-T05)
         root.querySelectorAll<HTMLElement>('[data-fhsa-year]').forEach((f) => {
           const y = Number(f.dataset.fhsaYear);
-          f.hidden = y < opened || y >= Y;
-          if (y >= opened && y < Y) deposits[y] = val(`r-dep-${y}`);
+          f.hidden = y < opened || y > Y;
+          if (y >= opened && y <= Y) deposits[y] = val(`r-dep-${y}`);
         });
-        root.querySelector<HTMLElement>('[data-fhsa-years-hint]')!.hidden = opened >= Y;
-        const r = fhsaRoom(opened, deposits, Y);
-        big.textContent = fmt$(r.room);
+        const r = fhsaRoomLeft(opened, deposits, Y);
+        label.textContent = r.put > 0 ? t.fhsa.outLeft(Y) : t.fhsa.out(Y);
+        big.textContent = fmt$(r.put > 0 ? r.left : r.room);
         big.classList.remove('text');
         const excess = r.excessYear ? t.fhsa.excess(r.excessYear, fmt$(r.excessAmount), fmtPct(PENALTY)) : '';
-        detail.textContent = r.lifetimeLeft === 0
-          ? t.fhsa.reached(fmt$(FHSA_LIMITS.lifetime)) + excess
-          : t.fhsa.detail({ annual: fmt$(FHSA_LIMITS.annual), year: Y, carry: r.carryForward ? fmt$(r.carryForward) : null, capped: r.room < 8000 + r.carryForward, left: fmt$(r.lifetimeLeft), lifetime: fmt$(FHSA_LIMITS.lifetime) }) + excess;
+        const over = r.over > 0 ? t.fhsa.over(Y, fmt$(r.over), fmtPct(PENALTY)) : '';
+        detail.textContent = (r.lifetimeAfter === 0
+          ? t.fhsa.reached(fmt$(FHSA_LIMITS.lifetime))
+          : t.fhsa.detail({ annual: fmt$(FHSA_LIMITS.annual), year: Y, carry: r.carryForward ? fmt$(r.carryForward) : null, cause: r.cause, put: r.put > 0 ? fmt$(r.put) : null, left: fmt$(r.lifetimeAfter), lifetime: fmt$(FHSA_LIMITS.lifetime) })) + over + excess;
       } else {
         const earned = val('r-earned');
         // No "$0" before anything is entered: someone arriving from "how much can I put in?" would read it as none
@@ -138,9 +151,18 @@ const lastYear = CURRENT_YEAR - 1;
       }
     };
     use?.addEventListener('click', () => document.dispatchEvent(new CustomEvent('ms:rrsp-room', { detail: rrspRoom })));
+    // One sentence for screen readers, the card's label and figure, 700 ms after the last change; never on load
+    let sayTimer = 0;
+    const announce = () => {
+      clearTimeout(sayTimer);
+      sayTimer = window.setTimeout(() => {
+        if (big.classList.contains('text')) return; // the RRSP card's prompt, not an answer
+        say.textContent = t.live(label.textContent ?? '', big.textContent ?? '');
+      }, 700);
+    };
     root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
-      el.addEventListener('input', render);
-      el.addEventListener('change', render);
+      el.addEventListener('input', () => { render(); announce(); });
+      el.addEventListener('change', () => { render(); announce(); });
       if (el instanceof HTMLInputElement) el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
     });
     render();

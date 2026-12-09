@@ -5,6 +5,8 @@ import type { Copy } from './fhsa-deadline.en';
 
 export const fr: Copy = {
   title: (x) => `Date limite CELIAPP ${x.Y} : le ${x.dueDay}`,
+  titleAfter: (x) => `Date limite CELIAPP : ${x.dueShort}, sans délai de grâce`,
+  descriptionAfter: (x) => `Un dépôt au CELIAPP fait en janvier ou en février compte pour ${x.next}, pas pour ${x.Y}. Le REER a 60 jours de plus : voyez ce qu’il peut vous faire économiser.`,
   description: (x) => `La date limite du CELIAPP pour ${x.Y} est le ${x.dueDay}, sans délai de grâce. Ce qui compte, pourquoi ouvrir le compte tôt et ce qui arrive si vous la ratez.`,
   h1: (x) => `Date limite du CELIAPP : ce qui compte d’ici le ${x.dueDay}`,
   eyebrow: 'Date limite du CELIAPP',
@@ -37,8 +39,8 @@ export const fr: Copy = {
     lands: 'Ce qui compte, c’est le moment où l’argent arrive dans votre CELIAPP, pas celui où vous produisez votre déclaration de revenus. Un virement bancaire peut prendre quelques jours ouvrables : envoyez l’argent environ une semaine avant la fin de décembre plutôt que le dernier jour.',
     openH: 'C’est l’ouverture du compte qui fait commencer vos droits',
     open: (x) => `Vos droits de participation au CELIAPP (le montant que vous avez le droit d’y verser) ne s’accumulent pas à partir de 18 ans comme ceux du CELI. Ils commencent l’année où vous ouvrez votre premier CELIAPP. Ouvrir le compte est donc la chose la plus utile à faire avant le ${x.dueDay}, même si vous n’avez pas encore d’argent à y mettre.`,
-    who: (x) => `Vous pouvez en ouvrir un si vous résidez au Canada, si vous avez au moins 18 ans (19 ans dans les provinces et territoires où c’est l’âge de la majorité) et au plus 71 ans au ${x.dueDay} de l’année où vous l’ouvrez, et si vous n’avez pas habité, cette année ou au cours des quatre années précédentes, dans une habitation dont vous ou votre époux ou conjoint de fait étiez propriétaire. L’ouverture fait aussi commencer le délai de 15 ans pendant lequel le compte peut rester ouvert.`,
-    nextStep: { title: 'Pas encore de CELIAPP ?', button: 'Ouvrir un CELIAPP chez Wealthsimple', text: 'Vos droits de participation commencent l’année où vous ouvrez le compte : l’ouverture passe donc en premier, même avant d’avoir de l’argent à y mettre. Le CELIAPP est réservé aux personnes qui achètent leur première habitation.' },
+    who: (x) => `Vous pouvez en ouvrir un si vous résidez au Canada, si vous avez au moins 18 ans (19 ans dans les provinces et territoires où c’est l’âge de la majorité) et au plus 71 ans au ${x.dueDay} de l’année où vous l’ouvrez, et si vous n’avez pas habité, cette année ou au cours des quatre années précédentes, dans une habitation dont vous ou votre époux ou conjoint de fait étiez propriétaire. L’ouverture de votre premier CELIAPP fait aussi commencer le délai de 15 ans pendant lequel vos CELIAPP peuvent rester ouverts ; en ouvrir un deuxième ne le fait pas recommencer.`,
+    nextStep: { title: 'Pas encore de CELIAPP ?', button: 'Ouvrir un CELIAPP chez Wealthsimple', text: 'Vos droits de participation commencent l’année où vous ouvrez le compte : l’ouverture passe donc en premier, même avant d’avoir de l’argent à y mettre. Le CELIAPP est réservé aux acheteurs d’une première habitation.' },
     howMuchH: 'Combien vous pouvez cotiser',
     table: {
       label: 'Plafonds du CELIAPP',
@@ -56,9 +58,12 @@ export const fr: Copy = {
     laterH: 'Rien ne vous oblige à utiliser la déduction cette année',
     later: 'Une cotisation réduit votre revenu imposable : c’est pour ça qu’elle vous fait économiser de l’impôt. Mais c’est vous qui choisissez quand demander la déduction. Si vous êtes aux études ou si votre revenu est faible cette année, vous pouvez cotiser maintenant et garder la déduction pour une année où vous gagnerez plus, parce que la même déduction fait économiser plus à un taux d’imposition plus élevé.',
     savesH: 'Ce que ça vous fait économiser',
-    saves: (x) => `En Ontario, une cotisation de ${x.annual} réduit l’impôt sur le revenu de ${x.Y} d’environ <strong>${x.save60}</strong> pour un salaire de ${x.salary60}, et d’environ <strong>${x.save90}</strong> pour un salaire de ${x.salary90}. C’est une estimation de l’impôt économisé, pas votre remboursement : le remboursement dépend aussi de l’impôt retenu sur votre paie. Le <a href="${x.L('/fhsa-calculator/')}">calculateur de CELIAPP</a> fait le calcul pour votre province et votre revenu.`,
+    saves: {
+      before: (x) => `En Ontario, une cotisation de ${x.annual} réduit l’impôt sur le revenu de ${x.Y} d’environ ${x.save60} pour un salaire de ${x.salary60}, et d’environ ${x.save90} pour un salaire de ${x.salary90}.`,
+      after: (x) => `En Ontario, une cotisation de ${x.annual} réduit votre impôt sur le revenu d’environ ${x.save60} pour un salaire de ${x.salary60} et de ${x.save90} pour un salaire de ${x.salary90}, aux taux de ${x.Y}.`,
+    },
+    savesRest: (x) => `C’est une estimation de l’impôt économisé, pas votre remboursement : le remboursement dépend aussi de l’impôt retenu sur votre paie. Le <a href="${x.L('/fhsa-calculator/')}">calculateur de CELIAPP</a> fait le calcul pour votre province et votre revenu.`,
     afterH: 'Après la date limite',
-    after: (x) => `Quand vous produisez votre déclaration de revenus, demandez-y la déduction, ou reportez-la à une année suivante. Pour l’année où vous ouvrez votre premier CELIAPP, joignez l’annexe 15 à votre déclaration, même si vous n’y avez rien mis. Pour le REER, dont la date limite tombe plus tard, voyez <a href="${x.L('/blog/rrsp-deadline/')}">la date limite du REER</a> (le ${x.rrspDue}) et <a href="${x.L('/blog/rrsp-tfsa-fhsa-limits/')}">les plafonds de cette année</a>. Vous n’êtes pas certain que le CELIAPP soit le bon compte pour vous ? <a href="${x.L('/blog/rrsp-vs-fhsa/')}">REER ou CELIAPP</a> compare les deux, et le <a href="${x.L('/#plan')}">plan de la page d’accueil</a> en choisit un à partir d’une seule phrase sur vous.`,
-    sources: (x) => `Sources : Agence du revenu du Canada, « Compte d’épargne libre d’impôt pour l’achat d’une première propriété (CELIAPP) » et « Participer à vos CELIAPP », vérifiées en ${x.checked}. Cette page donne des renseignements généraux, et non des conseils fiscaux.`,
+    after: (x) => `Quand vous produisez votre déclaration de revenus, demandez-y la déduction, ou reportez-la à une année suivante. Pour l’année où vous ouvrez votre premier CELIAPP, joignez l’annexe 15 à votre déclaration, même si vous n’y avez rien mis. Pour le REER, dont la date limite tombe plus tard, voyez <a href="${x.L('/blog/rrsp-deadline/')}">la date limite du REER</a> (le ${x.rrspDue}) et <a href="${x.L('/blog/rrsp-tfsa-fhsa-limits/')}">les plafonds de cette année</a>. Vous ne savez pas si le CELIAPP est le bon compte pour vous ? <a href="${x.L('/blog/rrsp-vs-fhsa/')}">REER ou CELIAPP</a> compare les deux, et le <a href="${x.L('/#plan')}">plan de la page d’accueil</a> en choisit un à partir d’une seule phrase sur vous.`,
   },
 };

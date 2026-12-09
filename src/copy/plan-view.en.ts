@@ -22,6 +22,8 @@ export const en = {
   /** The account's short name on the page (the view's `code` stays the English id in both languages). */
   name: NAME,
   full: { fhsa: 'First Home Savings Account', rrsp: 'Registered Retirement Savings Plan', tfsa: 'Tax-Free Savings Account' } as Record<Acct, string>,
+  /** The pill above the answer in the hero card. The French one gives the short name only, so the card fits a phone's first screen; the full names are in the accounts section below. */
+  tag: (name: string, full: string) => `${name} · ${full}`,
   /** The amount as the visitor gave it: "$200 a month" or "$2,400 a year". */
   each: (amount: string, monthly: boolean) => (monthly ? `${amount} a month` : `${amount} a year`),
   startWith: (acct: Acct) => `Start with ${an(acct)} ${NAME[acct]}`,
@@ -63,7 +65,7 @@ export const en = {
   },
   split: {
     you: (amount: string) => `${amount} from you`,
-    back: (amount: string) => `${amount} back at tax time`,
+    back: (amount: string) => `${amount} less tax`,
   },
   work: {
     without: (acct: Acct) => `Without the ${NAME[acct]}`,
@@ -100,16 +102,16 @@ export const en = {
   // A TFSA: no deduction
   tfsaWhy: {
     /** `since`: January 1 of the look-back year, written out. */
-    blocked: (since: string) => `Because you’ve lived in a home that you or your partner owned since ${since}, the FHSA isn’t open to you right now. A TFSA works well for a down payment: what it earns isn’t taxed in Canada, and you can take it out any time.`,
+    blocked: (since: string) => `Because you’ve lived in a home that you or your partner owned since ${since}, the FHSA isn’t open to you right now. A TFSA works well for a down payment: what it earns generally isn’t taxed in Canada, and you can take it out any time.`,
     fhsaFull: (a: { year: number; lifetime: string; annual: string; nextJan1: string }) => `Your FHSA has no room left for ${a.year}. Unless you’ve reached the ${a.lifetime} lifetime limit, ${a.annual} of new room arrives on ${a.nextJan1}. Until then a TFSA keeps the down payment growing.`,
     noTax: (a: { income: string; p: Province; year: number }) => `At ${a.income} a year in ${prov(a.p)} you don’t pay income tax for ${a.year}, so an RRSP deduction has nothing to lower. A TFSA still shelters what your savings earn.`,
     rrspFull: (a: { year: number; rate: string }) => `You have no RRSP room left for ${a.year}. New room comes from what you earn this year (${a.rate}, up to the yearly maximum), so a TFSA is the place to start in the meantime.`,
     compare: (cents: string) => `At your income an RRSP would take about ${cents} per dollar off your tax. A TFSA keeps your savings flexible instead, and RRSP room you don’t use carries forward to a year when your income, and the saving, may be higher.`,
-    flex: 'It’s the flexible one. Put money in, take it out any time for anything, and never pay Canadian tax on what it earned.',
+    flex: 'It’s the flexible one. Put money in, take it out any time for anything, and what it earns generally isn’t taxed in Canada.',
   },
   hbp: {
     title: 'What about an RRSP?',
-    text: (max: string) => `The Home Buyers’ Plan lets you take up to ${max} out of an RRSP for a first home and repay it over 15 years. It suits you if you have RRSP room and a higher income.`,
+    text: (max: string) => `The Home Buyers’ Plan lets you take up to ${max} out of an RRSP for a first home and repay it over 15 years. It works with money already in your RRSP: what you put in has to stay there at least 90 days before you take it out under the plan, or it may not be deductible. An RRSP deposit saves the most at a higher income.`,
   },
   compareTitle: 'Start with a TFSA, and keep your RRSP room for later',
   under18Title: 'Start with a TFSA when you turn 18',
@@ -117,7 +119,7 @@ export const en = {
     label: { under18: 'Your TFSA room starts in', held: 'Into your TFSA this year', monthly: 'Into your TFSA each year', plain: 'Into your TFSA' },
     note: {
       under18: 'The year you turn 18. Until then a regular savings account can hold what you save.',
-      plain: 'No tax break today. What it earns isn’t taxed in Canada, while it grows or when you take it out, as long as you stay within your room.',
+      plain: 'No tax break today. What it earns generally isn’t taxed in Canada, while it grows or when you take it out, as long as you stay within your room.',
     },
   },
   tfsaSum: { held: 'Into your TFSA this year', breakToday: 'Tax break today', onEarnings: 'Canadian tax on what it earns', onWithdrawal: 'Tax when you take it out', none: 'None' },
@@ -144,7 +146,7 @@ export const en = {
       : a.then === 'part'
       ? `Up to ${a.next} of the rest can go in on ${a.jan1}, when new room arrives. What is left needs another account.`
       : `The rest can go in on ${a.jan1}, when ${a.next} of new room arrives, or in another account now.`} Going over your room is taxed at ${a.overTax} a month.`,
-    unknown: (a: { newRoom: string; year: number; first: number; overTax: string }) => `A TFSA gets ${a.newRoom} of new room for ${a.year}. More fits only if you have room you haven’t used from earlier years, which has been building since ${a.first} or the year you turned 18, whichever is later. Add the year you were born under “Check your room first” and the plan will count it. Going over your room is taxed at ${a.overTax} a month.`,
+    unknown: (a: { newRoom: string; year: number; first: number; overTax: string }) => `A TFSA gets ${a.newRoom} of new room for ${a.year}. More fits only if you have room you haven’t used from earlier years, which has been building since ${a.first} or the year you turned 18, whichever is later. Add the year you were born under “Check your room” and the plan will count it. Going over your room is taxed at ${a.overTax} a month.`,
   },
 
   // Room: what the plan assumes
@@ -176,7 +178,7 @@ export const en = {
     out: 'Take it out tax-free',
     fhsa: {
       open: 'Open an FHSA',
-      openText: 'Free at any bank or investing app, in a few minutes online. You’ll need your Social Insurance Number and a photo ID. Your room starts the year you open it, even before you put money in.',
+      openText: 'Usually free to open at a bank or investing app, and often done online in a few minutes. You’ll need your Social Insurance Number and a photo ID. Your room (what you’re allowed to put in) starts the year you open it, even before you put money in.',
       putUpTo: (amount: string, year: number) => `Put in up to ${amount} for ${year}`,
       putWhatYouCan: (year: number) => `Put in what you can for ${year}`,
       onlyBy: (a: { deadline: string; year: number; monthly: boolean }) => `Only what’s in by ${a.deadline} counts on your ${a.year} return. The FHSA has no extra time in the new year${a.monthly ? '; later deposits count for the year after' : ''}.`,
@@ -184,11 +186,11 @@ export const en = {
       reportText: (quebec: string) => `Report it on Schedule 15 when you file, even with no income. Claim it on line 20805 in a year it lowers your tax.${quebec}`,
       claimText: (arrives: string, quebec: string) => `Line 20805 of your return; tax software asks for it. ${arrives}${quebec}`,
       whenBuy: 'When you buy',
-      outText: 'For a qualifying first home, the money and everything it earned come out with no tax and nothing to repay.',
+      outText: 'For your first home, the money and everything it earned come out tax-free, with nothing to repay, if the withdrawal qualifies: you’re still a first-time buyer, you have a written agreement to buy or build a home in Canada before October 1 of the year after you take the money out, you haven’t owned that home for more than 30 days, you stay a Canadian resident until you buy, and you plan to live in it within a year. You ask your FHSA provider with Form RC725.',
     },
     rrsp: {
       open: 'Check your room, then open an RRSP',
-      openText: 'Your limit is on your latest Notice of Assessment and in CRA My Account. Opening the account is free and takes a few minutes online.',
+      openText: 'Your limit is on your latest Notice of Assessment and in CRA My Account. Opening one is usually free and can often be done online in a few minutes.',
       canClaim: (deadline: string, year: number) => `Deposits made up to ${deadline} can be claimed on your ${year} return.`,
       sixty: 'Deposits in the first 60 days of a year can be claimed on the previous year’s return.',
       reportText: (quebec: string) => `Report it on Schedule 7 when you file, even with no income. Claim it on line 20800 in a year it lowers your tax.${quebec}`,
@@ -200,11 +202,11 @@ export const en = {
     tfsa: {
       inYear: (year: number) => `In ${year}`,
       open: 'Open a TFSA',
-      under18Text: 'You can open one once you’re 18 (19 in some provinces). It’s free at any bank or investing app, and you’ll need your Social Insurance Number and a photo ID.',
+      under18Text: 'You can open one once you’re 18 (19 in some provinces). It’s usually free to open at a bank or investing app, and you’ll need your Social Insurance Number and a photo ID.',
       once19: 'Once you’re 19',
       once18: 'Once you’re 18',
-      turningText: (a: { at19: boolean; p: Province }) => `${a.at19 ? `In ${prov(a.p)} you can open one at 19; the room from 18 waits for you.` : 'You can open one from your 18th birthday.'} It’s free at any bank or investing app, and you’ll need your Social Insurance Number and a photo ID.`,
-      openText: 'Free at any bank or investing app, in a few minutes online. You’ll need your Social Insurance Number and a photo ID.',
+      turningText: (a: { at19: boolean; p: Province }) => `${a.at19 ? `In ${prov(a.p)} you can open one at 19; the room from 18 waits for you.` : 'You can open one from your 18th birthday.'} It’s usually free to open at a bank or investing app, and you’ll need your Social Insurance Number and a photo ID.`,
+      openText: 'Usually free to open at a bank or investing app, and often done online in a few minutes. You’ll need your Social Insurance Number and a photo ID.',
       from: (year: number) => `From ${year}`,
       addOnce: 'Add money once you have room',
       addOnceText: 'Room arrives on January 1 of the year you turn 18, and every year after adds its own limit. There’s no deadline.',
@@ -278,13 +280,13 @@ export const en = {
     under18: (a: { since: number; total: string; years: number }) => `This picture puts in nothing until ${a.since}, then what fits each year: ${a.total} from you over ${a.years} years.`,
     counting: (total: string, years: number) => `Counting only what fits each year, ${total} comes from you over ${years} years.`,
   },
-  detail: { tfsaRoom: 'Work out your exact TFSA room', tryOther: 'Try other amounts and returns', full: 'See the full breakdown' },
+  detail: { tfsaRoom: 'Work out your TFSA room', tryOther: 'Try other amounts and returns', full: 'See the full breakdown' },
   planTitle: (acct: Acct) => `Your ${NAME[acct]} plan, step by step`,
   sumTitle: { tfsa: 'How a TFSA is taxed', other: 'What it costs you' },
   cta: {
     button: (acct: Acct) => `Open ${an(acct)} ${NAME[acct]} at Wealthsimple`,
     under18: { title: 'Nothing to open yet', lead: (since: number) => `You can open a TFSA once you’re 18 (19 in some provinces), and your room starts in ${since}. Until then a regular savings account can hold what you save.` },
-    open: { title: 'Open the account', lead: 'We suggest Wealthsimple. For tax, any bank or app works the same.' },
+    open: { title: 'Open the account', lead: 'We suggest Wealthsimple because it’s easy to start online. For tax, any bank or app works the same.' },
   },
   /** What a screen reader hears once the plan has changed. */
   announce: {

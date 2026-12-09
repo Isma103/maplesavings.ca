@@ -33,6 +33,11 @@ export const en = {
   growth: 'Growth',
   /** A chart bar's tooltip. */
   bar: (year: number, balance: string) => `Year ${year}: ${balance}`,
+  /** What a screen reader says the sliders are set to (aria-valuetext): "6% a year", "25 years". */
+  rateValue: (pct: string) => `${pct} a year`,
+  yearsValue: (n: number) => `${n} ${n === 1 ? 'year' : 'years'}`,
+  /** What a screen reader hears once the visitor stops changing things: the answer's label and figure, and `more` (a sentence, or ''). */
+  say: (label: string, value: string, more: string) => `${label}: ${value}.${more ? ` ${more}` : ''}`,
 };
 
 export type Copy = typeof en;

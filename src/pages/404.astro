@@ -6,7 +6,9 @@ import { calculators, chromeCopy, HTML_LANG } from '../lib/chrome';
 // it in both languages: English first, then French, each block marked with its language. Under /fr/,
 // src/scripts/not-found.ts shows only the French block and makes the page French; without JavaScript
 // both show. The header and footer stay English (the page's own address is not French).
-const blocks = (['en', 'fr'] as const).map((lang) => ({ lang, t: chromeCopy(lang).notFound, calcs: calculators(lang) }));
+// The plan is the first entry: link straight to it (/#plan), as the header button does, not to the top of the home page.
+const toPlan = (href: string) => (href === '/' || href === '/fr/' ? `${href}#plan` : href);
+const blocks = (['en', 'fr'] as const).map((lang) => ({ lang, t: chromeCopy(lang).notFound, calcs: calculators(lang).map((c) => ({ ...c, href: toPlan(c.href) })) }));
 const t = blocks[0].t;
 ---
 <Base title={t.title} description={t.description} noindex world="paper">
@@ -17,7 +19,7 @@ const t = blocks[0].t;
         {b.t.lede}
       </Masthead>
       <section class="section-tight">
-        <div class="wrap wrap-narrow">
+        <div class="wrap">
           <ul class="found">{b.calcs.map((c) => <li><a href={c.href}><b>{c.name}</b><span>{c.blurb}</span></a></li>)}</ul>
         </div>
       </section>
@@ -26,7 +28,8 @@ const t = blocks[0].t;
   <script src="../scripts/not-found.ts"></script>
 </Base>
 <style>
-  .found { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  /* Under the headline, at its left edge and as wide as the masthead's text (.masthead > .wrap > *) */
+  .found { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); max-width: 860px; }
   .found a { display: grid; gap: 2px; padding: var(--s4) var(--s2); border-bottom: 1px solid var(--line); text-decoration: none; }
   .found a:hover { background: var(--paper-2); }
   .found span { color: var(--ink-3); font-size: var(--fs-sm); }

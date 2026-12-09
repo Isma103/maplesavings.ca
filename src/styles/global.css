@@ -7,6 +7,12 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/bricolage-grotesque/opsz.css';
 
+/* Arial sized to each web font's metrics, shown until the web font arrives, so the swap moves nothing
+   (the /about/ page shifted by up to 0.107 CLS without them). Values from @capsizecss/unpack on the
+   woff2 files the site ships (audit 2026-12-08). Where Arial is missing (Android), the stack goes on as before. */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; }
+@font-face { font-family: 'Bricolage Fallback'; src: local('Arial'); size-adjust: 100.04%; ascent-override: 92.96%; descent-override: 26.99%; line-gap-override: 0%; }
+
 :root {
   color-scheme: light;
   /* Ground and ink */
@@ -59,8 +65,8 @@
   --data-save: #d0412a;
 
   /* Type */
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Fallback', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-display);
   --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;
@@ -220,8 +226,22 @@ html:lang(fr) .money-input .input { padding-left: 0.95rem; padding-right: 1.8rem
 .switch input:checked::after { transform: translateX(18px); }
 
 /* Tables */
-.table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--r-md); background: var(--card); }
-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+/* A table wider than its box scrolls inside it. A soft shadow on the side that has more shows there is more:
+   the two `local` layers scroll with the content and cover the two fixed shadows at either end
+   (no shadow when nothing is hidden). Opaque cells (the header row) hide it; the body rows show it. */
+.table-wrap {
+  background:
+    linear-gradient(to right, var(--card) 30%, rgb(255 255 255 / 0)) left center / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--card) 30%, rgb(255 255 255 / 0)) right center / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(28 23 19 / 0.2), rgb(28 23 19 / 0)) left center / 0.85rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(28 23 19 / 0.2), rgb(28 23 19 / 0)) right center / 0.85rem 100% no-repeat scroll,
+    var(--card);
+}
+.table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--r-md); }
+/* Tabular figures only where figures line up (right-aligned columns): on words, Inter's tabular forms
+   space out hyphens ("Take - home", "Tax - free"). */
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+td.r, th.r { font-variant-numeric: tabular-nums lining-nums; }
 th, td { text-align: left; padding: 0.85rem 1rem; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
 th { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-3); font-weight: 700; background: var(--paper); }
 tr:last-child td { border-bottom: 0; }
@@ -293,7 +313,7 @@ h1 em, h2 em { font-style: normal; color: var(--maple); }
 
 /* Safety net: a bare table in long-form content scrolls inside itself instead of widening the page */
 .prose > table { display: block; overflow-x: auto; max-width: 100%; }
-.prose td, .prose th { white-space: normal; min-width: 7rem; }
+.prose td, .prose th { white-space: normal; min-width: 7rem; vertical-align: top; }
 
 /* Mobile results bar (see src/scripts/peek.ts) */
 .peek-bar { display: none; }
@@ -364,7 +384,8 @@ html, body { overflow-x: clip; }
 .field-warn { font-size: var(--fs-xs); font-weight: 600; color: #8f2a19; background: var(--maple-tint); padding: 0.5rem 0.75rem; border-radius: var(--r-sm); }
 
 /* Page top: the same warm sky as the home hero, fading into the paper behind the tool */
-main:has(> .masthead:first-child) { background: linear-gradient(180deg, var(--sky-top) 0%, color-mix(in srgb, var(--sky-top) 40%, var(--paper)) 220px, var(--paper) 520px) no-repeat; }
+/* Not under a flat masthead (/blog/, the 404): it has its own sky, and a second one would start under its rule */
+main:has(> .masthead:not(.masthead-flat):first-child) { background: linear-gradient(180deg, var(--sky-top) 0%, color-mix(in srgb, var(--sky-top) 40%, var(--paper)) 220px, var(--paper) 520px) no-repeat; }
 .masthead { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) clamp(1.75rem, 1rem + 2vw, 3rem); }
 .masthead > .wrap { display: grid; gap: var(--s4); }
 .masthead > .wrap > * { max-width: 860px; }
@@ -391,6 +412,10 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .you-note button { position: relative; font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 /* A 44px-tall tap area around the small "Forget it" text, without moving anything (v11 QA) */
 .you-note button::after { content: ''; position: absolute; inset: -12px -8px; }
+/* The same for the plan's "Start over" (24px tall in src/components/Planner.astro): 24 + 2 × 10 = 44px.
+   /privacy/ names it as the way to erase what the plan keeps, so it must be easy to hit. */
+.say-reset { position: relative; }
+.say-reset::after { content: ''; position: absolute; inset: -10px -8px; }
 @media (max-width: 900px) {
   div.tool { grid-template-columns: minmax(0, 1fr); }
   .tool-out { position: static; }
@@ -433,11 +458,13 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .slip-light a { color: var(--ink); }
 
 /* A worked sum: label, dotted leader, figure; a ruled total */
-.sum { margin: 0; padding: 0; list-style: none; display: grid; font-variant-numeric: tabular-nums lining-nums; }
+.sum { margin: 0; padding: 0; list-style: none; display: grid; }
 .sum-row { display: grid; grid-template-columns: minmax(0, max-content) minmax(1.25rem, 1fr) auto; align-items: baseline; padding: 0.42rem 0; }
 .sum-row::after { content: ''; grid-column: 2; grid-row: 1; align-self: end; margin: 0 0.55rem 0.36em; border-bottom: 2px dotted var(--line); }
 .sum-row > :first-child { grid-column: 1; margin: 0; color: var(--ink-2); }
-.sum-row > :last-child { grid-column: 3; grid-row: 1; margin: 0; font-weight: 650; color: var(--ink); white-space: nowrap; }
+.sum-row > :last-child { grid-column: 3; grid-row: 1; margin: 0; font-weight: 650; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+/* A label that starts with a colour key wraps under its words, not under the key (.key: 10px + 0.55rem) */
+.sum-row > :first-child:has(> .key:first-child) { padding-left: calc(10px + 0.55rem); text-indent: calc(-10px - 0.55rem); }
 .sum-row.is-mark > :last-child { color: var(--accent-ink); }
 .sum-row.is-total { border-top: 1.5px solid var(--ink-2); margin-top: 0.4rem; padding-top: 0.7rem; }
 .sum-row.is-total::after { border-bottom-color: transparent; }

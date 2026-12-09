@@ -16,6 +16,9 @@ const x = { ...REFERRAL, L: (to: string) => link(lang, to), F: formatter(lang), 
   <h2>{t.offer.h}</h2>
   <p set:html={t.offer.lead(x)} />
   <ul>{t.offer.conditions(x).map((item) => <li set:html={item} />)}</ul>
+  <p>{t.offer.accounts}</p>
+  <p set:html={t.offer.transfer(x)} />
+  <p set:html={t.offer.fees(x)} />
   <p set:html={t.offer.person(x)} />
   <p>{t.offer.tax}</p>
   <p set:html={t.offer.change(x)} />

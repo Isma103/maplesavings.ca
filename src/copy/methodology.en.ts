@@ -1,8 +1,9 @@
 // How we calculate (src/pages/methodology.astro, and /fr/methodologie/ in French). Every figure comes from
 // the page through `x`, already written in the page's language: the tax year's parameters
 // (src/lib/tax/params.ts), the rates the engine applies (src/lib/tax/engine.ts, refund.ts) and the test
-// scenarios. Sources are named the way the CRA and Revenu Québec name them in each language.
-// Entries with emphasis are HTML (the page renders them with set:html).
+// scenarios. Sources are named the way the CRA and Revenu Québec name them in each language, and each one
+// links its publisher's page in the page's language (SRC below; the French copy has the French addresses).
+// Entries with emphasis or links are HTML (the page renders them with set:html).
 
 export interface MethodologyArgs {
   /** The tax year the page describes, and the first year the brackets cover. */
@@ -40,6 +41,10 @@ export interface MethodologyArgs {
   bcMax: string;
   mbFrom: string;
   mbTo: string;
+  /** Manitoba's two bracket thresholds (BRACKETS, from The Income Tax Act (Manitoba), s. 4.1(2)) and the first tax year they apply to. */
+  mbLow: string;
+  mbHigh: string;
+  mbSince: number;
   /** PEI low-income tax reduction. */
   peiAge: number;
   peiBase: string;
@@ -65,8 +70,29 @@ export interface MethodologyArgs {
   MB: string;
   YT: string;
   PE: string;
+  /** The contact address. */
+  email: string;
 }
 type X = MethodologyArgs;
+
+/** The official page behind each source, in English (checked 2026-12-08; docs/TAX-SOURCES.md). */
+const SRC = {
+  rates: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html',
+  rqRates: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/',
+  mbAct: 'https://web2.gov.mb.ca/laws/statutes/ccsm/_pdf.php?cap=i10',
+  td1: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns.html',
+  t4032: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables.html',
+  cpp: 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html',
+  ei: 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html',
+  qpp: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/paying-a-balance-due-or-receiving-a-refund/paying-contributions-and-premiums/employee-contributions-and-premiums/employee-contribution-to-the-quebec-pension-plan/',
+  qpip: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/paying-a-balance-due-or-receiving-a-refund/paying-contributions-and-premiums/employee-contributions-and-premiums/employee-premium-under-the-quebec-parental-insurance-plan/',
+  t4032on: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan.html',
+  lift: 'https://www.ontario.ca/page/low-income-workers-tax-credit',
+  t4032bc: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032bc-jan.html',
+  workers: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/201-to-260-net-income/line-201/',
+  limits: 'https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html',
+};
+const a = (href: string, text: string) => `<a href="${href}">${text}</a>`;
 
 export const en = {
   title: (_x: X) => 'How We Calculate: Tax Methodology and Sources',
@@ -77,12 +103,12 @@ export const en = {
   sources: {
     h: 'Sources',
     items: (x: X) => [
-      `<strong>Brackets and rates, ${x.firstYear} to ${x.year}:</strong> CRA “Canadian income tax rates for individuals” and, for Quebec, Revenu Québec.`,
-      `<strong>Basic personal amounts and federal credit amounts:</strong> CRA TD1 forms for ${x.year} and the CRA payroll deductions tables (T4032).`,
-      '<strong>CPP, CPP2 and EI:</strong> CRA contribution rate pages. <strong>QPP and QPIP:</strong> Revenu Québec rate tables.',
-      `<strong>Ontario surtax, health premium and tax reduction:</strong> CRA T4032ON, January ${x.year}. <strong>Ontario LIFT credit:</strong> Ontario’s ${x.year} Fall Statement.`,
-      `<strong>BC tax reduction:</strong> CRA T4032BC, January ${x.year}. <strong>Quebec deduction for workers:</strong> Revenu Québec.`,
-      '<strong>RRSP and TFSA limits:</strong> CRA “MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and YAMPE”.',
+      `<strong>Brackets and rates, ${x.firstYear} to ${x.year}:</strong> the CRA’s ${a(SRC.rates, '“Tax rates and income brackets”')} and, for Quebec, Revenu Québec’s ${a(SRC.rqRates, 'income tax rates')}. <strong>${x.MB}</strong> is the exception: ${a(SRC.mbAct, 'The Income Tax Act (Manitoba)')}, s. 4.1(2), sets its thresholds at ${x.mbLow} and ${x.mbHigh} for ${x.mbSince} and later years, without indexing, and we use those. The CRA’s 2026 rates page shows indexed amounts instead.`,
+      `<strong>Basic personal amounts and federal credit amounts:</strong> the CRA’s ${a(SRC.td1, `TD1 forms for ${x.year}`)} and its ${a(SRC.t4032, 'payroll deductions tables (T4032)')}.`,
+      `<strong>CPP, CPP2 and EI:</strong> the CRA’s pages on ${a(SRC.cpp, 'CPP contribution rates')} and ${a(SRC.ei, 'EI premium rates')}. <strong>QPP and QPIP:</strong> Revenu Québec’s pages on the ${a(SRC.qpp, 'employee QPP contribution')} and the ${a(SRC.qpip, 'employee QPIP premium')}.`,
+      `<strong>Ontario surtax, health premium and tax reduction:</strong> the CRA’s ${a(SRC.t4032on, `T4032ON, January ${x.year}`)}. <strong>Ontario LIFT credit:</strong> Ontario’s page on the ${a(SRC.lift, 'low-income workers tax credit')}.`,
+      `<strong>BC tax reduction:</strong> the CRA’s ${a(SRC.t4032bc, `T4032BC, January ${x.year}`)}. <strong>Quebec deduction for workers:</strong> Revenu Québec, ${a(SRC.workers, 'line 201 of the Quebec return')}.`,
+      `<strong>RRSP and TFSA limits:</strong> the CRA’s ${a(SRC.limits, '“MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE”')}.`,
     ],
   },
   steps: {
@@ -100,7 +126,10 @@ export const en = {
     items: (x: X) => [
       `<strong>${x.ON}:</strong> surtax (${x.surtaxLow} over ${x.surtaxLowOver} and ${x.surtaxHigh} over ${x.surtaxHighOver} of basic Ontario tax), Ontario Health Premium, Ontario tax reduction, LIFT credit (single filer).`,
       `<strong>${x.QC}:</strong> ${x.abatement} federal abatement, QPP and QPIP, deduction for workers (up to ${x.workerMax}), no provincial credits for QPP, EI or QPIP.`,
-      `<strong>${x.BC}:</strong> BC tax reduction (up to ${x.bcMax}). <strong>${x.MB}:</strong> basic personal amount phase-out from ${x.mbFrom} to ${x.mbTo}. <strong>${x.YT}:</strong> basic personal amount phase-out matching the federal one, and the Canada employment amount. <strong>${x.PE}:</strong> low-income tax reduction for a single filer aged ${x.peiAge} or older (${x.peiBase}, plus ${x.peiSenior} at ${x.seniorAge} or older, less ${x.peiRate} of net income over ${x.peiOver}).`,
+      `<strong>${x.BC}:</strong> BC tax reduction (up to ${x.bcMax}).`,
+      `<strong>${x.MB}:</strong> basic personal amount phase-out from ${x.mbFrom} to ${x.mbTo}.`,
+      `<strong>${x.YT}:</strong> basic personal amount phase-out matching the federal one, and the Canada employment amount.`,
+      `<strong>${x.PE}:</strong> low-income tax reduction for a single filer aged ${x.peiAge} or older (${x.peiBase}, plus ${x.peiSenior} at ${x.seniorAge} or older, less ${x.peiRate} of net income over ${x.peiOver}).`,
       '<strong>Order of credits:</strong> we follow the provincial 428 forms: non-refundable credits (including donations), then the Ontario surtax, then the dividend tax credit, then low-income reductions, then the Ontario Health Premium, which no credit can reduce.',
     ],
   },
@@ -118,7 +147,7 @@ export const en = {
   tests: {
     h: 'How we test it',
     p: (x: X) => `The engine has automated tests built from hand-calculated scenarios: payroll maximums against CRA and Revenu Québec published maximums, full tax at ${x.testLow} and ${x.testHigh} in Ontario and ${x.testHigh} in Quebec, deductions that cross brackets, top marginal rates in Ontario (${x.onTop}), Quebec and Alberta, and each province-specific rule above. A separate review checked the engine against CRA’s payroll formulas. Every change has to pass these tests before it ships.`,
-    contact: 'Spotted something wrong? Email us and we’ll check it against the source.',
+    contact: (x: X) => `Spotted something wrong? Email <a href="mailto:${x.email}">${x.email}</a> and we’ll check it against the source.`,
   },
 };
 

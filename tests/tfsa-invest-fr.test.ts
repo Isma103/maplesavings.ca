@@ -22,13 +22,17 @@ const Y = 2026;
 
 const tfsaArgs = (lang: Lang): TfsaArgs => {
   const F = formatter(lang);
-  return { L: (to) => link(lang, to), year: Y, next: Y + 1, first: TFSA_FIRST_YEAR, limit: F.money(TFSA_LIMITS[Y]), nextLimit: F.money(TFSA_LIMITS[Y + 1]), total: F.money(sumLimits(TFSA_FIRST_YEAR, Y)), excessTax: F.pct(TFSA_EXCESS_TAX, 0) };
+  return {
+    L: (to) => link(lang, to), year: Y, next: Y + 1, first: TFSA_FIRST_YEAR, limit: F.money(TFSA_LIMITS[Y]), nextLimit: F.money(TFSA_LIMITS[Y + 1]), total: F.money(sumLimits(TFSA_FIRST_YEAR, Y)), excessTax: F.pct(TFSA_EXCESS_TAX, 0),
+    tfsaFirstBelow: F.pct(0.25, 0), src: { account: 'https://example.org/account', limits: 'https://example.org/limits', opening: 'https://example.org/opening' },
+  };
 };
 const investArgs = (lang: Lang): InvestArgs => {
   const F = formatter(lang);
   return {
     L: (to) => link(lang, to), year: Y,
-    ex: { rate: F.pct(0.06, 0), start: F.money(10000), y1: 10, at1: F.money(17900), y2: 20, at2: F.money(32100) },
+    // 10,000 × 1.06^10 = 17,908 → 17,900; 10,000 × 1.06^20 = 32,071 → 32,100; 6% / 12 = 0.5% a month; 1.005^12 − 1 = 6.17%
+    ex: { rate: F.pct(0.06, 0), start: F.money(10000), y1: 10, at1: F.money(17900), y2: 20, at2: F.money(32100), monthlyStep: F.pct(0.005, 1), monthlyYear: F.pct(0.0617, 2) },
     pag: { year: 2026, href: 'https://example.org/', bonds: F.pct(0.032), shares: F.pct(0.063) },
     tfsa: F.money(7000), tfsaFirst: 2009, fhsaAnnual: F.money(8000), fhsaLifetime: F.money(40000), rrspRate: F.pct(0.18, 0), rrspDollar: F.money(33810),
   };
@@ -50,18 +54,22 @@ function FRENCH_COPY(): [string, string][] {
   const tx = tfsaArgs('fr'), ix = investArgs('fr');
   const tfsaPage: Record<string, unknown[][]> = {
     'title': [[tx, true], [tx, false]], 'description': [[tx, true], [tx, false]], 'chip.now': [[tx]], 'chip.next': [[tx]],
-    'limits.total': [[2009]], 'faq': [[tx]], 'more': [[tx]],
+    'out.fine': [[tx]], 'byBirth.roomFor': [[2026], [2027]], 'byBirth.orEarlier': [[1991]], 'byBirth.note': [[tx]],
+    'faq': [[tx]], 'more': [[tx]],
   };
   const tfsaScript: Record<string, unknown[][]> = {
     sinceYear: [[2027]], recapIn: [[FF.money(5000)]], recapOut: [[FF.money(1500)]], label: [[2026]], overLabel: [[2026]],
     subAsk: [[2009, FF.money(109000), 2026]], subYoung: [[2027]], subOver: [[FF.pct(TFSA_EXCESS_TAX, 0)]], subRoom: [[2020]],
     january: [[2027, ''], [2027, FF.money(2000)]], overBy: [[FF.money(500)]], limitsAdded: [[2026, 2026, 1], [2020, 2026, 7]],
     overIn: [[2026]], roomIn: [[2026]], warn: [[FF.money(2000)]],
+    say: [[tfsaScriptFr.label(2026), FF.money(83500), ''], [tfsaScriptFr.label(2026), FF.money(0), tfsaScriptFr.subYoung(2027)]],
   };
   const investPage: Record<string, unknown[][]> = { 'faq': [[ix]], 'more': [[ix]] };
   const investScript: Record<string, unknown[][]> = {
     workingOut: Object.values(investScriptFr.modeNames).map((n) => [n]), compounding: Object.values(investFr.form.compOptions).map((o) => [o]),
     balanceAfter: [[1], [25]], putInLabel: [[true], [false]], bar: [[3, FF.money(12345)]],
+    rateValue: [[FF.pct(0.0625, 2)]], yearsValue: [[1], [25]],
+    say: [[investScriptFr.balanceAfter(25), FF.money(381063), ''], [investScriptFr.notReachableLabel, investScriptFr.outOfReach, `${investScriptFr.tryLabel} ${investScriptFr.tryValue}.`]],
   };
   const caller = (table: Record<string, unknown[][]>) => (name: string, f: (...a: never[]) => unknown) => {
     const calls = table[name];
@@ -87,7 +95,8 @@ describe('English: the words the scripts write are the ones they wrote before', 
     expect(s.subAsk(2009, m(109000), 2026)).toBe('Room starts the year you turn 18. The yearly limits since 2009 add up to $109,000 for 2026.');
     expect(s.subYoung(2027)).toBe('Room starts the year you turn 18. Your first room arrives in 2027.');
     expect(s.subOver(formatter('en').pct(TFSA_EXCESS_TAX, 0))).toBe('You have put in more than your room allows. The extra is taxed at 1% a month until you take it out or new room absorbs it.');
-    expect(s.subRoom(2020)).toBe('Your room started in 2020. What it earns inside a TFSA isn’t taxed in Canada.');
+    // 2026-12-08 (compliance C5): "generally", like every other sentence on the site about tax inside a TFSA
+    expect(s.subRoom(2020)).toBe('Your room started in 2020. What it earns inside a TFSA generally isn’t taxed in Canada.');
     expect(s.january(2027, '')).toBe('On January 1, 2027');
     expect(s.january(2027, m(2000))).toBe('On January 1, 2027, with this year’s $2,000 back');
     expect(s.overBy(m(500))).toBe('over by $500');
@@ -96,6 +105,9 @@ describe('English: the words the scripts write are the ones they wrote before', 
     expect(s.overIn(2026)).toBe('Over the limit in 2026');
     expect(s.roomIn(2026)).toBe('Room you can use in 2026');
     expect(s.warn(m(2000))).toBe('The $2,000 you took out this year isn’t room yet. Putting it back before January 1 uses up other room, and goes over if you have none.');
+    // New 2026-12-08 (accessibility F1): the one sentence a screen reader hears once typing stops
+    expect(s.say(s.label(2026), m(83500), '')).toBe('Your TFSA room for 2026: $83,500.');
+    expect(s.say(s.label(2026), m(0), s.subYoung(2027))).toBe('Your TFSA room for 2026: $0. Room starts the year you turn 18. Your first room arrives in 2027.');
   });
   it('TFSA page title and description, with and without next year published', () => {
     const x = tfsaArgs('en');
@@ -111,6 +123,11 @@ describe('English: the words the scripts write are the ones they wrote before', 
     expect(w.putInLabel(false)).toBe('What to put in, a year');
     expect(w.balanceAfter(25)).toBe('Balance after 25 years');
     expect(w.bar(3, m(12345))).toBe('Year 3: $12,345');
+    // New 2026-12-08 (accessibility F1, F5): what the sliders and the answer say to a screen reader
+    expect(w.rateValue(formatter('en').pct(0.0625, 2))).toBe('6.25% a year');
+    expect(w.yearsValue(1)).toBe('1 year');
+    expect(w.yearsValue(25)).toBe('25 years');
+    expect(w.say(w.balanceAfter(25), m(381063), '')).toBe('Balance after 25 years: $381,063.');
   });
   it('yearsMonths reads as it did', () => {
     expect(yearsMonths(0)).toBe('0 months');
@@ -191,10 +208,14 @@ describe('French', () => {
     expect(tfsaFr.title(x, true)).not.toBe(investFr.title);
   });
 
-  it('every calculator says its results are estimates (the line required on French calculators)', () => {
-    const line = 'Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation.';
-    expect(tfsaFr.out.fine.startsWith(line)).toBe(true);
-    expect(investFr.out.fine.startsWith(line)).toBe(true);
+  // The French review (2026-12-08) dropped « Vos résultats peuvent différer de votre avis de cotisation » from
+  // these two: neither works out tax, so there is no notice of assessment to differ from. Each still opens on
+  // what it is: an estimate (TFSA room) or estimates (a growth illustration).
+  it('every calculator says its results are estimates, and these two do not talk of a notice of assessment', () => {
+    const tfsaFine = tfsaFr.out.fine(tfsaArgs('fr'));
+    expect(tfsaFine.startsWith('Estimation seulement')).toBe(true);
+    expect(investFr.out.fine.startsWith('Estimations seulement.')).toBe(true);
+    for (const s of [tfsaFine, investFr.out.fine]) expect(s).not.toContain('avis de cotisation');
   });
 
   it('the TFSA answer adds up once written in French: limits + withdrawals back − deposits = room', () => {

@@ -142,7 +142,7 @@ function start(root: HTMLElement, lang: Lang, words: PlanCopy) {
     root.dataset.world = v.world;
     planEl.dataset.world = v.world;
 
-    text('acct', `${v.name} · ${v.full}`);
+    text('acct', v.tag);
     text('title', v.title);
     text('planTitle', v.planTitle);
     text('why', v.why);
@@ -220,6 +220,8 @@ function start(root: HTMLElement, lang: Lang, words: PlanCopy) {
     tryEl.step = String(r.step);
     tryEl.value = String(Math.min(s.entered, r.max));
     tryEl.style.setProperty('--pct', `${(Math.min(s.entered, r.max) / r.max) * 100}%`);
+    // A screen reader says "$200 a month" (or "200 $ par mois"), not a bare number
+    tryEl.setAttribute('aria-valuetext', words.each(f.money(Number(tryEl.value)), s.cadence === 'month'));
 
     const saving = v.plan.lead !== 'tfsa' && v.plan.leadSave > 0;
     peek.querySelector('[data-peek-label]')!.textContent = say.peek(v.plan.lead, saving);
