@@ -49,7 +49,7 @@ const rrspPage = (lang: Lang): RrspPageArgs => {
   const F = formatter(lang);
   return {
     L: (to) => link(lang, to), y: CURRENT_YEAR, prev: CURRENT_YEAR - 1, next: CURRENT_YEAR + 1, due: F.longDate(DEADLINES.rrsp.date), yearStart: F.longDate(`${CURRENT_YEAR}-01-01`),
-    share: F.pct(0.18), max: F.money(PARAMS[CURRENT_YEAR].limits.rrspDollar), nextMaxYear: 2027, nextMax: F.money(PUBLISHED_2027.rrspDollar), buffer: F.money(2000), penalty: F.pct(0.01),
+    share: F.pct(0.18), max: F.money(PARAMS[CURRENT_YEAR].limits.rrspDollar), nextMaxYear: 2027, nextMax: F.money(PUBLISHED_2027.rrspDollar), buffer: F.money(2000), penalty: F.pct(0.01), big: { k5: F.money(5000), k10: F.money(10000), salary: F.money(60000), on5: F.money(1217), on10: F.money(2220) },
   };
 };
 

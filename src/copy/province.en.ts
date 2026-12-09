@@ -248,6 +248,20 @@ export const en = {
     income: 'Taxable income',
     rate: 'Rate',
   },
+  /** Quebec only: federal and Quebec bracket rates side by side (search wave 1, item 6). */
+  combined: {
+    h: (x: X) => `Federal and Quebec rates combined, ${x.year}`,
+    intro: (x: X, abatement: string) => `The rate on each extra dollar of taxable income, federal and Quebec together. Federal rates are shown after the ${abatement} refundable Quebec abatement, which lowers basic federal tax for Quebec residents (line 44000 of the federal return).`,
+    caption: (x: X) => `Combined federal and Quebec marginal tax rates, ${x.year}`,
+    income: 'Taxable income',
+    fed: 'Federal',
+    prov: 'Quebec',
+    total: 'Combined',
+    note: (x: X, w: { rate: string; max: string }): Part[] => [
+      `Bracket rates on taxable income, before credits. Quebec taxes income after its deduction for workers (${w.rate} of work income, up to ${w.max} in ${x.year}), so for an employee each Quebec bracket starts up to ${w.max} higher. Sources: `,
+      { href: x.src.craYear, text: `the CRA’s ${x.year} rates` }, ' and ', { href: x.src.rq, text: 'Revenu Québec, income tax rates' }, '.',
+    ],
+  },
   byIncome: {
     h: 'Tax and marginal rate by income',
     intro: (x: X) => `Employment income, ${x.year}, combined federal and ${level(x)}, after CPP/QPP and EI credits.`,

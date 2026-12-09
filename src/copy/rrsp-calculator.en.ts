@@ -24,6 +24,8 @@ export interface RrspPageArgs {
   /** How far over the limit a contribution can go without a penalty, and the penalty beyond it. */
   buffer: string;
   penalty: string;
+  /** The question on a bigger deposit: two deposits on a salary in Ontario and the tax each saves (deductionSavings). */
+  big: { k5: string; k10: string; salary: string; on5: string; on10: string };
 }
 type A = RrspPageArgs;
 
@@ -61,6 +63,7 @@ export const en = {
     { q: `When is the RRSP deadline for the ${a.y} tax year?`, a: `<p><strong>${a.due}.</strong> Contributions made from ${a.yearStart} to ${a.due} that you haven’t deducted on your ${a.prev} return can be deducted on your ${a.y} return, up to your deduction limit. What counts by then, and what if you miss it: <a href="${a.L('/blog/rrsp-deadline/')}">the RRSP deadline, explained</a>.</p>` },
     { q: 'How much will my RRSP contribution get back?', a: `<p>Your tax saving is roughly the contribution times your marginal rate, but a large contribution can drop you into a lower bracket, so later dollars save less. The calculator above works through that bracket by bracket. Whether you see the saving as a refund depends on how much tax was already withheld from your pay. <a href="${a.L('/blog/rrsp-tax-refund/')}">See the ${a.y} table by income and province</a>.</p>` },
     { q: 'What happens if I over-contribute to my RRSP?', a: `<p>If you were 18 or older at any time last year, you can go up to ${a.buffer} over your limit without penalty, but that part can’t be deducted until new room covers it. Beyond that, the excess is taxed at ${a.penalty} a month until you withdraw it or new room absorbs it.</p>` },
+    { q: `Does a ${a.big.k10} RRSP contribution save twice what ${a.big.k5} does?`, a: `<p>Only when both stay inside one tax bracket. On a ${a.big.salary} salary in Ontario, the estimated tax saving (not a refund amount) is about ${a.big.on5} for ${a.big.k5} and about ${a.big.on10} for ${a.big.k10}: the second ${a.big.k5} comes off income taxed at a lower rate. <a href="${a.L('/blog/rrsp-tax-refund/')}#drop">See it worked out slice by slice</a>.</p>` },
     { q: 'Should I use an RRSP or a TFSA?', a: '<p>If your marginal rate today is higher than you expect in retirement, the RRSP usually wins: you deduct at a high rate and withdraw at a lower one. If your rate is low now, a TFSA is often better, and you can save RRSP room for higher-income years.</p>' },
   ],
   /** Where to go next, beside the questions. */

@@ -2,7 +2,7 @@
 // guides (src/components/BracketsGuide.astro and the two guide pages): their figures, computed once from the
 // tax engine, and their words in the page's language (src/copy/province.*.ts, src/copy/brackets.*.ts).
 // No figure is typed into the copy: every rate, threshold and amount the pages state is read here.
-import { calculateTax, deductionSavings, marginalRate, statutoryRates, PROVINCES, type Province } from './tax/engine';
+import { calculateTax, combinedBrackets, deductionSavings, marginalRate, statutoryRates, PROVINCES, type Province } from './tax/engine';
 import { BRACKETS } from './tax/brackets';
 import { PARAMS, ONTARIO_LIFT, QUEBEC_WORKER_RATE, YEARS, type Year } from './tax/params';
 import { link, type Lang } from './i18n';
@@ -255,6 +255,28 @@ export function pageFigures(code: Province) {
 }
 
 /** Everything a province page says, in a language: the template only places it. */
+/** A rate to four decimals at most, trailing zeros dropped ("17.1175%", "11.69%"): a combined Quebec rate is exact. */
+const rate4 = (lang: Lang, n: number) => { const s = String(+(n * 100).toFixed(4)); return lang === 'fr' ? `${s.replace('.', ',')}${NBSP}%` : `${s}%`; };
+
+/** Quebec's page: the federal and Quebec bracket rates side by side, on the published thresholds (no deduction for
+ *  workers: a guide table shows the law's lines; the note says how far that deduction moves them for an employee). */
+function quebecCombined(lang: Lang, x: PageArgs) {
+  const t = (lang === 'fr' ? provinceFr : provinceEn);
+  const n = num(lang);
+  const P = PARAMS[YEAR];
+  return {
+    h: t.combined.h(x),
+    intro: t.combined.intro(x, n.rate(P.federal.quebecAbatement)),
+    caption: t.combined.caption(x),
+    th: { income: t.combined.income, fed: t.combined.fed, prov: t.combined.prov, total: t.combined.total },
+    rows: combinedBrackets(YEAR, 'QC', 0).map((b) => ({
+      range: b.upper === Infinity ? t.over(n.money(b.lower)) : t.range(n.money(b.lower), n.money(b.upper)),
+      fed: rate4(lang, b.federal), prov: rate4(lang, b.provincial), total: rate4(lang, b.combined),
+    })),
+    note: t.combined.note(x, { rate: n.rate(QUEBEC_WORKER_RATE), max: n.money(P.quebecWorkerDeductionMax) }),
+  };
+}
+
 /** The salary the calculator on a province page opens with, and answers in the page's HTML (TS-01). */
 export const CALC_INCOME = 60000;
 
@@ -285,6 +307,7 @@ export function provinceView(lang: Lang, code: Province) {
     h1: t.h1(x),
     lede: t.lede(x),
     answer: t.answer(x, { amount: CALC_INCOME, income: F.money(CALC_INCOME), tax: F.money(ex.taxBefore), marginal: F.pct(ex.mBefore, 1), year: YEAR }),
+    combined: code === 'QC' ? quebecCombined(lang, x) : null,
     calcIncome: CALC_INCOME,
     crumbs: [{ href: link(lang, '/'), label: chromeCopy(lang).article.home }, { label: x.name }],
     rates: { h: t.rates.h(x), source: t.rates.source(x), income: t.rates.income, rate: t.rates.rate, rows },

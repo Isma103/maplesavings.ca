@@ -8,8 +8,8 @@
 // this file): the language comes from the URL, the words from src/copy/rrsp-tax-refund.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
-import { DEADLINES, PARAMS } from '../../lib/tax/params';
-import { calculateTax, deductionSavings, marginalRate, PROVINCES, type Province } from '../../lib/tax/engine';
+import { DEADLINES, ONTARIO_LIFT, PARAMS } from '../../lib/tax/params';
+import { calculateTax, deductionSavings, marginalRate, savingsBreakdown, PROVINCES, type Province } from '../../lib/tax/engine';
 import { estimateRefund, type RefundInput } from '../../lib/tax/refund';
 import { BRACKETS } from '../../lib/tax/brackets';
 import { dayAfter, pick, sixtiethDay, type DatedText } from '../../lib/dated';
@@ -42,7 +42,8 @@ const cols: { p: 'ON' | 'QC' | 'BC' | 'AB'; label: string }[] = (['ON', 'QC', 'B
 const rows = incomes.map((income) => ({ income, cells: cols.map((c) => saved(c.p, income)) }));
 // Table 2: every province at $60,000
 const AT = 60000;
-const all = PROVINCES.map((p) => ({ p, name: provinceName(lang, p), rate: marginalRate(job(p, AT), 1000), saved: saved(p, AT) }))
+const BIG = 10000;
+const all = PROVINCES.map((p) => ({ p, name: provinceName(lang, p), rate: marginalRate(job(p, AT), 1000), saved: saved(p, AT), saved10: saved(p, AT, BIG) }))
   .sort((a, b) => a.name.localeCompare(b.name, lang === 'fr' ? 'fr-CA' : undefined));
 const low60 = Math.min(...all.map((r) => r.saved));
 const high60 = Math.max(...all.map((r) => r.saved));
@@ -69,6 +70,16 @@ const ohpStep = hp(0) - hp(AMOUNT);
 const abatement = PARAMS[Y].federal.quebecAbatement;
 // FAQ: $1,000 at $60,000 in Ontario
 const on60k1 = saved('ON', 60000, 1000);
+// Why $10,000 doesn't save twice $5,000: the slices it removes at $60,000 in Ontario, each rounded once, and what the
+// brackets alone don't explain (Ontario's LIFT credit, which begins as net income falls below threshold + max / rate)
+const dropB = savingsBreakdown(job('ON', 60000), BIG);
+const dropTotal = Math.round(dropB.total);
+const dropRows = dropB.slices.map((s) => ({ range: t.body.dropRange(money(s.upper), money(s.lower)), amount: money(s.amount), rate: pct(s.combined), saved: Math.round(s.saved) }));
+const dropOther = dropTotal - dropRows.reduce((sum, r) => sum + r.saved, 0);
+const liftEnds = ONTARIO_LIFT.threshold + ONTARIO_LIFT.max / ONTARIO_LIFT.reduction;
+// The line names Ontario's LIFT credit: fail the build if what the brackets leave out is ever something else
+const liftGain = calculateTax({ ...job('ON', 60000), deductions: BIG }).provincial.reduction - calculateTax(job('ON', 60000)).provincial.reduction;
+if (Math.abs(dropOther - liftGain) > 1.5) throw new Error(`rrsp-tax-refund: the slice example's last line is no longer only the LIFT credit (${dropOther} vs ${liftGain}); reword body.dropOther`);
 
 // Tax saved against the refund, with the same estimator as /tax-refund/ and its opening example
 const WITHHELD = 14000;
@@ -97,6 +108,8 @@ const x = {
   abatement: pct(abatement),
   withheld: money(WITHHELD), owed0: money(owed0), owed1: money(owed1), refund0: money(refund0), refund1: money(refund1), diff: to10(owed0 - owed1),
   k1: money(1000), on60k1: money(on60k1),
+  k10: money(BIG),
+  drop: { after: money(dropB.after), total: money(dropTotal), double: money(2 * Math.round(on60)), liftEnds: money(liftEnds) },
 };
 const deadlineLine: DatedText[] = [
   { until: due.date, text: t.deadline.before(x) },
@@ -134,8 +147,8 @@ const b = t.body;
   <p set:html={b.every} />
   <div class="table-wrap" tabindex="0" role="region" aria-label={b.everyLabel(x)}>
     <table class="table-compact">
-      <thead><tr><th scope="col">{b.province}</th><th scope="col" class="r">{b.marginal}</th><th scope="col" class="r">{b.savedOn(x)}</th></tr></thead>
-      <tbody>{all.map((r) => <tr><td>{r.name}</td><td class="r">{pct2(r.rate)}</td><td class="r">{money(r.saved)}</td></tr>)}</tbody>
+      <thead><tr><th scope="col">{b.province}</th><th scope="col" class="r">{b.marginal}</th><th scope="col" class="r">{b.savedOn(x)}</th><th scope="col" class="r">{b.savedOn10(x)}</th></tr></thead>
+      <tbody>{all.map((r) => <tr><td>{r.name}</td><td class="r">{pct2(r.rate)}</td><td class="r">{money(r.saved)}</td><td class="r">{money(r.saved10)}</td></tr>)}</tbody>
     </table>
   </div>
   <p class="small muted" set:html={b.same} />
@@ -147,6 +160,21 @@ const b = t.body;
   <p set:html={b.low(x) + (on30noOntarioTax ? b.low30(x) : '')} />
   <p set:html={b.premium(x)} />
   <p set:html={b.quebec(x)} />
+
+  <h2 id="drop">{b.dropH(x)}</h2>
+  <p set:html={b.drop(x)} />
+  <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.dropLabel(x)} data-drop>
+    <table class="table-compact">
+      <thead><tr><th scope="col">{b.dropSlice}</th><th scope="col" class="r">{b.dropDollars}</th><th scope="col" class="r">{b.dropRate}</th><th scope="col" class="r">{b.dropSaved}</th></tr></thead>
+      <tbody>
+        {dropRows.map((r) => <tr><td>{r.range}</td><td class="r">{r.amount}</td><td class="r">{r.rate}</td><td class="r">{money(r.saved)}</td></tr>)}
+        {dropOther !== 0 && <tr><td colspan="3">{b.dropOther(x)}</td><td class="r">{money(dropOther)}</td></tr>}
+        <tr><th scope="row" colspan="3">{b.dropTotal}</th><td class="r"><strong>{money(dropTotal)}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">{b.dropNote}</p>
+  <p set:html={b.dropAfter(x)} />
 
   <h2>{b.refundH}</h2>
   <p set:html={b.refund(x)} />

@@ -143,7 +143,8 @@ export const fr: Copy = {
   h1: (x) => `Calculateur d’impôt ${dans(x)}`,
   lede: (x) => `Votre impôt sur le revenu de ${x.year} ${dans(x)}, et l’impôt sur le prochain dollar que vous gagnerez.`,
   answer: (x, e) => `Par exemple, pour un salaire de ${e.income}, l’impôt sur le revenu de ${e.year} ${dans(x)} est d’environ ${e.tax}, et le prochain dollar gagné est imposé à ${e.marginal}.`,
-  range: (from, to) => `${from} à ${to}`,
+  // « à » reste avec le montant qui suit : une colonne étroite ne le laisse jamais seul sur sa ligne
+  range: (from, to) => `${from} à${NBSP}${to}`,
   over: (from) => `Plus de ${from}`,
   rates: {
     h: (x) => `Taux d’imposition ${de(x)} pour ${x.year}`,
@@ -155,6 +156,19 @@ export const fr: Copy = {
     },
     income: 'Revenu imposable',
     rate: 'Taux',
+  },
+  combined: {
+    h: (x) => `Taux fédéral et québécois combinés, ${x.year}`,
+    intro: (_x, abatement) => `Le taux sur chaque dollar de plus de revenu imposable, fédéral et Québec ensemble. Les taux fédéraux sont ceux qui restent après l’abattement du Québec remboursable de ${abatement}, qui réduit l’impôt fédéral de base des résidents du Québec (ligne 44000 de la déclaration fédérale).`,
+    caption: (x) => `Taux d’imposition marginaux combinés, fédéral et Québec, ${x.year}`,
+    income: 'Revenu imposable',
+    fed: 'Fédéral',
+    prov: 'Québec',
+    total: 'Combiné',
+    note: (x, w) => [
+      `Taux des paliers sur le revenu imposable, avant les crédits. Le Québec impose le revenu après la déduction pour travailleurs (${w.rate} du revenu de travail, jusqu’à ${w.max} en ${x.year}) : pour un salarié, chaque palier québécois commence donc jusqu’à ${w.max} plus haut. Sources : `,
+      { href: x.src.craYear, text: `les taux ${x.year} de l’ARC` }, ' et ', { href: x.src.rq, text: 'Revenu Québec, taux d’imposition' }, '.',
+    ],
   },
   byIncome: {
     h: 'Impôt et taux marginal selon le revenu',

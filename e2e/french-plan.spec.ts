@@ -184,8 +184,17 @@ for (const [path, field, chip, lands] of [['/fr/calculateur-reer/', '#c-income',
       // Nothing in the bar is cut off
       const clipped = await bar.evaluate((el) => [...el.querySelectorAll<HTMLElement>('*')].filter((c) => c.scrollWidth > c.clientWidth + 1 && getComputedStyle(c).overflow !== 'visible').map((c) => c.textContent));
       expect(clipped, `${width}px`).toEqual([]);
-      await bar.click();
-      await expect(page.locator(lands).first()).toBeFocused();
+      // A tap where the bar is. (locator.click() first "scrolls it into view": WebKit then scrolls the page under a
+      // fixed bar, the answer comes on screen and the bar rightly leaves before the click lands.) The bar follows
+      // IntersectionObserver callbacks, which a loaded machine delivers late, so the answer is put back below the
+      // screen before each try.
+      await expect(async () => {
+        await page.locator('.tool-out').first().evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - window.innerHeight + 20));
+        await expect(bar).toBeVisible({ timeout: 2000 });
+        const at = (await bar.boundingBox())!;
+        await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+        await expect(page.locator(lands).first()).toBeFocused({ timeout: 2000 });
+      }).toPass({ timeout: 15000 });
       await expect(bar).toBeHidden();
     }
   });

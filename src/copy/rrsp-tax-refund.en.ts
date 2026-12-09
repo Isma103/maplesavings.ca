@@ -56,6 +56,11 @@ export interface RrspRefundArgs {
   /** FAQ: $1,000, and what it saves at $60,000 in Ontario. */
   k1: string;
   on60k1: string;
+  /** The larger deposit of the last column and of "drop a bracket" ($10,000). */
+  k10: string;
+  /** Ontario at $60,000 with the larger deposit (src/lib/tax/engine.ts, savingsBreakdown): taxable income after it,
+   *  what it saves, twice the smaller deposit's saving, and the net income below which Ontario's LIFT credit begins. */
+  drop: { after: string; total: string; double: string; liftEnds: string };
 }
 type X = RrspRefundArgs;
 
@@ -94,7 +99,20 @@ export const en = {
     province: 'Province or territory',
     marginal: 'Marginal rate',
     savedOn: (x: X) => `Saved on ${x.amount}`,
+    savedOn10: (x: X) => `Saved on ${x.k10}`,
     same: 'Same assumptions as the table above.',
+    dropH: (x: X) => `Why ${x.k10} doesn’t save twice what ${x.amount} does`,
+    drop: (x: X) => `A deposit comes off the top of your taxable income, the dollars taxed at your highest rate. Once it reaches a bracket line, each dollar below the line saves at the lower rate. On a ${x.s60} salary in Ontario, taxable income is about ${x.net60} (part of what you pay into the CPP is deducted first). A ${x.k10} deposit brings it down to ${x.drop.after}, across two bracket lines:`,
+    dropLabel: (x: X) => `Tax saved by a ${x.k10} RRSP deposit on a ${x.s60} salary in Ontario, slice by slice`,
+    dropSlice: 'Taxable income removed',
+    dropDollars: 'Amount',
+    dropRate: 'Combined rate',
+    dropSaved: 'Tax saved',
+    dropRange: (from: string, to: string) => `${from} down to ${to}`,
+    dropOther: (x: X) => `Ontario’s low-income credit (LIFT), which begins below ${x.drop.liftEnds} of net income`,
+    dropTotal: 'Total tax saved',
+    dropAfter: (x: X) => `So ${x.amount} saves ${x.on60}, and ${x.k10} saves ${x.drop.total} rather than ${x.drop.double}: the second ${x.amount} sits lower in your income, where each dollar is taxed less. The <a href="${x.L('/rrsp-calculator/')}">RRSP calculator</a> works this out slice by slice for your own salary.`,
+    dropNote: 'Combined rate: federal plus Ontario bracket rates. Each line is rounded to the dollar so the lines add up to the total.',
     nextStep: { title: 'No RRSP yet?', button: 'Open an RRSP at Wealthsimple', text: 'The account has to be open before a deposit can count. In a self-directed RRSP you can keep the money as cash until you’re ready to invest: the deduction is the same either way.' },
     whyH: 'Why your number can be smaller or bigger',
     bracket: (x: X) => `<strong>A bracket line.</strong> In Ontario, the marginal rate at ${x.s60} is ${x.on60rate}, but a ${x.amount} deposit saves ${x.on60}, about ${x.on60pct}. Part of what you pay into the CPP is deducted from your income, so your taxable income starts at about ${x.net60}. The deposit brings it down to ${x.net60after}, and most of those dollars sit below the federal line at ${x.fedLine}, where the federal rate is ${x.fedLow} instead of ${x.fedHigh}.`,

@@ -71,6 +71,20 @@ const lede = '\n    ' + v.lede + ' ';
       <h2>{v.specific.h}</h2>
       <p>{v.specific.intro}</p>
       <ul class="notes">{v.specific.notes.map((n) => <li>{n}</li>)}</ul>
+      {v.combined && (
+        <Fragment>
+          <h3 class="spec-h">{v.combined.h}</h3>
+          <p class="small muted">{v.combined.intro}</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="combined-cap" data-combined>
+            <table class="table-compact combined">
+              <caption id="combined-cap" class="visually-hidden">{v.combined.caption}</caption>
+              <thead><tr><th scope="col">{v.combined.th.income}</th><th scope="col" class="r">{v.combined.th.fed}</th><th scope="col" class="r">{v.combined.th.prov}</th><th scope="col" class="r">{v.combined.th.total}</th></tr></thead>
+              <tbody>{v.combined.rows.map((r) => <tr><td>{r.range}</td><td class="r">{r.fed}</td><td class="r">{r.prov}</td><td class="r"><b>{r.total}</b></td></tr>)}</tbody>
+            </table>
+          </div>
+          <p class="small muted">{v.combined.note.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
+        </Fragment>
+      )}
       <h3 class="spec-h">{v.example.h}</h3>
       <p class="small muted">{v.example.intro}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label={v.example.h}>
@@ -109,7 +123,9 @@ const lede = '\n    ' + v.lede + ' ';
   .notes li { padding: var(--s3) 0; border-top: 1px solid var(--line); color: var(--ink-2); }
   .spec-h { margin-top: var(--s6); font-size: var(--fs-lg); }
   /* Labels and headers wrap, so the tables fit a phone instead of hiding their last column */
-  .example :is(th, td):first-child, .by-income th { white-space: normal; }
+  .example :is(th, td):first-child, .by-income th, .combined :is(th, td):first-child, .combined th { white-space: normal; }
+  /* Quebec's four columns fit a 390px phone in both languages, the combined rate on screen */
+  @media (max-width: 600px) { .table-wrap table.combined :is(th, td) { padding-inline: 0.3rem; } }
   .others-h { font-size: var(--fs-xl); margin-bottom: var(--s4); }
   .others-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
   .others-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1.5px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); background: var(--card); transition: border-color 140ms var(--ease), transform 140ms var(--ease-out); }

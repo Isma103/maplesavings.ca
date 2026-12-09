@@ -272,6 +272,29 @@ export function combinedBrackets(year: Year, province: Province, quebecDeduction
 }
 
 /**
+ * A deduction's saving taken apart for a worked example: the slices of taxable income it removes, each at its
+ * combined bracket rate (the same bands as combinedBrackets, Quebec's moved by the person's deduction for workers
+ * on their employment income, as the calculators' chart does), and what the brackets alone don't explain (credits
+ * and premiums that change with income, such as Ontario's health premium). `total` is deductionSavings().
+ */
+export function savingsBreakdown(input: TaxInput, amount: number) {
+  const { year, province } = input;
+  const top = calculateTax(input).taxableIncome;
+  const bottom = Math.max(0, top - amount);
+  const qcDed = province === 'QC' ? quebecWorkerDeduction(year, input.employmentIncome ?? 0) : 0;
+  const slices = combinedBrackets(year, province, qcDed)
+    .filter((b) => b.upper > bottom && b.lower < top)
+    .map((b) => {
+      const lower = Math.max(b.lower, bottom), upper = Math.min(b.upper, top);
+      return { lower, upper, amount: upper - lower, federal: b.federal, provincial: b.provincial, combined: b.combined, saved: (upper - lower) * b.combined };
+    })
+    .reverse(); // from the top of taxable income down, the order a deduction removes it
+  const total = deductionSavings(input, amount);
+  const brackets = slices.reduce((s, x) => s + x.saved, 0);
+  return { taxable: top, after: bottom, slices, brackets, other: total - brackets, total };
+}
+
+/**
  * The low-income tax reductions the engine leaves out (Ontario, BC and PEI are modelled; /methodology/), with the
  * net income below which each can still apply to a single person. From the CRA's 2025 provincial forms (read
  * 2026-12-08): reduction less a share of net income over a base amount.

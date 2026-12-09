@@ -3,7 +3,11 @@
 // 2026-12-02), and the cases the refund guide explains in words, so a change to the engine that
 // would make the guides' sentences wrong fails here first.
 import { describe, expect, it } from 'vitest';
-import { deductionSavings, type Province } from '../src/lib/tax/engine';
+import { deductionSavings, quebecWorkerDeduction, savingsBreakdown, type Province } from '../src/lib/tax/engine';
+import { formatter } from '../src/lib/i18n/format';
+import { link } from '../src/lib/i18n';
+import { en as refundEn } from '../src/copy/rrsp-tax-refund.en';
+import { fr as refundFr } from '../src/copy/rrsp-tax-refund.fr';
 import { DEADLINES } from '../src/lib/tax/params';
 import { sixtiethDay } from '../src/lib/dated';
 import { estimateRefund, type RefundInput } from '../src/lib/tax/refund';
@@ -66,5 +70,71 @@ describe('v6 tax review: hand-checked figures', () => {
   it('the growth calculator link for the HalfTheTime video asks about $246 a month', () => {
     const r = solve('contributeamount', { startingAmount: 0, contributionAmount: 0, contributionFreq: 'monthly', contributionTiming: 'end', annualRate: 0.05, compoundFreq: 'annually', years: 20, targetAmount: 100000 });
     expect(r.achievable && r.solvedValue).toBeCloseTo(246.42, 1);
+  });
+});
+
+describe('RRSP refund guide: why $10,000 does not save twice $5,000 (savingsBreakdown, search wave 1)', () => {
+  const on = (amount: number) => savingsBreakdown({ year: 2026, province: 'ON', employmentIncome: 60000 }, amount);
+  it('Ontario, $60,000: $10,000 crosses the federal line at $58,523 and Ontario’s at $53,891', () => {
+    const b = on(10000);
+    // $60,000 less the enhanced CPP deduction ($565) is $59,435 of taxable income; $10,000 brings it to $49,435
+    expect(b.taxable).toBeCloseTo(59435, 2);
+    expect(b.after).toBeCloseTo(49435, 2);
+    expect(b.slices.map((s) => [s.lower, s.upper])).toEqual([[58523, 59435], [53891, 58523], [49435, 53891]]);
+    // 20.5% + 9.15%, 14% + 9.15%, 14% + 5.05%
+    expect(b.slices.map((s) => +(s.combined * 100).toFixed(4))).toEqual([29.65, 23.15, 19.05]);
+    expect(b.slices.reduce((t, s) => t + s.amount, 0)).toBeCloseTo(10000, 6);
+    // Ontario's LIFT credit: $875 less 5% of net income over $32,500 = $28.25 at $49,435
+    expect(b.other).toBeCloseTo(28.25, 1); // the total is to the cent (deductionSavings)
+    expect(b.brackets + b.other).toBeCloseTo(b.total, 6);
+    expect(b.total).toBeCloseTo(2219.84, 2);
+    expect(Math.round(b.total)).toBeLessThan(2 * Math.round(saved('ON', 60000)));
+  });
+  it('a deposit inside one bracket is one slice at the marginal bracket rate, with nothing left over', () => {
+    const b = savingsBreakdown({ year: 2026, province: 'ON', employmentIncome: 90000 }, 10000);
+    expect(b.slices).toHaveLength(1);
+    expect(b.total).toBeCloseTo(2965, 2);
+    expect(b.other).toBeCloseTo(0, 2);
+  });
+  it('Quebec: the Quebec line moves up by the deduction for workers, as on the calculators’ chart', () => {
+    const b = savingsBreakdown({ year: 2026, province: 'QC', employmentIncome: 60000 }, 10000);
+    expect(b.slices.map((s) => s.lower)).toEqual([58523, 54345 + quebecWorkerDeduction(2026, 60000), 49435]);
+    // Federal rates after the 16.5% abatement: 20.5% × 0.835 + 19% and 14% × 0.835 + 19% / 14%
+    expect(b.slices.map((s) => +(s.combined * 100).toFixed(4))).toEqual([36.1175, 30.69, 25.69]);
+    expect(b.other).toBeCloseTo(0, 2);
+  });
+  it('the guide’s sentences state those figures, in both languages', () => {
+    const args = (F: ReturnType<typeof formatter>, L: (to: string) => string) => ({
+      L, amount: F.money(5000), k10: F.money(10000), on60: F.money(1217), s60: F.money(60000), net60: F.money(59435),
+      drop: { after: F.money(49435), total: F.money(2220), double: F.money(2434), liftEnds: F.money(50000) },
+    }) as unknown as Parameters<typeof refundEn.body.dropAfter>[0];
+    const e = args(formatter('en'), (to) => link('en', to));
+    expect(refundEn.body.dropAfter(e)).toBe('So $5,000 saves $1,217, and $10,000 saves $2,220 rather than $2,434: the second $5,000 sits lower in your income, where each dollar is taxed less. The <a href="/rrsp-calculator/">RRSP calculator</a> works this out slice by slice for your own salary.');
+    expect(refundEn.body.dropOther(e)).toBe('Ontario’s low-income credit (LIFT), which begins below $50,000 of net income');
+    const f = args(formatter('fr'), (to) => link('fr', to));
+    expect(refundFr.body.dropAfter(f)).toContain(`10\u00a0000\u00a0$ font économiser 2\u00a0220\u00a0$ plutôt que 2\u00a0434\u00a0$`);
+    expect(refundFr.body.dropAfter(f)).toContain('href="/fr/calculateur-reer/"');
+  });
+});
+
+describe('/rrsp-calculator/: the FAQ on a bigger deposit states the guide’s own figures', () => {
+  it('Ontario, $60,000: $5,000 saves about $1,217 and $10,000 about $2,220, in both languages', async () => {
+    const { en } = await import('../src/copy/rrsp-calculator.en');
+    const { fr } = await import('../src/copy/rrsp-calculator.fr');
+    const on = (amount: number) => Math.round(deductionSavings({ year: DEADLINES.taxYear, province: 'ON', employmentIncome: 60000 }, amount));
+    expect([on(5000), on(10000)]).toEqual([1217, 2220]);
+    expect(on(10000)).toBe(Math.round(savingsBreakdown({ year: DEADLINES.taxYear, province: 'ON', employmentIncome: 60000 }, 10000).total));
+    const args = (lang: 'en' | 'fr') => {
+      const F = formatter(lang);
+      return { L: (to: string) => link(lang, to), big: { k5: F.money(5000), k10: F.money(10000), salary: F.money(60000), on5: F.money(on(5000)), on10: F.money(on(10000)) } } as unknown as Parameters<typeof en.faq>[0];
+    };
+    const qa = (faq: { q: string; a: string }[]) => faq.find((x) => x.a.includes('#drop'))!;
+    const e = qa(en.faq(args('en')));
+    expect(e.q).toBe('Does a $10,000 RRSP contribution save twice what $5,000 does?');
+    expect(e.a).toBe('<p>Only when both stay inside one tax bracket. On a $60,000 salary in Ontario, the estimated tax saving (not a refund amount) is about $1,217 for $5,000 and about $2,220 for $10,000: the second $5,000 comes off income taxed at a lower rate. <a href="/blog/rrsp-tax-refund/#drop">See it worked out slice by slice</a>.</p>');
+    const f = qa(fr.faq(args('fr')));
+    expect(f.q).toBe('Une cotisation REER de 10\u00a0000\u00a0$ fait-elle économiser deux fois plus que 5\u00a0000\u00a0$\u00a0?');
+    expect(f.a).toContain('d’environ 1\u00a0217\u00a0$ pour 5\u00a0000\u00a0$ et d’environ 2\u00a0220\u00a0$ pour 10\u00a0000\u00a0$');
+    expect(f.a).toContain(`href="${link('fr', '/blog/rrsp-tax-refund/')}#drop"`);
   });
 });

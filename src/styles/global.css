@@ -345,6 +345,8 @@ h1 em, h2 em { font-style: normal; color: var(--maple); }
 @media (max-width: 600px) {
   .prose .table-wrap :is(th, td) { min-width: 6rem; padding: 0.7rem 0.65rem; }
   .prose .table-wrap th { letter-spacing: 0.03em; }
+  /* A worked sum whose last column is the answer: narrower cells, so that column is on screen at 390px */
+  .prose .table-wrap.fit :is(th, td) { min-width: 0; padding-inline: 0.4rem; }
 }
 
 /* Mobile results bar (see src/scripts/peek.ts) */
