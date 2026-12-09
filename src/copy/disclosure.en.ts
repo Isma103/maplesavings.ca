@@ -28,6 +28,10 @@ export interface DisclosureArgs {
   feesUrl: string;
   feesUrlFr: string;
   feesCheckedOn: string;
+  /** The self-directed fee schedule (the currency fee's source), in each language, and the day it was read. */
+  tradeFeesUrl: string;
+  tradeFeesUrlFr: string;
+  tradeFeesCheckedOn: string;
 }
 type X = DisclosureArgs;
 const out = (href: string, text: string) => `<a href="${href}" rel="noopener noreferrer" target="_blank">${text}</a>`;
@@ -50,7 +54,7 @@ export const en = {
     // the Registered Savings Account is excluded, only left it off the list: say no more than that (as src/copy/site.en.ts).
     accounts: 'Self-directed, managed investing, crypto and chequing are the four account types Wealthsimple’s terms list. Its Registered Savings Account, the cash-only option for an RRSP, TFSA or FHSA, isn’t on that list.',
     transfer: (x: X) => `If you move an existing RRSP, TFSA or FHSA from another bank or broker, that institution may charge a transfer-out fee. Wealthsimple reimburses it only when a single account transfer is ${x.F.money(x.transferFeeRefundMin)} or more.`,
-    fees: (x: X) => `Opening an account is free. Managed portfolios charge a yearly management fee of ${x.F.pct(x.managedFeeMin)} to ${x.F.pct(x.managedFeeMax)} of the balance, depending on your Wealthsimple client status, plus the funds’ own costs (see ${out(x.feesUrl, 'Wealthsimple’s fee schedule')}, checked ${x.F.longDate(x.feesCheckedOn)}). In a self-directed account, buying US-listed shares from a Canadian-dollar account costs a ${x.F.pct(x.usTradeFxFee)} currency conversion fee.`,
+    fees: (x: X) => `Opening an account is free. Managed portfolios charge a yearly management fee of ${x.F.pct(x.managedFeeMin)} to ${x.F.pct(x.managedFeeMax)} of the balance, depending on your Wealthsimple client status, plus the funds’ own costs (see ${out(x.feesUrl, 'Wealthsimple’s fee schedule')}, checked ${x.F.longDate(x.feesCheckedOn)}). In a self-directed account, buying US-listed shares from a Canadian-dollar account costs a ${x.F.pct(x.usTradeFxFee)} currency conversion fee (see ${out(x.tradeFeesUrl, 'Wealthsimple’s self-directed fee schedule')}, checked ${x.F.longDate(x.tradeFeesCheckedOn)}).`,
     person: (x: X) => `Under those terms the referrer is a person, not a company. MapleSavings is run by one person, Ismail (see <a href="${x.L('/about/')}">About</a>), who receives the referrer’s bonus. Wealthsimple shows a new client the name of the person who referred them and, in the same way, shows the referrer the first name of each person who signs up through the link or code (see the <a href="${x.L('/privacy/')}">privacy policy</a>).`,
     tax: 'Wealthsimple’s terms also say that a bonus like this has tax implications in most cases and that Wealthsimple issues no tax slip for a bonus paid to a non-registered account, so any reporting is up to you.',
     change: (x: X) => `Wealthsimple can change or end the offer at any time. Its own terms always apply: ${out(x.termsUrl, 'Wealthsimple Referral Bonus Promotion terms')}.`,

@@ -166,6 +166,22 @@ describe('parseMoney', () => {
     expect(parseMoney('9 999 999 999', 'fr')).toBe(1_000_000_000);
   });
 
+  it('reads points that group digits the European way (CODE-06)', () => {
+    expect(parseMoney('1.234,56', 'fr')).toBe(1234.56);
+    expect(parseMoney('1.234.567', 'fr')).toBe(1234567);
+    expect(parseMoney('60.000', 'fr')).toBe(60000);
+    expect(parseMoney('60.000 $', 'fr')).toBe(60000);
+    expect(parseMoney('1.234.567,5', 'fr')).toBe(1234567.5);
+    // A point that is not followed by exactly three digits stays a decimal mark
+    expect(parseMoney('1.5', 'fr')).toBe(1.5);
+    expect(parseMoney('12.50', 'fr')).toBe(12.5);
+    expect(parseMoney('60.0005', 'fr')).toBe(60.0005);
+    expect(parseMoney('0.500', 'fr')).toBe(0.5);
+    // English is unchanged: the point is always a decimal mark there
+    expect(parseMoney('60.000')).toBe(60);
+    expect(parseMoney('1.234')).toBe(1.234);
+  });
+
   it('reads English typing as it always has', () => {
     expect(parseMoney('60,000')).toBe(60000);
     expect(parseMoney('60k')).toBe(60000);

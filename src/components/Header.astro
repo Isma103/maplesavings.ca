@@ -52,7 +52,7 @@ const switchHref = alternate(path)?.href ?? link(other, '/');
     </nav>
     <a class="btn header-cta" href={link(lang, '/#plan')}>{t.cta}</a>
     <a class="lang-switch" href={switchHref} lang={other} hreflang={HTML_LANG[other]} aria-label={`${t.switchTo.code}, ${t.switchTo.name}`} data-lang-switch>{t.switchTo.code}</a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-open={menu.open} data-close={menu.close}>
       <span class="visually-hidden">{menu.open}</span>
       <span class="bars" aria-hidden="true"><span></span><span></span></span>
     </button>
@@ -82,9 +82,6 @@ const switchHref = alternate(path)?.href ?? link(other, '/');
 </header>
 
 <script>
-  import { en as menuEn } from '../copy/menu.en';
-  import { fr as menuFr } from '../copy/menu.fr';
-  const menuLabel = document.documentElement.lang.startsWith('fr') ? menuFr : menuEn;
   const header = document.querySelector<HTMLElement>('.site-header');
   // Mobile full-screen menu
   const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
@@ -92,7 +89,8 @@ const switchHref = alternate(path)?.href ?? link(other, '/');
   if (btn && menu) {
     const set = (open: boolean) => {
       btn.setAttribute('aria-expanded', String(open));
-      btn.querySelector('.visually-hidden')!.textContent = open ? menuLabel.close : menuLabel.open;
+      // Both labels are the page's own, in its language (data-open, data-close): the script holds no words
+      btn.querySelector('.visually-hidden')!.textContent = (open ? btn.dataset.close : btn.dataset.open) ?? '';
       menu.hidden = !open;
       document.documentElement.classList.toggle('menu-open', open);
       // While the menu covers the page, the page behind it is out of reach of the keyboard and screen readers too

@@ -123,18 +123,20 @@ const zero = F.money(0);
   import { calculateTax, marginalRate, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
   import { PARAMS } from '../lib/tax/params';
   import { bindMoney, fmt$, fmtPct, tweenMoney } from '../scripts/format';
-  import { mountPeek } from '../scripts/peek';
+  import { mountPeek, peekWordsFr } from '../scripts/peek';
   import { resultShown } from '../scripts/funnel';
   import { guessProvince, readProfile, writeProfile } from '../lib/profile';
-  import { filledNote } from '../scripts/you-note';
+  import { filledNote, noteWordsFr } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
-  import { pageLang, pickLang } from '../lib/i18n';
   import { lowIncomeLeftOut } from '../lib/low-income-note';
-  import { enScript } from '../copy/take-home-pay.en';
-  import { frScript } from '../copy/take-home-pay.fr';
-  // The words this script writes, in the page's language (<html lang>)
-  const t = pickLang(pageLang(), enScript, frScript);
+  import { startWithWords } from '../scripts/lazy-words';
+  import { enScript, type ScriptCopy } from '../copy/take-home-pay.en';
   const root = document.querySelector<HTMLElement>('[data-thp]')!;
+  // The words this script writes, in the page's language (<html lang>): English comes with the script, a French
+  // page fetches its own (src/scripts/lazy-words.ts)
+  void startWithWords(root, enScript,
+    () => Promise.all([import('../copy/take-home-pay.fr'), peekWordsFr(), noteWordsFr()]).then(([{ frScript }]) => frScript), init);
+  function init(t: ScriptCopy) {
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-t="${k}"]`).forEach((e) => (e.textContent = v));
   const prov = q<HTMLSelectElement>('#t-province');
@@ -206,6 +208,7 @@ const zero = F.money(0);
   }
   render();
   ready = true;
+  }
 </script>
 
 <style>

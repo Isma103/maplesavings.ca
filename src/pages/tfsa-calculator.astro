@@ -156,12 +156,13 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
   import { readProfile, writeProfile } from '../lib/profile';
   import { recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
-  import { pageLang, pickLang } from '../lib/i18n';
-  import { en } from '../copy/tfsa-script.en';
-  import { fr } from '../copy/tfsa-script.fr';
-  // The words, in the page's language (<html lang>); the figures go through fmt$ in the same language
-  const t = pickLang(pageLang(), en, fr);
+  import { startWithWords } from '../scripts/lazy-words';
+  import { en, type Copy } from '../copy/tfsa-script.en';
   const root = document.querySelector<HTMLElement>('[data-tfsa]')!;
+  // The words, in the page's language (<html lang>); the figures go through fmt$ in the same language.
+  // English comes with the script, a French page fetches its own (src/scripts/lazy-words.ts).
+  void startWithWords(root, en, () => import('../copy/tfsa-script.fr').then((m) => m.fr), init);
+  function init(t: Copy) {
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const out = (k: string) => q(`[data-o="${k}"]`);
   // The page is built for CURRENT_YEAR. From January 1 of the next year until the tax-year update moves
@@ -257,6 +258,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
     if (el instanceof HTMLInputElement && el.id !== 'x-born') el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
   });
   render();
+  }
 </script>
 
 <style>

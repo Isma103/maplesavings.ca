@@ -5,6 +5,7 @@
 // something, in French, with French figures, and the sums the answers show still add up once written in French.
 import { describe, expect, it } from 'vitest';
 import { yearsMonths, solve, type InvestParams, type Mode } from '../src/lib/invest';
+import { fr as durationFr } from '../src/copy/invest-duration.fr';
 import { tfsaRoom, sumLimits, TFSA_LIMITS, TFSA_FIRST_YEAR, TFSA_EXCESS_TAX } from '../src/lib/tfsa';
 import { formatter, parseMoney } from '../src/lib/i18n/format';
 import { en as tfsaEn, type TfsaArgs } from '../src/copy/tfsa.en';
@@ -153,11 +154,11 @@ describe('the marks the pages fill in', () => {
 
 describe('French', () => {
   it('yearsMonths: singular for 0 and 1, "mois" invariable, non-breaking spaces', () => {
-    expect(yearsMonths(0, 'fr')).toBe(`0${NB}mois`);
-    expect(yearsMonths(1, 'fr')).toBe(`1${NB}mois`);
-    expect(yearsMonths(12, 'fr')).toBe(`1${NB}an`);
-    expect(yearsMonths(13, 'fr')).toBe(`1${NB}an et 1${NB}mois`);
-    expect(yearsMonths(26, 'fr')).toBe(`2${NB}ans et 2${NB}mois`);
+    expect(yearsMonths(0, durationFr)).toBe(`0${NB}mois`);
+    expect(yearsMonths(1, durationFr)).toBe(`1${NB}mois`);
+    expect(yearsMonths(12, durationFr)).toBe(`1${NB}an`);
+    expect(yearsMonths(13, durationFr)).toBe(`1${NB}an et 1${NB}mois`);
+    expect(yearsMonths(26, durationFr)).toBe(`2${NB}ans et 2${NB}mois`);
     expect(investScriptFr.balanceAfter(1)).toBe(`Solde après 1${NB}an`);
     expect(investScriptFr.balanceAfter(25)).toBe(`Solde après 25${NB}ans`);
   });

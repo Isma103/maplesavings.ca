@@ -19,6 +19,8 @@ export interface RefundArgs {
   /** The example's pay and tax taken off, in the digits of a money field ("75,000"). */
   examplePay: string;
   exampleWithheld: string;
+  /** The most Quebec's Health Services Fund contribution can be (QC_HEALTH_FUND_MAX), which the estimator leaves out. */
+  healthFundMax: string;
 }
 type X = RefundArgs;
 
@@ -100,7 +102,7 @@ export const en = {
     { q: 'How is my tax refund calculated?', a: '<p>Your refund is the income tax already deducted from your pay or pension (box 22 of your T4 and similar boxes) minus the tax you actually owe for the year. If more was withheld than you owe, you get the difference back; if less, you have a balance owing. Self-employed people owe CPP or QPP on their earnings as well.</p>' },
     { q: `When will I get my ${x.year} refund?`, a: `<p>The CRA usually issues a refund within about two weeks of an electronic return filed with direct deposit, and later for paper returns. The ${x.year} return is due ${x.due}, or ${x.dueSelfEmployed} if you or your spouse are self-employed (any balance owing is still due ${x.dueDay}).</p>` },
     { q: 'Why is my refund smaller than my RRSP saving?', a: `<p>The RRSP lowers the tax you owe. Your refund also depends on how much your employer withheld. If too little was withheld during the year, part of the RRSP saving goes toward covering that shortfall. <a href="${x.L('/blog/rrsp-tax-refund/')}">How much an RRSP deposit saves, by income</a>.</p>` },
-    { q: 'What does this estimator leave out?', a: '<p>Spousal and dependant credits, the GST/HST credit, the Canada workers benefit (which adds to a refund for workers with a low income) and other benefits, the repayment of Old Age Security or EI benefits at higher incomes, most provincial-only credits, foreign tax credits, non-eligible dividends, the alternative minimum tax and QPIP premiums on self-employment income in Quebec. It also leaves out the low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick. Provincial age, pension, disability and medical credits are estimated using the federal amounts. Use it as a close estimate, then confirm with your return.</p>' },
+    { q: 'What does this estimator leave out?', a: '<p>Spousal and dependant credits, the GST/HST credit, the Canada workers benefit (which adds to a refund for workers with a low income) and other benefits, the repayment of Old Age Security or EI benefits at higher incomes, most provincial-only credits, foreign tax credits, non-eligible dividends, the alternative minimum tax and, in Quebec, QPIP premiums on self-employment income and the Health Services Fund contribution on income other than employment income (up to ' + x.healthFundMax + '). It also leaves out the low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick. Provincial age, pension, disability and medical credits are estimated using the federal amounts. Use it as a close estimate, then confirm with your return.</p>' },
   ],
   /** Where to go next, beside the questions. Keys are English paths. */
   more: [

@@ -214,7 +214,7 @@ const notes: Record<Province, NoteFn> = {
     notes: [`Saskatchewan’s top rate of ${n.rate(top(b)[1])} starts above ${n.money(top(b)[0])}.`],
   }),
   YT: ({ bpa, year, brackets: b }, n) => ({
-    intro: `Yukon’s brackets follow the federal thresholds, and its basic personal amount (${n.money(bpa)} for ${year}) phases out at high incomes exactly like the federal one.`,
+    intro: `Yukon’s first four brackets follow the federal thresholds, and its basic personal amount (${n.money(bpa)} for ${year}) phases out at high incomes exactly like the federal one.`,
     // The bracket below the top one, then the top one
     notes: [`Yukon also gives a Canada employment amount credit at ${n.rate(b[0][1])}.`, `Income between ${n.money(b[b.length - 2][0])} and ${n.money(top(b)[0])} is taxed at ${n.rate(b[b.length - 2][1])} in Yukon, and income above ${n.money(top(b)[0])} at ${n.rate(top(b)[1])}.`],
   }),

@@ -8,7 +8,7 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
 import { PROVINCES } from '../lib/tax/engine';
-import { DEADLINES, RATES_CHECKED_ON } from '../lib/tax/params';
+import { DEADLINES, QC_HEALTH_FUND_MAX, RATES_CHECKED_ON } from '../lib/tax/params';
 // With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
 const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en }, { fr }] = await Promise.all([
   import('../lib/chrome'), import('../copy/tax-refund.en'), import('../copy/tax-refund.fr'),
@@ -27,6 +27,7 @@ const x = {
   L, year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON),
   due: F.longDate(DEADLINES.filing.date), dueSelfEmployed: F.longDate(DUE_SELF_EMPLOYED), dueDay: F.monthDay(DEADLINES.filing.date),
   examplePay: F.digits(EXAMPLE.pay), exampleWithheld: F.digits(EXAMPLE.withheld),
+  healthFundMax: F.money(QC_HEALTH_FUND_MAX),
 };
 const money = (id: keyof typeof t.form.fields, ph = '0') => ({ id, label: t.form.fields[id].label, hint: t.form.fields[id].hint, ph });
 // Named after what people recognise on their slips; the hint says what is inside while the fold is closed
@@ -137,21 +138,24 @@ const zero = F.money(0);
   import { PARAMS, DEADLINES, type Year } from '../lib/tax/params';
   import { FHSA_LIMITS } from '../lib/fhsa';
   import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
-  import { mountPeek } from '../scripts/peek';
+  import { mountPeek, peekWordsFr } from '../scripts/peek';
   import { guessProvince, readProfile, writeProfile } from '../lib/profile';
-  import { filledNote } from '../scripts/you-note';
+  import { filledNote, noteWordsFr } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
-  import { pageLang, pickLang } from '../lib/i18n';
+  import type { Lang } from '../lib/i18n';
   import { formatter } from '../lib/i18n/format';
   import { lowIncomeLeftOut } from '../lib/low-income-note';
-  import { enScript } from '../copy/tax-refund.en';
-  import { frScript } from '../copy/tax-refund.fr';
-  // The words this script writes, in the page's language (<html lang>), and the day a balance owing is due
-  const lang = pageLang();
-  const t = pickLang(lang, enScript, frScript);
-  const dueDay = formatter(lang).monthDay(DEADLINES.filing.date);
+  import { startWithWords } from '../scripts/lazy-words';
+  import { enScript, type ScriptCopy } from '../copy/tax-refund.en';
   const root = document.querySelector<HTMLElement>('[data-refund]')!;
+  // The words this script writes, in the page's language (<html lang>): English comes with the script, a French
+  // page fetches its own (src/scripts/lazy-words.ts)
+  void startWithWords(root, enScript,
+    () => Promise.all([import('../copy/tax-refund.fr'), peekWordsFr(), noteWordsFr()]).then(([{ frScript }]) => frScript), init);
+  function init(t: ScriptCopy, lang: Lang) {
+  // The day a balance owing is due
+  const dueDay = formatter(lang).monthDay(DEADLINES.filing.date);
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
   const num = (k: string) => parseMoney(q<HTMLInputElement>(`[data-f="${k}"]`).value);
@@ -261,6 +265,7 @@ const zero = F.money(0);
   });
   render();
   ready = true;
+  }
 </script>
 
 <style>

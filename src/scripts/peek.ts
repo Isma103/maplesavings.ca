@@ -3,14 +3,16 @@
  * result card isn't, a slim bar at the bottom shows the headline number. The bar is a button: a tap
  * (or Enter) jumps to the answer. Only where the step under the answer is about that very figure (the
  * saving on the FHSA and RRSP calculators) does it jump to the step, and then it says so.
- * The words follow the page's language (src/copy/peek.*.ts).
+ * The words follow the page's language (src/copy/peek.*.ts): English comes with the script; a French page's
+ * calculator fetches the French ones with peekWordsFr() before it starts (src/scripts/lazy-words.ts).
  */
-import { pageLang, pickLang } from '../lib/i18n';
-import { en } from '../copy/peek.en';
-import { fr } from '../copy/peek.fr';
+import { en, type Copy } from '../copy/peek.en';
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const words = () => pickLang(pageLang(), en, fr);
+let said: Copy = en;
+const words = () => said;
+/** Fetches the bar's French words (French pages only); the calculator waits for it with its own words. */
+export const peekWordsFr = () => import('../copy/peek.fr').then((m) => { said = m.fr; });
 
 /** What the bar holds: the label over the figure, then where a tap leads. */
 export const PEEK_HTML = (label = '', value = '') =>

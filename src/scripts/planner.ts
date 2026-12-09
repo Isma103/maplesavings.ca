@@ -2,10 +2,12 @@
 // follows it in the section below. Everything is computed on the device by src/lib/plan-view.ts;
 // nothing typed here is sent anywhere. The words follow the page's language (src/copy/plan-view.*.ts):
 // the English ones come with this script, the French ones are fetched on /fr/ only, so neither page
-// downloads the other language.
+// downloads the other language. Anything typed while they are on their way is kept, and if they can't be
+// fetched the page says so (src/scripts/lazy-words.ts).
 import { planViewIn, planFormat, rowsHtml, routeHtml, extrasHtml, growthPaths, tfsaRoomFromBirthYear, type PlanView, type ViewInput } from '../lib/plan-view';
 import { en as wordsEn, type PlanCopy } from '../copy/plan-view.en';
-import { pageLang, type Lang } from '../lib/i18n';
+import type { Lang } from '../lib/i18n';
+import { startWithWords } from './lazy-words';
 import { PROVINCE_NAMES, type Province } from '../lib/tax/engine';
 import { CURRENT_YEAR } from '../lib/tax/params';
 import { roomYear } from '../lib/plan';
@@ -26,9 +28,7 @@ const MAX_INCOME = 5_000_000;
 const MAX_AMOUNT = 1_000_000;
 
 export function initPlanner(root: HTMLElement) {
-  const lang = pageLang();
-  if (lang === 'fr') import('../copy/plan-view.fr').then((m) => start(root, lang, m.fr));
-  else start(root, lang, wordsEn);
+  return startWithWords(root, wordsEn, () => import('../copy/plan-view.fr').then((m) => m.fr), (words, lang) => start(root, lang, words));
 }
 
 function start(root: HTMLElement, lang: Lang, words: PlanCopy) {

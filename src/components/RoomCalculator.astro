@@ -83,16 +83,19 @@ const lastYear = CURRENT_YEAR - 1;
   import { parseMoney, groupDigits, fmt$, fmtPct } from '../scripts/format';
   import { FHSA_LIMITS, fhsaYear } from '../lib/fhsa';
   import { resultShown } from '../scripts/funnel';
-  import { pageLang, pickLang } from '../lib/i18n';
-  import { en } from '../copy/room-calculator.en';
-  import { fr } from '../copy/room-calculator.fr';
-  // The page's language (<html lang>); the sentences are typed in the copy files, figures written by format.ts
-  const t = pickLang(pageLang(), en, fr);
-  // New RRSP room: 18% of last year's earned income, up to the 2026 dollar limit (PARAMS[2026].limits.rrspDollar)
-  const RRSP_SHARE = 0.18, RRSP_MAX = 33810;
+  import { PARAMS } from '../lib/tax/params';
+  import { startWithWords } from '../scripts/lazy-words';
+  import { en, type Copy } from '../copy/room-calculator.en';
+  // The page's language (<html lang>); the sentences are typed in the copy files, figures written by format.ts.
+  // English words come with this script; a French page fetches its own (src/scripts/lazy-words.ts).
+  // New RRSP room: 18% of last year's earned income, up to the site's tax year's dollar limit
+  const RRSP_SHARE = 0.18, RRSP_MAX = PARAMS[2026].limits.rrspDollar;
   // An excess left in an FHSA is taxed at 1% a month (CRA)
   const PENALTY = 0.01;
   document.querySelectorAll<HTMLElement>('[data-room]').forEach((root) => {
+    void startWithWords(root, en, () => import('../copy/room-calculator.fr').then((m) => m.fr), (t) => init(root, t));
+  });
+  function init(root: HTMLElement, t: Copy) {
     const kind = root.dataset.room;
     const big = root.querySelector<HTMLElement>('[data-room-out]')!;
     const detail = root.querySelector<HTMLElement>('[data-room-detail]')!;
@@ -167,7 +170,7 @@ const lastYear = CURRENT_YEAR - 1;
       if (el instanceof HTMLInputElement) el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
     });
     render();
-  });
+  }
 </script>
 
 <style>

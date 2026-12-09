@@ -7,7 +7,7 @@ import type { Copy } from './rrsp-calculator.en';
 import { CRA_LINKS } from './cra-links';
 
 export const fr: Copy = {
-  title: (a) => `Calculateur REER ${a.y} : impôt économisé et plafond`,
+  title: (a) => `Calculateur REER ${a.y} : impôt économisé`,
   description: (a) => `Calculateur REER ${a.y} gratuit : l’impôt économisé dans chaque province, ce que la cotisation vous coûte vraiment et votre plafond. Date limite : ${a.due}.`,
   name: 'Calculateur de REER',
   h1: 'Calculateur de REER',

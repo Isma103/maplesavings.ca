@@ -57,7 +57,7 @@ const METHOD_KEYS: (keyof MethodologyArgs)[] = [
   'year', 'firstYear', 'ratesChecked', 'cppFrom', 'cppTo', 'cppRate', 'qppRate', 'cpp2Rate', 'cpp2To', 'eiRate', 'eiMax', 'eiQuebecRate',
   'qpipRate', 'qpipMax', 'bpaMax', 'bpaMin', 'bpaFrom', 'bpaTo', 'employmentAmount', 'abatement', 'step', 'surtaxLow', 'surtaxLowOver',
   'surtaxHigh', 'surtaxHighOver', 'workerRate', 'workerMax', 'nsYear', 'nsBase', 'nsSupplement', 'nsRate', 'nsFrom', 'nsTo', 'bcMax', 'mbFrom', 'mbTo', 'mbLow', 'mbHigh', 'mbSince', 'peiAge', 'peiBase', 'peiSenior', 'seniorAge', 'peiRate', 'peiOver',
-  'qcTuition', 'abDonation', 'donationBand', 'giftsCap', 'yearEnd', 'testLow', 'testHigh', 'onTop', 'ON', 'QC', 'BC', 'MB', 'YT', 'PE', 'NS', 'NL', 'NB', 'email',
+  'qcTuition', 'abDonation', 'donationBand', 'giftsCap', 'qcHealthFundMax', 'yearEnd', 'testLow', 'testHigh', 'onTop', 'ON', 'QC', 'BC', 'MB', 'YT', 'PE', 'NS', 'NL', 'NB', 'email',
 ];
 
 /** The French copy as a reader sees it, with real figures. */
@@ -71,7 +71,7 @@ function frenchMethodX(): MethodologyArgs {
     surtaxHighOver: F.money(7446), workerRate: F.pct(0.06), workerMax: F.money(1450),
     nsYear: 2024, nsBase: F.money(8481), nsSupplement: F.money(3000), nsRate: F.pct(0.06), nsFrom: F.money(25000), nsTo: F.money(75000), bcMax: F.money(690), mbFrom: F.money(200000), mbTo: F.money(400000), mbLow: F.money(MB[1][0]), mbHigh: F.money(MB[2][0]), mbSince: 2024, peiAge: 19, peiBase: F.money(350),
     peiSenior: F.money(250), seniorAge: 65, peiRate: F.pct(0.05), peiOver: F.money(23000), qcTuition: F.pct(0.08), abDonation: F.pct(0.6), donationBand: F.money(200),
-    giftsCap: F.pct(0.75), yearEnd: F.monthDay('2026-12-31'), testLow: F.money(40000), testHigh: F.money(75000), onTop: F.pct(0.5353, 2),
+    giftsCap: F.pct(0.75), qcHealthFundMax: F.money(1000), yearEnd: F.monthDay('2026-12-31'), testLow: F.money(40000), testHigh: F.money(75000), onTop: F.pct(0.5353, 2),
     ON: 'Ontario', QC: 'Québec', BC: 'Colombie-Britannique', MB: 'Manitoba', YT: 'Yukon', PE: 'Île-du-Prince-Édouard', NS: 'Nouvelle-Écosse', NL: 'Terre-Neuve-et-Labrador', NB: 'Nouveau-Brunswick', email: EMAIL,
   };
 }
@@ -272,6 +272,9 @@ describe('what the pages say, in both languages', () => {
       const text = [copy.offer.transfer(x), copy.offer.fees(x), ...copy.offer.conditions(x)].join(' ');
       for (const s of [F.money(12345), F.pct(0.003), F.pct(0.007), F.pct(0.021), F.money(150), String(45), F.longDate(REFERRAL.feesCheckedOn)]) expect(text, `${lang}: ${s}`).toContain(s);
       expect(copy.offer.fees(x)).toContain(lang === 'fr' ? REFERRAL.feesUrlFr : REFERRAL.feesUrl);
+      // The currency fee names its own source, the self-directed schedule, in the page's language (audit S1)
+      expect(copy.offer.fees(x)).toContain(lang === 'fr' ? REFERRAL.tradeFeesUrlFr : REFERRAL.tradeFeesUrl);
+      expect(copy.offer.fees(x)).toContain(F.longDate(REFERRAL.tradeFeesCheckedOn));
     }
     // The four account types Wealthsimple's terms list, and the Registered Savings Account left off, not called excluded
     expect(disclosureEn.offer.conditions(disclosureX('en'))[1]).toContain('self-directed (Wealthsimple Trade), managed investing, crypto or chequing account');

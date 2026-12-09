@@ -71,11 +71,11 @@ export interface PlanView {
   tag: string;
 }
 
-/** Whole dollars the way the English plan has always written them: "$2,400". */
-export const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
-
 /** The plan's words in a language. */
 export const planCopy = (lang: Lang = 'en'): PlanCopy => (lang === 'fr' ? copyFr : copyEn);
+
+/** Whole dollars the way the English plan has always written them: "$2,400". */
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 
 /** How the plan writes its figures in a language: whole dollars, cents per dollar ("18¢" / "18 ¢"), a
  *  dollar amount taken off ("−$615" / "−615 $"), a short date with its year, a date in words, a rate. */

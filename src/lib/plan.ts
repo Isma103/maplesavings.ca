@@ -2,13 +2,14 @@
 // Pure and framework-free so it is unit-tested (tests/plan.test.ts). All tax figures come from
 // the shared engine; the account logic matches the long-standing quick estimate and account finder.
 import { calculateTax, deductionSavings, marginalRate, quebecWorkerDeduction, statutoryRates, type Province } from './tax/engine';
-import { CURRENT_YEAR, PARAMS, PUBLISHED_2027 } from './tax/params';
+import { CURRENT_YEAR, PARAMS, PUBLISHED_2027, RRSP_FIRST_RATE } from './tax/params';
 import { simulate } from './invest';
 import { tfsaRoom as tfsaRoomFor, TFSA_LIMITS } from './tfsa';
 
 /** The combined (federal + provincial) bracket rate from which the plan puts an RRSP before a TFSA for a retirement
- *  saver; under it, a TFSA comes first. The home FAQ, the TFSA calculator and the limits guide quote it. */
-export const RRSP_FIRST_RATE = 0.25;
+ *  saver; under it, a TFSA comes first. The home FAQ, the TFSA calculator and the limits guide quote it. Defined in
+ *  src/lib/tax/params.ts, so the savings calculator reads the same figure without loading the plan. */
+export { RRSP_FIRST_RATE };
 
 export type Goal = 'home' | 'retire' | 'flex';
 export type Cadence = 'month' | 'year';

@@ -113,13 +113,16 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
   import { fmt$, fmtPct, parseMoney, groupDigits, setWords, tweenMoney } from '../scripts/format';
   import { exampleChip, recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
-  import { pageLang, pickLang } from '../lib/i18n';
-  import { en } from '../copy/invest-script.en';
-  import { fr } from '../copy/invest-script.fr';
-  // The words, in the page's language (<html lang>); the figures go through fmt$ / fmtPct in the same language
-  const lang = pageLang();
-  const w = pickLang(lang, en, fr);
+  import { startWithWords } from '../scripts/lazy-words';
+  import { en, type Copy } from '../copy/invest-script.en';
+  import { en as durationEn, type Copy as DurationWords } from '../copy/invest-duration.en';
   const root = document.querySelector<HTMLElement>('[data-inv]')!;
+  // The words, in the page's language (<html lang>); the figures go through fmt$ / fmtPct in the same language.
+  // English comes with the script, a French page fetches its own (src/scripts/lazy-words.ts).
+  void startWithWords(root, { w: en, d: durationEn },
+    () => Promise.all([import('../copy/invest-script.fr'), import('../copy/invest-duration.fr')]).then(([a, b]) => ({ w: a.fr, d: b.fr })),
+    ({ w, d }) => init(w, d));
+  function init(w: Copy, duration: DurationWords) {
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   let mode: Mode = 'endamount';
   const chip = exampleChip(q('.tool-in'), q('[data-example]'));
@@ -212,7 +215,7 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
     if (mode === 'contributeamount') { label.textContent = w.putInLabel(monthly); tweenMoney(value, r.solvedValue); }
     if (mode === 'startingamount') { label.textContent = w.startLabel; tweenMoney(value, r.solvedValue); }
     if (mode === 'returnrate') { label.textContent = w.returnLabel; setWords(value, r.alreadyMet ? w.noneNeeded : fmtPct(r.solvedValue, 2)); }
-    if (mode === 'investlength') { label.textContent = w.timeLabel; setWords(value, r.totalMonths === 0 ? w.alreadyThere : yearsMonths(r.solvedValue, lang)); }
+    if (mode === 'investlength') { label.textContent = w.timeLabel; setWords(value, r.totalMonths === 0 ? w.alreadyThere : yearsMonths(r.solvedValue, duration)); }
     value.classList.toggle('text', mode === 'investlength' || (mode === 'returnrate' && !!r.alreadyMet));
     // The balance as a sum of rounded parts, so it adds up on screen.
     const totalLabel = mode === 'endamount' ? w.total.balance
@@ -244,6 +247,7 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
   quiet = false;
   // A link that set a question or an assumption opens the fold that holds it
   { const open = recaps(); if (open.goal) goalFold.open = true; if (open.more) moreFold.open = true; }
+  }
 </script>
 
 <style>

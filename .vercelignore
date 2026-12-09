@@ -6,3 +6,4 @@ shots/
 docs/
 test-results/
 playwright-report/
+.dist-*/

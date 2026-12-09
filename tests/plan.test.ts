@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { buildPlan } from '../src/lib/plan';
 import { calculateTax, deductionSavings } from '../src/lib/tax/engine';
-import { REFERRAL_FINE_PRINT, REFERRAL_LEAD, REFERRAL_CONDITIONS, WEALTHSIMPLE_FAQ } from '../src/lib/site';
+import { referralCopy } from '../src/lib/site';
+const { finePrint: REFERRAL_FINE_PRINT, lead: REFERRAL_LEAD, conditions: REFERRAL_CONDITIONS, faq: WEALTHSIMPLE_FAQ } = referralCopy('en');
 import { en as plannerEn } from '../src/copy/planner.en';
 
 describe('plan builder', () => {

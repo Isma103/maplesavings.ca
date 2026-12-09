@@ -37,7 +37,7 @@ export const fr: Copy = {
     fineLink: 'Notre méthode de calcul',
   },
   next: {
-    title: 'La prochaine fois, investissez là où les gains ne sont généralement pas imposés',
+    title: 'La prochaine fois, détenez vos placements là où les gains ne sont généralement pas imposés',
     button: 'Ouvrir un CELI chez Wealthsimple',
     more: 'Vérifiez d’abord vos droits de cotisation CELI',
     body: 'Un gain sur des placements détenus dans un CELI n’est généralement pas imposé au Canada, tant que vos cotisations respectent vos droits de cotisation. Ce calculateur porte sur les gains réalisés hors d’un compte enregistré.',

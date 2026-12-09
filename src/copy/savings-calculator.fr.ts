@@ -119,7 +119,7 @@ export const fr: Copy = {
       saving: (year, amt) => `Impôt sur le revenu que vous n’aurez plus à payer pour ${year} : ${amt}.`,
       tax: (year, amt) => `Votre impôt sur le revenu estimé pour ${year} : ${amt}.`,
     },
-    lowIncome: (of) => `À faible revenu, la réduction d’impôt pour faible revenu ${of} peut réduire encore l’impôt provincial, parfois jusqu’à zéro. Cette estimation n’en tient pas compte.`,
+    lowIncome: (of) => `Si votre revenu est faible, la réduction d’impôt pour les personnes à faible revenu ${of} peut réduire encore l’impôt provincial, parfois jusqu’à zéro. Cette estimation n’en tient pas compte.`,
     ladderNote: {
       above: (bracket, marginal, ontario) => `Le taux de votre palier est de ${bracket}, mais votre taux marginal est de ${marginal} : à votre revenu, un revenu imposable plus bas ${ontario ? 'vous donne aussi droit à une plus grande partie du crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu, ou réduit la contribution-santé de l’Ontario' : 'vous donne aussi droit à une plus grande partie d’un crédit qui diminue quand le revenu augmente, ou réduit une surtaxe ou une contribution'}, donc chaque dollar fait économiser plus que le palier seul.`,
       below: (bracket, marginal) => `Le taux de votre palier est de ${bracket}, mais des crédits liés à votre revenu portent votre taux marginal à ${marginal}.`,

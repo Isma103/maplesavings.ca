@@ -4,7 +4,7 @@
 // 14% to 58,523, BPA 16,452; Quebec 14% to 54,345, 19% to 108,680, BPA 18,952; abatement 16.5%).
 import { describe, expect, it } from 'vitest';
 import {
-  calculateTax, combinedBrackets, marginalRate, omitsLowIncomeReduction, PROVINCES, quebecWorkerDeduction, statutoryRates,
+  calculateTax, combinedBrackets, deductionSavings, marginalRate, omitsLowIncomeReduction, PROVINCES, quebecWorkerDeduction, statutoryRates,
 } from '../src/lib/tax/engine';
 import { estimateRefund, type RefundInput } from '../src/lib/tax/refund';
 import { DEADLINES } from '../src/lib/tax/params';
@@ -247,4 +247,84 @@ describe('F6 TFSA room on January 1, 2027 for someone who never contributed and 
   for (const [born, room] of rows) {
     it(`born ${born}: $${room.toLocaleString('en-CA')}`, () => expect(tfsaRoomFromBirthYear(born, 2027)?.room).toBe(room));
   }
+});
+
+// Pre-merge review, 2026-12-09 (docs/TAX-SOURCES.md, "Verified 2026-12-09"): the independent reviewers' suggested
+// regression tests, each figure worked by hand from the source named.
+describe('pre-merge 2026-12-09: Quebec self-employed, hand-checked', () => {
+  it('$40,000 of self-employment: federal $2,215.14, Quebec $2,370.69, self-employed QPP $4,599', () => {
+    // QPP: (40,000 - 3,500) = 36,500 x 6.30% x 2 = 4,599. Base 36,500 x 5.30% = 1,934.50 (federal credit only);
+    //   deductions 1,934.50 (employer half) + 2 x 365 (enhanced) = 2,664.50 -> net 37,335.50.
+    // Federal: 37,335.50 x 14% = 5,226.97; credits (16,452 + 1,934.50) x 14% = 2,574.11 -> 2,652.86; less 16.5% = 2,215.1381.
+    // Quebec: 37,335.50 - 1,450 (6% x 40,000 = 2,400, capped) = 35,885.50 x 14% = 5,023.97; credits 18,952 x 14%
+    //   = 2,653.28 -> 2,370.69.
+    const r = estimateRefund({ ...zero, selfEmployment: 40000 });
+    expect(r.selfEmployedCpp).toBeCloseTo(4599, 2);
+    expect(r.tax.netIncome).toBeCloseTo(37335.5, 2);
+    expect(r.federalTax).toBeCloseTo(2215.14, 2);
+    expect(r.provincialTax).toBeCloseTo(2370.69, 2);
+  });
+  it('$30,000 of salary and $10,000 of self-employment: Quebec tax $2,604.42', () => {
+    // Production gave $2,530.22: the Quebec credit for the self-employed base QPP, 10,000 x 5.30% = 530 x 14% = 74.20,
+    // is gone (no Quebec credit for it), and the deduction for workers was already at its $1,450 cap.
+    const r = estimateRefund({ ...zero, employment: 30000, selfEmployment: 10000 });
+    expect(r.provincialTax).toBeCloseTo(2604.42, 2);
+  });
+});
+
+describe('pre-merge 2026-12-09: Nova Scotia 2024 basic personal amount against a flat $11,481', () => {
+  // Worksheet NS428 2024 (5003-d-24e.pdf): $8,481 + up to $3,000, less 6% of net income over $25,000.
+  it('$40,000 of salary: $77.18 more Nova Scotia tax, and a 30.4774% marginal rate in the phase-out band', () => {
+    // CPP base 36,500 x 4.95% = 1,806.75; enhanced 365; EI 40,000 x 1.66% = 664. Net 39,635.
+    // BPA 8,481 + (3,000 - 6% x 14,635 = 878.10) = 10,602.90. Credits (10,602.90 + 1,806.75 + 664) x 8.79% = 1,149.1738;
+    //   flat (11,481 + 1,806.75 + 664) x 8.79% = 1,226.3588: 77.18 apart (878.10 x 8.79%).
+    const t = calculateTax({ year: 2024, province: 'NS', employmentIncome: 40000 });
+    expect(t.netIncome).toBeCloseTo(39635, 2);
+    expect(t.provincial.credits).toBeCloseTo(1149.17, 2);
+    expect((11481 + 1806.75 + 664) * 0.0879 - t.provincial.credits).toBeCloseTo(77.19, 2); // 77.18 before the cents are rounded
+    // Federal 15% + Nova Scotia 14.95% + the phase-out 6% x 8.79% = 0.5274%
+    expect(marginalRate({ year: 2024, province: 'NS', employmentIncome: 40000 })).toBeCloseTo(0.304774, 6);
+  });
+  it('$90,000 of salary: exactly $263.70 more (the whole $3,000 x 8.79%)', () => {
+    // CPP base 65,000 x 4.95% = 3,217.50; EI 63,200 x 1.66% = 1,049.12; net above $75,000, so the BPA is 8,481.
+    const t = calculateTax({ year: 2024, province: 'NS', employmentIncome: 90000 });
+    const flat = (11481 + 3217.5 + 1049.12) * 0.0879;
+    expect(t.provincial.credits).toBeCloseTo(1120.52, 2);
+    expect(flat - t.provincial.credits).toBeCloseTo(263.7, 2);
+  });
+});
+
+describe('pre-merge 2026-12-09: growth and FHSA room, hand-checked', () => {
+  it('$1,000 a year at 6%, deposits at the start, 14 months: $2,080.10', () => {
+    // Year 1: 1,000 x 1.06 = 1,060. Month 13: +1,000 = 2,060, then 2 months of a 6% yearly rate: 2,060 x 1.06^(2/12) = 2,080.10.
+    const p: InvestParams = { startingAmount: 0, contributionAmount: 1000, contributionFreq: 'annually', contributionTiming: 'beginning', annualRate: 0.06, compoundFreq: 'annually', years: 2, targetAmount: 0 };
+    expect(simulate({ ...p, totalMonths: 14 }).endBalance).toBeCloseTo(2080.10, 2);
+  });
+  it('fhsaYear: $8,000, $8,000, then $20,000 -> no 2026 room because of the excess (not the lifetime limit), $4,000 of it left', () => {
+    // Room 2025: 8,000 + 0 carry = 8,000; 20,000 in -> 12,000 excess. Lifetime used 36,000 -> 4,000 left.
+    // 2026 room: 8,000 + 0 carry - 12,000 excess < 0 -> 0, and the excess is what limits it.
+    expect(fhsaYear(2023, { 2023: 8000, 2024: 8000, 2025: 20000 }, 2026)).toMatchObject({ room: 0, limitedBy: 'excess', lifetimeLeft: 4000 });
+  });
+});
+
+describe('pre-merge 2026-12-09: the figures the tax-copy reviewer checked by hand (2026 brackets, CRA current-year page)', () => {
+  it('tax on a $50,000 salary, lowest to highest', () => {
+    const expected: [string, number][] = [['NU', 5056], ['NT', 5650], ['YT', 5807], ['BC', 5844], ['AB', 5877], ['ON', 6250], ['SK', 6719], ['NB', 7064], ['NL', 7166], ['MB', 7344], ['QC', 7381], ['PE', 7589], ['NS', 8159]];
+    const got = PROVINCES.map((p) => [p, Math.round(calculateTax({ year: 2026, province: p, employmentIncome: 50000 }).incomeTax)] as [string, number]).sort((a, b) => a[1] - b[1]);
+    expect(got).toEqual(expected);
+  });
+  it('top combined statutory rates', () => {
+    // QC 33 x 0.835 + 25.75 = 53.305; the others federal 33 + the provincial top rate (Ontario 13.16 x 1.56 with surtax)
+    const top: Record<string, number> = { NU: 0.445, NT: 0.4705, SK: 0.475, AB: 0.48, YT: 0.48, MB: 0.504, NB: 0.525, PE: 0.53, QC: 0.53305, BC: 0.535, ON: 0.535296, NS: 0.54, NL: 0.548 };
+    for (const p of PROVINCES) expect(marginalRate({ year: 2026, province: p, employmentIncome: 0, otherIncome: 5_000_000 }), p).toBeCloseTo(top[p], 5);
+  });
+  it('Ontario: 29.65% at $85,000 ($10,000 saves $2,965) and 24.05% at $45,000 ($3,000 saves $721.50)', () => {
+    expect(marginalRate({ year: 2026, province: 'ON', employmentIncome: 85000 })).toBeCloseTo(0.2965, 6);
+    expect(deductionSavings({ year: 2026, province: 'ON', employmentIncome: 85000 }, 10000)).toBeCloseTo(2965, 2);
+    expect(deductionSavings({ year: 2026, province: 'ON', employmentIncome: 45000 }, 3000)).toBeCloseTo(721.5, 2);
+  });
+  it('the BC tax reduction ends at $44,952 of net income (25,570 + 690 / 3.56%)', () => {
+    expect(calculateTax({ year: 2026, province: 'BC', employmentIncome: 0, otherIncome: 44900 }).provincial.reduction).toBeGreaterThan(0);
+    expect(calculateTax({ year: 2026, province: 'BC', employmentIncome: 0, otherIncome: 44960 }).provincial.reduction).toBe(0);
+  });
 });

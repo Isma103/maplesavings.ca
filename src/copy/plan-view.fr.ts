@@ -180,7 +180,7 @@ export const fr: PlanCopy = {
       reportText: (quebec) => `Inscrivez-la à l’annexe 15 quand vous produisez votre déclaration, même sans revenu. Déduisez-la à la ligne 20805 une année où elle réduit votre impôt.${quebec}`,
       claimText: (arrives, quebec) => `Ligne 20805 de votre déclaration ; les logiciels d’impôt vous la demandent. ${arrives}${quebec}`,
       whenBuy: 'À l’achat',
-      outText: 'Pour votre première habitation, l’argent et tout ce qu’il a rapporté sortent sans impôt et sans rien à rembourser, si le retrait est admissible : vous êtes encore un acheteur d’une première habitation, vous avez conclu une entente écrite pour acheter ou construire une habitation au Canada avant le 1er octobre de l’année qui suit le retrait, vous n’êtes pas propriétaire de cette habitation depuis plus de 30 jours, vous résidez au Canada jusqu’à l’achat et vous comptez l’habiter d’ici un an. Vous en faites la demande à votre institution avec le formulaire RC725.',
+      outText: 'Pour votre première habitation, l’argent et tout ce qu’il a rapporté sortent sans impôt et sans rien à rembourser, si le retrait est admissible : vous êtes encore un acheteur d’une première habitation, vous avez conclu une entente écrite pour acheter ou construire au Canada une habitation dont la date d’acquisition ou de fin de construction est avant le 1er octobre de l’année qui suit le retrait, vous n’êtes pas propriétaire de cette habitation depuis plus de 30 jours, vous résidez au Canada jusqu’à l’achat et vous comptez l’habiter d’ici un an. Vous en faites la demande à votre institution avec le formulaire RC725.',
     },
     rrsp: {
       open: 'Vérifiez vos droits, puis ouvrez un REER',

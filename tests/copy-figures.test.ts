@@ -8,7 +8,8 @@ import reduceGuide from '../src/content/pages/blog__how-to-reduce-taxes-canada.j
 import { calculateTax, deductionSavings, marginalRate, type Province } from '../src/lib/tax/engine';
 import { PARAMS } from '../src/lib/tax/params';
 import { BRACKETS } from '../src/lib/tax/brackets';
-import { REFERRAL, REFERRAL_FINE_PRINT, REFERRAL_LEAD } from '../src/lib/site';
+import { REFERRAL, referralCopy } from '../src/lib/site';
+const { finePrint: REFERRAL_FINE_PRINT, lead: REFERRAL_LEAD } = referralCopy('en');
 
 /** A guide's text as a reader sees it: tags removed, spaces collapsed. */
 const guide = (j: { body: string; faq: { q: string; a: string }[] }) =>

@@ -6,9 +6,11 @@
 //
 // Usage: node scripts/check-dist.mjs [distDir]
 //
+// Every referral button has the disclosure sentence before it, in the element that holds the button.
 // French pages (under /fr/) are held to every rule below, plus their own (docs/FRENCH.md): <html lang>
 // matches the URL, every pair of pages carries reciprocal hreflang links, a French page shows no leftover
-// English chrome and links only to French pages. Parity: every English page has a built French twin or is
+// English (chrome, common English words, or a sentence of its English twin copied as it is), links only to
+// French pages and shares the French image; an English page links to no French page but its language switch. Parity: every English page has a built French twin or is
 // listed in scripts/fr-pending.json, a list that can only shrink (a listed page whose French twin is built
 // is an error). Links to the French twins of listed pages are allowed until they are built, and a
 // production build (Vercel production, or the main branch) fails while the list is not empty.
@@ -38,8 +40,22 @@ const PENDING_FILE = fileURLToPath(new URL('./fr-pending.json', import.meta.url)
 const PENDING = existsSync(PENDING_FILE) ? new Set(JSON.parse(readFileSync(PENDING_FILE, 'utf8'))) : new Set();
 // Words of the English chrome that must never show on a French page
 const ENGLISH_TELLTALES = ['Skip to content', 'Calculators', 'Keep going', 'Questions people ask', 'Open a Wealthsimple account', 'How the referral works', 'Updated December', 'Home /'];
-// The sentence said before every referral button, in each language (src/copy/site.*.ts, referral.before)
-const DISCLOSURE_BEFORE = { 'en-CA': 'This is our referral link', 'fr-CA': 'Ceci est notre lien de parrainage' };
+// The sentence said before every referral button, in each language (src/copy/site.*.ts, referral.before), word for
+// word: tests/referral-terms.test.ts fails when the copy and this list differ. Each referral button must have it
+// before it, inside the element that holds the button (Ad Standards: the disclosure comes before the link).
+const DISCLOSURE_BEFORE = {
+  'en-CA': 'This is our referral link: MapleSavings earns a bonus if you open and fund an account through it.',
+  'fr-CA': 'Ceci est notre lien de parrainage\u00a0: MapleSavings reçoit une prime si vous ouvrez et approvisionnez un compte par ce lien.',
+};
+// English on a French page: these words are never French, so more than one of them in a French page's visible text
+// is English left behind (a string not translated, or hard-coded in a component).
+const ENGLISH_WORDS = /\b(?:the|your|you|and|with|this|that|from|when|what|how)\b/gi;
+// A French page may not repeat, word for word, a sentence of its English twin this long or longer and of four words or
+// more (a string that was copied, not translated). Shorter runs are names, codes, addresses and figures, which the two
+// languages share.
+const SAME_TEXT_MIN = 30;
+// Sentences that are the same in both languages on purpose (none so far)
+const SAME_TEXT_ALLOWED = new Set([]);
 const isFrench = (p) => p === '/fr/' || p.startsWith('/fr/');
 
 if (!existsSync(DIST)) {
@@ -79,6 +95,22 @@ const attr = (tag, name) => {
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const stripScriptsAndStyles = (html) =>
   html.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<template\b[\s\S]*?<\/template>/gi, '');
+const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+/** Where the element that contains position `at` of `html` starts: the index of its start tag, from a scan of the tags before `at`. */
+function parentStart(html, at) {
+  const open = [];
+  for (const m of html.slice(0, at).matchAll(/<(\/?)([a-zA-Z][\w-]*)\b[^>]*?(\/?)>/g)) {
+    const tag = m[2].toLowerCase();
+    if (m[1]) { const i = open.findLastIndex((o) => o.tag === tag); if (i >= 0) open.length = i; }
+    else if (!m[3] && !VOID_TAGS.has(tag)) open.push({ tag, at: m.index });
+  }
+  return open.length ? open[open.length - 1].at : 0;
+}
+/** A page's visible sentences (its body's text, cut at tags and at sentence ends), each with its spaces made plain. */
+const sentencesOf = (html) => stripScriptsAndStyles((html.match(/<body[\s\S]*<\/body>/i) || [''])[0])
+  .split(/<[^>]+>/).flatMap((s) => decode(s).replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/)).filter((s) => s.length >= SAME_TEXT_MIN && s.split(' ').length >= 4);
+const sentenceCache = new Map();
+const sentencesFor = (p) => { if (!sentenceCache.has(p)) sentenceCache.set(p, new Set(sentencesOf(pages.get(p)?.html ?? ''))); return sentenceCache.get(p); };
 
 const pages = new Map(); // urlPath -> { html, ids:Set, lang, hreflang:Map, switchHref }
 for (const file of htmlFiles) {
@@ -208,6 +240,12 @@ for (const [path, { html, ids }] of pages) {
     // Search and social basics: when the page last changed, and an absolute share image.
     if (!noindex && !/"@type":"WebPage"[^<]*?"dateModified":"\d{4}-\d{2}-\d{2}"/.test(html)) err(path, 'indexable page without WebPage dateModified markup');
     if (!noindex && !/<meta property="og:image" content="https:\/\/maplesavings\.ca\//.test(head)) err(path, 'missing absolute og:image');
+    // The share image is in the build, and it is the page's language's (SHARE_IMAGE in src/lib/site.ts)
+    const ogImage = attr((head.match(/<meta property="og:image"[^>]*>/i) || [''])[0], 'content');
+    if (ogImage?.startsWith(SITE + '/')) {
+      if (!fileForPath(ogImage.slice(SITE.length))) err(path, `og:image is not in the build: ${ogImage}`);
+      if (/\/og-image(?:-fr)?\.png$/.test(ogImage) && ogImage !== `${SITE}/og-image${french ? '-fr' : ''}.png`) err(path, `og:image ${ogImage} is not the ${french ? 'French' : 'English'} share image`);
+    }
   }
 
   // Exactly one H1
@@ -223,6 +261,16 @@ for (const [path, { html, ids }] of pages) {
   }
   const flat = decode(text).replace(/\s+/g, ' ');
   if (french) for (const en of ENGLISH_TELLTALES) if (flat.includes(en)) err(path, `French page shows English chrome: "${en}"`);
+  // English body text on a French page: English words, or a sentence of the English twin copied as it is
+  if (french) {
+    const words = flat.match(ENGLISH_WORDS) || [];
+    if (words.length > 1) err(path, `French page shows English text (${words.length} English words: ${[...new Set(words.map((w) => w.toLowerCase()))].join(', ')})`);
+    const twin = hreflang.get('en-CA');
+    if (twin?.startsWith(SITE + '/') && pages.has(twin.slice(SITE.length))) {
+      const english = sentencesFor(twin.slice(SITE.length));
+      for (const s of new Set(sentencesOf(html))) if (english.has(s) && !SAME_TEXT_ALLOWED.has(s)) err(path, `French page repeats its English twin word for word: "${s.slice(0, 80)}"`);
+    }
+  }
 
   // JSON-LD must parse
   for (const m of html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
@@ -286,6 +334,9 @@ for (const [path, { html, ids }] of pages) {
     if (/wealthsimple\.com\/(?:[a-z-]+\/)?invite/i.test(href)) {
       hasReferral = true;
       if (href !== REFERRAL_HREF) err(path, `referral link is ${href}, expected ${REFERRAL_HREF}`);
+      // The disclosure sentence, before this very button and inside the element that holds it (not just somewhere on the page)
+      const lead = decode(body.slice(parentStart(body, m.index), m.index).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+      if (DISCLOSURE_BEFORE[lang] && !lead.includes(DISCLOSURE_BEFORE[lang].replace(/\s+/g, ' '))) err(path, `referral link without the disclosure sentence before it in the same block ("${DISCLOSURE_BEFORE[lang].slice(0, 40)}…")`);
       for (const r of ['sponsored', 'noopener']) if (!rel.split(/\s+/).includes(r)) err(path, `referral link missing rel="${r}"`);
       continue;
     }
@@ -307,6 +358,8 @@ for (const [path, { html, ids }] of pages) {
       const target = p === '' ? path : p;
       // A French page links to French pages only (the language switch and files excepted)
       if (french && target !== path && !isFrench(target) && !/\sdata-lang-switch(?=[\s>=/])/.test(tag) && !/^\/(?:_astro|api|favicon|og-image)/.test(target) && !/\.[a-z0-9]+$/i.test(target)) err(path, `French page links to an English page: ${href}`);
+      // And an English page links to English pages only, except its language switch (the 404 page is in both languages)
+      if (!french && !is404 && target !== path && isFrench(target) && !/\sdata-lang-switch(?=[\s>=/])/.test(tag)) err(path, `English page links to a French page: ${href}`);
       if (isPendingFrench(target)) { pendingLinks++; continue; }
       const f = fileForPath(target);
       if (!f) { err(path, `broken internal link: ${href}`); continue; }
@@ -320,7 +373,6 @@ for (const [path, { html, ids }] of pages) {
     }
   }
   if (hasReferral && !linksDisclosure) err(path, `has a referral link but no link to ${disclosurePath}`);
-  if (hasReferral && DISCLOSURE_BEFORE[lang] && !flat.includes(DISCLOSURE_BEFORE[lang])) err(path, `has a referral link but never says "${DISCLOSURE_BEFORE[lang]}"`);
 }
 
 // JS chunk budget

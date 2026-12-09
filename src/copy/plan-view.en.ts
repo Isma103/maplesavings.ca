@@ -186,7 +186,7 @@ export const en = {
       reportText: (quebec: string) => `Report it on Schedule 15 when you file, even with no income. Claim it on line 20805 in a year it lowers your tax.${quebec}`,
       claimText: (arrives: string, quebec: string) => `Line 20805 of your return; tax software asks for it. ${arrives}${quebec}`,
       whenBuy: 'When you buy',
-      outText: 'For your first home, the money and everything it earned come out tax-free, with nothing to repay, if the withdrawal qualifies: you’re still a first-time buyer, you have a written agreement to buy or build a home in Canada before October 1 of the year after you take the money out, you haven’t owned that home for more than 30 days, you stay a Canadian resident until you buy, and you plan to live in it within a year. You ask your FHSA provider with Form RC725.',
+      outText: 'For your first home, the money and everything it earned come out tax-free, with nothing to repay, if the withdrawal qualifies: you’re still a first-time buyer, you have a written agreement to buy or build a home in Canada that you’ll own or finish before October 1 of the year after you take the money out, you haven’t owned that home for more than 30 days, you stay a Canadian resident until you buy, and you plan to live in it within a year. You ask your FHSA provider with Form RC725.',
     },
     rrsp: {
       open: 'Check your room, then open an RRSP',

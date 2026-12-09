@@ -16,6 +16,11 @@ export const SITE = {
   contactEmail: 'contact@maplesavings.ca',
 };
 
+/** The share image of every page, in its language: the home page's first screen with its example plan, drawn from the
+ *  built site by scripts/og-image.mjs (1200 x 630). Base.astro gives it to Open Graph and X, Article.astro to the
+ *  Article markup. */
+export const SHARE_IMAGE = { en: '/og-image.png', fr: '/og-image-fr.png' } as const;
+
 /** The structured-data identities every page refers to (Organization and WebSite nodes, in src/layouts/Base.astro). */
 export const ORG_ID = `${SITE.url}/#organization`;
 export const WEBSITE_ID = `${SITE.url}/#website`;
@@ -51,13 +56,21 @@ export const REFERRAL = {
   /** Yearly management fee of a managed portfolio, by client tier: Generation "as low as 0.2%", Core 0.50% (Wealthsimple's managed-investing fee schedule, plus the funds' own MER). */
   managedFeeMin: 0.002,
   managedFeeMax: 0.005,
-  /** Currency conversion fee on trading US-listed securities from a Canadian-dollar self-directed account (Wealthsimple's self-directed fee schedule). */
+  /** Currency conversion fee on trading US-listed securities from a Canadian-dollar self-directed account: "1.5%" /
+   *  « 1,5 % » in Wealthsimple's self-directed fee schedule (tradeFeesUrl, both languages, read 2026-12-09). Said in the
+   *  fine print after the closing band's button, in the fees answer and on /disclosure/. Crypto's fee (0.5% plus a spread)
+   *  is not said: the site sends no one to crypto. */
   usTradeFxFee: 0.015,
   /** Wealthsimple's fee schedules, managed investing, in each language. Re-read with the terms (feesCheckedOn). */
   feesUrl: 'https://www.wealthsimple.com/en-ca/legal/fees/invest',
   feesUrlFr: 'https://www.wealthsimple.com/fr-ca/legal/fees/invest',
-  /** The day the fee schedules (invest and trade, both languages) were last read, as YYYY-MM-DD. */
+  /** The day the managed-investing fee schedules were last read, as YYYY-MM-DD. */
   feesCheckedOn: '2026-12-08',
+  /** Wealthsimple's self-directed (Trade) fee schedule, in each language: the source of usTradeFxFee. */
+  tradeFeesUrl: 'https://www.wealthsimple.com/en-ca/legal/fees/trade',
+  tradeFeesUrlFr: 'https://www.wealthsimple.com/fr-ca/legal/fees/trade',
+  /** The day the self-directed fee schedules were last read, as YYYY-MM-DD. */
+  tradeFeesCheckedOn: '2026-12-09',
   termsUrl: 'https://help.wealthsimple.com/hc/en-ca/articles/19646567019035-Wealthsimple-Referral-Bonus-Promotion-2026',
   /** The same article in Wealthsimple's French help centre. */
   termsUrlFr: 'https://help.wealthsimple.com/hc/fr-ca/articles/19646567019035',
@@ -102,16 +115,6 @@ export function referralCopy(lang: Lang) {
     termsChecked: F.longDate(REFERRAL.termsCheckedOn),
   };
 }
-
-// The English named exports every page used before the site had a French side. Pages that have been
-// made bilingual call referralCopy(lang) instead; these stay for the ones that have not, yet.
-const REFERRAL_EN = referralCopy('en');
-export const REFERRAL_BEFORE = REFERRAL_EN.before;
-export const REFERRAL_FINE_PRINT = REFERRAL_EN.finePrint;
-export const REFERRAL_LEAD = REFERRAL_EN.lead;
-export const REFERRAL_CONDITIONS = REFERRAL_EN.conditions;
-export const DISCLOSURE_SHORT = REFERRAL_EN.disclosureShort;
-export const WEALTHSIMPLE_FAQ: { q: string; a: string }[] = REFERRAL_EN.faq;
 
 /** English slug of each province page. Written once, in src/lib/i18n/routes.ts. */
 export const PROVINCE_SLUGS: Record<Province, string> = PROVINCE_SLUGS_EN;

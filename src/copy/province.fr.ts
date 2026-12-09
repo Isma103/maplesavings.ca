@@ -61,7 +61,7 @@ const notes: Record<Province, NoteFn> = {
     intro: `Les seuils des paliers du Manitoba (${n.money(b[1][0])} et ${n.money(b[2][0])}) et son montant personnel de base (${n.money(bpa)}) sont les mêmes pour ${year} que pour ${mb.since}${NBSP}: le Manitoba ne les indexe plus à l’inflation.`,
     notes: [
       `Depuis 2025, le montant personnel de base du Manitoba (${n.money(bpa)}) diminue lorsque le revenu net se situe entre ${n.money(mb.phaseOut[0])} et ${n.money(mb.phaseOut[1])}, ce qui fait monter le taux marginal dans cette tranche.`,
-      `La page des taux de ${year} de l’ARC indique ${n.money(mb.craPage[0])} et ${n.money(mb.craPage[1])} comme seuils du Manitoba. La Loi de l’impôt sur le revenu du Manitoba, les formules de calcul des retenues sur la paie de l’ARC pour ${year} (T4127) et le formulaire du Manitoba de ${mb.formYear} de l’ARC (MB428) utilisent ${n.money(b[1][0])} et ${n.money(b[2][0])}, comme nous.`,
+      `La page des taux de ${year} de l’ARC indique ${n.money(mb.craPage[0])} et ${n.money(mb.craPage[1])} comme seuils du Manitoba. La Loi de l’impôt sur le revenu du Manitoba, les formules de calcul des retenues sur la paie de l’ARC pour ${year} (T4127) et le formulaire MB428 de l’ARC pour ${mb.formYear} utilisent ${n.money(b[1][0])} et ${n.money(b[2][0])}, comme nous.`,
     ],
   }),
   NB: ({ bpa, year, brackets: b }, n) => ({
@@ -93,7 +93,7 @@ const notes: Record<Province, NoteFn> = {
     notes: ['Comme les taux du Nunavut sont bas, la plus grande partie de l’économie d’impôt d’un REER ou d’un CELIAPP au Nunavut vient de l’impôt fédéral.'],
   }),
   ON: ({ year, brackets: b, on }, n) => ({
-    intro: `Sur papier, les taux de l’Ontario semblent bas, de ${n.rate(b[0][1])} à ${n.rate(top(b)[1])}, mais la surtaxe de l’Ontario, la contribution-santé de l’Ontario et le crédit d’impôt pour les personnes et les familles à faible revenu (CIPFR) changent ce que vous coûte chaque dollar de plus.`,
+    intro: `À première vue, les taux de l’Ontario semblent bas, de ${n.rate(b[0][1])} à ${n.rate(top(b)[1])}, mais la surtaxe de l’Ontario, la contribution-santé de l’Ontario et le crédit d’impôt pour les personnes et les familles à faible revenu (CIPFR) changent ce que vous coûte chaque dollar de plus.`,
     notes: [
       `Pour ${year}, la surtaxe ajoute ${n.rate(on.surtaxRates[0])} de l’impôt de base de l’Ontario au-delà de ${n.money(on.surtax[0])}, et ${n.rate(on.surtaxRates[1])} au-delà de ${n.money(on.surtax[1])}${NBSP}: le taux le plus élevé, de ${n.rate(top(b)[1])}, passe ainsi à ${n.pct(on.topWithSurtax)}.`,
       `La contribution-santé de l’Ontario augmente par étapes jusqu’à ${n.money(on.healthPremiumMax)}, selon le revenu imposable. Une déduction qui vous fait redescendre d’une étape vous fait aussi économiser une partie de la contribution.`,
@@ -121,7 +121,7 @@ const notes: Record<Province, NoteFn> = {
     notes: [`Le taux le plus élevé de la Saskatchewan, de ${n.rate(top(b)[1])}, s’applique au-delà de ${n.money(top(b)[0])}.`],
   }),
   YT: ({ bpa, year, brackets: b }, n) => ({
-    intro: `Les paliers du Yukon suivent les seuils fédéraux, et son montant personnel de base (${n.money(bpa)} pour ${year}) diminue pour les revenus élevés, exactement comme le montant fédéral.`,
+    intro: `Les quatre premiers paliers du Yukon suivent les seuils fédéraux, et son montant personnel de base (${n.money(bpa)} pour ${year}) diminue pour les revenus élevés, exactement comme le montant fédéral.`,
     // L’avant-dernier palier, puis le dernier
     notes: [`Le Yukon accorde aussi un crédit pour le montant canadien pour emploi, calculé à ${n.rate(b[0][1])}.`, `Au Yukon, le revenu entre ${n.money(b[b.length - 2][0])} et ${n.money(top(b)[0])} est imposé à ${n.rate(b[b.length - 2][1])}, et le revenu au-delà de ${n.money(top(b)[0])}, à ${n.rate(top(b)[1])}.`],
   }),
@@ -133,7 +133,7 @@ export const fr: Copy = {
     const full = `Calculateur d’impôt ${dans(x)} ${x.year}`;
     if (full.length <= 45) return full;
     const mid = `Calcul d’impôt ${dans(x)} ${x.year}`;
-    return mid.length <= 46 ? mid : `Calcul d’impôt ${x.year}, ${x.name}`;
+    return mid.length <= 46 ? mid : `Impôt ${x.year} ${dans(x)}`;
   },
   description: (x) => {
     const base = `Calculez votre impôt ${x.year} ${dans(x)}${NBSP}: taux marginal (${x.n.pct(x.at.marginal, 1)} à ${x.n.short(x.at.income)}) et économie d’impôt estimée d’un REER ou d’un CELIAPP.`;

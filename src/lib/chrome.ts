@@ -16,7 +16,7 @@ import type { Lang } from './i18n';
 export * from './site';
 export { langOf, link, alternate, englishPath, pickLang, HTML_LANG, OG_LOCALE, type Lang } from './i18n';
 export { formatter } from './i18n/format';
-export { UPDATED } from './updated';
+export { UPDATED, FR_LAUNCH, dateIn } from './updated';
 export { CURRENT_YEAR, YEARS } from './tax/params';
 export { faqLd, authorLd } from './schema';
 

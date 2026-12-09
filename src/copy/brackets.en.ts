@@ -104,7 +104,7 @@ export const en = {
       { q: `What are the federal tax brackets for ${g.year}?`, a: `<p>See the table above: ${WORDS[g.count]} federal brackets from ${n.rate(g.low)} to ${n.rate(g.top)}. Each rate applies only to income inside its band.</p>` },
       { q: 'Is the basic personal amount a deduction?', a: `<p>No. It is a non-refundable credit: the amount is multiplied by the lowest federal rate and subtracted from your tax. For ${g.year} the federal amount is ${n.money(g.bpa)}.</p>` },
       { q: 'Do provincial taxes apply on top of federal tax?', a: `<p>Yes. Your province or territory has its own brackets and credits, calculated on the same taxable income and added to your federal tax. Quebec residents file a separate provincial return and get a ${n.rate(g.abatement)} reduction of federal tax.</p>` },
-      { q: 'Does moving into a higher bracket mean I take home less?', a: '<p>No. A higher rate only applies to the dollars above the threshold, so earning more always leaves you with more after tax.</p>' },
+      { q: 'Does moving into a higher bracket mean I take home less?', a: '<p>No. A higher rate only applies to the dollars above the threshold, so earning more leaves you with more after income tax. (Benefits based on income, such as the Canada child benefit, can shrink as income rises; that is a separate effect.)</p>' },
     ],
   },
 };

@@ -8,8 +8,11 @@ export const en = {
     skip: 'Skip to content',
     /** The Organization's description in the structured data. */
     org: 'Free Canadian tax calculators and plain-language guides, checked against official sources.',
-    /** The share image's alt text (public/og-image.png: the home page's example plan). */
+    /** The share image's alt text (SHARE_IMAGE in src/lib/site.ts: the home page's example plan, drawn by scripts/og-image.mjs). */
     ogAlt: 'MapleSavings: a one-sentence savings plan and the tax it can save',
+    /** Shown at the top of a calculator whose words could not be fetched (src/scripts/lazy-words.ts). English pages
+     *  never fetch words, so only the French one is rendered (in a <template>, src/layouts/Base.astro). */
+    loadFailed: 'The calculator could not load. Reload the page to use it.',
   },
   header: {
     home: 'MapleSavings home',

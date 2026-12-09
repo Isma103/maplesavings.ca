@@ -1,18 +1,18 @@
 import { calculateTax, combinedBrackets, deductionSavings, marginalRate, quebecWorkerDeduction, statutoryRates, PROVINCE_NAMES, type Province, type TaxInput } from '../lib/tax/engine';
 import { lowIncomeLeftOut } from '../lib/low-income-note';
-import { DEADLINES, PARAMS, PUBLISHED_2027, type Year } from '../lib/tax/params';
+import { DEADLINES, PARAMS, PUBLISHED_2027, RRSP_FIRST_RATE, type Year } from '../lib/tax/params';
 import { bindMoney, fmt$, fmtK, fmtPct, parseMoney, tweenMoney } from './format';
 import { FHSA_LIMITS, rrspDeductible } from '../lib/fhsa';
 import { guessProvince, readProfile, writeProfile } from '../lib/profile';
 import { countdown, daysLeft, inWindow, phase, sixtiethDay } from '../lib/dated';
-import { filledNote } from './you-note';
+import { filledNote, noteWordsFr } from './you-note';
 import { resultShown } from './funnel';
-import { wirePeek } from './peek';
-import { pageLang, pickLang } from '../lib/i18n';
+import { wirePeek, peekWordsFr } from './peek';
+import type { Lang } from '../lib/i18n';
+import { startWithWords } from './lazy-words';
 import { formatter } from '../lib/i18n/format';
 import { provinceName } from '../lib/province-name';
-import { en, type CalcContext } from '../copy/savings-calculator.en';
-import { fr } from '../copy/savings-calculator.fr';
+import { en, type CalcContext, type Copy } from '../copy/savings-calculator.en';
 
 // "Deposits made now count for 2027" stops being true as well: for an FHSA when 2027 ends, for an RRSP on
 // day 60 of 2028 (the CRA has not published that deadline, so it is never shown: it only ends the wording).
@@ -24,11 +24,18 @@ const NEXT_ENDS = {
 /** The account the call to action names: the deadline card leaves it out, and a TFSA has no deadline at all. */
 type Named = 'fhsa' | 'rrsp' | 'tfsa' | null;
 
+/** Starts the calculator in the page's language (<html lang>, set from the URL). English pages start at once with
+ *  the English words; French pages fetch the French ones first (and the phone bar's and the note's), so neither
+ *  language downloads the other's words. Resolves once it has started, or has said it could not. */
 export function initSavingsCalculator(root: HTMLElement) {
-  // The page's language (<html lang>, set from the URL): every word below comes from the copy files, and
-  // every figure is written the way that language writes it. The component never needs the page's help.
-  const lang = pageLang();
-  const c = pickLang(lang, en, fr);
+  return startWithWords(root, en,
+    () => Promise.all([import('../copy/savings-calculator.fr'), peekWordsFr(), noteWordsFr()]).then(([m]) => m.fr),
+    (c, lang) => start(root, lang, c));
+}
+
+function start(root: HTMLElement, lang: Lang, c: Copy) {
+  // Every word below comes from the copy files, and every figure is written the way the page's language writes
+  // it. The component never needs the page's help.
   const s = c.script;
   const F = formatter(lang);
   // The tax year the deadlines are for (2026), written out once for every sentence that names them
@@ -427,8 +434,9 @@ export function initSavingsCalculator(root: HTMLElement) {
     } else if (!s.fhsaOn && focus !== 'rrsp') {
       cards.push({ title: say.firstHome.title, body: say.firstHome.body(fmt$(FHSA_LIMITS.annual), fmt$(FHSA_LIMITS.lifetime)), act: `<button type="button" class="cta-try" data-turn-fhsa>${say.firstHome.act} <span aria-hidden="true">→</span></button>` });
     }
-    if (s.mAfter < 0.25 && s.contrib > 0) {
-      cards.push({ title: say.later.title, body: s.fhsaAmt > 0 ? say.later.fhsa(25) : say.later.rrsp(25) });
+    if (s.mAfter < RRSP_FIRST_RATE && s.contrib > 0) {
+      const pct = Math.round(RRSP_FIRST_RATE * 100);
+      cards.push({ title: say.later.title, body: s.fhsaAmt > 0 ? say.later.fhsa(pct) : say.later.rrsp(pct) });
     }
     const rrspLimit = PARAMS[year].limits.rrspDollar;
     if (s.rrspAmt > 0 && roomEl.value.trim() === '') {
@@ -456,7 +464,7 @@ export function initSavingsCalculator(root: HTMLElement) {
   function renderCta(v: { fhsaAmt: number; rrspIn: number; rrspAmt: number; roomLimit: number | null; fhsaSave: number; rrspSave: number; mRate: number; taxLeft: number }, sample: { amt: number; save: number } | null = null): Named {
     const { fhsaAmt, rrspAmt, fhsaSave, rrspSave, mRate } = v;
     const say = c.script.cta;
-    // On the narrowest phones the button keeps one line: "Open an FHSA"; the disclosure beside it names Wealthsimple
+    // " at Wealthsimple" is its own span, so the button names Wealthsimple at every width (it once hid under 360px)
     const btn = (label: string) => setHTML('ctaBtn', label.replace(say.at, `<span class="cta-at">${say.at}</span>`));
     const left = (iso: string) => { const c = countdown(iso, new Date(), lang) ?? ''; return c.charAt(0).toUpperCase() + c.slice(1); };
     const steps = (items: string[]) => setHTML('ctaSteps', items.map((s) => `<li>${s}</li>`).join(''));
@@ -464,7 +472,7 @@ export function initSavingsCalculator(root: HTMLElement) {
     const qc = provinceSel.value === 'QC';
     const claim = (y?: number) => say.claim(qc, y);
     // The FHSA deduction can wait for a later year (CRA): say so when it saves little now, or only in part
-    const fhsaClaim = (y: number) => v.taxLeft <= 0 ? say.claimFhsaPart(y) : mRate < 0.25 ? say.claimFhsaLow(y) : say.claimFhsa(y);
+    const fhsaClaim = (y: number) => v.taxLeft <= 0 ? say.claimFhsaPart(y) : mRate < RRSP_FIRST_RATE ? say.claimFhsaLow(y) : say.claimFhsa(y);
     if (year !== 2026) {
       setTitle(say.pastYear.title(new Date().getFullYear() > 2026, x.y));
       const fhsaAhead = daysLeft(DEADLINES.fhsa.date) > 0, rrspAhead = daysLeft(DEADLINES.rrsp.date) > 0;
@@ -489,9 +497,9 @@ export function initSavingsCalculator(root: HTMLElement) {
       btn(say.button.tfsa);
       return 'tfsa';
     }
-    if (mRate < 0.25 && fhsaAmt === 0) {
+    if (mRate < RRSP_FIRST_RATE && fhsaAmt === 0) {
       setTitle(say.tfsa.title);
-      setText('ctaBody', say.tfsa.body(25));
+      setText('ctaBody', say.tfsa.body(Math.round(RRSP_FIRST_RATE * 100)));
       steps([say.tfsa.open, tfsaRoomStep(), say.tfsa.keep]);
       btn(say.button.tfsa);
       return 'tfsa';

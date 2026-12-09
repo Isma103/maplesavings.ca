@@ -48,7 +48,7 @@ function refArgs(F: Formatter, lang: 'en' | 'fr'): refEn.RefundArgs {
   return {
     L: (to) => link(lang, to), year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON),
     due: F.longDate(DEADLINES.filing.date), dueSelfEmployed: F.longDate('2027-06-15'), dueDay: F.monthDay(DEADLINES.filing.date),
-    examplePay: F.digits(75000), exampleWithheld: F.digits(14000),
+    examplePay: F.digits(75000), exampleWithheld: F.digits(14000), healthFundMax: F.money(1000),
   };
 }
 function cgArgs(F: Formatter, lang: 'en' | 'fr'): cgEn.CgArgs {

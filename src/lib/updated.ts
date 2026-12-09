@@ -13,24 +13,33 @@ export const UPDATED: Record<string, string> = {
   '/': '2026-12-09',
   '/fhsa-calculator/': '2026-12-09',
   '/rrsp-calculator/': '2026-12-09',
-  '/tfsa-calculator/': '2026-12-08',
-  '/take-home-pay/': '2026-12-08',
+  '/tfsa-calculator/': '2026-12-09',
+  '/take-home-pay/': '2026-12-09',
   '/tax-refund/': '2026-12-09',
-  '/capital-gains/': '2026-12-08',
-  '/investment-calculator/': '2026-12-08',
-  '/blog/': '2026-12-08',
-  '/blog/fhsa-deadline/': '2026-12-08',
-  '/blog/rrsp-deadline/': '2026-12-08',
-  '/blog/rrsp-tax-refund/': '2026-12-08',
-  '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-08',
-  '/blog/tax-brackets-canada-2025/': '2026-12-08',
-  '/blog/tax-brackets-canada-2026/': '2026-12-08',
+  '/capital-gains/': '2026-12-09',
+  '/investment-calculator/': '2026-12-09',
+  '/blog/': '2026-12-09',
+  '/blog/fhsa-deadline/': '2026-12-09',
+  '/blog/rrsp-deadline/': '2026-12-09',
+  '/blog/rrsp-tax-refund/': '2026-12-09',
+  '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-09',
+  '/blog/tax-brackets-canada-2025/': '2026-12-09',
+  '/blog/tax-brackets-canada-2026/': '2026-12-09',
   '/about/': '2026-12-09',
   '/methodology/': '2026-12-09',
-  '/disclosure/': '2026-12-08',
-  '/privacy/': '2026-12-08',
-  '/terms/': '2026-12-08',
+  '/disclosure/': '2026-12-09',
+  '/privacy/': '2026-12-09',
+  '/terms/': '2026-12-09',
 };
+
+/** The day the French pages went up. A French page's date is its English page's, but never earlier than this:
+ *  its text is no older than the page (the "Mis à jour" line, dateModified, the sitemap's lastmod), and a French
+ *  guide was first published that day (datePublished). */
+export const FR_LAUNCH = '2026-12-09';
+
+/** The date a page shows and gives search engines, in its language: the English page's date, or FR_LAUNCH for a
+ *  French page whose English date is earlier. */
+export const dateIn = (lang: 'en' | 'fr', day: string) => (lang === 'fr' && day < FR_LAUNCH ? FR_LAUNCH : day);
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 

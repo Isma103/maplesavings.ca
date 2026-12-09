@@ -4,7 +4,7 @@ import Masthead from '../components/Masthead.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 // Its fifth import was ../lib/updated; the one module now gives the dates and the rest (src/lib/chrome.ts).
-import { UPDATED, SITE, ORG_ID, langOf, link, englishPath, HTML_LANG, formatter, chromeCopy, faqLd, authorLd } from '../lib/chrome';
+import { UPDATED, FR_LAUNCH, dateIn, SITE, SHARE_IMAGE, ORG_ID, langOf, link, englishPath, HTML_LANG, formatter, chromeCopy, faqLd, authorLd } from '../lib/chrome';
 import type { DatedText } from '../lib/dated';
 interface Props {
   title: string;
@@ -28,21 +28,25 @@ interface Props {
 }
 const lang = langOf(Astro.url.pathname);
 const t = chromeCopy(lang).article;
-const { title, description, h1, eyebrow = t.guide, faq = [], cta = true, when, published } = Astro.props;
+const { title, description, h1, eyebrow = t.guide, faq = [], cta = true, when } = Astro.props;
 const path = Astro.props.path;
 // This page's own address: the English path, or its French twin under /fr/
 const here = link(lang, path);
 if (lang === 'fr' && englishPath(Astro.url.pathname) !== path) throw new Error(`${Astro.url.pathname}: Article was given path ${path}, which is not its English page`);
 const callout = Astro.props.callout ?? { ...t.callout, href: link(lang, '/#plan') };
-const updated = Astro.props.updated ?? UPDATED[path];
-if (!updated) throw new Error(`${path}: no updated date (give one, or add the page to src/lib/updated.ts)`);
+const englishDate = Astro.props.updated ?? UPDATED[path];
+if (!englishDate) throw new Error(`${path}: no updated date (give one, or add the page to src/lib/updated.ts)`);
+// A French page is never dated before the French site went up (src/lib/updated.ts), and a French guide was first
+// published that day, whatever its English page's date (audit SEO-2).
+const updated = dateIn(lang, englishDate);
+const published = lang === 'fr' ? FR_LAUNCH : Astro.props.published;
 const updatedLong = formatter(lang).longDate(updated);
 const url = `${SITE.url}${here}`;
 const guide = path.startsWith('/blog/');
 // Guides are articles; the about, method and legal pages are plain web pages (Base gives them a WebPage node).
 // The author is the person who runs the site (src/lib/site.ts, AUTHOR); the publisher is the site's Organization.
 const schema: object[] = !guide ? [] : [
-  { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description, inLanguage: HTML_LANG[lang], ...(published ? { datePublished: published } : {}), dateModified: updated, image: 'https://maplesavings.ca/og-image.png', author: authorLd(lang), publisher: { '@id': ORG_ID }, mainEntityOfPage: url },
+  { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description, inLanguage: HTML_LANG[lang], ...(published ? { datePublished: published } : {}), dateModified: updated, image: `${SITE.url}${SHARE_IMAGE[lang]}`, author: authorLd(lang), publisher: { '@id': ORG_ID }, mainEntityOfPage: url },
 ];
 if (faq.length) schema.push(faqLd(faq, lang));
 const crumbs = [{ href: link(lang, '/'), label: t.home }, ...(guide ? [{ href: link(lang, '/blog/'), label: t.guides }] : []), { label: eyebrow }];

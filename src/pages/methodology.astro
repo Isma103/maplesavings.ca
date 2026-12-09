@@ -2,7 +2,7 @@
 // Also /fr/methodologie/ (src/pages/fr/methodologie.astro renders this file): the language comes from the URL.
 // The words are in src/copy/methodology.en.ts and methodology.fr.ts; every figure is computed here, once.
 import Article from '../layouts/Article.astro';
-import { PARAMS, QUEBEC_WORKER_RATE, RATES_CHECKED_ON, YEARS } from '../lib/tax/params';
+import { PARAMS, QC_HEALTH_FUND_MAX, QUEBEC_WORKER_RATE, RATES_CHECKED_ON, YEARS } from '../lib/tax/params';
 import { SITE, langOf, pickLang, formatter, provinceName } from '../lib/chrome';
 import { en } from '../copy/methodology.en';
 import { fr } from '../copy/methodology.fr';
@@ -38,7 +38,7 @@ const x = {
   nsYear, nsBase: F.money(ns.base), nsSupplement: F.money(ns.supplement), nsRate: F.pct(ns.rate), nsFrom: F.money(ns.threshold - ns.supplement / ns.rate), nsTo: F.money(ns.threshold), bcMax: F.money(p.bcReduction.max), mbFrom: F.money(200000), mbTo: F.money(400000),
   mbLow: F.money(mb[1][0]), mbHigh: F.money(mb[2][0]), mbSince: 2024,
   peiAge: 19, peiBase: F.money(pei.base), peiSenior: F.money(250), seniorAge: 65, peiRate: F.pct(pei.rate), peiOver: F.money(pei.threshold),
-  qcTuition: F.pct(0.08), abDonation: F.pct(0.6), donationBand: F.money(200), giftsCap: F.pct(0.75),
+  qcTuition: F.pct(0.08), abDonation: F.pct(0.6), donationBand: F.money(200), giftsCap: F.pct(0.75), qcHealthFundMax: F.money(QC_HEALTH_FUND_MAX),
   yearEnd: F.monthDay(`${year}-12-31`),
   testLow: F.money(40000), testHigh: F.money(75000), onTop: F.pct(0.5353, 2),
   ON: provinceName(lang, 'ON'), QC: provinceName(lang, 'QC'), BC: provinceName(lang, 'BC'), MB: provinceName(lang, 'MB'), YT: provinceName(lang, 'YT'), PE: provinceName(lang, 'PE'),

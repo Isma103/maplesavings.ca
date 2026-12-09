@@ -95,6 +95,17 @@ export const PARAMS: Record<Year, YearParams> = {
  *  (Revenu Québec, line 201: "equal to 6% of your eligible work income"). */
 export const QUEBEC_WORKER_RATE = 0.06;
 
+/** Quebec's contribution to the Health Services Fund (TP-1 line 446): 1% of income other than employment income
+ *  above a threshold, at most this much. The refund estimator does not model it; the refund page and /methodology/
+ *  say so and name this cap. Finances Québec, "Parameters of the Personal Income Tax System for 2026", table 3
+ *  (read 2026-12-09, docs/TAX-SOURCES.md). */
+export const QC_HEALTH_FUND_MAX = 1000;
+
+/** The combined bracket rate from which the plan puts an RRSP first, and under which the calculators suggest a
+ *  TFSA or a later claim. A site rule, not a tax figure; it lives here, beside the figures every calculator
+ *  imports, so the browser calculators can share it without loading the planner (src/lib/plan.ts re-exports it). */
+export const RRSP_FIRST_RATE = 0.25;
+
 /** Contribution deadlines that matter for the 2026 tax year */
 export const DEADLINES = {
   /** The tax year these deadlines belong to. It moves only when the CRA publishes the next year's RRSP

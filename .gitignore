@@ -11,3 +11,5 @@ test-results/
 playwright-report/
 .claude/settings.local.json
 .claude/agent-memory-local/
+# Scratch builds made by audits and reviewers (e.g. .dist-engine, .dist-code)
+.dist-*/

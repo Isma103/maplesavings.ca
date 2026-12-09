@@ -93,17 +93,19 @@ const zero = F.money(0);
   import { calculateTax, deductionSavings, type Province } from '../lib/tax/engine';
   import { fmt$, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
   import { guessProvince, readProfile } from '../lib/profile';
-  import { filledNote } from '../scripts/you-note';
+  import { filledNote, noteWordsFr } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
-  import { pageLang, pickLang } from '../lib/i18n';
-  import { enScript } from '../copy/capital-gains.en';
-  import { frScript } from '../copy/capital-gains.fr';
-  // The words this script writes, in the page's language (<html lang>)
-  const t = pickLang(pageLang(), enScript, frScript);
+  import { startWithWords } from '../scripts/lazy-words';
+  import { enScript, type ScriptCopy } from '../copy/capital-gains.en';
   /** How many earlier years a net capital loss can be applied to (CRA). */
   const CARRY_BACK_YEARS = 3;
   const root = document.querySelector<HTMLElement>('[data-cg]')!;
+  // The words this script writes, in the page's language (<html lang>): English comes with the script, a French
+  // page fetches its own (src/scripts/lazy-words.ts)
+  void startWithWords(root, enScript,
+    () => Promise.all([import('../copy/capital-gains.fr'), noteWordsFr()]).then(([{ frScript }]) => frScript), init);
+  function init(t: ScriptCopy) {
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => (q(`[data-o="${k}"]`).textContent = v);
   const chip = exampleChip(q('.tool-in'), q('[data-example]'));
@@ -163,6 +165,7 @@ const zero = F.money(0);
   });
   render();
   ready = true;
+  }
 </script>
 
 <style>

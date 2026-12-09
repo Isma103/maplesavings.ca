@@ -67,6 +67,8 @@ export interface MethodologyArgs {
   abDonation: string;
   donationBand: string;
   giftsCap: string;
+  /** The most Quebec's Health Services Fund contribution can be (QC_HEALTH_FUND_MAX), which the estimator leaves out. */
+  qcHealthFundMax: string;
   /** The day residence is decided on (December 31), written out. */
   yearEnd: string;
   /** Test scenarios. */
@@ -90,7 +92,7 @@ type X = MethodologyArgs;
 
 /** The official page behind each source, in English (checked 2026-12-08; docs/TAX-SOURCES.md). */
 const SRC = {
-  rates: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html',
+  rates: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/all-years.html',
   rqRates: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/',
   mbAct: 'https://web2.gov.mb.ca/laws/statutes/ccsm/_pdf.php?cap=i10',
   td1: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns.html',
@@ -154,7 +156,7 @@ export const en = {
       'Spousal, dependant, caregiver and other family credits; the GST/HST credit, Canada Child Benefit, Canada workers benefit and other benefits; the repayment of Old Age Security or EI benefits at higher incomes.',
       `Low-income reductions in provinces other than Ontario, BC and PEI (in ${x.NL}, ${x.NS} and ${x.NB}, the calculators say so when your income is low enough for one to apply), and most provincial-only credits.`,
       'Your RRSP deduction limit. New room comes from last year’s earned income, so we can’t work it out from this year’s salary. Enter the limit from your Notice of Assessment to cap the deduction; otherwise RRSP savings assume you have enough room.',
-      `In the refund estimator: provincial age, pension, disability and medical credits are approximated with the federal amounts; tuition credits are federal plus Quebec’s ${x.qcTuition} credit (other provinces’ tuition credits and carry-forwards are not modelled); donation credits use each jurisdiction’s own rates, including Alberta’s ${x.abDonation} on the first ${x.donationBand} and the higher federal, BC and Quebec rates on income in the top bracket (Quebec’s band uses federal taxable income, an approximation), with gifts capped at ${x.giftsCap} of net income; non-eligible dividends, foreign tax credits, the alternative minimum tax and QPIP premiums on self-employment income in Quebec are not modelled.`,
+      `In the refund estimator: provincial age, pension, disability and medical credits are approximated with the federal amounts; tuition credits are federal plus Quebec’s ${x.qcTuition} credit (other provinces’ tuition credits and carry-forwards are not modelled); donation credits use each jurisdiction’s own rates, including Alberta’s ${x.abDonation} on the first ${x.donationBand} and the higher federal, BC and Quebec rates on income in the top bracket (Quebec’s band uses federal taxable income, an approximation), with gifts capped at ${x.giftsCap} of net income; non-eligible dividends, foreign tax credits, the alternative minimum tax and, in Quebec, QPIP premiums on self-employment income and the Health Services Fund contribution on income other than employment income (up to ${x.qcHealthFundMax}) are not modelled.`,
       `Everything assumes one person filing alone, resident in one province on ${x.yearEnd}.`,
     ],
     after: 'For most employees these omissions change the result by little, but your Notice of Assessment is the final word.',

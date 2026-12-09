@@ -401,8 +401,9 @@ describe('home FAQ: where an RRSP starts to come first (the plan’s 25% rule, F
 describe('plan view: the FHSA withdrawal step names the conditions of a qualifying withdrawal (F02, CRA "Withdrawals and transfers out of your FHSAs", 2026-02-10)', () => {
   it('in English and French', () => {
     const en = view().route.map((s) => s.text).join(' ');
-    for (const s of ['if the withdrawal qualifies', 'still a first-time buyer', 'written agreement to buy or build a home in Canada before October 1', 'more than 30 days', 'Canadian resident until you buy', 'live in it within a year', 'Form RC725']) expect(en).toContain(s);
+    for (const s of ['if the withdrawal qualifies', 'still a first-time buyer', 'written agreement to buy or build a home in Canada that you’ll own or finish before October 1 of the year after you take the money out', 'more than 30 days', 'Canadian resident until you buy', 'live in it within a year', 'Form RC725']) expect(en).toContain(s);
     const fr = planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200, now: new Date('2026-12-01T12:00:00') }, 'fr').route.map((s) => s.text).join(' ');
     for (const s of ['si le retrait est admissible', 'avant le 1er octobre', 'plus de 30\u00a0jours', 'formulaire RC725']) expect(fr).toContain(s);
+    expect(fr).toContain('une habitation dont la date d’acquisition ou de fin de construction est avant le 1er octobre');
   });
 });

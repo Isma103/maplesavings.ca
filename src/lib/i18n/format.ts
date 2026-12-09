@@ -118,7 +118,10 @@ const K_FR = /^\s*[-−(]?\s*\$?\s*(\d+(?:[.,]\d+)?)\s*k\s*\$?\s*\)?\s*$/i;
  * English (unchanged since before the French side): every character but digits and the point is dropped.
  * French: spaces group digits ("60 000"), a comma is the decimal mark ("1 234,56"), but a comma
  * followed by exactly three digits is read as grouping ("60,000" is 60 000, the way many people in
- * Quebec type it), a point is still accepted as a decimal mark, and "62,5 k$" is read too.
+ * Quebec type it), a point is still accepted as a decimal mark, and "62,5 k$" is read too. Points that group
+ * digits the European way are read as grouping: "1.234,56" is 1 234,56 and "1.234.567" is 1 234 567. So is a
+ * single point followed by exactly three digits and nothing else ("60.000" is 60 000: nobody types a salary to
+ * the tenth of a cent), while "1.5" and "12.50" keep the point as a decimal mark. A leading zero ("0.500") is a decimal.
  * A sign or brackets are ignored here: a field that means something by them (a capital loss) reads them itself.
  */
 export function parseMoney(s: string, lang: Lang = 'en'): number {
@@ -128,7 +131,8 @@ export function parseMoney(s: string, lang: Lang = 'en'): number {
   if (k) n = Math.round(Number(k[1].replace(',', '.')) * 1000);
   else if (lang === 'fr') {
     let t = str.replace(/[\s  ]/g, '');
-    t = /^[^,]*,\d{3}(?:,\d{3})*(?:\.\d+)?[^\d]*$/.test(t) ? t.replace(/,/g, '') : t.replace(/,/g, '.');
+    if (/^[^\d]*[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?[^\d]*$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+    else t = /^[^,]*,\d{3}(?:,\d{3})*(?:\.\d+)?[^\d]*$/.test(t) ? t.replace(/,/g, '') : t.replace(/,/g, '.');
     n = Number(t.replace(/[^0-9.]/g, ''));
   } else n = Number(str.replace(/[^0-9.]/g, ''));
   return Number.isFinite(n) ? Math.min(n, MONEY_CEILING) : 0;

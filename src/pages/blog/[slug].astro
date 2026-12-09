@@ -11,7 +11,6 @@ const files = import.meta.glob('../../content/pages/blog__*.json', { eager: true
 // The same guides in French, under the same file names (src/pages/fr/guides/[slug].astro renders this page
 // at the French address and passes the English slug).
 const filesFr = import.meta.glob('../../content/pages/fr/blog__*.json', { eager: true }) as Record<string, { default: Guide }>;
-const SKIP = ['tax-brackets-canada-2025'];
 export function getStaticPaths() {
   const all = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: unknown }>;
   return Object.keys(all)
@@ -22,7 +21,6 @@ export function getStaticPaths() {
 const lang = langOf(Astro.url.pathname);
 const slug = (Astro.props as { slug?: string }).slug ?? Astro.params.slug;
 const page = Object.entries(lang === 'fr' ? filesFr : files).find(([k]) => k.endsWith(`blog__${slug}.json`))![1].default;
-void SKIP;
 const title = page.title.replace(/\s*\|\s*MapleSavings\s*$/, '');
 // The one next step inside the text: a guide's body marks the place with <!--next-step-->, right after
 // the paragraph that says what to do. The card's words are in src/copy/guides.*.ts, beside the component

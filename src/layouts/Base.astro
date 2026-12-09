@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE, UPDATED, ORG_ID, WEBSITE_ID, langOf, englishPath, alternate, HTML_LANG, OG_LOCALE, chromeCopy, type World } from '../lib/chrome';
+import { SITE, SHARE_IMAGE, UPDATED, ORG_ID, WEBSITE_ID, langOf, englishPath, alternate, HTML_LANG, OG_LOCALE, chromeCopy, dateIn, type World } from '../lib/chrome';
 import { isBuilt } from '../lib/i18n/built';
 // Preload the two Latin font files every page paints first (headline + body), so text doesn't swap late.
 import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
@@ -13,6 +13,7 @@ interface Props {
   description: string;
   /** JSON-LD objects to embed */
   schema?: object[];
+  /** A share image of the page's own; by default the site's, in the page's language (SHARE_IMAGE). */
   ogImage?: string;
   noindex?: boolean;
   /** The account the page is about (sun FHSA, pine RRSP, lake TFSA): sets the accent colour only. */
@@ -20,22 +21,24 @@ interface Props {
   /** The page's place in the site, from Home to itself (the last item has no href). Becomes
    *  BreadcrumbList markup; Masthead shows the same list to visitors. */
   crumbs?: { href?: string; label: string }[];
-  /** YYYY-MM-DD the page last changed. Defaults to its entry in src/lib/updated.ts. */
+  /** YYYY-MM-DD the page last changed. Defaults to its entry in src/lib/updated.ts (a French page: never before FR_LAUNCH). */
   updated?: string;
   /** 'article' for guides (sets og:type and article:modified_time). */
   kind?: 'website' | 'article';
   /** YYYY-MM-DD a guide first went up, when known: article:published_time. */
   published?: string;
 }
-const { title, description, schema = [], ogImage = '/og-image.png', noindex = false, world = 'paper', crumbs, kind = 'website', published } = Astro.props;
+const { title, description, schema = [], noindex = false, world = 'paper', crumbs, kind = 'website', published } = Astro.props;
 // The language is the URL's (/fr/ is French); a French page takes its date from its English page.
 const path = Astro.url.pathname;
 const lang = langOf(path);
 const t = chromeCopy(lang).base;
+const ogImage = Astro.props.ogImage ?? SHARE_IMAGE[lang];
 const canonical = new URL(path, SITE.url).href;
 const fullTitle = title.includes('MapleSavings') ? title : `${title} | MapleSavings`;
 const ogUrl = new URL(ogImage, SITE.url).href;
-const updated = Astro.props.updated ?? UPDATED[englishPath(path) ?? path];
+const englishDate = Astro.props.updated ?? UPDATED[englishPath(path) ?? path];
+const updated = englishDate && dateIn(lang, englishDate);
 // The same page in the other language, once it is built: hreflang links to both and x-default to English.
 const alt = alternate(path);
 const pair = alt && isBuilt(alt.href) ? { en: lang === 'en' ? path : alt.href, fr: lang === 'fr' ? path : alt.href } : null;
@@ -80,7 +83,7 @@ const pageSchema = !noindex && updated ? {
 } : null;
 const allSchema = [baseSchema, siteSchema, pageSchema, crumbSchema, ...schema].filter(Boolean);
 // The share image's size and type, given so the first share of a page shows it (Facebook and Instagram read them)
-const ogDefault = ogImage === '/og-image.png';
+const ogDefault = ogImage === SHARE_IMAGE[lang];
 ---
 <!doctype html>
 <html lang={HTML_LANG[lang]}>
@@ -94,7 +97,10 @@ const ogDefault = ogImage === '/og-image.png';
     {pair && <link rel="alternate" hreflang="fr-CA" href={new URL(pair.fr, SITE.url).href} />}
     {pair && <link rel="alternate" hreflang="x-default" href={new URL(pair.en, SITE.url).href} />}
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-512.png" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#fbf8f3" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
@@ -127,6 +133,7 @@ const ogDefault = ogImage === '/og-image.png';
       <slot />
     </main>
     <Footer />
+    {lang === 'fr' && <template data-load-failed><p class="field-warn" role="alert" data-load-failed-note>{t.loadFailed}</p></template>}
     <script src="../scripts/dated.ts"></script>
     <script src="../scripts/funnel.ts"></script>
     <script src="../scripts/analytics.ts"></script>

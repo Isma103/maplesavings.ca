@@ -47,7 +47,7 @@ export const fr: Copy = {
       { href: x.src.rq, text: 'taux d’imposition de Revenu Québec' },
       ` pour le Québec. Le Manitoba fait exception${NBSP}: `,
       { href: x.src.mbAct, text: 'sa Loi de l’impôt sur le revenu' },
-      ` maintient ses seuils à ${n.money(x.mb[0])} et à ${n.money(x.mb[1])} depuis ${x.since}, comme les formules de calcul des retenues sur la paie de l’ARC pour ${x.payrollYear} (T4127) et le formulaire du Manitoba de ${x.formYear} de l’ARC (MB428).${x.cra ? ` La page des taux de ${x.year} de l’ARC indique ${n.money(x.cra[0])} et ${n.money(x.cra[1])}.` : ''}`,
+      ` maintient ses seuils à ${n.money(x.mb[0])} et à ${n.money(x.mb[1])} depuis ${x.since}, comme les formules de calcul des retenues sur la paie de l’ARC pour ${x.payrollYear} (T4127) et le formulaire MB428 (Manitoba) de l’ARC pour ${x.formYear}.${x.cra ? ` La page des taux de ${x.year} de l’ARC indique ${n.money(x.cra[0])} et ${n.money(x.cra[1])}.` : ''}`,
     ],
   },
   rrsp: {
@@ -71,7 +71,7 @@ export const fr: Copy = {
       { q: `Quels sont les paliers d’imposition fédéraux pour ${g.year}${NBSP}?`, a: `<p>Voyez le tableau ci-dessus${NBSP}: ${MOTS[g.count]} paliers fédéraux, de ${n.rate(g.low)} à ${n.rate(g.top)}. Chaque taux s’applique seulement au revenu compris dans son palier.</p>` },
       { q: `Le montant personnel de base est-il une déduction${NBSP}?`, a: `<p>Non. C’est un crédit d’impôt non remboursable${NBSP}: le montant est multiplié par le taux fédéral le plus bas, puis soustrait de votre impôt. Pour ${g.year}, le montant fédéral est de ${n.money(g.bpa)}.</p>` },
       { q: `L’impôt provincial s’ajoute-t-il à l’impôt fédéral${NBSP}?`, a: `<p>Oui. Votre province ou votre territoire a ses propres paliers et crédits, calculés sur le même revenu imposable et ajoutés à votre impôt fédéral. Les résidents du Québec produisent une déclaration de revenus provinciale distincte et ont droit à l’abattement du Québec remboursable, qui réduit leur impôt fédéral de ${n.rate(g.abatement)}.</p>` },
-      { q: `Si je passe à un palier plus élevé, est-ce qu’il me reste moins d’argent${NBSP}?`, a: `<p>Non. Un taux plus élevé s’applique seulement aux dollars au-dessus du seuil${NBSP}: gagner plus vous laisse donc toujours plus d’argent après impôt.</p>` },
+      { q: `Si je passe à un palier plus élevé, est-ce qu’il me reste moins d’argent${NBSP}?`, a: `<p>Non. Un taux plus élevé s’applique seulement aux dollars au-dessus du seuil${NBSP}: gagner plus vous laisse donc plus d’argent après l’impôt sur le revenu. (Les prestations fondées sur le revenu, comme l’Allocation canadienne pour enfants, peuvent diminuer quand le revenu augmente${NBSP}; c’est un effet distinct.)</p>` },
     ],
   },
 };

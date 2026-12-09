@@ -7,6 +7,7 @@ export const fr: Copy = {
     skip: 'Aller au contenu',
     org: 'Calculateurs d’impôt canadiens gratuits et guides en langage clair, vérifiés auprès de sources officielles.',
     ogAlt: 'MapleSavings : un plan d’épargne en une phrase et l’impôt qu’il peut faire économiser',
+    loadFailed: 'Le calculateur n’a pas pu se charger. Rechargez la page pour l’utiliser.',
   },
   header: {
     home: 'Accueil de MapleSavings',
@@ -51,7 +52,7 @@ export const fr: Copy = {
   nextStep: { sameRules: 'Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.', howReferral: 'Comment fonctionne le parrainage' },
   referralCode: {
     before: 'Vous vous inscrivez plutôt dans l’application Wealthsimple ? Utilisez notre code de parrainage, ',
-    after: (days) => ` (icône du cadeau, onglet Inviter des amis, puis Entrer le code d’invitation), avant votre premier dépôt ou dans les ${days} jours qui suivent.`,
+    after: (days) => ` (icône du cadeau, Inviter des amis, puis Entrer le code d’invitation), avant votre premier dépôt ou dans les ${days} jours qui suivent.`,
   },
   wsQuestions: { summary: 'Questions sur Wealthsimple', which: { q: 'Quel compte vais-je ouvrir ?', a: 'La page d’inscription de Wealthsimple s’ouvre dans un nouvel onglet, donc cette page reste ouverte avec vos chiffres, et c’est là que vous choisissez le compte. Un compte enregistré (CELIAPP, REER ou CELI) exige votre numéro d’assurance sociale.' } },
   notFound: {

@@ -2,6 +2,7 @@
 // 2026-12-08 (findings C1, C4, C6, C7, C9, C14): which accounts count, the fees, transfer-out fees, the CDIC
 // limit and who earns the bonus. Every figure comes from REFERRAL (src/lib/site.ts) through the formatter.
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { REFERRAL, CDIC_LIMIT, AUTHOR, ORG_ID, referralCopy } from '../src/lib/site';
 import { formatter } from '../src/lib/i18n/format';
 import { faqLd, authorLd, plainAnswer } from '../src/lib/schema';
@@ -18,7 +19,9 @@ describe('which accounts the $100 has to go into (C1)', () => {
   it('English: the four account types of the terms, and the Registered Savings Account is only "not on the list"', () => {
     const t = referralCopy('en');
     for (const s of [t.lead, t.finePrint]) expect(s).toContain('into a self-directed, managed, crypto or chequing account');
-    expect(t.finePrint).toContain('within 30 days and leave it there');
+    expect(t.finePrint).toContain('within 30 days (what you withdraw in those 30 days is subtracted)');
+    expect(referralCopy('fr').finePrint).toContain(`(ce que vous retirez pendant ces 30${NBSP}jours est soustrait)`);
+    expect(t.faq.map((f) => f.a).join(' ')).toContain('what you take back out in those 30 days is subtracted');
     expect(t.conditions.join(' ')).toContain('self-directed investing (Wealthsimple Trade), managed investing, crypto or chequing');
     expect(t.conditions.join(' ')).toContain('Registered Savings Account, the cash-only option for an RRSP, TFSA or FHSA, isn’t on that list');
     expect(all('en')).not.toMatch(/exclud/i);
@@ -55,6 +58,21 @@ describe('fees and transfer-out fees (C4, C6)', () => {
     expect(referralCopy('fr').conditions.join(' ')).toContain(`frais de conversion de 1,5${NBSP}%`);
     expect(referralCopy('fr').conditions.join(' ')).toContain(`25${NBSP}000${NBSP}$ ou plus et qu’il est effectué en un seul transfert`);
     expect(REFERRAL.feesCheckedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(REFERRAL.tradeFeesCheckedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('says the US-trade currency fee in the fine print and in the fees answer, from REFERRAL (audit S1)', () => {
+    for (const lang of ['en', 'fr'] as const) {
+      const F = formatter(lang);
+      const t = referralCopy(lang);
+      expect(t.finePrint, lang).toContain(F.pct(REFERRAL.usTradeFxFee));
+      const fees = t.faq.find((f) => /a lot of money|beaucoup d’argent/.test(f.q));
+      expect(fees?.a, lang).toContain(F.pct(REFERRAL.usTradeFxFee));
+    }
+    expect(referralCopy('en').finePrint).toContain('buying US-listed shares from a Canadian-dollar account costs a 1.5% currency conversion fee.');
+    expect(referralCopy('fr').finePrint).toContain(`entraîne des frais de conversion de 1,5${NBSP}%.`);
+    expect(REFERRAL.tradeFeesUrl).toBe('https://www.wealthsimple.com/en-ca/legal/fees/trade');
+    expect(REFERRAL.tradeFeesUrlFr).toBe('https://www.wealthsimple.com/fr-ca/legal/fees/trade');
   });
 });
 
@@ -80,7 +98,9 @@ describe('protection and who earns the bonus (C7, C9)', () => {
 
   it('French app steps use Wealthsimple’s labels', () => {
     const a = referralCopy('fr').faq.find((f) => f.q.startsWith('Puis-je'))!.a;
-    expect(a).toContain('l’icône du cadeau, puis l’onglet Inviter des amis, puis Entrer le code d’invitation');
+    // Audit FR-9: no « onglet » the English steps don't have (the owner is to copy the labels from the app set to French)
+    expect(a).toContain('l’icône du cadeau, puis Inviter des amis, puis Entrer le code d’invitation');
+    expect(a).not.toContain('onglet');
     expect(a).toContain(`si plus de${NBSP}${REFERRAL.supportDays}${NBSP}jours se sont écoulés`);
   });
 });
@@ -107,5 +127,15 @@ describe('structured data helpers', () => {
     expect(authorLd('en')).toEqual({ '@type': 'Person', name: 'Ismail', jobTitle: 'Accounting student', url: 'https://maplesavings.ca/about/', worksFor: { '@id': ORG_ID } });
     expect(authorLd('fr').jobTitle).toBe('Étudiant en comptabilité');
     expect(authorLd('fr').url).toMatch(/^https:\/\/maplesavings\.ca\/fr\//);
+  });
+});
+
+// The release gate checks, before every referral button, the sentence the copy says (scripts/check-dist.mjs,
+// DISCLOSURE_BEFORE): the two must not drift apart, or the gate would fail every page, or pass a changed sentence.
+describe('the gate knows the disclosure sentence word for word (audit CODE-01)', () => {
+  it('in English and French', () => {
+    const gate = readFileSync(new URL('../scripts/check-dist.mjs', import.meta.url), 'utf8').replace(/\\u00a0/g, NBSP);
+    expect(gate).toContain(`'en-CA': '${referralCopy('en').before}'`);
+    expect(gate).toContain(`'fr-CA': '${referralCopy('fr').before}'`);
   });
 });

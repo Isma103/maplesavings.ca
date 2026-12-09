@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { REFERRAL, REFERRAL_CODE, REFERRAL_CONDITIONS, WEALTHSIMPLE_FAQ } from '../src/lib/site';
+import { REFERRAL, REFERRAL_CODE, referralCopy } from '../src/lib/site';
+const { conditions: REFERRAL_CONDITIONS, faq: WEALTHSIMPLE_FAQ } = referralCopy('en');
 
 // The code is read from the one referral link (CLAUDE.md, rule 3), never typed a second time.
 describe('referral code', () => {
