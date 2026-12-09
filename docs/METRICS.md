@@ -71,6 +71,40 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - On an iPhone 13 profile (WebKit, 390x664), after the phone bar's "Next step" jump on /rrsp-calculator/: the button sits at 571 to 627px of 664 (production, 5179ab6). With the full terms above the button it sat at 749 to 805, off the screen (local build, the first version of the change).
 - Cookies on production after the owner switched Bot Fight Mode off (dashboard read at about 20:15): `cf_clearance` in Chromium and WebKit at about 20:00; at about 20:50, none in a nine-page Chromium visit, `cf_clearance` in a WebKit iPhone-profile visit; Cloudflare's script found by curl in the home page's HTML only.
 
+## v13, 2026-12-09: the French site and the review's fixes (before: db4551a, production on 2026-12-08; after: 53c264b, live 2026-12-09)
+| Measure | Before | After | Source |
+|---|---|---|---|
+| Pages built / sitemap URLs | 37 / 36 | 73 / 72 (36 French pages, plus the bilingual 404) | check-dist |
+| Unit tests | 255 | 584 (39 files) | `npm run verify` on 53c264b, 2026-12-09 |
+| Browser tests | 337 passed, 10 skipped | 552 passed, 18 skipped (570 in the suite) | the session's final Playwright run on 53c264b; `npx playwright test --list` counts 570. The run on a060b2e, before the pre-merge tests, was 528 passed and 18 skipped (private `e2e-final.log`) |
+| check-dist | 0 errors, 0 warnings | 0 errors, 0 warnings | `npm run verify` |
+| Referral links on production, each exactly `https://www.wealthsimple.com/invite/E7IMSP` with `rel="sponsored noopener noreferrer"` | 59 on 30 pages | 118 on 60 pages, all | curl of the 72 sitemap URLs (72 × HTTP 200), 2026-12-09 about 02:33 Eastern |
+| Cookies on a first production visit | `cf_clearance`, set on the first load of `/` in Chromium desktop, Chromium iPhone 13 and WebKit iPhone 13; never on other pages (2026-12-08, 22:35 Eastern) | **none** in three fresh profiles (the same three engines; `/`, `/fhsa-calculator/`, `/about/`, `/privacy/`), and no `Set-Cookie` in any response (2026-12-08, 23:33 to 23:35 Eastern, after aa59f04) | the owner's private session notes: `cf-cookie.md` (before) and the recheck runs (after) |
+| Cloudflare scripts in the home pages' HTML | the JavaScript Detections loader and the Web Analytics beacon on `/` | neither on `/` or `/fr/`; the beacon still on other pages (/about/, /fr/a-propos/) | curl with a browser user agent, 2026-12-09 about 02:35 Eastern |
+| Review findings (11 reviews, each finding checked by a second agent) | | live site: 0 blocker, 31 important, 4 refuted; the French build plan: 4 "blocker" and 19 "important" items, which were build steps | private `VERIFIED-FINDINGS.md` |
+| Pre-merge reviews | | 6; one blocking error (the FHSA October 1 wording, three places per language), fixed in 53c264b | private `PREMERGE.json` |
+| French corrections from ten independent readers | | 147 (108 in 5bba7dc, 39 in the fix wave) | private `fr-review/` |
+| French titles over 60 characters | | 3 (both French bracket guides 63, /fr/ 61); 0 in English | the 53c264b build, 2026-12-09 |
+
+**JavaScript per page** (KB, raw / gzip: every module script the page loads and its static imports; French pages also fetch their words after the page loads, not counted here). Measured on 2026-12-09 with one script on the db4551a build kept in the owner's private folder and a fresh build of 53c264b; the "before" column matches the pre-merge code review's measurement of production.
+| Page | db4551a | 53c264b |
+|---|---|---|
+| / and /fr/ | 73.6 / 29.3 | 89.4 / 35.4 |
+| /fhsa-calculator/, /rrsp-calculator/ and their French twins | 57.9 / 25.0 | 81.4 / 34.0 (101.3 / 39.0 on a060b2e, before the pre-merge fix) |
+| Province pages, 13 in each language | 55.3 / 23.7 | 75.8 / 31.5 (92.6 / 35.5 on a060b2e) |
+| /tax-refund/ | 43.1 / 19.6 | 51.7 / 23.5 |
+| /take-home-pay/ | 37.9 / 17.5 | 46.0 / 21.2 |
+| /tfsa-calculator/ | 37.8 / 17.2 | 45.4 / 20.6 |
+| /capital-gains/ | 36.1 / 16.5 | 43.2 / 19.8 |
+| /investment-calculator/ | 39.1 / 17.2 | 36.5 / 16.8 |
+| Guides, /about/ | 29.6 / 13.1 | 20.6 / 10.1 |
+
+The calculators grew with the review's new messages and states, the formatter and the route map; guides and /about/ shrank because the visit log no longer imports `site.ts` (its script: 10.5 KB compressed before the session, 7.5 KB after; a060b2e). No single file is over check-dist's 60 KB budget.
+
+**Referral blocks changed on 2026-12-09 (read this before any click reading).** From 53c264b (live about 02:30 Eastern), the terms beside every referral button name the accounts that count (a self-directed, managed, crypto or chequing account), the fees (managed portfolios 0.2% to 0.5% a year plus fund costs; 1.5% to convert currency on US-listed trades) and transfer-out fees; the closing band's title is "Open the account that fits" (the RRSP calculator's band starts "Open the account the calculator points you to"); buttons tell screen readers they open a new tab. The one-sentence English disclosure before each button is unchanged, and French pages carry its French twin. At zero income or with no RRSP room, the FHSA and RRSP calculators no longer promise "$0" or ask for an amount: at zero income the FHSA button stays, with steps that name no amount; with no RRSP room the button becomes a TFSA one. Clicks from 2026-12-09 on are "after" for v12.1 (the disclosure before the button) and v13 together; they cannot be told apart.
+
+**French pages went live on 2026-12-09** (53c264b, about 02:30 Eastern): the marker for Search Console (36 new URLs, hreflang) and the visit log (French calculator pages are logged under their English twin's tool code; the path gives the language).
+
 ## Tax data cross-check (2026-12-08)
 - **2026 brackets:** 13 of 13 non-Quebec schedules in `brackets.ts` match the CRA page "Tax rates and income brackets for individuals: 2026" exactly (thresholds and rates, compared by script). Quebec matches Revenu Québec's page (read in the owner's Chrome). **Corrected the same evening (v12):** matching that CRA page was not enough for Manitoba, whose figures on it (47,564 / 101,200) contradict the Manitoba Income Tax Act (47,000 / 100,000); the engine now follows the Act.
 - **Seasonal claims** (tax-accuracy-reviewer, against canada.ca): FHSA, TFSA 2027, RRSP 2026/2027 limits and deadline, filing dates and the referral terms: correct, apart from the two fixes in the v11 fourth batch.
