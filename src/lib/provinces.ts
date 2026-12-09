@@ -11,7 +11,7 @@ export const PROVINCE_NOTES: Record<Province, { intro: string; notes: string[] }
     notes: ['The BC tax reduction (up to $690 for 2026) lowers tax for modest incomes. It shrinks by 3.56% of net income over $25,570, so in that range each RRSP dollar saves an extra 3.56¢.', 'BC has seven brackets, the most of any province after Newfoundland and Labrador.'],
   },
   MB: {
-    intro: 'Manitoba’s 2026 brackets are $47,564 and $101,200, indexed again after being frozen for 2025.',
+    intro: 'Manitoba’s brackets stay at $47,000 and $100,000 for 2026: Manitoba stopped indexing them, and its basic personal amount, from 2025.',
     notes: ['From 2025, Manitoba’s basic personal amount ($15,780) shrinks for net income between $200,000 and $400,000, which raises the marginal rate in that range.'],
   },
   NB: {

@@ -182,6 +182,8 @@ test.describe('the planner', () => {
   });
 
   test('a TFSA plan counts only room it can see: this year’s new room, then the rest once the birth year is given', async ({ page }) => {
+    // The plan counts room for the calendar year (2027 from January 1): these are 2026's figures
+    await page.clock.setFixedTime(new Date('2026-12-08T10:00:00'));
     await page.goto('/');
     await page.locator('#s-goal').selectOption('flex');
     await say(page, '#s-amount', '1500');

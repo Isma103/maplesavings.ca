@@ -1,10 +1,10 @@
 // Turns a Plan into the words and figures the page shows. Pure (no DOM), so the same function
 // renders the example at build time and every change in the browser, and it is unit-tested
 // (tests/plan-view.test.ts): every sum on screen has to add up to the dollar.
-import { buildPlan, projectSavings, roomRule, rrspNewRoom, GROWTH_RATES, type Cadence, type Goal, type Plan, type PlanInput, type Projection } from './plan';
+import { buildPlan, projectSavings, roomRule, rrspNewRoom, GROWTH_RATES, LAST_ROOM_YEAR, type Cadence, type Goal, type Plan, type PlanInput, type Projection } from './plan';
 import { PROVINCE_NAMES } from './tax/engine';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from './tax/params';
-import { TFSA_FIRST_YEAR } from './tfsa';
+import { TFSA_FIRST_YEAR, TFSA_LIMITS } from './tfsa';
 
 export { tfsaRoomFromBirthYear } from './plan';
 
@@ -64,6 +64,9 @@ export const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 const cents = (rate: number) => `${Math.round(rate * 100)}¢`;
 const minus = (n: number) => (Math.round(n) === 0 ? money(0) : `−${money(n)}`);
 
+/** Where the age to sign a contract, and so to open a TFSA, is 19 (CRA, "Before you contribute to a TFSA"). TFSA room still starts at 18. */
+const AGE_19: readonly string[] = ['BC', 'NB', 'NL', 'NS', 'NT', 'NU', 'YT'];
+
 export const HORIZONS: Record<Goal, { options: number[]; start: number }> = {
   home: { options: [3, 5, 10], start: 5 },
   retire: { options: [10, 20, 30], start: 20 },
@@ -71,10 +74,15 @@ export const HORIZONS: Record<Goal, { options: number[]; start: number }> = {
 };
 
 export function planView(input: ViewInput): PlanView {
-  const plan = buildPlan(input);
+  const now = input.now ?? new Date();
+  const plan = buildPlan({ ...input, now });
   const Y = CURRENT_YEAR;
   const L = PARAMS[Y].limits;
-  const now = input.now ?? new Date();
+  // Room is counted for the calendar year the visitor is in (plan.ts, roomYear); tax stays on Y's rates.
+  const R = plan.roomYear;
+  const tfsaNew = plan.tfsaNew;
+  /** Next January's TFSA limit, once the CRA has published it. */
+  const tfsaNext: number | undefined = TFSA_LIMITS[R + 1];
   const prov = PROVINCE_NAMES[input.province];
   const income = Math.max(0, Math.round(input.income));
   const monthly = input.cadence === 'month';
@@ -84,7 +92,7 @@ export function planView(input: ViewInput): PlanView {
   const { lead, leadAmt, leadSave } = plan;
   const fhsaOpen = now.getTime() <= new Date(`${DEADLINES.fhsa.date}T23:59:59`).getTime();
   const rrspOpen = now.getTime() <= new Date(`${DEADLINES.rrsp.date}T23:59:59`).getTime();
-  const lookback = Y - 4;
+  const lookback = R - 4;
 
   const code = lead === 'fhsa' ? 'FHSA' : lead === 'rrsp' ? 'RRSP' : 'TFSA';
   const world: AccountWorld = lead === 'fhsa' ? 'sun' : lead === 'rrsp' ? 'pine' : 'lake';
@@ -93,9 +101,13 @@ export function planView(input: ViewInput): PlanView {
   const putIn = monthly ? `You put in (${money(entered)} a month)` : 'You put in';
   /** Room holds part of the amount back this year, so nothing below may tell the saver to put all of it in. */
   const held = leadAmt < A;
-  const under18 = lead === 'tfsa' && plan.tfsaSince !== null && plan.tfsaSince > Y;
+  const under18 = lead === 'tfsa' && plan.tfsaSince !== null && plan.tfsaSince > R;
+  /** Room starts this year, the year the saver turns 18: the account can only be opened from the 18th birthday, or the 19th where
+   *  that is the age to sign a contract (CRA, "Before you contribute to a TFSA"; the room from 18 waits). */
+  const turning18 = lead === 'tfsa' && plan.tfsaSince === R && input.birthYear !== undefined && R - input.birthYear === 18;
+  const at19 = AGE_19.includes(input.province);
   /** Said after any suggestion to put more than a year's new room in a TFSA (tax review 2026-12-02, finding 6). */
-  const tfsaRoomToo = (amount: number) => (amount > L.tfsa ? ` A TFSA only takes what you have room for: ${money(L.tfsa)} is new for ${Y}, plus room you haven’t used.` : '');
+  const tfsaRoomToo = (amount: number) => (amount > tfsaNew ? ` A TFSA only takes what you have room for: ${money(tfsaNew)} is new for ${R}, plus room you haven’t used.` : '');
   const extras: Extra[] = [];
 
   let title = `Start with ${an} ${code}`;
@@ -123,7 +135,7 @@ export function planView(input: ViewInput): PlanView {
       ? plan.noTax
         ? 'It’s the one account whose deposits can lower your tax, now or in a later year, and that lets you take the money out tax-free for your first home.'
         : 'It’s the one account that lowers your tax when you put money in and lets you take it out tax-free for your first home.'
-      : `At your income, money you put in takes about ${cents(plan.leadPerDollar)} per dollar off this year’s tax. You pay tax when you take it out in retirement, often at a lower rate.`;
+      : `At your income, money you put in takes about ${cents(plan.leadPerDollar)} per dollar off your tax. You pay tax when you take it out in retirement, often at a lower rate.`;
     // "for 2026" is only said while a deposit can still count for 2026.
     bigLabel = monthly ? 'Income tax you’d no longer pay each year' : open ? `Income tax you’d no longer pay for ${Y}` : 'Income tax you’d no longer pay in a year';
     if (plan.noTax && leadAmt > 0) bigLabel = 'A deduction you can keep for a later year';
@@ -132,7 +144,7 @@ export function planView(input: ViewInput): PlanView {
     bigNote = leadAmt <= 0
       ? 'Type an amount you could put aside to see what it takes off your tax.'
       : plan.noTax
-      ? `You don’t pay income tax for ${Y}, so there’s nothing to lower yet. File your ${Y} return anyway, with ${lead === 'fhsa' ? 'Schedule 15' : 'Schedule 7'}, and claim it in a later year.`
+      ? `You don’t pay income tax for ${Y}, so there’s nothing to lower yet. File your ${open ? Y : Y + 1} return anyway, with ${lead === 'fhsa' ? 'Schedule 15' : 'Schedule 7'}, and claim it in a later year.`
       : monthly
         ? `Estimated at ${Y} tax rates for ${money(leadAmt)} a year${known ? '' : ', if you have that much RRSP room'}.`
         : open
@@ -197,12 +209,12 @@ export function planView(input: ViewInput): PlanView {
     if (plan.fhsaBlocked) {
       why = `Because you’ve lived in a home that you or your partner owned since January 1, ${lookback}, the FHSA isn’t open to you right now. A TFSA works well for a down payment: what it earns isn’t taxed in Canada, and you can take it out any time.`;
     } else if (plan.fhsaFull) {
-      why = `Your FHSA has no room left for ${Y}. Unless you’ve reached the ${money(L.fhsaLifetime)} lifetime limit, ${money(L.fhsaAnnual)} of new room arrives on January 1, ${Y + 1}. Until then a TFSA keeps the down payment growing.`;
+      why = `Your FHSA has no room left for ${R}. Unless you’ve reached the ${money(L.fhsaLifetime)} lifetime limit, ${money(L.fhsaAnnual)} of new room arrives on January 1, ${R + 1}. Until then a TFSA keeps the down payment growing.`;
       extras.push({ title: 'What about an RRSP?', text: 'The Home Buyers’ Plan lets you take up to $60,000 out of an RRSP for a first home and repay it over 15 years. It suits you if you have RRSP room and a higher income.' });
     } else if (plan.noTax) {
       why = `At ${money(income)} a year in ${prov} you don’t pay income tax for ${Y}, so an RRSP deduction has nothing to lower. A TFSA still shelters what your savings earn.`;
     } else if (plan.rrspFull) {
-      why = `You have no RRSP room left for ${Y}. New room comes from what you earn this year (18%, up to the yearly maximum), so a TFSA is the place to start in the meantime.`;
+      why = `You have no RRSP room left for ${rrspOpen ? Y : Y + 1}. New room comes from what you earn this year (18%, up to the yearly maximum), so a TFSA is the place to start in the meantime.`;
     } else if (plan.kind === 'compare') {
       title = 'Start with a TFSA, and keep your RRSP room for later';
       why = `At your income an RRSP would take about ${cents(rrspPer)} per dollar off your tax. A TFSA keeps your savings flexible instead, and RRSP room you don’t use carries forward to a year when your income, and the saving, may be higher.`;
@@ -230,6 +242,14 @@ export function planView(input: ViewInput): PlanView {
         text: `${plan.rrspAmt < A ? `Putting ${money(plan.rrspAmt)} of it in an RRSP (your limit)` : held ? `Putting all ${money(plan.rrspAmt)} in an RRSP instead` : `Putting the same ${money(plan.rrspAmt)} in an RRSP`} would take about ${money(plan.rrspSave)} off this year’s tax${plan.rrspRoomKnown ? '' : ', if you have the room'}. The trade: that money is meant for retirement and is taxed when it comes out.`,
       });
     }
+    if (turning18) {
+      extras.unshift({
+        title: at19 ? `In ${prov}, a TFSA opens at 19` : 'You can open it from your 18th birthday',
+        text: at19
+          ? `Your room starts in ${R}, the year you turn 18, but in ${prov} you can only open a TFSA once you’re 19. The ${money(tfsaNew)} isn’t lost: it waits and is added to the next year’s room. Until then a regular savings account can hold what you save.`
+          : `Your room starts in ${R}, the year you turn 18, and you can open a TFSA from your 18th birthday. Until then a regular savings account can hold what you save.`,
+      });
+    }
     // More than the TFSA can be seen to take: the rest is named, never silently counted as going in.
     if (held) {
       extras.unshift(under18
@@ -237,17 +257,19 @@ export function planView(input: ViewInput): PlanView {
         : {
           title: `The other ${money(plan.restAmt)}`,
           text: plan.tfsaRoomKnown
-            ? `If you’ve lived in Canada since ${plan.tfsaSince} and never put money in a TFSA, you have about ${money(plan.tfsaRoom)} of room for ${Y}. ${plan.restAmt > PUBLISHED_2027.tfsa
-              ? `Up to ${money(PUBLISHED_2027.tfsa)} of the rest can go in on January 1, ${Y + 1}, when new room arrives. What is left needs another account.`
-              : `The rest can go in on January 1, ${Y + 1}, when ${money(PUBLISHED_2027.tfsa)} of new room arrives, or in another account now.`} Going over your room is taxed at 1% a month.`
-            : `A TFSA gets ${money(L.tfsa)} of new room for ${Y}. More fits only if you have room you haven’t used from earlier years, which has been building since ${TFSA_FIRST_YEAR} or the year you turned 18, whichever is later. Add the year you were born under “Check your room first” and the plan will count it. Going over your room is taxed at 1% a month.`,
+            ? `If you’ve lived in Canada since ${plan.tfsaSince} and never put money in a TFSA, you have about ${money(plan.tfsaRoom)} of room for ${R}. ${tfsaNext === undefined
+              ? `More can go in when new room arrives on January 1, ${R + 1}; the rest can go in another account now.`
+              : plan.restAmt > tfsaNext
+              ? `Up to ${money(tfsaNext)} of the rest can go in on January 1, ${R + 1}, when new room arrives. What is left needs another account.`
+              : `The rest can go in on January 1, ${R + 1}, when ${money(tfsaNext)} of new room arrives, or in another account now.`} Going over your room is taxed at 1% a month.`
+            : `A TFSA gets ${money(tfsaNew)} of new room for ${R}. More fits only if you have room you haven’t used from earlier years, which has been building since ${TFSA_FIRST_YEAR} or the year you turned 18, whichever is later. Add the year you were born under “Check your room first” and the plan will count it. Going over your room is taxed at 1% a month.`,
         });
     }
   }
 
   // Room: one line about what the plan assumes, next to a field that removes the assumption.
   const room: PlanView['room'] = lead === 'fhsa'
-    ? { kind: 'fhsa', text: input.fhsaRoom === undefined ? `This assumes a new FHSA, which has ${money(L.fhsaAnnual)} of room for ${Y}.` : input.fhsaRoom > L.fhsaAnnual + L.fhsaCarryForwardMax
+    ? { kind: 'fhsa', text: input.fhsaRoom === undefined ? `This assumes a new FHSA, which has ${money(L.fhsaAnnual)} of room for ${R}.` : input.fhsaRoom > L.fhsaAnnual + L.fhsaCarryForwardMax
       ? `Using ${money(L.fhsaAnnual + L.fhsaCarryForwardMax)}, the most an FHSA can have in a year.`
       : `Using the ${money(input.fhsaRoom)} of FHSA room you entered.` }
     : lead === 'rrsp'
@@ -256,7 +278,7 @@ export function planView(input: ViewInput): PlanView {
         : `This assumes you have ${money(leadAmt)} of RRSP room. In a first job you may have none yet.` }
       : { kind: 'tfsa', text: under18
         ? `Your TFSA room starts in ${plan.tfsaSince}, the year you turn 18.`
-        : `You can put in ${money(L.tfsa)} for ${Y}, plus any room you haven’t used since ${TFSA_FIRST_YEAR} or the year you turned 18, whichever is later.` };
+        : `You can put in ${money(tfsaNew)} for ${R}, plus any room you haven’t used since ${TFSA_FIRST_YEAR} or the year you turned 18, whichever is later.` };
 
   // Route: the same journey for everyone with this account, with the real dates.
   const quebec = input.province === 'QC' ? ' In Quebec you claim it on your provincial return as well.' : '';
@@ -290,10 +312,12 @@ export function planView(input: ViewInput): PlanView {
     route = [
       under18
         ? { kind: 'now', when: `In ${plan.tfsaSince}`, title: 'Open a TFSA', text: 'You can open one once you’re 18 (19 in some provinces). It’s free at any bank or investing app, and you’ll need your Social Insurance Number and a photo ID.' }
-        : { kind: 'now', when: 'First', title: 'Open a TFSA', text: 'Free at any bank or investing app, in a few minutes online. You’ll need your Social Insurance Number and a photo ID.' },
+        : turning18
+          ? { kind: 'now', when: at19 ? 'Once you’re 19' : 'Once you’re 18', title: 'Open a TFSA', text: `${at19 ? `In ${prov} you can open one at 19; the room from 18 waits for you.` : 'You can open one from your 18th birthday.'} It’s free at any bank or investing app, and you’ll need your Social Insurance Number and a photo ID.` }
+          : { kind: 'now', when: 'First', title: 'Open a TFSA', text: 'Free at any bank or investing app, in a few minutes online. You’ll need your Social Insurance Number and a photo ID.' },
       under18
         ? { kind: 'date', when: `From ${plan.tfsaSince}`, title: 'Add money once you have room', text: 'Room arrives on January 1 of the year you turn 18, and every year after adds its own limit. There’s no deadline.' }
-        : { kind: 'date', when: 'Any time', title: held ? `Put in up to ${money(leadAmt)} this year` : monthly ? `Put in ${money(entered)} a month` : 'Add money when you can', text: `There’s no deadline. The limit is ${money(L.tfsa)} for ${Y} plus room you haven’t used, and ${money(PUBLISHED_2027.tfsa)} more arrives on January 1, ${Y + 1}.` },
+        : { kind: 'date', when: 'Any time', title: held ? `Put in up to ${money(leadAmt)} this year` : monthly ? `Put in ${money(entered)} a month` : 'Add money when you can', text: `There’s no deadline. The limit is ${money(tfsaNew)} for ${R} plus room you haven’t used, and ${tfsaNext === undefined ? 'new room' : `${money(tfsaNext)} more`} arrives on January 1, ${R + 1}.` },
       { kind: 'dest', when: 'When you need it', title: 'Take it out tax-free', text: 'No tax and no penalty. What you take out is added back to your room on January 1 of the next year.' },
     ];
   }
@@ -364,6 +388,8 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
   const { plan, projection: p, each, amount: A, years: n } = a;
   const Y = CURRENT_YEAR;
   const L = PARAMS[Y].limits;
+  const R = plan.roomYear;
+  const tfsaNext: number | undefined = TFSA_LIMITS[R + 1];
   const d = p.byYear;
   const total = Math.round(p.deposits);
   if (A <= 0) return { lead: 'Add an amount to see what it could become.', why: '', note: '' };
@@ -413,24 +439,24 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
 
   if (!p.capped) {
     // More than a year of new TFSA room only fits because room since 18 is counted: say what that assumes.
-    const leans = plan.lead === 'tfsa' && plan.tfsaRoomKnown && A > L.tfsa
+    const leans = plan.lead === 'tfsa' && plan.tfsaRoomKnown && A > plan.tfsaNew
       ? `This counts the room you’d have if you’ve lived in Canada since ${plan.tfsaSince} and never put money in a TFSA.`
       : '';
     return { lead: `${each} for ${n} years is ${money(total)} from you.`, why: leans, note: '' };
   }
 
   // An RRSP or a TFSA with less room than the plan asks for: what is counted, then the rule behind it.
-  const under18 = plan.lead === 'tfsa' && plan.tfsaSince !== null && plan.tfsaSince > Y;
+  const under18 = plan.lead === 'tfsa' && plan.tfsaSince !== null && plan.tfsaSince > R;
   const rule = plan.lead === 'rrsp'
     ? `New RRSP room each year is 18% of what you earned the year before, up to a yearly maximum: about ${money(rrspNewRoom(a.income))} at your income.`
     : under18
       ? `TFSA room starts the year you turn 18, which for you is ${plan.tfsaSince}.`
       : plan.tfsaRoomKnown
-        ? `If you’ve lived in Canada since ${plan.tfsaSince} and never put money in a TFSA, you have about ${money(plan.tfsaRoom)} of room for ${Y}, and ${money(PUBLISHED_2027.tfsa)} more arrives on January 1, ${Y + 1}.`
-        : `A TFSA gets ${money(L.tfsa)} of new room for ${Y} and ${money(PUBLISHED_2027.tfsa)} for ${Y + 1}. Earlier room you haven’t used fits too, but the plan can’t count it without the year you were born.`;
+        ? `If you’ve lived in Canada since ${plan.tfsaSince} and never put money in a TFSA, you have about ${money(plan.tfsaRoom)} of room for ${R}, and ${tfsaNext === undefined ? 'new room' : `${money(tfsaNext)} more`} arrives on January 1, ${R + 1}.`
+        : `A TFSA gets ${money(plan.tfsaNew)} of new room for ${R}${tfsaNext === undefined ? '' : ` and ${money(tfsaNext)} for ${R + 1}`}. Earlier room you haven’t used fits too, but the plan can’t count it without the year you were born.`;
   const note = plan.lead === 'rrsp'
     ? ` It assumes your pay stays the same, with no workplace pension, and counts every later year at the ${Y + 1} maximum of ${money(PUBLISHED_2027.rrspDollar)}.`
-    : ` Years after ${Y + 1} are counted at the ${Y + 1} limit of ${money(PUBLISHED_2027.tfsa)}.`;
+    : ` Years after ${LAST_ROOM_YEAR} are counted at the ${LAST_ROOM_YEAR} limit of ${money(TFSA_LIMITS[LAST_ROOM_YEAR])}.`;
   if (total <= 0) return { lead: `Nothing goes in during these ${n} years.`, why: rule, note: '' };
 
   const c = d[d.length - 1];

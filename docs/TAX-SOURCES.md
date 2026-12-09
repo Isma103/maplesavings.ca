@@ -82,7 +82,26 @@ Needs a human: the live referral amount on the owner's in-app referral screen.
 Nothing still needs a human check, apart from re-checking the Wealthsimple terms monthly.
 
 ## 2026 cross-check, 2026-12-08
-Every 2026 schedule in `brackets.ts` was compared, threshold by threshold and rate by rate, with the CRA page "Tax rates and income brackets for individuals: 2026" (canada.ca …/tax-rates-brackets/current-year.html): federal and the 12 provinces and territories other than Quebec all **match**. Quebec 2026 matches Revenu Québec's "Income tax rates" page (54,345 / 108,680 / 132,245 at 14 / 19 / 24 / 25.75%), read in the owner's Chrome.
+Every 2026 schedule in `brackets.ts` was compared, threshold by threshold and rate by rate, with the CRA page "Tax rates and income brackets for individuals: 2026" (canada.ca …/tax-rates-brackets/current-year.html): federal and 11 of the 12 provinces and territories other than Quebec **match**. **Manitoba does not, and the CRA page is the one that is wrong** (corrected the same day, see "Verified 2026-12-08" below): the page shows 47,564 / 101,200, the law is 47,000 / 100,000. Quebec 2026 matches Revenu Québec's "Income tax rates" page (54,345 / 108,680 / 132,245 at 14 / 19 / 24 / 25.75%), read in the owner's Chrome.
+
+## Verified 2026-12-08 (accuracy audit before the Wealthsimple review; an independent verifier re-fetched every source)
+| Item | Value | Source |
+|---|---|---|
+| **Manitoba 2026 brackets (corrected)** | 0 / 47,000 / 100,000 at 10.8 / 12.75 / 17.4%; BPA 15,780. The engine had 47,564 / 101,200, copied from CRA's "Tax rates and income brackets: 2026" page (modified 2026-06-25), which is 47,000 and 100,000 × 1.012, the 2025 indexation Manitoba cancelled. Effect: $66.80 too little tax above $101,200 | Manitoba Income Tax Act, C.C.S.M. c. I10, s. 4.1(2) ("for the 2024 taxation year and each subsequent taxation year") and s. 4.1(3) (indexing 2017 to 2023 only), web2.gov.mb.ca/laws/statutes/ccsm/_pdf.php?cap=i10 (current to 2026-12-05); Manitoba Budget 2025 Bulletin 125 (freeze) and Budget 2026 Bulletin 126 (no change); CRA T4127 July 2026 Table 8.1, T4008-MB January 2026, TD1MB 2026, MB428 2025 |
+| Federal 2026 | brackets 58,523 / 117,045 / 181,440 / 258,482; BPA 16,452 / 14,829; Canada employment amount 1,501 | canada.ca …/tax-rates-brackets/current-year.html; …/adjustment-personal-income-tax-benefit-amounts.html (2026-11-26) |
+| Quebec 2026 | brackets 54,345 / 108,680 / 132,245; BPA 18,952; deduction for workers 1,450; QPP 6.30%, max 4,479.30; QPIP 0.430%, MIE 103,000 | revenuquebec.ca …/income-tax-rates/ (read in the owner's Chrome in the morning, and it also answered a plain fetch for the verifier later that day); Finance Québec, Paramètres du régime d'imposition des particuliers 2026, Table 3; Revenu Québec QPP and QPIP pages |
+| Ontario 2026 | BPA 12,989; surtax 20% over 5,818 and 36% over 7,446; LIFT $875 or 5.05%, less 5% over $32,500 | T4127 July 2026; ontario.ca/page/low-income-workers-tax-credit (2026-07-15) |
+| BC 2026 | tax reduction 690, less 3.56% over 25,570 | T4127 July 2026 |
+| PEI 2026 | low-income threshold 23,000; BPA 15,000; 20% over 200,000; no surtax (Act s. 31(2): not for years after 2023) | princeedwardisland.ca …/provincial-personal-income-tax (2026-06-22, read in Chrome); PEI Income Tax Act |
+| Payroll 2026 | EI max 1,123.07; CPP base max 3,519.45 | T4127 July 2026 |
+| Limits | RRSP 33,810 / 35,390 (2027); TFSA 7,000 / 7,500 (2027); RRSP deadline March 1, 2027 | …/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html (2026-12-01); …/important-dates-rrsp-rrif-rdsp.html |
+| FHSA excess | room = $8,000 + carry-forward − the excess amount at the end of the prior year, so an excess bigger than a year of room lowers more than one later year (`fhsa.ts` corrected) | …/first-home-savings-account/contributing-your-fhsa.html (2026-09-17) |
+| Net capital loss | "You can use a net capital loss to reduce your taxable capital gain in any of the 3 previous years or in any future year" | CRA line 25300 (2026-02-05) |
+| Canada workers benefit (not modelled, now named as left out) | single maximum 1,665 for 2026 | CRA indexation page |
+| Wealthsimple referral terms | as before, plus: 90 days to open a chequing account after Wealthsimple's notice or the bonus is forfeited; "There are tax implications to bonuses of this nature in most instances", no tax slip; past 30 days support "cannot guarantee" adding a referral | help.wealthsimple.com articles 19646567019035 (terms last updated 2026-09-11) and 32862920204187 (2026-11-26) |
+| Hand-checked engine figures | ON $60,000: 8,320.50. QC $75,000: 15,321.56 (abatement 1,354.72). ON $1,000,000 other income: 490,629.98. PE $25,000: 1,279.44. BC $30,000: 1,679.87. MB $120,000 other income: 32,264.51. ON $60,000 with $8,000 FHSA then $8,000 RRSP: 1,810.58 + 2,002.25 | verifier's arithmetic; Manitoba pinned in tests/audit-2026-12-08.test.ts |
+
+Still open: confirm Manitoba against the 2026 MB428 when CRA publishes it (5007-c-26e.pdf returned 404 on 2026-12-08). The Ontario Health Premium is still checked against CRA forms only.
 
 ## Tax year 2027: ready to enter (CRA T4127, 124th edition, effective January 1, 2027; page dated 2026-11-30; read 2026-12-08)
 Copied from the guide's Chapter 8 tables (`…/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html`). The CRA says the guide reflects changes "if enacted as proposed".
@@ -92,7 +111,7 @@ Copied from the guide's Chapter 8 tables (`…/t4127-jan/t4127-jan-payroll-deduc
 | Federal | 0 / 60,044 / 120,088 / 186,157 / 265,203 | 14 / 20.5 / 26 / 29 / 33% | BPAF: 16,879, falling to 15,214 between net income 186,157 and 265,203 | 2.6% |
 | AB | 0 / 62,424 / 157,344 / 188,813 / 251,750 / 377,625 | 8 / 10 / 12 / 13 / 14 / 15% | 23,225 | 2.0% (lower of CPI and 2%) |
 | BC | 0 / 50,363 / 100,728 / 115,648 / 140,430 / 190,405 / 265,545 | 5.6 / 7.7 / 10.5 / 12.29 / 14.7 / 16.8 / 20.5% | 13,216 | none (paused 2027–2030) |
-| MB | 0 / 47,000 / 100,000 | 10.8 / 12.75 / 17.4% | BPAMB: 15,780, falling to 0 between 200,000 and 400,000 | none. Note: 2026 thresholds were 47,564 / 101,200 (CRA 2026 page), so 2027 goes back down |
+| MB | 0 / 47,000 / 100,000 | 10.8 / 12.75 / 17.4% | BPAMB: 15,780, falling to 0 between 200,000 and 400,000 | none. Same as 2026 and 2025: frozen since 2024 (Manitoba Income Tax Act s. 4.1). The CRA 2026 rates page's 47,564 / 101,200 is an error |
 | NB | 0 / 53,693 / 107,388 / 198,902 | 9.4 / 14 / 16 / 19.5% | 14,019 | 2.6% |
 | NL | 0 / 46,152 / 92,303 / 164,792 / 230,710 / 294,734 / 589,469 / 1,178,938 | 8.7 / 14.5 / 15.8 / 17.8 / 19.8 / 20.8 / 21.3 / 21.8% | 15,495 ($15,000 plus indexation) | 3.3% |
 | NS | 0 / 32,080 / 64,160 / 100,827 / 162,624 | 8.79 / 14.95 / 16.67 / 17.5 / 21% | 12,350 | 3.5% |

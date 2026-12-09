@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { RATES_CHECKED } from '../src/lib/tax/params';
 
 // The next step sits right under a calculator's answer, with the referral disclosure beside the button.
 const INVITE = 'https://www.wealthsimple.com/invite/E7IMSP';
@@ -283,7 +284,7 @@ test('closing band, FHSA line, rates date and onward links say what is true', as
   expect(on).toContain('Saving for a first home? FHSA calculator');
   expect(on).toContain('href="/blog/marginal-tax-rate-explained/"');
   for (const p of ['/take-home-pay/', '/tax-refund/', '/capital-gains/', '/rrsp-calculator/']) {
-    expect(await get(p), p).toContain('checked December 1, 2026');
+    expect(await get(p), p).toContain(`checked ${RATES_CHECKED}`);
   }
   expect(await get('/investment-calculator/')).toContain('Capital gains tax outside a TFSA or RRSP');
   expect(await get('/take-home-pay/')).toContain('See what regular savings could grow to');

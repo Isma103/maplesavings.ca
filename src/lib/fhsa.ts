@@ -39,7 +39,9 @@ export function fhsaRoom(openedYear: number, deposits: Partial<Record<number, nu
     const room = Math.max(0, Math.min(annual + carry - prevExcess, lifetime - used));
     const d = Math.max(0, deposits[y] ?? 0);
     if (d > room && excessYear === null) { excessYear = y; excessAmount = d - room; }
-    prevExcess = Math.max(0, d - room);
+    // An excess left in the account is absorbed by later new room, a year at a time, until it is used up
+    // (CRA "Contributing to your FHSA"); one bigger than a year's room still lowers the year after.
+    prevExcess = Math.max(0, prevExcess - (annual + carry)) + Math.max(0, d - room);
     carry = Math.min(carryForwardMax, Math.max(0, room - d));
     used += d;
   }

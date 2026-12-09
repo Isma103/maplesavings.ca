@@ -4,6 +4,7 @@
 import { planView, rowsHtml, routeHtml, extrasHtml, growthPaths, money, tfsaRoomFromBirthYear, type PlanView, type ViewInput } from '../lib/plan-view';
 import { PROVINCE_NAMES, type Province } from '../lib/tax/engine';
 import { CURRENT_YEAR } from '../lib/tax/params';
+import { roomYear } from '../lib/plan';
 import type { Cadence, Goal } from '../lib/plan';
 import { clearProfile, guessProvince, readProfile, writeProfile } from '../lib/profile';
 import { groupDigits, parseAmount, prefersReducedMotion, setMoney, setWords, tweenMoney } from './format';
@@ -156,12 +157,12 @@ export function initPlanner(root: HTMLElement) {
     text('roomText', v.room.text);
     page.querySelectorAll<HTMLElement>('[data-room]').forEach((el) => { el.hidden = el.dataset.room !== v.room.kind && !keepRoom(el.dataset.room); });
     const tfsaNote = slot('tfsaRoom');
-    const est = s.birthYear === undefined ? null : tfsaRoomFromBirthYear(s.birthYear);
+    const est = s.birthYear === undefined ? null : tfsaRoomFromBirthYear(s.birthYear, v.plan.roomYear);
     // Not 18 yet on a TFSA plan: the line above already gives the year the room starts
     tfsaNote.hidden = !est || (est.room <= 0 && v.room.kind === 'tfsa');
     if (est) {
       tfsaNote.textContent = est.room > 0
-        ? `If you’ve lived in Canada since ${est.since} and never put money in a TFSA, you have about ${money(est.room)} of room for ${CURRENT_YEAR}. CRA My Account shows your exact figure.`
+        ? `If you’ve lived in Canada since ${est.since} and never put money in a TFSA, you have about ${money(est.room)} of room for ${v.plan.roomYear}. CRA My Account shows your exact figure.`
         : `TFSA room starts the year you turn 18, which for you is ${est.since}.`;
     }
 
@@ -354,6 +355,13 @@ export function initPlanner(root: HTMLElement) {
     new IntersectionObserver(([e]) => { answerIn = e.isIntersecting; show(); }).observe($('.plan-answer'));
     // The bar would sit on the referral button and its fine print, so it leaves while that card is on screen
     new IntersectionObserver(([e]) => { actIn = e.isIntersecting; show(); }, { threshold: 0.2 }).observe($('.plan-act'));
+  }
+
+  // From January 1 the room questions are about the new year (src/lib/plan.ts, roomYear): the page was built for CURRENT_YEAR
+  const roomY = roomYear(new Date());
+  if (roomY > CURRENT_YEAR) {
+    document.querySelectorAll('[data-lookback]').forEach((el) => { el.textContent = String(roomY - 4); });
+    document.querySelectorAll('[data-room-year]').forEach((el) => { el.textContent = String(roomY); });
   }
 
   writeControls();

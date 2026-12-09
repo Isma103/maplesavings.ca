@@ -35,7 +35,7 @@ const faq = [
   { q: 'How is my tax refund calculated?', a: '<p>Your refund is the income tax already deducted from your pay or pension (box 22 of your T4 and similar boxes) minus the tax you actually owe for the year. If more was withheld than you owe, you get the difference back; if less, you have a balance owing. Self-employed people owe CPP or QPP on their earnings as well.</p>' },
   { q: 'When will I get my 2026 refund?', a: '<p>The CRA usually issues a refund within about two weeks of an electronic return filed with direct deposit, and later for paper returns. The 2026 return is due April 30, 2027, or June 15, 2027 if you or your spouse are self-employed (any balance owing is still due April 30).</p>' },
   { q: 'Why is my refund smaller than my RRSP saving?', a: '<p>The RRSP lowers the tax you owe. Your refund also depends on how much your employer withheld. If too little was withheld during the year, part of the RRSP saving goes toward covering that shortfall. <a href="/blog/rrsp-tax-refund/">How much an RRSP deposit saves, by income</a>.</p>' },
-  { q: 'What does this estimator leave out?', a: '<p>Spousal and dependant credits, the GST/HST credit and other benefits, most provincial-only credits, foreign tax credits, non-eligible dividends and the alternative minimum tax. Provincial age, pension, disability and medical credits are approximated with the federal amounts. Use it as a close estimate, then confirm with your return.</p>' },
+  { q: 'What does this estimator leave out?', a: '<p>Spousal and dependant credits, the GST/HST credit, the Canada workers benefit (which adds to a refund for workers with a low income) and other benefits, the repayment of Old Age Security or EI benefits at higher incomes, most provincial-only credits, foreign tax credits, non-eligible dividends, the alternative minimum tax and QPIP premiums on self-employment income in Quebec. Provincial age, pension, disability and medical credits are approximated with the federal amounts. Use it as a close estimate, then confirm with your return.</p>' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province: job, self-employment, pension and investment income, plus RRSP, FHSA and common credits.";
@@ -225,7 +225,9 @@ const APP_DESC = "Estimate your 2026 tax refund or balance owing in any province
     set('result', fmt$(Math.abs(diff)));
     const tot = r.tax.totalIncome || 1;
     set('avg', fmtPct(r.incomeTax / tot));
-    set('marg', fmtPct(marginalRate({ year, province, employmentIncome: input.employment, otherIncome: r.tax.totalIncome - input.employment, deductions: r.tax.totalIncome - r.tax.netIncome })));
+    // calculateTax takes the enhanced CPP/QPP and CPP2 deductions off employment income itself: don't pass them twice
+    const payDeductions = r.tax.payroll.cppEnhanced + r.tax.payroll.cpp2;
+    set('marg', fmtPct(marginalRate({ year, province, employmentIncome: input.employment, otherIncome: r.tax.totalIncome - input.employment, deductions: r.tax.totalIncome - r.tax.netIncome - payDeductions })));
     if (ready) { writeProfile({ income: input.employment, province }); youNote.hidden = true; }
     resultShown(); // without the tax taken off, the year's tax is still a real answer
   }

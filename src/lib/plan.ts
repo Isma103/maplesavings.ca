@@ -31,6 +31,8 @@ export interface PlanInput {
    *  on the assumption that nothing has been put in so far. Unset means only this year's new room
    *  is counted, because room from earlier years cannot be seen. */
   birthYear?: number;
+  /** Today, for the year whose TFSA and FHSA room is counted (see `roomYear`). Unset means the site's tax year. */
+  now?: Date;
 }
 
 export interface Plan {
@@ -48,6 +50,10 @@ export interface Plan {
   tfsaRoomKnown: boolean;
   /** First year with TFSA room (the year the saver turns 18, 2009 at the earliest), when the birth year is known. */
   tfsaSince: number | null;
+  /** The calendar year whose TFSA and FHSA room the plan counts (see `roomYear`). */
+  roomYear: number;
+  /** New TFSA room for that year. */
+  tfsaNew: number;
   noTax: boolean;
   taxBefore: number;
   taxAfter: number;
@@ -89,9 +95,24 @@ export interface Plan {
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
+/** The last year with a published TFSA dollar limit. */
+export const LAST_ROOM_YEAR = Math.max(...Object.keys(TFSA_LIMITS).map(Number));
+
+/**
+ * The year whose TFSA and FHSA room the plan counts. New room arrives on January 1, before the new
+ * year's tax tables are in the engine, so from January 1 the visitor's clock decides, as it does on
+ * the TFSA calculator and the FHSA room card: never before the site's tax year, never past the last
+ * published TFSA limit. Tax figures stay on CURRENT_YEAR's rates. Without a date it is the tax year.
+ */
+export function roomYear(now?: Date): number {
+  return now ? clamp(now.getFullYear(), CURRENT_YEAR, LAST_ROOM_YEAR) : CURRENT_YEAR;
+}
+
 export function buildPlan(input: PlanInput): Plan {
   const year = CURRENT_YEAR;
   const L = PARAMS[year].limits;
+  const R = roomYear(input.now);
+  const tfsaNew = TFSA_LIMITS[R];
   const income = clamp(input.income, 0, 5_000_000);
   const amount = Math.max(0, input.amount);
   const base = { year, province: input.province, employmentIncome: income };
@@ -108,9 +129,9 @@ export function buildPlan(input: PlanInput): Plan {
   const fhsaFull = fhsaEligible && fhsaRoom <= 0;
   // A TFSA takes this year's new room for certain. Room from earlier years depends on the saver's
   // age and history, so it is only counted once the birth year is given.
-  const tfsaEst = input.birthYear === undefined ? null : tfsaRoomFromBirthYear(input.birthYear);
+  const tfsaEst = input.birthYear === undefined ? null : tfsaRoomFromBirthYear(input.birthYear, R);
   const tfsaRoomKnown = tfsaEst !== null;
-  const tfsaRoom = tfsaEst ? tfsaEst.room : L.tfsa;
+  const tfsaRoom = tfsaEst ? tfsaEst.room : tfsaNew;
 
   // Deductible split: FHSA first (up to its room) for an eligible first-home saver, the rest in an RRSP.
   const fhsaAmt = fhsaEligible ? Math.min(amount, fhsaRoom) : 0;
@@ -146,7 +167,7 @@ export function buildPlan(input: PlanInput): Plan {
   const leadFedSave = Math.round(before.federal.net - afterLead.federal.net);
 
   return {
-    kind, fhsaBlocked, fhsaFull, rrspFull, rrspRoomKnown, tfsaRoom, tfsaRoomKnown, tfsaSince: tfsaEst ? tfsaEst.since : null, noTax,
+    kind, fhsaBlocked, fhsaFull, rrspFull, rrspRoomKnown, tfsaRoom, tfsaRoomKnown, tfsaSince: tfsaEst ? tfsaEst.since : null, roomYear: R, tfsaNew, noTax,
     taxBefore: before.incomeTax,
     taxAfter,
     fhsaAmt, rrspAmt, fhsaSave, rrspSave, taxSaved,
@@ -162,10 +183,10 @@ export function buildPlan(input: PlanInput): Plan {
   };
 }
 
-/** TFSA room for someone who has lived in Canada since 18 and never contributed. Null when the year is not usable. */
-export function tfsaRoomFromBirthYear(birthYear: number): { room: number; since: number } | null {
-  if (!Number.isFinite(birthYear) || birthYear < 1900 || birthYear > CURRENT_YEAR) return null;
-  const r = tfsaRoomFor({ year: CURRENT_YEAR, birthYear, contributed: 0, withdrawnBefore: 0, withdrawnThisYear: 0 });
+/** TFSA room in `year` for someone who has lived in Canada since 18 and never contributed. Null when the birth year is not usable. */
+export function tfsaRoomFromBirthYear(birthYear: number, year: number = CURRENT_YEAR): { room: number; since: number } | null {
+  if (!Number.isFinite(birthYear) || birthYear < 1900 || birthYear > year) return null;
+  const r = tfsaRoomFor({ year, birthYear, contributed: 0, withdrawnBefore: 0, withdrawnThisYear: 0 });
   return r.eligible ? { room: r.room, since: r.startYear } : { room: 0, since: r.startYear };
 }
 
@@ -206,10 +227,9 @@ export function roomRule(input: PlanInput, plan: Plan): RoomRule {
     return { first: plan.rrspRoomKnown ? Math.max(0, input.rrspRoom as number) : Infinity, refill: () => fresh, carryMax: Infinity, lifetime: Infinity };
   }
   const since = plan.tfsaSince ?? 0;
-  const latest = Math.max(...Object.keys(TFSA_LIMITS).map(Number));
   return {
     first: plan.tfsaRoom,
-    refill: (i) => (CURRENT_YEAR + i >= since ? TFSA_LIMITS[Math.min(CURRENT_YEAR + i, latest)] : 0),
+    refill: (i) => (plan.roomYear + i >= since ? TFSA_LIMITS[Math.min(plan.roomYear + i, LAST_ROOM_YEAR)] : 0),
     carryMax: Infinity,
     lifetime: Infinity,
   };

@@ -9,8 +9,9 @@ import { REFERRAL, REFERRAL_CODE } from '../lib/site';
   <ul>
     <li>is new to Wealthsimple, signs up through the referral link (or enters our referral code, <strong>{REFERRAL_CODE}</strong>, in the Wealthsimple app before their first deposit or within 7 days after it), and is a Canadian resident of the age of majority,</li>
     <li>deposits or transfers at least ${REFERRAL.minDeposit} from outside Wealthsimple within {REFERRAL.fundingDays} days, counting what they take back out in that time, and</li>
-    <li>has a Wealthsimple chequing account to receive the bonus, which must stay at Wealthsimple for {REFERRAL.holdDays} days.</li>
+    <li>has a Wealthsimple chequing account to receive the bonus, or opens one within {REFERRAL.chequingDays} days of Wealthsimple’s notice (after that the bonus is forfeited). The bonus must stay at Wealthsimple for {REFERRAL.holdDays} days.</li>
   </ul>
+  <p>Wealthsimple’s terms also say that a bonus like this has tax implications in most cases and that Wealthsimple issues no tax slip for a bonus paid to a non-registered account, so any reporting is up to you.</p>
   <p>Wealthsimple can change or end the offer at any time. Its own terms always apply: <a href={REFERRAL.termsUrl} rel="noopener noreferrer" target="_blank">Wealthsimple Referral Bonus Promotion terms</a>.</p>
   <h2>What the referral does not change</h2>
   <ul>
@@ -19,6 +20,8 @@ import { REFERRAL, REFERRAL_CODE } from '../lib/site';
     <li>We don’t pass anything you type to Wealthsimple. The only thing in the link is our referral code.</li>
   </ul>
   <h2>We are independent</h2>
-  <p>MapleSavings is not owned by, affiliated with or endorsed by Wealthsimple, the Canada Revenue Agency or Revenu Québec. Compare providers and choose what suits you. Nothing on this site is investment, tax or legal advice.</p>
+  <p>MapleSavings is not owned by, affiliated with or endorsed by Wealthsimple, the Canada Revenue Agency or Revenu Québec, and is not registered as a dealer or adviser with any securities regulator. Opinions on this site are our own, not Wealthsimple’s. Compare providers and choose what suits you. Nothing on this site is investment, tax or legal advice.</p>
+  <p>Because we earn a bonus when you open an account through our link, we have a reason to point you to Wealthsimple. That is why no tax figure on this site depends on where you open an account. Wealthsimple publishes its own <a href="https://www.wealthsimple.com/en-ca/legal/referral-arrangement-disclosure" rel="noopener noreferrer" target="_blank">referral arrangement disclosure</a>.</p>
+  <p>Wealthsimple is a registered trademark of Wealthsimple Technologies Inc.</p>
   <p>Referral links on this site are marked with <code>rel="sponsored"</code> for search engines.</p>
 </Article>
