@@ -2,6 +2,8 @@
 // once it has passed. A page lists every version with the days it holds for; the build shows the
 // one for its own day and a small script (src/scripts/dated.ts) keeps it right on later days, so
 // "by December 31" never outlives December 31 on a site that is only rebuilt when it changes.
+import type { Lang } from './i18n';
+import { formatter } from './i18n/format';
 
 export interface DatedText {
   /** First day this wording holds, YYYY-MM-DD. Open-ended when missing. */
@@ -36,10 +38,9 @@ export function dayAfter(iso: string): string {
   return next.toISOString().slice(0, 10);
 }
 
-/** "Dec 31" from 2026-12-31. */
-export function shortDay(iso: string): string {
-  const [, m, d] = iso.split('-').map(Number);
-  return `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${d}`;
+/** "Dec 31" (French: "31 déc.") from 2026-12-31. */
+export function shortDay(iso: string, lang: Lang = 'en'): string {
+  return formatter(lang).shortDay(iso);
 }
 
 /** Whole days from today up to and including a deadline: 1 on the day itself, 0 once it has passed. */
@@ -52,11 +53,14 @@ export function daysLeft(iso: string, now: Date = new Date()): number {
 
 /**
  * "29 days left", "1 day left", "today is the last day", or null once the day has passed.
+ * French: "il reste 29 jours", "il reste 1 jour", "c’est le dernier jour".
  * Counted the way people read it: the days after today, so the day before a deadline is "1 day left".
  */
-export function countdown(iso: string, now: Date = new Date()): string | null {
+export function countdown(iso: string, now: Date = new Date(), lang: Lang = 'en'): string | null {
   const after = daysLeft(iso, now) - 1;
-  return after < 0 ? null : after === 0 ? 'today is the last day' : after === 1 ? '1 day left' : `${after} days left`;
+  if (after < 0) return null;
+  if (lang === 'fr') return after === 0 ? 'c’est le dernier jour' : after === 1 ? 'il reste 1 jour' : `il reste ${after} jours`;
+  return after === 0 ? 'today is the last day' : after === 1 ? '1 day left' : `${after} days left`;
 }
 
 /**

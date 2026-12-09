@@ -1,38 +1,41 @@
 ---
 import Logo from './Logo.astro';
-import { CALCULATORS, PROVINCE_LINKS, DISCLOSURE_SHORT, SITE } from '../lib/site';
+import { calculators, provinceLinks, referralCopy, SITE, CURRENT_YEAR, YEARS, langOf, link, chromeCopy } from '../lib/chrome';
+const lang = langOf(Astro.url.pathname);
+const t = chromeCopy(lang).footer;
+const L = (to: string) => link(lang, to);
 ---
 <footer class="site-footer">
   <div class="wrap">
     <div class="top">
       <div class="about">
         <Logo tone="light" />
-        <p>Independent tax calculators for Canadians. Built on CRA and Revenu Québec data for the 2026 tax year, run entirely in your browser.</p>
-        <p class="xsmall">Questions or a number that looks off? <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+        <p>{t.about(CURRENT_YEAR)}</p>
+        <p class="xsmall">{t.contact} <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
       </div>
-      <nav aria-label="Calculators">
-        <p class="col-title">Calculators</p>
-        <ul>{CALCULATORS.map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul>
+      <nav aria-label={t.calculators}>
+        <p class="col-title">{t.calculators}</p>
+        <ul>{calculators(lang).map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul>
       </nav>
-      <nav aria-label="Provinces and territories">
-        <p class="col-title">Provinces &amp; territories</p>
-        <ul class="two">{PROVINCE_LINKS.map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
+      <nav aria-label={t.provinces}>
+        <p class="col-title">{t.provincesTitle}</p>
+        <ul class="two">{provinceLinks(lang).map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
       </nav>
-      <nav aria-label="Company">
+      <nav aria-label={t.company}>
         <p class="col-title">MapleSavings</p>
         <ul>
-          <li><a href="/blog/">Guides</a></li>
-          <li><a href="/methodology/">How we calculate</a></li>
-          <li><a href="/about/">About</a></li>
-          <li><a href="/disclosure/">Referral disclosure</a></li>
-          <li><a href="/privacy/">Privacy</a></li>
-          <li><a href="/terms/">Terms</a></li>
+          <li><a href={L('/blog/')}>{t.links.guides}</a></li>
+          <li><a href={L('/methodology/')}>{t.links.method}</a></li>
+          <li><a href={L('/about/')}>{t.links.about}</a></li>
+          <li><a href={L('/disclosure/')}>{t.links.disclosure}</a></li>
+          <li><a href={L('/privacy/')}>{t.links.privacy}</a></li>
+          <li><a href={L('/terms/')}>{t.links.terms}</a></li>
         </ul>
       </nav>
     </div>
     <div class="legal">
-      <p>{DISCLOSURE_SHORT} <a href="/disclosure/">How the referral works</a>.</p>
-      <p>Estimates and general information only, not tax, legal or investment advice. MapleSavings is not a registered dealer or adviser, and its opinions are its own, not Wealthsimple’s. Tax data: CRA and Revenu Québec, 2024–2026 tax years. © 2026 MapleSavings.</p>
+      <p>{referralCopy(lang).disclosureShort} <a href={L('/disclosure/')}>{t.howReferral}</a>.</p>
+      <p>{t.legal(YEARS[0], YEARS[YEARS.length - 1])}</p>
     </div>
   </div>
 </footer>

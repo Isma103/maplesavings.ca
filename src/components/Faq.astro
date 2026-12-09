@@ -4,7 +4,10 @@
 // questions in the page order on every screen, so the keyboard and screen readers reach the
 // questions first (v6 QA); the grid alone puts it under the heading on wide screens.
 interface Props { items: { q: string; a: string }[]; title?: string; more?: { href: string; label: string }[] }
-const { items, title = 'Questions people ask', more = [] } = Astro.props;
+// A dynamic import, because a static one would move this component's CSS on every page (src/lib/chrome.ts).
+const { langOf, chromeCopy } = await import('../lib/chrome');
+const t = chromeCopy(langOf(Astro.url.pathname)).faq;
+const { items, title = t.title, more = [] } = Astro.props;
 ---
 <div class="faq">
   <h2 class="faq-h">{title}</h2>
@@ -17,8 +20,8 @@ const { items, title = 'Questions people ask', more = [] } = Astro.props;
     ))}
   </div>
   {more.length > 0 && (
-    <nav class="faq-more" aria-label="Keep going">
-      <p class="faq-more-h">Keep going</p>
+    <nav class="faq-more" aria-label={t.more}>
+      <p class="faq-more-h">{t.more}</p>
       <ul>{more.map((m) => <li><a class="link-arrow" href={m.href}>{m.label}</a></li>)}</ul>
     </nav>
   )}

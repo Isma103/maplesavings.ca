@@ -2,10 +2,11 @@
 /** For anyone who signs up in the Wealthsimple app instead of through the link (a phone visitor arriving
  *  from Instagram often does): the same referral, typed in. Tapping the code selects all of it. The steps
  *  follow Wealthsimple's "Confirm your referral" (gift icon, Invite friends, Enter referral code). */
-import { REFERRAL_CODE } from '../lib/site';
+import { REFERRAL, REFERRAL_CODE, langOf, chromeCopy } from '../lib/chrome';
 const { class: cls, ...rest } = Astro.props;
+const t = chromeCopy(langOf(Astro.url.pathname)).referralCode;
 ---
-<p class:list={['small', 'ref-app', cls]} {...rest}>Signing up in the Wealthsimple app instead? Use our referral code, <strong class="ref-code">{REFERRAL_CODE}</strong> (gift icon, Invite friends, Enter referral code), before your first deposit or within 7 days after it.</p>
+<p class:list={['small', 'ref-app', cls]} {...rest}>{t.before}<strong class="ref-code">{REFERRAL_CODE}</strong>{t.after(REFERRAL.codeDays)}</p>
 <style>
   /* A monospace face, whose capital I has serifs, so the code's I can't be read as an l or a 1
      (the site's Inter subset has no serifed-I variant) */

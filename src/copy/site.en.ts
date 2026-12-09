@@ -1,0 +1,71 @@
+// The words of the site's shared data (src/lib/site.ts): what each calculator is called, the main
+// navigation, and everything the site says about the Wealthsimple referral. No figure is typed here:
+// the bonus, the deposit, the days and the code come in as `r` (from REFERRAL in src/lib/site.ts) and are
+// written with `F` (formatter(lang)), so both languages always state the same terms.
+// The French twin is ./site.fr.ts; TypeScript refuses it if it lacks anything this file has.
+import type { Formatter } from '../lib/i18n/format';
+
+/** The referral terms and other figures the copy states, all from src/lib/site.ts. */
+export interface ReferralFigures {
+  bonus: number;
+  minDeposit: number;
+  fundingDays: number;
+  holdDays: number;
+  chequingDays: number;
+  /** Days after the first deposit during which the code can still be entered in the app. */
+  codeDays: number;
+  /** Days after the first deposit after which Wealthsimple's support can't promise to add a referral. */
+  supportDays: number;
+  /** The referral code (E7IMSP). */
+  code: string;
+  /** CDIC coverage of a deposit, per category (dollars). */
+  cdicLimit: number;
+}
+type R = ReferralFigures;
+
+/** The calculators, keyed by their English path (the header, footer and 404 page list them in this order). */
+const calculators = {
+  '/': { name: 'Your savings plan', short: 'Savings plan', blurb: 'One sentence about you: which account to use first, and what it does to your tax.' },
+  '/fhsa-calculator/': { name: 'FHSA calculator', short: 'FHSA', blurb: 'Your FHSA room with carry-forward, and the tax your contribution saves.' },
+  '/rrsp-calculator/': { name: 'RRSP calculator', short: 'RRSP', blurb: 'What an RRSP contribution takes off your tax, and how much room you have.' },
+  '/tfsa-calculator/': { name: 'TFSA room calculator', short: 'TFSA', blurb: 'Your room since you turned 18, and what a withdrawal gives back.' },
+  '/take-home-pay/': { name: 'Take-home pay', short: 'Take-home pay', blurb: 'What lands in your account after tax, CPP or QPP, and EI.' },
+  '/tax-refund/': { name: 'Tax refund estimator', short: 'Tax refund', blurb: 'Whether you get money back or owe, from what’s on your slips.' },
+  '/capital-gains/': { name: 'Capital gains tax', short: 'Capital gains', blurb: 'Tax on a gain from stocks, ETFs, crypto or property.' },
+  '/investment-calculator/': { name: 'Investment growth', short: 'Investment growth', blurb: 'What regular savings could grow into, or what a goal takes.' },
+};
+
+export const en = {
+  /** The site's description (SITE.description). */
+  description: (year: number) => `Free Canadian tax calculators for the ${year} tax year: see what an RRSP or FHSA contribution saves you, your take-home pay, refund and marginal rate in every province.`,
+  calculators,
+  nav: { accounts: 'The three accounts', guides: 'Guides', method: 'How we calculate' },
+  referral: {
+    /** Said before every referral button, in the same block (Ad Standards' disclosure guidelines: before the link). */
+    before: 'This is our referral link: MapleSavings earns a bonus if you open and fund an account through it.',
+    /** The terms in one paragraph, after the closing band's button. */
+    finePrint: (r: R, F: Formatter) => `If you’re new to Wealthsimple, you and MapleSavings each get ${F.money(r.bonus)} after you deposit ${F.money(r.minDeposit)} or more from outside Wealthsimple within ${r.fundingDays} days and leave it there. It’s paid into a Wealthsimple chequing account (if you don’t have one, you have ${r.chequingDays} days from Wealthsimple’s notice to open one) and must stay at Wealthsimple ${r.holdDays} days. Opening is free; managed portfolios charge a yearly fee.`,
+    /** The sentence right after a button; the conditions follow it. */
+    lead: (r: R, F: Formatter) => `If you’re new to Wealthsimple and deposit ${F.money(r.minDeposit)} or more from outside Wealthsimple within ${r.fundingDays} days, you and MapleSavings each get ${F.money(r.bonus)}.`,
+    conditions: (r: R, F: Formatter) => [
+      'You need to be new to Wealthsimple, a Canadian resident and the age of majority in your province.',
+      `The ${r.fundingDays} days start when you sign up with the link, or when you enter the code in the app (deposits made in the ${r.codeDays} days before you enter it count too). Money you take back out in that time is subtracted from the ${F.money(r.minDeposit)}.`,
+      `The ${F.money(r.bonus)} is paid into a Wealthsimple chequing account and has to stay at Wealthsimple for ${r.holdDays} days. If you don’t have a chequing account, you have ${r.chequingDays} days from Wealthsimple’s notice to open one, or the bonus is forfeited.`,
+      'Opening an account is free. Managed portfolios charge a yearly management fee.',
+      'The bonus doesn’t change your tax saving, which is the same at any bank or investing app.',
+      'Wealthsimple’s terms say a bonus like this has tax implications in most cases and that it issues no tax slip for a bonus paid to a non-registered account, so any reporting is up to you.',
+    ],
+    disclosureShort: 'MapleSavings earns a referral bonus if you open a Wealthsimple account through our link. It costs you nothing and never changes a calculation.',
+    /** Plain answers about Wealthsimple for someone about to open their first account. */
+    faq: (r: R, F: Formatter): { q: string; a: string }[] => [
+      { q: 'What is Wealthsimple?', a: 'A Canadian online investing company with an app and website. You can open an RRSP, FHSA or TFSA there without visiting a branch.' },
+      { q: 'Is my money protected?', a: `Investment accounts are held by Wealthsimple Investments Inc., a member of the Canadian Investment Regulatory Organization (CIRO), and protected by the Canadian Investor Protection Fund (CIPF), within its limits, if the firm fails. Cash in a Registered Savings Account is covered by CDIC instead, up to ${F.money(r.cdicLimit)}, through partner banks. Neither covers investment losses, and crypto isn’t covered.` },
+      { q: 'Do I need a lot of money or investing experience?', a: 'No. There’s no fee to open an account, you choose how much to add, and you can keep it as cash while you learn. If you want help, a managed portfolio picks and manages the investments for you, for a yearly management fee.' },
+      { q: `How does the ${F.money(r.bonus)} bonus work?`, a: `If you’re new to Wealthsimple, sign up through our link and deposit or transfer at least ${F.money(r.minDeposit)} from outside Wealthsimple within ${r.fundingDays} days, and don’t take it back out, you and MapleSavings each get ${F.money(r.bonus)}. It’s paid into a Wealthsimple chequing account (you have ${r.chequingDays} days to open one if you don’t have it) and has to stay at Wealthsimple for ${r.holdDays} days. Wealthsimple’s terms apply and can change.` },
+      { q: 'Can I sign up in the Wealthsimple app instead?', a: `Yes. In the app, tap the gift icon, then Invite friends, then Enter referral code, and type our code, ${r.code}. Enter it before your first deposit or within ${r.codeDays} days after it. After that, you’d have to ask Wealthsimple’s support to add the referral, which it can’t promise once ${r.supportDays} days have passed since your first deposit. The same conditions apply.` },
+      { q: 'Do I have to use Wealthsimple?', a: 'No. Most banks and investing apps offer RRSPs, FHSAs and TFSAs, and the tax rules are the same wherever you open one. We point to Wealthsimple because it’s simple to start online, and we say clearly that we earn a referral bonus.' },
+    ],
+  },
+};
+
+export type Copy = typeof en;

@@ -3,7 +3,8 @@ import Base from './Base.astro';
 import Masthead from '../components/Masthead.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { UPDATED, longDate } from '../lib/updated';
+// Its fifth import was ../lib/updated; the one module now gives the dates and the rest (src/lib/chrome.ts).
+import { UPDATED, SITE, langOf, link, englishPath, HTML_LANG, formatter, chromeCopy } from '../lib/chrome';
 import type { DatedText } from '../lib/dated';
 interface Props {
   title: string;
@@ -16,6 +17,8 @@ interface Props {
   /** The day the page first went up, as YYYY-MM-DD, when it is known for certain. */
   published?: string;
   faq?: { q: string; a: string }[];
+  /** The page's English path. A French page renders the same file at its own URL: the layout reads the
+   *  language and the French address from the URL, and its date from the English page. */
   path: string;
   cta?: boolean;
   /** A dated chip above the headline (a deadline), as Masthead takes it. */
@@ -23,25 +26,35 @@ interface Props {
   /** The side box: which tool this page hands the reader to. Defaults to the home planner. */
   callout?: { title: string; body: string; href: string; label: string };
 }
-const { title, description, h1, eyebrow = 'Guide', faq = [], path, cta = true, when, published } = Astro.props;
-const callout = Astro.props.callout ?? { title: 'See what this means for you', body: 'One sentence about you, and the plan that follows: which account to use first and what it does to your tax.', href: '/#plan', label: 'Make my plan' };
+const lang = langOf(Astro.url.pathname);
+const t = chromeCopy(lang).article;
+const { title, description, h1, eyebrow = t.guide, faq = [], cta = true, when, published } = Astro.props;
+const path = Astro.props.path;
+// This page's own address: the English path, or its French twin under /fr/
+const here = link(lang, path);
+if (lang === 'fr' && englishPath(Astro.url.pathname) !== path) throw new Error(`${Astro.url.pathname}: Article was given path ${path}, which is not its English page`);
+const callout = Astro.props.callout ?? { ...t.callout, href: link(lang, '/#plan') };
 const updated = Astro.props.updated ?? UPDATED[path];
 if (!updated) throw new Error(`${path}: no updated date (give one, or add the page to src/lib/updated.ts)`);
-const updatedLong = longDate(updated);
-const url = `https://maplesavings.ca${path}`;
+const updatedLong = formatter(lang).longDate(updated);
+const url = `${SITE.url}${here}`;
 const guide = path.startsWith('/blog/');
-// Guides are articles; the about, method and legal pages are plain web pages (Base gives them a WebPage node)
+// The line under the headline. The line break and indent at its start are what Astro kept when the
+// English words were written straight into the template; keeping them keeps the English markup as it was.
+const lede = '\n      ' + t.updated(updatedLong, guide);
+// Guides are articles; the about, method and legal pages are plain web pages (Base gives them a WebPage node).
+// A French article also says its language; the English markup is left exactly as it was.
 const schema: object[] = !guide ? [] : [
-  { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description, ...(published ? { datePublished: published } : {}), dateModified: updated, image: 'https://maplesavings.ca/og-image.png', author: { '@type': 'Organization', name: 'MapleSavings', url: 'https://maplesavings.ca/about/' }, publisher: { '@type': 'Organization', name: 'MapleSavings', logo: { '@type': 'ImageObject', url: 'https://maplesavings.ca/favicon.svg' } }, mainEntityOfPage: url },
+  { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description, ...(lang === 'fr' ? { inLanguage: HTML_LANG.fr } : {}), ...(published ? { datePublished: published } : {}), dateModified: updated, image: 'https://maplesavings.ca/og-image.png', author: { '@type': 'Organization', name: 'MapleSavings', url: `${SITE.url}${link(lang, '/about/')}` }, publisher: { '@type': 'Organization', name: 'MapleSavings', logo: { '@type': 'ImageObject', url: 'https://maplesavings.ca/favicon.svg' } }, mainEntityOfPage: url },
 ];
-if (faq.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) });
-const crumbs = [{ href: '/', label: 'Home' }, ...(guide ? [{ href: '/blog/', label: 'Guides' }] : []), { label: eyebrow }];
+if (faq.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', ...(lang === 'fr' ? { inLanguage: HTML_LANG.fr } : {}), mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) });
+const crumbs = [{ href: link(lang, '/'), label: t.home }, ...(guide ? [{ href: link(lang, '/blog/'), label: t.guides }] : []), { label: eyebrow }];
 ---
 <Base title={title} description={description} schema={schema} world="paper" crumbs={crumbs} updated={updated} kind="article">
   <article>
     <Masthead crumbs={crumbs} lift={false} when={when}>
       <Fragment slot="title">{h1}</Fragment>
-      Updated {updatedLong}{guide ? '. Figures from the CRA and Revenu Québec.' : '.'}
+      {lede}
     </Masthead>
     <div class="wrap art-body">
       <div class="prose"><slot /></div>

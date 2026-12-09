@@ -1,32 +1,44 @@
 ---
 import Logo from './Logo.astro';
-import { NAV, CALCULATORS, ACCOUNT_TOOLS, PROVINCE_LINKS } from '../lib/site';
+// One import besides Logo, as before the French side: see src/lib/chrome.ts for why.
+import { nav, calculators, provinceLinks, ACCOUNT_TOOLS, langOf, link, alternate, HTML_LANG, chromeCopy, menuCopy, type Lang } from '../lib/chrome';
 const path = Astro.url.pathname;
-const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.href)) || PROVINCE_LINKS.some((p) => path === p.href);
+const lang = langOf(path);
+const t = chromeCopy(lang).header;
+const menu = menuCopy(lang);
+const home = link(lang, '/');
+const CALCULATORS = calculators(lang);
+const PROVINCE_LINKS = provinceLinks(lang);
+const NAV = nav(lang);
+const calcActive = CALCULATORS.some((c) => c.href !== home && path.startsWith(c.href)) || PROVINCE_LINKS.some((p) => path === p.href);
+// The language switch: a plain link to this page in the other language (its home page when this page has
+// no twin, as on the 404 page). Nothing is stored and nobody is redirected: the link is the only switch.
+const other: Lang = lang === 'en' ? 'fr' : 'en';
+const switchHref = alternate(path)?.href ?? link(other, '/');
 ---
 <header class="site-header">
   <div class="wrap bar">
-    <a href="/" class="brand" aria-label="MapleSavings home"><Logo /></a>
-    <nav class="desktop-nav" aria-label="Main">
+    <a href={home} class="brand" aria-label={t.home}><Logo /></a>
+    <nav class="desktop-nav" aria-label={t.nav}>
       <ul>
         <li class="has-menu">
           <button class="nav-btn" type="button" aria-expanded="false" aria-controls="calc-menu" data-current={calcActive ? 'true' : undefined}>
-            Calculators
+            {t.calculators}
             <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
           <div class="mega" id="calc-menu" hidden>
-            {[['Plan and accounts', CALCULATORS.slice(0, ACCOUNT_TOOLS)], ['Pay, tax and growth', CALCULATORS.slice(ACCOUNT_TOOLS)]].map(([label, items]) => (
+            {[[t.groups[0], CALCULATORS.slice(0, ACCOUNT_TOOLS)], [t.groups[1], CALCULATORS.slice(ACCOUNT_TOOLS)]].map(([label, items]) => (
               <div class="mega-calcs">
                 <p class="eyebrow">{label}</p>
                 <ul>
-                  {(items as typeof CALCULATORS[number][]).map((c) => (
+                  {(items as typeof CALCULATORS).map((c) => (
                     <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span><span><b>{c.name}</b><small>{c.blurb}</small></span></a></li>
                   ))}
                 </ul>
               </div>
             ))}
             <div class="mega-prov">
-              <p class="eyebrow">By province and territory</p>
+              <p class="eyebrow">{t.provinces}</p>
               <ul>
                 {PROVINCE_LINKS.map((p) => <li><a href={p.href} aria-current={path === p.href ? 'page' : undefined}>{p.name}</a></li>)}
               </ul>
@@ -38,30 +50,29 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
         ))}
       </ul>
     </nav>
-    <a class="btn header-cta" href="/#plan">Build my plan</a>
+    <a class="btn header-cta" href={link(lang, '/#plan')}>{t.cta}</a>
+    <a class="lang-switch" href={switchHref} lang={other} hreflang={HTML_LANG[other]} aria-label={`${t.switchTo.code}, ${t.switchTo.name}`} data-lang-switch>{t.switchTo.code}</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu">
-      <span class="visually-hidden">Open menu</span>
+      <span class="visually-hidden">{menu.open}</span>
       <span class="bars" aria-hidden="true"><span></span><span></span></span>
     </button>
   </div>
   <div class="mobile-menu" id="mobile-menu" hidden>
     <div class="wrap mm-inner">
-      <a class="btn btn-lg btn-block" href="/#plan">Build my plan <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="lang-switch lang-switch-menu" href={switchHref} lang={other} hreflang={HTML_LANG[other]} data-lang-switch>{t.switchTo.name}</a>
+      <a class="btn btn-lg btn-block" href={link(lang, '/#plan')}>{t.cta} <span class="arrow" aria-hidden="true">→</span></a>
       <div class="mm-group">
-        <p class="eyebrow">Calculators</p>
+        <p class="eyebrow">{t.calculators}</p>
         <ul class="mm-list">
-          {CALCULATORS.filter((c) => c.href !== '/').map((c) => <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span>{c.name}</a></li>)}
+          {CALCULATORS.filter((c) => c.href !== home).map((c) => <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}><span class={`mdot mdot-${c.tag}`} aria-hidden="true"></span>{c.name}</a></li>)}
         </ul>
       </div>
       <div class="mm-group">
-        <p class="eyebrow">Learn</p>
+        <p class="eyebrow">{t.learn}</p>
         <ul class="mm-list">
-          <li><a href="/#which-account">The three accounts</a></li>
-          <li><a href="/blog/" aria-current={path === '/blog/' ? 'page' : undefined}>Guides</a></li>
-          <li><a href="/methodology/" aria-current={path === '/methodology/' ? 'page' : undefined}>How we calculate</a></li>
-          <li><a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a></li>
+          {[...NAV, { href: link(lang, '/about/'), label: t.about }].map((item) => <li><a href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a></li>)}
         </ul>
-        <p class="eyebrow">By province and territory</p>
+        <p class="eyebrow">{t.provinces}</p>
         <ul class="mm-provinces">
           {PROVINCE_LINKS.map((p) => <li><a href={p.href} aria-current={path === p.href ? 'page' : undefined}>{p.name}</a></li>)}
         </ul>
@@ -71,6 +82,9 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
 </header>
 
 <script>
+  import { en as menuEn } from '../copy/menu.en';
+  import { fr as menuFr } from '../copy/menu.fr';
+  const menuLabel = document.documentElement.lang.startsWith('fr') ? menuFr : menuEn;
   const header = document.querySelector<HTMLElement>('.site-header');
   // Mobile full-screen menu
   const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
@@ -78,7 +92,7 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
   if (btn && menu) {
     const set = (open: boolean) => {
       btn.setAttribute('aria-expanded', String(open));
-      btn.querySelector('.visually-hidden')!.textContent = open ? 'Close menu' : 'Open menu';
+      btn.querySelector('.visually-hidden')!.textContent = open ? menuLabel.close : menuLabel.open;
       menu.hidden = !open;
       document.documentElement.classList.toggle('menu-open', open);
       // While the menu covers the page, the page behind it is out of reach of the keyboard and screen readers too
@@ -153,6 +167,16 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
   .mdot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 0.4rem; }
   .mdot-maple { background: var(--maple); } .mdot-rrsp { background: var(--rrsp); } .mdot-fhsa { background: var(--fhsa); } .mdot-tfsa { background: var(--tfsa); }
   .header-cta { min-height: 44px; padding-block: 0.5rem; white-space: nowrap; }
+  /* The language switch: the other language's code in a quiet pill, after the plan button on a wide
+     screen and beside the menu button on a phone; the phone menu repeats it at its top, with the
+     language's name. Its accessible name is "FR, Français": it must contain the code people see, so that
+     "click FR" works by voice (WCAG 2.5.3; axe failed "Français" alone). Every rule for it names
+     .lang-switch, so scripts/compare-dist.mjs can set them aside when it proves the English pages
+     otherwise unchanged. */
+  .lang-switch { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); font: 650 var(--fs-xs)/1 var(--font-sans); letter-spacing: 0.06em; text-decoration: none; transition: color 140ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease); }
+  .lang-switch:hover { color: var(--ink); border-color: var(--ink); background: var(--card); text-decoration: none; }
+  .bar > .lang-switch, .bar > .lang-switch + .menu-btn { margin-left: calc(var(--s3) - var(--s5)); }
+  .lang-switch-menu { justify-self: start; padding-inline: 1.1rem; font-size: var(--fs-sm); letter-spacing: 0; }
   .menu-btn { display: none; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); cursor: pointer; align-items: center; justify-content: center; }
   .bars { display: grid; gap: 6px; width: 18px; }
   .bars span { display: block; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 220ms var(--ease-out); }
@@ -193,4 +217,23 @@ const calcActive = CALCULATORS.some((c) => c.href !== '/' && path.startsWith(c.h
   @media (max-width: 560px) { .bar { gap: var(--s2); } .header-cta { padding-inline: 0.85rem; font-size: 0.875rem; white-space: nowrap; } .brand :global(.logo-word) { font-size: 1.12rem; } .brand :global(.logo) { gap: 0.45rem; } .brand :global(svg) { width: 28px; height: 28px; } }
   @media (max-width: 380px) { .header-cta { display: none; } }
   :global(html.menu-open) { overflow: hidden; }
+  @media (min-width: 768px) { .lang-switch-menu { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .bar > .lang-switch, .bar > .lang-switch + .menu-btn { margin-left: 0; } }
+  /* A phone that shows the bar's button (381 to 440px) has 26 to 44px too few for logo, button, switch
+     and menu: tighten the gaps and the button, and make the logo a touch smaller. Measured 2026-12-08. */
+  @media (min-width: 381px) and (max-width: 440px) {
+    .bar:has(> .lang-switch) { gap: 6px; }
+    .bar:has(> .lang-switch) .header-cta { padding-inline: 0.6rem; font-size: 0.8125rem; }
+    .bar:has(> .lang-switch) .menu-btn { width: 44px; height: 44px; }
+    .bar:has(> .lang-switch) .brand :global(.logo) { gap: 0.4rem; }
+    .bar:has(> .lang-switch) .brand :global(.logo-word) { font-size: 1.02rem; }
+    .bar:has(> .lang-switch) .brand :global(svg) { width: 26px; height: 26px; }
+  }
+  /* "Faire mon plan" is longer than "Build my plan": below 390px the bar's button steps aside in French
+     (the menu has it), as it does in both languages from 380px down. */
+  @media (max-width: 389px) { :global(html:lang(fr)) .header-cta { display: none; } }
+  /* French province names are long (Territoires du Nord-Ouest, Île-du-Prince-Édouard): in the
+     Calculators panel they wrap inside their column instead of running past the panel's edge. */
+  :global(html:lang(fr)) .mega-prov ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  :global(html:lang(fr)) .mega-prov a { white-space: normal; line-height: 1.25; padding-block: 0.3rem; }
 </style>

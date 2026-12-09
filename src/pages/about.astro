@@ -1,27 +1,30 @@
 ---
+// Also /fr/a-propos/ (src/pages/fr/a-propos.astro renders this file): the language comes from the URL.
 import Article from '../layouts/Article.astro';
 import { SITE } from '../lib/site';
-import { RATES_CHECKED } from '../lib/tax/params';
+import { PROVINCES } from '../lib/tax/engine';
+import { CURRENT_YEAR, RATES_CHECKED_ON } from '../lib/tax/params';
+import { langOf, link, pickLang } from '../lib/i18n';
+import { formatter } from '../lib/i18n/format';
+import { en } from '../copy/about.en';
+import { fr } from '../copy/about.fr';
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
+/** The 2027 TFSA and RRSP dollar limits went into the site on this day (PUBLISHED_2027 in src/lib/tax/params.ts). */
+const LIMITS_ADDED_ON = '2026-12-01';
+const x = { L: (to: string) => link(lang, to), email: SITE.contactEmail, provinces: PROVINCES.length, ratesChecked: F.longDate(RATES_CHECKED_ON), checks: 200, nextYear: CURRENT_YEAR + 1, limitsAdded: F.longDate(LIMITS_ADDED_ON) };
 ---
-<Article title="About MapleSavings: Free Canadian Tax Calculators" description="MapleSavings builds free, accurate Canadian tax calculators that run in your browser. Who we are, how we make money and what we stand for." h1="About MapleSavings" eyebrow="About" path="/about/" cta={false}>
-  <p>MapleSavings is a set of free Canadian tax calculators. It started with one question many people can’t answer before they contribute: <strong>how much tax will my RRSP or FHSA actually save me?</strong> It now covers take-home pay, refunds, capital gains, investment growth and all 13 provinces and territories.</p>
-  <h2>Who runs it</h2>
-  <p>MapleSavings is built and run by one person, Ismail, an accounting student in Quebec. Ismail is not a financial adviser and is not registered with any securities regulator. Every figure is checked against the CRA and Revenu Québec, as described below, and corrections are welcome at <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
-  <h2>What we care about</h2>
-  <ul>
-    <li><strong>Accuracy.</strong> Every rate comes from the CRA or Revenu Québec, and the tax engine is tested against hand-calculated scenarios on every change. See <a href="/methodology/">how we calculate</a>.</li>
-    <li><strong>Privacy.</strong> The calculators run in your browser. We never receive what you type. See our <a href="/privacy/">privacy policy</a>.</li>
-    <li><strong>Honesty about money.</strong> We earn a referral bonus when someone opens a Wealthsimple account through our link. It never changes a calculation, and you never need an account to use the site. See the <a href="/disclosure/">disclosure</a>.</li>
-  </ul>
-  <h2>How we check the numbers</h2>
-  <ul>
-    <li><strong>Official sources only.</strong> Tax brackets, credits, CPP, QPP, EI and account limits come from the CRA, Revenu Québec, Finance Canada and the provincial finance ministries. We record where each figure comes from and when it was last checked. Rates were last checked {RATES_CHECKED}.</li>
-    <li><strong>One tax engine.</strong> Every calculator, province page and guide table uses the same engine, so a correction reaches every page at once.</li>
-    <li><strong>Checked before every update.</strong> More than 200 automated checks run before any change goes live, including hand-worked tax scenarios, the contribution room rules for RRSPs, TFSAs and FHSAs, and every worked example in the guides. If one fails, the update doesn’t go live.</li>
-    <li><strong>Dated.</strong> Each guide shows the date it was last updated. We move the site to each new tax year once its rates are published, and add new limits when the CRA announces them. The 2027 TFSA and RRSP limits were added on December 1, 2026.</li>
-  </ul>
-  <h2>What we are not</h2>
-  <p>We are not a bank, a registered dealer or adviser, or a tax preparer, and nothing here is personal advice: the calculators apply published tax rules to the figures you enter. Use the results to understand your options, then confirm with your Notice of Assessment, your tax software or a professional.</p>
-  <h2>Contact</h2>
-  <p>Found a number that looks off, or have a suggestion? Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>. For questions about a Wealthsimple account or bonus, contact Wealthsimple directly.</p>
+<Article title={t.title} description={t.description} h1={t.h1} eyebrow={t.eyebrow} path="/about/" cta={false}>
+  <p set:html={t.intro(x)} />
+  <h2>{t.who.h}</h2>
+  <p set:html={t.who.p(x)} />
+  <h2>{t.values.h}</h2>
+  <ul>{t.values.items(x).map((item) => <li set:html={item} />)}</ul>
+  <h2>{t.checks.h}</h2>
+  <ul>{t.checks.items(x).map((item) => <li set:html={item} />)}</ul>
+  <h2>{t.not.h}</h2>
+  <p>{t.not.p}</p>
+  <h2>{t.contact.h}</h2>
+  <p set:html={t.contact.p(x)} />
 </Article>

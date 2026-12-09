@@ -89,6 +89,9 @@ export const DEADLINES = {
 /** The day the rates every calculator uses were last checked against the CRA and Revenu Québec (TAX-SOURCES.md).
  *  Shown under each tax result. Move it whenever the rates are checked again, e.g. in the January tax-year update. */
 export const RATES_CHECKED = 'December 8, 2026';
+/** The same day as YYYY-MM-DD, for pages that write it in French ("8 décembre 2026"). Move both together:
+ *  tests/i18n.test.ts fails when they disagree. */
+export const RATES_CHECKED_ON = '2026-12-08';
 
 /** 2027 values CRA has published so far (checked 2026-12-01, canada.ca "MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE").
  *  Not a full tax year: never used in 2026 calculations. Add 2027 to BRACKETS/PARAMS once provinces publish. */

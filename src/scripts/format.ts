@@ -1,23 +1,24 @@
-export const fmt$ = (n: number) =>
-  new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(Math.round(n)).replace('CA', '');
-export const fmtPct = (n: number, digits = 1) => {
-  const f = 10 ** digits;
-  return `${(Math.round(n * 100 * f + 1e-6) / f).toFixed(digits).replace(/\.0$/, '')}%`;
-};
-export const fmtK = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k` : `$${Math.round(n)}`);
-/** No calculator has a use for more than a billion dollars; beyond it figures stop fitting the page. */
-export const MONEY_CEILING = 1_000_000_000;
-/** Reads a typed amount. Also the way people write pay: "60k" or "62.5k" is 60,000 or 62,500, on every
- *  calculator (until 2026-12-08 only the plan read it, and the others took "60k" for $60). A sign or
- *  brackets are ignored here: a field that means something by them (a capital loss) reads them itself. */
-export const parseMoney = (s: string) => {
-  const k = /^\s*[-−(]?\s*\$?\s*(\d+(?:[.,]\d+)?)\s*k\s*\)?\s*$/i.exec(String(s));
-  const n = k ? Math.round(Number(k[1].replace(',', '.')) * 1000) : Number(String(s).replace(/[^0-9.]/g, ''));
-  return Number.isFinite(n) ? Math.min(n, MONEY_CEILING) : 0;
-};
+// Figures in the browser, in the language of the page (<html lang>): "$60,000" or "60 000 $". The
+// formatting itself is src/lib/i18n/format.ts, which the build uses too, so a figure printed at build
+// time and the same figure redrawn by a script never differ.
+import { pageLang, type Lang } from '../lib/i18n';
+import { formatter, parseMoney as parseIn, MONEY_CEILING, type Formatter } from '../lib/i18n/format';
+
+const formatters: Partial<Record<Lang, Formatter>> = {};
+const F = () => { const lang = pageLang(); return (formatters[lang] ??= formatter(lang)); };
+
+export const fmt$ = (n: number) => F().money(n);
+export const fmtPct = (n: number, digits = 1) => F().pct(n, digits);
+export const fmtK = (n: number) => F().k(n);
+export { MONEY_CEILING };
+/** Reads a typed amount, in the page's language ("60,000" or "60 000"). Also the way people write pay:
+ *  "60k" or "62.5k" is 60,000 or 62,500, on every calculator (until 2026-12-08 only the plan read it,
+ *  and the others took "60k" for $60). A sign or brackets are ignored here: a field that means
+ *  something by them (a capital loss) reads them itself. */
+export const parseMoney = (s: string) => parseIn(s, pageLang());
 /** parseMoney in whole dollars. */
 export const parseAmount = (s: string) => Math.round(parseMoney(s));
-export const groupDigits = (n: number) => (n ? Math.round(n).toLocaleString('en-CA') : '');
+export const groupDigits = (n: number) => F().digits(n);
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**

@@ -1,28 +1,29 @@
 ---
+// Also /fr/divulgation/ (src/pages/fr/divulgation.astro renders this file): the language comes from the URL.
 import Article from '../layouts/Article.astro';
-import { REFERRAL, REFERRAL_CODE } from '../lib/site';
+import { REFERRAL, REFERRAL_CODE, referralCopy, langOf, link, pickLang, formatter } from '../lib/chrome';
+import { en } from '../copy/disclosure.en';
+import { fr } from '../copy/disclosure.fr';
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const ref = referralCopy(lang);
+/** Wealthsimple's own referral arrangement disclosure ("Divulgation de l’entente de recommandation" in French). */
+const ARRANGEMENT = { en: 'https://www.wealthsimple.com/en-ca/legal/referral-arrangement-disclosure', fr: 'https://www.wealthsimple.com/fr-ca/legal/referral-arrangement-disclosure' };
+const x = { ...REFERRAL, L: (to: string) => link(lang, to), F: formatter(lang), code: REFERRAL_CODE, checked: ref.termsChecked, termsUrl: ref.termsUrl, arrangementUrl: ARRANGEMENT[lang] };
 ---
-<Article title="Referral Disclosure" description="How MapleSavings earns money: a Wealthsimple referral link. What it pays, the conditions, and why it never affects our calculations." h1="Referral disclosure" eyebrow="Disclosure" path="/disclosure/" cta={false}>
-  <blockquote>Some links on MapleSavings are Wealthsimple referral links. If you open and fund an account through one, Wealthsimple pays MapleSavings a bonus and pays you one too. That is how this free site is funded.</blockquote>
-  <h2>The current offer</h2>
-  <p>Under Wealthsimple’s referral promotion terms (checked {REFERRAL.termsChecked}), the referrer and the new client each receive a <strong>${REFERRAL.bonus} cash bonus</strong> when the new client:</p>
-  <ul>
-    <li>is new to Wealthsimple, signs up through the referral link (or enters our referral code, <strong>{REFERRAL_CODE}</strong>, in the Wealthsimple app before their first deposit or within 7 days after it), and is a Canadian resident of the age of majority,</li>
-    <li>deposits or transfers at least ${REFERRAL.minDeposit} from outside Wealthsimple within {REFERRAL.fundingDays} days, counting what they take back out in that time, and</li>
-    <li>has a Wealthsimple chequing account to receive the bonus, or opens one within {REFERRAL.chequingDays} days of Wealthsimple’s notice (after that the bonus is forfeited). The bonus must stay at Wealthsimple for {REFERRAL.holdDays} days.</li>
-  </ul>
-  <p>Under those terms the referrer is a person, not a company. MapleSavings is run by one person, Ismail (see <a href="/about/">About</a>), who receives the referrer’s bonus. Wealthsimple shows a new client the name of the person who referred them.</p>
-  <p>Wealthsimple’s terms also say that a bonus like this has tax implications in most cases and that Wealthsimple issues no tax slip for a bonus paid to a non-registered account, so any reporting is up to you.</p>
-  <p>Wealthsimple can change or end the offer at any time. Its own terms always apply: <a href={REFERRAL.termsUrl} rel="noopener noreferrer" target="_blank">Wealthsimple Referral Bonus Promotion terms</a>.</p>
-  <h2>What the referral does not change</h2>
-  <ul>
-    <li>Calculations are produced by our own engine from CRA and Revenu Québec data. Wealthsimple does not see, supply or review them.</li>
-    <li>You never need an account to use any calculator. The tax savings we show apply at any provider that offers RRSPs and FHSAs.</li>
-    <li>We don’t pass anything you type to Wealthsimple. The only thing in the link is our referral code.</li>
-  </ul>
-  <h2>We are independent</h2>
-  <p>MapleSavings is not owned by, affiliated with or endorsed by Wealthsimple, the Canada Revenue Agency or Revenu Québec, and is not registered as a dealer or adviser with any securities regulator. Opinions on this site are our own, not Wealthsimple’s. Compare providers and choose what suits you. Nothing on this site is investment, tax or legal advice.</p>
-  <p>Because we earn a bonus when you open an account through our link, we have a reason to point you to Wealthsimple. That is why no tax figure on this site depends on where you open an account. Wealthsimple publishes its own <a href="https://www.wealthsimple.com/en-ca/legal/referral-arrangement-disclosure" rel="noopener noreferrer" target="_blank">referral arrangement disclosure</a>.</p>
-  <p>Wealthsimple is a registered trademark of Wealthsimple Technologies Inc.</p>
-  <p>Referral links on this site are marked with <code>rel="sponsored"</code> for search engines.</p>
+<Article title={t.title} description={t.description} h1={t.h1} eyebrow={t.eyebrow} path="/disclosure/" cta={false}>
+  <blockquote>{t.quote}</blockquote>
+  <h2>{t.offer.h}</h2>
+  <p set:html={t.offer.lead(x)} />
+  <ul>{t.offer.conditions(x).map((item) => <li set:html={item} />)}</ul>
+  <p set:html={t.offer.person(x)} />
+  <p>{t.offer.tax}</p>
+  <p set:html={t.offer.change(x)} />
+  <h2>{t.unchanged.h}</h2>
+  <ul>{t.unchanged.items.map((item) => <li>{item}</li>)}</ul>
+  <h2>{t.independent.h}</h2>
+  <p>{t.independent.p}</p>
+  <p set:html={t.independent.reason(x)} />
+  <p>{t.independent.trademark}</p>
+  <p set:html={t.independent.sponsored} />
 </Article>

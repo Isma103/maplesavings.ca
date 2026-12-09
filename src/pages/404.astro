@@ -1,18 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
-import { CALCULATORS } from '../lib/site';
+import { calculators, chromeCopy, HTML_LANG } from '../lib/chrome';
+// Vercel serves this one page for every unknown address, the French ones (/fr/...) included, so it says
+// it in both languages: English first, then French, each block marked with its language. Under /fr/,
+// src/scripts/not-found.ts shows only the French block and makes the page French; without JavaScript
+// both show. The header and footer stay English (the page's own address is not French).
+const blocks = (['en', 'fr'] as const).map((lang) => ({ lang, t: chromeCopy(lang).notFound, calcs: calculators(lang) }));
+const t = blocks[0].t;
 ---
-<Base title="Page not found" description="This page doesn't exist. Try one of our tax calculators." noindex world="paper">
-  <Masthead lift={false}>
-    <Fragment slot="title">That page isn’t here.</Fragment>
-    It may have moved. These are:
-  </Masthead>
-  <section class="section-tight">
-    <div class="wrap wrap-narrow">
-      <ul class="found">{CALCULATORS.map((c) => <li><a href={c.href}><b>{c.name}</b><span>{c.blurb}</span></a></li>)}</ul>
+<Base title={t.title} description={t.description} noindex world="paper">
+  {blocks.map((b) => (
+    <div lang={HTML_LANG[b.lang]} data-not-found={b.lang} data-title={`${b.t.title} | MapleSavings`}>
+      <Masthead lift={false}>
+        <Fragment slot="title">{b.t.h1}</Fragment>
+        {b.t.lede}
+      </Masthead>
+      <section class="section-tight">
+        <div class="wrap wrap-narrow">
+          <ul class="found">{b.calcs.map((c) => <li><a href={c.href}><b>{c.name}</b><span>{c.blurb}</span></a></li>)}</ul>
+        </div>
+      </section>
     </div>
-  </section>
+  ))}
+  <script src="../scripts/not-found.ts"></script>
 </Base>
 <style>
   .found { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }

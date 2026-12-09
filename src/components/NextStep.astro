@@ -1,5 +1,5 @@
 ---
-import { REFERRAL, REFERRAL_BEFORE, REFERRAL_LEAD } from '../lib/site';
+import { REFERRAL, referralCopy, langOf, link, chromeCopy } from '../lib/chrome';
 import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
 import ReferralCode from './ReferralCode.astro';
 /** The one next step under a calculator's answer, with the referral button and its disclosure beside it.
@@ -8,6 +8,9 @@ import ReferralCode from './ReferralCode.astro';
 /** `guide`: the card sits inside a guide's text column, so it is one column wide and reports as `guide_body`. */
 interface Props { title: string; button: string; more?: { href: string; label: string }; startHidden?: boolean; guide?: boolean }
 const { title, button, more, startHidden = false, guide = false } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = chromeCopy(lang).nextStep;
+const ref = referralCopy(lang);
 ---
 <aside class:list={['next-step', { 'in-guide': guide }]} id="next-step" data-next-step hidden={startHidden} aria-labelledby="next-step-title">
   <div>
@@ -17,9 +20,9 @@ const { title, button, more, startHidden = false, guide = false } = Astro.props;
     {more && <p class="next-more"><a href={more.href}>{more.label} <span aria-hidden="true">→</span></a></p>}
   </div>
   <div class="next-side">
-    <p class="small">{REFERRAL_BEFORE}</p>
+    <p class="small">{ref.before}</p>
     <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement={guide ? 'guide_body' : 'result_panel'}>{button}</a>
-    <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts follows the same tax rules. <a href="/disclosure/">How the referral works</a></p>
+    <p class="small">{ref.lead} {t.sameRules} <a href={link(lang, '/disclosure/')}>{t.howReferral}</a></p>
     <ReferralCode />
     <WealthsimpleQuestions />
   </div>

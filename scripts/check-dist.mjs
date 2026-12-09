@@ -5,8 +5,16 @@
 // Zero dependencies on purpose: regex parsing is enough for our own Astro output.
 //
 // Usage: node scripts/check-dist.mjs [distDir]
+//
+// French pages (under /fr/) are held to every rule below, plus their own (docs/FRENCH.md): <html lang>
+// matches the URL, every pair of pages carries reciprocal hreflang links, a French page shows no leftover
+// English chrome and links only to French pages. Parity: every English page has a built French twin or is
+// listed in scripts/fr-pending.json, a list that can only shrink (a listed page whose French twin is built
+// is an error). Links to the French twins of listed pages are allowed until they are built, and a
+// production build (Vercel production, or the main branch) fails while the list is not empty.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const DIST = process.argv[2] || 'dist';
 const SITE = 'https://maplesavings.ca';
@@ -24,6 +32,15 @@ const errors = [];
 const warnings = [];
 const err = (page, msg) => errors.push(`${page}: ${msg}`);
 const warn = (page, msg) => warnings.push(`${page}: ${msg}`);
+
+// English pages whose French twin is not built yet (scripts/fr-pending.json; no file means none)
+const PENDING_FILE = fileURLToPath(new URL('./fr-pending.json', import.meta.url));
+const PENDING = existsSync(PENDING_FILE) ? new Set(JSON.parse(readFileSync(PENDING_FILE, 'utf8'))) : new Set();
+// Words of the English chrome that must never show on a French page
+const ENGLISH_TELLTALES = ['Skip to content', 'Calculators', 'Keep going', 'Questions people ask', 'Open a Wealthsimple account', 'How the referral works', 'Updated December', 'Home /'];
+// The sentence said before every referral button, in each language (src/copy/site.*.ts, referral.before)
+const DISCLOSURE_BEFORE = { 'en-CA': 'This is our referral link', 'fr-CA': 'Ceci est notre lien de parrainage' };
+const isFrench = (p) => p === '/fr/' || p.startsWith('/fr/');
 
 if (!existsSync(DIST)) {
   console.error(`check-dist: ${DIST}/ not found. Run the build first.`);
@@ -63,17 +80,39 @@ const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/
 const stripScriptsAndStyles = (html) =>
   html.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<template\b[\s\S]*?<\/template>/gi, '');
 
-const pages = new Map(); // urlPath -> { html, ids:Set }
+const pages = new Map(); // urlPath -> { html, ids:Set, lang, hreflang:Map, switchHref }
 for (const file of htmlFiles) {
   const html = readFileSync(file, 'utf8');
   const ids = new Set([...html.matchAll(/\sid\s*=\s*"([^"]+)"/gi)].map((m) => m[1]));
-  pages.set(toUrlPath(file), { file, html, ids });
+  const lang = (html.match(/<html[^>]*\slang="([^"]*)"/i) || [])[1] || '';
+  const hreflang = new Map();
+  for (const m of html.matchAll(/<link\b[^>]*\shreflang="([^"]+)"[^>]*>/gi)) {
+    if (attr(m[0], 'rel') === 'alternate') hreflang.set(m[1], attr(m[0], 'href'));
+  }
+  const sw = html.match(/<a\b[^>]*\sdata-lang-switch\b[^>]*>/i);
+  pages.set(toUrlPath(file), { file, html, ids, lang, hreflang, switchHref: sw ? attr(sw[0], 'href') : null });
+}
+
+// French twins not built yet: where the language switch of each listed English page points
+const pendingFrench = new Set();
+for (const p of PENDING) {
+  const page = pages.get(p);
+  if (!page || isFrench(p)) { err('fr-pending.json', `${p} is not a built English page`); continue; }
+  if (!page.switchHref) { err(p, 'no language switch'); continue; }
+  if (fileForPath(page.switchHref)) err('fr-pending.json', `${p}: its French page ${page.switchHref} is built, so remove it from the list`);
+  else pendingFrench.add(page.switchHref);
+}
+const isPendingFrench = (p) => pendingFrench.has(p.split('#')[0].split('?')[0]);
+let pendingLinks = 0;
+if (PENDING.size && (process.env.VERCEL_ENV === 'production' || process.env.VERCEL_GIT_COMMIT_REF === 'main')) {
+  err('fr-pending.json', `${PENDING.size} English pages have no French page yet: a production build would link to French pages that do not exist`);
 }
 
 // Sitemap
 const sitemapPath = join(DIST, 'sitemap.xml');
 const sitemapUrls = new Set();
 const sitemapLastmod = new Map();
+const sitemapAlternates = new Map(); // loc -> Map(hreflang -> href)
 if (!existsSync(sitemapPath)) err('sitemap.xml', 'missing');
 else {
   const xml = readFileSync(sitemapPath, 'utf8');
@@ -84,6 +123,7 @@ else {
     const loc = (m[1].match(/<loc>([^<]+)<\/loc>/) || [])[1];
     const mod = (m[1].match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1];
     if (loc && mod) sitemapLastmod.set(loc, mod);
+    if (loc) sitemapAlternates.set(loc, new Map([...m[1].matchAll(/<xhtml:link\b[^>]*>/g)].map((x) => [attr(x[0], 'hreflang'), attr(x[0], 'href')])));
     if (!mod || !/^\d{4}-\d{2}-\d{2}$/.test(mod)) err('sitemap.xml', `${loc}: missing or malformed lastmod`);
     else if (mod > today) err('sitemap.xml', `${loc}: lastmod ${mod} is in the future`);
   }
@@ -103,7 +143,37 @@ for (const [path, { html, ids }] of pages) {
   const body = stripScriptsAndStyles(html);
   const noindex = /<meta[^>]+name="robots"[^>]+noindex/i.test(head);
 
-  if (!/<html[^>]*\slang="en-CA"/i.test(html) && !/<html[^>]*\slang="fr-CA"/i.test(html)) err(path, 'missing <html lang="en-CA|fr-CA">');
+  const { lang, hreflang } = pages.get(path);
+  const french = isFrench(path);
+  if (lang !== (french ? 'fr-CA' : 'en-CA')) err(path, `<html lang="${lang}">, expected ${french ? 'fr-CA' : 'en-CA'}`);
+
+  // hreflang: both pages of a pair name each other, and x-default is the English one
+  if (!is404) {
+    if (hreflang.size) {
+      const enHref = hreflang.get('en-CA');
+      const frHref = hreflang.get('fr-CA');
+      if (!enHref || !frHref || !hreflang.get('x-default')) err(path, 'hreflang links incomplete (need en-CA, fr-CA and x-default)');
+      else {
+        if (hreflang.get('x-default') !== enHref) err(path, `hreflang x-default ${hreflang.get('x-default')} is not the English page ${enHref}`);
+        const self = french ? frHref : enHref;
+        const other = french ? enHref : frHref;
+        if (self !== SITE + path) err(path, `hreflang for its own language points to ${self}`);
+        if (!other.startsWith(SITE + '/') || !fileForPath(other.slice(SITE.length))) err(path, `hreflang target has no built page: ${other}`);
+        else {
+          const twin = pages.get(other.slice(SITE.length));
+          if (!twin || twin.hreflang.get('en-CA') !== enHref || twin.hreflang.get('fr-CA') !== frHref) err(path, `hreflang not reciprocal with ${other}`);
+        }
+        const inSitemap = sitemapAlternates.get(SITE + path);
+        if (inSitemap && !noindex && (inSitemap.get('en-CA') !== enHref || inSitemap.get('fr-CA') !== frHref || inSitemap.get('x-default') !== enHref)) err(path, 'sitemap.xml xhtml:link alternates differ from the page\'s hreflang links');
+      }
+    } else if (french) err(path, 'French page without hreflang links');
+    else if (sitemapAlternates.get(SITE + path)?.size) err(path, 'sitemap.xml lists alternates the page does not carry');
+    // Parity: an English page has a built French twin, or is listed as pending
+    if (!french) {
+      if (hreflang.size && PENDING.has(path)) err(path, 'has a French page: remove it from scripts/fr-pending.json');
+      if (!hreflang.size && !PENDING.has(path)) err(path, 'no French page: build it (docs/FRENCH.md) or list the path in scripts/fr-pending.json');
+    }
+  }
 
   // Title and description
   const title = decode(((head.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '').trim());
@@ -135,13 +205,17 @@ for (const [path, { html, ids }] of pages) {
 
   // Exactly one H1
   const h1s = (body.match(/<h1[\s>]/gi) || []).length;
-  if (h1s !== 1) err(path, `expected 1 <h1>, found ${h1s}`);
+  // The 404 page says it in both languages, one block each, and shows one of them (src/scripts/not-found.ts)
+  const h1Expected = is404 ? Math.max(1, (body.match(/\sdata-not-found="/g) || []).length) : 1;
+  if (h1s !== h1Expected) err(path, `expected ${h1Expected} <h1>, found ${h1s}`);
 
   // Rendering artifacts in visible text
   const text = body.replace(/<[^>]+>/g, ' ');
   for (const bad of ['NaN', 'undefined', '[object Object]', 'Infinity']) {
     if (new RegExp(`(^|[^A-Za-z])${bad.replace(/[[\]]/g, '\\$&')}([^A-Za-z]|$)`).test(text)) err(path, `visible text contains "${bad}"`);
   }
+  const flat = decode(text).replace(/\s+/g, ' ');
+  if (french) for (const en of ENGLISH_TELLTALES) if (flat.includes(en)) err(path, `French page shows English chrome: "${en}"`);
 
   // JSON-LD must parse
   for (const m of html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
@@ -152,7 +226,9 @@ for (const [path, { html, ids }] of pages) {
         if (!it['@type']) err(path, 'JSON-LD item without @type');
         if (it['@type'] === 'BreadcrumbList') {
           for (const li of it.itemListElement || []) {
+            if (li.item?.startsWith(SITE + '/') && isPendingFrench(li.item.slice(SITE.length))) continue;
             if (!li.item?.startsWith(SITE + '/') || !fileForPath(li.item.slice(SITE.length))) err(path, `breadcrumb item has no built page: ${li.item}`);
+            if (french && !isFrench(li.item.slice(SITE.length))) err(path, `breadcrumb item is not French: ${li.item}`);
           }
         }
         if (it['@type'] === 'WebPage' && !noindex) {
@@ -186,6 +262,8 @@ for (const [path, { html, ids }] of pages) {
   // Links
   let hasReferral = false;
   let linksDisclosure = false;
+  // A French page's disclosure is the French one: where the English disclosure page's switch points
+  const disclosurePath = french ? pages.get('/disclosure/')?.switchHref ?? '/fr/divulgation/' : '/disclosure/';
   for (const m of body.matchAll(/<a\b[^>]*>/gi)) {
     const tag = m[0];
     const rawHref = attr(tag, 'href');
@@ -200,7 +278,7 @@ for (const [path, { html, ids }] of pages) {
       for (const r of ['sponsored', 'noopener']) if (!rel.split(/\s+/).includes(r)) err(path, `referral link missing rel="${r}"`);
       continue;
     }
-    if (href === '/disclosure/' || href === SITE + '/disclosure/') linksDisclosure = true;
+    if (href === disclosurePath || href === SITE + disclosurePath) linksDisclosure = true;
     if (target === '_blank' && /^https?:\/\//i.test(href) && !rel.includes('noopener') && !rel.includes('noreferrer')) warn(path, `target=_blank without rel=noopener: ${href}`);
     if (/^http:\/\/(www\.)?maplesavings\.ca/i.test(href)) err(path, `insecure self link: ${href}`);
 
@@ -211,6 +289,9 @@ for (const [path, { html, ids }] of pages) {
     if (internal !== null) {
       const [p, frag] = internal.split('#');
       const target = p === '' ? path : p;
+      // A French page links to French pages only (the language switch and files excepted)
+      if (french && target !== path && !isFrench(target) && !/\sdata-lang-switch(?=[\s>=/])/.test(tag) && !/^\/(?:_astro|api|favicon|og-image)/.test(target) && !/\.[a-z0-9]+$/i.test(target)) err(path, `French page links to an English page: ${href}`);
+      if (isPendingFrench(target)) { pendingLinks++; continue; }
       const f = fileForPath(target);
       if (!f) { err(path, `broken internal link: ${href}`); continue; }
       if (target.endsWith('.html') === false && !target.endsWith('/') && !/\.[a-z0-9]+$/i.test(target)) warn(path, `internal link without trailing slash: ${href}`);
@@ -222,7 +303,8 @@ for (const [path, { html, ids }] of pages) {
       err(path, `same-page anchor not found: ${href}`);
     }
   }
-  if (hasReferral && !linksDisclosure) err(path, 'has a referral link but no link to /disclosure/');
+  if (hasReferral && !linksDisclosure) err(path, `has a referral link but no link to ${disclosurePath}`);
+  if (hasReferral && DISCLOSURE_BEFORE[lang] && !flat.includes(DISCLOSURE_BEFORE[lang])) err(path, `has a referral link but never says "${DISCLOSURE_BEFORE[lang]}"`);
 }
 
 // JS chunk budget
@@ -233,5 +315,7 @@ for (const f of files.filter((f) => f.endsWith('.js'))) {
 
 for (const w of warnings) console.log(`WARN  ${w}`);
 for (const e of errors) console.log(`ERROR ${e}`);
-console.log(`check-dist: ${pages.size} pages, ${sitemapUrls.size} sitemap URLs, ${errors.length} errors, ${warnings.length} warnings`);
+const frenchPages = [...pages.keys()].filter(isFrench).length;
+console.log(`check-dist: ${pages.size} pages (${frenchPages} French), ${sitemapUrls.size} sitemap URLs, ${errors.length} errors, ${warnings.length} warnings`);
+if (PENDING.size) console.log(`check-dist: French site in progress: ${PENDING.size} English pages listed in scripts/fr-pending.json; ${pendingLinks} links point to their French pages, not built yet`);
 process.exit(errors.length ? 1 : 0);
