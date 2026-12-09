@@ -396,3 +396,7 @@ Each year has its own `BRACKETS`/`PARAMS` entry. 2027 values go in only as CRA p
 
 ## 2026-12-01: CSP allows inline scripts because Cloudflare injects them
 Production HTML gets Cloudflare's bot-detection snippet (`__CF$cv$params`, different on every request, so it can't be hashed) and the Cloudflare Web Analytics beacon. Blocking them would weaken bot scoring (a past Cloudflare bot rule blocked Googlebot) and disable Cloudflare analytics. So `script-src` has `'unsafe-inline'` plus `static.cloudflareinsights.com`. Our own build still emits no inline scripts (`assetsInlineLimit: 0`), and the CSP still pins third-party origins, denies framing, `object-src` and `base-uri` hijacking. Revisit if Cloudflare offers nonce support or the zone stops injecting scripts.
+
+## 2026-12-09: Bing Webmaster Tools
+
+The owner approved signing up and signed in himself. The site was added by hand and verified with `public/BingSiteAuth.xml` (keep that file: removing it un-verifies the site), not by importing from Search Console, so Microsoft holds no access to the Search Console property. `sitemap.xml` is submitted there. Why: Bing's index also feeds Copilot, ChatGPT search and DuckDuckGo, and it costs nothing. Nothing changes for visitors, so /privacy/ is unchanged.
