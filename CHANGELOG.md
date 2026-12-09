@@ -1,12 +1,12 @@
 # CHANGELOG
 
-## 2026-12-09: v13.1: layout fixes from the production design pass, in both languages
+## 2026-12-09: v13.1: layout fixes from the production design pass, in both languages (45216bf)
 - **Referral buttons** wrap as one centred label at every width: "Ouvrir un CELIAPP chez Wealthsimple" no longer splits into two side-by-side columns on a phone.
 - **Home page:** the province grid fits a 320px screen; the French first screen shows the hills, the sentence card and the answer at 768 and 1440px; the comparison table highlights the account the plan recommends instead of always the FHSA.
 - **Wide tables on phones:** the first column stays put, the right edge fades while there is more, and a short line says to slide sideways; the RRSP-or-FHSA guide's table now fits a phone.
 - **The French 404** has the French header and footer, title and language.
 - **Smaller fixes:** the French TFSA form no longer cuts its choices; the TFSA status chip is one line from 360px; label rows line up on the refund and take-home pages; the French header and phone menu at 390px; "Build my plan" everywhere in English; French result headings a size smaller on phones; the closing band's referral terms and the privacy page's visit-log paragraph set one sentence a line (not a word changed), with a contents list on both privacy pages.
-- **Checked:** 584 unit tests, the build gate on 73 pages (0 errors, 0 warnings), the new layout tests (17 passed, 8 skipped by device). The full browser suite was stopped for low memory and has to run before the push.
+- **Checked:** 584 unit tests, the build gate on 73 pages (0 errors, 0 warnings), the new layout tests (17 passed, 8 skipped by device), and before the push the full browser suite (569 passed, 26 skipped, 0 failed). Live on 2026-12-09 at 45216bf: the 72 sitemap URLs answer 200, all 118 referral links carry `rel="sponsored noopener noreferrer"`, the French 404 shows the French header and the "EN" switch, and a fresh WebKit iPhone profile on French and English pages got no cookie and no script error.
 
 ## 2026-12-09: v13: the French site, and the review of everything else (53c264b; the cookie fix aa59f04 on 2026-12-08)
 - **The site in French:** every page has a French twin under /fr/ (36 pages) at a French address (calculateur-celiapp, calculateur-reer, salaire-net, remboursement-impot…), in Quebec French, with French figures and dates ("60 000 $", "5,5 %", "1er mars 2027") and money fields that read French typing. The referral terms use Wealthsimple's own French words. A language switch sits in the header at every width and at the top of the phone menu; search engines get hreflang links and a sitemap with both languages; shared links show a French image; the 404 answers in both languages. Nothing remembers the language: it is the address.

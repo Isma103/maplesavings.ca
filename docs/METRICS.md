@@ -105,6 +105,16 @@ The calculators grew with the review's new messages and states, the formatter an
 
 **French pages went live on 2026-12-09** (53c264b, about 02:30 Eastern): the marker for Search Console (36 new URLs, hreflang) and the visit log (French calculator pages are logged under their English twin's tool code; the path gives the language).
 
+**v13.1 live 2026-12-09 at 45216bf** (the production design pass's layout fixes; CHANGELOG v13.1).
+| Measure | Value | Source |
+|---|---|---|
+| Browser tests | 569 passed, 26 skipped, 0 failed | the full Playwright run on the 45216bf build, before the push |
+| Unit tests / check-dist | 584 / 0 errors on 73 pages | `npm run verify` on 45216bf, before the push |
+| Sitemap URLs answering 200 | 72 of 72 | production after the push |
+| Referral links on production | 118, each with `rel="sponsored noopener noreferrer"` | production after the push |
+| Cookies and script errors, fresh WebKit iPhone profile (`/fr/`, `/fr/calculateur-celiapp/`, `/fr/calculateur-reer/`, `/`, `/fr/zzz/`) | 0 cookies, 0 script errors | production after the push |
+| Cookies, localStorage and hosts contacted, fresh WebKit iPhone and Chromium desktop profiles (including `/fr/` and `/fr/confidentialite/`) | 0 cookies, localStorage empty, only maplesavings.ca and static.cloudflareinsights.com | the production QA pass on 53c264b, earlier on 2026-12-09 |
+
 ## Tax data cross-check (2026-12-08)
 - **2026 brackets:** 13 of 13 non-Quebec schedules in `brackets.ts` match the CRA page "Tax rates and income brackets for individuals: 2026" exactly (thresholds and rates, compared by script). Quebec matches Revenu Québec's page (read in the owner's Chrome). **Corrected the same evening (v12):** matching that CRA page was not enough for Manitoba, whose figures on it (47,564 / 101,200) contradict the Manitoba Income Tax Act (47,000 / 100,000); the engine now follows the Act.
 - **Seasonal claims** (tax-accuracy-reviewer, against canada.ca): FHSA, TFSA 2027, RRSP 2026/2027 limits and deadline, filing dates and the referral terms: correct, apart from the two fixes in the v11 fourth batch.
