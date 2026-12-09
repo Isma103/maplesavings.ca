@@ -18,7 +18,7 @@ export { langOf, link, alternate, englishPath, pickLang, HTML_LANG, OG_LOCALE, t
 export { formatter } from './i18n/format';
 export { UPDATED, FR_LAUNCH, dateIn } from './updated';
 export { CURRENT_YEAR, YEARS } from './tax/params';
-export { faqLd, authorLd } from './schema';
+export { faqLd, authorLd, appLd } from './schema';
 
 /** The words of the header, footer, page tops, cards and 404 page, in a language. */
 export const chromeCopy = (lang: Lang) => (lang === 'fr' ? chromeFr : chromeEn);

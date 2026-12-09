@@ -128,5 +128,12 @@ export const RATES_CHECKED_ON = '2026-12-08';
  *  Not a full tax year: never used in 2026 calculations. Add 2027 to BRACKETS/PARAMS once provinces publish. */
 export const PUBLISHED_2027 = { tfsa: 7500, rrspDollar: 35390, ympe: 76700, yampe: 87400 } as const;
 
+/** Saskatchewan's basic personal amount rises by `amount` more than indexation in each of the `from` to `to`
+ *  taxation years (The Saskatchewan Affordability Act: "$500 annual increases to the Basic Personal Tax Credit
+ *  Amount … for each of the 2025, 2026, 2027 and 2028 taxation years", saskatchewan.ca "Personal Income Tax", read
+ *  2026-12-09). BRACKETS holds the result: 2026 is 19,491 indexed by 2% (19,881) plus 500 = 20,381;
+ *  tests/province-rrsp.test.ts checks the sum. Shown on /saskatchewan/. */
+export const SK_BPA_STEP = { amount: 500, from: 2025, to: 2028 } as const;
+
 /** Ontario Low-income Individuals and Families Tax (LIFT) credit, single filer */
 export const ONTARIO_LIFT = { rate: 0.0505, max: 875, threshold: 32500, reduction: 0.05 } as const;

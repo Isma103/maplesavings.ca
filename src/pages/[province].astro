@@ -7,7 +7,7 @@ import CtaBand from '../components/CtaBand.astro';
 import { PROVINCES, type Province } from '../lib/tax/engine';
 // Also /fr/<slug>/ (src/pages/fr/[province].astro renders this file with the province's code): the language
 // comes from the URL. What the page says, figures and words, comes from provinceView (src/lib/provinces.ts).
-import { PROVINCE_SLUGS, langOf, faqLd } from '../lib/chrome';
+import { PROVINCE_SLUGS, langOf, faqLd, appLd } from '../lib/chrome';
 import { provinceView } from '../lib/provinces';
 import { PROVINCE_PAGES_UPDATED } from '../lib/updated';
 
@@ -20,6 +20,8 @@ const v = provinceView(lang, code);
 // A French page's questions say their language too; the English markup is left exactly as it was.
 // One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
 const faqSchema = faqLd(v.faq, lang);
+// The calculator at the top of the page, as a free web application (premerge SEO #6; search wave 2, item 8)
+const appSchema = appLd(v.h1, `/${PROVINCE_SLUGS[code]}/`, v.description, lang);
 // The line break and indent around the line under the headline are what Astro kept when the English words
 // were written straight into the template. The answer to the calculator's example follows it (TS-01).
 const lede = '\n    ' + v.lede + ' ';
@@ -27,7 +29,7 @@ const lede = '\n    ' + v.lede + ' ';
 <Base
   title={v.title}
   description={v.description}
-  schema={[faqSchema]}
+  schema={[faqSchema, appSchema]}
   crumbs={v.crumbs}
   updated={PROVINCE_PAGES_UPDATED}
   world="maple"
@@ -63,6 +65,27 @@ const lede = '\n    ' + v.lede + ' ';
         </div>
         <p class="muted small fhsa-line">{v.byIncome.fhsa.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section-tight rrsp-sec">
+    <div class="wrap wrap-narrow stack">
+      <h2 id="rrsp-saves">{v.rrsp.h}</h2>
+      <p>{v.rrsp.intro}</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="rrsp-cap" data-rrsp-table>
+        <table class="table-compact rrsp-table">
+          <caption id="rrsp-cap" class="visually-hidden">{v.rrsp.caption}</caption>
+          <thead><tr><th scope="col">{v.rrsp.th.deposit}</th><th scope="col" class="r">{v.rrsp.th.saved}</th><th scope="col" class="r">{v.rrsp.th.cost}</th></tr></thead>
+          {v.rrsp.groups.map((g) => (
+            <tbody>
+              <tr class="grp"><th scope="rowgroup" colspan="3">{g.label}</th></tr>
+              {g.rows.map((r) => <tr><td>{r.amount}</td><td class="r"><b>{r.saved}</b></td><td class="r">{r.cost}</td></tr>)}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      <p class="small muted" data-rrsp-explain>{v.rrsp.explain}</p>
+      <p class="small muted">{v.rrsp.more.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
     </div>
   </section>
 
@@ -126,6 +149,14 @@ const lede = '\n    ' + v.lede + ' ';
   .example :is(th, td):first-child, .by-income th, .combined :is(th, td):first-child, .combined th { white-space: normal; }
   /* Quebec's four columns fit a 390px phone in both languages, the combined rate on screen */
   @media (max-width: 600px) { .table-wrap table.combined :is(th, td) { padding-inline: 0.3rem; } }
+  /* The RRSP table: a row per deposit under a row naming the salary (search wave 2, item 8) */
+  .rrsp-table .grp th { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--ink); background: var(--paper-sunk); }
+  .rrsp-table tbody + tbody .grp th { border-top: 1px solid var(--line); }
+  .rrsp-table tbody tr:last-child td { border-bottom: 1px solid var(--line-soft); }
+  .rrsp-table tbody:last-child tr:last-child td { border-bottom: 0; }
+  .rrsp-sec + .section-tight { padding-top: 0; }
+  /* At 320px the three headings fit only on two lines each; the figures under them stay on one */
+  @media (max-width: 400px) { .rrsp-table thead th { white-space: normal; vertical-align: bottom; } }
   .others-h { font-size: var(--fs-xl); margin-bottom: var(--s4); }
   .others-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
   .others-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1.5px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); background: var(--card); transition: border-color 140ms var(--ease), transform 140ms var(--ease-out); }

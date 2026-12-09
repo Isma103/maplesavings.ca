@@ -158,6 +158,16 @@ Every figure the wave added was recomputed by hand and matched the built pages i
 
 Still to read in the owner's Chrome (403 or encrypted to automated reads): Finances Québec, "Parameters of the Personal Income Tax System for 2026", Table 3 (the PDF is encrypted); Revenu Québec's income tax rates and line 201 pages; QPP 6.30% and QPIP 0.430% / $103,000 on Revenu Québec's rate pages; Ontario's LIFT page (ontario.ca/page/low-income-workers-tax-credit).
 
+## Read 2026-12-09 (search wave 2: province RRSP tables, take-home tables, the filing-deadline guide)
+Read by the implementing session; no independent tax review yet (PROGRESS, next actions). Every figure on the pages comes from the engine or `params.ts`; the tests named below pin them.
+
+| Item | Value | Source |
+|---|---|---|
+| Province pages, RRSP table (`rrspTable()` in `provinces.ts`, `tests/province-rrsp.test.ts`) | the engine's `deductionSavings` for $1,000 / $2,500 / $5,000 / $10,000 on $60,000 and $80,000, tax year `DEADLINES.taxYear`; real cost = deposit − rounded saving. Hand checks: ON $10,000 at $60,000 = 912 × 29.65% + 4,632 × 23.15% + 4,456 × 19.05% + LIFT 28.25 = $2,219.84; QC $10,000 at $60,000 = 912 × 36.1175% + 2,728 × 30.69% + 6,360 × 25.69% = $2,800.50; NU = 912 × 27.5% + 2,722 × 21% + 6,366 × 18% = $1,968.30; ON $5,000 at $75,000 = 5,000 × 29.65% + $150 Health Premium step = $1,632.50 | the engine against hand arithmetic |
+| Saskatchewan's basic personal amount, 2025 to 2028 (`SK_BPA_STEP`) | $500 a year more than indexation in each of the 2025, 2026, 2027 and 2028 taxation years; 2026: 19,491 × 1.02 = 19,881 + 500 = 20,381 (`BRACKETS[2026].SK.bpa`) | saskatchewan.ca, "Personal Income Tax" (The Saskatchewan Affordability Act: "$500 annual increases to the Basic Personal Tax Credit Amount … for each of the 2025, 2026, 2027 and 2028 taxation years"), no page date, read 2026-12-09 |
+| NT and NU 2026 indexation | every bracket line and the basic personal amount × 1.020 (within $1) | `BRACKETS[2025]` and `BRACKETS[2026]` (CRA T4127, sourced above); pinned in `tests/province-rrsp.test.ts` |
+| Northern residents deductions (named on the NT, NU and YT pages, left out of the engine) | "All places in the Yukon, Nunavut, and the Northwest Territories are located in a prescribed northern zone"; you qualify after living there for at least six consecutive months | CRA, "Line 25500 – Northern residents deductions" (…/line-25500-northern-residents-deductions….html, page modified 2026-01-20), read 2026-12-09; French: « Ligne 25500 – Déductions pour les habitants de régions éloignées » |
+
 ## Tax year 2027: ready to enter (CRA T4127, 124th edition, effective January 1, 2027; page dated 2026-11-30; read 2026-12-08)
 Copied from the guide's Chapter 8 tables (`…/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html`). The CRA says the guide reflects changes "if enacted as proposed".
 

@@ -4,7 +4,7 @@
 // (PROVINCE_IN) et « du Québec », « de l’Ontario » (PROVINCE_OF). On ne les reconstruit jamais à partir du nom.
 // NBSP (\u00a0) : espace insécable avant « : ; ? ! % $ ¢ » et à l’intérieur des guillemets.
 import type { Province } from '../lib/tax/engine';
-import type { Copy, PageArgs, NoteFn, Bracket, Rank, ExampleLine } from './province.en';
+import type { Copy, PageArgs, NoteFn, Bracket, Rank, ExampleLine, SlicesWords } from './province.en';
 
 /** « Au Québec », « en Ontario » : où l’on est. */
 export const PROVINCE_IN: Record<Province, string> = {
@@ -84,13 +84,21 @@ const notes: Record<Province, NoteFn> = {
       'Pour les revenus plus bas, la réduction d’impôt de la Nouvelle-Écosse pour les personnes à faible revenu peut réduire davantage l’impôt provincial, parfois jusqu’à zéro. Les chiffres de cette page et le calculateur n’en tiennent pas compte.',
     ],
   }),
-  NT: ({ bpa, year, brackets: b }, n) => ({
+  NT: ({ bpa, year, prevYear, brackets: b, prev, index }, n) => ({
     intro: `Les Territoires du Nord-Ouest comptent ${MOTS[b.length]} paliers, de ${n.rate(b[0][1])} à ${n.rate(top(b)[1])} pour ${year}, avec un montant personnel de base de ${n.money(bpa)}.`,
-    notes: [`Les crédits sont calculés à ${n.rate(b[0][1])}, le taux le plus bas des Territoires du Nord-Ouest.`],
+    notes: [
+      `Les crédits sont calculés à ${n.rate(b[0][1])}, le taux le plus bas des Territoires du Nord-Ouest.`,
+      `Pour ${year}, le territoire a relevé les seuils de ses paliers et son montant personnel de base de ${n.rate(index)}${NBSP}: le premier palier se termine maintenant à ${n.money(b[1][0])} (${n.money(prev[1][0])} pour ${prevYear}), et le taux le plus élevé, de ${n.rate(top(b)[1])}, s’applique au-delà de ${n.money(top(b)[0])}.`,
+      nordique('des Territoires du Nord-Ouest'),
+    ],
   }),
-  NU: ({ bpa, year, brackets: b }, n) => ({
+  NU: ({ bpa, year, prevYear, brackets: b, prev, index }, n) => ({
     intro: `Le Nunavut a les taux territoriaux les plus bas au Canada pour ${year}${NBSP}: de ${n.rate(b[0][1])} à ${n.rate(top(b)[1])}, avec un montant personnel de base de ${n.money(bpa)}.`,
-    notes: ['Comme les taux du Nunavut sont bas, la plus grande partie de l’économie d’impôt d’un REER ou d’un CELIAPP au Nunavut vient de l’impôt fédéral.'],
+    notes: [
+      'Comme les taux du Nunavut sont bas, la plus grande partie de l’économie d’impôt d’un REER ou d’un CELIAPP au Nunavut vient de l’impôt fédéral.',
+      `Le Nunavut a relevé les seuils de ses paliers et son montant personnel de base de ${n.rate(index)} pour ${year}${NBSP}: le palier à ${n.rate(b[1][1])} commence maintenant à ${n.money(b[1][0])} (${n.money(prev[1][0])} pour ${prevYear}), celui à ${n.rate(b[2][1])} à ${n.money(b[2][0])}, et le palier le plus élevé, à ${n.rate(top(b)[1])}, au-delà de ${n.money(top(b)[0])}.`,
+      nordique('du Nunavut'),
+    ],
   }),
   ON: ({ year, brackets: b, on }, n) => ({
     intro: `À première vue, les taux de l’Ontario semblent bas, de ${n.rate(b[0][1])} à ${n.rate(top(b)[1])}, mais la surtaxe de l’Ontario, la contribution-santé de l’Ontario et le crédit d’impôt pour les personnes et les familles à faible revenu (CIPFR) changent ce que vous coûte chaque dollar de plus.`,
@@ -116,16 +124,33 @@ const notes: Record<Province, NoteFn> = {
       'Les déductions pour un REER et pour un CELIAPP réduisent à la fois votre revenu imposable fédéral et votre revenu imposable du Québec.',
     ],
   }),
-  SK: ({ bpa, year, brackets: b }, n) => ({
+  SK: ({ bpa, prevBpa, year, brackets: b, index, sk }, n) => ({
     intro: `La Saskatchewan compte ${MOTS[b.length]} paliers pour ${year}${NBSP}: ${liste(b.map(([, r]) => n.rate(r)))}, avec un montant personnel de base de ${n.money(bpa)}.`,
-    notes: [`Le taux le plus élevé de la Saskatchewan, de ${n.rate(top(b)[1])}, s’applique au-delà de ${n.money(top(b)[0])}.`],
+    notes: [
+      `En Saskatchewan, le palier à ${n.rate(b[1][1])} commence à ${n.money(b[1][0])}, et le taux le plus élevé, de ${n.rate(top(b)[1])}, s’applique au-delà de ${n.money(top(b)[0])}.`,
+      `Pour ${year}, la Saskatchewan a relevé les seuils de ses paliers de ${n.rate(index)} et son montant personnel de base davantage, de ${n.money(prevBpa)} à ${n.money(bpa)}${NBSP}: sa loi sur l’abordabilité (Saskatchewan Affordability Act) y ajoute ${n.money(sk.step)} par année, en plus de l’indexation, pour chacune des années ${sk.from} à ${sk.to}. Ce montant donne un crédit calculé à ${n.rate(b[0][1])}, le taux le plus bas de la Saskatchewan.`,
+    ],
   }),
   YT: ({ bpa, year, brackets: b }, n) => ({
     intro: `Les quatre premiers paliers du Yukon suivent les seuils fédéraux, et son montant personnel de base (${n.money(bpa)} pour ${year}) diminue pour les revenus élevés, exactement comme le montant fédéral.`,
     // L’avant-dernier palier, puis le dernier
-    notes: [`Le Yukon accorde aussi un crédit pour le montant canadien pour emploi, calculé à ${n.rate(b[0][1])}.`, `Au Yukon, le revenu entre ${n.money(b[b.length - 2][0])} et ${n.money(top(b)[0])} est imposé à ${n.rate(b[b.length - 2][1])}, et le revenu au-delà de ${n.money(top(b)[0])}, à ${n.rate(top(b)[1])}.`],
+    notes: [`Le Yukon accorde aussi un crédit pour le montant canadien pour emploi, calculé à ${n.rate(b[0][1])}.`, `Au Yukon, le revenu entre ${n.money(b[b.length - 2][0])} et ${n.money(top(b)[0])} est imposé à ${n.rate(b[b.length - 2][1])}, et le revenu au-delà de ${n.money(top(b)[0])}, à ${n.rate(top(b)[1])}.`, nordique('du Yukon')],
   }),
 };
+
+/** Les déductions pour les habitants de régions éloignées, que le moteur ne compte pas : tous les lieux des trois
+ *  territoires sont dans la zone nordique visée par règlement (ARC, « Ligne 25500 – Déductions pour les habitants de
+ *  régions éloignées », lue le 2026-12-09). `de` : « du Yukon », « des Territoires du Nord-Ouest ». */
+function nordique(de: string) {
+  return `Tous les lieux ${de} sont situés dans une zone nordique visée par règlement${NBSP}: si vous y avez habité au moins six mois de suite, vous pouvez demander les déductions pour les habitants de régions éloignées (ligne 25500 de votre déclaration), qui réduisent votre revenu imposable. Cette page et le calculateur n’en tiennent pas compte${NBSP}: votre impôt peut donc être plus bas que celui indiqué.`;
+}
+
+/** « 912 $ à 29,65 % (270 $), 4 632 $ à 23,15 % (1 072 $) et 4 456 $ à 19,05 % (849 $) ». */
+const tranches = (s: SlicesWords) => liste(s.parts.map((p) => `${p.amount} à ${p.rate} (${p.saved})`));
+/** Les autres lignes de l’impôt qui bougent avec une déduction, chacune dans sa courte phrase. */
+const autres = (x: X, s: SlicesWords) => s.extras.map((e) => (e.key === 'healthPremium'
+  ? ` La contribution-santé de l’Ontario baisse d’une étape, ce qui fait économiser ${e.amount} de plus.`
+  : ` ${REDUCTION[x.code] ?? 'La réduction d’impôt pour les personnes à faible revenu'}${NBSP}: ${e.amount} de plus.`)).join('');
 
 export const fr: Copy = {
   // Moins de 60 caractères avec « | MapleSavings » quand c’est possible : les noms longs prennent une forme plus courte.
@@ -183,6 +208,23 @@ export const fr: Copy = {
     fhsa: (x) => [
       `Une cotisation à un CELIAPP est aussi une déduction${NBSP}: ${x.n.money(x.column)} versés dans un CELIAPP et déduits pour ${x.year} font économiser le montant indiqué dans la colonne «${NBSP}${colonne(x)}${NBSP}». Le CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) s’adresse aux personnes qui achètent leur première habitation${NBSP}: jusqu’à ${x.n.money(x.fhsa.annual)} par année et ${x.n.money(x.fhsa.lifetime)} au total, et un retrait admissible pour acheter votre première habitation n’est pas imposé. `,
       { href: x.L('/fhsa-calculator/'), text: 'Voyez vos droits de participation au CELIAPP et votre économie' },
+      '.',
+    ],
+  },
+  rrsp: {
+    h: (x) => `Ce qu’une cotisation REER fait économiser ${dans(x)}`,
+    intro: (x, r) => `Pour votre déclaration de revenus de ${r.year}, les cotisations versées au plus tard le ${r.due} comptent. Le tableau montre l’impôt qu’une cotisation REER fait économiser à une personne qui n’a que des revenus d’emploi ${dans(x)}, et ce que la cotisation coûte vraiment une fois cette économie comptée. Ce sont des économies d’impôt estimées, pas des montants de remboursement${NBSP}: votre remboursement dépend aussi de l’impôt déjà retenu sur votre paie. Chaque ligne suppose que vous avez les droits de cotisation REER nécessaires.`,
+    caption: (x, year) => `Économie d’impôt estimée d’une cotisation REER ${dans(x)}, année d’imposition ${year}`,
+    deposit: 'Cotisation REER',
+    saved: 'Impôt économisé',
+    cost: 'Coût réel',
+    group: (salary) => `Salaire de ${salary}`,
+    explain: (x, e) => `Comment se calcule la ligne de ${e.deposit} pour un salaire de ${e.salary}${NBSP}: la cotisation fait passer le revenu imposable de ${e.from} (le salaire moins la déduction pour les cotisations bonifiées au ${x.quebec ? 'RRQ' : 'RPC'}) à ${e.to}${e.shift ? ` (le Québec impose ce revenu après la déduction pour travailleur de ${e.shift}${NBSP}: chaque seuil québécois arrive donc ${e.shift} plus haut)` : ''}. Chaque tranche retirée fait économiser le taux combiné, fédéral et ${palier(x)}, auquel elle était imposée, en commençant par le haut${NBSP}: ${tranches(e)}.${autres(x, e)} Total${NBSP}: ${e.total}, chaque montant étant arrondi au dollar pour que le compte soit juste.`,
+    more: (x) => [
+      `Coût réel${NBSP}: la cotisation moins l’impôt qu’elle fait économiser. `,
+      { href: x.L('/rrsp-calculator/'), text: 'Calculez votre propre cotisation' },
+      ', ou voyez ',
+      { href: x.L('/blog/rrsp-tax-refund/'), text: 'ce qu’une cotisation fait économiser dans chaque province' },
       '.',
     ],
   },
@@ -248,12 +290,16 @@ export const fr: Copy = {
       ];
     },
   },
-  faq: (x, rows) => {
+  faq: (x, rows, s) => {
     const n = x.n;
+    // Une tranche : « 5 000 $ × 29,65 % = 1 483 $ » ; plusieurs : chaque tranche et son taux
+    const comment = s.parts.length === 1
+      ? `la cotisation est retirée d’un revenu imposé au taux combiné de ${s.parts[0].rate} (${s.parts[0].amount} × ${s.parts[0].rate} = ${s.parts[0].saved})`
+      : `la cotisation est retirée d’un revenu imposé à plus d’un taux combiné${NBSP}: ${tranches(s)}`;
     return [
       { q: `Quels sont les paliers d’imposition ${de(x)} pour ${x.year}${NBSP}?`, a: `<p>${rows.map((r, i) => `${i ? r.range.charAt(0).toLowerCase() + r.range.slice(1) : r.range}${NBSP}: ${r.rate}`).join(`${NBSP}; `)}. Ces taux s’ajoutent aux taux fédéraux, qui vont de ${n.rate(x.fed.low)} à ${n.rate(x.fed.top)}.</p>` },
       { q: `Quel est le taux marginal d’imposition à ${n.money(x.at.income)} ${dans(x)}${NBSP}?`, a: `<p>Avec un revenu d’emploi de ${n.money(x.at.income)} en ${x.year}, le taux marginal combiné (fédéral et ${palier(x)}) est de <strong>${n.pct(x.at.marginal)}</strong>. Au total, votre impôt sur le revenu est d’environ ${n.money(x.at.tax)}, soit un taux moyen de ${n.pct(x.at.avg, 1)}.</p>` },
-      { q: `Combien une cotisation de ${n.money(x.save.amount)} à un REER fait-elle économiser ${dans(x)}${NBSP}?`, a: `<p>Avec un revenu d’emploi de ${n.money(x.at.income)}, elle réduit votre impôt de ${x.year} d’environ <strong>${n.money(x.save.saved)}</strong>. Utilisez le calculateur ci-dessus avec votre propre revenu${NBSP}: l’économie dépend du palier dans lequel tombent les dollars déduits.</p>` },
+      { q: `Combien une cotisation de ${n.money(x.save.amount)} à un REER fait-elle économiser ${dans(x)}${NBSP}?`, a: `<p>Avec un revenu d’emploi de ${n.money(x.at.income)}, elle réduit votre impôt de ${x.year} d’environ <strong>${n.money(x.save.saved)}</strong>${NBSP}: ${comment}.${autres(x, s)} Utilisez le calculateur ci-dessus avec votre propre revenu${NBSP}: l’économie dépend du palier dans lequel tombent les dollars déduits.</p>` },
       { q: `Quel est le taux marginal d’imposition le plus élevé ${dans(x)}${NBSP}?`, a: `<p>Le taux combiné le plus élevé pour ${x.year} est de <strong>${n.pct(x.top)}</strong> sur le revenu ordinaire, comme le salaire et les intérêts.</p>` },
       { q: `Puis-je ouvrir un CELIAPP ${dans(x)}${NBSP}?`, a: `<p>Oui. Le CELIAPP est un compte fédéral offert dans toutes les provinces et tous les territoires. Si vous êtes résident du Canada, que vous avez au moins ${x.fhsa.minAge}${NBSP}ans${x.fhsa.minAge === 19 ? ` (l’âge de la majorité ${dans(x)})` : ''} à l’ouverture du compte et ${x.fhsa.maxAge}${NBSP}ans ou moins au 31${NBSP}décembre de cette année-là, et que vous n’avez pas habité, cette année ou au cours des quatre années civiles précédentes, dans une habitation dont vous ou votre époux ou conjoint de fait actuel étiez propriétaire, vous pouvez cotiser ${n.money(x.fhsa.annual)} par année, jusqu’à ${n.money(x.fhsa.lifetime)} au total, et déduire ces cotisations de votre revenu.</p>` },
     ];

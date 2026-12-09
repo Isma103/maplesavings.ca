@@ -28,10 +28,17 @@ export type Bracket = readonly [number, number];
 /** What a province's notes state, all from the engine's data (src/lib/provinces.ts, noteFigures). */
 export interface NoteFigures {
   year: number;
+  /** The year before `year`, and the basic personal amount then. */
+  prevYear: number;
   bpa: number;
+  prevBpa: number;
   /** The province's brackets for `year`, lowest first; `prev` the year before. */
   brackets: readonly Bracket[];
   prev: readonly Bracket[];
+  /** How much the first bracket line rose from `prevYear` to `year`, as a share (0.02). */
+  index: number;
+  /** Saskatchewan: the basic personal amount's yearly step on top of indexation, and the years it applies. */
+  sk: { step: number; from: number; to: number };
   /** BC tax reduction: up to `max`, less `rate` of net income over `threshold`. */
   bc: { max: number; threshold: number; rate: number };
   on: {
@@ -79,6 +86,17 @@ export interface ExampleLine {
 /** Where a province stands among the 13 on a figure: 1 + how many are lower (`low`) and higher (`high`), and the
  *  provinces with the same figure as printed. */
 export interface Rank { value: number; low: number; high: number; ties: Province[] }
+
+/** A deduction's saving taken apart (src/lib/provinces.ts, savingSlices), formatted: taxable income before and after,
+ *  each slice's size, combined rate and saving, the other lines that move, and the total, all in whole dollars that
+ *  add up. */
+export interface SlicesWords {
+  from: string;
+  to: string;
+  parts: { amount: string; rate: string; saved: string }[];
+  extras: { key: 'healthPremium' | 'reduction'; amount: string }[];
+  total: string;
+}
 
 export interface Note { intro: string; notes: string[] }
 export type NoteFn = (a: NoteFigures, n: Num) => Note;
@@ -178,13 +196,21 @@ const notes: Record<Province, NoteFn> = {
       'At lower incomes, the Nova Scotia low-income tax reduction can cut provincial tax further, sometimes to zero. The figures on this page and the calculator leave it out.',
     ],
   }),
-  NT: ({ bpa, year, brackets: b }, n) => ({
+  NT: ({ bpa, year, prevYear, brackets: b, prev, index }, n) => ({
     intro: `The Northwest Territories has ${WORDS[b.length]} brackets from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])} for ${year} and a basic personal amount of ${n.money(bpa)}.`,
-    notes: [`Credits are calculated at ${n.rate(b[0][1])}, the territory’s lowest rate.`],
+    notes: [
+      `Credits are calculated at ${n.rate(b[0][1])}, the territory’s lowest rate.`,
+      `For ${year} the territory raised its bracket lines and its basic personal amount by ${n.rate(index)}: the first bracket now ends at ${n.money(b[1][0])} (${n.money(prev[1][0])} for ${prevYear}) and the top rate of ${n.rate(top(b)[1])} starts above ${n.money(top(b)[0])}.`,
+      northern('the Northwest Territories'),
+    ],
   }),
-  NU: ({ bpa, year, brackets: b }, n) => ({
+  NU: ({ bpa, year, prevYear, brackets: b, prev, index }, n) => ({
     intro: `Nunavut has the lowest territorial rates in Canada for ${year}: ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}, with a basic personal amount of ${n.money(bpa)}.`,
-    notes: ['Because Nunavut’s rates are low, most of an RRSP or FHSA saving in Nunavut comes from the federal side.'],
+    notes: [
+      'Because Nunavut’s rates are low, most of an RRSP or FHSA saving in Nunavut comes from the federal side.',
+      `Nunavut raised its bracket lines and its basic personal amount by ${n.rate(index)} for ${year}: the ${n.rate(b[1][1])} bracket now starts at ${n.money(b[1][0])} (${n.money(prev[1][0])} for ${prevYear}), the ${n.rate(b[2][1])} bracket at ${n.money(b[2][0])} and the ${n.rate(top(b)[1])} top bracket above ${n.money(top(b)[0])}.`,
+      northern('Nunavut'),
+    ],
   }),
   ON: ({ year, brackets: b, on }, n) => ({
     intro: `Ontario’s rates look low on paper, from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}, but the Ontario surtax, the Ontario Health Premium and the LIFT credit change what each extra dollar costs you.`,
@@ -210,16 +236,32 @@ const notes: Record<Province, NoteFn> = {
       'RRSP and FHSA deductions reduce both your federal and your Quebec taxable income.',
     ],
   }),
-  SK: ({ bpa, year, brackets: b }, n) => ({
+  SK: ({ bpa, prevBpa, year, brackets: b, index, sk }, n) => ({
     intro: `Saskatchewan has ${WORDS[b.length]} brackets for ${year}: ${list(b.map(([, r]) => n.rate(r)))}, with a basic personal amount of ${n.money(bpa)}.`,
-    notes: [`Saskatchewan’s top rate of ${n.rate(top(b)[1])} starts above ${n.money(top(b)[0])}.`],
+    notes: [
+      `Saskatchewan’s ${n.rate(b[1][1])} bracket starts at ${n.money(b[1][0])} and its top rate of ${n.rate(top(b)[1])} above ${n.money(top(b)[0])}.`,
+      `For ${year} Saskatchewan raised its bracket lines by ${n.rate(index)} and its basic personal amount by more, from ${n.money(prevBpa)} to ${n.money(bpa)}: the Saskatchewan Affordability Act adds ${n.money(sk.step)} a year to it, on top of indexation, for each year from ${sk.from} to ${sk.to}. The amount is a credit at ${n.rate(b[0][1])}, Saskatchewan’s lowest rate.`,
+    ],
   }),
   YT: ({ bpa, year, brackets: b }, n) => ({
     intro: `Yukon’s first four brackets follow the federal thresholds, and its basic personal amount (${n.money(bpa)} for ${year}) phases out at high incomes exactly like the federal one.`,
     // The bracket below the top one, then the top one
-    notes: [`Yukon also gives a Canada employment amount credit at ${n.rate(b[0][1])}.`, `Income between ${n.money(b[b.length - 2][0])} and ${n.money(top(b)[0])} is taxed at ${n.rate(b[b.length - 2][1])} in Yukon, and income above ${n.money(top(b)[0])} at ${n.rate(top(b)[1])}.`],
+    notes: [`Yukon also gives a Canada employment amount credit at ${n.rate(b[0][1])}.`, `Income between ${n.money(b[b.length - 2][0])} and ${n.money(top(b)[0])} is taxed at ${n.rate(b[b.length - 2][1])} in Yukon, and income above ${n.money(top(b)[0])} at ${n.rate(top(b)[1])}.`, northern('Yukon')],
   }),
 };
+
+/** The northern residents deductions, which the engine leaves out: every place in the three territories is in the
+ *  CRA's prescribed northern zone (CRA, "Line 25500 – Northern residents deductions", read 2026-12-09). */
+function northern(where: string) {
+  return `Every place in ${where} is in a prescribed northern zone, so if you lived there for at least six months in a row you can claim the northern residents deductions (line 25500 of your return), which lower your taxable income. This page and the calculator leave them out, so your tax can be lower than shown.`;
+}
+
+/** "$912 at 29.65% ($270), $4,632 at 23.15% ($1,072) and $4,456 at 19.05% ($849)". */
+const sliceList = (s: SlicesWords) => list(s.parts.map((p) => `${p.amount} at ${p.rate} (${p.saved})`));
+/** The other lines of the tax that move with a deduction, each in its own short sentence. */
+const extraWords = (x: X, s: SlicesWords) => s.extras.map((e) => (e.key === 'healthPremium'
+  ? ` ${e.amount} more comes from the Ontario Health Premium dropping a step.`
+  : ` ${e.amount} more comes from the ${REDUCTION[x.code] ?? 'low-income tax reduction'}.`)).join('');
 
 export const en = {
   // Titles stay under about 60 characters so results show them whole.
@@ -274,6 +316,28 @@ export const en = {
     fhsa: (x: X): Part[] => [
       `An FHSA deposit is a deduction too, so ${x.n.money(x.column)} into an FHSA you deduct for ${x.year} saves the same as the “${column(x)}” column. The FHSA (First Home Savings Account) is for first-time home buyers: up to ${x.n.money(x.fhsa.annual)} a year and ${x.n.money(x.fhsa.lifetime)} in total, and a qualifying withdrawal to buy your first home isn’t taxed. `,
       { href: x.L('/fhsa-calculator/'), text: 'See your FHSA room and saving' },
+      '.',
+    ],
+  },
+  /** What an RRSP deposit saves at two salaries (src/lib/provinces.ts, rrspTable; search wave 2, item 8). `r.year` is
+   *  the tax year the RRSP deadline belongs to and `r.due` that deadline, written out. */
+  rrsp: {
+    h: (x: X) => `What an RRSP deposit saves ${where(x)}`,
+    intro: (x: X, r: { year: number; due: string }) => `For your ${r.year} return, deposits made by ${r.due} count. The table shows the tax an RRSP deposit saves one person with employment income only ${where(x)}, and what the deposit really costs once that saving is counted. These are estimates of tax saved, not refund amounts: your refund also depends on how much tax was taken off your pay. Each row assumes you have the RRSP room for the deposit.`,
+    caption: (x: X, year: number) => `Estimated tax saved by an RRSP deposit ${where(x)}, ${year} tax year`,
+    deposit: 'RRSP deposit',
+    saved: 'Tax saved',
+    cost: 'Real cost',
+    /** The row that heads each salary's deposits. */
+    group: (salary: string, amount: number) => `On ${aOrAn(amount)} ${salary} salary`,
+    /** Under the table: one row worked out, slice by slice. */
+    /** `shift`: Quebec's deduction for workers at that salary, which moves each Quebec bracket line up (else null). */
+    explain: (x: X, e: SlicesWords & { salary: string; amount: number; deposit: string; shift: string | null }) => `How the ${e.deposit} row on ${aOrAn(e.amount)} ${e.salary} salary adds up: the deposit lowers taxable income from ${e.from} (the salary less the deduction for enhanced ${x.quebec ? 'QPP' : 'CPP'} contributions) to ${e.to}${e.shift ? ` (Quebec taxes that income after the ${e.shift} deduction for workers, so each Quebec bracket line falls ${e.shift} higher)` : ''}. Each slice it removes saves the combined federal and ${level(x)} rate that slice was taxed at, from the top down: ${sliceList(e)}.${extraWords(x, e)} That makes ${e.total}, with each part rounded to the dollar so the parts add up.`,
+    more: (x: X): Part[] => [
+      'Real cost: the deposit minus the tax it saves. ',
+      { href: x.L('/rrsp-calculator/'), text: 'Work out your own deposit' },
+      ', or see ',
+      { href: x.L('/blog/rrsp-tax-refund/'), text: 'what a deposit saves in every province' },
       '.',
     ],
   },
@@ -342,13 +406,17 @@ export const en = {
       ];
     },
   },
-  /** `rows`: the brackets as the table writes them. */
-  faq: (x: X, rows: { range: string; rate: string }[]) => {
+  /** `rows`: the brackets as the table writes them; `s`: the example deposit's saving taken apart. */
+  faq: (x: X, rows: { range: string; rate: string }[], s: SlicesWords) => {
     const n = x.n;
+    // One slice: "5,000 × 29.65% = $1,483"; more: each slice with its rate
+    const how = s.parts.length === 1
+      ? `the deposit comes off income taxed at ${s.parts[0].rate} combined (${s.parts[0].amount} × ${s.parts[0].rate} = ${s.parts[0].saved})`
+      : `the deposit comes off income taxed at more than one combined rate: ${sliceList(s)}`;
     return [
       { q: `What are the ${x.name} tax brackets for ${x.year}?`, a: `<p>${rows.map((r) => `${r.range}: ${r.rate}`).join('; ')}. These are added to the federal rates of ${n.rate(x.fed.low)} to ${n.rate(x.fed.top)}.</p>` },
       { q: `What is the marginal tax rate at ${n.money(x.at.income)} ${where(x)}?`, a: `<p>On ${n.money(x.at.income)} of employment income in ${x.year}, the combined federal and ${level(x)} marginal rate is <strong>${n.pct(x.at.marginal)}</strong>. Your total income tax is about ${n.money(x.at.tax)}, an average rate of ${n.pct(x.at.avg, 1)}.</p>` },
-      { q: `How much does a ${n.money(x.save.amount)} RRSP contribution save ${where(x)}?`, a: `<p>At ${n.money(x.at.income)} of employment income it lowers your ${x.year} tax by about <strong>${n.money(x.save.saved)}</strong>. Use the calculator above for your own income: the saving depends on which bracket the deduction comes out of.</p>` },
+      { q: `How much does a ${n.money(x.save.amount)} RRSP contribution save ${where(x)}?`, a: `<p>At ${n.money(x.at.income)} of employment income it lowers your ${x.year} tax by about <strong>${n.money(x.save.saved)}</strong>: ${how}.${extraWords(x, s)} Use the calculator above for your own income: the saving depends on which bracket the deduction comes out of.</p>` },
       { q: `What is the top marginal tax rate ${where(x)}?`, a: `<p>The top combined rate for ${x.year} is <strong>${n.pct(x.top)}</strong> on ordinary income such as salary and interest.</p>` },
       { q: `Can I open an FHSA ${where(x)}?`, a: `<p>Yes. The FHSA is a federal account available in every province and territory. If you are a Canadian resident, at least ${x.fhsa.minAge}${x.fhsa.minAge === 19 ? ` (the age of majority ${where(x)})` : ''} when you open it and ${x.fhsa.maxAge} or younger on December 31 of that year, and haven’t lived, this year or in the previous four calendar years, in a home owned by you or your current spouse or common-law partner, you can contribute ${n.money(x.fhsa.annual)} a year, up to ${n.money(x.fhsa.lifetime)}, and deduct it from your income.</p>` },
     ];

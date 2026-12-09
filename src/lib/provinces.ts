@@ -2,15 +2,15 @@
 // guides (src/components/BracketsGuide.astro and the two guide pages): their figures, computed once from the
 // tax engine, and their words in the page's language (src/copy/province.*.ts, src/copy/brackets.*.ts).
 // No figure is typed into the copy: every rate, threshold and amount the pages state is read here.
-import { calculateTax, combinedBrackets, deductionSavings, marginalRate, statutoryRates, PROVINCES, type Province } from './tax/engine';
+import { calculateTax, combinedBrackets, deductionSavings, marginalRate, quebecWorkerDeduction, savingsBreakdown, statutoryRates, PROVINCES, type Province } from './tax/engine';
 import { BRACKETS } from './tax/brackets';
-import { PARAMS, ONTARIO_LIFT, QUEBEC_WORKER_RATE, YEARS, type Year } from './tax/params';
+import { DEADLINES, PARAMS, ONTARIO_LIFT, QUEBEC_WORKER_RATE, SK_BPA_STEP, YEARS, type Year } from './tax/params';
 import { link, type Lang } from './i18n';
 import { formatter } from './i18n/format';
 import { provinceName, provinceLinks } from './site';
 import { chromeCopy } from './chrome';
 import { savings } from './savings-view';
-import { en as provinceEn, type Num, type NoteFigures, type Note, type PageArgs, type Part, type Sources, type ExampleLine, type Rank } from '../copy/province.en';
+import { en as provinceEn, type Num, type NoteFigures, type Note, type PageArgs, type Part, type Sources, type ExampleLine, type Rank, type SlicesWords } from '../copy/province.en';
 import { fr as provinceFr } from '../copy/province.fr';
 import { en as bracketsEn, type GuideFigures } from '../copy/brackets.en';
 import { fr as bracketsFr } from '../copy/brackets.fr';
@@ -110,11 +110,19 @@ export function noteFigures(code: Province): NoteFigures {
   const on = BRACKETS[YEAR].ON.brackets;
   const [s1, s2] = ENGINE.ontarioSurtaxRates;
   const pe = p.peiLowIncome ?? { base: 0, threshold: 0, rate: 0 };
+  const b = BRACKETS[YEAR][code].brackets;
+  const prev = BRACKETS[PREV][code].brackets;
   return {
     year: YEAR,
+    prevYear: PREV,
     bpa: BRACKETS[YEAR][code].bpa,
-    brackets: BRACKETS[YEAR][code].brackets,
-    prev: BRACKETS[PREV][code].brackets,
+    prevBpa: BRACKETS[PREV][code].bpa,
+    brackets: b,
+    prev,
+    // How much the first bracket line moved from last year, as a share (0.02 for 2%): the indexation a note states
+    // (tests/province-rrsp.test.ts holds every line and the basic personal amount to it where a note says so)
+    index: b[1][0] / prev[1][0] - 1,
+    sk: { step: SK_BPA_STEP.amount, from: SK_BPA_STEP.from, to: SK_BPA_STEP.to },
     bc: p.bcReduction,
     on: {
       surtax: p.ontario.surtax,
@@ -151,7 +159,7 @@ export const SALARY = 50000;
 
 /** Whole dollars for `items` that add up to `target`: each rounded, then any dollar left over moved to the line
  *  it changes least (largest remainder), so no line is more than a dollar from its own value. */
-function roundTo(items: [ExampleLine['key'], number][], target: number): ExampleLine[] {
+function roundTo<K extends string>(items: [K, number][], target: number): { key: K; amount: number }[] {
   const lines = items.filter(([, v]) => v !== 0).map(([key, v]) => ({ key, v, amount: Math.round(v) }));
   let diff = target - lines.reduce((s, l) => s + l.amount, 0);
   while (diff !== 0 && lines.length) {
@@ -301,6 +309,70 @@ export function calcExample(code: Province) {
   return savings({ year: YEAR, province: code, income: CALC_INCOME, other: 0, rrspIn: 0, roomLimit: null, fhsaAmt: 0, incomeTyped: true });
 }
 
+/** The tax year of the RRSP table: the year the RRSP deadline belongs to (DEADLINES.taxYear), not YEAR, so from
+ *  January 1 to the deadline the table still answers for the return deposits can go on (search wave 2, item 8). */
+const RRSP_YEAR = DEADLINES.taxYear as Year;
+/** The RRSP table on every province page: these deposits at these salaries, and the row its sentence works out. */
+export const RRSP_TABLE = { salaries: [60000, 80000], amounts: [1000, 2500, 5000, 10000], explain: { salary: 60000, amount: 10000 } } as const;
+
+/** One part of a saving the brackets alone don't explain: a premium that drops a step, a reduction that grows. */
+export interface SavingExtra { key: 'healthPremium' | 'reduction'; amount: number }
+/** A deduction's saving, slice by slice, in whole dollars that add up to the rounded total (savingsBreakdown). */
+export interface SavingSlices {
+  /** Taxable income before and after the deduction. */
+  from: number;
+  to: number;
+  /** Each slice of income the deduction removes, top down: its size, its combined rate and what it saves. */
+  slices: { amount: number; rate: number; saved: number }[];
+  extras: SavingExtra[];
+  total: number;
+}
+
+/**
+ * Why a deduction saves what it saves: the slices of taxable income it removes, each at its combined bracket rate,
+ * and the lines of the tax that move besides the brackets (Ontario's health premium dropping a step, a low-income
+ * reduction growing). Every part is in whole dollars, rounded so the parts add up to the rounded total, and the build
+ * fails if something else moves (a credit phasing out) that the words don't name.
+ */
+export function savingSlices(code: Province, year: Year, salary: number, amount: number): SavingSlices {
+  const input = { year, province: code, employmentIncome: salary };
+  const b = savingsBreakdown(input, amount);
+  const before = calculateTax(input), after = calculateTax({ ...input, deductions: amount });
+  const extras: [SavingExtra['key'], number][] = [
+    ['healthPremium', before.provincial.healthPremium - after.provincial.healthPremium],
+    ['reduction', after.provincial.reduction - before.provincial.reduction],
+  ];
+  const named = extras.reduce((s, [, v]) => s + v, 0);
+  if (Math.abs(b.other - named) > 0.05) throw new Error(`provinces: a ${salary} salary in ${code} less ${amount} saves ${b.other.toFixed(2)} beyond its brackets, not only a premium or a reduction; name it in savingSlices`);
+  const total = Math.round(b.total);
+  const parts = roundTo([...b.slices.map((s, i) => [`s${i}`, s.saved] as [string, number]), ...extras.filter(([, v]) => Math.abs(v) >= 0.005)], total);
+  const by = Object.fromEntries(parts.map((p) => [p.key, p.amount]));
+  return {
+    from: Math.round(b.taxable),
+    to: Math.round(b.after),
+    // Slice sizes in whole dollars that add up to the deposit (the bands' own edges are whole dollars)
+    slices: b.slices.map((s, i) => ({ amount: Math.round(s.amount), rate: s.combined, saved: by[`s${i}`] ?? 0 })),
+    extras: extras.filter(([k]) => by[k] !== undefined).map(([key]) => ({ key, amount: by[key] })),
+    total,
+  };
+}
+
+/** The RRSP table: what each deposit saves at each salary, for RRSP_YEAR, and what it really costs (the deposit
+ *  less the saving, from the rounded saving so each row adds up on screen). */
+export function rrspTable(code: Province) {
+  const groups = RRSP_TABLE.salaries.map((salary) => ({
+    salary,
+    rows: RRSP_TABLE.amounts.map((amount) => {
+      const saved = Math.round(deductionSavings({ year: RRSP_YEAR, province: code, employmentIncome: salary }, amount));
+      return { amount, saved, cost: amount - saved };
+    }),
+  }));
+  const { salary, amount } = RRSP_TABLE.explain;
+  // Quebec taxes that income after the deduction for workers, so its bracket lines sit that much higher (savingsBreakdown)
+  const shift = code === 'QC' ? quebecWorkerDeduction(RRSP_YEAR, salary) : 0;
+  return { year: RRSP_YEAR, due: DEADLINES.rrsp.date, groups, explain: { salary, amount, shift, ...savingSlices(code, RRSP_YEAR, salary, amount) } };
+}
+
 export function provinceView(lang: Lang, code: Province) {
   const t = lang === 'fr' ? provinceFr : provinceEn;
   const n = num(lang);
@@ -315,6 +387,14 @@ export function provinceView(lang: Lang, code: Province) {
   // The other provinces, in the alphabetical order of the page's language
   const others = provinceLinks(lang).filter((p) => p.code !== code);
   if (lang === 'fr') others.sort((a, b) => a.name.localeCompare(b.name, 'fr-CA'));
+  // A saving taken apart, written out: the slices, the other lines that move, the total
+  const words = (s: SavingSlices): SlicesWords => ({
+    from: n.money(s.from), to: n.money(s.to),
+    parts: s.slices.map((p) => ({ amount: n.money(p.amount), rate: n.rate(p.rate), saved: n.money(p.saved) })),
+    extras: s.extras.map((e) => ({ key: e.key, amount: n.money(e.amount) })),
+    total: n.money(s.total),
+  });
+  const rt = rrspTable(code);
   return {
     year: f.year,
     name: x.name,
@@ -334,6 +414,15 @@ export function provinceView(lang: Lang, code: Province) {
       rows: f.byIncome.map((r) => ({ inc: n.money(r.inc), tax: n.money(r.tax), marginal: n.pct(r.marginal, 1), saves: n.money(r.rrsp1000) })),
       fhsa: t.byIncome.fhsa(x),
     },
+    rrsp: {
+      h: t.rrsp.h(x),
+      intro: t.rrsp.intro(x, { year: rt.year, due: F.longDate(rt.due) }),
+      caption: t.rrsp.caption(x, rt.year),
+      th: { deposit: t.rrsp.deposit, saved: t.rrsp.saved, cost: t.rrsp.cost },
+      groups: rt.groups.map((g) => ({ label: t.rrsp.group(n.money(g.salary), g.salary), rows: g.rows.map((r) => ({ amount: n.money(r.amount), saved: n.money(r.saved), cost: n.money(r.cost) })) })),
+      explain: t.rrsp.explain(x, { salary: n.money(rt.explain.salary), amount: rt.explain.salary, deposit: n.money(rt.explain.amount), shift: rt.explain.shift ? n.money(rt.explain.shift) : null, ...words(rt.explain) }),
+      more: t.rrsp.more(x),
+    },
     specific: { h: t.specific.h(x), ...t.notes[code](noteFigures(code), n), more: t.specific.more(x) },
     example: {
       h: t.example.h(x),
@@ -342,7 +431,7 @@ export function provinceView(lang: Lang, code: Province) {
       credits: t.example.credits(x),
     },
     compare: { h: t.compare.h(x), items: t.compare.items(x) },
-    faq: t.faq(x, rows),
+    faq: t.faq(x, rows, words(savingSlices(code, YEAR, EXAMPLE.income, EXAMPLE.rrsp))),
     faqTitle: t.faqTitle(x),
     faqMore: t.faqMore(x),
     others: { h: t.others, links: others },
