@@ -8,6 +8,9 @@ export const en = {
   /** The question being answered, as the closed "Work backwards from a goal" fold names it. */
   modeNames: { endamount: 'What it grows to', contributeamount: 'How much to put in', investlength: 'How long it takes', returnrate: 'The return you’d need', startingamount: 'What to start with' } as Record<Mode, string>,
   workingOut: (name: string) => `Working out: ${name.toLowerCase()}`,
+  /** Beside "Your figures" once the visitor has changed the plan: the example line's words (./invest.en.ts,
+   *  exampleLine) with their figures, already written out. */
+  yours: (e: { start: string; add: string; perMonth: boolean; rate: string; years: number }) => `${e.start} to start, ${e.add} ${e.perMonth ? 'a month' : 'a year'}, ${e.rate} a year for ${e.years} ${e.years === 1 ? 'year' : 'years'}.`,
   /** What the closed "More options" fold says was changed. `option`: the text of the chosen compounding option. */
   addedEveryYear: 'Added every year',
   compounding: (option: string) => `Compounding ${option.toLowerCase()}`,

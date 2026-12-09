@@ -74,6 +74,7 @@ function FRENCH_COPY(): [string, string][] {
     workingOut: Object.values(investScriptFr.modeNames).map((n) => [n]), compounding: Object.values(investFr.form.compOptions).map((o) => [o]),
     balanceAfter: [[1], [25]], putInLabel: [[true], [false]], bar: [[3, FF.money(12345)]],
     rateValue: [[FF.pct(0.0625, 2)]], yearsValue: [[1], [25]],
+    yours: [[{ ...gx, perMonth: true }], [{ ...gx, perMonth: false, years: 1, rate: FF.pct(0.0625, 2) }]],
     say: [[investScriptFr.balanceAfter(25), FF.money(381063), ''], [investScriptFr.notReachableLabel, investScriptFr.outOfReach, `${investScriptFr.tryLabel} ${investScriptFr.tryValue}.`]],
   };
   const caller = (table: Record<string, unknown[][]>) => (name: string, f: (...a: never[]) => unknown) => {

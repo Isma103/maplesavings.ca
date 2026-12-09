@@ -40,6 +40,7 @@ export const fr: Copy = {
   out: {
     label: 'Résultat',
     example: 'Exemple',
+    yours: 'Vos chiffres',
     fine: 'Estimations seulement. Il s’agit d’une illustration à rendement constant. Les vrais placements montent et descendent, peuvent perdre de la valeur et ne sont jamais garantis. Ce calculateur ne vérifie pas vos droits de cotisation au CELI ou au REER, ni vos droits de participation au CELIAPP ; [votre plan], lui, les vérifie. Vos chiffres restent sur cet appareil.',
   },
   schedule: { summary: 'Tableau année par année', table: 'Solde année par année', year: 'Année', added: 'Ajouts', growth: 'Croissance', balance: 'Solde' },

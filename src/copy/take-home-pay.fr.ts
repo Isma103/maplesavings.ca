@@ -32,6 +32,7 @@ export const fr: Copy = {
   out: {
     label: 'Votre salaire net',
     example: 'Exemple',
+    yours: 'Vos chiffres',
     slipLabel: (year) => `Salaire net pour ${year}`,
     monthly: 'Par mois',
     biweekly: 'Aux deux semaines',

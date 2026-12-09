@@ -443,6 +443,12 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .tool-more summary .field-hint:empty, .tool-more[open] summary .field-hint { display: none; }
 /* "Example" on an answer that is still the page's own example */
 .res-example { justify-self: start; width: fit-content; }
+/* "Example", then "Your figures" in the same place once the visitor types (src/scripts/folds.ts, QA-W2-01): the two
+   labels share one cell, as wide as the longer, so swapping them moves no word of the line and nothing under it.
+   The label not shown keeps its width, unseen and unread. */
+.ex-chip { display: inline-grid; vertical-align: baseline; }
+.ex-chip > .chip { grid-area: 1 / 1; justify-content: center; }
+.ex-chip > .chip[hidden] { display: inline-flex !important; visibility: hidden; }
 .you-note button { position: relative; font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 /* A 44px-tall tap area around the small "Forget it" text, without moving anything (v11 QA) */
 .you-note button::after { content: ''; position: absolute; inset: -12px -8px; }

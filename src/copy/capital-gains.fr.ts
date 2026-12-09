@@ -28,6 +28,7 @@ export const fr: Copy = {
   out: {
     label: 'Impôt sur votre gain',
     example: 'Exemple',
+    yours: 'Vos chiffres',
     slipLabel: 'Impôt sur votre gain',
     gain: 'Votre gain',
     tax: 'Impôt sur ce gain (la moitié du gain est imposée)',

@@ -70,6 +70,8 @@ export const en = {
   },
   result: 'Your estimate',
   example: 'Example',
+  /** The same label once the visitor has changed a figure (the answer's first line keeps its place, QA-W2-01). */
+  yours: 'Your figures',
   /** Around the year: "Income tax you’d no longer pay for 2026". */
   saveLabel: ['Income tax you’d no longer pay for ', ''] as [string, string],
   sum: { fhsaIn: 'Into your FHSA', rrspIn: 'Into your RRSP', saved: 'Income tax you no longer pay', netCost: 'What it costs you after tax' },

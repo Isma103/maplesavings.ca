@@ -79,8 +79,8 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
 
     <section class="slip tool-out calc-result" data-lead={lead} aria-label={t.result}>
       <p class="visually-hidden" aria-live="polite" data-out="announce"></p>
-      {/* The example the HTML answers, named in a sentence; the script hides it on the first edit (TS-01) */}
-      <p class="res-example" data-example><span class="chip">{t.example}</span> <span data-example-says>{exampleLine}</span></p>
+      {/* The example the HTML answers, named in a sentence (TS-01); "Your figures" takes the label's place on the first edit (QA-W2-01) */}
+      <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.example}</span><span class="chip" data-yours hidden>{t.yours}</span></span> <span data-example-says>{exampleLine}</span></p>
       {/* A province page shows no saving until something is contributed: hidden from the start, so the script's
           first run moves nothing (audit F2) */}
       <div class="res res-save" hidden={taxPage && !put}>

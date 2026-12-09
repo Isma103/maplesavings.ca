@@ -54,6 +54,7 @@ export const fr: Copy = {
   out: {
     label: 'Votre estimation',
     example: 'Exemple',
+    yours: 'Vos chiffres',
     slipLabel: 'Remboursement estimé',
     owed: 'Total à payer pour l’année',
     withheld: 'Déjà retenu',
@@ -98,7 +99,7 @@ export const fr: Copy = {
 
 export const frScript: ScriptCopy = {
   filled: 'Votre revenu et votre province viennent de ce que vous avez entré plus tôt pendant cette visite. Ajoutez l’impôt déjà retenu sur votre paie pour voir votre remboursement.',
-  example: (e) => `Un salaire de ${e.pay} ${PROVINCE_IN[e.code]}, ${e.withheld} d’impôt retenu, en ${e.year}.`,
+  example: (e) => `Un salaire de ${e.pay} ${PROVINCE_IN[e.code]}${e.withheld ? `, ${e.withheld} d’impôt retenu` : ''}, en ${e.year}.`,
   rrsp: (amount, max) => `On suppose que votre maximum déductible au titre des REER couvre ${amount}. Une seule année en ajoute au plus ${max} : un tel montant n’est possible qu’avec des droits inutilisés des années précédentes.`,
   fhsaCut: (firstYear, most, year) => `Le CELIAPP existe depuis ${firstYear} : personne ne peut y avoir versé plus de ${most} à la fin de ${year}. C’est le maximum déductible pour ${year}, alors nous avons utilisé ${most}.`,
   fhsaCarry: (annual, most) => `Plus de ${annual} suppose des droits de participation inutilisés reportés d’une année précédente (jusqu’à ${most} en une année), ou des cotisations d’années précédentes que vous n’avez pas encore déduites.`,

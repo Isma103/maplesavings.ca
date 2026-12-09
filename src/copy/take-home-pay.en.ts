@@ -55,6 +55,8 @@ export const en = {
   out: {
     label: 'Your take-home pay',
     example: 'Example',
+    /** The same label once the visitor has changed a figure (the answer's first line keeps its place, QA-W2-01). */
+    yours: 'Your figures',
     slipLabel: (year: number) => `Take-home pay for ${year}`,
     monthly: 'A month',
     biweekly: 'Every 2 weeks',

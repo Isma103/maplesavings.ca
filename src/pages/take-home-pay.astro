@@ -97,8 +97,8 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
         <section class="slip tool-out thp-out" aria-label={t.out.label}>
           {/* Screen readers hear one sentence once the figures settle, not every digit of the count (audit 2026-12-08, a11y F1) */}
           <p class="visually-hidden" aria-live="polite" data-announce></p>
-          {/* The example the HTML answers, named in a sentence; hidden by the script on the first edit (TS-01) */}
-          <p class="res-example" data-example><span class="chip">{t.out.example}</span> <span data-example-says>{ts.example(EX_SALARY, F.money(EX_SALARY), EX_PROVINCE, provinceName(lang, EX_PROVINCE), YEAR)}</span></p>
+          {/* The example the HTML answers, named in a sentence (TS-01); "Your figures" takes the label's place on the first edit (QA-W2-01) */}
+          <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden>{t.out.yours}</span></span> <span data-example-says>{ts.example(EX_SALARY, F.money(EX_SALARY), EX_PROVINCE, provinceName(lang, EX_PROVINCE), YEAR)}</span></p>
           <p class="slip-label">{t.out.slipLabel(YEAR)}</p>
           <p class="slip-big" data-t="net" data-value={v.net}>{F.money(v.net)}</p>
           <dl class="pairs thp-periods">
@@ -220,7 +220,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
   if (you.income !== undefined) {
     salary.set(you.income);
     if (you.province) prov.value = you.province;
-    chip.hide();
+    chip.hide(false);
     filledNote(youNote, t.filled, () => { salary.set(exSalary); prov.value = startProvince; chip.show(); render(); });
   }
   function render() {
@@ -232,8 +232,9 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
     document.querySelector<HTMLElement>('[data-next-step]')!.hidden = s <= 0;
     const { put, fed, prov: pr, cpp, ei, qpip, net } = v;
     const year = 2026 as const;
-    // While the figures are the example, the sentence beside the label says what they are for
-    if (!q('[data-example]').hidden) exampleSays.textContent = t.example(s, fmt$(s), province, PROVINCE_NAMES[province], year);
+    // The sentence beside the label says what the figures are for: the example's, then the visitor's beside
+    // "Your figures" (QA-W2-01)
+    exampleSays.textContent = t.example(s, fmt$(s), province, PROVINCE_NAMES[province], year);
     tweenMoney(q('[data-t="net"]'), net);
     set('net2', fmt$(net));
     peek(t.peek, fmt$(net / 12));

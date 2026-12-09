@@ -46,6 +46,7 @@ export const fr: Copy = {
   },
   result: 'Votre estimation',
   example: 'Exemple',
+  yours: 'Vos chiffres',
   saveLabel: ['Impôt sur le revenu que vous n’aurez plus à payer pour ', ''],
   sum: { fhsaIn: 'Dans votre CELIAPP', rrspIn: 'Dans votre REER', saved: 'Impôt sur le revenu que vous ne payez plus', netCost: 'Ce qu’il vous en coûte après impôt' },
   taxLabel: ['Votre impôt sur le revenu estimé pour ', ''],

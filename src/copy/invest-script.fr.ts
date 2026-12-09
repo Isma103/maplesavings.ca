@@ -8,6 +8,7 @@ const ans = (n: number) => `${n} ${n < 2 ? 'an' : 'ans'}`;
 export const fr: Copy = {
   modeNames: { endamount: 'Ce que votre argent devient', contributeamount: 'Combien verser', investlength: 'Combien de temps il faut', returnrate: 'Le rendement qu’il vous faudrait', startingamount: 'Avec quoi commencer' },
   workingOut: (name) => `À calculer : ${name.toLowerCase()}`,
+  yours: (e) => `${e.start} au départ, ${e.add} ${e.perMonth ? 'par mois' : 'par année'}, ${e.rate} par année pendant ${ans(e.years)}.`,
   addedEveryYear: 'Ajouts chaque année',
   compounding: (option) => `Capitalisation ${option.toLowerCase()}`,
   addedAtStart: 'Ajouts en début de période',

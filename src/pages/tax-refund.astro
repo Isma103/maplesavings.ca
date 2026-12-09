@@ -106,7 +106,7 @@ const provRow = ts.provName(EXAMPLE.province, PROVINCE_NAMES[EXAMPLE.province]);
         <section class="slip tool-out tr-out" aria-label={t.out.label}>
           {/* Screen readers hear one sentence once the figures settle, not every digit of the count (audit 2026-12-08, a11y F1) */}
           <p class="visually-hidden" aria-live="polite" data-announce></p>
-          <p class="res-example" data-example><span class="chip">{t.out.example}</span> <span data-example-says>{ts.example(ex)}</span></p>
+          <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden>{t.out.yours}</span></span> <span data-example-says>{ts.example(ex)}</span></p>
           <p class="slip-label" data-o="label">{headline}</p>
           <p class="slip-big" data-o="amount" data-value={v.amount}>{F.money(v.amount)}</p>
           <p class="slip-sub" data-o="sub">{v.kind === 'tax' ? ts.sub.tax : v.kind === 'owing' ? ts.sub.owing(x.dueDay) : ts.sub.refund}</p>
@@ -175,7 +175,6 @@ const provRow = ts.provName(EXAMPLE.province, PROVINCE_NAMES[EXAMPLE.province]);
   // settles Eastern time, so the page opens on the example its HTML answers (TS-01): Ontario in English, Quebec in French.
   const startProvince = guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, lang);
   const exPay = Number(root.dataset.exPay), exWithheld = Number(root.dataset.exWithheld);
-  const exampleBox = q('[data-example]');
   const exampleSays = root.querySelector<HTMLElement>('[data-example-says]');
   provEl.value = startProvince;
   const you = readProfile();
@@ -193,7 +192,7 @@ const provRow = ts.provName(EXAMPLE.province, PROVINCE_NAMES[EXAMPLE.province]);
     employmentEl.value = groupDigits(you.income) || '0';
     withheldEl.value = ''; // the example's tax taken off was the example's, not theirs (the HTML holds it)
     if (you.province) provEl.value = you.province;
-    chip.hide();
+    chip.hide(false);
     filledNote(youNote, t.filled, () => {
       showExample();
       provEl.value = startProvince;
@@ -242,7 +241,9 @@ const provRow = ts.provName(EXAMPLE.province, PROVINCE_NAMES[EXAMPLE.province]);
     const known = v.kind !== 'tax';
     const diff = withheld - owed;
     const owing = v.kind === 'owing';
-    if (exampleSays && !exampleBox.hidden) exampleSays.textContent = t.example({ payAmount: input.employment, pay: fmt$(input.employment), withheld: fmt$(withheld), code: province, name: provinceName(lang, province), year });
+    // The example's sentence, then the visitor's own figures in the same words beside "Your figures" (QA-W2-01); the
+    // tax taken off only once it is known
+    if (exampleSays) exampleSays.textContent = t.example({ payAmount: input.employment, pay: fmt$(input.employment), withheld: known ? fmt$(withheld) : '', code: province, name: provinceName(lang, province), year });
     root.classList.toggle('owing', owing);
     const headline = !known ? t.label.tax(year) : owing ? t.label.owing : t.label.refund;
     set('label', headline);

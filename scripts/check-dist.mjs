@@ -428,13 +428,16 @@ for (const [path, { html }] of pages) {
     for (const node of stripScriptsAndStyles(shown).split(/<[^>]+>/).map((s) => decode(s).replace(/&nbsp;/g, ' ').trim()).filter(Boolean)) {
       if (ZERO_NODE.test(node) || ZERO_IN_TEXT.test(node)) err(path, `the answer panel shows a zero amount before any script runs: "${node.slice(0, 80)}" (TS-01)`);
     }
-    // R2
-    const ex = panel.match(/<[a-zA-Z][\w-]*\b[^>]*\sdata-example(?=[\s>=])[^>]*>/);
+    // R2: the line that holds the "Example" label (`[data-example-line]`: since the production QA of wave 2 the label
+    // is one chip of it, and "Your figures" takes its place once the visitor types), or the label itself
+    const LINE = /<[a-zA-Z][\w-]*\b[^>]*\sdata-example-line(?=[\s>=])[^>]*>/;
+    const LABEL = /<[a-zA-Z][\w-]*\b[^>]*\sdata-example(?=[\s>=])[^>]*>/;
+    const ex = panel.match(LINE) ?? panel.match(LABEL);
     const line = ex ? textOf(panel.slice(ex.index, elementEnd(panel, ex.index))) : '';
     if (!/\d/.test(line)) err(path, `the example line names no figure: "${line.trim().slice(0, 80)}" (TS-01)`);
     if (taxCalc && !(/\b20\d\d\b/.test(line) && PROVINCE_WORDS.test(line))) err(path, `the example line names no year or no province: "${line.trim().slice(0, 80)}" (TS-01)`);
     // R4: an answer to read beside the example line, so a hidden or emptied panel can't pass R1 by showing nothing
-    const exShown = shown.match(/<[a-zA-Z][\w-]*\b[^>]*\sdata-example(?=[\s>=])[^>]*>/);
+    const exShown = shown.match(LINE) ?? shown.match(LABEL);
     const answerPart = exShown ? shown.slice(0, exShown.index) + shown.slice(elementEnd(shown, exShown.index)) : shown;
     if (!MONEY.test(textOf(answerPart))) err(path, 'the answer panel shows no money amount beside its example line before any script runs (TS-01)');
   }

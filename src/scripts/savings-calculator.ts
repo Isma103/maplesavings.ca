@@ -8,6 +8,7 @@ import { guessProvince, readProfile, writeProfile } from '../lib/profile';
 import { countdown, daysLeft, inWindow, phase, sixtiethDay } from '../lib/dated';
 import { filledNote, noteWordsFr } from './you-note';
 import { resultShown } from './funnel';
+import { exampleChip as exampleLabel } from './folds';
 import { wirePeek, peekWordsFr } from './peek';
 import type { Lang } from '../lib/i18n';
 import { startWithWords } from './lazy-words';
@@ -69,9 +70,11 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
   const fhsaToggle = $<HTMLInputElement>('input[name="fhsaOn"]');
   const fhsaWrap = $('[data-fhsa-wrap]');
   const youNote = $('[data-you]');
-  // The "Example" chip on the answer: shown while the figures are the page's own example
+  // The "Example" chip on the answer: shown while the figures are the page's own example; then "Your figures" in its
+  // place, the line keeping its height so the answer under it doesn't jump (src/scripts/folds.ts, QA-W2-01)
   const exampleChip = $('[data-example]');
-  const showExample = (on: boolean) => { exampleChip.hidden = !on; };
+  const label = exampleLabel($('.tool-in'), exampleChip);
+  const showExample = (on: boolean, hold = true) => (on ? label.show() : label.hide(hold));
   const folds = [...root.querySelectorAll<HTMLDetailsElement>('[data-fold]')];
   const ladderFold = $<HTMLDetailsElement>('[data-ladder-fold]');
   // The chart's labels are spaced for its width: again when that changes, or when its fold opens
@@ -136,7 +139,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     income.set(you.income);
     if (you.province && !provincePage) provinceSel.value = you.province;
     if (you.rrspRoom !== undefined) roomEl.value = F.num(Math.round(you.rrspRoom));
-    showExample(false);
+    showExample(false, false);
     filledNote(youNote, s.filled, () => {
       income.set(Number(root.dataset.income));
       provinceSel.value = startProvince;
@@ -157,7 +160,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     if (f) fhsa.set(f);
     if (hash.get('y') === '2025') year = 2025;
     youNote.hidden = true;
-    showExample(false);
+    showExample(false, false);
   }
   // The first change makes the figures the visitor's own
   const edited = () => showExample(false);
@@ -198,7 +201,10 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     // While the figures are the example, the sentence beside its label says what they are worked out for
     // On a province page the first-home card can turn the FHSA on while the figures are still the example: the
     // sentence then names the deposit it now includes (wave-1 code review CODE-6)
-    if (exampleSays && !exampleChip.hidden) exampleSays.textContent = s.example[provincePage ? (fhsaAmt > 0 ? 'fhsa' : 'tax') : focus === 'fhsa' ? 'fhsa' : 'rrsp']({ amount: inc, income: fmt$(inc), fhsa: fmt$(fhsaAmt), rrsp: fmt$(rrspIn), code: province, name: provinceName(lang, province), year });
+    // Once the figures are the visitor's, the same sentence names theirs, beside "Your figures" (a deposit of nothing is
+    // left out of it, so the line never reads "$0 into an RRSP")
+    const says = provincePage ? (fhsaAmt > 0 ? 'fhsa' : 'tax') : focus === 'fhsa' ? (fhsaAmt > 0 ? 'fhsa' : 'tax') : rrspIn > 0 ? 'rrsp' : 'tax';
+    if (exampleSays) exampleSays.textContent = s.example[says]({ amount: inc, income: fmt$(inc), fhsa: fmt$(fhsaAmt), rrsp: fmt$(rrspIn), code: province, name: provinceName(lang, province), year });
     // Screen readers hear the slider's amount, not a bare number (audit F5)
     range('c-income')?.setAttribute('aria-valuetext', fmt$(inc));
     range('c-rrsp')?.setAttribute('aria-valuetext', fmt$(rrspIn));

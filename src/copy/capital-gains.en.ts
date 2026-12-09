@@ -50,6 +50,8 @@ export const en = {
   out: {
     label: 'Tax on your gain',
     example: 'Example',
+    /** The same label once the visitor has changed a figure (the answer's first line keeps its place, QA-W2-01). */
+    yours: 'Your figures',
     slipLabel: 'Tax on your gain',
     gain: 'Your gain',
     tax: 'Tax on it (half the gain is taxed)',

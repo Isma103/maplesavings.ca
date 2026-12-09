@@ -81,6 +81,8 @@ export const en = {
   out: {
     label: 'Your estimate',
     example: 'Example',
+    /** The same label once the visitor has changed a figure (the answer's first line keeps its place, QA-W2-01). */
+    yours: 'Your figures',
     /** The headline label shown before the script runs (the example has the tax taken off, so a refund). */
     slipLabel: 'Estimated refund',
     owed: 'Owed for the year',
@@ -131,8 +133,9 @@ export type Copy = typeof en;
 /** What the page's script writes. Amounts and dates arrive formatted in the page's language. */
 export const enScript = {
   filled: 'Your income and province are filled in from earlier in this visit. Add the tax already taken off your pay to see your refund.',
-  /** Beside the "Example" label while the figures are the page's own example: what they are worked out for. */
-  example: (e: Omit<RefundExample, 'amount' | 'kind'>) => `${aOrAn(e.payAmount) === 'an' ? 'An' : 'A'} ${e.pay} salary ${inProvince(e.code, e.name)}, ${e.withheld} of tax taken off, ${e.year}.`,
+  /** Beside the "Example" label while the figures are the page's own example, then beside "Your figures": what they
+   *  are worked out for. `withheld` is '' while the visitor hasn't given the tax taken off. */
+  example: (e: Omit<RefundExample, 'amount' | 'kind'>) => `${aOrAn(e.payAmount) === 'an' ? 'An' : 'A'} ${e.pay} salary ${inProvince(e.code, e.name)}${e.withheld ? `, ${e.withheld} of tax taken off` : ''}, ${e.year}.`,
   /** Under the RRSP field: a deduction above one year's dollar limit. */
   rrsp: (amount: string, max: string) => `This assumes your deduction limit covers ${amount}. One year adds ${max} at most, so that much only fits with room you haven’t used from earlier years.`,
   /** Under the FHSA field: more than anyone can have put into FHSAs by the end of the year, so the figure was cut. */

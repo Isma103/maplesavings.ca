@@ -71,7 +71,7 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
         <section class="slip tool-out cg-out" aria-label={t.out.label}>
           {/* Screen readers hear one sentence once the figures settle, not every digit of the count (audit 2026-12-08, a11y F1) */}
           <p class="visually-hidden" aria-live="polite" data-announce></p>
-          <p class="res-example" data-example><span class="chip">{t.out.example}</span> <span data-example-says>{ts.example(ex)}</span></p>
+          <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden>{t.out.yours}</span></span> <span data-example-says>{ts.example(ex)}</span></p>
           <p class="slip-label">{t.out.slipLabel}</p>
           <p class="slip-big" data-o="tax" data-value={v.tax}>{F.money(v.tax)}</p>
           <p class="slip-sub" data-o="sub">{ts.gain(v.cents)}</p>
@@ -126,12 +126,11 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
   const lang: Lang = document.documentElement.lang.startsWith('fr') ? 'fr' : 'en';
   const startProvince = guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, lang);
   const exampleSays = root.querySelector<HTMLElement>('[data-example-says]');
-  const exampleBox = q('[data-example]');
   q<HTMLSelectElement>('#g-province').value = startProvince;
   const you = readProfile();
   if (you.income !== undefined) {
     q<HTMLInputElement>('#g-income').value = groupDigits(you.income) || '0';
-    chip.hide();
+    chip.hide(false);
     filledNote(q('[data-you]'), t.filled, () => {
       q<HTMLInputElement>('#g-income').value = groupDigits(Number(root.dataset.exIncome));
       q<HTMLSelectElement>('#g-province').value = startProvince;
@@ -156,7 +155,8 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
     document.querySelector<HTMLElement>('[data-next-step]')!.hidden = gain + income <= 0;
     const tax = v.tax;
     tweenMoney(q('[data-o="tax"]'), tax);
-    if (exampleSays && !exampleBox.hidden) exampleSays.textContent = t.example({ gainAmount: gain, gain: fmt$(gain), incomeAmount: income, income: fmt$(income), code: province, name: provinceName(lang, province), year: 2026 });
+    // The example's sentence, then the visitor's own figures in the same words beside "Your figures" (QA-W2-01)
+    if (exampleSays) exampleSays.textContent = t.example({ gainAmount: gain, gain: fmt$(gain), incomeAmount: income, income: fmt$(income), code: province, name: provinceName(lang, province), year: 2026 });
     set('gain', fmt$(gain));
     set('taxNeg', `−${fmt$(tax)}`);
     set('taxable', fmt$(v.taxable));

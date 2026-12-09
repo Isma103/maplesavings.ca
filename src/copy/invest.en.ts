@@ -69,6 +69,8 @@ export const en = {
   out: {
     label: 'Result',
     example: 'Example',
+    /** The same label once the visitor has changed a figure (the answer's first line keeps its place, QA-W2-01). */
+    yours: 'Your figures',
     /** [Brackets] mark the link to the plan, which the page draws itself. */
     fine: 'An illustration at a steady return. Real investments go up and down, can lose value, and are never guaranteed. It doesn’t check how much a TFSA, RRSP or FHSA has room for; [your plan] does. Your numbers stay on this device.',
   },

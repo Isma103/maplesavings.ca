@@ -109,7 +109,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
             </details>
           </form>
           <section class="slip tool-out inv-out" aria-label={t.out.label}>
-            <p class="res-example" data-example><span class="chip">{t.out.example}</span> <span data-example-says>{t.exampleLine(exWords)}</span></p>
+            <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden>{t.out.yours}</span></span> <span data-example-says>{t.exampleLine(exWords)}</span></p>
             <p class="slip-label" data-o="label">{s.balanceAfter(START.years)}</p>
             <p class="slip-big" data-o="value" data-value={run.solvedValue}>{F.money(run.solvedValue)}</p>
             <dl class="sum" data-o="sum" set:html={sumHtml} />
@@ -160,7 +160,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
   // to put in" to reach $100,000 (the figure a video shows), with the same assumptions as a plan link.
   const hash = new URLSearchParams(location.hash.slice(1));
   if (hash.has('c') || hash.has('m')) {
-    chip.hide();
+    chip.hide(false);
     q<HTMLInputElement>('#i-start').value = '0';
     if (hash.has('c')) q<HTMLInputElement>('#i-contrib').value = groupDigits(Number(hash.get('c'))) || '0';
     const m = hash.get('m') as Mode | null;
@@ -223,6 +223,11 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
       annualRate: rate, compoundFreq: q<HTMLSelectElement>('#i-comp').value as Compound, years, targetAmount: parseMoney(q<HTMLInputElement>('#i-target').value),
     };
     const r = solve(mode, p);
+    // Once the figures are the visitor's, the line beside "Your figures" names them in the example's words; a question
+    // worked backwards names the question (QA-W2-01: the line keeps its place, so the answer under it doesn't jump)
+    if (!chip.isExample()) q('[data-example-says]').textContent = mode === 'endamount'
+      ? w.yours({ start: fmt$(p.startingAmount), add: fmt$(p.contributionAmount), perMonth: p.contributionFreq === 'monthly', rate: fmtPct(rate, Number.isInteger(points) ? 0 : 2), years })
+      : `${w.workingOut(MODE_NAMES[mode])}.`;
     resultShown(r.achievable); // "Out of reach" asks for other numbers: not an answer
     const label = q('[data-o="label"]'), value = q('[data-o="value"]'), sum = q('[data-o="sum"]');
     if (!r.achievable) {
