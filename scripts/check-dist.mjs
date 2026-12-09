@@ -17,6 +17,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkDated } from './dated-rules.mjs';
 
 const DIST = process.argv[2] || 'dist';
 const SITE = 'https://maplesavings.ca';
@@ -115,6 +116,13 @@ const sentencesFor = (p) => { if (!sentenceCache.has(p)) sentenceCache.set(p, ne
 const pages = new Map(); // urlPath -> { html, ids:Set, lang, hreflang:Map, switchHref }
 for (const file of htmlFiles) {
   const html = readFileSync(file, 'utf8');
+  // Every wording chosen by the date, read on the days the year turns (scripts/dated-rules.mjs): none may name a day
+  // that has passed as one still to come, or say a deposit made that day counts for a year it can't count for
+  for (const m of html.matchAll(/\sdata-dated="([^"]*)"/g)) {
+    let entries;
+    try { entries = JSON.parse(decode(m[1])); } catch { err(toUrlPath(file), 'a data-dated attribute is not valid JSON'); continue; }
+    for (const problem of checkDated(entries)) err(toUrlPath(file), `dated wording ${problem}`);
+  }
   const ids = new Set([...html.matchAll(/\sid\s*=\s*"([^"]+)"/gi)].map((m) => m[1]));
   const lang = (html.match(/<html[^>]*\slang="([^"]*)"/i) || [])[1] || '';
   const hreflang = new Map();

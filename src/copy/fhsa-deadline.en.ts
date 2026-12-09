@@ -98,7 +98,7 @@ export const en = {
     },
     savesRest: (x: X) => `That is an estimate of tax saved, not your refund: the refund also depends on how much tax was taken off your pay. The <a href="${x.L('/fhsa-calculator/')}">FHSA calculator</a> works it out for your own province and income.`,
     afterH: 'After the deadline',
-    after: (x: X) => `When you file, claim the deduction on your tax return, or carry it forward to a later year. For the year you open your first FHSA, file Schedule 15 with your return even if you put nothing in. For the RRSP, which has a later deadline, see <a href="${x.L('/blog/rrsp-deadline/')}">the RRSP deadline</a> (${x.rrspDue}) and <a href="${x.L('/blog/rrsp-tfsa-fhsa-limits/')}">this year’s limits</a>. Not sure the FHSA is the right account for you? <a href="${x.L('/blog/rrsp-vs-fhsa/')}">RRSP vs FHSA</a> compares the two, and the <a href="${x.L('/#plan')}">plan on the home page</a> picks one from a single sentence about you.`,
+    after: (x: X) => `When you file, claim the deduction on your tax return, or carry it forward to a later year. For the year you open your first FHSA, file Schedule 15 with your return even if you put nothing in. For the RRSP, whose deadline for ${x.Y} is ${x.rrspDue}, see <a href="${x.L('/blog/rrsp-deadline/')}">the RRSP deadline</a> and <a href="${x.L('/blog/rrsp-tfsa-fhsa-limits/')}">the limits by year</a>. Not sure the FHSA is the right account for you? <a href="${x.L('/blog/rrsp-vs-fhsa/')}">RRSP vs FHSA</a> compares the two, and the <a href="${x.L('/#plan')}">plan on the home page</a> picks one from a single sentence about you.`,
   },
 };
 

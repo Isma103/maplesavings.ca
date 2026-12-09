@@ -4,7 +4,7 @@
 // No figure is typed into the copy: every rate, threshold and amount the pages state is read here.
 import { calculateTax, combinedBrackets, deductionSavings, marginalRate, quebecWorkerDeduction, savingsBreakdown, statutoryRates, PROVINCES, type Province } from './tax/engine';
 import { BRACKETS } from './tax/brackets';
-import { DEADLINES, PARAMS, ONTARIO_LIFT, QUEBEC_WORKER_RATE, SK_BPA_STEP, YEARS, type Year } from './tax/params';
+import { CURRENT_YEAR, DEADLINES, PARAMS, ONTARIO_LIFT, QUEBEC_WORKER_RATE, SK_BPA_STEP, YEARS, type Year } from './tax/params';
 import { link, type Lang } from './i18n';
 import { formatter } from './i18n/format';
 import { provinceName, provinceLinks } from './site';
@@ -48,8 +48,9 @@ const NUM: Record<Lang, Num> = {
 export const num = (lang: Lang): Num => NUM[lang];
 
 /** The tax year the province pages show (the year of the brackets they read). */
-const YEAR: Year = 2026;
-const PREV: Year = 2025;
+// The rates year and the one before it, from params.ts (the January tax-year update moves both)
+const YEAR: Year = CURRENT_YEAR;
+const PREV = (CURRENT_YEAR - 1) as Year;
 
 /** The official pages the province pages and bracket guides link as their sources, in each language, all read
  *  2026-12-08 (docs/TAX-SOURCES.md). `craYear` is the CRA's page for the current tax year, the year the province

@@ -1,7 +1,8 @@
 import { calculateTax, combinedBrackets, deductionSavings, marginalRate, statutoryRates, PROVINCE_NAMES, type Province, type TaxInput } from '../lib/tax/engine';
 import { savings, savingsLineText, ladderQuestionText } from '../lib/savings-view';
 import { lowIncomeLeftOut } from '../lib/low-income-note';
-import { DEADLINES, PARAMS, PUBLISHED_2027, RRSP_FIRST_RATE, type Year } from '../lib/tax/params';
+import { CURRENT_YEAR, DEADLINES, PARAMS, RRSP_FIRST_RATE, type Year } from '../lib/tax/params';
+import { TFSA_LIMITS } from '../lib/tfsa';
 import { bindMoney, fmt$, fmtK, fmtPct, parseMoney, tweenMoney } from './format';
 import { FHSA_LIMITS } from '../lib/fhsa';
 import { guessProvince, readProfile, writeProfile } from '../lib/profile';
@@ -61,7 +62,8 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
   const focus = root.dataset.focus ?? 'both';
   const provincePage = $('.calc-result').dataset.lead === 'tax';
 
-  let year: Year = 2026;
+  // The rates year (params.ts); the year switch offers the one before it too
+  let year: Year = CURRENT_YEAR;
   let announceTimer = 0;
   let saveTimer = 0;
   let ready = false;
@@ -158,7 +160,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     // The FHSA calculator is about the FHSA: it has no switch to turn the account off
     fhsaToggle.checked = f > 0 || focus === 'fhsa';
     if (f) fhsa.set(f);
-    if (hash.get('y') === '2025') year = 2025;
+    if (hash.get('y') === String(CURRENT_YEAR - 1)) year = (CURRENT_YEAR - 1) as Year;
     youNote.hidden = true;
     showExample(false, false);
   }
@@ -333,7 +335,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
       const has = (el: Element | null) => !!el && fold.contains(el);
       const parts: string[] = [];
       if (has(provinceSel) && provincePage && provinceSel.value !== root.dataset.province) parts.push(provinceName(lang, provinceSel.value as Province));
-      if (has(yearGroup) && year !== 2026) parts.push(say.year(year));
+      if (has(yearGroup) && year !== CURRENT_YEAR) parts.push(say.year(year));
       if (has($('#c-rrsp')) && s.rrspIn > 0) parts.push(say.rrsp(fmt$(s.rrspIn)));
       if (has(roomEl) && s.rrspIn > 0 && s.roomLimit !== null) parts.push(say.room(fmt$(s.roomLimit)));
       if (has(fhsaWrap) && focus !== 'fhsa' && s.fhsaOn) parts.push(say.fhsa(fmt$(s.fhsaAmt)));
@@ -445,7 +447,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
         : rWhen === 'next' ? { title: say.rrspNext.title(x), body: say.rrspNext.body(x, stillRates) } : null;
     // Not when the button's own heading already names that deadline: one idea per block. Not either when the
     // heading points to a TFSA, which has no deadline (audit CRO-06).
-    if (year === 2026 && dueCard && s.named !== 'tfsa' && s.named !== (s.fhsaOn ? 'fhsa' : 'rrsp')) cards.splice(Math.min(1, cards.length), 0, dueCard);
+    if (year === CURRENT_YEAR && dueCard && s.named !== 'tfsa' && s.named !== (s.fhsaOn ? 'fhsa' : 'rrsp')) cards.splice(Math.min(1, cards.length), 0, dueCard);
     box.innerHTML = cards.slice(0, 3).map((c) => `<article class="insight"><h3>${c.title}</h3><p>${c.body}</p>${c.act ?? ''}</article>`).join('');
   }
 
@@ -464,8 +466,8 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     const claim = (y?: number) => say.claim(qc, y);
     // The FHSA deduction can wait for a later year (CRA): say so when it saves little now, or only in part
     const fhsaClaim = (y: number) => v.taxLeft <= 0 ? say.claimFhsaPart(y) : mRate < RRSP_FIRST_RATE ? say.claimFhsaLow(y) : say.claimFhsa(y);
-    if (year !== 2026) {
-      setTitle(say.pastYear.title(new Date().getFullYear() > 2026, x.y));
+    if (year !== CURRENT_YEAR) {
+      setTitle(say.pastYear.title(new Date().getFullYear() > CURRENT_YEAR, x.y));
       const fhsaAhead = daysLeft(DEADLINES.fhsa.date) > 0, rrspAhead = daysLeft(DEADLINES.rrsp.date) > 0;
       setText('ctaBody', say.pastYear.body(x, year, fhsaAhead ? 'both' : rrspAhead ? 'rrsp' : 'none'));
       steps([]); btn(say.button.any);
@@ -474,10 +476,13 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     // New TFSA room arrives every January 1: say which, for as long as it is the latest
     const tfsaRoomStep = () => {
       const today = new Date();
-      return inWindow(today, undefined, '2026-12-31')
-        ? say.tfsa.before(fmt$(PARAMS[2026].limits.tfsa), 2026, fmt$(PUBLISHED_2027.tfsa), F.longDate('2027-01-01'))
-        : inWindow(today, '2027-01-01', '2027-12-31')
-          ? say.tfsa.arrived(fmt$(PUBLISHED_2027.tfsa), F.longDate('2027-01-01'))
+      // From the rates year and the next year's published limit (src/lib/tfsa.ts); none published, no date named
+      const Y = CURRENT_YEAR, nextLimit = TFSA_LIMITS[Y + 1];
+      if (nextLimit === undefined) return say.tfsa.room;
+      return inWindow(today, undefined, `${Y}-12-31`)
+        ? say.tfsa.before(fmt$(PARAMS[Y].limits.tfsa), Y, fmt$(nextLimit), F.longDate(`${Y + 1}-01-01`))
+        : inWindow(today, `${Y + 1}-01-01`, `${Y + 1}-12-31`)
+          ? say.tfsa.arrived(fmt$(nextLimit), F.longDate(`${Y + 1}-01-01`))
           : say.tfsa.room;
     };
     // An RRSP deposit with an RRSP limit of 0 given: never ask for it (audit CRO-02). The TFSA has its own room.
@@ -499,7 +504,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     // While the figures are still the page's own example, the heading says so: the saving is not yet the visitor's
     const ex = !exampleChip.hidden;
     // More than one year of new room only fits an FHSA that already has room carried forward
-    const newRoom = PARAMS[2026].limits.fhsaAnnual;
+    const newRoom = PARAMS[CURRENT_YEAR].limits.fhsaAnnual;
     const fhsaFirst = fhsaAmt > newRoom ? say.fhsaOpen.existing : say.fhsaOpen.fresh;
     const fhsaPut = (by: string) => say.fhsaPut(fmt$(fhsaAmt), by, fhsaAmt > newRoom ? fmt$(newRoom) : null);
     if (fhsaAmt > 0 && fWhen === 'next') {

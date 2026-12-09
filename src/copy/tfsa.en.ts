@@ -114,7 +114,7 @@ export const en = {
     { q: 'TFSA or RRSP: which first?', a: `<p>An RRSP lowers your tax today and is taxed when you take money out; a TFSA gives no tax break today and isn’t taxed when you take money out. An RRSP deposit saves tax at about your marginal rate (the tax on your next dollar of income), so it is worth more as your income grows. If that rate is under about ${x.tfsaFirstBelow}, or you may need the money before retirement, a TFSA usually comes first. <a href="${x.L('/#plan')}">Your plan</a> works it out from your income and your province.</p>` },
   ],
   more: (x: X) => [
-    { href: x.L('/blog/rrsp-tfsa-fhsa-limits/'), label: 'This year’s and next year’s limits' },
+    { href: x.L('/blog/rrsp-tfsa-fhsa-limits/'), label: 'RRSP, TFSA and FHSA limits by year' },
     { href: x.L('/investment-calculator/'), label: 'See how a TFSA could grow' },
     { href: x.L('/#plan'), label: 'TFSA, RRSP or FHSA first? Build my plan' },
   ],

@@ -2,7 +2,7 @@
 // Also /fr/methodologie/ (src/pages/fr/methodologie.astro renders this file): the language comes from the URL.
 // The words are in src/copy/methodology.en.ts and methodology.fr.ts; every figure is computed here, once.
 import Article from '../layouts/Article.astro';
-import { PARAMS, QC_HEALTH_FUND_MAX, QUEBEC_WORKER_RATE, RATES_CHECKED_ON, YEARS } from '../lib/tax/params';
+import { CURRENT_YEAR, PARAMS, QC_HEALTH_FUND_MAX, QUEBEC_WORKER_RATE, RATES_CHECKED_ON, YEARS } from '../lib/tax/params';
 import { SITE, langOf, pickLang, formatter, provinceName } from '../lib/chrome';
 import { en } from '../copy/methodology.en';
 import { fr } from '../copy/methodology.fr';
@@ -10,7 +10,7 @@ import { BRACKETS } from '../lib/tax/brackets';
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
 const F = formatter(lang);
-const year = 2026;
+const year = CURRENT_YEAR;
 const p = PARAMS[year];
 const pei = p.peiLowIncome ?? { base: 0, threshold: 0, rate: 0 };
 // Rates the engine applies that are not in params.ts: the Ontario surtax rates and the Manitoba phase-out

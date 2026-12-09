@@ -73,7 +73,7 @@ export const fr: Copy = {
     { q: 'CELI ou REER : lequel d’abord ?', a: `<p>Un REER réduit votre impôt aujourd’hui et est imposé quand vous retirez l’argent ; un CELI ne donne aucun avantage fiscal aujourd’hui et n’est pas imposé quand vous retirez l’argent. Une cotisation REER vous fait économiser de l’impôt à peu près à votre taux marginal (l’impôt sur votre prochain dollar de revenu) : elle vaut donc plus à mesure que votre revenu augmente. Si ce taux est inférieur à environ ${x.tfsaFirstBelow}, ou si vous pourriez avoir besoin de l’argent avant la retraite, le CELI passe généralement en premier. <a href="${x.L('/#plan')}">Votre plan</a> le détermine à partir de votre revenu et de votre province.</p>` },
   ],
   more: (x) => [
-    { href: x.L('/blog/rrsp-tfsa-fhsa-limits/'), label: 'Les plafonds de cette année et de l’an prochain' },
+    { href: x.L('/blog/rrsp-tfsa-fhsa-limits/'), label: 'Les plafonds du REER, du CELI et du CELIAPP par année' },
     { href: x.L('/investment-calculator/'), label: 'Voyez comment un CELI pourrait croître' },
     { href: x.L('/#plan'), label: 'CELI, REER ou CELIAPP d’abord ? Faire mon plan' },
   ],

@@ -8,7 +8,7 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
 import { PROVINCES, type Province } from '../lib/tax/engine';
-import { PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
+import { CURRENT_YEAR, PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
 // With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
 const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en, enScript }, { fr, frScript }, { gains }] = await Promise.all([
   import('../lib/chrome'), import('../copy/capital-gains.en'), import('../copy/capital-gains.fr'), import('../lib/gains-view'),
@@ -18,7 +18,7 @@ const t = pickLang(lang, en, fr);
 const F = formatter(lang);
 const L = (to: string) => link(lang, to);
 /** The tax year the calculator works out (its script uses the same year). */
-const YEAR = 2026;
+const YEAR = CURRENT_YEAR;
 const P = PARAMS[YEAR];
 /** The share of a gain that is taxed: the inclusion rate calculateTax applies (src/lib/tax/engine.ts). */
 const INCLUSION = 0.5;
@@ -100,6 +100,7 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
 <script>
   import type { Province } from '../lib/tax/engine';
   import { gains } from '../lib/gains-view';
+  import { CURRENT_YEAR } from '../lib/tax/params';
   import { provinceName } from '../lib/province-name';
   import type { Lang } from '../lib/i18n';
   import { fmt$, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
@@ -150,13 +151,13 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
     const income = parseMoney(q<HTMLInputElement>('#g-income').value);
     const rrsp = parseMoney(q<HTMLInputElement>('#g-rrsp').value);
     // The same function as the page's HTML (src/lib/gains-view.ts), so the example never changes when this takes over
-    const v = gains(2026, province, gain, income, rrsp);
+    const v = gains(CURRENT_YEAR, province, gain, income, rrsp);
     // No income and no gain: no referral button under an empty answer (TS-01)
     document.querySelector<HTMLElement>('[data-next-step]')!.hidden = gain + income <= 0;
     const tax = v.tax;
     tweenMoney(q('[data-o="tax"]'), tax);
     // The example's sentence, then the visitor's own figures in the same words beside "Your figures" (QA-W2-01)
-    if (exampleSays) exampleSays.textContent = t.example({ gainAmount: gain, gain: fmt$(gain), incomeAmount: income, income: fmt$(income), code: province, name: provinceName(lang, province), year: 2026 });
+    if (exampleSays) exampleSays.textContent = t.example({ gainAmount: gain, gain: fmt$(gain), incomeAmount: income, income: fmt$(income), code: province, name: provinceName(lang, province), year: CURRENT_YEAR });
     set('gain', fmt$(gain));
     set('taxNeg', `−${fmt$(tax)}`);
     set('taxable', fmt$(v.taxable));

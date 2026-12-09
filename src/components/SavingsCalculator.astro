@@ -4,7 +4,7 @@ import { REFERRAL, referralCopy, langOf, link, pickLang, formatter, provinceName
 import SavingsField from './SavingsField.astro';
 import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
 import ReferralCode from './ReferralCode.astro';
-import { RATES_CHECKED_ON } from '../lib/tax/params';
+import { CURRENT_YEAR, RATES_CHECKED_ON } from '../lib/tax/params';
 // The words come by dynamic import: a static one would move this component's CSS on every page (src/lib/chrome.ts).
 const { en } = await import('../copy/savings-calculator.en');
 const { fr } = await import('../copy/savings-calculator.fr');
@@ -46,7 +46,7 @@ const moreHint = focus === 'fhsa' ? t.moreHint.fhsa : taxPage ? t.moreHint.tax :
 // The page's example, answered in its HTML by the function the script uses on every change (src/lib/savings-view.ts),
 // so a crawler reads the figures a visitor sees before typing and nothing moves when the script takes over (TS-01).
 const s = t.script;
-const YEAR = 2026;
+const YEAR = CURRENT_YEAR;
 const fhsaStart = fhsa || 8000;
 const fhsaAmt = fhsaOn ? Math.min(fhsaStart, 16000) : 0;
 const v = savings({ year: YEAR, province, income, other: 0, rrspIn: rrsp, roomLimit: null, fhsaAmt, incomeTyped: true });

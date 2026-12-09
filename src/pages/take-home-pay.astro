@@ -9,7 +9,7 @@ import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
 import NoBreak from '../components/NoBreak.astro';
 import { PROVINCES, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
-import { PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
+import { CURRENT_YEAR, PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
 // With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
 const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en, enScript }, { fr, frScript }, { BRACKETS }, { takeHome, salaryTable, breakdownTable, TABLE_PROVINCES }, { lowIncomeLeftOut }] = await Promise.all([
   import('../lib/chrome'), import('../copy/take-home-pay.en'), import('../copy/take-home-pay.fr'), import('../lib/tax/brackets'),
@@ -21,7 +21,7 @@ const ts = pickLang(lang, enScript, frScript);
 const F = formatter(lang);
 const L = (to: string) => link(lang, to);
 /** The tax year the calculator works out (its script uses the same year). */
-const YEAR = 2026;
+const YEAR = CURRENT_YEAR;
 /** The example the page opens on, which its HTML answers and its FAQ works out: Ontario in English, Quebec in French
  *  (TS-01, 2026-12-09). The script starts from the same figures, so nothing changes when it takes over. */
 const EX_SALARY = 80000;
@@ -179,7 +179,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
 
 <script>
   import { PROVINCE_NAMES, type Province } from '../lib/tax/engine';
-  import { PARAMS } from '../lib/tax/params';
+  import { CURRENT_YEAR, PARAMS } from '../lib/tax/params';
   import { takeHome } from '../lib/take-home-view';
   import { bindMoney, fmt$, fmtPct, tweenMoney } from '../scripts/format';
   import { mountPeek, peekWordsFr } from '../scripts/peek';
@@ -230,11 +230,11 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
     const province = prov.value as Province;
     const s = salary.get();
     // The same function as the page's HTML (src/lib/take-home-view.ts): each line rounded once, so the stub sums to the dollar
-    const v = takeHome(2026, province, s, rrsp.get());
+    const v = takeHome(CURRENT_YEAR, province, s, rrsp.get());
     // No pay, nothing to open an account with: no referral button under an empty answer (TS-01)
     document.querySelector<HTMLElement>('[data-next-step]')!.hidden = s <= 0;
     const { put, fed, prov: pr, cpp, ei, qpip, net } = v;
-    const year = 2026 as const;
+    const year = CURRENT_YEAR;
     // The sentence beside the label says what the figures are for: the example's, then the visitor's beside
     // "Your figures" (QA-W2-01)
     exampleSays.textContent = t.example(s, fmt$(s), province, PROVINCE_NAMES[province], year);
@@ -249,7 +249,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
     q('[data-qpip]').hidden = province !== 'QC';
     q('[data-rrsp-row]').hidden = put <= 0; set('rrsp', neg(put));
     // The saving only exists if there is RRSP room for the deposit; one year adds the yearly maximum at most
-    const max = PARAMS[2026].limits.rrspDollar;
+    const max = PARAMS[CURRENT_YEAR].limits.rrspDollar;
     const rrspNote = q('[data-rrsp-note]');
     rrspNote.hidden = put <= 0;
     const over = rrsp.get() > s && s > 0 ? t.over(fmt$(put)) : '';

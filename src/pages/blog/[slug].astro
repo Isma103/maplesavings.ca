@@ -5,6 +5,7 @@ import { langOf, link, pickLang } from '../../lib/chrome';
 import { en } from '../../copy/guides.en';
 import { fr } from '../../copy/guides.fr';
 import GuideSources from '../../components/GuideSources.astro';
+import { fillGuide } from '../../lib/guide-dates';
 import type { SourceId } from '../../copy/guide-sources';
 type Guide = { title: string; description: string; h1: string; crumb?: string; updated?: string; published?: string; body: string; faq: { q: string; a: string }[] };
 const files = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: Guide }>;
@@ -20,7 +21,8 @@ export function getStaticPaths() {
 }
 const lang = langOf(Astro.url.pathname);
 const slug = (Astro.props as { slug?: string }).slug ?? Astro.params.slug;
-const page = Object.entries(lang === 'fr' ? filesFr : files).find(([k]) => k.endsWith(`blog__${slug}.json`))![1].default;
+// The deadlines a guide names come from params.ts, filled in here (src/lib/guide-dates.ts)
+const page = fillGuide(Object.entries(lang === 'fr' ? filesFr : files).find(([k]) => k.endsWith(`blog__${slug}.json`))![1].default, lang);
 const title = page.title.replace(/\s*\|\s*MapleSavings\s*$/, '');
 // The one next step inside the text: a guide's body marks the place with <!--next-step-->, right after
 // the paragraph that says what to do. The card's words are in src/copy/guides.*.ts, beside the component

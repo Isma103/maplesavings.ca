@@ -29,7 +29,7 @@ const nextEnd = sixtiethDay(CURRENT_YEAR + 2);
 const a = {
   L: (to: string) => link(lang, to), y: CURRENT_YEAR, prev: CURRENT_YEAR - 1, next: CURRENT_YEAR + 1,
   due: F.longDate(due.date), yearStart: F.longDate(`${CURRENT_YEAR}-01-01`),
-  share: F.pct(0.18), max: F.money(PARAMS[CURRENT_YEAR].limits.rrspDollar), nextMaxYear: 2027, nextMax: F.money(PUBLISHED_2027.rrspDollar),
+  share: F.pct(0.18), max: F.money(PARAMS[CURRENT_YEAR].limits.rrspDollar), nextMaxYear: CURRENT_YEAR + 1, nextMax: F.money(PUBLISHED_2027.rrspDollar),
   buffer: F.money(2000), penalty: F.pct(0.01), abatement: F.pct(PARAMS[CURRENT_YEAR].federal.quebecAbatement),
   // Why a bigger deposit saves less per dollar: the refund guide's own example (Ontario, $60,000, its tax year)
   big: { k5: F.money(5000), k10: F.money(10000), salary: F.money(60000), on5: F.money(deductionSavings({ year: DEADLINES.taxYear, province: 'ON', employmentIncome: 60000 }, 5000)), on10: F.money(deductionSavings({ year: DEADLINES.taxYear, province: 'ON', employmentIncome: 60000 }, 10000)) },
@@ -55,8 +55,8 @@ const crumbs = calcCrumbs(t.name, lang);
 // The calculator's example, answered in the HTML under the headline and in the panel (TS-01): Ontario in English,
 // Quebec in French, the province each page opens on in Eastern time (src/lib/profile.ts, guessProvince).
 const EX: { province: Province; income: number; rrsp: number } = { province: lang === 'fr' ? 'QC' : 'ON', income: 80000, rrsp: 5000 };
-const exV = savings({ year: 2026, province: EX.province, income: EX.income, other: 0, rrspIn: EX.rrsp, roomLimit: null, fhsaAmt: 0, incomeTyped: true });
-const answer = { amount: EX.income, income: F.money(EX.income), depositAmount: EX.rrsp, deposit: F.money(EX.rrsp), saved: F.money(exV.total), code: EX.province, name: provinceName(lang, EX.province), year: 2026 };
+const exV = savings({ year: CURRENT_YEAR, province: EX.province, income: EX.income, other: 0, rrspIn: EX.rrsp, roomLimit: null, fhsaAmt: 0, incomeTyped: true });
+const answer = { amount: EX.income, income: F.money(EX.income), depositAmount: EX.rrsp, deposit: F.money(EX.rrsp), saved: F.money(exV.total), code: EX.province, name: provinceName(lang, EX.province), year: CURRENT_YEAR };
 ---
 <Base title={t.title(a)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/rrsp-calculator/', APP_DESC, lang)]} crumbs={crumbs} world="pine">
   <Masthead crumbs={crumbs} when={chip}>

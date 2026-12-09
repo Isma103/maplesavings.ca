@@ -5,6 +5,7 @@
 // written once here so every page gets the same one. Labels and hints fit on one line at 390px.
 // Its words are in src/copy/savings-calculator.{en,fr}.ts, picked by the URL's language.
 import { PROVINCES, type Province } from '../lib/tax/engine';
+import { CURRENT_YEAR } from '../lib/tax/params';
 interface Props {
   name: 'income' | 'rrsp' | 'room' | 'fhsa' | 'province' | 'year' | 'other' | 'withheld';
   province?: Province;
@@ -82,8 +83,8 @@ const slider = (max: number) => (value === undefined ? {} : { value: String(Math
   <div class="field">
     <span class="field-label" id="c-year-label">{t.year}</span>
     <div class="segmented" role="group" aria-labelledby="c-year-label">
-      <button type="button" data-year="2026" aria-pressed="true">2026</button>
-      <button type="button" data-year="2025" aria-pressed="false">2025</button>
+      <button type="button" data-year={CURRENT_YEAR} aria-pressed="true">{CURRENT_YEAR}</button>
+      <button type="button" data-year={CURRENT_YEAR - 1} aria-pressed="false">{CURRENT_YEAR - 1}</button>
     </div>
   </div>
 )}
