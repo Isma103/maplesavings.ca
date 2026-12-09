@@ -16,6 +16,8 @@ export interface AboutArgs {
   /** The year whose TFSA and RRSP limits were added early, and the day they were, written out. */
   nextYear: number;
   limitsAdded: string;
+  /** When the first guides were published, written out ("June 2026"; their `published` date, 2026-06-29). */
+  since: string;
 }
 type X = AboutArgs;
 const mail = (x: X) => `<a href="mailto:${x.email}">${x.email}</a>`;
@@ -28,7 +30,7 @@ export const en = {
   intro: (x: X) => `MapleSavings is a set of free Canadian tax calculators. It started with one question many people can’t answer before they contribute: <strong>how much tax will my RRSP or FHSA actually save me?</strong> It now covers take-home pay, refunds, capital gains, investment growth and all ${x.provinces} provinces and territories.`,
   who: {
     h: 'Who runs it',
-    p: (x: X) => `MapleSavings is built and run by one person, Ismail, an accounting student in Quebec. Ismail is not a financial adviser and is not registered with any securities regulator. Every figure is checked against official sources (the CRA, Revenu Québec and provincial governments), as described below, and corrections are welcome at ${mail(x)}.`,
+    p: (x: X) => `MapleSavings is built and run by one person, Ismail, an accounting student in Quebec, and has published guides since ${x.since}. Ismail is not a financial adviser and is not registered with any securities regulator. Every figure is checked against official sources (the CRA, Revenu Québec and provincial governments), as described below, and corrections are welcome at ${mail(x)}.`,
   },
   values: {
     h: 'What we care about',

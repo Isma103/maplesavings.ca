@@ -169,7 +169,10 @@ test.describe('the FHSA room card follows the year', () => {
     await expect(page.locator('#r-opened option[value="2027"]')).toHaveCount(0);
     await expect(room.locator('[data-room-out]')).toHaveText('$8,000');
     await expect(room.locator('[data-room-detail]')).toContainText('$8,000 for 2026.');
-    await expect(page.locator('#r-dep-2026')).toBeHidden();
+    // What already went in this year is asked for, and taken off (S2-T05; more in session2-wave.spec.ts)
+    await expect(page.locator('#r-dep-2026')).toBeVisible();
+    await page.locator('#r-dep-2026').fill('5000');
+    await expect(room.locator('[data-room-out]')).toHaveText('$3,000');
   });
 
   test('from January 1, 2027 it answers for 2027, and 2026 becomes a year already lived', async ({ page }) => {

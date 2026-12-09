@@ -30,7 +30,8 @@ export function plainAnswer(html: string): string {
     .replace(/<\/(p|li|h\d|dd|dt)>\s*/gi, ' ')
     .replace(/<br\s*\/?>/gi, ' ')
     .replace(/<[^>]+>/g, '')
-    .replace(/\s+/g, ' ')
+    // Ordinary spaces and line breaks only: the non-breaking spaces French puts before « : ; ? ! % $ » stay
+    .replace(/[ \t\r\n]+/g, ' ')
     .trim();
 }
 

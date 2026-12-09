@@ -6,6 +6,10 @@ import { CURRENT_YEAR, PARAMS, PUBLISHED_2027 } from './tax/params';
 import { simulate } from './invest';
 import { tfsaRoom as tfsaRoomFor, TFSA_LIMITS } from './tfsa';
 
+/** The combined (federal + provincial) bracket rate from which the plan puts an RRSP before a TFSA for a retirement
+ *  saver; under it, a TFSA comes first. The home FAQ, the TFSA calculator and the limits guide quote it. */
+export const RRSP_FIRST_RATE = 0.25;
+
 export type Goal = 'home' | 'retire' | 'flex';
 export type Cadence = 'month' | 'year';
 /** fhsa: FHSA (topped up with an RRSP above its room). rrsp: RRSP. compare: TFSA first, RRSP worth comparing. tfsa: TFSA. */
@@ -158,7 +162,7 @@ export function buildPlan(input: PlanInput): Plan {
   if (fhsaEligible && !fhsaFull) kind = 'fhsa';
   else if (noTax) kind = 'tfsa';
   else if (input.goal === 'flex' || fhsaBlocked || fhsaFull || rrspFull) kind = 'tfsa';
-  else kind = bracket < 0.25 ? 'compare' : 'rrsp';
+  else kind = bracket < RRSP_FIRST_RATE ? 'compare' : 'rrsp';
   const taxAfter = Math.max(0, before.incomeTax - taxSaved);
 
   // What the plan leads with. Only this part is promised in the headline.

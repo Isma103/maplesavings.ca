@@ -288,7 +288,7 @@ test('closing band, FHSA line, rates date and onward links say what is true', as
   }
   expect(await get('/investment-calculator/')).toContain('Capital gains tax outside a TFSA or RRSP');
   expect(await get('/take-home-pay/')).toContain('See what regular savings could grow to');
-  expect(await get('/fhsa-calculator/')).toContain('Not sure the FHSA comes first? Make a plan');
+  expect(await get('/fhsa-calculator/')).toContain('Not sure the FHSA comes first? Build my plan');
 });
 
 // v10, from the first-time-visitor walk: say what each account is where a page first names it, give the

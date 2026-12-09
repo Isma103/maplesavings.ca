@@ -16,6 +16,12 @@ export type Tool = (typeof TOOLS)[number];
 export const PLACEMENTS = ['plan_steps', 'result_panel', 'closing_band', 'guide_body', 'disclosure_page', 'footer', 'other'] as const;
 export type Placement = (typeof PLACEMENTS)[number];
 
+/** A referral link, as the scripts every page loads find it. The site's only links marked rel="sponsored"
+ *  are the referral link (REFERRAL.rel in src/lib/site.ts; scripts/check-dist.mjs fails a build where any
+ *  other link carries it). Matching the rel rather than importing REFERRAL.href keeps site.ts, and the
+ *  referral copy of both languages with it, out of the funnel and the visit log's bundle (2026-12-09). */
+export const REFERRAL_LINK = 'a[rel~="sponsored"]';
+
 const PAGE_TOOLS: Record<string, Tool> = {
   '/': 'plan',
   '/fhsa-calculator/': 'fhsa',

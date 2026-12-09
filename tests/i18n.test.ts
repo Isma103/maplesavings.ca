@@ -234,7 +234,7 @@ function frenchStrings(): string[] {
     else if (v && typeof v === 'object') Object.values(v).forEach(walk);
   };
   const L = (to: string) => link('fr', to);
-  const about: AboutArgs = { L, email: 'contact@maplesavings.ca', provinces: 13, ratesChecked: fr.longDate('2026-12-08'), checks: 200, nextYear: 2027, limitsAdded: fr.longDate('2026-12-01') };
+  const about: AboutArgs = { L, email: 'contact@maplesavings.ca', provinces: 13, ratesChecked: fr.longDate('2026-12-08'), checks: 200, nextYear: 2027, limitsAdded: fr.longDate('2026-12-01'), since: `${fr.month(6)} 2026` };
   const disclosure: DisclosureArgs = { ...REFERRAL, L, F: fr, code: REFERRAL_CODE, checked: fr.longDate('2026-12-08'), termsUrl: REFERRAL.termsUrlFr, arrangementUrl: 'https://www.wealthsimple.com/fr-ca/legal/referral-arrangement-disclosure' };
   const call = (v: unknown, arg: unknown): unknown => {
     if (typeof v === 'function') return (v as (...a: unknown[]) => unknown)(arg, arg, arg);

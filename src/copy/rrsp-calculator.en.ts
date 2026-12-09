@@ -42,8 +42,9 @@ export const en = {
   band: {
     title: { before: (a: A) => `Contribute by ${a.due}`, after: 'Open an RRSP when you’re ready' },
     body: {
-      /** The calculator can point to a TFSA instead (audit CRO-06): this mustn't contradict it. */
-      before: (a: A) => `Open an RRSP now so your transfer has time to land before ${a.due}. You can hold cash or invest inside it, and the deduction counts either way. If the calculator points you to a TFSA instead, there’s no deadline to meet.`,
+      /** The calculator can point to a TFSA instead (audit CRO-06): the band, built once for every answer, leads with
+       *  the visitor's own answer, so it never tells someone just advised to use a TFSA to open an RRSP. */
+      before: (a: A) => `Open the account the calculator points you to. For an RRSP, start now so your transfer has time to land before ${a.due}; a TFSA has no deadline. You can hold cash or invest inside either, and an RRSP deduction counts either way.`,
       next: (a: A) => `What you put in now is deducted on your ${a.next} return, or a later one if you choose. You can hold cash or invest inside it, and the deduction counts either way.`,
       later: 'You can hold cash or invest inside an RRSP, and the deduction counts either way.',
     },

@@ -1,4 +1,5 @@
-import { PROVINCES, PROVINCE_NAMES, type Province } from './tax/engine';
+import { PROVINCES, type Province } from './tax/engine';
+import { PROVINCE_NAMES_FR, provinceName } from './province-name';
 import { CURRENT_YEAR } from './tax/params';
 import { link, type Lang } from './i18n';
 import { formatter } from './i18n/format';
@@ -115,13 +116,8 @@ export const WEALTHSIMPLE_FAQ: { q: string; a: string }[] = REFERRAL_EN.faq;
 /** English slug of each province page. Written once, in src/lib/i18n/routes.ts. */
 export const PROVINCE_SLUGS: Record<Province, string> = PROVINCE_SLUGS_EN;
 
-/** Province and territory names in French (the names the Government of Canada and Quebec use). */
-export const PROVINCE_NAMES_FR: Record<Province, string> = {
-  AB: 'Alberta', BC: 'Colombie-Britannique', MB: 'Manitoba', NB: 'Nouveau-Brunswick', NL: 'Terre-Neuve-et-Labrador',
-  NS: 'Nouvelle-Écosse', NT: 'Territoires du Nord-Ouest', NU: 'Nunavut', ON: 'Ontario', PE: 'Île-du-Prince-Édouard',
-  QC: 'Québec', SK: 'Saskatchewan', YT: 'Yukon',
-};
-export const provinceName = (lang: Lang, code: Province) => (lang === 'fr' ? PROVINCE_NAMES_FR : PROVINCE_NAMES)[code];
+/** Province and territory names in each language: src/lib/province-name.ts. */
+export { PROVINCE_NAMES_FR, provinceName };
 
 /** Every province and territory page, named and linked in a language. */
 export const provinceLinks = (lang: Lang) => PROVINCES.map((code) => ({ code, name: provinceName(lang, code), href: link(lang, `/${PROVINCE_SLUGS[code]}/`) })).sort((a, b) => (lang === 'fr' ? a.name.localeCompare(b.name, 'fr-CA') : 0));

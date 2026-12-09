@@ -10,7 +10,7 @@ import { resultShown } from './funnel';
 import { wirePeek } from './peek';
 import { pageLang, pickLang } from '../lib/i18n';
 import { formatter } from '../lib/i18n/format';
-import { provinceName } from '../lib/site';
+import { provinceName } from '../lib/province-name';
 import { en, type CalcContext } from '../copy/savings-calculator.en';
 import { fr } from '../copy/savings-calculator.fr';
 
@@ -307,8 +307,11 @@ export function initSavingsCalculator(root: HTMLElement) {
       const bracket = statutoryRates(year, province, before.taxableIncome, qcDed).combined;
       const lad = root.querySelector<HTMLElement>('[data-out="ladNote"]')!;
       const gap = mBefore - bracket;
-      lad.hidden = inc + oth <= 0 || Math.abs(gap) <= 0.015;
-      lad.textContent = gap > 0 ? s.ladderNote.above(fmtPct(bracket), fmtPct(mBefore), province === 'ON') : s.ladderNote.below(fmtPct(bracket), fmtPct(mBefore));
+      const rates = Math.abs(gap) <= 0.015 ? '' : gap > 0 ? s.ladderNote.above(fmtPct(bracket), fmtPct(mBefore), province === 'ON') : s.ladderNote.below(fmtPct(bracket), fmtPct(mBefore));
+      // In Quebec the chart's thresholds sit above the published ones, by the deduction for workers (S2-T06)
+      const quebec = qcDed > 0 ? s.ladderNote.quebec : '';
+      lad.hidden = inc + oth <= 0 || !(rates || quebec);
+      lad.textContent = [rates, quebec].filter(Boolean).join(' ');
     }
     // A province page with nothing contributed: what an example RRSP deposit would do at this income.
     // $5,000 from $50,000 of pay, $2,000 from $20,000, none below that; never more than a limit the visitor gave.

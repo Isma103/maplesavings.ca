@@ -2,7 +2,7 @@
 // Also /fr/methodologie/ (src/pages/fr/methodologie.astro renders this file): the language comes from the URL.
 // The words are in src/copy/methodology.en.ts and methodology.fr.ts; every figure is computed here, once.
 import Article from '../layouts/Article.astro';
-import { PARAMS, RATES_CHECKED_ON, YEARS } from '../lib/tax/params';
+import { PARAMS, QUEBEC_WORKER_RATE, RATES_CHECKED_ON, YEARS } from '../lib/tax/params';
 import { SITE, langOf, pickLang, formatter, provinceName } from '../lib/chrome';
 import { en } from '../copy/methodology.en';
 import { fr } from '../copy/methodology.fr';
@@ -21,6 +21,9 @@ const pei = p.peiLowIncome ?? { base: 0, threshold: 0, rate: 0 };
 // s. 4.1(2): $47,000 and $100,000 "for the 2024 taxation year and each subsequent taxation year", not indexed
 // (s. 4.1(3) indexes 2017 to 2023 only). CRA's 2026 rates page shows indexed figures; re-check both each tax year.
 const mb = BRACKETS[year].MB.brackets;
+// Nova Scotia's 2024 basic personal amount (TD1NS 2024): the supplement is whole up to `nsFrom` and gone at the threshold
+const nsYear = 2024;
+const ns = PARAMS[nsYear].nsBpa!;
 const x = {
   year, firstYear: YEARS[0], ratesChecked: F.longDate(RATES_CHECKED_ON),
   cppFrom: F.money(p.cpp.exemption), cppTo: F.money(p.cpp.ympe), cppRate: F.pct(p.cpp.rate, 2), qppRate: F.pct(p.qpp.rate, 2),
@@ -31,13 +34,15 @@ const x = {
   employmentAmount: F.money(p.federal.canadaEmploymentAmount), abatement: F.pct(p.federal.quebecAbatement),
   step: F.money(100),
   surtaxLow: F.pct(0.2), surtaxLowOver: F.money(p.ontario.surtax[0]), surtaxHigh: F.pct(0.36), surtaxHighOver: F.money(p.ontario.surtax[1]),
-  workerMax: F.money(p.quebecWorkerDeductionMax), bcMax: F.money(p.bcReduction.max), mbFrom: F.money(200000), mbTo: F.money(400000),
+  workerRate: F.pct(QUEBEC_WORKER_RATE), workerMax: F.money(p.quebecWorkerDeductionMax),
+  nsYear, nsBase: F.money(ns.base), nsSupplement: F.money(ns.supplement), nsRate: F.pct(ns.rate), nsFrom: F.money(ns.threshold - ns.supplement / ns.rate), nsTo: F.money(ns.threshold), bcMax: F.money(p.bcReduction.max), mbFrom: F.money(200000), mbTo: F.money(400000),
   mbLow: F.money(mb[1][0]), mbHigh: F.money(mb[2][0]), mbSince: 2024,
   peiAge: 19, peiBase: F.money(pei.base), peiSenior: F.money(250), seniorAge: 65, peiRate: F.pct(pei.rate), peiOver: F.money(pei.threshold),
   qcTuition: F.pct(0.08), abDonation: F.pct(0.6), donationBand: F.money(200), giftsCap: F.pct(0.75),
   yearEnd: F.monthDay(`${year}-12-31`),
   testLow: F.money(40000), testHigh: F.money(75000), onTop: F.pct(0.5353, 2),
   ON: provinceName(lang, 'ON'), QC: provinceName(lang, 'QC'), BC: provinceName(lang, 'BC'), MB: provinceName(lang, 'MB'), YT: provinceName(lang, 'YT'), PE: provinceName(lang, 'PE'),
+  NS: provinceName(lang, 'NS'), NL: provinceName(lang, 'NL'), NB: provinceName(lang, 'NB'),
   email: SITE.contactEmail,
 };
 ---

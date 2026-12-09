@@ -10,9 +10,8 @@ import CtaBand from '../components/CtaBand.astro';
 import { deductionSavings } from '../lib/tax/engine';
 import { CURRENT_YEAR, DEADLINES, PARAMS } from '../lib/tax/params';
 import { dayAfter } from '../lib/dated';
-import { faqText } from '../lib/faq-text';
 // The words come by dynamic import: a static one would move this page's CSS (src/lib/chrome.ts).
-const { langOf, link, pickLang, formatter } = await import('../lib/chrome');
+const { langOf, link, pickLang, formatter, faqLd } = await import('../lib/chrome');
 const { en } = await import('../copy/fhsa-calculator.en');
 const { fr } = await import('../copy/fhsa-calculator.fr');
 const lang = langOf(Astro.url.pathname);
@@ -49,7 +48,8 @@ const bandBody = [
 ];
 const basics = t.basics(a);
 const faq = t.faq(a);
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: faqText(f.a) } })) };
+// One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
+const faqSchema = faqLd(faq, lang);
 const APP_DESC = t.description(a);
 const crumbs = calcCrumbs(t.name, lang);
 ---

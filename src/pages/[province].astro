@@ -7,7 +7,7 @@ import CtaBand from '../components/CtaBand.astro';
 import { PROVINCES, type Province } from '../lib/tax/engine';
 // Also /fr/<slug>/ (src/pages/fr/[province].astro renders this file with the province's code): the language
 // comes from the URL. What the page says, figures and words, comes from provinceView (src/lib/provinces.ts).
-import { PROVINCE_SLUGS, langOf, HTML_LANG } from '../lib/chrome';
+import { PROVINCE_SLUGS, langOf, faqLd } from '../lib/chrome';
 import { provinceView } from '../lib/provinces';
 import { PROVINCE_PAGES_UPDATED } from '../lib/updated';
 
@@ -18,7 +18,8 @@ const { code } = Astro.props as { code: Province };
 const lang = langOf(Astro.url.pathname);
 const v = provinceView(lang, code);
 // A French page's questions say their language too; the English markup is left exactly as it was.
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', ...(lang === 'fr' ? { inLanguage: HTML_LANG.fr } : {}), mainEntity: v.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+// One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
+const faqSchema = faqLd(v.faq, lang);
 // The line break and indent around the line under the headline are what Astro kept when the English words
 // were written straight into the template; keeping them keeps the English markup as it was.
 const lede = '\n    ' + v.lede + '\n  ';

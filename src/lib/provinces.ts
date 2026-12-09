@@ -4,7 +4,7 @@
 // No figure is typed into the copy: every rate, threshold and amount the pages state is read here.
 import { calculateTax, deductionSavings, marginalRate, statutoryRates, PROVINCES, type Province } from './tax/engine';
 import { BRACKETS } from './tax/brackets';
-import { PARAMS, ONTARIO_LIFT, YEARS, type Year } from './tax/params';
+import { PARAMS, ONTARIO_LIFT, QUEBEC_WORKER_RATE, YEARS, type Year } from './tax/params';
 import { link, type Lang } from './i18n';
 import { formatter } from './i18n/format';
 import { provinceName, provinceLinks } from './site';
@@ -96,8 +96,9 @@ const ENGINE = {
   ontarioSurtaxRates: [0.2, 0.36] as const,
   /** ontarioHealthPremium(): its top step. */
   ontarioHealthPremiumMax: 900,
-  /** calculateTax(): Quebec's deduction for workers, as a share of employment income (capped by PARAMS). */
-  quebecWorkerRate: 0.06,
+  /** calculateTax(): Quebec's deduction for workers, as a share of employment and net self-employment income
+   *  (capped by PARAMS): the engine's own constant. */
+  quebecWorkerRate: QUEBEC_WORKER_RATE,
 };
 
 /** What a province's notes state, from the engine's data. */

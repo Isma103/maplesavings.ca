@@ -3,7 +3,7 @@
 // (tests/plan-view.test.ts): every sum on screen has to add up to the dollar.
 // The words are in src/copy/plan-view.en.ts and .fr.ts; this file decides which ones apply and
 // writes the figures in the page's language (formatter(lang)). English is the default.
-import { buildPlan, projectSavings, roomRule, rrspNewRoom, GROWTH_RATES, LAST_ROOM_YEAR, type Cadence, type Goal, type Plan, type PlanInput, type Projection } from './plan';
+import { buildPlan, projectSavings, roomRule, rrspNewRoom, GROWTH_RATES, LAST_ROOM_YEAR, RRSP_FIRST_RATE, type Cadence, type Goal, type Plan, type PlanInput, type Projection } from './plan';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from './tax/params';
 import { combinedBrackets } from './tax/engine';
 import { TFSA_FIRST_YEAR, TFSA_LIMITS } from './tfsa';
@@ -98,9 +98,8 @@ const AGE_19: readonly string[] = ['BC', 'NB', 'NL', 'NS', 'NT', 'NU', 'YT'];
  *  withdraw, the share of earned income that becomes RRSP room, and the tax on a TFSA excess, per month (CRA). */
 const HBP_MAX = 60000;
 const RRSP_RATE = 0.18;
-/** The combined (federal + provincial) bracket rate from which the plan puts an RRSP before a TFSA for a
- *  retirement saver (plan.ts: `bracket < 0.25 ? 'compare' : 'rrsp'`). The home page's FAQ quotes it. */
-export const RRSP_FIRST_RATE = 0.25;
+/** plan.ts's rule, re-exported for the home page's FAQ. */
+export { RRSP_FIRST_RATE };
 /** The taxable income from which a province's combined bracket rate reaches RRSP_FIRST_RATE (0: from the first dollar). */
 export function rrspFirstFrom(year: Parameters<typeof combinedBrackets>[0], province: Parameters<typeof combinedBrackets>[1]): number {
   return combinedBrackets(year, province).find((b) => b.combined >= RRSP_FIRST_RATE - 1e-9)?.lower ?? Infinity;

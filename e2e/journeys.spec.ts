@@ -740,7 +740,9 @@ test('the growth calculator can open on "how much to put in" from a link, with t
   await expect(page.locator('[data-o="value"]')).toHaveText('$246');
   await expect(page.locator('[data-fold="goal"]')).toHaveAttribute('open', '');
   await expect(page.locator('[data-mode="contributeamount"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-fold="more"]')).toHaveAttribute('open', ''); // yearly compounding is set, and shown
+  // Yearly compounding is the calculator's own default now (S2-T04): nothing in "More options" changed, so it stays closed
+  await expect(page.locator('[data-fold="more"]')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#i-comp')).toHaveValue('annually');
   await expect(page.locator('[data-example]')).toBeHidden();
   await page.locator('[data-mode="endamount"]').click();
   await expect(page.locator('[data-o="label"]')).toHaveText('Balance after 20 years');

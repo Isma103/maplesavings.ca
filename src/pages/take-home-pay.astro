@@ -10,7 +10,7 @@ import NextStep from '../components/NextStep.astro';
 import { PROVINCES, calculateTax } from '../lib/tax/engine';
 import { PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
 // With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
-const [{ langOf, link, pickLang, formatter, provinceName }, { en }, { fr }, { BRACKETS }] = await Promise.all([
+const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en }, { fr }, { BRACKETS }] = await Promise.all([
   import('../lib/chrome'), import('../copy/take-home-pay.en'), import('../copy/take-home-pay.fr'), import('../lib/tax/brackets'),
 ]);
 const lang = langOf(Astro.url.pathname);
@@ -41,7 +41,8 @@ const x = {
   },
 };
 const faq = t.faq(x);
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+// One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
+const faqSchema = faqLd(faq, lang);
 const APP_DESC = t.description(YEAR);
 const zero = F.money(0);
 ---

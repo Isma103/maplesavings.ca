@@ -22,6 +22,7 @@ const SRC = {
   t4032on: 'https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/retenues-paie/t4032-tables-retenues-paie/t4032on-jan.html',
   lift: 'https://www.ontario.ca/fr/page/credit-dimpot-pour-les-travailleurs-faible-revenu',
   t4032bc: 'https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/retenues-paie/t4032-tables-retenues-paie/t4032bc-jan.html',
+  td1ns2024: 'https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/td1ns/td1ns-24f.pdf',
   workers: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/comment-remplir-votre-declaration-de-revenus/aide-par-ligne/201-a-260-revenu-net/ligne-201/',
   limits: 'https://www.canada.ca/fr/agence-revenu/services/impot/administrateurs-regimes-enregistres/fesp/plafonds-cd-reer-rpdb-celi-mgap.html',
 };
@@ -40,7 +41,7 @@ export const fr: Copy = {
       `<strong>Montants personnels de base et montants des crédits fédéraux :</strong> ${a(SRC.td1, `formulaires TD1 de l’ARC pour ${x.year}`)} (Déclaration des crédits d’impôt personnels) et ${a(SRC.t4032, 'tables des retenues sur la paie de l’ARC (T4032)')}.`,
       `<strong>RPC, RPC2 et assurance-emploi :</strong> pages de l’ARC sur les ${a(SRC.cpp, 'taux de cotisation au RPC')} et les ${a(SRC.ei, 'taux de cotisation à l’assurance-emploi')}. <strong>RRQ et RQAP :</strong> pages de Revenu Québec sur la ${a(SRC.qpp, 'cotisation du salarié au RRQ')} et la ${a(SRC.qpip, 'cotisation du salarié au RQAP')}.`,
       `<strong>Surtaxe, contribution-santé et réduction d’impôt de l’Ontario :</strong> ${a(SRC.t4032on, `T4032ON de l’ARC, janvier ${x.year}`)}. <strong>Crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu (CIPFR) :</strong> page du gouvernement de l’Ontario sur le ${a(SRC.lift, 'crédit d’impôt pour les travailleurs à faible revenu')}.`,
-      `<strong>Réduction d’impôt de la Colombie-Britannique :</strong> ${a(SRC.t4032bc, `T4032BC de l’ARC, janvier ${x.year}`)}. <strong>Déduction pour travailleur (Québec) :</strong> Revenu Québec, ${a(SRC.workers, 'ligne 201 de la déclaration du Québec')}.`,
+      `<strong>Réduction d’impôt de la Colombie-Britannique :</strong> ${a(SRC.t4032bc, `T4032BC de l’ARC, janvier ${x.year}`)}. <strong>Déduction pour travailleur (Québec) :</strong> Revenu Québec, ${a(SRC.workers, 'ligne 201 de la déclaration du Québec')}. <strong>Montant personnel de base de la ${x.NS} pour ${x.nsYear} :</strong> ${a(SRC.td1ns2024, `formulaire TD1NS de l’ARC pour ${x.nsYear}`)}.`,
       `<strong>Plafonds du REER et du CELI :</strong> page de l’ARC ${a(SRC.limits, '« Plafonds des CD, des PD, des REER, des RPDB, des RVDAA, des CELI, MGAP et le MSGAP »')}.`,
     ],
   },
@@ -58,9 +59,10 @@ export const fr: Copy = {
     h: 'Règles propres aux provinces qui sont incluses',
     items: (x: X) => [
       `<strong>${x.ON} :</strong> surtaxe (${x.surtaxLow} de l’impôt de base de l’Ontario au-delà de ${x.surtaxLowOver}, et ${x.surtaxHigh} au-delà de ${x.surtaxHighOver}), contribution-santé de l’Ontario, réduction d’impôt de l’Ontario, crédit CIPFR (personne seule).`,
-      `<strong>${x.QC} :</strong> abattement du Québec remboursable de ${x.abatement} (impôt fédéral), RRQ et RQAP, déduction pour travailleur (jusqu’à ${x.workerMax}), aucun crédit provincial pour le RRQ, l’assurance-emploi ou le RQAP.`,
+      `<strong>${x.QC} :</strong> abattement du Québec remboursable de ${x.abatement} (impôt fédéral), RRQ et RQAP, déduction pour travailleur (${x.workerRate} des revenus d’emploi et des revenus nets de travail autonome, jusqu’à ${x.workerMax}), aucun crédit provincial pour le RRQ, l’assurance-emploi ou le RQAP.`,
       `<strong>${x.BC} :</strong> réduction d’impôt de la Colombie-Britannique (jusqu’à ${x.bcMax}).`,
       `<strong>${x.MB} :</strong> réduction graduelle du montant personnel de base de ${x.mbFrom} à ${x.mbTo}.`,
+      `<strong>${x.NS} :</strong> pour ${x.nsYear}, un montant personnel de base de ${x.nsBase}, plus un supplément d’au plus ${x.nsSupplement} qui diminue de ${x.nsRate} du revenu imposable au-delà de ${x.nsFrom} et disparaît à ${x.nsTo}.`,
       `<strong>${x.YT} :</strong> réduction graduelle du montant personnel de base calquée sur la réduction fédérale, et montant canadien pour emploi.`,
       `<strong>${x.PE} :</strong> réduction d’impôt pour les personnes à faible revenu, pour une personne seule de ${x.peiAge} ans ou plus (${x.peiBase}, plus ${x.peiSenior} à ${x.seniorAge} ans ou plus, moins ${x.peiRate} du revenu net au-delà de ${x.peiOver}).`,
       '<strong>Ordre des crédits :</strong> nous suivons l’ordre des formulaires provinciaux 428, soit les crédits non remboursables (y compris les dons), puis la surtaxe de l’Ontario, puis le crédit d’impôt pour dividendes, puis les réductions pour faible revenu, puis la contribution-santé de l’Ontario, qu’aucun crédit ne peut réduire.',
@@ -70,7 +72,7 @@ export const fr: Copy = {
     h: 'Ce que les estimations laissent de côté',
     items: (x: X) => [
       'Les crédits pour époux ou conjoint de fait, pour personne à charge, pour aidant naturel et les autres crédits familiaux ; le crédit pour la TPS/TVH, l’allocation canadienne pour enfants, l’allocation canadienne pour les travailleurs et les autres prestations ; le remboursement des prestations de la Sécurité de la vieillesse ou de l’assurance-emploi à revenu élevé.',
-      'Les réductions pour faible revenu des provinces autres que l’Ontario, la Colombie-Britannique et l’Île-du-Prince-Édouard, et la plupart des crédits propres aux provinces.',
+      `Les réductions pour faible revenu des provinces autres que l’Ontario, la Colombie-Britannique et l’Île-du-Prince-Édouard (à ${x.NL}, en ${x.NS} et au ${x.NB}, les calculateurs le signalent quand votre revenu est assez bas pour qu’elles s’appliquent), et la plupart des crédits propres aux provinces.`,
       'Votre maximum déductible au titre des REER. Les nouveaux droits de cotisation viennent du revenu gagné de l’année précédente : nous ne pouvons donc pas les calculer à partir de votre salaire de cette année. Entrez le maximum indiqué sur votre avis de cotisation pour plafonner la déduction ; sinon, les économies liées au REER supposent que vous avez assez de droits de cotisation.',
       `Dans l’estimateur de remboursement d’impôt : les crédits provinciaux en raison de l’âge, pour revenu de pension, pour personnes handicapées et pour frais médicaux sont estimés avec les montants fédéraux ; les crédits pour frais de scolarité sont le crédit fédéral et le crédit de ${x.qcTuition} du Québec (les crédits pour frais de scolarité des autres provinces et les reports ne sont pas modélisés) ; les crédits pour dons utilisent les taux propres à chaque gouvernement, fédéral, provincial ou territorial, dont le taux de ${x.abDonation} de l’Alberta sur les premiers ${x.donationBand} et les taux plus élevés du fédéral, de la Colombie-Britannique et du Québec sur le revenu imposé au palier le plus élevé (la tranche du Québec utilise le revenu imposable fédéral, une approximation), et les dons sont plafonnés à ${x.giftsCap} du revenu net ; les dividendes autres que des dividendes déterminés, les crédits pour impôt étranger, l’impôt minimum de remplacement et les cotisations au RQAP sur le revenu de travail autonome au Québec ne sont pas modélisés.`,
       `Tout suppose une seule personne, qui produit sa déclaration seule et réside dans une seule province le ${x.yearEnd}.`,

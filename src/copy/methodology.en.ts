@@ -37,7 +37,17 @@ export interface MethodologyArgs {
   surtaxLowOver: string;
   surtaxHigh: string;
   surtaxHighOver: string;
+  /** Quebec's deduction for workers: its rate (of employment and net self-employment income) and maximum. */
+  workerRate: string;
   workerMax: string;
+  /** Nova Scotia's basic personal amount for nsYear: the base, a supplement that shrinks by nsRate of taxable income
+   *  from nsFrom and is gone at nsTo (PARAMS[2024].nsBpa, TD1NS 2024). */
+  nsYear: number;
+  nsBase: string;
+  nsSupplement: string;
+  nsRate: string;
+  nsFrom: string;
+  nsTo: string;
   bcMax: string;
   mbFrom: string;
   mbTo: string;
@@ -70,6 +80,9 @@ export interface MethodologyArgs {
   MB: string;
   YT: string;
   PE: string;
+  NS: string;
+  NL: string;
+  NB: string;
   /** The contact address. */
   email: string;
 }
@@ -89,6 +102,7 @@ const SRC = {
   t4032on: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan.html',
   lift: 'https://www.ontario.ca/page/low-income-workers-tax-credit',
   t4032bc: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032bc-jan.html',
+  td1ns2024: 'https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/td1ns/td1ns-24e.pdf',
   workers: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/201-to-260-net-income/line-201/',
   limits: 'https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html',
 };
@@ -107,7 +121,7 @@ export const en = {
       `<strong>Basic personal amounts and federal credit amounts:</strong> the CRA’s ${a(SRC.td1, `TD1 forms for ${x.year}`)} and its ${a(SRC.t4032, 'payroll deductions tables (T4032)')}.`,
       `<strong>CPP, CPP2 and EI:</strong> the CRA’s pages on ${a(SRC.cpp, 'CPP contribution rates')} and ${a(SRC.ei, 'EI premium rates')}. <strong>QPP and QPIP:</strong> Revenu Québec’s pages on the ${a(SRC.qpp, 'employee QPP contribution')} and the ${a(SRC.qpip, 'employee QPIP premium')}.`,
       `<strong>Ontario surtax, health premium and tax reduction:</strong> the CRA’s ${a(SRC.t4032on, `T4032ON, January ${x.year}`)}. <strong>Ontario LIFT credit:</strong> Ontario’s page on the ${a(SRC.lift, 'low-income workers tax credit')}.`,
-      `<strong>BC tax reduction:</strong> the CRA’s ${a(SRC.t4032bc, `T4032BC, January ${x.year}`)}. <strong>Quebec deduction for workers:</strong> Revenu Québec, ${a(SRC.workers, 'line 201 of the Quebec return')}.`,
+      `<strong>BC tax reduction:</strong> the CRA’s ${a(SRC.t4032bc, `T4032BC, January ${x.year}`)}. <strong>Quebec deduction for workers:</strong> Revenu Québec, ${a(SRC.workers, 'line 201 of the Quebec return')}. <strong>${x.NS}’s ${x.nsYear} basic personal amount:</strong> the CRA’s ${a(SRC.td1ns2024, `TD1NS for ${x.nsYear}`)}.`,
       `<strong>RRSP and TFSA limits:</strong> the CRA’s ${a(SRC.limits, '“MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE”')}.`,
     ],
   },
@@ -125,9 +139,10 @@ export const en = {
     h: 'Province-specific rules included',
     items: (x: X) => [
       `<strong>${x.ON}:</strong> surtax (${x.surtaxLow} over ${x.surtaxLowOver} and ${x.surtaxHigh} over ${x.surtaxHighOver} of basic Ontario tax), Ontario Health Premium, Ontario tax reduction, LIFT credit (single filer).`,
-      `<strong>${x.QC}:</strong> ${x.abatement} federal abatement, QPP and QPIP, deduction for workers (up to ${x.workerMax}), no provincial credits for QPP, EI or QPIP.`,
+      `<strong>${x.QC}:</strong> ${x.abatement} federal abatement, QPP and QPIP, deduction for workers (${x.workerRate} of employment and net self-employment income, up to ${x.workerMax}), no provincial credits for QPP, EI or QPIP.`,
       `<strong>${x.BC}:</strong> BC tax reduction (up to ${x.bcMax}).`,
       `<strong>${x.MB}:</strong> basic personal amount phase-out from ${x.mbFrom} to ${x.mbTo}.`,
+      `<strong>${x.NS}:</strong> for ${x.nsYear}, a basic personal amount of ${x.nsBase} plus up to ${x.nsSupplement} more, which shrinks by ${x.nsRate} of taxable income over ${x.nsFrom} and is gone at ${x.nsTo}.`,
       `<strong>${x.YT}:</strong> basic personal amount phase-out matching the federal one, and the Canada employment amount.`,
       `<strong>${x.PE}:</strong> low-income tax reduction for a single filer aged ${x.peiAge} or older (${x.peiBase}, plus ${x.peiSenior} at ${x.seniorAge} or older, less ${x.peiRate} of net income over ${x.peiOver}).`,
       '<strong>Order of credits:</strong> we follow the provincial 428 forms: non-refundable credits (including donations), then the Ontario surtax, then the dividend tax credit, then low-income reductions, then the Ontario Health Premium, which no credit can reduce.',
@@ -137,7 +152,7 @@ export const en = {
     h: 'What the estimates leave out',
     items: (x: X) => [
       'Spousal, dependant, caregiver and other family credits; the GST/HST credit, Canada Child Benefit, Canada workers benefit and other benefits; the repayment of Old Age Security or EI benefits at higher incomes.',
-      'Low-income reductions in provinces other than Ontario, BC and PEI, and most provincial-only credits.',
+      `Low-income reductions in provinces other than Ontario, BC and PEI (in ${x.NL}, ${x.NS} and ${x.NB}, the calculators say so when your income is low enough for one to apply), and most provincial-only credits.`,
       'Your RRSP deduction limit. New room comes from last year’s earned income, so we can’t work it out from this year’s salary. Enter the limit from your Notice of Assessment to cap the deduction; otherwise RRSP savings assume you have enough room.',
       `In the refund estimator: provincial age, pension, disability and medical credits are approximated with the federal amounts; tuition credits are federal plus Quebec’s ${x.qcTuition} credit (other provinces’ tuition credits and carry-forwards are not modelled); donation credits use each jurisdiction’s own rates, including Alberta’s ${x.abDonation} on the first ${x.donationBand} and the higher federal, BC and Quebec rates on income in the top bracket (Quebec’s band uses federal taxable income, an approximation), with gifts capped at ${x.giftsCap} of net income; non-eligible dividends, foreign tax credits, the alternative minimum tax and QPIP premiums on self-employment income in Quebec are not modelled.`,
       `Everything assumes one person filing alone, resident in one province on ${x.yearEnd}.`,

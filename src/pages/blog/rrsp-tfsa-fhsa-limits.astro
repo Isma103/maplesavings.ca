@@ -16,6 +16,8 @@ import { fr } from '../../copy/limits.fr';
 import GuideSources from '../../components/GuideSources.astro';
 import { GUIDE_SOURCES } from '../../copy/guide-sources';
 
+// The plan's rule for when an RRSP comes before a TFSA (src/lib/plan.ts); a dynamic import keeps the CSS order
+const { RRSP_FIRST_RATE } = await import('../../lib/plan');
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
 const F = formatter(lang);
@@ -49,7 +51,7 @@ const x = {
   rate: F.pct(RULES.rate), step: money(RULES.tfsaStep), penalty: F.pct(RULES.penalty),
   fhsaDue: F.longDate(D.fhsa.date), rrspDue: F.longDate(D.rrsp.date), jan1: F.monthDay(`${N}-01-01`), jan1Y: F.longDate(`${Y}-01-01`), jan1N: F.longDate(`${N}-01-01`),
   cra: GUIDE_SOURCES[lang].login.href,
-  rrspFrom: money(Math.round(BRACKETS[Y].federal.brackets[1][0] / 500) * 500),
+  rrspFrom: money(Math.round(BRACKETS[Y].federal.brackets[1][0] / 500) * 500), rrspRate: F.pct(RRSP_FIRST_RATE),
 };
 
 const rrspNow: DatedText[] = [

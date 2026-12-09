@@ -6,7 +6,7 @@ import Planner from '../components/Planner.astro';
 import AccountCompare from '../components/AccountCompare.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { provinceLinks, calculators, langOf, link, formatter, REFERRAL } from '../lib/chrome';
+import { provinceLinks, calculators, langOf, link, formatter, REFERRAL, faqLd } from '../lib/chrome';
 import { deductionSavings, type Province } from '../lib/tax/engine';
 import { DEADLINES, PARAMS, CURRENT_YEAR } from '../lib/tax/params';
 import { dayAfter, localDay, pick, shortDay } from '../lib/dated';
@@ -56,7 +56,8 @@ const faq = t.faq({
   // The plan's own rule (RRSP first from a 25% combined bracket rate) and where Ontario reaches it, to the nearest $500
   rrspRate: F.pct(RRSP_FIRST_RATE), rrspFrom: money(Math.round(rrspFirstFrom(CURRENT_YEAR, 'ON') / 500) * 500),
 });
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+// One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
+const faqSchema = faqLd(faq, lang);
 const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.appName, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', url: `https://maplesavings.ca${to('/')}`, ...(lang === 'fr' ? { inLanguage: 'fr-CA' } : {}), offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } };
 ---
 <Base

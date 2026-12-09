@@ -27,7 +27,7 @@ test('the French sentence card: the amount before its "$", and the first screen 
     const hills = (await page.locator('.hero .hills').boundingBox())!;
     expect(hills.y, 'the hills start well above the fold').toBeLessThan(viewport.height - 150);
   } else {
-    // A phone: the question and the sentence (the answer is the known gap below)
+    // A phone: the question and the sentence (the answer's figure has its own test below)
     for (const s of ['h1', '#s-goal']) expect(await bottom(s), `${s} on the first screen`).toBeLessThanOrEqual(viewport.height);
   }
 });
@@ -102,7 +102,7 @@ test('the French plan loads without a jump, then answers every control', async (
   await expect(page.locator('#s-amount')).toHaveValue(/^2[  ]400$/);
   await page.locator('[data-horizons] button').first().click();
   await expect(page.locator('[data-horizons] button').first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-horizons] button').first()).toHaveText(/^\d+ ans$/);
+  await expect(page.locator('[data-horizons] button').first()).toHaveText(/^\d+[  ]ans$/);
   // A room of 0 moves the plan, and says so in French where it was typed
   await say(page, '#r-fhsa', '0');
   await expect(page.locator('[data-s="roomSwitch"]')).toContainText('Votre plan change : il commence maintenant par un CELI');

@@ -56,8 +56,8 @@ const MB = BRACKETS[2026].MB.brackets;
 const METHOD_KEYS: (keyof MethodologyArgs)[] = [
   'year', 'firstYear', 'ratesChecked', 'cppFrom', 'cppTo', 'cppRate', 'qppRate', 'cpp2Rate', 'cpp2To', 'eiRate', 'eiMax', 'eiQuebecRate',
   'qpipRate', 'qpipMax', 'bpaMax', 'bpaMin', 'bpaFrom', 'bpaTo', 'employmentAmount', 'abatement', 'step', 'surtaxLow', 'surtaxLowOver',
-  'surtaxHigh', 'surtaxHighOver', 'workerMax', 'bcMax', 'mbFrom', 'mbTo', 'mbLow', 'mbHigh', 'mbSince', 'peiAge', 'peiBase', 'peiSenior', 'seniorAge', 'peiRate', 'peiOver',
-  'qcTuition', 'abDonation', 'donationBand', 'giftsCap', 'yearEnd', 'testLow', 'testHigh', 'onTop', 'ON', 'QC', 'BC', 'MB', 'YT', 'PE', 'email',
+  'surtaxHigh', 'surtaxHighOver', 'workerRate', 'workerMax', 'nsYear', 'nsBase', 'nsSupplement', 'nsRate', 'nsFrom', 'nsTo', 'bcMax', 'mbFrom', 'mbTo', 'mbLow', 'mbHigh', 'mbSince', 'peiAge', 'peiBase', 'peiSenior', 'seniorAge', 'peiRate', 'peiOver',
+  'qcTuition', 'abDonation', 'donationBand', 'giftsCap', 'yearEnd', 'testLow', 'testHigh', 'onTop', 'ON', 'QC', 'BC', 'MB', 'YT', 'PE', 'NS', 'NL', 'NB', 'email',
 ];
 
 /** The French copy as a reader sees it, with real figures. */
@@ -68,10 +68,11 @@ function frenchMethodX(): MethodologyArgs {
     qppRate: F.pct(0.063, 2), cpp2Rate: F.pct(0.04), cpp2To: F.money(85000), eiRate: F.pct(0.0163, 2), eiMax: F.money(68900), eiQuebecRate: F.pct(0.013, 2),
     qpipRate: F.pct(0.0043, 3), qpipMax: F.money(103000), bpaMax: F.money(16452), bpaMin: F.money(14829), bpaFrom: F.money(181440), bpaTo: F.money(258482),
     employmentAmount: F.money(1501), abatement: F.pct(0.165), step: F.money(100), surtaxLow: F.pct(0.2), surtaxLowOver: F.money(5818), surtaxHigh: F.pct(0.36),
-    surtaxHighOver: F.money(7446), workerMax: F.money(1450), bcMax: F.money(690), mbFrom: F.money(200000), mbTo: F.money(400000), mbLow: F.money(MB[1][0]), mbHigh: F.money(MB[2][0]), mbSince: 2024, peiAge: 19, peiBase: F.money(350),
+    surtaxHighOver: F.money(7446), workerRate: F.pct(0.06), workerMax: F.money(1450),
+    nsYear: 2024, nsBase: F.money(8481), nsSupplement: F.money(3000), nsRate: F.pct(0.06), nsFrom: F.money(25000), nsTo: F.money(75000), bcMax: F.money(690), mbFrom: F.money(200000), mbTo: F.money(400000), mbLow: F.money(MB[1][0]), mbHigh: F.money(MB[2][0]), mbSince: 2024, peiAge: 19, peiBase: F.money(350),
     peiSenior: F.money(250), seniorAge: 65, peiRate: F.pct(0.05), peiOver: F.money(23000), qcTuition: F.pct(0.08), abDonation: F.pct(0.6), donationBand: F.money(200),
     giftsCap: F.pct(0.75), yearEnd: F.monthDay('2026-12-31'), testLow: F.money(40000), testHigh: F.money(75000), onTop: F.pct(0.5353, 2),
-    ON: 'Ontario', QC: 'Québec', BC: 'Colombie-Britannique', MB: 'Manitoba', YT: 'Yukon', PE: 'Île-du-Prince-Édouard', email: EMAIL,
+    ON: 'Ontario', QC: 'Québec', BC: 'Colombie-Britannique', MB: 'Manitoba', YT: 'Yukon', PE: 'Île-du-Prince-Édouard', NS: 'Nouvelle-Écosse', NL: 'Terre-Neuve-et-Labrador', NB: 'Nouveau-Brunswick', email: EMAIL,
   };
 }
 
@@ -233,12 +234,12 @@ describe('what the pages say, in both languages', () => {
       expect(href(f[i]).length, f[i]).toBe(href(item).length);
       for (const h of href(item)) {
         expect(h, h).toMatch(official);
-        expect(h, h).not.toMatch(/\/fr\//);
+        expect(h, h).not.toMatch(/\/fr\/|f\.pdf$/);
       }
       for (const h of href(f[i])) {
         expect(h, h).toMatch(official);
-        // The Manitoba Act is one bilingual document; every other source has a French page
-        if (!h.startsWith('https://web2.gov.mb.ca/')) expect(h, h).toMatch(/\.ca\/fr\//);
+        // The Manitoba Act is one bilingual document; every other source has a French page (a CRA form: its "f" PDF)
+        if (!h.startsWith('https://web2.gov.mb.ca/')) expect(h, h).toMatch(/\.ca\/fr\/|\/cra-arc\/formspubs\/.+f\.pdf$/);
       }
     });
     // Manitoba: the exception is said, with the engine's thresholds (no figure typed into the copy)

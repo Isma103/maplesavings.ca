@@ -95,7 +95,8 @@ export const en = {
   },
   cta: {
     title: 'Open the account, then contribute by the deadline',
-    body: 'The deduction only exists once the money is in a registered account.',
+    /** Says what "the account" is without the jargon "registered account" (audit F05). */
+    body: 'The deduction only counts once the money is in the account itself (an FHSA or RRSP), not in a regular savings account.',
     button: 'Open a Wealthsimple account',
     sameSaving: 'Any bank or investing app that offers these accounts follows the same tax rules.',
     howReferral: 'How the referral works',
@@ -161,6 +162,8 @@ export const en = {
       /** `ontario`: the province is Ontario (LIFT credit, health premium). */
       above: (bracket: string, marginal: string, ontario: boolean) => `Your bracket rate is ${bracket}, but your marginal rate is ${marginal}: at your income a lower taxable income also ${ontario ? 'gets you more of Ontario’s low-income tax credit (LIFT) or lowers the Ontario health premium' : 'gets you more of a credit that shrinks as income rises, or lowers a surtax or premium'}, so each dollar saves more than the bracket alone.`,
       below: (bracket: string, marginal: string) => `Your bracket rate is ${bracket}, but credits linked to your income bring your marginal rate to ${marginal}.`,
+      /** Quebec: the chart's Quebec thresholds are moved up by the deduction for workers (audit S2-T06). */
+      quebec: 'Quebec’s deduction for workers lowers your Quebec taxable income, so your rate changes later than the published bracket.',
     },
     /** A fold's summary when something inside it was changed: the parts, joined by " · ". */
     recap: {

@@ -19,7 +19,7 @@ export const fr: Copy = {
   band: {
     title: { before: (a) => `Cotisez au plus tard le ${a.due}`, after: 'Ouvrez un REER au moment qui vous convient' },
     body: {
-      before: (a) => `Ouvrez un REER dès maintenant pour que votre virement ait le temps d’arriver avant le ${a.due}. Vous pouvez y garder l’argent en espèces ou l’investir, et la déduction compte dans les deux cas. Si le calculateur vous oriente plutôt vers un CELI, il n’y a pas de date limite à respecter.`,
+      before: (a) => `Ouvrez le compte vers lequel le calculateur vous oriente. Pour un REER, commencez dès maintenant pour que votre virement ait le temps d’arriver avant le ${a.due} ; un CELI n’a pas de date limite. Vous pouvez garder l’argent en espèces ou l’investir dans l’un comme dans l’autre, et la déduction REER compte dans les deux cas.`,
       next: (a) => `Ce que vous versez maintenant se déduit dans votre déclaration de ${a.next}, ou d’une année suivante si vous le choisissez. Vous pouvez y garder l’argent en espèces ou l’investir, et la déduction compte dans les deux cas.`,
       later: 'Dans un REER, vous pouvez garder l’argent en espèces ou l’investir, et la déduction compte dans les deux cas.',
     },

@@ -289,6 +289,11 @@ for (const [path, { html, ids }] of pages) {
       for (const r of ['sponsored', 'noopener']) if (!rel.split(/\s+/).includes(r)) err(path, `referral link missing rel="${r}"`);
       continue;
     }
+    // The funnel and the visit log count a click on any rel="sponsored" link as a referral click (REFERRAL_LINK in src/lib/funnel.ts)
+    if (rel.split(/\s+/).includes('sponsored')) {
+      err(path, `rel="sponsored" on a link that is not the referral link: ${href}`);
+      continue;
+    }
     if (href === disclosurePath || href === SITE + disclosurePath) linksDisclosure = true;
     if (target === '_blank' && /^https?:\/\//i.test(href) && !rel.includes('noopener') && !rel.includes('noreferrer')) warn(path, `target=_blank without rel=noopener: ${href}`);
     if (/^http:\/\/(www\.)?maplesavings\.ca/i.test(href)) err(path, `insecure self link: ${href}`);

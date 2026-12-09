@@ -257,8 +257,10 @@ describe('the note that a province’s low-income tax reduction is left out', ()
     expect(nl.netIncome).toBe(24785);
     expect(nl.provincial.net).toBeGreaterThan(800);
     expect(lowIncomeLeftOut('NL', nl.netIncome, Math.round(nl.provincial.net))).toBe(true);
-    for (const code of ['NS', 'NB'] as const) {
-      const r = calculateTax({ year: YEAR, province: code, employmentIncome: 25000 });
+    // NS428 2025: $300 less 5% over $15,000, so a single person's reduction ends at $21,000; NS $20,000 of pay
+    // gives net 19,835. NB428 2025: single "less than $48,653"; NB $45,000 gives net 44,585 (engine report S2-T08).
+    for (const [code, pay] of [['NS', 20000], ['NB', 45000]] as const) {
+      const r = calculateTax({ year: YEAR, province: code, employmentIncome: pay });
       expect(lowIncomeLeftOut(code, r.netIncome, Math.round(r.provincial.net)), code).toBe(true);
     }
   });

@@ -13,7 +13,7 @@ export interface FhsaRoomWords {
   /** Room carried forward from last year, or null when there is none. */
   carry: string | null;
   /** Why the room is below the yearly room plus the carry-forward: the lifetime limit, or an earlier
-   *  over-contribution still in the account (src/lib/fhsa-room-left.ts). */
+   *  over-contribution still in the account (src/lib/fhsa.ts, fhsaYear().limitedBy). */
   cause: 'lifetime' | 'excess' | null;
   /** What was already put in during `year`, or null when nothing was. */
   put: string | null;

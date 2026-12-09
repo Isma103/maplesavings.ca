@@ -70,7 +70,7 @@ export const fr: Copy = {
   },
   cta: {
     title: 'Ouvrez le compte, puis cotisez d’ici la date limite',
-    body: 'La déduction n’existe qu’une fois l’argent dans un compte enregistré.',
+    body: 'La déduction ne compte qu’une fois l’argent dans le compte lui-même (un CELIAPP ou un REER), pas dans un compte d’épargne ordinaire.',
     button: 'Ouvrir un compte Wealthsimple',
     sameSaving: 'Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.',
     howReferral: 'Comment fonctionne le parrainage',
@@ -123,6 +123,7 @@ export const fr: Copy = {
     ladderNote: {
       above: (bracket, marginal, ontario) => `Le taux de votre palier est de ${bracket}, mais votre taux marginal est de ${marginal} : à votre revenu, un revenu imposable plus bas ${ontario ? 'vous donne aussi droit à une plus grande partie du crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu, ou réduit la contribution-santé de l’Ontario' : 'vous donne aussi droit à une plus grande partie d’un crédit qui diminue quand le revenu augmente, ou réduit une surtaxe ou une contribution'}, donc chaque dollar fait économiser plus que le palier seul.`,
       below: (bracket, marginal) => `Le taux de votre palier est de ${bracket}, mais des crédits liés à votre revenu portent votre taux marginal à ${marginal}.`,
+      quebec: 'La déduction pour travailleur réduit votre revenu imposable au Québec : votre taux change donc plus tard que le palier publié.',
     },
     recap: {
       year: (y) => `Année d’imposition ${y}`,

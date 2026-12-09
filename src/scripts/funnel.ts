@@ -5,8 +5,7 @@
 // Nothing here reads what was typed: an edit is "a visitor changed a field", and a result is
 // "valid or only a prompt". Props are the page's tool code and, for a referral click, the link's
 // placement code.
-import { FunnelLatch, SETTLE_MS, placementOf, toolFor, type FunnelEvent } from '../lib/funnel';
-import { REFERRAL } from '../lib/site';
+import { FunnelLatch, REFERRAL_LINK, SETTLE_MS, placementOf, toolFor, type FunnelEvent } from '../lib/funnel';
 
 export interface FunnelDetail { name: FunnelEvent; props: Record<string, string> }
 
@@ -64,7 +63,7 @@ if (!window.__msFunnel) {
     const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href]') : null;
     if (!link) return;
     if (e.type === 'click' && link.matches('.pb-more')) { latch.fullPlan(); checkPlan(); }
-    if (link.href.startsWith(REFERRAL.href)) emit(['referral_clicked'], { placement: placementOf(link.dataset.placement) });
+    if (link.matches(REFERRAL_LINK)) emit(['referral_clicked'], { placement: placementOf(link.dataset.placement) });
   };
   document.addEventListener('click', onClick, true);
   document.addEventListener('auxclick', onClick, true);

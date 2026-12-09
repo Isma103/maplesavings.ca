@@ -1,11 +1,11 @@
 // FAQ answers become plain text for FAQPage JSON-LD (audit 2026-12-08, TS-07): paragraphs keep a space between
 // them, links keep their words, and French non-breaking spaces survive.
 import { describe, expect, it } from 'vitest';
-import { faqText } from '../src/lib/faq-text';
+import { plainAnswer as faqText } from '../src/lib/schema';
 
 const NBSP = ' ';
 
-describe('faqText', () => {
+describe('plainAnswer (src/lib/schema.ts), the text of every FAQPage answer', () => {
   it('puts a space where one paragraph ends and the next begins', () => {
     expect(faqText('<p>First answer.</p><p>Second one.</p>')).toBe('First answer. Second one.');
   });

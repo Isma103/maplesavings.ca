@@ -13,7 +13,9 @@ const t = pickLang(lang, en, fr);
 const F = formatter(lang);
 /** The 2027 TFSA and RRSP dollar limits went into the site on this day (PUBLISHED_2027 in src/lib/tax/params.ts). */
 const LIMITS_ADDED_ON = '2026-12-01';
-const x = { L: (to: string) => link(lang, to), email: SITE.contactEmail, provinces: PROVINCES.length, ratesChecked: F.longDate(RATES_CHECKED_ON), checks: 200, nextYear: CURRENT_YEAR + 1, limitsAdded: F.longDate(LIMITS_ADDED_ON) };
+/** The first guides went up in June 2026 (their `published` date in src/content/pages/, 2026-06-29). */
+const FIRST_GUIDES = { year: 2026, month: 6 };
+const x = { L: (to: string) => link(lang, to), email: SITE.contactEmail, provinces: PROVINCES.length, ratesChecked: F.longDate(RATES_CHECKED_ON), checks: 200, nextYear: CURRENT_YEAR + 1, limitsAdded: F.longDate(LIMITS_ADDED_ON), since: `${F.month(FIRST_GUIDES.month)} ${FIRST_GUIDES.year}` };
 ---
 <Article title={t.title} description={t.description} h1={t.h1} eyebrow={t.eyebrow} path="/about/" cta={false}>
   <p set:html={t.intro(x)} />

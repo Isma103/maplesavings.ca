@@ -4,10 +4,10 @@
 // those reductions can cut provincial tax to zero, so an estimate without them can overstate it there.
 // Which provinces, and up to what net income, is the engine's call (omitsLowIncomeReduction in tax/engine.ts);
 // this adds only that a result with no provincial tax left has nothing for a reduction to cut.
-// Sources (read 2026-12-08): NL Reg. 18/26 (2026 reduction $842); canada.ca/nb-tax-info (New Brunswick low
-// income tax reduction, 2025 return); Nova Scotia's reduction ends around $21,000 of taxable income in 2025
-// (EY tax alert on the 2025-26 Nova Scotia budget, a secondary source). The note names no figure, because
-// the 2026 thresholds are not all published.
+// Sources (read 2026-12-08): the CRA's 2025 provincial forms NL428 (5001-C), NS428 (5003-C) and NB428 (5004-C),
+// canada.ca/content/dam/cra-arc/formspubs/pbg/500X-c/500X-c-25e.pdf: for a single person the reductions end at
+// $30,159 (NL), $21,000 (NS: $300 less 5% over $15,000) and $48,653 (NB); NL Reg. 18/26 sets the 2026 NL amounts
+// ($842 / $563). The note names no figure, because the 2026 thresholds are not all published.
 import { omitsLowIncomeReduction, type Province } from './tax/engine';
 
 /** True when a result should carry the note: a left-out province, a low net income, and provincial tax to cut. */

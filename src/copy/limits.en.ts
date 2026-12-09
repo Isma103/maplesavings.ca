@@ -42,6 +42,8 @@ export interface LimitsArgs {
   /** Taxable income where the combined rate first reaches about 25% in Ontario, Alberta, BC and the territories:
    *  the federal second bracket's start, to the nearest $500 ($58,500 for 2026). */
   rrspFrom: string;
+  /** The combined bracket rate from which the plan puts an RRSP first (src/lib/plan.ts, RRSP_FIRST_RATE). */
+  rrspRate: string;
 }
 type X = LimitsArgs;
 
@@ -89,7 +91,7 @@ export const en = {
     fhsa: (x: X) => `FHSA room starts the year you open your first account, not at 18, and up to ${x.carry} of unused room carries forward. See <a href="${x.L('/blog/fhsa-deadline/')}">the FHSA deadline, explained</a> and the <a href="${x.L('/fhsa-calculator/')}">FHSA calculator</a>.`,
     whichH: 'Which limit matters to you?',
     /** Where the RRSP starts to pay: tests/guides-session2.test.ts checks the provinces named against the engine. */
-    which: (x: X) => `Most people starting out are nowhere near any of these limits, so the better question is which account to use first. Saving for a first home: usually the FHSA. Saving for retirement: the RRSP, once each extra dollar you earn is taxed at about 25% or more. In Ontario, Alberta, British Columbia and the territories that starts around ${x.rrspFrom} of taxable income; in the other provinces it starts lower. Saving for anything else, or on a lower income: the TFSA.`,
+    which: (x: X) => `Most people starting out are nowhere near any of these limits, so the better question is which account to use first. Saving for a first home: usually the FHSA. Saving for retirement: the RRSP, once each extra dollar you earn is taxed at about ${x.rrspRate} or more. In Ontario, Alberta, British Columbia and the territories that starts around ${x.rrspFrom} of taxable income; in the other provinces it starts lower. Saving for anything else, or on a lower income: the TFSA.`,
     nextStep: { title: 'Open the account that fits', button: 'Open a Wealthsimple account', more: 'See what a deposit would save you', text: 'Whichever account fits, it has to be open before money can go in, and FHSA room only starts the year you open your first one. An FHSA is only for first-time home buyers.' },
   },
 };

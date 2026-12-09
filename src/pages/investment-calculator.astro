@@ -9,7 +9,7 @@ import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
 import { CURRENT_YEAR, PARAMS } from '../lib/tax/params';
 // The rest with await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
-const [{ langOf, link, pickLang, formatter }, { TFSA_FIRST_YEAR }, { EXAMPLE, compoundExample }, { en }, { fr }, { en: scriptEn }, { fr: scriptFr }] = await Promise.all([
+const [{ langOf, link, pickLang, formatter, faqLd }, { TFSA_FIRST_YEAR }, { EXAMPLE, compoundExample }, { en }, { fr }, { en: scriptEn }, { fr: scriptFr }] = await Promise.all([
   import('../lib/chrome'), import('../lib/tfsa'), import('../lib/invest-example'),
   import('../copy/invest.en'), import('../copy/invest.fr'), import('../copy/invest-script.en'), import('../copy/invest-script.fr'),
 ]);
@@ -38,9 +38,8 @@ const x = {
 // The page opens on "what it grows to"; the other four questions wait in "Work backwards from a goal"
 const modes = (['contributeamount', 'investlength', 'returnrate', 'startingamount', 'endamount'] as const).map((id) => [id, t.form.modeButtons[id]]);
 const faq = t.faq(x);
-/** An answer as plain text for the FAQ markup, with a space where one paragraph ends and the next begins. */
-const plain = (html: string) => html.replace(/<\/(p|li)>/g, '</$1> ').replace(/<[^>]+>/g, '').replace(/ {2,}/g, ' ').trim();
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })) };
+// One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
+const faqSchema = faqLd(faq, lang);
 const APP_DESC = t.description;
 /** The note under the answer, around its link to the plan (marked [like this] in the copy). */
 const fine = t.out.fine.split(/[[\]]/) as [string, string, string];
@@ -110,7 +109,7 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
 </Base>
 
 <script>
-  import { solve, yearsMonths, type Mode, type Compound } from '../lib/invest';
+  import { solve, yearsMonths, DEFAULT_COMPOUND, type Mode, type Compound } from '../lib/invest';
   import { fmt$, fmtPct, parseMoney, groupDigits, setWords, tweenMoney } from '../scripts/format';
   import { exampleChip, recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
@@ -145,7 +144,7 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
     const y = Number(hash.get('y')), r = Number(hash.get('r'));
     if (y >= 1 && y <= 50) q<HTMLInputElement>('#i-years').value = String(Math.round(y));
     if (r >= 0 && r <= 15) q<HTMLInputElement>('#i-rate').value = String(r);
-    q<HTMLSelectElement>('#i-comp').value = 'annually';
+    q<HTMLSelectElement>('#i-comp').value = DEFAULT_COMPOUND;
     q<HTMLSelectElement>('#i-timing').value = 'end';
   }
   root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
@@ -164,7 +163,7 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
     const parts: string[] = [];
     if (sel('i-cfreq').value !== 'monthly') parts.push(w.addedEveryYear);
     // Yearly is the default: the return typed is a yearly rate (src/lib/invest.ts, DEFAULT_COMPOUND; S2-T04)
-    if (sel('i-comp').value !== 'annually') parts.push(w.compounding(sel('i-comp').selectedOptions[0].text));
+    if (sel('i-comp').value !== DEFAULT_COMPOUND) parts.push(w.compounding(sel('i-comp').selectedOptions[0].text));
     if (sel('i-timing').value !== 'end') parts.push(w.addedAtStart);
     q('[data-freq-word]').textContent = sel('i-cfreq').value === 'monthly' ? w.each.month : w.each.year;
     return { goal: mode !== 'endamount', more: recapFold(moreFold, parts) > 0 };
@@ -172,10 +171,12 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
   const rowHtml = (label: string, value: string, cls = '') => `<div class="sum-row ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
   // The answer for a screen reader, once: 700 ms after the last change, the final figure (the panel
   // counts up digit by digit and is not a live region).
+  // Nothing on load, as on the other calculators: the region speaks only after a change.
   let sayTimer = 0;
+  let quiet = true;
   const say = (text: string) => {
     clearTimeout(sayTimer);
-    sayTimer = window.setTimeout(() => { q('[data-o="say"]').textContent = text; }, 700);
+    if (!quiet) sayTimer = window.setTimeout(() => { q('[data-o="say"]').textContent = text; }, 700);
   };
   function render() {
     recaps();
@@ -240,6 +241,7 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
     if (el instanceof HTMLInputElement && el.inputMode === 'numeric') el.addEventListener('blur', () => { el.value = groupDigits(Math.min(parseMoney(el.value), el.id === 'i-contrib' ? MAX_ADD : Infinity)) || '0'; });
   });
   render();
+  quiet = false;
   // A link that set a question or an assumption opens the fold that holds it
   { const open = recaps(); if (open.goal) goalFold.open = true; if (open.more) moreFold.open = true; }
 </script>

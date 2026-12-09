@@ -235,7 +235,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
     expect(c.rrspNext.title(x)).toBe('An RRSP deposit made now counts for 2027');
     expect(c.sample.put(x)).toBe(`Contribute by ${D.rrsp}`);
     expect(c.sample.putLater).toBe('Contribute when you’re ready');
-    expect([calcEn.cta.title, calcEn.cta.body]).toEqual(['Open the account, then contribute by the deadline', 'The deduction only exists once the money is in a registered account.']);
+    expect([calcEn.cta.title, calcEn.cta.body]).toEqual(['Open the account, then contribute by the deadline', 'The deduction only counts once the money is in the account itself (an FHSA or RRSP), not in a regular savings account.']);
   });
 
   it('the room card', () => {

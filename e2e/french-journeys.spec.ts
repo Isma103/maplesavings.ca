@@ -26,6 +26,9 @@ interface Calc {
   outs: string[];
   pcts?: string[];
   referral: string;
+  /** The estimate line, where it isn't the tax calculators' one: the TFSA room and growth calculators work out no
+   *  tax, so theirs starts "Estimation(s) seulement" and says what it estimates (docs/FRENCH.md). */
+  estimate?: RegExp;
 }
 
 const CALCS: Calc[] = [
@@ -54,7 +57,7 @@ const CALCS: Calc[] = [
   {
     name: 'TFSA', en: '/tfsa-calculator/', fr: '/fr/calculateur-celi/', open: '[data-fold] summary',
     fields: [{ sel: '#x-born', fr: '1990', en: '1990' }, { sel: '#x-in', fr: '40 000', en: '40000', shows: '40 000' }, { sel: '#x-out-now', fr: '2 000', en: '2000', shows: '2 000' }],
-    outs: ['[data-o="room"]'], referral: '#next-step a[data-placement="result_panel"]',
+    outs: ['[data-o="room"]'], referral: '#next-step a[data-placement="result_panel"]', estimate: /^Estimation seulement, faite à partir de ce que vous inscrivez ici\./,
   },
   {
     name: 'take-home pay', en: '/take-home-pay/', fr: '/fr/salaire-net/', selects: [['#t-province', 'ON']],
@@ -76,7 +79,7 @@ const CALCS: Calc[] = [
   {
     name: 'investment growth', en: '/investment-calculator/', fr: '/fr/calculateur-placement/',
     fields: [{ sel: '#i-start', fr: '12 500', en: '12500', shows: '12 500' }, { sel: '#i-contrib', fr: '350', en: '350', shows: '350' }],
-    outs: ['[data-o="value"]'], referral: '#next-step a[data-placement="result_panel"]',
+    outs: ['[data-o="value"]'], referral: '#next-step a[data-placement="result_panel"]', estimate: /^Estimations seulement\. Il s’agit d’une illustration à rendement constant\./,
   },
 ];
 
@@ -108,7 +111,7 @@ for (const c of CALCS) {
     for (const [i, s] of fr.entries()) if (s) expect(s, c.outs[i]).toMatch(FR_MONEY);
     for (const s of c.pcts ?? []) expect((await page.locator(s).first().textContent())?.trim(), s).toMatch(FR_PCT);
     // The estimate line, and the next step with the disclosure before the button
-    await expect(page.locator('p', { hasText: ESTIMATE_FR }).first()).toBeVisible();
+    await expect(page.locator('p', { hasText: c.estimate ?? ESTIMATE_FR }).first()).toBeVisible();
     await expectReferral(page, c.referral);
     await openFolds(page);
     expect((await englishOnPage(page)).map((f) => `${f.re} …${f.at}…`)).toEqual([]);
@@ -307,7 +310,7 @@ test.describe('French wording that depends on the date', () => {
     await expect(page.locator('[data-cta]')).not.toContainText('d’ici le 31 décembre');
     await expect(page.locator('[data-cta]')).not.toContainText('Il reste');
     await page.goto('/fr/calculateur-celi/');
-    await expect(page.locator('.masthead .chip')).toHaveText(/7[  ]500[  ]\$ de nouveaux droits sont arrivés le 1er janvier 2027/);
+    await expect(page.locator('.masthead .chip')).toHaveText(/7[  ]500[  ]\$ de nouveaux droits se sont ajoutés le 1er janvier[  ]2027/);
     // The TFSA answers for 2027: its room, its labels, and no "January 1" line (2028's limit isn't out)
     await expect(page.locator('h1 [data-tfsa-year]')).toHaveText('2027');
     await say(page, '#x-born', '1990');

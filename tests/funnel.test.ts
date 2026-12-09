@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FunnelLatch, placementOf, toolFor } from '../src/lib/funnel';
+import { FunnelLatch, REFERRAL_LINK, placementOf, toolFor } from '../src/lib/funnel';
 
 describe('toolFor: the tool code comes from the page path alone', () => {
   it('names each calculator, the home plan, province pages and guides', () => {
@@ -91,5 +91,13 @@ describe('FunnelLatch: once per page load, never for the example', () => {
     const calc = new FunnelLatch('fhsa');
     calc.fullPlan();
     expect(calc.planInView()).toEqual([]);
+  });
+});
+
+describe('REFERRAL_LINK: how the funnel and the visit log recognise a referral link', () => {
+  it('matches the rel every referral link carries, without bringing REFERRAL into the scripts every page loads', async () => {
+    const { REFERRAL } = await import('../src/lib/site');
+    expect(REFERRAL_LINK).toBe('a[rel~="sponsored"]');
+    expect(REFERRAL.rel.split(/\s+/)).toContain('sponsored');
   });
 });

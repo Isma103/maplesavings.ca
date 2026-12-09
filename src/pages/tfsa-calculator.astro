@@ -10,10 +10,10 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
 import { TFSA_LIMITS, TFSA_FIRST_YEAR, TFSA_EXCESS_TAX, sumLimits } from '../lib/tfsa';
-import { CURRENT_YEAR, langOf, link, pickLang, formatter } from '../lib/chrome';
+import { CURRENT_YEAR, langOf, link, pickLang, formatter, faqLd } from '../lib/chrome';
 // The copy with await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
-const [{ en }, { fr }, { en: scriptEn }, { fr: scriptFr }, { birthTableYears, roomByBirthYear }] = await Promise.all([
-  import('../copy/tfsa.en'), import('../copy/tfsa.fr'), import('../copy/tfsa-script.en'), import('../copy/tfsa-script.fr'), import('../lib/tfsa-birth'),
+const [{ en }, { fr }, { en: scriptEn }, { fr: scriptFr }, { birthTableYears, roomByBirthYear }, { RRSP_FIRST_RATE }] = await Promise.all([
+  import('../copy/tfsa.en'), import('../copy/tfsa.fr'), import('../copy/tfsa-script.en'), import('../copy/tfsa-script.fr'), import('../lib/tfsa-birth'), import('../lib/plan'),
 ]);
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
@@ -25,8 +25,8 @@ const years = Object.keys(TFSA_LIMITS).map(Number).sort((a, b) => a - b);
 const residentYears = years.filter((y) => y <= Y).reverse();
 // Names the next year as soon as its limit is published: from January 1 the calculator answers for it (v11)
 const nextPublished = Boolean(TFSA_LIMITS[Y + 1]);
-/** The combined bracket rate under which the plan leads with a TFSA (src/lib/plan.ts: `bracket < 0.25`). */
-const TFSA_FIRST_BELOW = 0.25;
+/** The combined bracket rate under which the plan leads with a TFSA (src/lib/plan.ts, RRSP_FIRST_RATE). */
+const TFSA_FIRST_BELOW = RRSP_FIRST_RATE;
 /** Official pages, checked 2026-12-08: the CRA account sign-in; the CRA's table of TFSA dollar limits
  *  (2027: $7,500, page of 2026-12-01); "Opening a TFSA" (room from 18, an account at 19 in some provinces). */
 const SRC = {
@@ -50,9 +50,8 @@ const x = {
 const birthYears = birthTableYears(Y);
 const birthRows = roomByBirthYear(birthYears);
 const faq = t.faq(x);
-/** An answer as plain text for the FAQ markup, with a space where one paragraph ends and the next begins. */
-const plain = (html: string) => html.replace(/<\/(p|li)>/g, '</$1> ').replace(/<[^>]+>/g, '').replace(/ {2,}/g, ' ').trim();
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })) };
+// One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
+const faqSchema = faqLd(faq, lang);
 const APP_DESC = t.description(x, nextPublished);
 /** The words before and after the year, which sits in its own element (the script changes it from January 1). */
 const aroundYear = (text: string) => text.split('{year}') as [string, string];

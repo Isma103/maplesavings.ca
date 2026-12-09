@@ -9,9 +9,8 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from '../lib/tax/params';
 import { dayAfter, sixtiethDay } from '../lib/dated';
-import { faqText } from '../lib/faq-text';
 // The words come by dynamic import: a static one would move this page's CSS (src/lib/chrome.ts).
-const { langOf, link, pickLang, formatter } = await import('../lib/chrome');
+const { langOf, link, pickLang, formatter, faqLd } = await import('../lib/chrome');
 const { en } = await import('../copy/rrsp-calculator.en');
 const { fr } = await import('../copy/rrsp-calculator.fr');
 const lang = langOf(Astro.url.pathname);
@@ -45,7 +44,8 @@ const bandBody = [
   { from: dayAfter(nextEnd), text: t.band.body.later },
 ];
 const faq = t.faq(a);
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: faqText(f.a) } })) };
+// One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
+const faqSchema = faqLd(faq, lang);
 const APP_DESC = t.description(a);
 const crumbs = calcCrumbs(t.name, lang);
 ---

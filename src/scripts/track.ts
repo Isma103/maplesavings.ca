@@ -19,8 +19,7 @@
 // from src/lib/track.ts only what the browser needs (a function there that touches `checkProp` or
 // EVENT_SPECS would bring the Worker's whole dictionary along).
 import { scrubPayload } from '../lib/analytics-privacy';
-import { placementOf, toolFor } from '../lib/funnel';
-import { REFERRAL } from '../lib/site';
+import { REFERRAL_LINK, placementOf, toolFor } from '../lib/funnel';
 import {
   ACTIVE_IDLE_MS, ANSWER_SETTLE_MS, CLS_BUCKETS, ENDPOINT, ERROR_NAME, INP_BUCKETS, LCP_BUCKETS, LIVE, MAX_BATCH,
   MAX_EVENTS_PER_PAGE, PRODUCTION_HOSTS, SCHEMA_VERSION, SECTION_RULES, SEEN_DWELL_MS, VISIT_IDLE_MS, VISIT_KEY,
@@ -327,7 +326,7 @@ function start(background: boolean) {
   see(SECTION_RULES.map(([sel]) => sel).filter((sel) => !/^(main$|#calc-menu)/.test(sel)).join(), 'section_seen', 'section', sectionOf);
   see('main form', 'calculator_viewed', 'form', formOf);
   see('.tool-out,.plan-answer', 'result_seen', 'form', formOf, () => { S.result_seen = true; visit.seen = 1; }, () => S.completed);
-  see(`a[href^="${REFERRAL.href}"]`, 'cta_seen', 'placement', (a) => placementOf(a.dataset.placement), () => { S.cta_seen = true; });
+  see(REFERRAL_LINK, 'cta_seen', 'placement', (a) => placementOf(a.dataset.placement), () => { S.cta_seen = true; });
   // The home page's plan, by the funnel's rule (FunnelLatch.planInView in src/lib/funnel.ts): half in
   // view, with no wait, once the visitor has an answer to their own numbers or has pressed "See the
   // full plan". Counted here, once per page view, so a page shown again counts again.
@@ -372,7 +371,7 @@ function start(background: boolean) {
     if (!link) return;
     if (e.type === 'click' && link.matches('.pb-more')) { full = true; recheck(); }
     const u = new URL(link.href);
-    if (link.href.startsWith(REFERRAL.href)) {
+    if (link.matches(REFERRAL_LINK)) {
       S.referrals++;
       push('referral_click', {
         placement: placementOf(link.dataset.placement), section, scroll: S.scroll_max, active_ms: activeMs(),

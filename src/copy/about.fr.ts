@@ -13,7 +13,7 @@ export const fr: Copy = {
   intro: (x) => `MapleSavings est un ensemble de calculateurs d’impôt canadiens gratuits. Tout est parti d’une question à laquelle bien des gens ne savent pas répondre avant de cotiser : <strong>combien d’impôt mon REER ou mon CELIAPP va-t-il vraiment me faire économiser ?</strong> Le site couvre maintenant le salaire net, les remboursements, le gain en capital, la croissance des placements et les ${x.provinces} provinces et territoires.`,
   who: {
     h: 'Qui s’en occupe',
-    p: (x) => `MapleSavings est conçu et géré par une seule personne, Ismail, étudiant en comptabilité au Québec. Ismail n’est pas conseiller financier et n’est inscrit auprès d’aucun organisme de réglementation des valeurs mobilières. Chaque chiffre est vérifié auprès de sources officielles (l’ARC, Revenu Québec et les gouvernements provinciaux), comme expliqué plus bas, et les corrections sont les bienvenues à ${mail(x)}.`,
+    p: (x) => `MapleSavings est conçu et géré par une seule personne, Ismail, étudiant en comptabilité au Québec, qui publie des guides depuis ${x.since}. Ismail n’est pas conseiller financier et n’est inscrit auprès d’aucun organisme de réglementation des valeurs mobilières. Chaque chiffre est vérifié auprès de sources officielles (l’ARC, Revenu Québec et les gouvernements provinciaux), comme expliqué plus bas, et les corrections sont les bienvenues à ${mail(x)}.`,
   },
   values: {
     h: 'Ce qui compte pour nous',

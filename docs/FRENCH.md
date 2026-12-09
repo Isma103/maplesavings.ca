@@ -93,6 +93,6 @@ Typography: non-breaking space before `:` `;` `?` `!` `%` `$` and inside « guil
 | cookie | témoin (cookie) on first use, then "témoin" |
 | browser | navigateur |
 
-The line required on every calculator: "Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation."
+The line required on every calculator that works out tax: "Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation." The TFSA room and investment growth calculators work out no tax, so their note starts "Estimation(s) seulement" and names no avis de cotisation (tests/tfsa-invest-fr.test.ts).
 
 Wealthsimple's product names and its bonus conditions are quoted from Wealthsimple's own French pages, never translated freely: the French terms (« Promotion « Invitez des ami·es à Wealthsimple » 2026 », Modalités et conditions: `REFERRAL.termsUrlFr`), wealthsimple.com/fr-ca/referrals, and « Comment nous protégeons votre argent » for OCRI, FCPI and SADC. Don't take bonus wording from the French help article « Confirmez votre invitation »: its text is older than the English and still describes a « prime supplémentaire » that the 2026 promotion doesn't have. CIPF is « FCPI », never the old « FCPE ».

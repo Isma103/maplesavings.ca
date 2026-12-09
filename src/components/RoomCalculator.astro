@@ -81,8 +81,7 @@ const lastYear = CURRENT_YEAR - 1;
 
 <script>
   import { parseMoney, groupDigits, fmt$, fmtPct } from '../scripts/format';
-  import { FHSA_LIMITS } from '../lib/fhsa';
-  import { fhsaRoomLeft } from '../lib/fhsa-room-left';
+  import { FHSA_LIMITS, fhsaYear } from '../lib/fhsa';
   import { resultShown } from '../scripts/funnel';
   import { pageLang, pickLang } from '../lib/i18n';
   import { en } from '../copy/room-calculator.en';
@@ -124,15 +123,17 @@ const lastYear = CURRENT_YEAR - 1;
           f.hidden = y < opened || y > Y;
           if (y >= opened && y <= Y) deposits[y] = val(`r-dep-${y}`);
         });
-        const r = fhsaRoomLeft(opened, deposits, Y);
-        label.textContent = r.put > 0 ? t.fhsa.outLeft(Y) : t.fhsa.out(Y);
-        big.textContent = fmt$(r.put > 0 ? r.left : r.room);
+        // The engine's ledger, with what is already in this year counted (src/lib/fhsa.ts, fhsaYear; S2-T05, CRO-02)
+        const r = fhsaYear(opened, deposits, Y);
+        const put = r.putInThisYear;
+        label.textContent = put > 0 ? t.fhsa.outLeft(Y) : t.fhsa.out(Y);
+        big.textContent = fmt$(put > 0 ? r.leftThisYear : r.room);
         big.classList.remove('text');
         const excess = r.excessYear ? t.fhsa.excess(r.excessYear, fmt$(r.excessAmount), fmtPct(PENALTY)) : '';
-        const over = r.over > 0 ? t.fhsa.over(Y, fmt$(r.over), fmtPct(PENALTY)) : '';
-        detail.textContent = (r.lifetimeAfter === 0
+        const over = r.excessThisYear > 0 ? t.fhsa.over(Y, fmt$(r.excessThisYear), fmtPct(PENALTY)) : '';
+        detail.textContent = (r.lifetimeLeftAfter === 0
           ? t.fhsa.reached(fmt$(FHSA_LIMITS.lifetime))
-          : t.fhsa.detail({ annual: fmt$(FHSA_LIMITS.annual), year: Y, carry: r.carryForward ? fmt$(r.carryForward) : null, cause: r.cause, put: r.put > 0 ? fmt$(r.put) : null, left: fmt$(r.lifetimeAfter), lifetime: fmt$(FHSA_LIMITS.lifetime) })) + over + excess;
+          : t.fhsa.detail({ annual: fmt$(FHSA_LIMITS.annual), year: Y, carry: r.carryForward ? fmt$(r.carryForward) : null, cause: r.limitedBy, put: put > 0 ? fmt$(put) : null, left: fmt$(r.lifetimeLeftAfter), lifetime: fmt$(FHSA_LIMITS.lifetime) })) + over + excess;
       } else {
         const earned = val('r-earned');
         // No "$0" before anything is entered: someone arriving from "how much can I put in?" would read it as none
