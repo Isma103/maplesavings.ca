@@ -67,7 +67,7 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 | Cookies on a first production visit | `cf_clearance` (Bot Fight Mode) | `cf_clearance` (unchanged: the owner's switch) | Chromium, 2026-12-08 |
 
 ## Tax data cross-check (2026-12-08)
-- **2026 brackets:** 13 of 13 non-Quebec schedules in `brackets.ts` match the CRA page "Tax rates and income brackets for individuals: 2026" exactly (thresholds and rates, compared by script). Quebec matches Revenu Québec's page (read in the owner's Chrome).
+- **2026 brackets:** 13 of 13 non-Quebec schedules in `brackets.ts` match the CRA page "Tax rates and income brackets for individuals: 2026" exactly (thresholds and rates, compared by script). Quebec matches Revenu Québec's page (read in the owner's Chrome). **Corrected the same evening (v12):** matching that CRA page was not enough for Manitoba, whose figures on it (47,564 / 101,200) contradict the Manitoba Income Tax Act (47,000 / 100,000); the engine now follows the Act.
 - **Seasonal claims** (tax-accuracy-reviewer, against canada.ca): FHSA, TFSA 2027, RRSP 2026/2027 limits and deadline, filing dates and the referral terms: correct, apart from the two fixes in the v11 fourth batch.
 
 ## v6 versus v5 (2026-12-02; production 5233be8 versus a local build of the v6 branch, same script, 390x844, Chromium)
