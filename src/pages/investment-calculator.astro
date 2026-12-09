@@ -1,4 +1,6 @@
 ---
+// Also /fr/calculateur-placement/ (src/pages/fr/calculateur-placement.astro renders this file): the language
+// comes from the URL. The words are src/copy/invest.{en,fr}.ts, and what the script writes src/copy/invest-script.{en,fr}.ts.
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
@@ -6,80 +8,98 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
 import { CURRENT_YEAR, PARAMS } from '../lib/tax/params';
+// The rest with await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
+const [{ langOf, link, pickLang, formatter }, { TFSA_FIRST_YEAR }, { en }, { fr }, { en: scriptEn }, { fr: scriptFr }] = await Promise.all([
+  import('../lib/chrome'), import('../lib/tfsa'),
+  import('../copy/invest.en'), import('../copy/invest.fr'), import('../copy/invest-script.en'), import('../copy/invest-script.fr'),
+]);
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const s = pickLang(lang, scriptEn, scriptFr);
+const F = formatter(lang);
 const L = PARAMS[CURRENT_YEAR].limits;
-const money = (n: number) => '$' + Math.round(n).toLocaleString('en-CA');
+/** An RRSP takes this share of the year before's earned income, up to the dollar limit (CRA). */
+const RRSP_SHARE = 0.18;
+/** The compound-growth example in the questions: $10,000 at 6% a year, compounded yearly, after 10 and 20 years (to the nearest $100). */
+const EXAMPLE = { rate: 0.06, start: 10_000, y1: 10, y2: 20 };
+const grown = (years: number) => Math.round((EXAMPLE.start * (1 + EXAMPLE.rate) ** years) / 100) * 100;
+/** The 2026 Projection Assumption Guidelines of the Institute of Financial Planning and FP Canada (« Normes d’hypothèses de projection »): returns before fees, checked 2026-12-08. */
+const PAG = { year: 2026, bonds: 0.032, shares: 0.063, href: { en: 'https://institutpf.org/en/projection-assumption-guidelines', fr: 'https://institutpf.org/normes-hypotheses-projection' } };
+const x = {
+  L: (to: string) => link(lang, to), year: CURRENT_YEAR,
+  ex: { rate: F.pct(EXAMPLE.rate, 0), start: F.money(EXAMPLE.start), y1: EXAMPLE.y1, at1: F.money(grown(EXAMPLE.y1)), y2: EXAMPLE.y2, at2: F.money(grown(EXAMPLE.y2)) },
+  pag: { year: PAG.year, href: PAG.href[lang], bonds: F.pct(PAG.bonds), shares: F.pct(PAG.shares) },
+  tfsa: F.money(L.tfsa), tfsaFirst: TFSA_FIRST_YEAR, fhsaAnnual: F.money(L.fhsaAnnual), fhsaLifetime: F.money(L.fhsaLifetime),
+  rrspRate: F.pct(RRSP_SHARE, 0), rrspDollar: F.money(L.rrspDollar),
+};
 // The page opens on "what it grows to"; the other four questions wait in "Work backwards from a goal"
-const modes = [
-  ['contributeamount', 'How much to put in'], ['investlength', 'How long it takes'],
-  ['returnrate', 'The return I’d need'], ['startingamount', 'What to start with'], ['endamount', 'Back to what it grows to'],
-];
-const faq = [
-  { q: 'How does compound growth work?', a: '<p>Your returns earn returns of their own. With a 6% yearly return, $10,000 grows to about $17,900 in 10 years and $32,100 in 20, without adding anything. Regular contributions speed this up because each one starts compounding the day it goes in.</p>' },
-  { q: 'What return should I assume?', a: '<p>No return is guaranteed. For long-term projections, the <a href="https://institutpf.org/en/projection-assumption-guidelines" rel="noopener noreferrer" target="_blank">2026 guidelines</a> that the Institute of Financial Planning and FP Canada publish for financial planners assume 3.2% a year for bonds and 6.3% for Canadian shares, before fees. A mix of the two falls in between, with more ups and downs the more shares it holds, and fees lower what you keep. Try a few rates to see the range; this calculator does not predict markets.</p>' },
-  { q: 'Does this include tax?', a: '<p>No. In a TFSA, growth generally isn’t taxed in Canada. In an RRSP or FHSA it is tax-sheltered while invested. In a regular account you may owe tax on interest, dividends and capital gains each year, which would lower the result.</p>' },
-  { q: 'Can I put this much into a TFSA, RRSP or FHSA?', a: '<p>Only up to your room, and this calculator doesn’t check it. A TFSA gets ' + money(L.tfsa) + ' of new room for ' + CURRENT_YEAR + ', plus room you haven’t used since 2009 or the year you turned 18, whichever is later, for the years you lived in Canada. An FHSA takes ' + money(L.fhsaAnnual) + ' a year and ' + money(L.fhsaLifetime) + ' in a lifetime. An RRSP takes 18% of what you earned the year before, up to ' + money(L.rrspDollar) + ' for ' + CURRENT_YEAR + ', plus unused room. <a href="/#plan">Your plan</a> counts only what fits, and the <a href="/tfsa-calculator/">TFSA</a>, <a href="/fhsa-calculator/">FHSA</a> and <a href="/rrsp-calculator/">RRSP</a> calculators work out your room.</p>' },
-];
+const modes = (['contributeamount', 'investlength', 'returnrate', 'startingamount', 'endamount'] as const).map((id) => [id, t.form.modeButtons[id]]);
+const faq = t.faq(x);
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const APP_DESC = "Compound interest calculator for Canadians: project your balance, or solve for the monthly saving, return, starting amount or time you need to reach a goal.";
+const APP_DESC = t.description;
+/** The note under the answer, around its link to the plan (marked [like this] in the copy). */
+const fine = t.out.fine.split(/[[\]]/) as [string, string, string];
+/** The example the page opens on (the script reads the fields, so these are what it starts from). */
+const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 25 };
 ---
-<Base title="Compound Interest & Investment Calculator" description={APP_DESC} schema={[faqSchema, appLd('Investment growth calculator', '/investment-calculator/', APP_DESC)]} crumbs={calcCrumbs('Investment growth calculator')} world="lake">
-  <Masthead crumbs={calcCrumbs('Investment growth calculator')}>
-    <Fragment slot="title">Investment growth calculator</Fragment>
-    What regular saving could grow to. The return is an assumption, not a promise.
+<Base title={t.title} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/investment-calculator/', APP_DESC, lang)]} crumbs={calcCrumbs(t.name, lang)} world="lake">
+  <Masthead crumbs={calcCrumbs(t.name, lang)}>
+    <Fragment slot="title">{t.h1}</Fragment>
+    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
       <div class="inv" data-inv>
         <div class="tool">
-          <form class="tool-in" novalidate aria-label="Your plan">
-            <div class="field" data-field="target"><label class="field-label" for="i-target">Your goal</label><div class="money-input"><input class="input" id="i-target" inputmode="numeric" value="500,000" autocomplete="off" /></div></div>
-            <div class="field" data-field="starting"><label class="field-label" for="i-start">What you start with</label><div class="money-input"><input class="input" id="i-start" inputmode="numeric" value="10,000" autocomplete="off" /></div></div>
-            <div class="field" data-field="contribution"><label class="field-label" for="i-contrib"><span>What you add <span data-freq-word>each month</span></span></label><div class="money-input"><input class="input" id="i-contrib" inputmode="numeric" value="500" autocomplete="off" /></div></div>
+          <form class="tool-in" novalidate aria-label={t.form.label}>
+            <div class="field" data-field="target"><label class="field-label" for="i-target">{t.form.target}</label><div class="money-input"><input class="input" id="i-target" inputmode="numeric" value={F.digits(START.target)} autocomplete="off" /></div></div>
+            <div class="field" data-field="starting"><label class="field-label" for="i-start">{t.form.start}</label><div class="money-input"><input class="input" id="i-start" inputmode="numeric" value={F.digits(START.start)} autocomplete="off" /></div></div>
+            <div class="field" data-field="contribution"><label class="field-label" for="i-contrib"><span>{`${t.form.add} `}<span data-freq-word>{s.each.month}</span></span></label><div class="money-input"><input class="input" id="i-contrib" inputmode="numeric" value={F.digits(START.add)} autocomplete="off" /></div></div>
             <div class="field" data-field="rate">
-              <label class="field-label" for="i-rate">Yearly return you assume <span class="field-hint" data-rate-label>6%</span></label>
-              <input class="range" id="i-rate" type="range" min="0" max="15" step="0.25" value="6" />
+              <label class="field-label" for="i-rate">{`${t.form.rate} `}<span class="field-hint" data-rate-label>{F.points(START.ratePoints, 0)}</span></label>
+              <input class="range" id="i-rate" type="range" min="0" max="15" step="0.25" value={START.ratePoints} />
             </div>
             <div class="field" data-field="years">
-              <label class="field-label" for="i-years">For how many years <span class="field-hint" data-years-label>25</span></label>
-              <input class="range" id="i-years" type="range" min="1" max="50" step="1" value="25" />
+              <label class="field-label" for="i-years">{`${t.form.years} `}<span class="field-hint" data-years-label>{START.years}</span></label>
+              <input class="range" id="i-years" type="range" min="1" max="50" step="1" value={START.years} />
             </div>
             <details class="reveal tool-more" data-fold="goal">
-              <summary><span>Work backwards from a goal<span class="field-hint" data-recap data-empty="How much to add, or how long it takes">How much to add, or how long it takes</span></span></summary>
+              <summary><span>{t.form.goal}<span class="field-hint" data-recap data-empty={t.form.goalEmpty}>{t.form.goalEmpty}</span></span></summary>
               <div>
-                <div class="modes" role="group" aria-label="What to work out">
+                <div class="modes" role="group" aria-label={t.form.modes}>
                   {modes.map(([id, label]) => <button type="button" data-mode={id} aria-pressed="false" hidden={id === 'endamount'}>{label}</button>)}
                 </div>
               </div>
             </details>
             <details class="reveal tool-more" data-fold="more">
-              <summary><span>More options<span class="field-hint" data-recap data-empty="How often you add, compounding, timing">How often you add, compounding, timing</span></span></summary>
+              <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty}>{t.form.moreEmpty}</span></span></summary>
               <div>
-                <div class="field"><label class="field-label" for="i-cfreq">You add money every</label><select class="select" id="i-cfreq"><option value="monthly">Month</option><option value="annually">Year</option></select></div>
-                <div class="field"><label class="field-label" for="i-comp">Compounding</label><select class="select" id="i-comp"><option value="annually">Yearly</option><option value="semiannually">Twice a year</option><option value="quarterly">Quarterly</option><option value="monthly" selected>Monthly</option><option value="daily">Daily</option><option value="continuously">Continuously</option></select></div>
-                <div class="field"><label class="field-label" for="i-timing">You add money at the</label><select class="select" id="i-timing"><option value="end">End of each period</option><option value="beginning">Start of each period</option></select></div>
+                <div class="field"><label class="field-label" for="i-cfreq">{t.form.freq}</label><select class="select" id="i-cfreq"><option value="monthly">{t.form.freqOptions.monthly}</option><option value="annually">{t.form.freqOptions.annually}</option></select></div>
+                <div class="field"><label class="field-label" for="i-comp">{t.form.comp}</label><select class="select" id="i-comp"><option value="annually">{t.form.compOptions.annually}</option><option value="semiannually">{t.form.compOptions.semiannually}</option><option value="quarterly">{t.form.compOptions.quarterly}</option><option value="monthly" selected>{t.form.compOptions.monthly}</option><option value="daily">{t.form.compOptions.daily}</option><option value="continuously">{t.form.compOptions.continuously}</option></select></div>
+                <div class="field"><label class="field-label" for="i-timing">{t.form.timing}</label><select class="select" id="i-timing"><option value="end">{t.form.timingOptions.end}</option><option value="beginning">{t.form.timingOptions.beginning}</option></select></div>
               </div>
             </details>
           </form>
-          <section class="slip tool-out inv-out" aria-live="polite" aria-label="Result">
-            <span class="chip res-example" data-example>Example</span>
-            <p class="slip-label" data-o="label">Balance after 25 years</p>
-            <p class="slip-big" data-o="value">$0</p>
+          <section class="slip tool-out inv-out" aria-live="polite" aria-label={t.out.label}>
+            <span class="chip res-example" data-example>{t.out.example}</span>
+            <p class="slip-label" data-o="label">{s.balanceAfter(START.years)}</p>
+            <p class="slip-big" data-o="value">{F.money(0)}</p>
             <dl class="sum" data-o="sum"></dl>
             <div class="chart" data-chart aria-hidden="true"></div>
-            <div class="legend small"><span><i class="key k-start"></i>What you started with</span><span><i class="key k-contrib"></i>What you added</span><span><i class="key k-growth"></i>Growth</span></div>
-            <p class="slip-fine">An illustration at a steady return. Real investments go up and down, can lose value, and are never guaranteed. It doesn’t check how much a TFSA, RRSP or FHSA has room for; <a href="/#plan">your plan</a> does. Your numbers stay on this device.</p>
+            <div class="legend small"><span><i class="key k-start"></i>{s.started}</span><span><i class="key k-contrib"></i>{s.added}</span><span><i class="key k-growth"></i>{s.growth}</span></div>
+            <p class="slip-fine">{fine[0]}<a href={link(lang, '/#plan')}>{fine[1]}</a>{fine[2]}</p>
           </section>
         </div>
         <details class="reveal sched">
-          <summary>Year-by-year schedule</summary>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table><thead><tr><th scope="col">Year</th><th scope="col" class="r">Added</th><th scope="col" class="r">Growth</th><th scope="col" class="r">Balance</th></tr></thead><tbody data-rows></tbody></table></div>
+          <summary>{t.schedule.summary}</summary>
+          <div class="table-wrap" tabindex="0" role="region" aria-label={t.schedule.table}><table><thead><tr><th scope="col">{t.schedule.year}</th><th scope="col" class="r">{t.schedule.added}</th><th scope="col" class="r">{t.schedule.growth}</th><th scope="col" class="r">{t.schedule.balance}</th></tr></thead><tbody data-rows></tbody></table></div>
         </details>
       </div>
-      <NextStep title="Where it grows matters" button="Open a Wealthsimple account" more={{ href: '/#plan', label: 'Which account first? Make a plan' }}>Inside a TFSA, growth like this generally isn’t taxed in Canada, as long as what you put in fits your room. An RRSP or FHSA gives you a deduction on the way in instead: RRSP withdrawals are taxed, and FHSA withdrawals are tax-free only toward a first home.</NextStep>
+      <NextStep title={t.nextStep.title} button={t.nextStep.button} more={{ href: link(lang, '/#plan'), label: t.nextStep.more }}>{t.nextStep.body}</NextStep>
     </div>
   </section>
-  <section class="section sunk"><div class="wrap"><Faq items={faq} title="Investing questions" more={[{ href: '/tfsa-calculator/', label: 'Check your TFSA room' }, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits' }, { href: '/#plan', label: 'Which account first? Make a plan' }, { href: '/capital-gains/', label: 'Capital gains tax outside a TFSA or RRSP' }]} /></div></section>
-  <CtaBand title="Let it grow without tax" body="Inside a TFSA, growth like this generally isn’t taxed in Canada, as long as what you put in fits your room. Opening an account takes a few minutes online." />
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(x)} /></div></section>
+  <CtaBand title={t.cta.title} body={t.cta.body} />
 </Base>
 
 <script>
@@ -87,12 +107,18 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
   import { fmt$, fmtPct, parseMoney, groupDigits, setWords, tweenMoney } from '../scripts/format';
   import { exampleChip, recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
+  import { pageLang, pickLang } from '../lib/i18n';
+  import { en } from '../copy/invest-script.en';
+  import { fr } from '../copy/invest-script.fr';
+  // The words, in the page's language (<html lang>); the figures go through fmt$ / fmtPct in the same language
+  const lang = pageLang();
+  const w = pickLang(lang, en, fr);
   const root = document.querySelector<HTMLElement>('[data-inv]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   let mode: Mode = 'endamount';
   const chip = exampleChip(q('.tool-in'), q('[data-example]'));
   const goalFold = q<HTMLDetailsElement>('[data-fold="goal"]'), moreFold = q<HTMLDetailsElement>('[data-fold="more"]');
-  const MODE_NAMES: Record<Mode, string> = { endamount: 'What it grows to', contributeamount: 'How much to put in', investlength: 'How long it takes', returnrate: 'The return you’d need', startingamount: 'What to start with' };
+  const MODE_NAMES: Record<Mode, string> = w.modeNames;
   const MAX_ADD = 1_000_000; // per month or year; the other money fields stop at a billion (format.ts)
   const HIDE: Record<Mode, string> = { endamount: 'target', contributeamount: 'contribution', returnrate: 'rate', startingamount: 'starting', investlength: 'years' };
   // A plan from the home page arrives in the #fragment with its own assumptions, so the visitor
@@ -126,13 +152,13 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
       x.setAttribute('aria-pressed', String(x.dataset.mode === mode));
       if (x.dataset.mode === 'endamount') x.hidden = mode === 'endamount';
     });
-    recapFold(goalFold, mode === 'endamount' ? [] : [`Working out: ${MODE_NAMES[mode].toLowerCase()}`]);
+    recapFold(goalFold, mode === 'endamount' ? [] : [w.workingOut(MODE_NAMES[mode])]);
     const sel = (id: string) => q<HTMLSelectElement>(`#${id}`);
     const parts: string[] = [];
-    if (sel('i-cfreq').value !== 'monthly') parts.push('Added every year');
-    if (sel('i-comp').value !== 'monthly') parts.push(`Compounding ${sel('i-comp').selectedOptions[0].text.toLowerCase()}`);
-    if (sel('i-timing').value !== 'end') parts.push('Added at the start');
-    q('[data-freq-word]').textContent = sel('i-cfreq').value === 'monthly' ? 'each month' : 'each year';
+    if (sel('i-cfreq').value !== 'monthly') parts.push(w.addedEveryYear);
+    if (sel('i-comp').value !== 'monthly') parts.push(w.compounding(sel('i-comp').selectedOptions[0].text));
+    if (sel('i-timing').value !== 'end') parts.push(w.addedAtStart);
+    q('[data-freq-word]').textContent = sel('i-cfreq').value === 'monthly' ? w.each.month : w.each.year;
     return { goal: mode !== 'endamount', more: recapFold(moreFold, parts) > 0 };
   }
   const rowHtml = (label: string, value: string, cls = '') => `<div class="sum-row ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
@@ -153,27 +179,27 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
     resultShown(r.achievable); // "Out of reach" asks for other numbers: not an answer
     const label = q('[data-o="label"]'), value = q('[data-o="value"]'), sum = q('[data-o="sum"]');
     if (!r.achievable) {
-      label.textContent = 'Not reachable with these numbers';
-      setWords(value, 'Out of reach');
+      label.textContent = w.notReachableLabel;
+      setWords(value, w.outOfReach);
       value.classList.add('text');
-      sum.innerHTML = rowHtml('Try', 'more years, a bigger amount or a higher return');
+      sum.innerHTML = rowHtml(w.tryLabel, w.tryValue);
       q('[data-chart]').innerHTML = ''; q('[data-rows]').innerHTML = '';
       return;
     }
-    const freq = p.contributionFreq === 'monthly' ? 'a month' : 'a year';
-    if (mode === 'endamount') { label.textContent = `Balance after ${years} years`; tweenMoney(value, r.solvedValue); }
-    if (mode === 'contributeamount') { label.textContent = `What to put in, ${freq}`; tweenMoney(value, r.solvedValue); }
-    if (mode === 'startingamount') { label.textContent = 'What to start with'; tweenMoney(value, r.solvedValue); }
-    if (mode === 'returnrate') { label.textContent = 'Yearly return you’d need'; setWords(value, r.alreadyMet ? 'None needed' : fmtPct(r.solvedValue, 2)); }
-    if (mode === 'investlength') { label.textContent = 'Time to reach your goal'; setWords(value, r.totalMonths === 0 ? 'Already there' : yearsMonths(r.solvedValue)); }
+    const monthly = p.contributionFreq === 'monthly';
+    if (mode === 'endamount') { label.textContent = w.balanceAfter(years); tweenMoney(value, r.solvedValue); }
+    if (mode === 'contributeamount') { label.textContent = w.putInLabel(monthly); tweenMoney(value, r.solvedValue); }
+    if (mode === 'startingamount') { label.textContent = w.startLabel; tweenMoney(value, r.solvedValue); }
+    if (mode === 'returnrate') { label.textContent = w.returnLabel; setWords(value, r.alreadyMet ? w.noneNeeded : fmtPct(r.solvedValue, 2)); }
+    if (mode === 'investlength') { label.textContent = w.timeLabel; setWords(value, r.totalMonths === 0 ? w.alreadyThere : yearsMonths(r.solvedValue, lang)); }
     value.classList.toggle('text', mode === 'investlength' || (mode === 'returnrate' && !!r.alreadyMet));
     // The balance as a sum of rounded parts, so it adds up on screen.
-    const totalLabel = mode === 'endamount' ? 'Balance'
-      : mode === 'returnrate' && r.alreadyMet ? 'What you’d have with no growth'
-      : mode === 'investlength' && r.totalMonths === 0 ? 'What you have today'
-      : 'Your goal, reached';
+    const totalLabel = mode === 'endamount' ? w.total.balance
+      : mode === 'returnrate' && r.alreadyMet ? w.total.noGrowth
+      : mode === 'investlength' && r.totalMonths === 0 ? w.total.today
+      : w.total.reached;
     const start = Math.round(r.startingAmount), added = Math.round(r.totalContributions), end = Math.round(r.endBalance);
-    sum.innerHTML = rowHtml('What you started with', fmt$(start)) + rowHtml('What you added', fmt$(added)) + rowHtml('Growth', fmt$(end - start - added), 'is-mark') + rowHtml(totalLabel, fmt$(end), 'is-total');
+    sum.innerHTML = rowHtml(w.started, fmt$(start)) + rowHtml(w.added, fmt$(added)) + rowHtml(w.growth, fmt$(end - start - added), 'is-mark') + rowHtml(totalLabel, fmt$(end), 'is-total');
     // Stacked bars per year
     const ys = r.yearly; const max = Math.max(...ys.map((y) => y.balance), 1);
     let put = r.startingAmount;
@@ -181,7 +207,7 @@ const APP_DESC = "Compound interest calculator for Canadians: project your balan
       put += y.deposit;
       const contrib = Math.max(0, put - r.startingAmount), growth = Math.max(0, y.balance - put);
       const h = (v: number) => `${(v / max) * 100}%`;
-      return `<div class="bar" title="Year ${y.year}: ${fmt$(y.balance)}"><span class="s-growth" style="height:${h(growth)}"></span><span class="s-contrib" style="height:${h(contrib)}"></span><span class="s-start" style="height:${h(r.startingAmount)}"></span></div>`;
+      return `<div class="bar" title="${w.bar(y.year, fmt$(y.balance))}"><span class="s-growth" style="height:${h(growth)}"></span><span class="s-contrib" style="height:${h(contrib)}"></span><span class="s-start" style="height:${h(r.startingAmount)}"></span></div>`;
     }).join('');
     q('[data-rows]').innerHTML = ys.map((y) => `<tr><td>${y.year}</td><td class="r">${fmt$(y.deposit)}</td><td class="r">${fmt$(y.interest)}</td><td class="r"><b>${fmt$(y.balance)}</b></td></tr>`).join('');
   }

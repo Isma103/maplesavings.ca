@@ -1,115 +1,128 @@
 ---
 // TFSA room: the one account that had no page of its own. The arithmetic is src/lib/tfsa.ts
 // (CRA dollar limits and rules, tested in tests/tfsa.test.ts).
+// Also /fr/calculateur-celi/ (src/pages/fr/calculateur-celi.astro renders this file): the language comes
+// from the URL. The words are src/copy/tfsa.{en,fr}.ts, and what the script writes src/copy/tfsa-script.{en,fr}.ts.
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
-import { TFSA_LIMITS, TFSA_FIRST_YEAR, sumLimits } from '../lib/tfsa';
-import { CURRENT_YEAR } from '../lib/tax/params';
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+import { TFSA_LIMITS, TFSA_FIRST_YEAR, TFSA_EXCESS_TAX, sumLimits } from '../lib/tfsa';
+import { CURRENT_YEAR, langOf, link, pickLang, formatter } from '../lib/chrome';
+// The copy with await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
+const [{ en }, { fr }, { en: scriptEn }, { fr: scriptFr }] = await Promise.all([
+  import('../copy/tfsa.en'), import('../copy/tfsa.fr'), import('../copy/tfsa-script.en'), import('../copy/tfsa-script.fr'),
+]);
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const s = pickLang(lang, scriptEn, scriptFr);
+const F = formatter(lang);
 const Y = CURRENT_YEAR;
 const total = sumLimits(TFSA_FIRST_YEAR, Y);
 const years = Object.keys(TFSA_LIMITS).map(Number).sort((a, b) => a - b);
 const residentYears = years.filter((y) => y <= Y).reverse();
-const faq = [
-  { q: `What is the TFSA limit for ${Y}?`, a: `<p><strong>${money(TFSA_LIMITS[Y])}</strong>. That is the new room everyone 18 or older who lives in Canada gets for ${Y}. The limit for ${Y + 1} is ${money(TFSA_LIMITS[Y + 1])}.</p>` },
-  { q: 'How much TFSA room do I have if I’ve never put money in?', a: `<p>Add up the limit for every year since you turned 18, starting no earlier than ${TFSA_FIRST_YEAR}, for the years you lived in Canada. Someone who was 18 or older in ${TFSA_FIRST_YEAR} and has always lived in Canada has <strong>${money(total)}</strong> of room for ${Y}.</p>` },
-  { q: 'What happens to my room when I take money out?', a: '<p>You get it back, but not right away. What you withdraw is added back to your room on <strong>January 1 of the next year</strong>. If you put the money back sooner without other room available, you will be over your limit.</p>' },
-  { q: 'What if I put in too much?', a: '<p>The excess is taxed at <strong>1% a month</strong>, on the highest excess in each month, for as long as it stays in. Taking it out in the same month doesn’t avoid the tax: that month still counts. So take the extra out as soon as you notice, or wait for new room on January 1 to absorb it.</p><p>You also have to file a TFSA Return (Form RC243) by June 30 of the next year, even if you already took the money out. If it was an honest mistake and you fixed it quickly, you can ask the CRA in a letter to waive or cancel the tax.</p><p>It most often happens in two ways: putting back money you took out earlier in the same year, and moving a TFSA yourself instead of asking for a direct transfer between institutions. CRA My Account shows the room the CRA has on file, but early in the year it can be out of date: institutions report the past year’s deposits and withdrawals only at the end of February.</p>' },
-  { q: 'Do I have to invest inside a TFSA?', a: '<p>No. Despite the name, a TFSA can hold cash, GICs, funds or stocks. You can open one, keep cash in it and decide later. Interest, dividends and gains inside it aren’t taxed in Canada, as long as you stay within your room. (Dividends from US shares can still lose a US withholding tax.)</p>' },
-  { q: 'TFSA or RRSP: which first?', a: '<p>An RRSP lowers your tax today and is taxed when you take money out; a TFSA gives no tax break today and is never taxed on the way out. If your income is low or you may need the money before retirement, a TFSA usually comes first. <a href="/#plan">Your plan</a> works it out from your numbers.</p>' },
-];
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 // Names the next year as soon as its limit is published: from January 1 the calculator answers for it (v11)
-const APP_DESC = TFSA_LIMITS[Y + 1]
-  ? `How much TFSA room do you have? Add up your room since you turned 18, with what past withdrawals give back. Answers for ${Y}, and for ${Y + 1} from January 1.`
-  : `How much TFSA room do you have? Add up your room for ${Y} since you turned 18, with what past withdrawals give back. Your numbers stay on your device.`;
+const nextPublished = Boolean(TFSA_LIMITS[Y + 1]);
+const x = {
+  L: (to: string) => link(lang, to), year: Y, next: Y + 1, first: TFSA_FIRST_YEAR,
+  limit: F.money(TFSA_LIMITS[Y]), nextLimit: F.money(TFSA_LIMITS[Y + 1]), total: F.money(total), excessTax: F.pct(TFSA_EXCESS_TAX, 0),
+};
+const faq = t.faq(x);
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const APP_DESC = t.description(x, nextPublished);
+/** The words before and after the year, which sits in its own element (the script changes it from January 1). */
+const aroundYear = (text: string) => text.split('{year}') as [string, string];
+const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.form.outNow);
 ---
-<Base title={`TFSA Contribution Room Calculator ${Y}${TFSA_LIMITS[Y + 1] ? ` & ${Y + 1}` : ''}`} description={APP_DESC} schema={[faqSchema, appLd('TFSA room calculator', '/tfsa-calculator/', APP_DESC)]} crumbs={calcCrumbs('TFSA room calculator')} world="lake">
-  <Masthead crumbs={calcCrumbs('TFSA room calculator')} when={[
-    { until: `${Y}-12-31`, text: `${Y} room: ${money(TFSA_LIMITS[Y])}. On January 1: ${money(TFSA_LIMITS[Y + 1])} more` },
-    { from: `${Y + 1}-01-01`, until: `${Y + 1}-12-31`, text: `${money(TFSA_LIMITS[Y + 1])} of new room arrived on January 1, ${Y + 1}` },
+<Base title={t.title(x, nextPublished)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/tfsa-calculator/', APP_DESC, lang)]} crumbs={calcCrumbs(t.name, lang)} world="lake">
+  <Masthead crumbs={calcCrumbs(t.name, lang)} when={[
+    { until: `${Y}-12-31`, text: t.chip.now(x) },
+    { from: `${Y + 1}-01-01`, until: `${Y + 1}-12-31`, text: t.chip.next(x) },
   ]}>
-    <Fragment slot="title">TFSA room calculator <span class="yr" data-tfsa-year>{Y}</span></Fragment>
-    See how much you can put in a Tax-Free Savings Account (TFSA) this year.
+    <Fragment slot="title">{`${t.h1} `}<span class="yr" data-tfsa-year>{Y}</span></Fragment>
+    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
       <div class="tool" data-tfsa>
-        <form class="tool-in" novalidate aria-label="Your TFSA so far">
+        <form class="tool-in" novalidate aria-label={t.form.label}>
           <div class="tool-row">
             <div class="field">
-              <label class="field-label" for="x-born">The year you were born</label>
-              <input class="input" id="x-born" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="For example 1998" />
+              <label class="field-label" for="x-born">{t.form.born}</label>
+              <input class="input" id="x-born" inputmode="numeric" maxlength="4" autocomplete="off" placeholder={t.form.bornPlaceholder} />
             </div>
             <div class="field">
-              <label class="field-label" for="x-since">Living in Canada</label>
+              <label class="field-label" for="x-since">{t.form.since}</label>
               <select class="select" id="x-since">
-                <option value="0">Since before 18</option>
-                {residentYears.map((y) => <option value={y}>Since {y}</option>)}
+                <option value="0">{t.form.sinceBefore}</option>
+                {residentYears.map((y) => <option value={y}>{s.sinceYear(y)}</option>)}
               </select>
             </div>
           </div>
           <details class="reveal tool-more" data-fold>
-            <summary><span>Used a TFSA before?<span class="field-hint" data-recap data-empty="What you’ve put in and taken out">What you’ve put in and taken out</span></span></summary>
+            <summary><span>{t.form.used}<span class="field-hint" data-recap data-empty={t.form.usedEmpty}>{t.form.usedEmpty}</span></span></summary>
             <div>
               <div class="field">
-                <label class="field-label" for="x-in">Everything you’ve ever put in <span class="field-hint">with money put back</span></label>
+                <label class="field-label" for="x-in">{`${t.form.put} `}<span class="field-hint">{t.form.putHint}</span></label>
                 <div class="money-input"><input class="input" id="x-in" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
               </div>
               <div class="field">
-                <label class="field-label" for="x-out">Taken out in earlier years <span class="field-hint">before <span data-tfsa-year>{Y}</span></span></label>
+                <label class="field-label" for="x-out">{`${t.form.outBefore} `}<span class="field-hint">{outBeforeHint[0]}<span data-tfsa-year>{Y}</span>{outBeforeHint[1]}</span></label>
                 <div class="money-input"><input class="input" id="x-out" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
               </div>
               <div class="field">
-                <label class="field-label" for="x-out-now">Taken out so far in <span data-tfsa-year>{Y}</span> <span class="field-hint">back on January 1</span></label>
+                <label class="field-label" for="x-out-now">{outNow[0]}<span data-tfsa-year>{Y}</span>{`${outNow[1]} `}<span class="field-hint">{t.form.outNowHint}</span></label>
                 <div class="money-input"><input class="input" id="x-out-now" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
               </div>
             </div>
           </details>
         </form>
-        <section class="slip tool-out tfsa-out" aria-live="polite" aria-label="Your TFSA room">
-          <p class="slip-label" data-o="label">Your TFSA room for {Y}</p>
-          <p class="slip-big text" data-o="room">Add your birth year</p>
-          <p class="slip-sub" data-o="sub">Room starts the year you turn 18. The yearly limits since {TFSA_FIRST_YEAR} add up to {money(total)} for {Y}.</p>
+        <section class="slip tool-out tfsa-out" aria-live="polite" aria-label={t.out.label}>
+          <p class="slip-label" data-o="label">{s.label(Y)}</p>
+          <p class="slip-big text" data-o="room">{s.ask}</p>
+          <p class="slip-sub" data-o="sub">{s.subAsk(TFSA_FIRST_YEAR, F.money(total), Y)}</p>
           <dl class="sum" data-o="sum"></dl>
           <p class="note note-warn" data-o="warn" hidden></p>
-          <p class="tfsa-next" data-o="next" hidden><a href="#next-step">Next: open a TFSA. It takes a few minutes online.</a></p>
-          <p class="slip-fine">An estimate from what you enter here. The CRA’s record is the one that counts: CRA My Account shows the room it has on file, as of January 1. Early in the year it may not yet include last year’s deposits and withdrawals, which your bank or other provider reports by the end of February. Your numbers stay on this device.</p>
+          <p class="tfsa-next" data-o="next" hidden><a href="#next-step">{s.nextLink}</a></p>
+          <p class="slip-fine">{t.out.fine}</p>
         </section>
       </div>
-      <NextStep startHidden title="Next: open a TFSA" button="Open a TFSA at Wealthsimple">Room does nothing until money is in the account. A TFSA takes a few minutes to open online. You can start with cash and decide about investing later.</NextStep>
+      <NextStep startHidden title={s.nextTitle} button={t.nextStep.button}>{t.nextStep.body}</NextStep>
     </div>
   </section>
 
   <section class="section sunk" aria-labelledby="limits-h">
     <div class="wrap limits">
       <div class="sec-head">
-        <h2 id="limits-h">The TFSA limit, year by year</h2>
-        <p class="lede">Each year adds new room, and room you don’t use never expires. It starts the year you turn 18, for the years you live in Canada.</p>
+        <h2 id="limits-h">{t.limits.h}</h2>
+        <p class="lede">{t.limits.lede}</p>
       </div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
+      <div class="table-wrap" tabindex="0" role="region" aria-label={t.limits.table}>
         <table>
-          <thead><tr><th scope="col">Year</th><th scope="col" class="r">New room that year</th><th scope="col" class="r">Total since {TFSA_FIRST_YEAR}</th></tr></thead>
-          <tbody>{years.map((y) => <tr><td>{y}</td><td class="r">{money(TFSA_LIMITS[y])}</td><td class="r"><b>{money(sumLimits(TFSA_FIRST_YEAR, y))}</b></td></tr>)}</tbody>
+          <thead><tr><th scope="col">{t.limits.year}</th><th scope="col" class="r">{t.limits.added}</th><th scope="col" class="r">{t.limits.total(TFSA_FIRST_YEAR)}</th></tr></thead>
+          <tbody>{years.map((y) => <tr><td>{y}</td><td class="r">{F.money(TFSA_LIMITS[y])}</td><td class="r"><b>{F.money(sumLimits(TFSA_FIRST_YEAR, y))}</b></td></tr>)}</tbody>
         </table>
       </div>
     </div>
   </section>
-  <section class="section"><div class="wrap"><Faq items={faq} title="TFSA questions" more={[{ href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'This year’s and next year’s limits' }, { href: '/investment-calculator/', label: 'See how a TFSA could grow' }, { href: '/#plan', label: 'TFSA, RRSP or FHSA first? Make a plan' }]} /></div></section>
-  <CtaBand title="Put your room to work" body="A TFSA takes a few minutes to open online. You can start with cash and decide about investing later, and what it earns isn’t taxed in Canada." />
+  <section class="section"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(x)} /></div></section>
+  <CtaBand title={t.cta.title} body={t.cta.body} />
 </Base>
 
 <script>
-  import { tfsaRoom, sumLimits, TFSA_FIRST_YEAR, TFSA_LIMITS } from '../lib/tfsa';
+  import { tfsaRoom, sumLimits, TFSA_FIRST_YEAR, TFSA_LIMITS, TFSA_EXCESS_TAX } from '../lib/tfsa';
   import { CURRENT_YEAR } from '../lib/tax/params';
-  import { fmt$, groupDigits, parseMoney, setMoney, setWords, tweenMoney } from '../scripts/format';
+  import { fmt$, fmtPct, groupDigits, parseMoney, setMoney, setWords, tweenMoney } from '../scripts/format';
   import { readProfile, writeProfile } from '../lib/profile';
   import { recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
+  import { pageLang, pickLang } from '../lib/i18n';
+  import { en } from '../copy/tfsa-script.en';
+  import { fr } from '../copy/tfsa-script.fr';
+  // The words, in the page's language (<html lang>); the figures go through fmt$ in the same language
+  const t = pickLang(pageLang(), en, fr);
   const root = document.querySelector<HTMLElement>('[data-tfsa]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const out = (k: string) => q(`[data-o="${k}"]`);
@@ -122,7 +135,7 @@ const APP_DESC = TFSA_LIMITS[Y + 1]
   if (Y > CURRENT_YEAR) {
     document.querySelectorAll('[data-tfsa-year]').forEach((el) => { el.textContent = String(Y); });
     // Someone who arrived in Canada this year can say so (the list was built up to CURRENT_YEAR)
-    q<HTMLSelectElement>('#x-since').add(new Option(`Since ${Y}`, String(Y)), 1);
+    q<HTMLSelectElement>('#x-since').add(new Option(t.sinceYear(Y), String(Y)), 1);
   }
   const born = q<HTMLInputElement>('#x-born');
   const fold = q<HTMLDetailsElement>('[data-fold]');
@@ -142,40 +155,38 @@ const APP_DESC = TFSA_LIMITS[Y + 1]
     const next = out('next');
     const nextCard = document.querySelector<HTMLElement>('[data-next-step]')!;
     const outTotal = outBefore + outNow;
-    recapFold(fold, [put > 0 ? `${fmt$(put)} in` : '', outTotal > 0 ? `${fmt$(outTotal)} out` : ''].filter(Boolean));
+    recapFold(fold, [put > 0 ? t.recapIn(fmt$(put)) : '', outTotal > 0 ? t.recapOut(fmt$(outTotal)) : ''].filter(Boolean));
     out('room').classList.toggle('text', !known);
     // Until the birth year is known there is no honest number to show: a 21-year-old isn't greeted by
     // the room of someone who turned 18 in 2009.
     if (!known) {
-      out('label').textContent = `Your TFSA room for ${Y}`;
-      setWords(out('room'), 'Add your birth year');
-      out('sub').textContent = `Room starts the year you turn 18. The yearly limits since ${TFSA_FIRST_YEAR} add up to ${fmt$(sumLimits(TFSA_FIRST_YEAR, Y))} for ${Y}.`;
+      out('label').textContent = t.label(Y);
+      setWords(out('room'), t.ask);
+      out('sub').textContent = t.subAsk(TFSA_FIRST_YEAR, fmt$(sumLimits(TFSA_FIRST_YEAR, Y)), Y);
       out('sum').innerHTML = '';
       warn.hidden = true; next.hidden = true; nextCard.hidden = true;
       return;
     }
     if (!r.eligible) {
-      out('label').textContent = `Your TFSA room for ${Y}`;
+      out('label').textContent = t.label(Y);
       setMoney(out('room'), 0);
-      out('sub').textContent = `Room starts the year you turn 18. Your first room arrives in ${r.startYear}.`;
+      out('sub').textContent = t.subYoung(r.startYear);
       out('sum').innerHTML = '';
       warn.hidden = true; next.hidden = true; nextCard.hidden = true;
       return;
     }
     const entered = put > 0 || outBefore > 0 || outNow > 0;
-    out('label').textContent = r.excess > 0 ? `You’re over your TFSA limit for ${Y}` : `Your TFSA room for ${Y}`;
+    out('label').textContent = r.excess > 0 ? t.overLabel(Y) : t.label(Y);
     tweenMoney(out('room'), r.excess > 0 ? r.excess : r.room);
-    out('sub').textContent = r.excess > 0
-      ? 'You have put in more than your room allows. The extra is taxed at 1% a month until you take it out or new room absorbs it.'
-      : `Your room started in ${r.startYear}. What it earns inside a TFSA isn’t taxed in Canada.`;
+    out('sub').textContent = r.excess > 0 ? t.subOver(fmtPct(TFSA_EXCESS_TAX, 0)) : t.subRoom(r.startYear);
     const n = Y - r.startYear + 1;
-    const january = r.nextYearRoom !== null ? row(`On January 1, ${Y + 1}${outNow > 0 ? `, with this year’s ${fmt$(outNow)} back` : ''}`, r.nextYearRoom >= 0 ? fmt$(r.nextYearRoom) : `over by ${fmt$(-r.nextYearRoom)}`, 'is-gap') : '';
+    const january = r.nextYearRoom !== null ? row(t.january(Y + 1, outNow > 0 ? fmt$(outNow) : ''), r.nextYearRoom >= 0 ? fmt$(r.nextYearRoom) : t.overBy(fmt$(-r.nextYearRoom)), 'is-gap') : '';
     // With nothing entered the sum would only repeat the big number: show what January 1 adds
     out('sum').innerHTML = !entered ? january
-      : row(`Limits from ${r.startYear} to ${Y}, added up (${n} ${n === 1 ? 'year' : 'years'})`, fmt$(sumLimits(r.startYear, Y)))
-      + (outBefore > 0 ? row('Taken out in earlier years, added back', `+${fmt$(outBefore)}`) : '')
-      + (put > 0 ? row('Everything you’ve put in', `−${fmt$(put)}`) : '')
-      + row(r.excess > 0 ? `Over the limit in ${Y}` : `Room you can use in ${Y}`, fmt$(r.excess > 0 ? r.excess : r.room), 'is-total is-mark')
+      : row(t.limitsAdded(r.startYear, Y, n), fmt$(sumLimits(r.startYear, Y)))
+      + (outBefore > 0 ? row(t.addedBack, `+${fmt$(outBefore)}`) : '')
+      + (put > 0 ? row(t.putIn, `−${fmt$(put)}`) : '')
+      + row(r.excess > 0 ? t.overIn(Y) : t.roomIn(Y), fmt$(r.excess > 0 ? r.excess : r.room), 'is-total is-mark')
       + january;
     // One next step under the answer, for an adult with room to use (never under 18). Room starts at 18,
     // but some provinces only let you sign the contract at 19 (CRA, "Opening a TFSA").
@@ -183,13 +194,13 @@ const APP_DESC = TFSA_LIMITS[Y + 1]
     nextCard.hidden = next.hidden;
     // Someone who turns 18 this year may still be 17 today, and some provinces and territories only let you sign at 19 (CRA, "Opening a TFSA")
     const young = Y - birthYear <= 19;
-    nextCard.querySelector<HTMLElement>('[data-next-title]')!.textContent = young ? 'Next: open a TFSA once you can sign a contract' : 'Next: open a TFSA';
+    nextCard.querySelector<HTMLElement>('[data-next-title]')!.textContent = young ? t.nextTitleYoung : t.nextTitle;
     const nextNote = nextCard.querySelector<HTMLElement>('[data-next-note]')!;
     nextNote.hidden = !young;
-    nextNote.textContent = 'You need to be 18, or 19 in some provinces and territories.';
-    q('[data-o="next"] a').textContent = Y - birthYear >= 20 ? 'Next: open a TFSA. It takes a few minutes online.' : 'Next: open a TFSA once you can sign a contract (18 or 19, depending on your province).';
+    nextNote.textContent = t.nextNote;
+    q('[data-o="next"] a').textContent = Y - birthYear >= 20 ? t.nextLink : t.nextLinkYoung;
     warn.hidden = !(outNow > 0 && r.excess === 0);
-    if (!warn.hidden) warn.textContent = `The ${fmt$(outNow)} you took out this year isn’t room yet. Putting it back before January 1 uses up other room, and goes over if you have none.`;
+    if (!warn.hidden) warn.textContent = t.warn(fmt$(outNow));
     if (known) writeProfile({ birthYear });
   }
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {

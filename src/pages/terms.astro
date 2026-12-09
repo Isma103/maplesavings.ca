@@ -1,7 +1,14 @@
 ---
+// Also /fr/conditions/ (src/pages/fr/conditions.astro renders this file): the language comes from the URL.
+// The words are in src/copy/terms.en.ts and terms.fr.ts (until 2026-12-08, src/content/pages/terms.json).
 import Article from '../layouts/Article.astro';
-import terms from '../content/pages/terms.json';
+import { SITE, langOf, link, pickLang } from '../lib/chrome';
+import { en, termsBody } from '../copy/terms.en';
+import { fr } from '../copy/terms.fr';
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const body = termsBody(t, { L: (to: string) => link(lang, to), email: SITE.contactEmail });
 ---
-<Article title="Terms of Use" description="Terms of use for MapleSavings: free tax estimates for information only, not tax, financial or legal advice." h1="Terms of use" eyebrow="Terms" path="/terms/" updated="2026-12-08" cta={false}>
-  <Fragment set:html={terms.body} />
+<Article title={t.title} description={t.description} h1={t.h1} eyebrow={t.eyebrow} path="/terms/" updated="2026-12-08" cta={false}>
+  <Fragment set:html={body} />
 </Article>

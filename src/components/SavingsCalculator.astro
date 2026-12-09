@@ -1,10 +1,13 @@
 ---
 import { type Province } from '../lib/tax/engine';
-import { REFERRAL, REFERRAL_BEFORE, REFERRAL_LEAD } from '../lib/site';
+import { REFERRAL, referralCopy, langOf, link, pickLang, formatter } from '../lib/chrome';
 import SavingsField from './SavingsField.astro';
 import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
 import ReferralCode from './ReferralCode.astro';
-import { RATES_CHECKED } from '../lib/tax/params';
+import { RATES_CHECKED_ON } from '../lib/tax/params';
+// The words come by dynamic import: a static one would move this component's CSS on every page (src/lib/chrome.ts).
+const { en } = await import('../copy/savings-calculator.en');
+const { fr } = await import('../copy/savings-calculator.fr');
 
 interface Props {
   province?: Province;
@@ -18,6 +21,11 @@ interface Props {
   lead?: 'tax' | 'saving';
 }
 const { province = 'ON', income = 60000, rrsp = 5000, fhsa = 8000, focus = 'both', lead = 'saving' } = Astro.props;
+// The language is the URL's (/fr/ is French), on the FHSA and RRSP calculators and on every province page alike
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
+const ref = referralCopy(lang);
 const fhsaOn = focus === 'fhsa';
 // A beginner sees only the questions they can answer and the answer depends on; the rest wait in a
 // fold whose summary lists what is inside, or what was changed there (design review v6, rule 3).
@@ -29,109 +37,107 @@ const lower: Field[] = taxPage ? ['rrsp', 'room', 'fhsa'] : [];
 const more: Field[] = focus === 'fhsa' ? ['year', 'rrsp', 'room', 'other', 'withheld']
   : taxPage ? ['province', 'year', 'other', 'withheld']
   : ['year', 'room', 'fhsa', 'other', 'withheld'];
-const moreHint = focus === 'fhsa' ? 'Tax year, an RRSP too, other income, your refund'
-  : taxPage ? 'Province, tax year, other income, your refund'
-  : 'Tax year, your RRSP limit, an FHSA, other income, your refund';
+const moreHint = focus === 'fhsa' ? t.moreHint.fhsa : taxPage ? t.moreHint.tax : t.moreHint.rrsp;
 // The other account is "also" when the page is about one account
 const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaOn, also: (focus === 'fhsa' && name === 'rrsp') || (focus === 'rrsp' && name === 'fhsa'), pageProvince: taxPage && name === 'province' ? province : undefined });
 ---
 <div class="calc" data-calc data-focus={focus} data-province={province} data-income={income} data-rrsp={rrsp} data-fhsa={fhsa} data-fhsa-on={fhsaOn ? '1' : '0'} id="calculator">
   <div class="tool">
-    <form class="tool-in" novalidate aria-label="Your situation">
+    <form class="tool-in" novalidate aria-label={t.form}>
       {main.map((name) => <SavingsField {...field(name)} />)}
       {lower.length > 0 && (
         <details class="reveal tool-more" data-fold="lower">
-          <summary><span>Lower it with an RRSP or FHSA<span class="field-hint" data-recap data-empty=""></span></span></summary>
+          <summary><span>{t.lowerFold}<span class="field-hint" data-recap data-empty=""></span></span></summary>
           <div>{lower.map((name) => <SavingsField {...field(name)} />)}</div>
         </details>
       )}
       <details class="reveal tool-more" data-fold="more" data-more>
-        <summary><span>More options<span class="field-hint" data-recap data-empty={moreHint}>{moreHint}</span></span></summary>
+        <summary><span>{t.moreFold}<span class="field-hint" data-recap data-empty={moreHint}>{moreHint}</span></span></summary>
         <div>{more.map((name) => <SavingsField {...field(name)} />)}</div>
       </details>
       <p class="you-note" data-you hidden></p>
     </form>
 
-    <section class="slip tool-out calc-result" data-lead={lead} aria-label="Your estimate">
+    <section class="slip tool-out calc-result" data-lead={lead} aria-label={t.result}>
       <p class="visually-hidden" aria-live="polite" data-out="announce"></p>
-      <span class="chip res-example" data-example>Example</span>
+      <span class="chip res-example" data-example>{t.example}</span>
       <div class="res res-save">
-        <p class="slip-label">Income tax you’d no longer pay for <span data-out="year">2026</span></p>
-        <p class="res-num money" data-out="savings">$0</p>
-        <p class="slip-sub" data-out="savingsLine">Enter your income to see your savings.</p>
+        <p class="slip-label">{t.saveLabel[0]}<span data-out="year">2026</span>{t.saveLabel[1]}</p>
+        <p class="res-num money" data-out="savings">{F.money(0)}</p>
+        <p class="slip-sub" data-out="savingsLine">{t.script.savingsLine.empty}</p>
         <div class="split" data-split>
           <div class="split-bar" aria-hidden="true"><i class="split-you" data-bar="you"></i><i class="split-back" data-bar="back"></i></div>
           <p class="split-key"><span data-out="youLabel"></span><span data-out="backLabel"></span></p>
         </div>
         <dl class="sum">
-          <div class="sum-row" data-row="fhsaIn"><dt>Into your FHSA</dt><dd data-out="fhsaIn">$0</dd></div>
-          <div class="sum-row" data-row="rrspIn"><dt>Into your RRSP</dt><dd data-out="rrspIn">$0</dd></div>
-          <div class="sum-row is-mark"><dt>Income tax you no longer pay</dt><dd data-out="savingsNeg">$0</dd></div>
-          <div class="sum-row is-total"><dt>What it costs you after tax</dt><dd data-out="netCost">$0</dd></div>
+          <div class="sum-row" data-row="fhsaIn"><dt>{t.sum.fhsaIn}</dt><dd data-out="fhsaIn">{F.money(0)}</dd></div>
+          <div class="sum-row" data-row="rrspIn"><dt>{t.sum.rrspIn}</dt><dd data-out="rrspIn">{F.money(0)}</dd></div>
+          <div class="sum-row is-mark"><dt>{t.sum.saved}</dt><dd data-out="savingsNeg">{F.money(0)}</dd></div>
+          <div class="sum-row is-total"><dt>{t.sum.netCost}</dt><dd data-out="netCost">{F.money(0)}</dd></div>
         </dl>
       </div>
       {taxPage && (
         <div class="res res-tax">
-          <p class="slip-label">Your estimated income tax for <span data-out="year3">2026</span></p>
-          <p class="res-num money" data-out="taxBefore">$0</p>
-          <p class="slip-sub small">Federal and <span data-out="provName3">provincial</span> tax for the whole year, before any contribution. It isn’t a bill: if you’re employed, most of it has already come off your pay.</p>
+          <p class="slip-label">{t.taxLabel[0]}<span data-out="year3">2026</span>{t.taxLabel[1]}</p>
+          <p class="res-num money" data-out="taxBefore">{F.money(0)}</p>
+          <p class="slip-sub small">{t.taxSub[0]}<span data-out="provName3">{t.taxSub[1]}</span>{t.taxSub[2]}</p>
           <dl class="pairs res-pairs">
-            <div><dt>Tax on your next dollar</dt><dd data-out="mNow">0%</dd></div>
-            <div><dt>Share of your income</dt><dd data-out="avgNow">0%</dd></div>
+            <div><dt>{t.pairs.mNow}</dt><dd data-out="mNow">{F.pct(0)}</dd></div>
+            <div><dt>{t.pairs.avgNow}</dt><dd data-out="avgNow">{F.pct(0)}</dd></div>
           </dl>
         </div>
       )}
       <details class="reveal res-more">
-      <summary>How it’s worked out</summary>
+      <summary>{t.howWorked}</summary>
       <div class="res-more-in">
-      {!taxPage && <div class="res res-tax"><p class="slip-label">Your estimated income tax for <span data-out="year3">2026</span></p><p class="res-num money" data-out="taxBefore">$0</p><p class="slip-sub small">Federal and <span data-out="provName3">provincial</span> tax for the whole year, before any contribution. It isn’t a bill: if you’re employed, most of it has already come off your pay.</p></div>}
+      {!taxPage && <div class="res res-tax"><p class="slip-label">{t.taxLabel[0]}<span data-out="year3">2026</span>{t.taxLabel[1]}</p><p class="res-num money" data-out="taxBefore">{F.money(0)}</p><p class="slip-sub small">{t.taxSub[0]}<span data-out="provName3">{t.taxSub[1]}</span>{t.taxSub[2]}</p></div>}
       <dl class="sum res-detail">
-        <div class="sum-row" data-row="fhsa"><dt>Saved by the FHSA</dt><dd data-out="fhsaSave">$0</dd></div>
-        <div class="sum-row" data-row="rrsp"><dt>Saved by the RRSP</dt><dd data-out="rrspSave">$0</dd></div>
-        <div class="sum-row"><dt>Federal part of the saving</dt><dd data-out="fedSave">$0</dd></div>
-        <div class="sum-row"><dt><span data-out="provName">Provincial</span> part of the saving</dt><dd data-out="provSave">$0</dd></div>
-        <div class="sum-row is-gap"><dt>Income tax after your contributions</dt><dd data-out="taxAfter">$0</dd></div>
-        {!taxPage && <div class="sum-row"><dt>Share of your income that goes to income tax</dt><dd data-out="avgRate">0%</dd></div>}
-        <div class="sum-row"><dt>Tax on your next dollar (marginal rate)</dt><dd><span data-out="mBefore">0%</span><span class="marg-arrow" aria-hidden="true"> → </span><span class="visually-hidden"> falls to </span><span data-out="mAfter">0%</span></dd></div>
-        <div class="sum-row is-total" data-row="refund" hidden><dt data-out="refundLabel">Estimated refund</dt><dd data-out="refund">$0</dd></div>
+        <div class="sum-row" data-row="fhsa"><dt>{t.detail.fhsa}</dt><dd data-out="fhsaSave">{F.money(0)}</dd></div>
+        <div class="sum-row" data-row="rrsp"><dt>{t.detail.rrsp}</dt><dd data-out="rrspSave">{F.money(0)}</dd></div>
+        <div class="sum-row"><dt>{t.detail.fed}</dt><dd data-out="fedSave">{F.money(0)}</dd></div>
+        <div class="sum-row"><dt>{t.detail.prov[0]}<span data-out="provName">{t.detail.prov[1]}</span>{t.detail.prov[2]}</dt><dd data-out="provSave">{F.money(0)}</dd></div>
+        <div class="sum-row is-gap"><dt>{t.detail.taxAfter}</dt><dd data-out="taxAfter">{F.money(0)}</dd></div>
+        {!taxPage && <div class="sum-row"><dt>{t.detail.avgRate}</dt><dd data-out="avgRate">{F.pct(0)}</dd></div>}
+        <div class="sum-row"><dt>{t.detail.marginal}</dt><dd><span data-out="mBefore">{F.pct(0)}</span><span class="marg-arrow" aria-hidden="true"> → </span><span class="visually-hidden">{t.detail.fallsTo}</span><span data-out="mAfter">{F.pct(0)}</span></dd></div>
+        <div class="sum-row is-total" data-row="refund" hidden><dt data-out="refundLabel">{t.detail.refund}</dt><dd data-out="refund">{F.money(0)}</dd></div>
       </dl>
-      <button type="button" class="share-btn" data-share>Copy a link to this scenario</button>
+      <button type="button" class="share-btn" data-share>{t.share}</button>
       </div>
       </details>
-      <p class="slip-fine">An estimate from CRA and Revenu Québec <span data-out="dataYear">2026</span> rates, checked {RATES_CHECKED}. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
+      <p class="slip-fine">{t.fine.before}<span data-out="dataYear">2026</span>{t.fine.after(F.longDate(RATES_CHECKED_ON))}<a href={link(lang, '/methodology/')}>{t.fine.link}</a></p>
     </section>
   </div>
 
   <aside class="calc-cta" data-cta>
     <div>
-      <h2 data-out="ctaTitle">Open the account, then contribute by the deadline</h2>
-      <p class="muted" data-out="ctaBody">The deduction only exists once the money is in a registered account.</p>
+      <h2 data-out="ctaTitle">{t.cta.title}</h2>
+      <p class="muted" data-out="ctaBody">{t.cta.body}</p>
       <ol class="cta-steps" data-out="ctaSteps"></ol>
     </div>
     <div class="cta-side">
-      <p class="small">{REFERRAL_BEFORE}</p>
-      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn" data-placement="result_panel">Open a Wealthsimple account</a>
-      <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts gives the same tax saving. <a href="/disclosure/">How the referral works</a></p>
+      <p class="small">{ref.before}</p>
+      <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn" data-placement="result_panel">{t.cta.button}</a>
+      <p class="small">{ref.lead} {t.cta.sameSaving} <a href={link(lang, '/disclosure/')}>{t.cta.howReferral}</a></p>
       <ReferralCode />
       <WealthsimpleQuestions />
     </div>
   </aside>
 
   <details class="reveal calc-ladder" data-ladder-fold>
-    <summary><span data-out="ladQ">Why each dollar saves what it does</span></summary>
+    <summary><span data-out="ladQ">{t.ladder.question}</span></summary>
     <div class="ladder-in">
-      <p class="muted ladder-lede">Each bar is a tax bracket. Your income fills them from the left, and a contribution removes dollars from the right, where they’re taxed the most.</p>
-      <div class="ladder" data-ladder role="img" aria-label="Bracket chart"></div>
+      <p class="muted ladder-lede">{t.ladder.lede}</p>
+      <div class="ladder" data-ladder role="img" aria-label={t.ladder.label}></div>
       <p class="lad-note small" data-out="ladNote" hidden></p>
       <div class="legend small">
-        <span><i class="key key-fed"></i>Federal rate</span><span><i class="key key-prov"></i><span data-out="provName2">Provincial</span> rate</span><span><i class="key key-cut"></i>Taken off by your contributions</span><span><i class="key key-empty"></i>Income you don’t have</span>
+        <span><i class="key key-fed"></i>{t.ladder.fed}</span><span><i class="key key-prov"></i>{t.ladder.prov[0]}<span data-out="provName2">{t.ladder.prov[1]}</span>{t.ladder.prov[2]}</span><span><i class="key key-cut"></i>{t.ladder.cut}</span><span><i class="key key-empty"></i>{t.ladder.empty}</span>
       </div>
     </div>
   </details>
 
   <div class="calc-insights" data-insights></div>
 
-  <button type="button" class="peek-bar mobile-peek" data-peek><span class="peek-fig"><span data-out="peekLabel">Less tax</span><b class="money" data-out="peek">$0</b></span><span class="peek-go"><span data-peek-go>Next step</span><span aria-hidden="true"> ↓</span></span></button>
+  <button type="button" class="peek-bar mobile-peek" data-peek><span class="peek-fig"><span data-out="peekLabel">{t.peek.label}</span><b class="money" data-out="peek">{F.money(0)}</b></span><span class="peek-go"><span data-peek-go>{t.peek.go}</span><span aria-hidden="true"> ↓</span></span></button>
 </div>
 
 <script>

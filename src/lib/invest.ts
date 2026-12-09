@@ -1,5 +1,8 @@
 // Compound growth engine, ported from MapleSavings v1 (month-by-month simulation with an
 // effective monthly rate, so any compounding frequency works with monthly contributions).
+import type { Lang } from './i18n';
+import { en } from '../copy/invest-duration.en';
+import { fr } from '../copy/invest-duration.fr';
 
 export type Compound = 'annually' | 'semiannually' | 'quarterly' | 'monthly' | 'daily' | 'continuously';
 export type Mode = 'endamount' | 'contributeamount' | 'returnrate' | 'startingamount' | 'investlength';
@@ -94,9 +97,8 @@ export function solve(mode: Mode, p: InvestParams): Solved {
   return { ...run({ totalMonths: m }), totalMonths: m, solvedValue: m, achievable: true };
 }
 
-export function yearsMonths(totalMonths: number) {
+/** A number of months in whole years and months, in words: "2 years 3 months" / "2 ans et 3 mois". */
+export function yearsMonths(totalMonths: number, lang: Lang = 'en') {
   const m = Math.max(0, Math.round(totalMonths)), y = Math.floor(m / 12), r = m % 12;
-  if (!y) return `${r} month${r === 1 ? '' : 's'}`;
-  if (!r) return `${y} year${y === 1 ? '' : 's'}`;
-  return `${y} year${y === 1 ? '' : 's'} ${r} month${r === 1 ? '' : 's'}`;
+  return (lang === 'fr' ? fr : en).duration(y, r);
 }

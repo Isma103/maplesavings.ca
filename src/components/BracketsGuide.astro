@@ -1,72 +1,87 @@
 ---
 // Data-driven bracket guide: every number comes from the verified bracket tables and the engine.
+// Also in French (/fr/guides/paliers-imposition-canada-<year>/): the language comes from the URL and the
+// words from src/copy/brackets.*.ts; the figures are the same, written the French way.
 import { BRACKETS } from '../lib/tax/brackets';
-import { PROVINCES, PROVINCE_NAMES, marginalRate, bracketTax, deductionSavings } from '../lib/tax/engine';
+import { PROVINCES, marginalRate, bracketTax, deductionSavings } from '../lib/tax/engine';
 import { PARAMS, type Year } from '../lib/tax/params';
-import { PROVINCE_SLUGS } from '../lib/site';
+import { PROVINCE_SLUGS, provinceName, langOf, link, formatter } from '../lib/chrome';
 import NextStep from './NextStep.astro';
 import { CURRENT_YEAR } from '../lib/tax/params';
+import { num, bracketsCopy } from '../lib/provinces';
 interface Props { year: Year }
 const { year } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = bracketsCopy(lang);
+const n = num(lang);
 const prev = (year - 1) as Year;
 const fed = BRACKETS[year].federal;
 const fedPrev = BRACKETS[prev]?.federal;
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
-const pct = (n: number, d = 2) => `${(n * 100).toFixed(d).replace(/\.?0+$/, '')}%`;
-const rows = (b: readonly (readonly [number, number])[]) => b.map(([lo, r], i) => ({ range: b[i + 1] ? `${money(lo)} to ${money(b[i + 1][0])}` : `Over ${money(lo)}`, rate: r }));
-const ex100 = bracketTax(100000, fed.brackets);
+const money = n.money;
+const pct = n.rate;
+const rows = (b: readonly (readonly [number, number])[]) => b.map(([lo, r], i) => ({ range: b[i + 1] ? t.range(money(lo), money(b[i + 1][0])) : t.over(money(lo)), rate: r }));
+/** The worked example: federal tax on this taxable income. */
+const EXAMPLE = 100000;
+const ex100 = bracketTax(EXAMPLE, fed.brackets);
 const t1 = fed.brackets[1][0];
 const provRows = PROVINCES.map((p) => {
   const b = BRACKETS[year][p].brackets;
-  return { p, name: PROVINCE_NAMES[p], low: b[0][1], top: b[b.length - 1][1], topFrom: b[b.length - 1][0], n: b.length, bpa: BRACKETS[year][p].bpa,
+  return { p, name: provinceName(lang, p), low: b[0][1], top: b[b.length - 1][1], topFrom: b[b.length - 1][0], n: b.length, bpa: BRACKETS[year][p].bpa,
     combinedTop: marginalRate({ year, province: p, employmentIncome: 0, otherIncome: 3000000 }) };
 });
-const onSave = deductionSavings({ year, province: 'ON', employmentIncome: 120000 }, 10000);
+// In French, the provinces in the alphabetical order of their French names
+if (lang === 'fr') provRows.sort((a, b) => a.name.localeCompare(b.name, 'fr-CA'));
+/** The RRSP example: an Ontario income and a contribution. */
+const ON_EXAMPLE = { income: 120000, amount: 10000 };
+const onSave = deductionSavings({ year, province: 'ON', employmentIncome: ON_EXAMPLE.income }, ON_EXAMPLE.amount);
+/** The lowest federal rate fell on this day (2025), so 2025 used a blended rate. */
+const RATE_CUT = '2025-07-01';
+const fp = PARAMS[year].federal;
 ---
-<p>Canada taxes income in brackets: each rate applies only to the slice of income inside its band, never to your whole income. Federal tax is calculated first, then your province or territory adds its own brackets on top. Here are all the {year} rates, checked against the CRA{year >= 2026 ? ' and Revenu Québec' : ''}.</p>
+<p>{t.intro(year, year >= 2026)}</p>
 
-<h2>{year} federal tax brackets</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label={`${year} federal tax brackets`}><table>
-  <thead><tr><th scope="col">Taxable income</th><th scope="col" class="r">Federal rate</th></tr></thead>
+<h2>{t.fed.h(year)}</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label={t.fed.h(year)}><table>
+  <thead><tr><th scope="col">{t.fed.income}</th><th scope="col" class="r">{t.fed.rate}</th></tr></thead>
   <tbody>{rows(fed.brackets).map((r) => <tr><td>{r.range}</td><td class="r">{pct(r.rate)}</td></tr>)}</tbody>
 </table></div>
-<p>The federal basic personal amount for {year} is <strong>{money(PARAMS[year].federal.bpaMax)}</strong>. It is a credit worth {pct(fed.brackets[0][1])} of that amount, so the first {money(PARAMS[year].federal.bpaMax)} of income is effectively tax-free federally. It shrinks to {money(PARAMS[year].federal.bpaMin)} for net income between {money(PARAMS[year].federal.bpaPhaseOut[0])} and {money(PARAMS[year].federal.bpaPhaseOut[1])}.</p>
+<p set:html={t.fed.bpa({ year, max: fp.bpaMax, min: fp.bpaMin, from: fp.bpaPhaseOut[0], to: fp.bpaPhaseOut[1], low: fed.brackets[0][1] }, n)} />
 
-<h2>How the brackets work: $100,000 of taxable income</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Federal tax on $100,000"><table>
+<h2>{t.example.h(money(EXAMPLE))}</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label={t.example.aria(money(EXAMPLE))}><table>
   <tbody>
-    <tr><td>First {money(t1)} × {pct(fed.brackets[0][1])}</td><td class="r">{money(t1 * fed.brackets[0][1])}</td></tr>
-    <tr><td>Next {money(100000 - t1)} × {pct(fed.brackets[1][1])}</td><td class="r">{money((100000 - t1) * fed.brackets[1][1])}</td></tr>
-    <tr><th scope="row">Federal tax before credits</th><td class="r"><strong>{money(ex100)}</strong></td></tr>
+    <tr><td>{t.example.first(money(t1), pct(fed.brackets[0][1]))}</td><td class="r">{money(t1 * fed.brackets[0][1])}</td></tr>
+    <tr><td>{t.example.next(money(EXAMPLE - t1), pct(fed.brackets[1][1]))}</td><td class="r">{money((EXAMPLE - t1) * fed.brackets[1][1])}</td></tr>
+    <tr><th scope="row">{t.example.total}</th><td class="r"><strong>{money(ex100)}</strong></td></tr>
   </tbody>
 </table></div>
-<p>Only the dollars above {money(t1)} are taxed at {pct(fed.brackets[1][1])}. Credits, starting with the basic personal amount, then reduce this figure, and provincial tax is added on top.</p>
+<p>{t.example.after(money(t1), pct(fed.brackets[1][1]))}</p>
 
 {fedPrev && (
   <>
-    <h2>What changed from {prev} to {year}</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label={`What changed from ${prev} to ${year}`}><table>
-      <thead><tr><th scope="col"><span class="visually-hidden">What changed</span></th><th scope="col" class="r">{prev}</th><th scope="col" class="r">{year}</th></tr></thead>
+    <h2>{t.changed.h(prev, year)}</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label={t.changed.h(prev, year)}><table>
+      <thead><tr><th scope="col"><span class="visually-hidden">{t.changed.hidden}</span></th><th scope="col" class="r">{prev}</th><th scope="col" class="r">{year}</th></tr></thead>
       <tbody>
-        <tr><td>Lowest federal rate</td><td class="r">{pct(fedPrev.brackets[0][1])}</td><td class="r">{pct(fed.brackets[0][1])}</td></tr>
-        {fed.brackets.slice(1).map(([lo], i) => <tr><td>Bracket {i + 2} starts at</td><td class="r">{money(fedPrev.brackets[i + 1][0])}</td><td class="r">{money(lo)}</td></tr>)}
-        <tr><td>Basic personal amount</td><td class="r">{money(PARAMS[prev].federal.bpaMax)}</td><td class="r">{money(PARAMS[year].federal.bpaMax)}</td></tr>
+        <tr><td>{t.changed.lowest}</td><td class="r">{pct(fedPrev.brackets[0][1])}</td><td class="r">{pct(fed.brackets[0][1])}</td></tr>
+        {fed.brackets.slice(1).map(([lo], i) => <tr><td>{t.changed.starts(i + 2)}</td><td class="r">{money(fedPrev.brackets[i + 1][0])}</td><td class="r">{money(lo)}</td></tr>)}
+        <tr><td>{t.changed.bpa}</td><td class="r">{money(PARAMS[prev].federal.bpaMax)}</td><td class="r">{money(fp.bpaMax)}</td></tr>
       </tbody>
     </table></div>
-    {year === 2026 && <p>The lowest federal rate fell to 14% on July 1, 2025, so 2025 used a blended 14.5% for the year. 2026 is the first full year at 14%. Thresholds rose 2% with inflation.</p>}
+    {year === 2026 && <p>{t.changed.note2026({ year, prev, low: fed.brackets[0][1], prevLow: fedPrev.brackets[0][1], cut: formatter(lang).longDate(RATE_CUT), indexed: t1 / fedPrev.brackets[1][0] - 1 }, n)}</p>}
   </>
 )}
 
-<h2>Provincial and territorial rates for {year}</h2>
-<p>The top combined rate adds the top federal rate (33%) to the province’s own, including Ontario’s surtax and Quebec’s 16.5% federal abatement.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label={`Provincial and territorial rates for ${year}`}><table>
-  <thead><tr><th scope="col">Province or territory</th><th scope="col" class="r">Lowest rate</th><th scope="col" class="r">Top rate</th><th scope="col" class="r">Top rate starts</th><th scope="col" class="r">Top combined</th></tr></thead>
+<h2>{t.prov.h(year)}</h2>
+<p>{t.prov.intro(pct(fed.brackets[fed.brackets.length - 1][1]), pct(fp.quebecAbatement))}</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label={t.prov.h(year)}><table>
+  <thead><tr><th scope="col">{t.prov.name}</th><th scope="col" class="r">{t.prov.low}</th><th scope="col" class="r">{t.prov.top}</th><th scope="col" class="r">{t.prov.topFrom}</th><th scope="col" class="r">{t.prov.combined}</th></tr></thead>
   <tbody>{provRows.map((r) => (
-    <tr><td><a href={`/${PROVINCE_SLUGS[r.p]}/`}>{r.name}</a></td><td class="r">{pct(r.low)}</td><td class="r">{pct(r.top)}</td><td class="r">{money(r.topFrom)}</td><td class="r"><strong>{pct(r.combinedTop)}</strong></td></tr>
+    <tr><td><a href={link(lang, `/${PROVINCE_SLUGS[r.p]}/`)}>{r.name}</a></td><td class="r">{pct(r.low)}</td><td class="r">{pct(r.top)}</td><td class="r">{money(r.topFrom)}</td><td class="r"><strong>{pct(r.combinedTop)}</strong></td></tr>
   ))}</tbody>
 </table></div>
 
-<h2>How RRSP and FHSA contributions use the brackets</h2>
-<p>A deduction comes off the top of your income, where your rate is highest. In Ontario, someone earning $120,000 in {year} who contributes $10,000 to an RRSP saves about <strong>{money(onSave)}</strong> in tax, because those dollars come out of the highest federal and Ontario bands you reach. <a href="/#plan">Run your own numbers</a>.</p>
-{year === CURRENT_YEAR && <NextStep guide title="No RRSP or FHSA yet?" button="Open a Wealthsimple account" more={{ href: '/rrsp-calculator/', label: 'See what a deposit would save you' }}>The deduction only exists once the money is in an RRSP or FHSA, and it only lowers your tax if your income is high enough to pay income tax and you have the room. An FHSA is only for first-time home buyers.</NextStep>}
-{year === 2025 ? <p><strong>Filing for 2026?</strong> See the <a href="/blog/tax-brackets-canada-2026/">2026 tax brackets</a>.</p> : <p>Looking for last year? See the <a href="/blog/tax-brackets-canada-2025/">2025 tax brackets</a>.</p>}
+<h2>{t.rrsp.h}</h2>
+<p set:html={t.rrsp.p({ year, income: ON_EXAMPLE.income, amount: ON_EXAMPLE.amount, saved: onSave, plan: link(lang, '/#plan') }, n)} />
+{year === CURRENT_YEAR && <NextStep guide title={t.next.title} button={t.next.button} more={{ href: link(lang, '/rrsp-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>}
+{year === 2025 ? <p set:html={t.toNext(2026, link(lang, '/blog/tax-brackets-canada-2026/'))} /> : <p set:html={t.toPrev(2025, link(lang, '/blog/tax-brackets-canada-2025/'))} />}

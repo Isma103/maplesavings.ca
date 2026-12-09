@@ -1,0 +1,269 @@
+// The words of the FHSA and RRSP calculator: its fields (src/components/SavingsField.astro), its answer
+// and next step (src/components/SavingsCalculator.astro), and everything its script writes into the page
+// (src/scripts/savings-calculator.ts). The same component runs on the FHSA and RRSP calculators and on
+// every province page, so each takes its language from the URL, never from the page that embeds it.
+// The French twin is ./savings-calculator.fr.ts; TypeScript refuses it if it lacks anything this file has.
+//
+// No figure is typed here. Amounts, rates and dates arrive already written in the page's language
+// (formatter(lang) in src/lib/i18n/format.ts); years and cents arrive as numbers. The script decides which
+// sentence applies; this file only says it. Markup around a slot the script fills (a year, a province)
+// is a [before, slot, after] triple, so each language puts the slot where its word order wants it.
+import type { Province } from '../lib/tax/engine';
+
+/** What the script's sentences share: the tax year and its deadlines, written out. */
+export interface CalcContext {
+  /** The tax year the deadlines are for (2026), and the year after it. */
+  y: number;
+  next: number;
+  /** "December 31, 2026", "March 1, 2027", "April 30, 2027". */
+  fhsaDue: string;
+  rrspDue: string;
+  filingDue: string;
+  /** The FHSA deadline without its year: "December 31". */
+  fhsaDay: string;
+}
+type X = CalcContext;
+
+/** The figures the FHSA field states: the yearly room, the most that can be carried in, and their sum. */
+export interface FhsaFigures { annual: string; carry: string; max: string }
+
+/** What the explainer on a province page says about the example deposit (renderCta, `sample`). */
+const needs = (amt: string) => `An RRSP (Registered Retirement Savings Plan) is a retirement account: what you put in comes off your taxable income, and it’s taxed when you take it out. You haven’t entered a contribution, so this uses ${amt} as an example. It needs ${amt} of RRSP room (it’s on your notice of assessment): a workplace pension, or low earnings last year, can leave you less.`;
+
+export const en = {
+  // ── src/components/SavingsField.astro ──
+  fields: {
+    income: { label: 'What you earn in a year', hint: 'before tax', placeholder: (n: string) => `For example ${n}`, slider: 'Income slider' },
+    rrsp: { label: 'Into your RRSP', labelAlso: 'Also into an RRSP', hint: 'up to your limit', hintAlso: 'optional', slider: 'RRSP contribution slider' },
+    room: { label: 'Your RRSP deduction limit', hint: 'if you know it', placeholder: 'On your Notice of Assessment' },
+    fhsa: {
+      toggle: 'I’m saving for a first home (FHSA)',
+      toggleAlso: 'I’m also saving for a first home (FHSA)',
+      label: 'Into your FHSA',
+      hint: (f: FhsaFigures) => `up to ${f.annual} a year`,
+      slider: 'FHSA contribution slider',
+      note: (f: FhsaFigures) => `More than ${f.annual} only fits if your FHSA was open before this year and has unused room carried forward. A new FHSA has ${f.annual} of room.`,
+      warn: (f: FhsaFigures) => `The most you can put in an FHSA in one year is ${f.max} (${f.annual} plus up to ${f.carry} carried forward). We’ve used ${f.max}.`,
+    },
+    province: { label: 'Province or territory', opensOn: (name: string) => `this page opens on ${name}` },
+    year: 'Tax year',
+    other: { label: 'Other taxable income', hint: 'interest, rent, side work' },
+    withheld: { label: 'Tax already taken off your pay', hint: 'T4 box 22', placeholder: 'Optional' },
+  },
+
+  // ── src/components/SavingsCalculator.astro ──
+  form: 'Your situation',
+  lowerFold: 'Lower it with an RRSP or FHSA',
+  moreFold: 'More options',
+  /** What the "More options" fold holds, by page: the FHSA calculator, a province page, the RRSP calculator. */
+  moreHint: {
+    fhsa: 'Tax year, an RRSP too, other income, your refund',
+    tax: 'Province, tax year, other income, your refund',
+    rrsp: 'Tax year, your RRSP limit, an FHSA, other income, your refund',
+  },
+  result: 'Your estimate',
+  example: 'Example',
+  /** Around the year: "Income tax you’d no longer pay for 2026". */
+  saveLabel: ['Income tax you’d no longer pay for ', ''] as [string, string],
+  sum: { fhsaIn: 'Into your FHSA', rrspIn: 'Into your RRSP', saved: 'Income tax you no longer pay', netCost: 'What it costs you after tax' },
+  /** Around the year: "Your estimated income tax for 2026". */
+  taxLabel: ['Your estimated income tax for ', ''] as [string, string],
+  /** Before the province, the word shown until the script names it, after it. */
+  taxSub: ['Federal and ', 'provincial', ' tax for the whole year, before any contribution. It isn’t a bill: if you’re employed, most of it has already come off your pay.'] as [string, string, string],
+  pairs: { mNow: 'Tax on your next dollar', avgNow: 'Share of your income' },
+  howWorked: 'How it’s worked out',
+  detail: {
+    fhsa: 'Saved by the FHSA',
+    rrsp: 'Saved by the RRSP',
+    fed: 'Federal part of the saving',
+    prov: ['', 'Provincial', ' part of the saving'] as [string, string, string],
+    taxAfter: 'Income tax after your contributions',
+    avgRate: 'Share of your income that goes to income tax',
+    marginal: 'Tax on your next dollar (marginal rate)',
+    /** Read by screen readers between the two rates, in place of the arrow. */
+    fallsTo: ' falls to ',
+    refund: 'Estimated refund',
+  },
+  share: 'Copy a link to this scenario',
+  /** The line under the answer: "An estimate from CRA and Revenu Québec <year> rates, checked <date>. ..." */
+  fine: {
+    before: 'An estimate from CRA and Revenu Québec ',
+    after: (checked: string) => ` rates, checked ${checked}. Your numbers stay on this device. `,
+    link: 'How we calculate',
+  },
+  cta: {
+    title: 'Open the account, then contribute by the deadline',
+    body: 'The deduction only exists once the money is in a registered account.',
+    button: 'Open a Wealthsimple account',
+    sameSaving: 'Any bank or investing app that offers these accounts gives the same tax saving.',
+    howReferral: 'How the referral works',
+  },
+  ladder: {
+    question: 'Why each dollar saves what it does',
+    lede: 'Each bar is a tax bracket. Your income fills them from the left, and a contribution removes dollars from the right, where they’re taxed the most.',
+    label: 'Bracket chart',
+    fed: 'Federal rate',
+    prov: ['', 'Provincial', ' rate'] as [string, string, string],
+    cut: 'Taken off by your contributions',
+    empty: 'Income you don’t have',
+  },
+  peek: { label: 'Less tax', go: 'Next step' },
+
+  // ── src/scripts/savings-calculator.ts (written in the browser) ──
+  script: {
+    filled: 'Filled in with what you entered earlier in this visit. It stays on this device.',
+    /** The province in the slots marked provName: "Ontario part of the saving". */
+    provOf: (_code: Province, name: string) => name,
+    rrspNote: {
+      /** More than one year of room: it needs room left from earlier years. */
+      over: (amt: string, limit: string) => `This assumes you have ${amt} of RRSP room. One year adds ${limit} at most, so that much only fits with room you haven’t used from earlier years.`,
+      within: (amt: string) => `Assumes ${amt} of RRSP room. No earnings last year means no new room.`,
+    },
+    /** Over the limit the visitor gave: `deductible` is null when none of it can be deducted this year. */
+    rrspWarn: (w: { deductible: string | null; later: string; year: number; buffer: string; penalty: string }) =>
+      `${w.deductible ? `Only ${w.deductible} can be deducted for ${w.year}. You can deduct the other ${w.later}` : `None of this can be deducted for ${w.year}. You can deduct it`} in a later year once you have room, but more than ${w.buffer} over your limit is taxed at ${w.penalty} a month.`,
+    peek: { saving: 'Less tax', tax: 'Income tax' },
+    savingsLine: {
+      empty: 'Enter your income to see your savings.',
+      none: (fhsaOn: boolean) => `Add an amount for your ${fhsaOn ? 'FHSA or RRSP' : 'RRSP'} to see what it takes off your tax.`,
+      over: 'You’re putting in more than you earn, so part of the deduction has nothing to reduce. You can claim the unused part in a later year.',
+      /** HTML. */
+      back: (cents: number, ifRoom: boolean, contrib: string) => `About <b>${cents}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have the RRSP room' : ''}. You still put in the full ${contrib}; the saving arrives when you file.`,
+    },
+    ladderQuestion: {
+      nothing: 'Why a deduction saves nothing at this income',
+      each: (cents: number) => `Why each dollar saves about ${cents}¢`,
+      next: (cents: number) => `Why your next dollar is taxed about ${cents}¢`,
+    },
+    youLabel: (amt: string) => `${amt} from you`,
+    backLabel: (amt: string) => `${amt} back at tax time`,
+    refund: 'Estimated refund',
+    owing: 'Estimated balance owing',
+    announce: (tax: string, off: string, cost: string) => `Estimated income tax: ${tax}. Your contributions take off ${off}, so they cost you ${cost} after tax.`,
+    ladderNote: {
+      /** `ontario`: the province is Ontario (LIFT credit, health premium). */
+      above: (bracket: string, marginal: string, ontario: boolean) => `Your bracket rate is ${bracket}, but your marginal rate is ${marginal}: at your income a lower taxable income also ${ontario ? 'gets you more of Ontario’s low-income tax credit (LIFT) or lowers the Ontario health premium' : 'gets you more of a credit that shrinks as income rises, or lowers a surtax or premium'}, so each dollar saves more than the bracket alone.`,
+      below: (bracket: string, marginal: string) => `Your bracket rate is ${bracket}, but credits linked to your income bring your marginal rate to ${marginal}.`,
+    },
+    /** A fold's summary when something inside it was changed: the parts, joined by " · ". */
+    recap: {
+      year: (y: number) => `Tax year ${y}`,
+      rrsp: (amt: string) => `RRSP ${amt}`,
+      room: (amt: string) => `RRSP limit ${amt}`,
+      fhsa: (amt: string) => `FHSA ${amt}`,
+      other: (amt: string) => `Other income ${amt}`,
+      withheld: (amt: string) => `Tax taken off ${amt}`,
+    },
+    marker: (amt: string) => `Your taxable income ${amt}`,
+    chartLabel: (taxable: string, rate: string, cut: string) => `Bracket chart: taxable income ${taxable} reaches a combined rate of ${rate}; contributions remove the top ${cut}.`,
+    insights: {
+      band: {
+        title: (room: string, cents: number) => `Your next ${room} of deductions still saves about ${cents}¢ per dollar`,
+        body: (cents: number) => `After that you drop into a lower bracket and each extra dollar saves about ${cents}¢. Anything beyond can wait for a higher-income year: unused RRSP and FHSA deductions carry forward.`,
+      },
+      fhsaFirst: { title: 'Fill the FHSA before the RRSP', body: 'Both are deductible, but FHSA withdrawals for a first home are tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP must be paid back over 15 years.' },
+      firstHome: {
+        title: 'Buying a first home? An FHSA (First Home Savings Account) gives the same deduction, then tax-free withdrawals',
+        body: (annual: string, lifetime: string) => `If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: ${annual} a year, ${lifetime} in total.`,
+        act: 'See what an FHSA would save you',
+      },
+      later: {
+        title: 'You could get more by claiming later',
+        fhsa: (cents: number) => `At your rate each dollar saves less than ${cents}¢. With an FHSA you can put the money in now and claim the deduction in a later year, when your income is higher.`,
+        rrsp: (cents: number) => `At your rate each dollar saves less than ${cents}¢. You can contribute now and claim the deduction in a year your income is higher; a TFSA may suit you better this year.`,
+      },
+      limit: {
+        title: 'The RRSP saving depends on your deduction limit',
+        body: (share: string, limit: string, year: number) => `New room is ${share} of last year’s earned income, up to ${limit} for ${year}, plus unused room. Your exact limit is on your Notice of Assessment or in CRA My Account. Add it to the calculator to see what you can deduct this year.`,
+      },
+      stillRates: (x: X) => `The figures here are still ${x.y} rates: they show what a ${x.y} deposit saved, and roughly what the same deposit would save for ${x.next}.`,
+      /** `left`: countdown() in the page's language ("29 days left"). */
+      fhsaThis: {
+        title: (x: X, left: string) => `FHSA: ${left} to count for ${x.y}`,
+        body: (x: X) => `FHSA contributions count for ${x.y} only if they’re in by ${x.fhsaDue}; there’s no 60-day grace period. RRSP contributions count until ${x.rrspDue}.`,
+      },
+      fhsaNext: {
+        title: (x: X) => `FHSA: deposits made now count for ${x.next}`,
+        body: (x: X, still: string) => `The ${x.y} deadline was ${x.fhsaDue}, and the FHSA has no grace period. ${still}`,
+      },
+      rrspThis: {
+        title: (x: X, left: string) => `RRSP: ${left} to count for ${x.y}`,
+        body: (x: X) => `RRSP contributions made by ${x.rrspDue} can be deducted on your ${x.y} return, filed by ${x.filingDue}.`,
+      },
+      rrspNext: {
+        title: (x: X) => `RRSP: deposits made now count for ${x.next}`,
+        body: (x: X, still: string) => `The ${x.y} deadline was ${x.rrspDue}. ${still}`,
+      },
+    },
+    cta: {
+      /** The part of a button label that the narrowest phones hide (the disclosure beside it names Wealthsimple). */
+      at: ' at Wealthsimple',
+      button: { any: 'Open a Wealthsimple account', tfsa: 'Open a TFSA at Wealthsimple', fhsa: 'Open an FHSA at Wealthsimple', rrsp: 'Open an RRSP at Wealthsimple' },
+      /** Where the RRSP deduction is claimed; a Quebec resident claims it twice. `year` is left out when the return's year is open. */
+      claim: (quebec: boolean, year?: number) => {
+        const y = year ? `${year} ` : '';
+        return quebec ? `Claim it on line 20800 of your ${y}federal return and line 214 of your Québec return` : `Claim it on line 20800 of your ${y}return`;
+      },
+      claimFhsa: (year: number) => `Claim it on line 20805 of your ${year} return`,
+      /** A past tax year is selected. `ahead`: which of this year's deadlines are still to come. */
+      pastYear: {
+        title: (latest: boolean, y: number) => `Planning ahead? Switch to ${y} to see ${latest ? 'the latest' : 'this year’s'} savings`,
+        body: (x: X, year: number, ahead: 'both' | 'rrsp' | 'none') => `The ${year} contribution deadlines have passed.` + (ahead === 'both'
+          ? ` The same accounts work for ${x.y}: FHSA by ${x.fhsaDue}, RRSP by ${x.rrspDue}.`
+          : ahead === 'rrsp' ? ` For ${x.y}, an RRSP deposit still counts until ${x.rrspDue}.` : ''),
+      },
+      tfsa: {
+        title: 'At your tax rate, a TFSA may serve you better this year',
+        body: (cents: number) => `Your RRSP deduction saves less than ${cents}¢ per dollar right now. A TFSA grows tax-free and keeps your RRSP room for a higher-income year, when the deduction is worth more.`,
+        open: 'Open a TFSA (a few minutes online)',
+        /** Before the new year's room arrives, after it, and once that is no longer news. */
+        before: (limit: string, y: number, more: string, from: string) => `Contribute up to ${limit} for ${y} plus unused room (${more} more from ${from})`,
+        arrived: (more: string, on: string) => `Contribute up to your room (${more} of new room arrived on ${on})`,
+        room: 'Contribute up to your room',
+        keep: 'Keep your RRSP room for later',
+      },
+      fhsaOpen: { existing: 'Open an FHSA, or use the one you have', fresh: 'Open an FHSA (a few minutes online)' },
+      /** `by`: a date written out. `newRoom`: what a new FHSA has, when the amount is more than that. */
+      fhsaPut: (amt: string, by: string, newRoom: string | null) => newRoom
+        ? `Contribute ${amt} by ${by} if your FHSA has that much room (a new one has ${newRoom})`
+        : `Contribute ${amt} by ${by}`,
+      fhsaNext: {
+        title: (x: X) => `An FHSA deposit made now counts for ${x.next}`,
+        body: (x: X, amt: string, save: string) => `The ${x.y} deadline was ${x.fhsaDue}. Opening the account still starts your room, and what you put in during ${x.next} comes off your ${x.next} income. At ${x.y} rates, ${amt} would save about ${save}.`,
+      },
+      fhsaThis: {
+        example: (x: X, amt: string, save: string) => `Example: ${amt} in an FHSA by ${x.fhsaDue} cuts ${x.y} tax by about ${save}`,
+        contribute: (x: X, save: string) => `Contribute by ${x.fhsaDay} to save about ${save} in tax`,
+        open: (x: X, save: string) => `Open your FHSA by ${x.fhsaDay} to save about ${save} in tax`,
+        /** `left`: countdown() with a capital ("29 days left"). */
+        withRrsp: (x: X, left: string, rrspSave: string) => `${left} to count for ${x.y}, with no 60-day grace period. That’s the FHSA part of your saving; the other ${rrspSave} comes from your RRSP, which you can fund until ${x.rrspDue}.`,
+        alone: (x: X, left: string, example: boolean, amt: string) => `${left} to count for ${x.y}. ${example ? 'This' : 'Your'} ${amt} only reduces ${example ? '' : 'your '}${x.y} tax if it’s in the FHSA by ${x.fhsaDue}: there’s no 60-day grace period.`,
+      },
+      rrspOpen: 'Open an RRSP (a few minutes online)',
+      rrspNext: {
+        title: (x: X) => `An RRSP deposit made now counts for ${x.next}`,
+        body: (x: X, amt: string, save: string) => `The ${x.y} deadline was ${x.rrspDue}. What you put in now is deducted on your ${x.next} return, or a later one if you choose. At ${x.y} rates, ${amt} would save about ${save}.`,
+        put: (amt: string) => `Contribute ${amt} when you’re ready`,
+      },
+      rrspThis: {
+        example: (x: X, amt: string, save: string) => `Example: ${amt} in an RRSP by ${x.rrspDue} cuts ${x.y} tax by about ${save}`,
+        title: (x: X, save: string) => `Contribute by ${x.rrspDue} to save about ${save} in tax`,
+        body: (x: X, left: string) => `${left} to count for ${x.y}. A contribution made in the first 60 days of ${x.next} still reduces your ${x.y} tax; opening the account first gives your transfer time to land.`,
+        put: (x: X, amt: string) => `Contribute ${amt} by ${x.rrspDue}`,
+      },
+      /** A province page before any contribution is typed: an example deposit at the visitor's income. */
+      sample: {
+        tryIt: 'Try your own amount',
+        thisTitle: (amt: string, save: string) => `Example: ${amt} into an RRSP would take about ${save} off this tax`,
+        thisBody: (x: X, amt: string) => `${needs(amt)} It’s tax you’d no longer owe for ${x.y}, not a refund amount.`,
+        put: (x: X) => `Contribute by ${x.rrspDue}`,
+        nextTitle: (x: X, amt: string, save: string) => `Example: ${amt} into an RRSP would save about ${save} in tax, at ${x.y} rates`,
+        nextBody: (x: X, amt: string) => `${needs(amt)} The ${x.y} deadline was ${x.rrspDue}: a deposit made now is deducted on your ${x.next} return or a later one.`,
+        putLater: 'Contribute when you’re ready',
+      },
+    },
+    shared: { copied: 'Link copied. Your numbers stay in the link, not on our server.', updated: 'Link updated in your address bar' },
+  },
+};
+
+export type Copy = typeof en;

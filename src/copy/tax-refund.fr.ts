@@ -1,0 +1,110 @@
+// Version française de ./tax-refund.en.ts (voir docs/FRENCH.md). Les dates, les plafonds et les montants
+// de l’exemple arrivent déjà écrits à la française : aucun chiffre n’est tapé ici. Les feuillets portent
+// leur nom officiel : feuillet T4 (case 14 : revenus d’emploi; case 22 : impôt sur le revenu retenu),
+// relevé 1 (case E : impôt du Québec retenu), feuillet T5 (case 24), formulaire T2202.
+//   : espace insécable avant « : ; ? ! % $ ».
+import type { Copy, ScriptCopy, RefundArgs } from './tax-refund.en';
+import { PROVINCE_OF } from './calc-province.fr';
+type X = RefundArgs;
+
+export const fr: Copy = {
+  title: (year) => `Calcul du remboursement d’impôt ${year}`,
+  description: (year) => `Estimez votre remboursement d’impôt ${year} (le « retour d’impôt ») ou votre solde à payer selon vos revenus, vos cotisations REER ou CELIAPP et vos crédits.`,
+  name: 'Estimateur de remboursement d’impôt',
+  h1: 'Estimateur de remboursement d’impôt',
+  lede: 'Voyez si vous recevrez un remboursement ou si vous aurez un solde à payer, avant de produire votre déclaration.',
+  form: {
+    label: 'Votre situation fiscale',
+    province: 'Province ou territoire',
+    year: 'Année d’imposition',
+    employment: 'Ce que vous avez gagné à votre emploi',
+    employmentHint: 'case 14 du feuillet T4',
+    employmentPh: (x: X) => `Par exemple ${x.examplePay}`,
+    withheld: 'Impôt déjà retenu',
+    withheldHint: 'case 22 du feuillet T4 et autres feuillets ; au Québec, ajoutez la case E du relevé 1',
+    withheldPh: (x: X) => `Par exemple ${x.exampleWithheld}`,
+    noT4: 'Pas encore de feuillet T4 ? Votre dernier talon de paie de l’année indique le salaire brut et l’impôt retenu depuis le début de l’année, qui sont habituellement proches des cases 14 et 22 du feuillet T4. Au Québec, additionnez les lignes de l’impôt fédéral et de l’impôt du Québec. Utilisez votre feuillet T4 dès que vous le recevez.',
+    groups: {
+      income: { title: 'Autres revenus', hint: 'travail autonome, pension, prestations, placements' },
+      deductions: { title: 'REER, CELIAPP et autres déductions', hint: '' },
+      credits: { title: 'Scolarité, frais médicaux et dons', hint: 'et 65 ans ou plus, invalidité' },
+    },
+    fields: {
+      selfEmployment: { label: 'Revenu de travail autonome (net)', hint: 'après les dépenses d’entreprise' },
+      pension: { label: 'Revenus de pension', hint: 'régime de retraite de l’employeur, FERR, rente' },
+      governmentBenefits: { label: 'Prestations du RPC ou du RRQ, de la Sécurité de la vieillesse et de l’assurance-emploi', hint: '' },
+      rrspWithdrawals: { label: 'Retraits d’un REER', hint: '' },
+      interestOther: { label: 'Intérêts et autres revenus', hint: '' },
+      rental: { label: 'Revenu de location net', hint: '' },
+      eligibleDividends: { label: 'Dividendes déterminés de sociétés canadiennes', hint: 'montant réel, case 24 du feuillet T5' },
+      capitalGains: { label: 'Gains en capital', hint: 'le gain entier ; la moitié est imposée' },
+      rrsp: { label: 'Cotisations à un REER', hint: 'jusqu’à votre maximum déductible' },
+      fhsa: { label: 'Cotisations à un CELIAPP', hint: 'les sommes que vous avez versées, pas les transferts d’un REER' },
+      otherDeductions: { label: 'Cotisations syndicales, frais de garde d’enfants et frais de déménagement', hint: '' },
+      tuition: { label: 'Frais de scolarité', hint: 'formulaire T2202' },
+      medical: { label: 'Frais médicaux', hint: 'pour vous et votre famille' },
+      donations: { label: 'Dons de bienfaisance', hint: '' },
+    },
+    age65: '65 ans ou plus au 31 décembre',
+    disability: 'Demande approuvée pour le crédit d’impôt pour personnes handicapées',
+  },
+  out: {
+    label: 'Votre estimation',
+    example: 'Exemple',
+    slipLabel: 'Remboursement estimé',
+    owed: 'Montant dû pour l’année',
+    withheld: 'Déjà retenu',
+    result: 'Remboursement',
+    how: 'Le détail du calcul',
+    total: 'Revenu total',
+    net: 'Revenu après déductions, y compris une partie de vos cotisations au RPC ou au RRQ',
+    fed: 'Impôt fédéral',
+    prov: { before: 'Impôt ', name: 'provincial', after: '' },
+    se: 'RPC ou RRQ sur le travail autonome',
+    avg: 'Part de votre revenu qui va à l’impôt',
+    marg: 'Impôt sur votre prochain dollar (taux marginal)',
+    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Calcul fait pour une personne qui remplit sa déclaration seule, avec les taux de l’ARC et de Revenu Québec vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
+    fineLink: 'Ce qui est inclus, et ce qui ne l’est pas',
+  },
+  next: {
+    title: 'Une cotisation peut réduire votre impôt',
+    button: 'Ouvrir un compte Wealthsimple',
+    more: 'Voir ce qu’une cotisation vous ferait économiser',
+    body: 'Les cotisations à un REER ou à un CELIAPP sont des déductions : elles peuvent réduire l’impôt que vous devez, ce qui augmente un remboursement ou diminue un solde à payer, si vous avez de l’impôt à payer, les droits nécessaires et que vous cotisez avant la date limite de l’année. Le CELIAPP est réservé aux personnes qui achètent une première habitation. Le compte doit être ouvert avant que vous puissiez y verser de l’argent.',
+  },
+  faqTitle: 'Questions sur le remboursement',
+  faq: (x: X) => [
+    { q: 'Comment mon remboursement d’impôt est-il calculé ?', a: '<p>Votre remboursement est l’impôt déjà retenu sur votre paie ou votre pension (case 22 de votre feuillet T4 et cases semblables) moins l’impôt que vous devez réellement pour l’année. Si on a retenu plus que ce que vous devez, on vous rembourse la différence ; sinon, vous avez un solde à payer. Les travailleurs autonomes doivent aussi payer des cotisations au RPC ou au RRQ sur leurs gains.</p>' },
+    { q: `Quand vais-je recevoir mon remboursement de ${x.year} ?`, a: `<p>L’ARC verse généralement un remboursement environ deux semaines après une déclaration transmise par voie électronique avec le dépôt direct, et plus tard pour une déclaration papier. La déclaration de ${x.year} doit être produite au plus tard le ${x.due}, ou le ${x.dueSelfEmployed} si vous ou votre époux ou conjoint de fait êtes travailleur autonome (tout solde à payer doit quand même être payé au plus tard le ${x.dueDay}).</p>` },
+    { q: 'Pourquoi mon remboursement est-il plus petit que mon économie REER ?', a: `<p>Le REER réduit l’impôt que vous devez. Votre remboursement dépend aussi de ce que votre employeur a retenu. Si on a retenu trop peu pendant l’année, une partie de l’économie REER sert à combler ce manque. <a href="${x.L('/blog/rrsp-tax-refund/')}">Ce qu’une cotisation REER fait économiser, selon le revenu</a>.</p>` },
+    { q: 'Qu’est-ce que cet estimateur ne prend pas en compte ?', a: '<p>Les crédits pour époux ou conjoint de fait et pour personnes à charge, le crédit pour la TPS/TVH, l’Allocation canadienne pour les travailleurs (qui augmente le remboursement des travailleurs à faible revenu) et d’autres prestations, le remboursement des prestations de la Sécurité de la vieillesse ou de l’assurance-emploi exigé aux revenus plus élevés, la plupart des crédits propres à une province, les crédits pour impôt étranger, les dividendes non déterminés, l’impôt minimum de remplacement et les cotisations au RQAP sur le revenu de travail autonome au Québec. Les crédits provinciaux pour âge, pour revenu de pension, pour personnes handicapées et pour frais médicaux sont estimés avec les montants fédéraux. Servez-vous-en comme d’une estimation proche de la réalité, puis confirmez avec votre déclaration de revenus.</p>' },
+  ],
+  more: [
+    { href: '/rrsp-calculator/', label: 'Calculateur de REER' },
+    { href: '/blog/rrsp-tax-refund/', label: 'Combien d’impôt un REER vous fait récupérer' },
+    { href: '/fhsa-calculator/', label: 'Calculateur de CELIAPP' },
+    { href: '/blog/how-to-reduce-taxes-canada/', label: 'Comment réduire votre impôt' },
+    { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'Plafonds et dates limites du REER, du CELI et du CELIAPP' },
+  ],
+  cta: {
+    title: 'Faites grossir votre remboursement de l’an prochain',
+    body: 'Les cotisations à un REER ou à un CELIAPP sont le moyen le plus courant de réduire votre impôt. La première étape : ouvrir le compte.',
+  },
+};
+
+export const frScript: ScriptCopy = {
+  filled: 'Votre revenu et votre province viennent de ce que vous avez entré plus tôt pendant cette visite. Ajoutez l’impôt déjà retenu sur votre paie pour voir votre remboursement.',
+  rrsp: (amount, max) => `On suppose que votre maximum déductible au titre des REER couvre ${amount}. Une seule année en ajoute au plus ${max} : un tel montant n’est possible qu’avec des droits inutilisés des années précédentes.`,
+  fhsaCut: (firstYear, most, year) => `Le CELIAPP existe depuis ${firstYear} : personne ne peut y avoir versé plus de ${most} à la fin de ${year}. C’est le maximum déductible pour ${year}, alors nous avons utilisé ${most}.`,
+  fhsaCarry: (annual, most) => `Plus de ${annual} suppose des droits de participation inutilisés reportés d’une année précédente (jusqu’à ${most} en une année), ou des cotisations d’années précédentes que vous n’avez pas encore déduites.`,
+  added: (n) => (n === 1 ? '1 ajout' : `${n} ajouts`),
+  label: { tax: (year) => `Impôt pour ${year}`, owing: 'Solde à payer estimé', refund: 'Remboursement estimé' },
+  peek: { tax: (year) => `Impôt pour ${year}`, owing: 'Solde à payer', refund: 'Remboursement estimé' },
+  sub: {
+    tax: 'C’est l’impôt pour toute l’année. Ajoutez l’impôt déjà retenu sur votre paie (case 22 de votre feuillet T4) pour savoir si vous recevrez un remboursement.',
+    owing: (day) => `Vous devez plus d’impôt que ce qui a été retenu pendant l’année. Le solde est à payer au plus tard le ${day}.`,
+    refund: 'On a retenu plus d’impôt pendant l’année que ce que vous devez : la différence vous est remboursée.',
+  },
+  result: { owing: 'Solde à payer', refund: 'Remboursement' },
+  provName: (code) => PROVINCE_OF[code],
+};

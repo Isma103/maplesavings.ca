@@ -1,35 +1,38 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Masthead from '../../components/Masthead.astro';
-import { UPDATED, longDate } from '../../lib/updated';
+// Its third import was ../../lib/updated; ../../lib/chrome gives the dates and the language helpers, and
+// the words are loaded with await import(), so the page's CSS keeps its place (docs/FRENCH.md).
+// Also /fr/guides/ (src/pages/fr/guides/index.astro renders this file).
+import { UPDATED, CURRENT_YEAR, langOf, link, pickLang, formatter, chromeCopy } from '../../lib/chrome';
 import { DEADLINES } from '../../lib/tax/params';
+const { en } = await import('../../copy/guides.en');
+const { fr } = await import('../../copy/guides.fr');
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr).index;
+const c = chromeCopy(lang).article;
+const F = formatter(lang);
 const jsonDates = import.meta.glob<{ default: { updated?: string } }>('../../content/pages/blog__*.json', { eager: true });
 const dateOf = (href: string) => UPDATED[href] ?? Object.entries(jsonDates).find(([k]) => href.includes(k.match(/blog__(.+).json$/)![1]))?.[1].default.updated;
-const guides = [
-  { href: '/blog/rrsp-deadline/', title: 'The RRSP deadline, explained', blurb: `What has to happen by ${DEADLINES.rrsp.label.replace(/, \d{4}$/, '')}, which tax year a deposit counts for, and what happens if you miss it.` },
-  { href: '/blog/rrsp-tax-refund/', title: 'How much tax an RRSP gets you back', blurb: 'What a deposit saves at your income, in every province, and why your refund can be different.' },
-  { href: '/blog/fhsa-deadline/', title: 'The FHSA deadline, explained', blurb: 'What has to happen by December 31, why opening the account early gives you room, and what happens if you miss it.' },
-  { href: '/blog/rrsp-tfsa-fhsa-limits/', title: 'RRSP, TFSA and FHSA limits', blurb: 'This year’s and next year’s limits for all three accounts, and the deadlines for this tax year, in one table.' },
-  { href: '/blog/tax-brackets-canada-2026/', title: 'Canada tax brackets 2026', blurb: 'Every federal, provincial and territorial rate for 2026, with the top combined rate in each province.' },
-  { href: '/blog/rrsp-vs-fhsa/', title: 'RRSP vs FHSA', blurb: 'Which account to fill first when you’re saving for a home, and how to use both.' },
-  { href: '/blog/marginal-tax-rate-explained/', title: 'Marginal tax rate, explained', blurb: 'Why your next dollar is taxed differently from your average dollar, and why it matters for every deduction.' },
-  { href: '/blog/how-to-reduce-taxes-canada/', title: 'How to reduce your income tax in Canada', blurb: 'The deductions and credits that actually move your tax bill, in order of impact.' },
-  { href: '/blog/tax-brackets-canada-2025/', title: 'Canada tax brackets 2025', blurb: 'Last year’s rates, for filing or comparing your 2025 return.' },
-];
+// Each guide keeps its English path: its date is filed under it, and link() gives its address in the page's language.
+const guides = t.guides({ year: CURRENT_YEAR, rrspDue: F.monthDay(DEADLINES.rrsp.date), fhsaDue: F.monthDay(DEADLINES.fhsa.date) });
+// The line break and indent around the lede are what Astro kept when the English words were written
+// straight into the template; keeping them keeps the English markup as it was.
+const lede = '\n    ' + t.lede(CURRENT_YEAR) + '\n  ';
 ---
-<Base crumbs={[{ href: '/', label: 'Home' }, { label: 'Guides' }]} title="Canadian Tax and Savings Guides" description="Plain-language guides for Canadians: RRSP, TFSA and FHSA limits and deadlines, tax brackets, marginal rates and how to lower your tax bill." world="paper">
+<Base crumbs={[{ href: link(lang, '/'), label: c.home }, { label: c.guides }]} title={t.title} description={t.description} world="paper">
   <Masthead lift={false}>
-    <Fragment slot="title">Canadian tax, explained plainly</Fragment>
-    Short, accurate guides for the 2026 tax year. Every figure comes from the CRA or Revenu Québec, and every example from the same engine that runs our calculators.
+    <Fragment slot="title">{t.h1}</Fragment>
+    {lede}
   </Masthead>
   <section class="section-tight">
     <div class="wrap">
       <ul class="guides">
         {guides.map((g) => (
-          <li><a href={g.href}>
+          <li><a href={link(lang, g.href)}>
             <h2>{g.title}</h2>
             <p>{g.blurb}</p>
-            <span class="when">{dateOf(g.href) ? `Updated ${longDate(dateOf(g.href)!)}` : ""}</span>
+            <span class="when">{dateOf(g.href) ? t.updated(F.longDate(dateOf(g.href)!)) : ""}</span>
           </a></li>
         ))}
       </ul>

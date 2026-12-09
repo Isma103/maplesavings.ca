@@ -2,95 +2,108 @@
 // The FHSA deadline, for the reader who searched for it in December. Evergreen URL; the year comes
 // from the tax engine. Every sentence that depends on the date has a version for each period, so the
 // page never asks for a deposit by a day that has passed (DECISIONS, "Wording tied to a date").
+// Also /fr/guides/date-limite-celiapp/ (src/pages/fr/guides/date-limite-celiapp.astro renders this file):
+// the language comes from the URL, the words from src/copy/fhsa-deadline.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
 import { CURRENT_YEAR, DEADLINES, PARAMS } from '../../lib/tax/params';
 import { deductionSavings } from '../../lib/tax/engine';
 import { dayAfter, pick, type DatedText } from '../../lib/dated';
+import { langOf, link, pickLang, formatter } from '../../lib/chrome';
+import { en } from '../../copy/fhsa-deadline.en';
+import { fr } from '../../copy/fhsa-deadline.fr';
 
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
 const Y = CURRENT_YEAR;
 const next = Y + 1;
 const due = DEADLINES.fhsa;
 const nextEnd = `${next}-12-31`;
 const L = PARAMS[Y].limits;
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
-const save60 = deductionSavings({ year: Y, province: 'ON', employmentIncome: 60000 }, L.fhsaAnnual);
-const save90 = deductionSavings({ year: Y, province: 'ON', employmentIncome: 90000 }, L.fhsaAnnual);
+const SALARIES = [60000, 90000] as const;
+const save60 = deductionSavings({ year: Y, province: 'ON', employmentIncome: SALARIES[0] }, L.fhsaAnnual);
+const save90 = deductionSavings({ year: Y, province: 'ON', employmentIncome: SALARIES[1] }, L.fhsaAnnual);
 const twoYears = L.fhsaAnnual + L.fhsaCarryForwardMax;
+/** Tax on an FHSA over-contribution, each month (CRA, "Contributing to your FHSA"). */
+const PENALTY = 0.01;
+const x = {
+  L: (to: string) => link(lang, to),
+  Y, next,
+  due: F.longDate(due.date), dueDay: F.monthDay(due.date), dueShort: F.shortDay(due.date), jan1: F.monthDay(`${next}-01-01`),
+  annual: F.money(L.fhsaAnnual), carry: F.money(L.fhsaCarryForwardMax), lifetime: F.money(L.fhsaLifetime), twoYears: F.money(twoYears),
+  save60: F.money(save60), save90: F.money(save90), salary60: F.money(SALARIES[0]), salary90: F.money(SALARIES[1]),
+  rrspDue: F.longDate(DEADLINES.rrsp.date),
+  penalty: F.pct(PENALTY),
+  checked: `${F.month(12)} 2026`,
+};
 
 const chip: DatedText[] = [
-  { until: due.date, text: `${Y} deposits due by ${due.label.replace(/, \d{4}$/, '')}`, urgent: true },
-  { from: dayAfter(due.date), until: nextEnd, text: `Deposits made now count for ${next}` },
+  { until: due.date, text: t.chip.due(x), urgent: true },
+  { from: dayAfter(due.date), until: nextEnd, text: t.chip.after(x) },
 ];
 const short: DatedText[] = [
-  { until: due.date, text: `To count for ${Y}, an FHSA deposit has to be in the account by ${due.label}. There is no grace period after that. Opening the account before then also gives you ${Y}’s ${money(L.fhsaAnnual)} of room, even if you put nothing in.` },
-  { from: dayAfter(due.date), until: nextEnd, text: `The ${Y} deadline has passed, so deposits made now count for ${next} and go on your ${next} return or a later one. Room you didn’t use carries forward, up to ${money(L.fhsaCarryForwardMax)}, and your ${money(L.fhsaLifetime)} lifetime limit doesn’t shrink.` },
-  { from: dayAfter(nextEnd), text: `An FHSA deposit counts for the calendar year it’s made in, with no grace period after December 31. Room you don’t use carries forward, up to ${money(L.fhsaCarryForwardMax)}.` },
+  { until: due.date, text: t.short.before(x) },
+  { from: dayAfter(due.date), until: nextEnd, text: t.short.after(x) },
+  { from: dayAfter(nextEnd), text: t.short.later(x) },
 ];
 const openNow: DatedText[] = [
-  { until: due.date, text: `If you open your first FHSA by ${due.label} and put nothing in, you still get ${money(L.fhsaAnnual)} of room for ${Y}. It carries forward, so in ${next} you could put in up to ${money(twoYears)}.` },
-  { from: dayAfter(due.date), until: nextEnd, text: `If you open your first FHSA during ${next} and put nothing in, you still get ${money(L.fhsaAnnual)} of room for ${next}, and it carries forward to the year after.` },
-  { from: dayAfter(nextEnd), text: `Open your first FHSA in a year, even with nothing in it, and you get ${money(L.fhsaAnnual)} of room for that year, which carries forward to the next.` },
+  { until: due.date, text: t.openNow.before(x) },
+  { from: dayAfter(due.date), until: nextEnd, text: t.openNow.after(x) },
+  { from: dayAfter(nextEnd), text: t.openNow.later(x) },
 ];
 const s = pick(short);
 const o = pick(openNow);
-
-const faq = [
-  { q: 'Is there a 60-day grace period for the FHSA?', a: '<p>No. An FHSA contribution counts for the calendar year it’s made in, so the last day is December 31. The 60-day period at the start of the year <a href="/blog/rrsp-deadline/">applies to the RRSP</a>, not the FHSA.</p>' },
-  { q: 'Does opening an FHSA with no money in it give me room?', a: `<p>Yes. Your room starts the year you open your first FHSA, whether or not you deposit anything. Unused room carries forward, up to ${money(L.fhsaCarryForwardMax)}, so opening early lets you put in up to ${money(twoYears)} the following year.</p>` },
-  { q: 'What happens if I miss the FHSA deadline?', a: `<p>Nothing is lost for good. Room you didn’t use carries forward to the next year, up to ${money(L.fhsaCarryForwardMax)}. Anything beyond that doesn’t carry forward, but the ${money(L.fhsaLifetime)} lifetime limit stays the same; it just takes longer to reach.</p>` },
-  { q: 'Do I have to claim the FHSA deduction in the year I contribute?', a: '<p>No. You can carry the deduction forward and claim it in any later year. That helps if your income is low now and will be higher later, because the same deduction saves more tax at a higher rate.</p>' },
-  { q: `Can I put more than ${money(L.fhsaAnnual)} into my FHSA in one year?`, a: `<p>Only with carried-forward room: at most ${money(twoYears)} in a year (${money(L.fhsaAnnual)} for the year plus up to ${money(L.fhsaCarryForwardMax)} carried forward). Putting in more than your room is taxed at 1% a month on the highest excess in the month, until you withdraw it or new room on January 1 absorbs it (which leaves you with less room that year).</p>` },
-];
+const b = t.body;
 ---
 <Article
-  title={`FHSA Deadline ${Y}: What Counts by Dec 31`}
-  published="2026-12-02"
-  description={`The FHSA deadline for ${Y} is December 31, with no grace period. What counts, how opening early gives you room, and what happens if you miss it.`}
-  h1="FHSA deadline: what counts by December 31"
+  title={t.title(x)}
+  published={lang === 'en' ? '2026-12-02' : undefined}
+  description={t.description(x)}
+  h1={t.h1(x)}
   path="/blog/fhsa-deadline/"
-  eyebrow="FHSA deadline"
-  faq={faq}
+  eyebrow={t.eyebrow}
+  faq={t.faq(x)}
   when={chip}
-  callout={{ title: 'Check your FHSA room', body: 'Enter the year you opened your FHSA and what you’ve put in. You’ll see how much you can still deposit and what it saves in tax.', href: '/fhsa-calculator/', label: 'Open the FHSA calculator' }}
+  callout={{ ...t.callout, href: link(lang, '/fhsa-calculator/') }}
 >
-  <blockquote data-dated-group hidden={!s}><strong>The short answer.</strong> <span data-dated={JSON.stringify(short)}>{s?.text}</span></blockquote>
+  <blockquote data-dated-group hidden={!s}><strong>{t.short.label}</strong> <span data-dated={JSON.stringify(short)}>{s?.text}</span></blockquote>
 
-  <h2>The deadline is December 31, with no grace period</h2>
-  <p>The First Home Savings Account (FHSA) follows the calendar year. A deposit made on December 31 counts for that year; one made on January 1 counts for the next. This is the main difference from the RRSP, where deposits made in the first 60 days of the new year can still go on last year’s return.</p>
-  <p>What matters is when the money lands in your FHSA, not when you file your taxes. Bank transfers can take a few business days to arrive, so send the money a week or so before the end of December rather than on the last day.</p>
+  <h2>{b.deadlineH(x)}</h2>
+  <p set:html={b.calendar(x)} />
+  <p set:html={b.lands} />
 
-  <h2>Opening the account is what starts your room</h2>
-  <p>Your FHSA room (how much you’re allowed to put in) doesn’t build up from age 18 like a TFSA’s. It starts the year you open your first FHSA. That makes opening the account the most useful thing to do before December 31, even if you don’t have money to put in yet.</p>
+  <h2>{b.openH}</h2>
+  <p set:html={b.open(x)} />
   <p data-dated-group hidden={!o}><span data-dated={JSON.stringify(openNow)}>{o?.text}</span></p>
-  <p>You can open one if you live in Canada, are at least 18 (19 in the provinces and territories where that is the age of majority) and 71 or younger on December 31 of the year you open it, and haven’t lived in a home you or your partner owned this year or in the previous four. Opening also starts a 15-year limit on how long the account can stay open.</p>
+  <p set:html={b.who(x)} />
 
-  <NextStep guide title="No FHSA yet?" button="Open an FHSA at Wealthsimple">Your room starts the year you open the account, so opening comes first, even before you have money to put in. An FHSA is only for first-time home buyers.</NextStep>
+  <NextStep guide title={b.nextStep.title} button={b.nextStep.button}>{b.nextStep.text}</NextStep>
 
-  <h2>How much you can put in</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="FHSA limits">
+  <h2>{b.howMuchH}</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label={b.table.label}>
     <table>
-      <thead><tr><th scope="col">Limit</th><th scope="col">Amount</th></tr></thead>
+      <thead><tr><th scope="col">{b.table.limit}</th><th scope="col">{b.table.amount}</th></tr></thead>
       <tbody>
-        <tr><td>Each year</td><td>{money(L.fhsaAnnual)}</td></tr>
-        <tr><td>Unused room you can carry into the next year</td><td>Up to {money(L.fhsaCarryForwardMax)}</td></tr>
-        <tr><td>Most in a single year</td><td>{money(twoYears)}</td></tr>
-        <tr><td>In your lifetime</td><td>{money(L.fhsaLifetime)}</td></tr>
+        <tr><td>{b.table.year}</td><td>{x.annual}</td></tr>
+        <tr><td>{b.table.carry}</td><td>{b.table.upTo(x.carry)}</td></tr>
+        <tr><td>{b.table.single}</td><td>{x.twoYears}</td></tr>
+        <tr><td>{b.table.lifetime}</td><td>{x.lifetime}</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Putting in more than your room costs 1% of the excess for every month it stays in. If you already moved money from an RRSP into your FHSA, that used room too.</p>
+  <p set:html={b.over(x)} />
 
-  <h2>If you miss it</h2>
-  <p>Room you didn’t use carries forward to the next year, but only up to {money(L.fhsaCarryForwardMax)}. Skip two years in a row and only {money(L.fhsaCarryForwardMax)} of the {money(twoYears)} you didn’t use carries over. Your {money(L.fhsaLifetime)} lifetime limit doesn’t shrink, though: it just takes longer to fill.</p>
+  <h2>{b.missH}</h2>
+  <p set:html={b.miss(x)} />
 
-  <h2>You don’t have to use the deduction this year</h2>
-  <p>A deposit lowers your taxable income, which is why it saves tax. But you choose when to claim it. If you’re a student or your income is low this year, you can deposit now and keep the deduction for a year when you earn more, because the same deduction saves more at a higher tax rate.</p>
+  <h2>{b.laterH}</h2>
+  <p set:html={b.later} />
 
-  <h2>What it saves you</h2>
-  <p>In Ontario, an {money(L.fhsaAnnual)} deposit lowers {Y} income tax by about <strong>{money(save60)}</strong> on a $60,000 salary, and about <strong>{money(save90)}</strong> on $90,000. That is an estimate of tax saved, not your refund: the refund also depends on how much tax was taken off your pay. The <a href="/fhsa-calculator/">FHSA calculator</a> works it out for your own province and income.</p>
+  <h2>{b.savesH}</h2>
+  <p set:html={b.saves(x)} />
 
-  <h2>After the deadline</h2>
-  <p>When you file, claim the deduction on your tax return, or carry it forward to a later year. For the year you open your first FHSA, file Schedule 15 with your return even if you put nothing in. For the RRSP, which has a later deadline, see <a href="/blog/rrsp-deadline/">the RRSP deadline</a> ({DEADLINES.rrsp.label}) and <a href="/blog/rrsp-tfsa-fhsa-limits/">this year’s limits</a>. Not sure the FHSA is the right account for you? <a href="/blog/rrsp-vs-fhsa/">RRSP vs FHSA</a> compares the two, and the <a href="/#plan">plan on the home page</a> picks one from a single sentence about you.</p>
-  <p class="small muted">Sources: Canada Revenue Agency, “First Home Savings Account (FHSA)” and “Contributing to your FHSA”, checked December 2026. This page is general information, not tax advice.</p>
+  <h2>{b.afterH}</h2>
+  <p set:html={b.after(x)} />
+  <p class="small muted" set:html={b.sources(x)} />
 </Article>

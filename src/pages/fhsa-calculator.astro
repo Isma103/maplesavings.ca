@@ -1,4 +1,5 @@
 ---
+// Also /fr/calculateur-celiapp/ (src/pages/fr/calculateur-celiapp.astro renders this file): the language comes from the URL.
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
@@ -7,62 +8,66 @@ import RoomCalculator from '../components/RoomCalculator.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { deductionSavings } from '../lib/tax/engine';
-import { CURRENT_YEAR, DEADLINES } from '../lib/tax/params';
+import { CURRENT_YEAR, DEADLINES, PARAMS } from '../lib/tax/params';
 import { dayAfter } from '../lib/dated';
+// The words come by dynamic import: a static one would move this page's CSS (src/lib/chrome.ts).
+const { langOf, link, pickLang, formatter } = await import('../lib/chrome');
+const { en } = await import('../copy/fhsa-calculator.en');
+const { fr } = await import('../copy/fhsa-calculator.fr');
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
 // Wording tied to the FHSA deadline, and what replaces it once the day has passed
 const due = DEADLINES.fhsa;
 const next = CURRENT_YEAR + 1;
 // "Counts for next year" is only true during that year: after it, the chip leaves and the band says nothing about years
 const nextEnd = `${next}-12-31`;
+const room = PARAMS[CURRENT_YEAR].limits;
+const s60 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 60000 }, room.fhsaAnnual);
+const s100 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 100000 }, room.fhsaAnnual);
+/** The most a Home Buyers' Plan withdrawal can be (CRA, since April 16, 2024). */
+const HBP_LIMIT = 60000;
+// Every figure the page states, written once in the page's language
+const a = {
+  L: (to: string) => link(lang, to), y: CURRENT_YEAR, next, due: F.longDate(due.date), dueDay: F.monthDay(due.date), january: F.month(1),
+  annual: F.money(room.fhsaAnnual), carry: F.money(room.fhsaCarryForwardMax), max: F.money(room.fhsaAnnual + room.fhsaCarryForwardMax), lifetime: F.money(room.fhsaLifetime),
+  zero: F.money(0), hbp: F.money(HBP_LIMIT), inc60: F.money(60000), s60: F.money(s60), inc100: F.money(100000), s100: F.money(s100),
+};
 const chip = [
-  { until: due.date, text: `Contributions must be in by ${due.label}`, urgent: true },
-  { from: dayAfter(due.date), until: nextEnd, text: `Deposits made now count for ${next}` },
+  { until: due.date, text: t.chip.before(a), urgent: true },
+  { from: dayAfter(due.date), until: nextEnd, text: t.chip.after(a) },
 ];
 const bandTitle = [
-  { until: due.date, text: 'Open your FHSA by December 31' },
-  { from: dayAfter(due.date), text: 'Open your FHSA and start your room' },
+  { until: due.date, text: t.band.title.before(a) },
+  { from: dayAfter(due.date), text: t.band.title.after },
 ];
 const bandBody = [
-  { until: due.date, text: `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one now gives you $8,000 of room for ${CURRENT_YEAR} and starts the carry-forward.` },
-  { from: dayAfter(due.date), until: nextEnd, text: `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one in ${next} gives you $8,000 of room for ${next} and starts the carry-forward.` },
-  { from: dayAfter(nextEnd), text: 'Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one gives you $8,000 of room for that year and starts the carry-forward.' },
+  { until: due.date, text: t.band.body.before(a) },
+  { from: dayAfter(due.date), until: nextEnd, text: t.band.body.next(a) },
+  { from: dayAfter(nextEnd), text: t.band.body.later(a) },
 ];
-const s60 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 60000 }, 8000);
-const s100 = deductionSavings({ year: 2026, province: 'ON', employmentIncome: 100000 }, 8000);
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
-const basics = [
-  ['Who can open one', 'Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it, and who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.'],
-  ['What you get now', 'What you put in can be deducted from your taxable income, like an RRSP. Up to $8,000 a year, $40,000 in total.'],
-  ['What you get later', 'Take it out, with everything it earned, tax-free for a qualifying first home. Nothing to repay.'],
-];
-const faq = [
-  { q: 'How much can I contribute to an FHSA in 2026?', a: '<p>$8,000 for 2026, plus up to $8,000 of unused room carried forward from earlier years, so at most $16,000. The lifetime limit is $40,000. Room only starts building the year you open your first FHSA, so opening one now, even with $0, starts your room.</p>' },
-  { q: 'What is the FHSA deadline for 2026?', a: '<p><strong>December 31, 2026.</strong> Unlike the RRSP, there is no 60-day grace period: a contribution made in January 2027 counts toward 2027, not 2026.</p>' },
-  { q: 'How much tax does an $8,000 FHSA contribution save?', a: `<p>It depends on your marginal rate. In Ontario, $8,000 saves about ${money(s60)} at a $60,000 salary and ${money(s100)} at $100,000. The calculator above works it out for your province and income, including when the deduction crosses a bracket.</p>` },
-  { q: 'Who can open an FHSA?', a: '<p>A Canadian resident who is at least 18 (19 in some provinces and territories) when the account is opened and 71 or younger on December 31 of that year, and who is a first-time home buyer: at no time this year or in the previous four calendar years did you live in a home that you or your current spouse or common-law partner owned. (A partner’s home you never lived in doesn’t count.) You can keep contributing for up to 15 years, until the end of the year you turn 71, or until you buy.</p>' },
-  { q: 'We’re buying a home together. Can we each have an FHSA?', a: '<p>Yes, if each of you qualifies as a first-time home buyer. Each of you opens your own FHSA, with its own room ($8,000 a year, $40,000 in total), and you can both make tax-free withdrawals for the same home, as long as each of you meets the conditions for a qualifying withdrawal. Only you can contribute to your FHSA and claim its deduction, but you can give your partner the money to put into theirs. Run the calculator once for each of you, with your own income.</p>' },
-  { q: 'Can I use an FHSA and the RRSP Home Buyers’ Plan together?', a: '<p>Yes, for the same home. FHSA withdrawals for a qualifying home are tax-free and never repaid. HBP withdrawals from an RRSP (up to $60,000) must be repaid over 15 years.</p>' },
-  { q: 'Do I have to claim the deduction the year I contribute?', a: '<p>No. You can carry an FHSA deduction forward and claim it in a later year, which pays off if your income, and your tax bracket, will be higher then.</p>' },
-];
+const basics = t.basics(a);
+const faq = t.faq(a);
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const APP_DESC = "Free FHSA calculator for 2026: your contribution room with carry-forward, lifetime room left, and the tax your deduction saves. Deadline December 31.";
+const APP_DESC = t.description(a);
+const crumbs = calcCrumbs(t.name, lang);
 ---
-<Base title="FHSA Calculator 2026: Room & Tax Savings" description={APP_DESC} schema={[faqSchema, appLd('FHSA calculator', '/fhsa-calculator/', APP_DESC)]} crumbs={calcCrumbs('FHSA calculator')} world="sun">
-  <Masthead crumbs={calcCrumbs('FHSA calculator')} when={chip}>
-    <Fragment slot="title">FHSA calculator <span class="yr">2026</span></Fragment>
-    See what a First Home Savings Account (FHSA) takes off your tax this year.
+<Base title={t.title(a)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/fhsa-calculator/', APP_DESC, lang)]} crumbs={crumbs} world="sun">
+  <Masthead crumbs={crumbs} when={chip}>
+    <Fragment slot="title">{`${t.h1} `}<span class="yr">{CURRENT_YEAR}</span></Fragment>
+    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
   </Masthead>
   <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="fhsa" rrsp={0} fhsa={8000} /></div></section>
   <section class="section-tight basics-sec" aria-labelledby="basics-h">
     <div class="wrap">
-      <h2 id="basics-h">The FHSA in three lines</h2>
+      <h2 id="basics-h">{t.basicsTitle}</h2>
       <dl class="basics">
         {basics.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><RoomCalculator kind="fhsa" /></div></section>
-  <section class="section"><div class="wrap"><Faq items={faq} title="FHSA questions" more={[{ href: '/blog/fhsa-deadline/', label: 'The FHSA deadline, explained' }, { href: '/blog/rrsp-vs-fhsa/', label: 'RRSP vs FHSA: which to fill first' }, { href: '/rrsp-calculator/', label: 'RRSP calculator' }, { href: '/tfsa-calculator/', label: 'Check your TFSA room' }, { href: '/#plan', label: 'Not sure the FHSA comes first? Make a plan' }]} /></div></section>
+  <section class="section"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(a)} /></div></section>
   <CtaBand title={bandTitle} body={bandBody} />
 </Base>
 <style>

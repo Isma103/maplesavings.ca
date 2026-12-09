@@ -3,12 +3,18 @@
  * result card isn't, a slim bar at the bottom shows the headline number. The bar is a button: a tap
  * (or Enter) jumps to the answer. Only where the step under the answer is about that very figure (the
  * saving on the FHSA and RRSP calculators) does it jump to the step, and then it says so.
+ * The words follow the page's language (src/copy/peek.*.ts).
  */
+import { pageLang, pickLang } from '../lib/i18n';
+import { en } from '../copy/peek.en';
+import { fr } from '../copy/peek.fr';
+
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const words = () => pickLang(pageLang(), en, fr);
 
 /** What the bar holds: the label over the figure, then where a tap leads. */
 export const PEEK_HTML = (label = '', value = '') =>
-  `<span class="peek-fig"><span data-peek-label>${label}</span><b class="money" data-peek-value>${value}</b></span><span class="peek-go"><span data-peek-go>Next step</span><span aria-hidden="true"> ↓</span></span>`;
+  `<span class="peek-fig"><span data-peek-label>${label}</span><b class="money" data-peek-value>${value}</b></span><span class="peek-go"><span data-peek-go>${words().next}</span><span aria-hidden="true"> ↓</span></span>`;
 
 /**
  * Shows and hides `bar`, and makes it jump. `next` returns the step to jump to, or null when the page
@@ -17,7 +23,8 @@ export const PEEK_HTML = (label = '', value = '') =>
  */
 export function wirePeek(bar: HTMLElement, form: Element, result: HTMLElement, next: () => HTMLElement | null, listenOn: Element = form) {
   const go = bar.querySelector<HTMLElement>('[data-peek-go]');
-  const refresh = () => { if (go) go.textContent = next() ? 'Next step' : 'See the answer'; };
+  const t = words();
+  const refresh = () => { if (go) go.textContent = next() ? t.next : t.answer; };
   bar.addEventListener('click', () => {
     const to = next() ?? result;
     to.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });

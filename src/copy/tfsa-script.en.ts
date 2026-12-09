@@ -1,0 +1,40 @@
+// What the TFSA room calculator writes in its answer (the inline script of src/pages/tfsa-calculator.astro,
+// in the page's language), and the answer's first state, written by the page at build time. A separate
+// file from ./tfsa.en.ts so the browser loads these lines only, not the page's questions. Figures come
+// in already written out (fmt$ / formatter(lang)); years as numbers.
+
+export const en = {
+  /** An option of "Living in Canada". */
+  sinceYear: (year: number) => `Since ${year}`,
+  /** The summary line of the closed "Used a TFSA before?" fold. */
+  recapIn: (amount: string) => `${amount} in`,
+  recapOut: (amount: string) => `${amount} out`,
+  label: (year: number) => `Your TFSA room for ${year}`,
+  overLabel: (year: number) => `You’re over your TFSA limit for ${year}`,
+  /** Until the birth year is known, in place of a figure. */
+  ask: 'Add your birth year',
+  subAsk: (first: number, total: string, year: number) => `Room starts the year you turn 18. The yearly limits since ${first} add up to ${total} for ${year}.`,
+  subYoung: (start: number) => `Room starts the year you turn 18. Your first room arrives in ${start}.`,
+  /** `excessTax`: the tax on an excess, a month ("1%"). */
+  subOver: (excessTax: string) => `You have put in more than your room allows. The extra is taxed at ${excessTax} a month until you take it out or new room absorbs it.`,
+  subRoom: (start: number) => `Your room started in ${start}. What it earns inside a TFSA isn’t taxed in Canada.`,
+  /** The January 1 line; `back` is this year's withdrawals, written out, or '' when there are none. */
+  january: (nextYear: number, back: string) => `On January 1, ${nextYear}${back ? `, with this year’s ${back} back` : ''}`,
+  overBy: (amount: string) => `over by ${amount}`,
+  /** `n`: how many years of limits (1 or more). */
+  limitsAdded: (from: number, to: number, n: number) => `Limits from ${from} to ${to}, added up (${n} ${n === 1 ? 'year' : 'years'})`,
+  addedBack: 'Taken out in earlier years, added back',
+  putIn: 'Everything you’ve put in',
+  overIn: (year: number) => `Over the limit in ${year}`,
+  roomIn: (year: number) => `Room you can use in ${year}`,
+  /** The next-step card's title, and its title for someone who may not be old enough to sign yet. */
+  nextTitle: 'Next: open a TFSA',
+  nextTitleYoung: 'Next: open a TFSA once you can sign a contract',
+  nextNote: 'You need to be 18, or 19 in some provinces and territories.',
+  /** The link under the answer to the next-step card. */
+  nextLink: 'Next: open a TFSA. It takes a few minutes online.',
+  nextLinkYoung: 'Next: open a TFSA once you can sign a contract (18 or 19, depending on your province).',
+  warn: (amount: string) => `The ${amount} you took out this year isn’t room yet. Putting it back before January 1 uses up other room, and goes over if you have none.`,
+};
+
+export type Copy = typeof en;

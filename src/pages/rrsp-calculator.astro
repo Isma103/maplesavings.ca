@@ -1,4 +1,5 @@
 ---
+// Also /fr/calculateur-reer/ (src/pages/fr/calculateur-reer.astro renders this file): the language comes from the URL.
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
@@ -6,44 +7,55 @@ import SavingsCalculator from '../components/SavingsCalculator.astro';
 import RoomCalculator from '../components/RoomCalculator.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { CURRENT_YEAR, DEADLINES } from '../lib/tax/params';
+import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from '../lib/tax/params';
 import { dayAfter, sixtiethDay } from '../lib/dated';
+// The words come by dynamic import: a static one would move this page's CSS (src/lib/chrome.ts).
+const { langOf, link, pickLang, formatter } = await import('../lib/chrome');
+const { en } = await import('../copy/rrsp-calculator.en');
+const { fr } = await import('../copy/rrsp-calculator.fr');
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
 // Wording tied to the RRSP deadline, and what replaces it once the day has passed
 const due = DEADLINES.rrsp;
 // "Counts for next year" holds until that year's own deadline, day 60 of the year after. The CRA has
 // not published that date yet, so it is never shown: it only ends the wording.
 const nextEnd = sixtiethDay(CURRENT_YEAR + 2);
+// Every figure the page states, written once in the page's language. New room is 18% of last year's earned
+// income up to the year's dollar limit; up to $2,000 over the limit is not penalized, and the rest is taxed
+// at 1% a month (CRA).
+const a = {
+  L: (to: string) => link(lang, to), y: CURRENT_YEAR, prev: CURRENT_YEAR - 1, next: CURRENT_YEAR + 1,
+  due: F.longDate(due.date), yearStart: F.longDate(`${CURRENT_YEAR}-01-01`),
+  share: F.pct(0.18), max: F.money(PARAMS[CURRENT_YEAR].limits.rrspDollar), nextMaxYear: 2027, nextMax: F.money(PUBLISHED_2027.rrspDollar),
+  buffer: F.money(2000), penalty: F.pct(0.01),
+};
 const chip = [
-  { until: due.date, text: `Counts for ${CURRENT_YEAR} until ${due.label}` },
-  { from: dayAfter(due.date), until: nextEnd, text: `Deposits made now count for ${CURRENT_YEAR + 1}` },
+  { until: due.date, text: t.chip.before(a) },
+  { from: dayAfter(due.date), until: nextEnd, text: t.chip.after(a) },
 ];
 const bandTitle = [
-  { until: due.date, text: `Contribute by ${due.label}` },
-  { from: dayAfter(due.date), text: 'Open an RRSP when you’re ready' },
+  { until: due.date, text: t.band.title.before(a) },
+  { from: dayAfter(due.date), text: t.band.title.after },
 ];
 const bandBody = [
-  { until: due.date, text: 'Open an RRSP now so your transfer has time to land before the deadline. You can hold cash or invest inside it, and the deduction counts either way.' },
-  { from: dayAfter(due.date), until: nextEnd, text: `What you put in now is deducted on your ${CURRENT_YEAR + 1} return, or a later one if you choose. You can hold cash or invest inside it, and the deduction counts either way.` },
-  { from: dayAfter(nextEnd), text: 'You can hold cash or invest inside an RRSP, and the deduction counts either way.' },
+  { until: due.date, text: t.band.body.before },
+  { from: dayAfter(due.date), until: nextEnd, text: t.band.body.next(a) },
+  { from: dayAfter(nextEnd), text: t.band.body.later },
 ];
-const faq = [
-  { q: 'What is the RRSP contribution limit for 2026?', a: '<p>18% of your 2025 earned income, up to <strong>$33,810</strong>, minus any pension adjustment, plus unused room from earlier years. The exact figure is on your latest Notice of Assessment or in CRA My Account. The 2027 dollar limit is $35,390.</p>' },
-  { q: 'When is the RRSP deadline for the 2026 tax year?', a: '<p><strong>March 1, 2027.</strong> Contributions made from January 1, 2026 to March 1, 2027 that you haven’t deducted on your 2025 return can be deducted on your 2026 return, up to your deduction limit. What counts by then, and what if you miss it: <a href="/blog/rrsp-deadline/">the RRSP deadline, explained</a>.</p>' },
-  { q: 'How much will my RRSP contribution get back?', a: '<p>Your tax saving is roughly the contribution times your marginal rate, but a large contribution can drop you into a lower bracket, so later dollars save less. The calculator above works through that bracket by bracket. Whether you see the saving as a refund depends on how much tax was already withheld from your pay. <a href="/blog/rrsp-tax-refund/">See the 2026 table by income and province</a>.</p>' },
-  { q: 'What happens if I over-contribute to my RRSP?', a: '<p>You can go up to $2,000 over your limit without penalty. Beyond that, the excess is taxed at 1% a month until you withdraw it or new room absorbs it.</p>' },
-  { q: 'Should I use an RRSP or a TFSA?', a: '<p>If your marginal rate today is higher than you expect in retirement, the RRSP usually wins: you deduct at a high rate and withdraw at a lower one. If your rate is low now, a TFSA is often better, and you can save RRSP room for higher-income years.</p>' },
-];
+const faq = t.faq(a);
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const APP_DESC = "Free RRSP calculator for 2026: the tax your contribution saves in any province, what it really costs you, and your deduction limit. Deadline March 1, 2027.";
+const APP_DESC = t.description(a);
+const crumbs = calcCrumbs(t.name, lang);
 ---
-<Base title="RRSP Calculator 2026: Tax Saved and Limit" description={APP_DESC} schema={[faqSchema, appLd('RRSP calculator', '/rrsp-calculator/', APP_DESC)]} crumbs={calcCrumbs('RRSP calculator')} world="pine">
-  <Masthead crumbs={calcCrumbs('RRSP calculator')} when={chip}>
-    <Fragment slot="title">RRSP calculator <span class="yr">2026</span></Fragment>
-    See what a Registered Retirement Savings Plan (RRSP) takes off your tax this year.
+<Base title={t.title(a)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/rrsp-calculator/', APP_DESC, lang)]} crumbs={crumbs} world="pine">
+  <Masthead crumbs={crumbs} when={chip}>
+    <Fragment slot="title">{`${t.h1} `}<span class="yr">{CURRENT_YEAR}</span></Fragment>
+    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
   </Masthead>
   <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="rrsp" income={80000} rrsp={5000} fhsa={0} /></div></section>
   <section class="section sunk"><div class="wrap"><RoomCalculator kind="rrsp" /></div></section>
-  <section class="section"><div class="wrap"><Faq items={faq} title="RRSP questions" more={[{ href: '/blog/rrsp-deadline/', label: 'The RRSP deadline, explained' }, { href: '/blog/rrsp-tax-refund/', label: 'How much tax an RRSP gets you back' }, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' }, { href: '/fhsa-calculator/', label: 'Saving for a first home? FHSA calculator' }, { href: '/tax-refund/', label: 'Estimate your whole tax refund' }]} /></div></section>
+  <section class="section"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(a)} /></div></section>
   <CtaBand title={bandTitle} body={bandBody} />
 </Base>
 <style>

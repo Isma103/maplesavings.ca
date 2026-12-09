@@ -1,0 +1,14 @@
+---
+// The 13 province and territory pages in French, at their French addresses (src/lib/i18n/routes.ts,
+// PROVINCE_SLUGS_FR). Each renders the English page file with the province's code; the page reads its
+// language from the URL.
+import Page from '../[province].astro';
+import { PROVINCES, type Province } from '../../lib/tax/engine';
+import { PROVINCE_SLUGS_FR } from '../../lib/i18n/routes';
+
+export function getStaticPaths() {
+  return PROVINCES.map((code) => ({ params: { province: PROVINCE_SLUGS_FR[code] }, props: { code } }));
+}
+const { code } = Astro.props as { code: Province };
+---
+<Page code={code} />

@@ -1,50 +1,56 @@
 ---
+// Also /fr/methodologie/ (src/pages/fr/methodologie.astro renders this file): the language comes from the URL.
+// The words are in src/copy/methodology.en.ts and methodology.fr.ts; every figure is computed here, once.
 import Article from '../layouts/Article.astro';
-import { PARAMS, RATES_CHECKED } from '../lib/tax/params';
-const p = PARAMS[2026];
-const m = (n: number) => `$${n.toLocaleString('en-CA')}`;
+import { PARAMS, RATES_CHECKED_ON, YEARS } from '../lib/tax/params';
+import { langOf, pickLang, formatter, provinceName } from '../lib/chrome';
+import { en } from '../copy/methodology.en';
+import { fr } from '../copy/methodology.fr';
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
+const year = 2026;
+const p = PARAMS[year];
+const pei = p.peiLowIncome ?? { base: 0, threshold: 0, rate: 0 };
+// Rates the engine applies that are not in params.ts: the Ontario surtax rates and the Manitoba phase-out
+// (src/lib/tax/engine.ts), the PEI add-on at 65, the step marginal rates are measured on (marginalRate),
+// and in the refund estimator (src/lib/tax/refund.ts) Quebec's tuition credit, Alberta's donation rate on
+// the first band and the cap on gifts. The test scenarios are those of tests/engine.test.ts.
+const x = {
+  year, firstYear: YEARS[0], ratesChecked: F.longDate(RATES_CHECKED_ON),
+  cppFrom: F.money(p.cpp.exemption), cppTo: F.money(p.cpp.ympe), cppRate: F.pct(p.cpp.rate, 2), qppRate: F.pct(p.qpp.rate, 2),
+  cpp2Rate: F.pct(p.cpp.cpp2Rate), cpp2To: F.money(p.cpp.yampe),
+  eiRate: F.pct(p.ei.rate, 2), eiMax: F.money(p.ei.maxInsurable), eiQuebecRate: F.pct(p.ei.quebecRate, 2),
+  qpipRate: F.pct(p.qpip.rate, 3), qpipMax: F.money(p.qpip.maxInsurable),
+  bpaMax: F.money(p.federal.bpaMax), bpaMin: F.money(p.federal.bpaMin), bpaFrom: F.money(p.federal.bpaPhaseOut[0]), bpaTo: F.money(p.federal.bpaPhaseOut[1]),
+  employmentAmount: F.money(p.federal.canadaEmploymentAmount), abatement: F.pct(p.federal.quebecAbatement),
+  step: F.money(100),
+  surtaxLow: F.pct(0.2), surtaxLowOver: F.money(p.ontario.surtax[0]), surtaxHigh: F.pct(0.36), surtaxHighOver: F.money(p.ontario.surtax[1]),
+  workerMax: F.money(p.quebecWorkerDeductionMax), bcMax: F.money(p.bcReduction.max), mbFrom: F.money(200000), mbTo: F.money(400000),
+  peiAge: 19, peiBase: F.money(pei.base), peiSenior: F.money(250), seniorAge: 65, peiRate: F.pct(pei.rate), peiOver: F.money(pei.threshold),
+  qcTuition: F.pct(0.08), abDonation: F.pct(0.6), donationBand: F.money(200), giftsCap: F.pct(0.75),
+  yearEnd: F.monthDay(`${year}-12-31`),
+  testLow: F.money(40000), testHigh: F.money(75000), onTop: F.pct(0.5353, 2),
+  ON: provinceName(lang, 'ON'), QC: provinceName(lang, 'QC'), BC: provinceName(lang, 'BC'), MB: provinceName(lang, 'MB'), YT: provinceName(lang, 'YT'), PE: provinceName(lang, 'PE'),
+};
 ---
-<Article title="How We Calculate: Tax Methodology and Sources" description="How MapleSavings calculates Canadian income tax for 2026: sources, the order of the calculation, what is included and what isn't, and how we test it." h1="How we calculate" eyebrow="Methodology" path="/methodology/" cta={false}>
-  <p>Every MapleSavings calculator uses one shared tax engine. This page lists its sources, the steps it follows, what it models, what it leaves out and how we test it. Figures were last checked against official sources on {RATES_CHECKED}.</p>
+<Article title={t.title(x)} description={t.description(x)} h1={t.h1} eyebrow={t.eyebrow} path="/methodology/" cta={false}>
+  <p set:html={t.intro(x)} />
 
-  <h2>Sources</h2>
-  <ul>
-    <li><strong>Brackets and rates, 2024 to 2026:</strong> CRA “Canadian income tax rates for individuals” and, for Quebec, Revenu Québec.</li>
-    <li><strong>Basic personal amounts and federal credit amounts:</strong> CRA TD1 forms for 2026 and the CRA payroll deductions tables (T4032).</li>
-    <li><strong>CPP, CPP2 and EI:</strong> CRA contribution rate pages. <strong>QPP and QPIP:</strong> Revenu Québec rate tables.</li>
-    <li><strong>Ontario surtax, health premium and tax reduction:</strong> CRA T4032ON, January 2026. <strong>Ontario LIFT credit:</strong> Ontario’s 2026 Fall Statement.</li>
-    <li><strong>BC tax reduction:</strong> CRA T4032BC, January 2026. <strong>Quebec deduction for workers:</strong> Revenu Québec.</li>
-    <li><strong>RRSP and TFSA limits:</strong> CRA “MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and YAMPE”.</li>
-  </ul>
+  <h2>{t.sources.h}</h2>
+  <ul>{t.sources.items(x).map((item) => <li set:html={item} />)}</ul>
 
-  <h2>How a calculation runs</h2>
-  <ol>
-    <li><strong>Payroll.</strong> CPP or QPP on employment income from {m(p.cpp.exemption)} to {m(p.cpp.ympe)} ({(p.cpp.rate * 100).toFixed(2)}%, or {(p.qpp.rate * 100).toFixed(2)}% QPP in Quebec), CPP2 at 4% up to {m(p.cpp.yampe)}, EI at {(p.ei.rate * 100).toFixed(2)}% up to {m(p.ei.maxInsurable)} ({(p.ei.quebecRate * 100).toFixed(2)}% in Quebec) and QPIP at {(p.qpip.rate * 100).toFixed(3)}% up to {m(p.qpip.maxInsurable)} in Quebec.</li>
-    <li><strong>Net income.</strong> Total income minus RRSP, FHSA and other deductions, minus the enhanced part of CPP/QPP and CPP2, which are deductions. Half of a capital gain is included.</li>
-    <li><strong>Federal tax.</strong> Brackets on taxable income, minus non-refundable credits at the lowest rate: the basic personal amount ({m(p.federal.bpaMax)}, reduced to {m(p.federal.bpaMin)} between {m(p.federal.bpaPhaseOut[0])} and {m(p.federal.bpaPhaseOut[1])}), the Canada employment amount ({m(p.federal.canadaEmploymentAmount)}), and the base part of CPP/QPP, EI and QPIP. Quebec residents then get the 16.5% abatement.</li>
-    <li><strong>Provincial or territorial tax.</strong> Brackets, minus the basic personal amount and CPP and EI credits at the lowest rate, plus each province’s rules below.</li>
-    <li><strong>Savings and marginal rates.</strong> A contribution’s saving is the tax before it minus the tax after it, so bracket changes, surtaxes and phase-outs are counted. Marginal rates are measured the same way on the next $100 of income.</li>
-  </ol>
+  <h2>{t.steps.h}</h2>
+  <ol>{t.steps.items(x).map((item) => <li set:html={item} />)}</ol>
 
-  <h2>Province-specific rules included</h2>
-  <ul>
-    <li><strong>Ontario:</strong> surtax (20% over {m(p.ontario.surtax[0])} and 36% over {m(p.ontario.surtax[1])} of basic Ontario tax), Ontario Health Premium, Ontario tax reduction, LIFT credit (single filer).</li>
-    <li><strong>Quebec:</strong> 16.5% federal abatement, QPP and QPIP, deduction for workers (up to {m(p.quebecWorkerDeductionMax)}), no provincial credits for QPP, EI or QPIP.</li>
-    <li><strong>British Columbia:</strong> BC tax reduction (up to {m(p.bcReduction.max)}). <strong>Manitoba:</strong> basic personal amount phase-out from $200,000 to $400,000. <strong>Yukon:</strong> basic personal amount phase-out matching the federal one, and the Canada employment amount. <strong>Prince Edward Island:</strong> low-income tax reduction for a single filer aged 19 or older ($350, plus $250 at 65 or older, less 5% of net income over {m(p.peiLowIncome?.threshold ?? 0)}).</li>
-    <li><strong>Order of credits:</strong> we follow the provincial 428 forms: non-refundable credits (including donations), then the Ontario surtax, then the dividend tax credit, then low-income reductions, then the Ontario Health Premium, which no credit can reduce.</li>
-  </ul>
+  <h2>{t.provinces.h}</h2>
+  <ul>{t.provinces.items(x).map((item) => <li set:html={item} />)}</ul>
 
-  <h2>What the estimates leave out</h2>
-  <ul>
-    <li>Spousal, dependant, caregiver and other family credits; the GST/HST credit, Canada Child Benefit, Canada workers benefit and other benefits; the repayment of Old Age Security or EI benefits at higher incomes.</li>
-    <li>Low-income reductions in provinces other than Ontario, BC and PEI, and most provincial-only credits.</li>
-    <li>Your RRSP deduction limit. New room comes from last year’s earned income, so we can’t work it out from this year’s salary. Enter the limit from your Notice of Assessment to cap the deduction; otherwise RRSP savings assume you have enough room.</li>
-    <li>In the refund estimator: provincial age, pension, disability and medical credits are approximated with the federal amounts; tuition credits are federal plus Quebec’s 8% credit (other provinces’ tuition credits and carry-forwards are not modelled); donation credits use each jurisdiction’s own rates, including Alberta’s 60% on the first $200 and the higher federal, BC and Quebec rates on income in the top bracket (Quebec’s band uses federal taxable income, an approximation), with gifts capped at 75% of net income; non-eligible dividends, foreign tax credits, the alternative minimum tax and QPIP premiums on self-employment income in Quebec are not modelled.</li>
-    <li>Everything assumes one person filing alone, resident in one province on December 31.</li>
-  </ul>
-  <p>For most employees these omissions change the result by little, but your Notice of Assessment is the final word.</p>
+  <h2>{t.omitted.h}</h2>
+  <ul>{t.omitted.items(x).map((item) => <li set:html={item} />)}</ul>
+  <p set:html={t.omitted.after} />
 
-  <h2>How we test it</h2>
-  <p>The engine has automated tests built from hand-calculated scenarios: payroll maximums against CRA and Revenu Québec published maximums, full tax at $40,000 and $75,000 in Ontario and $75,000 in Quebec, deductions that cross brackets, top marginal rates in Ontario (53.53%), Quebec and Alberta, and each province-specific rule above. A separate review checked the engine against CRA’s payroll formulas. Every change has to pass these tests before it ships.</p>
-  <p>Spotted something wrong? Email us and we’ll check it against the source.</p>
+  <h2>{t.tests.h}</h2>
+  <p set:html={t.tests.p(x)} />
+  <p set:html={t.tests.contact} />
 </Article>

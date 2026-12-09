@@ -1,7 +1,14 @@
 ---
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
-const files = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: { title: string; description: string; h1: string; crumb?: string; updated?: string; published?: string; body: string; faq: { q: string; a: string }[] } }>;
+import { langOf, link, pickLang } from '../../lib/chrome';
+import { en } from '../../copy/guides.en';
+import { fr } from '../../copy/guides.fr';
+type Guide = { title: string; description: string; h1: string; crumb?: string; updated?: string; published?: string; body: string; faq: { q: string; a: string }[] };
+const files = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: Guide }>;
+// The same guides in French, under the same file names (src/pages/fr/guides/[slug].astro renders this page
+// at the French address and passes the English slug).
+const filesFr = import.meta.glob('../../content/pages/fr/blog__*.json', { eager: true }) as Record<string, { default: Guide }>;
 const SKIP = ['tax-brackets-canada-2025'];
 export function getStaticPaths() {
   const all = import.meta.glob('../../content/pages/blog__*.json', { eager: true }) as Record<string, { default: unknown }>;
@@ -10,20 +17,20 @@ export function getStaticPaths() {
     .filter((slug) => !['tax-brackets-canada-2025'].includes(slug))
     .map((slug) => ({ params: { slug } }));
 }
-const { slug } = Astro.params;
-const page = Object.entries(files).find(([k]) => k.endsWith(`blog__${slug}.json`))![1].default;
+const lang = langOf(Astro.url.pathname);
+const slug = (Astro.props as { slug?: string }).slug ?? Astro.params.slug;
+const page = Object.entries(lang === 'fr' ? filesFr : files).find(([k]) => k.endsWith(`blog__${slug}.json`))![1].default;
 void SKIP;
 const title = page.title.replace(/\s*\|\s*MapleSavings\s*$/, '');
 // The one next step inside the text: a guide's body marks the place with <!--next-step-->, right after
-// the paragraph that says what to do. The card's words are here, beside the component that carries
-// the referral button and its disclosure.
+// the paragraph that says what to do. The card's words are in src/copy/guides.*.ts, beside the component
+// that carries the referral button and its disclosure.
 const MARK = '<!--next-step-->';
-const OPEN = 'The account has to be open before a deposit can count, and FHSA room only starts the year you open your first one.';
-const FIRST = 'An FHSA is only for first-time home buyers.';
+const n = pickLang(lang, en, fr).nextStep;
 const STEPS: Record<string, { text: string; more: { href: string; label: string } }> = {
-  'rrsp-vs-fhsa': { text: `${OPEN} ${FIRST}`, more: { href: '/#plan', label: 'Not sure which? Make a plan first' } },
-  'how-to-reduce-taxes-canada': { text: `${OPEN} ${FIRST}`, more: { href: '/rrsp-calculator/', label: 'See what a deposit would save you' } },
-  'marginal-tax-rate-explained': { text: `An RRSP or FHSA deposit only lowers your tax once the money is in the account, and only if your income is high enough to pay income tax and you have the room. ${FIRST}`, more: { href: '/rrsp-calculator/', label: 'See what a deposit would save you' } },
+  'rrsp-vs-fhsa': { text: `${n.open} ${n.first}`, more: { href: link(lang, '/#plan'), label: n.plan } },
+  'how-to-reduce-taxes-canada': { text: `${n.open} ${n.first}`, more: { href: link(lang, '/rrsp-calculator/'), label: n.save } },
+  'marginal-tax-rate-explained': { text: `${n.marginal} ${n.first}`, more: { href: link(lang, '/rrsp-calculator/'), label: n.save } },
 };
 const step = STEPS[slug as string];
 const [before, after] = page.body.includes(MARK) ? page.body.split(MARK) : [page.body, ''];
@@ -32,6 +39,6 @@ if (!step && after) throw new Error(`${slug}: the body has ${MARK} but no next s
 ---
 <Article title={title} description={page.description} h1={page.h1} eyebrow={page.crumb} path={`/blog/${slug}/`} faq={page.faq} updated={page.updated} published={page.published}>
   <Fragment set:html={before} />
-  {step && <NextStep guide title="No RRSP or FHSA yet?" button="Open a Wealthsimple account" more={step.more}>{step.text}</NextStep>}
+  {step && <NextStep guide title={n.title} button={n.button} more={step.more}>{step.text}</NextStep>}
   {step && <Fragment set:html={after} />}
 </Article>

@@ -4,149 +4,156 @@
 // the date has a version for each period, so the page never asks for a deposit by a day that has
 // passed, and it never prints the next tax year's deadline before the CRA does (DECISIONS, "Wording
 // tied to a date"). Facts: docs/TAX-SOURCES.md, 2026-12-02 entries. Brief: v6 SEO brief A.
+// Also /fr/guides/date-limite-reer/ (src/pages/fr/guides/date-limite-reer.astro renders this file):
+// the language comes from the URL, the words from src/copy/rrsp-deadline.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from '../../lib/tax/params';
 import { deductionSavings } from '../../lib/tax/engine';
 import { dayAfter, pick, sixtiethDay, type DatedText } from '../../lib/dated';
-import { longDate } from '../../lib/updated';
+import { langOf, link, pickLang, formatter } from '../../lib/chrome';
+import { en } from '../../copy/rrsp-deadline.en';
+import { fr } from '../../copy/rrsp-deadline.fr';
 
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
 const Y = CURRENT_YEAR;
 const next = Y + 1;
 const due = DEADLINES.rrsp;
 const filing = DEADLINES.filing;
 const fhsa = DEADLINES.fhsa;
 const L = PARAMS[Y].limits;
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const weekdayOf = (iso: string) => DAYS[new Date(`${iso}T00:00:00Z`).getUTCDay()];
+const weekdayOf = (iso: string) => t.days[new Date(`${iso}T00:00:00Z`).getUTCDay()];
 /** "March 1", or "Feb 29" when the month is long, so the title stays within 60 characters. */
-const shortDate = (iso: string) => {
-  const [month, day] = longDate(iso).replace(/, \d{4}$/, '').split(' ');
-  return `${month.length > 5 ? month.slice(0, 3) : month} ${day}`;
-};
+const shortDate = (iso: string) => (F.month(Number(iso.slice(5, 7))).length > 5 ? F.shortDay(iso) : F.monthDay(iso));
 /** A CRA due date that lands on a weekend moves to the Monday after. */
 const businessDay = (iso: string) => {
   const d = new Date(`${iso}T00:00:00Z`).getUTCDay();
   return d === 6 ? dayAfter(dayAfter(iso)) : d === 0 ? dayAfter(iso) : iso;
 };
-const weekday = weekdayOf(due.date);
-const short = shortDate(due.date);
-const dayMonth = longDate(due.date).replace(/, \d{4}$/, '');
 // Last year's deadline: day 60 of this year, moved to the Monday when it fell on a weekend.
 // The window for this tax year opened the day after it.
 const prevDay60 = sixtiethDay(Y);
 const prevDue = businessDay(prevDay60);
 const prevMoved = prevDue !== prevDay60;
-const windowStart = longDate(dayAfter(prevDue));
 // "Counts for next year" holds until next year's own deadline, which is day 60 of the year after
 // at the earliest. The CRA has not published it, so it is never shown: it only ends the wording.
 const nextEnd = sixtiethDay(Y + 2);
-const selfEmployed = longDate(businessDay(`${next}-06-15`));
-const save60 = deductionSavings({ year: Y, province: 'ON', employmentIncome: 60000 }, 5000);
-const save90 = deductionSavings({ year: Y, province: 'ON', employmentIncome: 90000 }, 5000);
+const DEPOSIT = 5000;
+const SALARIES = [60000, 90000] as const;
+const save60 = deductionSavings({ year: Y, province: 'ON', employmentIncome: SALARIES[0] }, DEPOSIT);
+const save90 = deductionSavings({ year: Y, province: 'ON', employmentIncome: SALARIES[1] }, DEPOSIT);
+/** RRSP rules not in the tax parameters (CRA, guide T4040): room is 18% of earned income; an excess over
+ *  the $2,000 allowance is taxed 1% a month. */
+const RULES = { rate: 0.18, buffer: 2000, penalty: 0.01 };
 // The chip turns maple for the deadline's last month
 const urgentFrom = `${next}-02-01`;
+const x = {
+  L: (to: string) => link(lang, to),
+  Y, prev: Y - 1, next, afterNext: next + 1,
+  weekday: weekdayOf(due.date), due: F.longDate(due.date), dueDay: F.monthDay(due.date), short: shortDate(due.date),
+  dayAfterDue: F.longDate(dayAfter(due.date)),
+  windowStart: F.longDate(dayAfter(prevDue)),
+  moved: prevMoved, prevDay60: F.longDate(prevDay60), prevDay60Weekday: weekdayOf(prevDay60), prevDue: F.longDate(prevDue), prevDueWeekday: weekdayOf(prevDue), prevDueDay: F.monthDay(prevDue),
+  filing: F.longDate(filing.date), selfEmployed: F.longDate(businessDay(`${next}-06-15`)), fhsaDue: F.longDate(fhsa.date),
+  jan1: F.monthDay(`${next}-01-01`), dec31: F.monthDay(`${Y}-12-31`), jan1Next: F.longDate(`${next}-01-01`), dec31Y: F.longDate(`${Y}-12-31`), dec31Next: F.longDate(`${next}-12-31`), overDue: F.longDate(`${next}-03-31`),
+  rrspDollar: F.money(L.rrspDollar), tfsaNext: F.money(PUBLISHED_2027.tfsa), deposit: F.money(DEPOSIT),
+  save60: F.money(save60), save90: F.money(save90), salary60: F.money(SALARIES[0]), salary90: F.money(SALARIES[1]),
+  zero: F.money(0), buffer: F.money(RULES.buffer), rate: F.pct(RULES.rate), penalty: F.pct(RULES.penalty),
+  checked: F.longDate('2026-12-02'),
+};
 
 const chip: DatedText[] = [
-  { until: `${next}-01-31`, text: `${Y} deposits due by ${short}` },
-  { from: urgentFrom, until: due.date, text: `${Y} deposits due by ${short}`, urgent: true },
-  { from: dayAfter(due.date), until: nextEnd, text: `Deposits made now count for ${next}` },
+  { until: `${next}-01-31`, text: t.chip.due(x) },
+  { from: urgentFrom, until: due.date, text: t.chip.due(x), urgent: true },
+  { from: dayAfter(due.date), until: nextEnd, text: t.chip.after(x) },
 ];
 const shortAnswer: DatedText[] = [
-  { until: due.date, text: `The RRSP deadline for the ${Y} tax year is ${weekday}, ${due.label}. To go on your ${Y} tax return, a deposit has to be in your RRSP by then. Deposits made since ${windowStart} count, up to your deduction limit. You don’t have to file by then: your return is due ${filing.label}.` },
-  { from: dayAfter(due.date), until: nextEnd, text: `The RRSP deadline for the ${Y} tax year was ${due.label}. Deposits made now count for ${next}, or a later year if you choose, and room you didn’t use carries forward with no time limit.` },
-  { from: dayAfter(nextEnd), text: 'An RRSP deposit counts for the year it is made in, or for the year before if it is made in the first 60 days of the new year. Room you don’t use carries forward with no time limit.' },
+  { until: due.date, text: t.shortAnswer.before(x) },
+  { from: dayAfter(due.date), until: nextEnd, text: t.shortAnswer.after(x) },
+  { from: dayAfter(nextEnd), text: t.shortAnswer.later },
 ];
 const onTime: DatedText[] = [
-  { until: due.date, text: `Money has to be in your RRSP by ${due.label}, not just on its way. A transfer from your bank can take a few business days, and each provider sets its own cut-off time on the last day, so send it a week early.` },
+  { until: due.date, text: t.onTime(x) },
 ];
 const missed: DatedText[] = [
-  { until: due.date, text: `Nothing is lost. A deposit made after ${due.label} counts for ${next} or a later year, and RRSP room you don’t use carries forward with no time limit. The only difference is that the tax saving comes a year later.` },
-  { from: dayAfter(due.date), until: nextEnd, text: `Nothing is lost. A deposit made now counts for ${next} or a later year, and RRSP room you didn’t use carries forward with no time limit. The only difference is that the tax saving comes a year later.` },
-  { from: dayAfter(nextEnd), text: 'Nothing is lost. A deposit made after the deadline counts for the next tax year or a later one, and RRSP room you don’t use carries forward with no time limit.' },
+  { until: due.date, text: t.missed.before(x) },
+  { from: dayAfter(due.date), until: nextEnd, text: t.missed.after(x) },
+  { from: dayAfter(nextEnd), text: t.missed.later },
 ];
 const age71: DatedText[] = [
-  { until: `${Y}-12-31`, text: `If you turn 71 in ${Y}, your last day to put money in your own RRSP is December 31, ${Y}. The 60 extra days don’t apply.` },
-  { from: `${next}-01-01`, until: nextEnd, text: `If you turned 71 in ${Y}, your last day to put money in your own RRSP was December 31, ${Y}. The 60 extra days don’t apply.` },
-  { from: dayAfter(nextEnd), text: 'If you turn 71, your last day to put money in your own RRSP is December 31 of that year. The 60 extra days don’t apply.' },
+  { until: `${Y}-12-31`, text: t.age71.before(x) },
+  { from: `${next}-01-01`, until: nextEnd, text: t.age71.after(x) },
+  { from: dayAfter(nextEnd), text: t.age71.later(x) },
 ];
 const sa = pick(shortAnswer);
 const a71 = pick(age71);
 const ot = pick(onTime);
 const mi = pick(missed);
 
+const dt = t.dates;
 const dates = [
-  { date: fhsa.label, what: `Last day for FHSA deposits that count for ${Y}.`, link: { href: '/blog/fhsa-deadline/', label: 'The FHSA deadline' } },
-  { date: `January 1, ${next}`, what: `New TFSA room for ${next}: ${money(PUBLISHED_2027.tfsa)}.`, link: { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'All the limits' } },
-  { date: due.label, what: `Last day for RRSP deposits that count for ${Y}.` },
-  { date: filing.label, what: `Your ${Y} tax return is due, and any balance owing.`, link: { href: '/tax-refund/', label: 'Estimate your whole refund' } },
-  { date: selfEmployed, what: `Return due if you or your spouse are self-employed. A balance owing is still due ${filing.label}.` },
+  { date: x.fhsaDue, what: dt.fhsa(x), link: { href: link(lang, '/blog/fhsa-deadline/'), label: dt.fhsaLink } },
+  { date: x.jan1Next, what: dt.tfsa(x), link: { href: link(lang, '/blog/rrsp-tfsa-fhsa-limits/'), label: dt.tfsaLink } },
+  { date: x.due, what: dt.rrsp(x) },
+  { date: x.filing, what: dt.filing(x), link: { href: link(lang, '/tax-refund/'), label: dt.filingLink } },
+  { date: x.selfEmployed, what: dt.selfEmployed(x) },
 ];
-
-const faq = [
-  prevMoved
-    ? { q: `Is the RRSP deadline March 1 or March 2, ${next}?`, a: `<p>It’s ${weekday}, ${due.label}. March 2 was last year’s date: the ${Y - 1} deadline moved to ${weekdayOf(prevDue)}, ${longDate(prevDue)}, because ${longDate(prevDay60)} was a ${weekdayOf(prevDay60)}.</p>` }
-    : { q: `When is the RRSP deadline for the ${Y} tax year?`, a: `<p>It’s ${weekday}, ${due.label}, the 60th day of ${next}.</p>` },
-  { q: `Can I contribute after ${dayMonth} and still claim it on my ${Y} taxes?`, a: `<p>No. Deposits made from ${longDate(dayAfter(due.date))} go on your ${next} return or a later one.</p>` },
-  { q: 'Do I have to file my taxes by the RRSP deadline?', a: `<p>No. Your ${Y} return is due ${filing.label} (${selfEmployed} if you or your spouse are self-employed, but any balance owing is still due ${filing.label}).</p>` },
-  { q: 'What happens if I miss the RRSP deadline?', a: `<p>Nothing is lost. Unused room carries forward with no time limit, and the deposit counts for ${next} or a later year.</p>` },
-  { q: 'When will I get my refund from an RRSP contribution?', a: '<p>After you file and the CRA assesses your return: usually within about two weeks of an online return filed by the deadline, with direct deposit. The RRSP lowers the tax you owe. Whether that shows up as a refund depends on how much tax was already taken off your pay.</p>' },
-  { q: `What is the RRSP deadline for the ${next} tax year?`, a: `<p>It’s 60 days after December 31, ${next}, so early ${next + 1}. We’ll add the exact date once the CRA publishes it.</p>` },
-];
+const b = t.body;
 ---
 <Article
-  title={`RRSP Deadline ${next}: ${short} (${Y} Tax Year)`}
-  published="2026-12-02"
-  description={`The RRSP deadline for the ${Y} tax year is ${weekday}, ${due.label}${prevMoved ? ', not March 2' : ''}. See what counts, what to do if you miss it, and what a deposit saves.`}
-  h1={`RRSP deadline ${next}: what counts by ${short}`}
+  title={t.title(x)}
+  published={lang === 'en' ? '2026-12-02' : undefined}
+  description={t.description(x)}
+  h1={t.h1(x)}
   path="/blog/rrsp-deadline/"
-  eyebrow="RRSP deadline"
-  faq={faq}
+  eyebrow={t.eyebrow}
+  faq={t.faq(x)}
   when={chip}
-  callout={{ title: 'What will your deposit save?', body: `Enter your income and province to see what an RRSP deposit takes off your ${Y} tax, and how much room you have.`, href: '/rrsp-calculator/', label: 'Open the RRSP calculator' }}
+  callout={{ ...t.callout(x), href: link(lang, '/rrsp-calculator/') }}
 >
-  <blockquote data-dated-group hidden={!sa}><strong>The short answer.</strong> <span data-dated={JSON.stringify(shortAnswer)}>{sa?.text}</span></blockquote>
+  <blockquote data-dated-group hidden={!sa}><strong>{t.shortAnswer.label}</strong> <span data-dated={JSON.stringify(shortAnswer)}>{sa?.text}</span></blockquote>
 
-  <h2>Deadline for the {Y} tax year: {weekday}, {due.label}</h2>
-  <p>The RRSP deadline is the 60th day of the new year. In {next} the 60th day falls on {weekday}, {dayMonth}. Everything you put into your RRSP from {windowStart} to {due.label} can go on your {Y} tax return, up to your deduction limit. Money you put in before {windowStart} counted for {Y - 1} or an earlier year; if you never deducted it, you can still claim it for {Y} or a later year.</p>
-  {prevMoved && <p>Why do some sites say March 2? Last year the 60th day, {longDate(prevDay60)}, was a {weekdayOf(prevDay60)}, so the deadline moved to {weekdayOf(prevDue)}, {longDate(prevDue)}. Some sites copied that date forward.</p>}
+  <h2>{b.deadlineH(x)}</h2>
+  <p set:html={b.sixtieth(x)} />
+  {prevMoved && <p set:html={b.moved(x)} />}
   <p data-dated-group hidden={!a71}><span data-dated={JSON.stringify(age71)}>{a71?.text}</span></p>
 
-  <h2>Which tax year does your deposit count for?</h2>
-  <p>A deposit made in the first 60 days of {next} (January 1 to {dayMonth}) can go on your {Y} return or a later one: you choose. A deposit made after that counts for {next} or later.</p>
-  <p>You don’t have to deduct it all now. If your income will be higher next year, you can keep part of the deduction for then, when it saves more. Either way, list every deposit from {windowStart} to {due.label} on <strong>Schedule 7</strong> of your {Y} return, including the part you aren’t deducting yet. Otherwise the CRA may refuse it later. Your RRSP provider sends you a receipt for each deposit; keep them with your tax papers.</p>
-  <p>In Quebec, the same deposits count on your provincial return: the deduction on line 214 is the one on line 20800 of your federal return.</p>
+  <h2>{b.whichH}</h2>
+  <p set:html={b.which(x)} />
+  <p set:html={b.schedule7(x)} />
+  <p set:html={b.quebec} />
 
-  <h2>How much you can put in</h2>
-  <p>The CRA calls it your RRSP deduction limit. You’ll find it on your latest notice of assessment, in your CRA account online, or on Form T1028 if the CRA sent you one. For {Y} it is 18% of your {Y - 1} earned income (mainly pay and self-employment income; investment income doesn’t count), up to {money(L.rrspDollar)}, minus any pension adjustment from a workplace pension, plus room you haven’t used since you started filing. See <a href="/blog/rrsp-tfsa-fhsa-limits/">this year’s RRSP limit</a> next to the TFSA and FHSA limits, or <a href="/rrsp-calculator/#room">estimate your own limit</a> from last year’s income.</p>
-  <p>If you have never filed a tax return, the CRA has no record of your earnings and your limit shows as $0. Filing, even late and even for a year with little income, is how the CRA records the earnings that give you room.</p>
-  <p>Going over your limit by up to $2,000 has no penalty, but only once you turned 18 in an earlier year. Beyond that, the excess is taxed at 1% a month until you take it out or new room covers it. If you owe it, file Form T1-OVP and pay by March 31, {next}.</p>
+  <h2>{b.howMuchH}</h2>
+  <p set:html={b.limit(x)} />
+  <p set:html={b.neverFiled(x)} />
+  <p set:html={b.over(x)} />
 
-  <h2>What a deposit before {short} saves you</h2>
-  <p>A deposit lowers your taxable income, so it saves the tax you would have paid on those dollars. In Ontario, a $5,000 deposit for {Y} saves about <strong>{money(save60)}</strong> of tax on a $60,000 salary, and about <strong>{money(save90)}</strong> on $90,000. That is an estimate of tax saved, not your refund: the refund also depends on how much tax was taken off your pay.</p>
-  <p><a href="/rrsp-calculator/">Work out what your deposit saves</a> for your own province and income, or see <a href="/blog/rrsp-tax-refund/">how much tax you get back, by income and province</a>.</p>
+  <h2>{b.savesH(x)}</h2>
+  <p set:html={b.saves(x)} />
+  <p set:html={b.work(x)} />
 
   <div data-dated-group hidden={!ot}>
-    <h2>Getting your money in on time</h2>
+    <h2>{b.onTimeH}</h2>
     <p><span data-dated={JSON.stringify(onTime)}>{ot?.text}</span></p>
-    <p>If you don’t have an RRSP yet, open one first, which can take a day or two. You don’t have to choose investments before the deadline: cash sitting in your RRSP counts as a deposit, and you can invest it later. The deduction is the same either way.</p>
+    <p set:html={b.open} />
   </div>
 
-  <NextStep guide title="No RRSP yet?" button="Open an RRSP at Wealthsimple">The account has to be open before a deposit can count. You can open one online and keep the money as cash until you’re ready to invest: the deduction is the same either way.</NextStep>
+  <NextStep guide title={b.nextStep.title} button={b.nextStep.button}>{b.nextStep.text}</NextStep>
 
-  <h2>If you miss the deadline</h2>
+  <h2>{b.missH}</h2>
   <p data-dated-group hidden={!mi}><span data-dated={JSON.stringify(missed)}>{mi?.text}</span></p>
 
-  <h2>Other dates for the {Y} tax year</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-label={`Dates for the ${Y} tax year`}>
+  <h2>{b.datesH(x)}</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label={b.datesLabel(x)}>
     <table>
-      <thead><tr><th scope="col">Date</th><th scope="col">What happens</th></tr></thead>
+      <thead><tr><th scope="col">{b.dateCol}</th><th scope="col">{b.whatCol}</th></tr></thead>
       <tbody>{dates.map((d) => <tr><td>{d.date}</td><td>{d.what}{d.link && <> <a href={d.link.href}>{d.link.label}</a></>}</td></tr>)}</tbody>
     </table>
   </div>
 
-  <h2>Not sure an RRSP is the right account?</h2>
-  <p>If your income is low this year, an RRSP deposit may save little now. <a href="/tfsa-calculator/">A TFSA can be the better start</a>. If you’re saving for a first home, an FHSA gives you the same kind of deduction, and you can take the money out tax-free to buy it. <a href="/#plan">Make a plan</a> from one sentence about you, or compare <a href="/blog/rrsp-vs-fhsa/">RRSP vs FHSA</a>.</p>
-  <p class="small muted">Examples: one person with employment income only, {Y} rules, from the same engine as our calculators (<a href="/methodology/">how we calculate</a>). Sources: Canada Revenue Agency, “Important dates for RRSPs”, “What are unused RRSP contributions”, “Where you find your RRSP deduction limit”, “What happens if you go over your RRSP deduction limit” and guide T4040; Revenu Québec, “Line 214”. Checked December 2, 2026. This page is general information, not tax advice.</p>
+  <h2>{b.rightH}</h2>
+  <p set:html={b.right(x)} />
+  <p class="small muted" set:html={b.sources(x)} />
 </Article>

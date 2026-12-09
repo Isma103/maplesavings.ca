@@ -1,0 +1,68 @@
+// The RRSP calculator page (src/pages/rrsp-calculator.astro, and /fr/calculateur-reer/ in French): its
+// title, the top of the page, the dated wording around the deadline, the questions and the closing band.
+// The calculator and the room card have their own copy (savings-calculator.*, room-calculator.*). No figure
+// is typed here: limits, dates and years arrive in `a`, written in the page's language.
+
+export interface RrspPageArgs {
+  /** link(lang, englishPath): the address of a page in the page's language. */
+  L: (to: string) => string;
+  /** The site's tax year, the year before (whose income makes the room) and the year after. */
+  y: number;
+  prev: number;
+  next: number;
+  /** The RRSP deadline written out ("March 1, 2027"), and the first day of the tax year ("January 1, 2026"). */
+  due: string;
+  yearStart: string;
+  /** The share of earned income that becomes room ("18%"), and the year's dollar limit. */
+  share: string;
+  max: string;
+  /** The next year's dollar limit, already published, and its year. */
+  nextMaxYear: number;
+  nextMax: string;
+  /** How far over the limit a contribution can go without a penalty, and the penalty beyond it. */
+  buffer: string;
+  penalty: string;
+}
+type A = RrspPageArgs;
+
+export const en = {
+  title: (a: A) => `RRSP Calculator ${a.y}: Tax Saved and Limit`,
+  description: (a: A) => `Free RRSP calculator for ${a.y}: the tax your contribution saves in any province, what it really costs you, and your deduction limit. Deadline ${a.due}.`,
+  /** The calculator's name: breadcrumbs and structured data. */
+  name: 'RRSP calculator',
+  /** The headline, before the year. */
+  h1: 'RRSP calculator',
+  lede: 'See what a Registered Retirement Savings Plan (RRSP) takes off your tax this year.',
+  /** The chip above the headline: until the deadline, then until next year's deadline. */
+  chip: {
+    before: (a: A) => `Counts for ${a.y} until ${a.due}`,
+    after: (a: A) => `Deposits made now count for ${a.next}`,
+  },
+  band: {
+    title: { before: (a: A) => `Contribute by ${a.due}`, after: 'Open an RRSP when you’re ready' },
+    body: {
+      before: 'Open an RRSP now so your transfer has time to land before the deadline. You can hold cash or invest inside it, and the deduction counts either way.',
+      next: (a: A) => `What you put in now is deducted on your ${a.next} return, or a later one if you choose. You can hold cash or invest inside it, and the deduction counts either way.`,
+      later: 'You can hold cash or invest inside an RRSP, and the deduction counts either way.',
+    },
+  },
+  faqTitle: 'RRSP questions',
+  /** Answers are HTML. */
+  faq: (a: A) => [
+    { q: `What is the RRSP contribution limit for ${a.y}?`, a: `<p>${a.share} of your ${a.prev} earned income, up to <strong>${a.max}</strong>, minus any pension adjustment, plus unused room from earlier years. The exact figure is on your latest Notice of Assessment or in CRA My Account. The ${a.nextMaxYear} dollar limit is ${a.nextMax}.</p>` },
+    { q: `When is the RRSP deadline for the ${a.y} tax year?`, a: `<p><strong>${a.due}.</strong> Contributions made from ${a.yearStart} to ${a.due} that you haven’t deducted on your ${a.prev} return can be deducted on your ${a.y} return, up to your deduction limit. What counts by then, and what if you miss it: <a href="${a.L('/blog/rrsp-deadline/')}">the RRSP deadline, explained</a>.</p>` },
+    { q: 'How much will my RRSP contribution get back?', a: `<p>Your tax saving is roughly the contribution times your marginal rate, but a large contribution can drop you into a lower bracket, so later dollars save less. The calculator above works through that bracket by bracket. Whether you see the saving as a refund depends on how much tax was already withheld from your pay. <a href="${a.L('/blog/rrsp-tax-refund/')}">See the ${a.y} table by income and province</a>.</p>` },
+    { q: 'What happens if I over-contribute to my RRSP?', a: `<p>You can go up to ${a.buffer} over your limit without penalty. Beyond that, the excess is taxed at ${a.penalty} a month until you withdraw it or new room absorbs it.</p>` },
+    { q: 'Should I use an RRSP or a TFSA?', a: '<p>If your marginal rate today is higher than you expect in retirement, the RRSP usually wins: you deduct at a high rate and withdraw at a lower one. If your rate is low now, a TFSA is often better, and you can save RRSP room for higher-income years.</p>' },
+  ],
+  /** Where to go next, beside the questions. */
+  more: (a: A) => [
+    { href: a.L('/blog/rrsp-deadline/'), label: 'The RRSP deadline, explained' },
+    { href: a.L('/blog/rrsp-tax-refund/'), label: 'How much tax an RRSP gets you back' },
+    { href: a.L('/blog/rrsp-tfsa-fhsa-limits/'), label: 'RRSP, TFSA and FHSA limits and deadlines' },
+    { href: a.L('/fhsa-calculator/'), label: 'Saving for a first home? FHSA calculator' },
+    { href: a.L('/tax-refund/'), label: 'Estimate your whole tax refund' },
+  ],
+};
+
+export type Copy = typeof en;

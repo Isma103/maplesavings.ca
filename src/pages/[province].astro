@@ -4,112 +4,82 @@ import Masthead from '../components/Masthead.astro';
 import SavingsCalculator from '../components/SavingsCalculator.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { PROVINCES, PROVINCE_NAMES, calculateTax, deductionSavings, marginalRate, type Province } from '../lib/tax/engine';
-import { BRACKETS } from '../lib/tax/brackets';
-import { PARAMS } from '../lib/tax/params';
-import { PROVINCE_SLUGS, PROVINCE_LINKS } from '../lib/site';
-import { PROVINCE_NOTES } from '../lib/provinces';
+import { PROVINCES, type Province } from '../lib/tax/engine';
+// Also /fr/<slug>/ (src/pages/fr/[province].astro renders this file with the province's code): the language
+// comes from the URL. What the page says, figures and words, comes from provinceView (src/lib/provinces.ts).
+import { PROVINCE_SLUGS, langOf, HTML_LANG } from '../lib/chrome';
+import { provinceView } from '../lib/provinces';
 import { PROVINCE_PAGES_UPDATED } from '../lib/updated';
 
 export function getStaticPaths() {
   return PROVINCES.map((code) => ({ params: { province: PROVINCE_SLUGS[code] }, props: { code } }));
 }
 const { code } = Astro.props as { code: Province };
-const name = PROVINCE_NAMES[code];
-const sched = BRACKETS[2026][code];
-const note = PROVINCE_NOTES[code];
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
-const pct = (n: number, d = 2) => `${(n * 100).toFixed(d)}%`;
-
-const bracketRows = sched.brackets.map(([lower, rate], i) => {
-  const next = sched.brackets[i + 1]?.[0];
-  return { range: next ? `${money(lower)} to ${money(next)}` : `Over ${money(lower)}`, rate };
-});
-const incomes = [30000, 50000, 75000, 100000, 150000, 250000];
-const rateRows = incomes.map((inc) => {
-  const base = { year: 2026 as const, province: code, employmentIncome: inc };
-  const t = calculateTax(base);
-  return { inc, tax: t.incomeTax, avg: t.incomeTax / inc, marginal: marginalRate(base), rrsp1000: deductionSavings(base, 1000) };
-});
-const at75 = rateRows.find((r) => r.inc === 75000)!;
-const top = marginalRate({ year: 2026, province: code, employmentIncome: 0, otherIncome: 2000000 });
-const fhsaYear = PARAMS[2026].limits.fhsaAnnual;
-const fhsaTotal = PARAMS[2026].limits.fhsaLifetime;
-const save5k = deductionSavings({ year: 2026, province: code, employmentIncome: 75000 }, 5000);
-const prep = code === 'NT' || code === 'YT' ? 'in the' : 'in';
-const where = `${prep} ${name}`;
-
-// An FHSA is a contract: the minimum age is 18, or 19 where that is the age of majority
-const majority = ['BC', 'NB', 'NL', 'NS', 'NT', 'NU', 'YT'].includes(code) ? 19 : 18;
-const faq = [
-  { q: `What are the ${name} tax brackets for 2026?`, a: `<p>${bracketRows.map((r) => `${r.range}: ${pct(r.rate)}`).join('; ')}. These are added to the federal rates of 14% to 33%.</p>` },
-  { q: `What is the marginal tax rate at $75,000 ${where}?`, a: `<p>On $75,000 of employment income in 2026, the combined federal and ${code === 'NT' || code === 'NU' || code === 'YT' ? 'territorial' : 'provincial'} marginal rate is <strong>${pct(at75.marginal)}</strong>. Your total income tax is about ${money(at75.tax)}, an average rate of ${pct(at75.avg, 1)}.</p>` },
-  { q: `How much does a $5,000 RRSP contribution save ${where}?`, a: `<p>At $75,000 of employment income it lowers your 2026 tax by about <strong>${money(save5k)}</strong>. Use the calculator above for your own income: the saving depends on which bracket the deduction comes out of.</p>` },
-  { q: `What is the top marginal tax rate ${where}?`, a: `<p>The top combined rate for 2026 is <strong>${pct(top)}</strong> on ordinary income such as salary and interest.</p>` },
-  { q: `Can I open an FHSA ${where}?`, a: `<p>Yes. The FHSA is a federal account available in every province and territory. If you are a Canadian resident, at least ${majority}${majority === 19 ? ` (the age of majority ${where})` : ''} when you open it and 71 or younger on December 31 of that year, and haven’t lived, this year or in the previous four calendar years, in a home owned by you or your current spouse or common-law partner, you can contribute $8,000 a year, up to $40,000, and deduct it from your income.</p>` },
-];
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const crumbs = [{ href: '/', label: 'Home' }, { label: name }];
-// Titles stay under about 60 characters so results show them whole.
-const titleName = code === 'NL' ? 'Newfoundland' : name.replace(' and ', ' & ');
+const lang = langOf(Astro.url.pathname);
+const v = provinceView(lang, code);
+// A French page's questions say their language too; the English markup is left exactly as it was.
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', ...(lang === 'fr' ? { inLanguage: HTML_LANG.fr } : {}), mainEntity: v.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+// The line break and indent around the line under the headline are what Astro kept when the English words
+// were written straight into the template; keeping them keeps the English markup as it was.
+const lede = '\n    ' + v.lede + '\n  ';
 ---
 <Base
-  title={`${titleName} ${titleName.length > 18 ? 'Tax' : 'Income Tax'} Calculator 2026`}
-  description={`${name.replace(' and ', ' & ')} 2026 income tax calculator: your tax, marginal rate (${pct(at75.marginal, 1)} at $75k) and what an RRSP or FHSA saves you. CRA-checked brackets.`}
+  title={v.title}
+  description={v.description}
   schema={[faqSchema]}
-  crumbs={crumbs}
+  crumbs={v.crumbs}
   updated={PROVINCE_PAGES_UPDATED}
   world="maple"
 >
-  <Masthead crumbs={crumbs}>
-    <Fragment slot="title">{name} income tax calculator <span class="yr">2026</span></Fragment>
-    Your 2026 income tax in {name}, and the tax on your next dollar.
+  <Masthead crumbs={v.crumbs}>
+    <Fragment slot="title">{`${v.h1} `}<span class="yr">{v.year}</span></Fragment>
+    {lede}
   </Masthead>
   <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator province={code} lead="tax" rrsp={0} /></div></section>
 
   <section class="section sunk">
     <div class="wrap two">
       <div>
-        <h2>{name} tax rates for 2026</h2>
-        <p class="muted small">Basic personal amount: {money(sched.bpa)}. Source: CRA{code === 'QC' ? ' and Revenu Québec' : ''}, 2026.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label={`${name} tax rates for 2026`}>
+        <h2>{v.rates.h}</h2>
+        <p class="muted small">{v.rates.source}</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label={v.rates.h}>
           <table>
-            <thead><tr><th scope="col">Taxable income</th><th scope="col" class="r">Rate</th></tr></thead>
-            <tbody>{bracketRows.map((r) => <tr><td>{r.range}</td><td class="r">{pct(r.rate)}</td></tr>)}</tbody>
+            <thead><tr><th scope="col">{v.rates.income}</th><th scope="col" class="r">{v.rates.rate}</th></tr></thead>
+            <tbody>{v.rates.rows.map((r) => <tr><td>{r.range}</td><td class="r">{r.rate}</td></tr>)}</tbody>
           </table>
         </div>
       </div>
       <div>
-        <h2>Tax and marginal rate by income</h2>
-        <p class="muted small">Employment income, 2026, combined federal and {code === 'NT' || code === 'NU' || code === 'YT' ? 'territorial' : 'provincial'}, after CPP/QPP and EI credits.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Tax and marginal rate by income">
+        <h2>{v.byIncome.h}</h2>
+        <p class="muted small">{v.byIncome.intro}</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label={v.byIncome.h}>
           <table>
-            <thead><tr><th scope="col">Income</th><th scope="col" class="r">Income tax</th><th scope="col" class="r">Marginal</th><th scope="col" class="r">$1,000 RRSP saves</th></tr></thead>
-            <tbody>{rateRows.map((r) => (
-              <tr><td>{money(r.inc)}</td><td class="r">{money(r.tax)}</td><td class="r">{pct(r.marginal, 1)}</td><td class="r"><b>{money(r.rrsp1000)}</b></td></tr>
+            <thead><tr><th scope="col">{v.byIncome.th.income}</th><th scope="col" class="r">{v.byIncome.th.tax}</th><th scope="col" class="r">{v.byIncome.th.marginal}</th><th scope="col" class="r">{v.byIncome.th.saves}</th></tr></thead>
+            <tbody>{v.byIncome.rows.map((r) => (
+              <tr><td>{r.inc}</td><td class="r">{r.tax}</td><td class="r">{r.marginal}</td><td class="r"><b>{r.saves}</b></td></tr>
             ))}</tbody>
           </table>
         </div>
-        <p class="muted small fhsa-line">An FHSA deposit is a deduction too, so $1,000 into an FHSA you deduct for 2026 saves the same as the “$1,000 RRSP saves” column. The FHSA (First Home Savings Account) is for first-time home buyers: up to {money(fhsaYear)} a year and {money(fhsaTotal)} in total, and a qualifying withdrawal to buy your first home isn’t taxed. <a href="/fhsa-calculator/">See your FHSA room and saving</a>.</p>
+        <p class="muted small fhsa-line">{v.byIncome.fhsa.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
       </div>
     </div>
   </section>
 
   <section class="section-tight">
     <div class="wrap wrap-narrow stack">
-      <h2>What’s specific to {name}</h2>
-      <p>{note.intro}</p>
-      <ul class="notes">{note.notes.map((n) => <li>{n}</li>)}</ul>
-      <p class="small muted">Want the full picture, including CPP or QPP and EI? Try the <a href="/take-home-pay/">take-home pay calculator</a> or the <a href="/tax-refund/">tax refund estimator</a>. Sold investments outside a TFSA, RRSP or FHSA? The <a href="/capital-gains/">capital gains calculator</a> estimates the tax on the gain {where}.</p>
+      <h2>{v.specific.h}</h2>
+      <p>{v.specific.intro}</p>
+      <ul class="notes">{v.specific.notes.map((n) => <li>{n}</li>)}</ul>
+      <p class="small muted">{v.specific.more.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
     </div>
   </section>
 
-  <section class="section sunk"><div class="wrap"><Faq items={faq} title={`${name} tax questions`} more={[{ href: '/take-home-pay/', label: 'Take-home pay after tax' }, { href: '/blog/tax-brackets-canada-2026/', label: '2026 tax brackets for every province' }, { href: '/rrsp-calculator/', label: 'RRSP calculator' }, { href: '/fhsa-calculator/', label: 'Saving for a first home? FHSA calculator' }, { href: '/tfsa-calculator/', label: 'TFSA room calculator' }, { href: '/blog/marginal-tax-rate-explained/', label: 'Marginal tax rate, explained' }]} /></div></section>
+  <section class="section sunk"><div class="wrap"><Faq items={v.faq} title={v.faqTitle} more={v.faqMore} /></div></section>
 
   <section class="section-tight others">
     <div class="wrap">
-      <h2 class="others-h">Other provinces and territories</h2>
-      <ul class="others-list">{PROVINCE_LINKS.filter((p) => p.code !== code).map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
+      <h2 class="others-h">{v.others.h}</h2>
+      <ul class="others-list">{v.others.links.map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
     </div>
   </section>
 

@@ -1,0 +1,17 @@
+---
+// The guides written as JSON, in French: one page per file in src/content/pages/fr/ (same names as the
+// English ones), at the French slug from GUIDE_SLUGS. The English page renders them: it reads the language
+// from the URL and takes the English slug from here (src/lib/i18n/built.ts lists the pages this builds).
+import Page from '../../blog/[slug].astro';
+import { GUIDE_SLUGS } from '../../../lib/i18n/routes';
+export function getStaticPaths() {
+  const files = import.meta.glob('../../../content/pages/fr/blog__*.json');
+  return Object.keys(files).map((k) => {
+    const slug = k.match(/blog__(.+)\.json$/)![1];
+    if (!GUIDE_SLUGS[slug]) throw new Error(`${k}: no French slug for ${slug} in src/lib/i18n/routes.ts`);
+    return { params: { slug: GUIDE_SLUGS[slug] }, props: { slug } };
+  });
+}
+const { slug } = Astro.props;
+---
+<Page slug={slug} />

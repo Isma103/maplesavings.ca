@@ -1,66 +1,89 @@
 ---
+// Also /fr/gain-en-capital/ (src/pages/fr/gain-en-capital.astro renders this file): the language comes from the URL.
+// The words are src/copy/capital-gains.{en,fr}.ts (`en`/`fr` for the page, `enScript`/`frScript` for the script).
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
-import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
-import { RATES_CHECKED } from '../lib/tax/params';
-const faq = [
-  { q: 'How are capital gains taxed in Canada?', a: '<p>Half of a capital gain is added to your income (the 50% inclusion rate) and taxed at your marginal rate. So a $10,000 gain adds $5,000 to your taxable income. A gain inside a TFSA, RRSP or FHSA is not taxed when it happens.</p>' },
-  { q: 'Is the capital gains inclusion rate going up?', a: '<p>No. The federal government proposed raising the inclusion rate to two-thirds on gains above $250,000, deferred it in January 2025, then cancelled it on March 21, 2025. The rate stays at 50% for individuals.</p>' },
-  { q: 'Can an RRSP contribution reduce tax on a capital gain?', a: '<p>Yes. An RRSP or FHSA deduction lowers your taxable income, including the taxable half of the gain, so it offsets tax at your marginal rate. The calculator shows the effect.</p>' },
-  { q: 'Is the sale of my home taxed?', a: '<p>Usually not. The principal residence exemption generally shelters the gain on a home you lived in for every year you owned it. You still report the sale on your return.</p>' },
-];
+import { PROVINCES } from '../lib/tax/engine';
+import { PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
+// With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
+const [{ langOf, link, pickLang, formatter, provinceName }, { en }, { fr }] = await Promise.all([
+  import('../lib/chrome'), import('../copy/capital-gains.en'), import('../copy/capital-gains.fr'),
+]);
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
+const L = (to: string) => link(lang, to);
+/** The tax year the calculator works out (its script uses the same year). */
+const YEAR = 2026;
+const P = PARAMS[YEAR];
+/** The share of a gain that is taxed: the inclusion rate calculateTax applies (src/lib/tax/engine.ts). */
+const INCLUSION = 0.5;
+/** The FAQ's worked example. */
+const EX_GAIN = 10000;
+/** The 2024 proposal to include two-thirds of gains above this amount: deferred in January 2025, cancelled March 21, 2025 (Finance Canada). */
+const PROPOSAL = { threshold: 250000, deferredYear: 2025, deferredMonth: 1, cancelled: '2025-03-21' };
+const x = {
+  L, year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON), inclusion: F.pct(INCLUSION),
+  fhsa: { annual: F.money(P.limits.fhsaAnnual), withCarry: F.money(P.limits.fhsaAnnual + P.limits.fhsaCarryForwardMax) },
+  faq: {
+    exGain: F.money(EX_GAIN), exTaxable: F.money(EX_GAIN * INCLUSION), threshold: F.money(PROPOSAL.threshold),
+    deferred: `${F.month(PROPOSAL.deferredMonth)} ${PROPOSAL.deferredYear}`, cancelled: F.longDate(PROPOSAL.cancelled),
+  },
+};
+const faq = t.faq(x);
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026, at the 50% inclusion rate, and what an RRSP deduction offsets.";
+const APP_DESC = t.description(x);
+const zero = F.money(0);
 ---
-<Base title="Capital Gains Tax Calculator Canada 2026" description={APP_DESC} schema={[faqSchema, appLd('Capital gains tax calculator', '/capital-gains/', APP_DESC)]} crumbs={calcCrumbs('Capital gains tax calculator')} world="maple">
-  <Masthead crumbs={calcCrumbs('Capital gains tax calculator')}>
-    <Fragment slot="title">Capital gains tax calculator <span class="yr">2026</span></Fragment>
-    When you sell for more than you paid, half the profit is taxed at your rate.
+<Base title={t.title(YEAR)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/capital-gains/', APP_DESC, lang)]} crumbs={calcCrumbs(t.name, lang)} world="maple">
+  <Masthead crumbs={calcCrumbs(t.name, lang)}>
+    <Fragment slot="title">{`${t.h1} `}<span class="yr">{YEAR}</span></Fragment>
+    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
       <div class="tool" data-cg>
-        <form class="tool-in" novalidate aria-label="Your gain">
-          <div class="field"><label class="field-label" for="g-gain">Your gain <span class="field-hint">sale price minus cost and fees</span></label><div class="money-input"><input class="input" id="g-gain" inputmode="numeric" value="20,000" autocomplete="off" /></div></div>
-          <div class="field"><label class="field-label" for="g-income">Your other income this year <span class="field-hint">salary and the rest</span></label><div class="money-input"><input class="input" id="g-income" inputmode="numeric" value="80,000" autocomplete="off" /></div></div>
-          <div class="field"><label class="field-label" for="g-province">Province or territory</label><select class="select" id="g-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select></div>
+        <form class="tool-in" novalidate aria-label={t.form.label}>
+          <div class="field"><label class="field-label" for="g-gain">{`${t.form.gain} `}<span class="field-hint">{t.form.gainHint}</span></label><div class="money-input"><input class="input" id="g-gain" inputmode="numeric" value={F.digits(20000)} autocomplete="off" /></div></div>
+          <div class="field"><label class="field-label" for="g-income">{`${t.form.income} `}<span class="field-hint">{t.form.incomeHint}</span></label><div class="money-input"><input class="input" id="g-income" inputmode="numeric" value={F.digits(80000)} autocomplete="off" /></div></div>
+          <div class="field"><label class="field-label" for="g-province">{t.form.province}</label><select class="select" id="g-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{provinceName(lang, p)}</option>)}</select></div>
           <details class="reveal tool-more" data-fold>
-            <summary><span>More options<span class="field-hint" data-recap data-empty="An RRSP or FHSA deposit">An RRSP or FHSA deposit</span></span></summary>
+            <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty}>{t.form.moreEmpty}</span></span></summary>
             <div>
-              <div class="field"><label class="field-label" for="g-rrsp">Going into an RRSP or FHSA <span class="field-hint">lowers the tax</span></label><div class="money-input"><input class="input" id="g-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div><p class="field-note" data-rrsp-note role="status" hidden>This assumes you have room for it. An FHSA takes $8,000 a year (up to $16,000 with unused room), and your RRSP limit is on your Notice of Assessment.</p></div>
+              <div class="field"><label class="field-label" for="g-rrsp">{`${t.form.rrsp} `}<span class="field-hint">{t.form.rrspHint}</span></label><div class="money-input"><input class="input" id="g-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div><p class="field-note" data-rrsp-note role="status" hidden>{t.form.rrspNote(x)}</p></div>
             </div>
           </details>
           <p class="you-note" data-you hidden></p>
         </form>
-        <section class="slip tool-out cg-out" aria-live="polite" aria-label="Tax on your gain">
-          <span class="chip res-example" data-example>Example</span>
-          <p class="slip-label">Tax on your gain</p>
-          <p class="slip-big" data-o="tax">$0</p>
+        <section class="slip tool-out cg-out" aria-live="polite" aria-label={t.out.label}>
+          <span class="chip res-example" data-example>{t.out.example}</span>
+          <p class="slip-label">{t.out.slipLabel}</p>
+          <p class="slip-big" data-o="tax">{zero}</p>
           <p class="slip-sub" data-o="sub"></p>
           <dl class="sum" data-o-sum>
-            <div class="sum-row"><dt>Your gain</dt><dd data-o="gain">$0</dd></div>
-            <div class="sum-row"><dt>Tax on it (half the gain is taxed)</dt><dd data-o="taxNeg">$0</dd></div>
-            <div class="sum-row is-total is-mark"><dt>You keep</dt><dd data-o="keep">$0</dd></div>
+            <div class="sum-row"><dt>{t.out.gain}</dt><dd data-o="gain">{zero}</dd></div>
+            <div class="sum-row"><dt>{t.out.tax}</dt><dd data-o="taxNeg">{zero}</dd></div>
+            <div class="sum-row is-total is-mark"><dt>{t.out.keep}</dt><dd data-o="keep">{zero}</dd></div>
           </dl>
           <details class="reveal" data-o-how>
-            <summary>How it’s worked out</summary>
+            <summary>{t.out.how}</summary>
             <dl class="sum cg-more">
-              <div class="sum-row"><dt>The half that’s added to your income</dt><dd data-o="taxable">$0</dd></div>
-              <div class="sum-row" data-o-row="rrsp" hidden><dt>Tax your RRSP or FHSA deduction saves</dt><dd data-o="rrspSave">$0</dd></div>
+              <div class="sum-row"><dt>{t.out.taxable}</dt><dd data-o="taxable">{zero}</dd></div>
+              <div class="sum-row" data-o-row="rrsp" hidden><dt>{t.out.rrspSave}</dt><dd data-o="rrspSave">{zero}</dd></div>
             </dl>
           </details>
-          <p class="slip-fine">An estimate from CRA and Revenu Québec 2026 rates, checked {RATES_CHECKED}, for one person filing alone, gain made outside a registered account. Your CRA assessment may differ. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
+          <p class="slip-fine">{`${t.out.fine(x)} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
-      <NextStep title="Next time, hold it where gains aren’t taxed" button="Open a TFSA at Wealthsimple" more={{ href: '/tfsa-calculator/', label: 'Check your TFSA room first' }}>A gain on investments held inside a TFSA generally isn’t taxed in Canada, as long as what you put in fits your room. This calculator is for gains made outside a registered account.</NextStep>
+      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/tfsa-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>
     </div>
   </section>
-  <section class="section sunk"><div class="wrap"><Faq items={faq} title="Capital gains questions" more={[{ href: '/rrsp-calculator/', label: 'Offset a gain with an RRSP deduction' }, { href: '/tfsa-calculator/', label: 'Gains in a TFSA aren’t taxed: check your room' }, { href: '/blog/marginal-tax-rate-explained/', label: 'Marginal tax rate, explained' }]} /></div></section>
-  <CtaBand title="Shelter the next gain" body="Gains inside a TFSA generally aren’t taxed, and gains inside an RRSP or FHSA aren’t taxed while they stay invested." />
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more.map((m) => ({ href: L(m.href), label: m.label }))} /></div></section>
+  <CtaBand title={t.cta.title} body={t.cta.body} />
 </Base>
 
 <script>
@@ -70,6 +93,13 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
   import { filledNote } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
+  import { pageLang, pickLang } from '../lib/i18n';
+  import { enScript } from '../copy/capital-gains.en';
+  import { frScript } from '../copy/capital-gains.fr';
+  // The words this script writes, in the page's language (<html lang>)
+  const t = pickLang(pageLang(), enScript, frScript);
+  /** How many earlier years a net capital loss can be applied to (CRA). */
+  const CARRY_BACK_YEARS = 3;
   const root = document.querySelector<HTMLElement>('[data-cg]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => (q(`[data-o="${k}"]`).textContent = v);
@@ -82,8 +112,8 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
   if (you.income !== undefined) {
     q<HTMLInputElement>('#g-income').value = groupDigits(you.income) || '0';
     chip.hide();
-    filledNote(q('[data-you]'), 'Your income and province are filled in from earlier in this visit. They stay on this device.', () => {
-      q<HTMLInputElement>('#g-income').value = '80,000';
+    filledNote(q('[data-you]'), t.filled, () => {
+      q<HTMLInputElement>('#g-income').value = groupDigits(80000);
       q<HTMLSelectElement>('#g-province').value = startProvince;
       chip.show();
       render();
@@ -107,12 +137,12 @@ const APP_DESC = "The tax on a capital gain from stocks, ETFs, crypto or propert
     set('taxNeg', `−${fmt$(tax)}`);
     set('taxable', fmt$(gain / 2));
     set('keep', fmt$(gain - tax));
-    set('sub', loss ? 'A capital loss isn’t taxed. Report it on your return: a net capital loss can be used against taxable capital gains of the 3 previous years or any later year. A loss on personal things, such as a car or furniture, can’t be used this way.' : gain ? `About ${Math.round((tax / gain) * 100)}¢ of every dollar of gain goes to tax at your income. Inside a TFSA, RRSP or FHSA the same gain would not be taxed when you make it.` : 'Enter a gain to see the tax.');
+    set('sub', loss ? t.loss(CARRY_BACK_YEARS) : gain ? t.gain(Math.round((tax / gain) * 100)) : t.empty);
     // A loss has no gain, no tax and nothing kept to add up: only the sentence above is shown
     q('[data-o-sum]').hidden = loss;
     q('[data-o-how]').hidden = loss;
     q('[data-o-row="rrsp"]').hidden = rrsp <= 0;
-    recapFold(fold, rrsp > 0 ? [`RRSP or FHSA ${fmt$(rrsp)}`] : []);
+    recapFold(fold, rrsp > 0 ? [t.recap(fmt$(rrsp))] : []);
     q('[data-rrsp-note]').hidden = rrsp <= 0;
     if (rrsp > 0) set('rrspSave', fmt$(deductionSavings({ ...base, deductions: 0, capitalGains: gain }, rrsp)));
     resultShown(gain > 0 || loss); // with no gain the answer is only "Enter a gain to see the tax"

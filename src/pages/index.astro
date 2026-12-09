@@ -1,61 +1,63 @@
 ---
+// Also on /fr/ (src/pages/fr/index.astro): the language comes from the URL, the words are in
+// src/copy/home.*.ts and the figures are written with formatter(lang).
 import Base from '../layouts/Base.astro';
 import Planner from '../components/Planner.astro';
 import GettingStarted from '../components/GettingStarted.astro';
 import AccountCompare from '../components/AccountCompare.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { PROVINCE_LINKS, CALCULATORS } from '../lib/site';
+import { provinceLinks, calculators, langOf, link, formatter } from '../lib/chrome';
 import { deductionSavings, type Province } from '../lib/tax/engine';
 import { DEADLINES, PARAMS, CURRENT_YEAR } from '../lib/tax/params';
 import { dayAfter, localDay, pick, shortDay } from '../lib/dated';
 
+const lang = langOf(Astro.url.pathname);
+// A dynamic import, because a static one would move this page's CSS (src/lib/chrome.ts).
+const t = lang === 'fr' ? (await import('../copy/home.fr')).fr : (await import('../copy/home.en')).en;
+const F = formatter(lang);
+const to = (path: string) => link(lang, path);
 const L = PARAMS[CURRENT_YEAR].limits;
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
-const at60 = PROVINCE_LINKS.map((p) => ({ ...p, save: deductionSavings({ year: CURRENT_YEAR, province: p.code as Province, employmentIncome: 60000 }, 5000) }));
+const money = lang === 'fr' ? F.money : (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+const at60 = provinceLinks(lang).map((p) => ({ ...p, save: deductionSavings({ year: CURRENT_YEAR, province: p.code as Province, employmentIncome: 60000 }, 5000) }));
 const ex = deductionSavings({ year: CURRENT_YEAR, province: 'ON', employmentIncome: 60000 }, 5000);
 const maxSave = Math.max(...at60.map((p) => p.save));
 // The hero's dated fact: the next real deadline. FHSA first, then the RRSP, then filing; after
 // the last one the box leaves until the next tax year is set up.
 const D = DEADLINES;
+// A deadline in words: the English labels in params.ts, or the same day in French.
+const due = (d: { date: string; label: string }) => (lang === 'fr' ? F.longDate(d.date) : d.label);
 // The FAQ's deadline guides, the next deadline first. Ordered when the site is built: the FHSA
 // deadline leads until December 31, then the RRSP's (the January tax-year update rebuilds the site).
-const fhsaGuide = { href: '/blog/fhsa-deadline/', label: 'The FHSA deadline, explained' };
-const rrspGuide = { href: '/blog/rrsp-deadline/', label: 'The RRSP deadline, explained' };
+const fhsaGuide = { href: to('/blog/fhsa-deadline/'), label: t.more.fhsa };
+const rrspGuide = { href: to('/blog/rrsp-deadline/'), label: t.more.rrsp };
 const deadlineGuides = localDay(new Date()) <= D.fhsa.date ? [fhsaGuide, rrspGuide] : [rrspGuide, fhsaGuide];
 const factDay = [
-  { until: D.fhsa.date, text: shortDay(D.fhsa.date) },
-  { from: dayAfter(D.fhsa.date), until: D.rrsp.date, text: shortDay(D.rrsp.date) },
-  { from: dayAfter(D.rrsp.date), until: D.filing.date, text: shortDay(D.filing.date) },
+  { until: D.fhsa.date, text: shortDay(D.fhsa.date, lang) },
+  { from: dayAfter(D.fhsa.date), until: D.rrsp.date, text: shortDay(D.rrsp.date, lang) },
+  { from: dayAfter(D.rrsp.date), until: D.filing.date, text: shortDay(D.filing.date, lang) },
 ];
 const factText = [
-  { until: D.fhsa.date, text: `is the last day an FHSA deposit counts for ${CURRENT_YEAR}. For an RRSP it’s ${D.rrsp.label}.` },
-  { from: dayAfter(D.fhsa.date), until: D.rrsp.date, text: `is the last day an RRSP deposit counts for ${CURRENT_YEAR}. FHSA deposits now count for ${CURRENT_YEAR + 1}.` },
-  { from: dayAfter(D.rrsp.date), until: D.filing.date, text: `is the day most ${CURRENT_YEAR} tax returns are due, along with any tax owing.` },
+  { until: D.fhsa.date, text: t.fact.fhsa({ year: CURRENT_YEAR, rrspDue: due(D.rrsp) }) },
+  { from: dayAfter(D.fhsa.date), until: D.rrsp.date, text: t.fact.rrsp({ year: CURRENT_YEAR, next: CURRENT_YEAR + 1 }) },
+  { from: dayAfter(D.rrsp.date), until: D.filing.date, text: t.fact.filing(CURRENT_YEAR) },
 ];
 
-const accounts = [
-  { id: 'fhsa', name: 'FHSA', full: 'First Home Savings Account', one: 'For your first home', facts: [['Tax break today', 'Yes'], ['Taking it out', 'Tax-free for a first home'], [`${CURRENT_YEAR} limit`, `${money(L.fhsaAnnual)} a year, ${money(L.fhsaLifetime)} in total`]], href: '/fhsa-calculator/', link: 'FHSA calculator' },
-  { id: 'rrsp', name: 'RRSP', full: 'Registered Retirement Savings Plan', one: 'For retirement', facts: [['Tax break today', 'Yes'], ['Taking it out', 'Taxed as income, often at a lower rate in retirement'], [`${CURRENT_YEAR} limit`, `18% of last year’s earned income, up to ${money(L.rrspDollar)}`]], href: '/rrsp-calculator/', link: 'RRSP calculator' },
-  { id: 'tfsa', name: 'TFSA', full: 'Tax-Free Savings Account', one: 'For anything', facts: [['Tax break today', 'No'], ['Taking it out', 'Tax-free, any time, for anything'], [`${CURRENT_YEAR} limit`, `${money(L.tfsa)}, plus unused room`]], href: '/tfsa-calculator/', link: 'TFSA room calculator' },
-];
-const tools = CALCULATORS.filter((c) => c.href !== '/');
+const calcHref = { fhsa: '/fhsa-calculator/', rrsp: '/rrsp-calculator/', tfsa: '/tfsa-calculator/' } as const;
+const accounts = t.accounts.cards({ year: CURRENT_YEAR, fhsaAnnual: money(L.fhsaAnnual), fhsaLifetime: money(L.fhsaLifetime), rate: F.pct(0.18), rrspMax: money(L.rrspDollar), tfsa: money(L.tfsa) })
+  .map((a) => ({ ...a, href: to(calcHref[a.id]) }));
+const tools = calculators(lang).filter((c) => c.href !== to('/'));
 
-const faq = [
-  { q: 'I’ve never invested. Where do I start?', a: '<p>Start by deciding what the money is for. Saving for a first home? An FHSA usually comes first. Saving for retirement with a decent income? An RRSP lowers your tax now. Want flexibility, or your income is low? A TFSA. You don’t have to invest right away: you can open the account, keep cash in it, and learn as you go.</p>' },
-  { q: 'Do I need a lot of money to start?', a: '<p>No. You can open the account first and add money when you can, even a small amount. Opening one at Wealthsimple, where we earn a referral bonus if you sign up through our link, is free, and you can keep it as cash while you learn. The tax rules are the same whether you put in $50 or $5,000.</p>' },
-  { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>The amount you put in is subtracted from your income before tax is calculated, so you’re taxed as if you earned less. The saving depends on the tax rate on your last dollars of income. For example, at $60,000 a year in Ontario, putting in $5,000 lowers your ${CURRENT_YEAR} tax by about ${money(ex)}.</p>` },
-  { q: 'Is the tax saving the same as a tax refund?', a: '<p>Not exactly. The saving is how much lower your tax bill is. Your refund is the difference between the tax already taken off your pay and what you owe. For most employees, an RRSP or FHSA contribution shows up as a bigger refund when they file.</p>' },
-  { q: `What are the deadlines for the ${CURRENT_YEAR} tax year?`, a: `<p>FHSA: <strong>${DEADLINES.fhsa.label}</strong>. <a href="/blog/rrsp-deadline/">RRSP</a>: <strong>${DEADLINES.rrsp.label}</strong>. Your ${CURRENT_YEAR} return is due ${DEADLINES.filing.label}. A TFSA has no deadline.</p>` },
-  { q: 'Do I need to open an account with you?', a: '<p>No. MapleSavings is a free set of calculators; you never need an account to use them. You can open an RRSP, FHSA or TFSA at any bank or investing app. We suggest Wealthsimple because it’s easy to start online, and we earn a referral bonus if you use our link.</p>' },
-  { q: 'Does MapleSavings see my income?', a: '<p>No. Every calculation runs on your device and nothing you type is sent anywhere. To save you retyping, your numbers are kept in this browser tab during your visit and are gone when you close it. We run no ads or ad trackers and set no cookies of our own. Cloudflare, which protects the site from bots, sets one security cookie; the <a href="/privacy/">privacy policy</a> explains it.</p>' },
-];
+const faq = t.faq({
+  year: CURRENT_YEAR, small: money(50), big: money(5000), income: money(60000), amount: money(5000), p: 'ON', save: money(ex),
+  fhsaDue: due(DEADLINES.fhsa), rrspDue: due(DEADLINES.rrsp), filingDue: due(DEADLINES.filing), rrspGuide: to('/blog/rrsp-deadline/'), privacy: to('/privacy/'),
+});
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'MapleSavings tax savings calculator', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', url: 'https://maplesavings.ca/', offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } };
+const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.appName, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', url: `https://maplesavings.ca${to('/')}`, ...(lang === 'fr' ? { inLanguage: 'fr-CA' } : {}), offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } };
 ---
 <Base
-  title="FHSA, RRSP or TFSA? Which to Open First"
-  description="Not sure whether to start with an FHSA, RRSP or TFSA? Change a few words in one sentence to see which account fits you and what it could save you in tax."
+  title={t.title}
+  description={t.description}
   schema={[faqSchema, appSchema]}
 >
   <section class="hero" id="estimate">
@@ -72,9 +74,9 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
         </div>
         <div class="hero-grid">
           <div class="hero-copy" data-enter>
-            <p class="trust"><span>Free</span><span>No sign-up</span><span>Private: it runs on your device</span></p>
-            <h1>Your first money plan, in plain English.</h1>
-            <p class="lede">Free calculators for Canadians who have never invested. Change the words in one sentence to see which account fits you and how much less tax you could pay.</p>
+            <p class="trust">{t.trust.map((x) => <span>{x}</span>)}</p>
+            <h1>{t.h1}</h1>
+            <p class="lede">{t.lede}</p>
             <p class="fact" data-dated-group hidden={!pick(factDay)}><span class="fact-num" data-dated={JSON.stringify(factDay)}>{pick(factDay)?.text}</span> <span data-dated={JSON.stringify(factText)}>{pick(factText)?.text}</span></p>
           </div>
           <div class="hero-tool" data-enter><Planner part="card" /></div>
@@ -88,9 +90,9 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   <section class="section accounts" id="which-account" aria-labelledby="accounts-h">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">The three accounts</p>
-        <h2 id="accounts-h">Three accounts, in plain English</h2>
-        <p class="lede">Each is a savings account with a tax advantage. You can hold cash or investments in any of them, and open them at any bank or investing app.</p>
+        <p class="eyebrow">{t.accounts.eyebrow}</p>
+        <h2 id="accounts-h">{t.accounts.h2}</h2>
+        <p class="lede">{t.accounts.lede}</p>
       </div>
       <ul class="acc-grid">
         {accounts.map((a) => (
@@ -107,7 +109,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
         ))}
       </ul>
       <details class="compare-more">
-        <summary>Compare them side by side <span aria-hidden="true" class="chev"></span></summary>
+        <summary>{t.accounts.compare} <span aria-hidden="true" class="chev"></span></summary>
         <AccountCompare />
       </details>
     </div>
@@ -116,15 +118,15 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   <section class="section tools" aria-labelledby="tools-h">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">Calculators</p>
-        <h2 id="tools-h">A calculator for each money question</h2>
+        <p class="eyebrow">{t.tools.eyebrow}</p>
+        <h2 id="tools-h">{t.tools.h2}</h2>
       </div>
       <ul class="tool-grid">
-        {tools.map((t) => (
-          <li><a class="card card-link tool" href={t.href}>
-            <span class={`tool-dot mdot-${t.tag}`} aria-hidden="true"></span>
-            <b>{t.name}</b>
-            <span>{t.blurb}</span>
+        {tools.map((c) => (
+          <li><a class="card card-link tool" href={c.href}>
+            <span class={`tool-dot mdot-${c.tag}`} aria-hidden="true"></span>
+            <b>{c.name}</b>
+            <span>{c.blurb}</span>
             <span class="go" aria-hidden="true">→</span>
           </a></li>
         ))}
@@ -135,8 +137,8 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   <section class="section-tight provinces" aria-labelledby="prov-h">
     <div class="wrap">
       <div class="prov-head">
-        <h2 id="prov-h">What $5,000 saves where you live</h2>
-        <p class="muted">Tax saved in {CURRENT_YEAR} by putting $5,000 in an RRSP or FHSA on a $60,000 salary. Pick your province for its full calculator.</p>
+        <h2 id="prov-h">{t.provinces.h2(money(5000))}</h2>
+        <p class="muted">{t.provinces.text({ year: CURRENT_YEAR, amount: money(5000), income: money(60000) })}</p>
       </div>
       <ul class="prov-grid">
         {at60.map((p) => (
@@ -150,11 +152,11 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     </div>
   </section>
 
-  <section class="section" aria-label="Frequently asked questions">
-    <div class="wrap"><Faq items={faq} title="Good questions to ask" more={[...deadlineGuides, { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' }, { href: '/blog/', label: 'All guides' }]} /></div>
+  <section class="section" aria-label={t.faqLabel}>
+    <div class="wrap"><Faq items={faq} title={t.faqTitle} more={[...deadlineGuides, { href: to('/blog/rrsp-tfsa-fhsa-limits/'), label: t.more.limits }, { href: to('/blog/'), label: t.more.all }]} /></div>
   </section>
 
-  <CtaBand gated title="Ready when you are" body="Open an FHSA, RRSP or TFSA online in a few minutes, keep it as cash while you learn, and claim the tax break when you file." />
+  <CtaBand gated title={t.cta.title} body={t.cta.body} />
 </Base>
 
 <style>

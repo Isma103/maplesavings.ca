@@ -1,0 +1,53 @@
+// Version française de ./limits.en.ts (voir docs/FRENCH.md). Vocabulaire de l’ARC : « droits de
+// cotisation » (REER, CELI), « droits de participation » (CELIAPP), « revenu gagné », « facteur d’équivalence ».
+//   : espace insécable avant « : ; ? ! % $ » et à l’intérieur des guillemets.
+import type { Copy } from './limits.en';
+
+export const fr: Copy = {
+  title: (x) => `Plafonds REER, CELI et CELIAPP ${x.Y} et ${x.N}`,
+  description: (x) => `Plafond REER : ${x.rrsp} pour ${x.Y}, ${x.rrspNext} pour ${x.N}. CELI : ${x.tfsa} pour ${x.Y}, ${x.tfsaNext} pour ${x.N}. Et les plafonds du CELIAPP et les dates limites de ${x.Y}.`,
+  h1: (x) => `Plafonds du REER, du CELI et du CELIAPP pour ${x.Y} et ${x.N}`,
+  eyebrow: 'Plafonds et dates limites',
+  callout: { title: 'Quel compte en premier ?', body: 'Les plafonds vous disent le maximum que vous pouvez verser. Le plan de la page d’accueil vous dit où votre argent rapporte le plus, à partir d’une phrase sur vous.', label: 'Faire mon plan' },
+  rrspNow: {
+    before: (x) => `Les cotisations faites du ${x.jan1Y} au ${x.rrspDue} que vous n’avez pas déjà déduites dans votre déclaration de ${x.prev} peuvent être déduites dans votre déclaration de ${x.Y}, jusqu’à votre maximum déductible. Un virement bancaire prend quelques jours ouvrables : n’attendez pas le dernier jour.`,
+    after: (x) => `La date limite pour l’année d’imposition ${x.Y} est passée. Les cotisations faites maintenant se déduisent dans une déclaration ultérieure, et les droits que vous n’avez pas utilisés sont reportés sans limite de temps.`,
+  },
+  fhsaNow: {
+    before: (x) => `Une cotisation au CELIAPP compte pour ${x.Y} seulement si elle est dans le compte au plus tard le ${x.fhsaDue}. Il n’y a aucun délai de grâce.`,
+    after: (x) => `La date limite du CELIAPP pour ${x.Y} est passée : les cotisations faites maintenant comptent pour l’année où elles sont faites.`,
+  },
+  faq: (x) => [
+    { q: `Quel est le plafond REER pour ${x.Y} ?`, a: `<p>${x.rrsp}. C’est le maximum de nouveaux droits de cotisation REER qu’une personne peut obtenir pour ${x.Y}. Vos propres nouveaux droits correspondent à ${x.rate} de votre revenu gagné de ${x.prev}, jusqu’à ce montant, moins tout facteur d’équivalence lié au régime de retraite de votre employeur. Les droits que vous n’avez pas encore utilisés s’y ajoutent. Pour ${x.N}, le plafond est de ${x.rrspNext}.</p>` },
+    { q: `Quel est le plafond REER pour ${x.N} ?`, a: `<p>${x.rrspNext}. C’est le maximum de nouveaux droits de cotisation REER qu’une personne peut obtenir pour ${x.N}. Vos propres nouveaux droits correspondent à ${x.rate} de votre revenu gagné de ${x.Y}, jusqu’à ce montant, moins tout facteur d’équivalence lié au régime de retraite de votre employeur. Les droits que vous n’avez pas encore utilisés s’y ajoutent.</p>` },
+    { q: `Quel est le plafond du CELI pour ${x.N} ?`, a: `<p>${x.tfsaNext}, contre ${x.tfsa} en ${x.Y}. Ce montant s’ajoute à vos droits de cotisation le ${x.jan1N}, en plus des droits que vous n’avez pas utilisés.</p>` },
+    { q: `Quelle est la date limite REER pour l’année d’imposition ${x.Y} ?`, a: `<p>Le ${x.rrspDue}. Les cotisations faites du ${x.jan1Y} à cette date que vous n’avez pas déjà déduites dans votre déclaration de ${x.prev} peuvent être déduites dans votre déclaration de ${x.Y}, jusqu’à votre maximum déductible.</p>` },
+    { q: `Combien de droits de cotisation au CELI ai-je en ${x.N} si je n’ai jamais cotisé ?`, a: `<p>Si vous aviez 18 ans ou plus en ${x.firstYear} et que vous résidez au Canada depuis, ${x.tfsaTotalNext}. Si vous avez eu 18 ans plus tard, vos droits commencent cette année-là : le <a href="${x.L('/tfsa-calculator/')}">calculateur de droits CELI</a> les additionne à partir de votre année de naissance.</p>` },
+    { q: `Le plafond du CELIAPP change-t-il en ${x.N} ?`, a: `<p>Non. Le plafond du CELIAPP est de ${x.annual} par année et de ${x.lifetime} au total. Contrairement aux plafonds du REER et du CELI, il n’est pas indexé.</p>` },
+  ],
+  body: {
+    intro: (x) => `Chacun des trois comptes enregistrés a un plafond annuel, fixé par le gouvernement fédéral. Pour ${x.Y}, le plafond du REER est de ${x.rrsp} et celui du CELI, de ${x.tfsa} ; pour ${x.N}, ils sont de ${x.rrspNext} et de ${x.tfsaNext}. Le plafond du REER augmente avec le salaire moyen et celui du CELI, avec l’inflation (par tranches de ${x.step}) ; celui du CELIAPP ne change jamais. Voici les chiffres publiés par l’Agence du revenu du Canada, avec ce que chacun signifie pour vous.`,
+    table: {
+      label: 'Plafonds par année',
+      account: 'Compte',
+      rrsp: 'REER (maximum de nouveaux droits pour quiconque)',
+      tfsa: 'CELI (nouveaux droits chaque année)',
+      fhsa: (x) => `CELIAPP (chaque année ; ${x.lifetime} au total)`,
+    },
+    deadlines: (x) => `Dates limites pour l’année d’imposition ${x.Y} : cotisations au CELIAPP au plus tard le ${x.fhsaDue}, cotisations REER au plus tard le ${x.rrspDue}. Le CELI n’a pas de date limite.`,
+    rrspH: (x) => `REER : vos nouveaux droits sont probablement inférieurs à ${x.rrspNext}`,
+    rrsp: (x) => `Le chiffre du REER est un plafond pour les nouveaux droits de chaque année. Vos nouveaux droits correspondent à ${x.rate} de votre revenu gagné de l’année précédente (surtout le salaire tiré de votre emploi) : vous n’obtenez donc la totalité des ${x.rrspNext} de nouveaux droits qu’avec environ ${x.fullRoomIncome} de revenu gagné en ${x.Y}. Avec un salaire de ${x.salary}, les nouveaux droits de l’année sont de ${x.salaryRoom}. Les droits inutilisés des années précédentes sont reportés sans limite de temps, et un régime de retraite d’employeur les réduit (le « facteur d’équivalence »).`,
+    exact: (x) => `Votre maximum exact figure sur l’avis de cotisation que l’ARC vous envoie après le traitement de votre déclaration, et dans Mon dossier de l’ARC. Le <a href="${x.L('/rrsp-calculator/')}">calculateur de REER</a> montre l’impôt qu’une cotisation vous fait économiser.`,
+    rrspDeadlineH: (x) => `Date limite REER pour l’année d’imposition ${x.Y} : le ${x.rrspDue}`,
+    sixty: (x) => `Contrairement au CELIAPP, le REER vous donne les 60 premiers jours de la nouvelle année. C’est pour ça que la date change : c’est le 60e jour de ${x.N}. Ce qui compte et ce qui arrive si vous la ratez : <a href="${x.L('/blog/rrsp-deadline/')}">la date limite du REER, expliquée</a>.`,
+    tfsaH: (x) => `CELI : ${x.tfsaNext} de nouveaux droits le ${x.jan1N}`,
+    tfsa: (x) => `Les droits de cotisation au CELI s’accumulent chaque année à partir de l’année de vos 18 ans, que vous ouvriez un compte ou non. Une personne qui avait 18 ans ou plus en ${x.firstYear}, qui réside au Canada depuis et qui n’a jamais mis d’argent dans un CELI a ${x.tfsaTotalNow} de droits en ${x.Y}, et ${x.tfsaTotalNext} en ${x.N}.`,
+    withdraw: (x) => `L’argent que vous retirez vous redonne des droits le ${x.jan1} de l’année suivante, pas tout de suite. Le remettre la même année peut constituer une cotisation excédentaire, qui coûte ${x.penalty} par mois. Le <a href="${x.L('/tfsa-calculator/')}">calculateur de droits CELI</a> calcule vos droits à partir de votre année de naissance, de vos cotisations et de vos retraits.`,
+    fhsaH: (x) => `CELIAPP : ${x.annual} par année, ${x.lifetime} au total`,
+    fhsa: (x) => `Les droits de participation au CELIAPP commencent l’année où vous ouvrez votre premier compte, pas à 18 ans, et jusqu’à ${x.carry} de droits inutilisés sont reportés. Voyez <a href="${x.L('/blog/fhsa-deadline/')}">la date limite du CELIAPP, expliquée</a> et le <a href="${x.L('/fhsa-calculator/')}">calculateur de CELIAPP</a>.`,
+    whichH: 'Quel plafond compte pour vous ?',
+    which: 'La plupart des gens qui commencent sont loin de ces plafonds : la vraie question, c’est plutôt quel compte utiliser en premier. Pour une première habitation : habituellement le CELIAPP. Pour la retraite, avec un bon revenu : le REER. Pour tout le reste, ou avec un revenu plus bas : le CELI.',
+    nextStep: { title: 'Ouvrez le compte qui vous convient', button: 'Ouvrir un compte Wealthsimple', more: 'Voyez ce qu’une cotisation vous ferait économiser', text: 'Peu importe le compte qui vous convient, il doit être ouvert avant que l’argent puisse y entrer, et les droits de participation au CELIAPP ne commencent que l’année où vous ouvrez votre premier CELIAPP. Le CELIAPP est réservé aux personnes qui achètent leur première habitation.' },
+    sources: (x) => `Sources : Agence du revenu du Canada, « Plafonds des CD, des PD, des REER, des RPDB, des RVDAA, des CELI, MGAP et le MSGAP », « Le plafond annuel de cotisation au CELI » et « Compte d’épargne libre d’impôt pour l’achat d’une première propriété (CELIAPP) », vérifiées en ${x.checked}. Cette page donne des renseignements généraux, et non des conseils fiscaux.`,
+  },
+};

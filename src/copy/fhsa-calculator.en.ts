@@ -1,0 +1,82 @@
+// The FHSA calculator page (src/pages/fhsa-calculator.astro, and /fr/calculateur-celiapp/ in French): its
+// title, the top of the page, the dated wording around the deadline, the three lines, the questions and
+// the closing band. The calculator and the room card have their own copy (savings-calculator.*,
+// room-calculator.*). No figure is typed here: limits, dates and the worked example arrive in `a`,
+// written in the page's language, from src/lib/tax/params.ts and the tax engine.
+
+export interface FhsaPageArgs {
+  /** link(lang, englishPath): the address of a page in the page's language. */
+  L: (to: string) => string;
+  /** The site's tax year and the year after it. */
+  y: number;
+  next: number;
+  /** The FHSA deadline written out ("December 31, 2026"), the same day without its year, and January's name. */
+  due: string;
+  dueDay: string;
+  january: string;
+  /** FHSA room: a year's new room, the most that can be carried in, the most in one year, the lifetime limit. */
+  annual: string;
+  carry: string;
+  max: string;
+  lifetime: string;
+  /** "$0": opening an FHSA with nothing in it. */
+  zero: string;
+  /** The most a Home Buyers' Plan withdrawal can be. */
+  hbp: string;
+  /** The worked example: the yearly room deposited in Ontario at two salaries, and what it saves at each. */
+  inc60: string;
+  s60: string;
+  inc100: string;
+  s100: string;
+}
+type A = FhsaPageArgs;
+
+export const en = {
+  title: (a: A) => `FHSA Calculator ${a.y}: Room & Tax Savings`,
+  description: (a: A) => `Free FHSA calculator for ${a.y}: your contribution room with carry-forward, lifetime room left, and the tax your deduction saves. Deadline ${a.dueDay}.`,
+  /** The calculator's name: breadcrumbs and structured data. */
+  name: 'FHSA calculator',
+  /** The headline, before the year. */
+  h1: 'FHSA calculator',
+  lede: 'See what a First Home Savings Account (FHSA) takes off your tax this year.',
+  /** The chip above the headline: before the deadline, then until the next year ends. */
+  chip: {
+    before: (a: A) => `Contributions must be in by ${a.due}`,
+    after: (a: A) => `Deposits made now count for ${a.next}`,
+  },
+  band: {
+    title: { before: (a: A) => `Open your FHSA by ${a.dueDay}`, after: 'Open your FHSA and start your room' },
+    body: {
+      before: (a: A) => `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one now gives you ${a.annual} of room for ${a.y} and starts the carry-forward.`,
+      next: (a: A) => `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one in ${a.next} gives you ${a.annual} of room for ${a.next} and starts the carry-forward.`,
+      later: (a: A) => `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one gives you ${a.annual} of room for that year and starts the carry-forward.`,
+    },
+  },
+  basicsTitle: 'The FHSA in three lines',
+  basics: (a: A): [string, string][] => [
+    ['Who can open one', 'Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it, and who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.'],
+    ['What you get now', `What you put in can be deducted from your taxable income, like an RRSP. Up to ${a.annual} a year, ${a.lifetime} in total.`],
+    ['What you get later', 'Take it out, with everything it earned, tax-free for a qualifying first home. Nothing to repay.'],
+  ],
+  faqTitle: 'FHSA questions',
+  /** Answers are HTML. */
+  faq: (a: A) => [
+    { q: `How much can I contribute to an FHSA in ${a.y}?`, a: `<p>${a.annual} for ${a.y}, plus up to ${a.carry} of unused room carried forward from earlier years, so at most ${a.max}. The lifetime limit is ${a.lifetime}. Room only starts building the year you open your first FHSA, so opening one now, even with ${a.zero}, starts your room.</p>` },
+    { q: `What is the FHSA deadline for ${a.y}?`, a: `<p><strong>${a.due}.</strong> Unlike the RRSP, there is no 60-day grace period: a contribution made in ${a.january} ${a.next} counts toward ${a.next}, not ${a.y}.</p>` },
+    { q: `How much tax does an ${a.annual} FHSA contribution save?`, a: `<p>It depends on your marginal rate. In Ontario, ${a.annual} saves about ${a.s60} at a ${a.inc60} salary and ${a.s100} at ${a.inc100}. The calculator above works it out for your province and income, including when the deduction crosses a bracket.</p>` },
+    { q: 'Who can open an FHSA?', a: '<p>A Canadian resident who is at least 18 (19 in some provinces and territories) when the account is opened and 71 or younger on December 31 of that year, and who is a first-time home buyer: at no time this year or in the previous four calendar years did you live in a home that you or your current spouse or common-law partner owned. (A partner’s home you never lived in doesn’t count.) You can keep contributing for up to 15 years, until the end of the year you turn 71, or until you buy.</p>' },
+    { q: 'We’re buying a home together. Can we each have an FHSA?', a: `<p>Yes, if each of you qualifies as a first-time home buyer. Each of you opens your own FHSA, with its own room (${a.annual} a year, ${a.lifetime} in total), and you can both make tax-free withdrawals for the same home, as long as each of you meets the conditions for a qualifying withdrawal. Only you can contribute to your FHSA and claim its deduction, but you can give your partner the money to put into theirs. Run the calculator once for each of you, with your own income.</p>` },
+    { q: 'Can I use an FHSA and the RRSP Home Buyers’ Plan together?', a: `<p>Yes, for the same home. FHSA withdrawals for a qualifying home are tax-free and never repaid. HBP withdrawals from an RRSP (up to ${a.hbp}) must be repaid over 15 years.</p>` },
+    { q: 'Do I have to claim the deduction the year I contribute?', a: '<p>No. You can carry an FHSA deduction forward and claim it in a later year, which pays off if your income, and your tax bracket, will be higher then.</p>' },
+  ],
+  /** Where to go next, beside the questions. */
+  more: (a: A) => [
+    { href: a.L('/blog/fhsa-deadline/'), label: 'The FHSA deadline, explained' },
+    { href: a.L('/blog/rrsp-vs-fhsa/'), label: 'RRSP vs FHSA: which to fill first' },
+    { href: a.L('/rrsp-calculator/'), label: 'RRSP calculator' },
+    { href: a.L('/tfsa-calculator/'), label: 'Check your TFSA room' },
+    { href: a.L('/#plan'), label: 'Not sure the FHSA comes first? Make a plan' },
+  ],
+};
+
+export type Copy = typeof en;

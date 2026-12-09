@@ -1,7 +1,11 @@
 // The home page planner: a sentence with editable words in the hero card, and the plan that
 // follows it in the section below. Everything is computed on the device by src/lib/plan-view.ts;
-// nothing typed here is sent anywhere.
-import { planView, rowsHtml, routeHtml, extrasHtml, growthPaths, money, tfsaRoomFromBirthYear, type PlanView, type ViewInput } from '../lib/plan-view';
+// nothing typed here is sent anywhere. The words follow the page's language (src/copy/plan-view.*.ts):
+// the English ones come with this script, the French ones are fetched on /fr/ only, so neither page
+// downloads the other language.
+import { planViewIn, planFormat, rowsHtml, routeHtml, extrasHtml, growthPaths, tfsaRoomFromBirthYear, type PlanView, type ViewInput } from '../lib/plan-view';
+import { en as wordsEn, type PlanCopy } from '../copy/plan-view.en';
+import { pageLang, type Lang } from '../lib/i18n';
 import { PROVINCE_NAMES, type Province } from '../lib/tax/engine';
 import { CURRENT_YEAR } from '../lib/tax/params';
 import { roomYear } from '../lib/plan';
@@ -22,8 +26,17 @@ const MAX_INCOME = 5_000_000;
 const MAX_AMOUNT = 1_000_000;
 
 export function initPlanner(root: HTMLElement) {
+  const lang = pageLang();
+  if (lang === 'fr') import('../copy/plan-view.fr').then((m) => start(root, lang, m.fr));
+  else start(root, lang, wordsEn);
+}
+
+function start(root: HTMLElement, lang: Lang, words: PlanCopy) {
   // The card (root) holds the sentence and the answer; the plan is a separate section of the same page.
   const page: ParentNode = root.closest('main') ?? document.body;
+  const say = words.script;
+  const f = planFormat(lang);
+  const planView = (inp: ViewInput, l: Lang) => planViewIn(inp, l, words);
   const $ = <T extends Element = HTMLElement>(sel: string) => page.querySelector<T>(sel)!;
   const slot = (name: string) => page.querySelector<HTMLElement>(`[data-s="${name}"]`)!;
   const planEl = $('[data-plan]');
@@ -128,7 +141,7 @@ export function initPlanner(root: HTMLElement) {
     root.dataset.world = v.world;
     planEl.dataset.world = v.world;
 
-    text('acct', `${v.code} · ${v.full}`);
+    text('acct', `${v.name} · ${v.full}`);
     text('title', v.title);
     text('planTitle', v.planTitle);
     text('why', v.why);
@@ -162,8 +175,8 @@ export function initPlanner(root: HTMLElement) {
     tfsaNote.hidden = !est || (est.room <= 0 && v.room.kind === 'tfsa');
     if (est) {
       tfsaNote.textContent = est.room > 0
-        ? `If you’ve lived in Canada since ${est.since} and never put money in a TFSA, you have about ${money(est.room)} of room for ${v.plan.roomYear}. CRA My Account shows your exact figure.`
-        : `TFSA room starts the year you turn 18, which for you is ${est.since}.`;
+        ? say.tfsaNote({ since: est.since, room: f.money(est.room), year: v.plan.roomYear })
+        : say.tfsaStarts(est.since);
     }
 
     slot('routeFirst').innerHTML = routeHtml(v.route.slice(0, 1));
@@ -176,15 +189,15 @@ export function initPlanner(root: HTMLElement) {
     slot('growWhy').hidden = !v.growth.why;
     text('growCaveat', v.growth.caveat);
     const p = v.growth.projection;
-    text('gDeposits', money(p.deposits));
-    text('gMid', money(p.mid));
-    text('gRange', `${money(p.low)} to ${money(p.high)}`);
+    text('gDeposits', f.money(p.deposits));
+    text('gMid', f.money(p.mid));
+    text('gRange', say.range(f.money(p.low), f.money(p.high)));
     const paths = growthPaths(p);
     (['band', 'mid', 'deposits'] as const).forEach((k) => $(`[data-g="${k}"]`).setAttribute('d', paths[k]));
     const hz = $('[data-horizons]');
     if (hz.dataset.for !== v.growth.horizons.join()) {
       hz.dataset.for = v.growth.horizons.join();
-      hz.innerHTML = v.growth.horizons.map((h) => `<button type="button" data-h="${h}">${h} years</button>`).join('');
+      hz.innerHTML = v.growth.horizons.map((h) => `<button type="button" data-h="${h}">${say.years(h)}</button>`).join('');
     }
     hz.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.h) === v.growth.horizon)));
 
@@ -208,7 +221,7 @@ export function initPlanner(root: HTMLElement) {
     tryEl.style.setProperty('--pct', `${(Math.min(s.entered, r.max) / r.max) * 100}%`);
 
     const saving = v.plan.lead !== 'tfsa' && v.plan.leadSave > 0;
-    peek.querySelector('[data-peek-label]')!.textContent = saving ? `${v.code} first, less tax` : `${v.code} first`;
+    peek.querySelector('[data-peek-label]')!.textContent = say.peek(v.plan.lead, saving);
     peek.querySelector('[data-peek-value]')!.textContent = saving ? v.big : '';
 
     clearTimeout(announceTimer);
@@ -219,14 +232,14 @@ export function initPlanner(root: HTMLElement) {
   let lastCode = '';
   function update(fromRoom = false) {
     const inp = input();
-    const v = planView(inp);
+    const v = planView(inp, lang);
     render(v, first);
     first = false;
     resultShown(inp.amount > 0); // with no amount the plan only asks for one
     // A room figure can move the plan to another account, out of sight above: say so where it was typed
     const note = slot('roomSwitch');
     if (fromRoom && lastCode && v.code !== lastCode) {
-      note.innerHTML = `That changes your plan: it now starts with ${v.code === 'TFSA' ? 'a' : 'an'} ${v.code}. <a href="#plan">See the new plan</a>`;
+      note.innerHTML = say.switched(v.plan.lead);
       note.hidden = false;
     } else if (!fromRoom) note.hidden = true;
     lastCode = v.code;
@@ -314,9 +327,9 @@ export function initPlanner(root: HTMLElement) {
   copyBtn.addEventListener('click', async () => {
     const q = new URLSearchParams({ g: s.goal, o: s.owned, i: String(s.income), p: s.province, a: String(s.entered), c: s.cadence });
     const url = `${location.origin}${location.pathname}#${q}`;
-    try { await navigator.clipboard.writeText(url); copyBtn.textContent = 'Link copied. The numbers are in the link, not on a server.'; }
-    catch { history.replaceState(null, '', `#${q}`); copyBtn.textContent = 'The link is now in your address bar'; }
-    window.setTimeout(() => { copyBtn.textContent = 'Copy a link to this plan'; }, 3600);
+    try { await navigator.clipboard.writeText(url); copyBtn.textContent = say.copied; }
+    catch { history.replaceState(null, '', `#${q}`); copyBtn.textContent = say.inBar; }
+    window.setTimeout(() => { copyBtn.textContent = say.copy; }, 3600);
   });
 
   $('[data-print]').addEventListener('click', () => window.print());
@@ -341,7 +354,7 @@ export function initPlanner(root: HTMLElement) {
   // Phone: once the sentence and the answer have scrolled away, a slim bar keeps the answer in view and leads back to it.
   const peek = document.createElement('div');
   peek.className = 'peek-bar plan-peek';
-  peek.innerHTML = '<span data-peek-label></span><b class="money" data-peek-value></b><button type="button">Change</button>';
+  peek.innerHTML = `<span data-peek-label></span><b class="money" data-peek-value></b><button type="button">${say.change}</button>`;
   document.body.appendChild(peek);
   peek.querySelector('button')!.addEventListener('click', () => {
     root.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });

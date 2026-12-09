@@ -11,6 +11,8 @@ export const TFSA_LIMITS: Readonly<Record<number, number>> = {
   2023: 6500, 2024: 7000, 2025: 7000, 2026: 7000, 2027: 7500,
 };
 export const TFSA_FIRST_YEAR = 2009;
+/** The tax on an excess TFSA amount, a month, on the highest excess in the month (CRA, "Tax payable on excess TFSA amount"). Shown in words on the TFSA page; not used in the arithmetic. */
+export const TFSA_EXCESS_TAX = 0.01;
 
 export interface TfsaInput {
   /** The year the room is wanted for (2026 on the site). */

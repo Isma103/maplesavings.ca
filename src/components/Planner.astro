@@ -4,49 +4,74 @@
 //   part="plan"  the plan that follows from it: what it costs, room, route, growth, opening the account
 // The example is rendered at build time from the same view function the browser uses
 // (src/lib/plan-view.ts), so the page is complete without JavaScript and never shifts when it loads.
-import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
+// Also on /fr/: the language comes from the URL. The words are in src/copy/planner.*.ts (this markup) and
+// src/copy/plan-view.*.ts (the plan); the French sentence has its own template below (60 000 $, not $60,000).
+import { PROVINCES } from '../lib/tax/engine';
 import { CURRENT_YEAR } from '../lib/tax/params';
-import { REFERRAL, REFERRAL_BEFORE, REFERRAL_LEAD, REFERRAL_CONDITIONS, WEALTHSIMPLE_FAQ } from '../lib/site';
-import { planView, rowsHtml, routeHtml, extrasHtml, growthPaths, money, type ViewInput } from '../lib/plan-view';
+import { REFERRAL, referralCopy, langOf, link, formatter } from '../lib/chrome';
+import { planView, planCopy, planFormat, rowsHtml, routeHtml, extrasHtml, growthPaths, GROWTH_RATES, type ViewInput } from '../lib/plan-view';
 import ReferralCode from './ReferralCode.astro';
 
 interface Props { part: 'card' | 'plan' }
 const { part } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+// Dynamic imports, because a static one would move this component's CSS on every page (src/lib/chrome.ts).
+const t = lang === 'fr' ? (await import('../copy/planner.fr')).fr : (await import('../copy/planner.en')).en;
+const c = planCopy(lang);
+const f = planFormat(lang);
+const F = formatter(lang);
+const ref = referralCopy(lang);
+const L = (to: string) => link(lang, to);
 
 const EXAMPLE: ViewInput = { goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200 };
-const v = planView(EXAMPLE);
+const v = planView(EXAMPLE, lang);
 const g = growthPaths(v.growth.projection);
 // The example is rendered for the day of the build: its room year is the calendar year (plan.ts, roomYear)
 const lookback = v.plan.roomYear - 4;
-const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'anything else']] as const;
+const goals = [['home', t.card.goals.home], ['retire', t.card.goals.retire], ['flex', t.card.goals.flex]] as const;
+const W = t.card.widths;
 ---
 {part === 'card' && (
-  <section class="pb" data-planner data-world={v.world} id="plan" aria-label="Your savings plan, from one sentence">
-    <form class="say" novalidate data-say aria-label="About you, in one sentence">
-      <p class="say-main">
-        I earn
-        <label class="tok tok-money"><span class="visually-hidden">Your income for the year, before tax</span><span class="tok-sign" aria-hidden="true">$</span><input id="s-income" name="income" inputmode="numeric" autocomplete="off" value="60,000" style="width:3.35em" /></label>
-        a year in
-        <label class="tok tok-pick"><span class="visually-hidden">Province or territory</span><select id="s-province" name="province" style="width:4.3em">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select></label>
-        and can put aside
-        <label class="tok tok-money"><span class="visually-hidden">How much you can put aside</span><span class="tok-sign" aria-hidden="true">$</span><input id="s-amount" name="amount" inputmode="numeric" autocomplete="off" value="200" style="width:1.75em" /></label>
-        <label class="tok tok-pick"><span class="visually-hidden">How often</span><select id="s-cadence" name="cadence" style="width:4.6em"><option value="month" selected>a month</option><option value="year">a year</option></select></label>
-        for
-        <label class="tok tok-pick"><span class="visually-hidden">What you are saving for</span><select id="s-goal" name="goal" style="width:6.2em">{goals.map(([val, label]) => <option value={val} selected={val === 'home'}>{label}</option>)}</select></label>.
-      </p>
+  <section class="pb" data-planner data-world={v.world} id="plan" aria-label={t.card.label}>
+    <form class="say" novalidate data-say aria-label={t.card.form}>
+      {lang === 'fr' ? (
+        <p class="say-main">
+          {t.card.earn}
+          <label class="tok tok-money"><span class="visually-hidden">{t.card.incomeLabel}</span><input id="s-income" name="income" inputmode="numeric" autocomplete="off" value={F.digits(EXAMPLE.income)} style={`width:${W.income}`} /><span class="tok-sign" aria-hidden="true">$</span></label>
+          {t.card.yearIn}
+          <label class="tok tok-pick"><span class="visually-hidden">{t.card.provinceLabel}</span><select id="s-province" name="province" style={`width:${W.province}`}>{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{t.card.province(p)}</option>)}</select></label>
+          {t.card.putAside}
+          <label class="tok tok-money"><span class="visually-hidden">{t.card.amountLabel}</span><input id="s-amount" name="amount" inputmode="numeric" autocomplete="off" value={F.digits(EXAMPLE.entered)} style={`width:${W.amount}`} /><span class="tok-sign" aria-hidden="true">$</span></label>
+          <label class="tok tok-pick"><span class="visually-hidden">{t.card.cadenceLabel}</span><select id="s-cadence" name="cadence" style={`width:${W.cadence}`}><option value="month" selected>{t.card.cadence.month}</option><option value="year">{t.card.cadence.year}</option></select></label>
+          {t.card.for}
+          <label class="tok tok-pick"><span class="visually-hidden">{t.card.goalLabel}</span><select id="s-goal" name="goal" style={`width:${W.goal}`}>{goals.map(([val, label]) => <option value={val} selected={val === 'home'}>{label}</option>)}</select></label>.
+        </p>
+      ) : (
+        <p class="say-main">
+          {t.card.earn}
+          <label class="tok tok-money"><span class="visually-hidden">{t.card.incomeLabel}</span><span class="tok-sign" aria-hidden="true">$</span><input id="s-income" name="income" inputmode="numeric" autocomplete="off" value={F.digits(EXAMPLE.income)} style={`width:${W.income}`} /></label>
+          {t.card.yearIn}
+          <label class="tok tok-pick"><span class="visually-hidden">{t.card.provinceLabel}</span><select id="s-province" name="province" style={`width:${W.province}`}>{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{t.card.province(p)}</option>)}</select></label>
+          {t.card.putAside}
+          <label class="tok tok-money"><span class="visually-hidden">{t.card.amountLabel}</span><span class="tok-sign" aria-hidden="true">$</span><input id="s-amount" name="amount" inputmode="numeric" autocomplete="off" value={F.digits(EXAMPLE.entered)} style={`width:${W.amount}`} /></label>
+          <label class="tok tok-pick"><span class="visually-hidden">{t.card.cadenceLabel}</span><select id="s-cadence" name="cadence" style={`width:${W.cadence}`}><option value="month" selected>{t.card.cadence.month}</option><option value="year">{t.card.cadence.year}</option></select></label>
+          {t.card.for}
+          <label class="tok tok-pick"><span class="visually-hidden">{t.card.goalLabel}</span><select id="s-goal" name="goal" style={`width:${W.goal}`}>{goals.map(([val, label]) => <option value={val} selected={val === 'home'}>{label}</option>)}</select></label>.
+        </p>
+      )}
       <p class="say-more" data-owned>
-        Since January 1, <span data-lookback>{lookback}</span>, I
-        <label class="tok tok-pick"><span class="visually-hidden">Whether you have lived in a home that you or your spouse or partner owned since January 1, <span data-lookback>{lookback}</span></span><select id="s-owned" name="owned" style="width:4.9em"><option value="no" selected>have not</option><option value="yes">have</option></select></label>
-        lived in a home that I or my partner owned.
-        <span class="say-fine">Co-owned counts; renting or a parent’s home doesn’t. Any main home, even abroad. Partner: current spouse or common-law.</span>
+        {t.card.since} <span data-lookback>{lookback}</span>{t.card.sinceAfter}
+        <label class="tok tok-pick"><span class="visually-hidden">{t.card.ownedLabel} <span data-lookback>{lookback}</span></span><select id="s-owned" name="owned" style={`width:${W.owned}`}><option value="no" selected>{t.card.owned.no}</option><option value="yes">{t.card.owned.yes}</option></select></label>
+        {t.card.ownedAfter}
+        <span class="say-fine">{lang === 'fr' ? t.card.fine : 'Co-owned counts; renting or a parent’s home doesn’t. Any main home, even abroad. Partner: current spouse or common-law.'}</span>
       </p>
     </form>
-    <p class="say-hint" data-hint>Example: change any underlined word.</p>
-    <p class="say-hint" data-hint-yours hidden>Kept on this device until you close this tab. <button type="button" class="say-reset" data-reset>Start over</button></p>
+    <p class="say-hint" data-hint>{t.card.hint}</p>
+    <p class="say-hint" data-hint-yours hidden>{t.card.hintYours} <button type="button" class="say-reset" data-reset>{t.card.reset}</button></p>
 
     <div class="pb-answer">
       <p class="visually-hidden" aria-live="polite" data-s="announce"></p>
-      <p class="plan-acct"><span data-s="acct">{v.code} · {v.full}</span><span class="plan-stamp" data-stamp>Example</span></p>
+      <p class="plan-acct"><span data-s="acct">{v.name} · {v.full}</span><span class="plan-stamp" data-stamp>{t.card.stamp}</span></p>
       <h2 data-s="title" tabindex="-1">{v.title}</h2>
       <div class="plan-answer night">
         <p class="slip-label" data-s="bigLabel">{v.bigLabel}</p>
@@ -57,7 +82,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
           <p class="split-key"><span data-s="youLabel">{v.split?.youLabel}</span><span data-s="backLabel">{v.split?.backLabel}</span></p>
         </div>
       </div>
-      <a class="btn btn-block pb-more" href="#your-plan">See the full plan <span class="pb-more-arrow" aria-hidden="true">↓</span></a>
+      <a class="btn btn-block pb-more" href="#your-plan">{t.card.more} <span class="pb-more-arrow" aria-hidden="true">↓</span></a>
     </div>
   </section>
 )}
@@ -72,32 +97,32 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
 
       <div class="plan-grid">
         <section class="plan-card plan-route" aria-labelledby="route-h">
-          <h3 id="route-h">Your next steps</h3>
+          <h3 id="route-h">{t.plan.nextSteps}</h3>
           <ol class="route route-first" data-s="routeFirst" set:html={routeHtml(v.route.slice(0, 1))} />
           <div class="plan-act" data-act-open>
             <p class="small act-lead" data-s="ctaLead">{v.cta.lead}</p>
-            <p class="small" data-act-open>{REFERRAL_BEFORE}</p>
+            <p class="small" data-act-open>{ref.before}</p>
             <a class="btn btn-lg" data-s="cta" data-r-cta data-placement="plan_steps" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">{v.cta.button}</a>
-            <p class="small ref-terms" data-act-open>{REFERRAL_LEAD} The link opens Wealthsimple’s sign-up page, and you choose the account there. <a href="/disclosure/">How the referral works</a></p>
+            <p class="small ref-terms" data-act-open>{ref.lead} {t.plan.chooseThere} <a href={L('/disclosure/')}>{t.plan.howReferral}</a></p>
             <ReferralCode data-act-open />
             <details class="reveal" data-act-open>
-              <summary>The conditions, in full</summary>
-              <ul class="small plan-terms">{REFERRAL_CONDITIONS.map((c) => <li>{c}</li>)}</ul>
-              <p class="xsmall muted">Checked against Wealthsimple’s published terms on {REFERRAL.termsChecked}. They can change: <a href={REFERRAL.termsUrl} rel="noopener noreferrer" target="_blank">read Wealthsimple’s terms</a>.</p>
+              <summary>{t.plan.conditions}</summary>
+              <ul class="small plan-terms">{ref.conditions.map((x) => <li>{x}</li>)}</ul>
+              <p class="xsmall muted">{t.plan.checked(ref.termsChecked)} <a href={ref.termsUrl} rel="noopener noreferrer" target="_blank">{t.plan.readTerms}</a>.</p>
             </details>
             <details class="reveal plan-ws" data-act-open>
-              <summary>Questions about Wealthsimple</summary>
-              <dl class="plan-ws-list">{WEALTHSIMPLE_FAQ.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>
+              <summary>{t.plan.wsQuestions}</summary>
+              <dl class="plan-ws-list">{ref.faq.map((x) => <div><dt>{x.q}</dt><dd>{x.a}</dd></div>)}</dl>
             </details>
           </div>
           <ol class="route" data-s="route" start="2" set:html={routeHtml(v.route.slice(1))} />
           <p class="small muted" data-s="routeNote">{v.routeNote}</p>
           <div class="plan-links">
             <a class="link-arrow" data-s="detail" data-r-detail data-act-open href={v.detail.href.split('#')[0]}>{v.detail.label}</a>
-            <button type="button" class="plan-copy" data-copy>Copy a link to this plan</button>
-            <button type="button" class="plan-copy" data-print>Print or save it</button>
+            <button type="button" class="plan-copy" data-copy>{c.script.copy}</button>
+            <button type="button" class="plan-copy" data-print>{t.plan.print}</button>
           </div>
-          <p class="xsmall muted">An estimate to help you decide, not advice or a promise. Your Notice of Assessment has the final numbers.</p>
+          <p class="xsmall muted">{t.plan.estimate}</p>
         </section>
 
         <div class="plan-col">
@@ -106,45 +131,45 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
             <dl class="sum" data-s="sum" set:html={rowsHtml(v.sum)} />
             <p class="plan-timing" data-s="timing">{v.timing}</p>
             <div class="plan-try" data-act-open>
-              <label for="p-try">Try another amount</label>
+              <label for="p-try">{t.plan.tryAnother}</label>
               <input class="range" id="p-try" type="range" min="0" max="1500" step="25" value="200" style="--pct:13.33%" />
             </div>
             <details class="reveal plan-work" data-work hidden={v.work.length === 0}>
-              <summary>How does this lower my tax?</summary>
-              <p class="small">What you put in comes off your income before tax is worked out, so you’re taxed as if you earned less. With your numbers:</p>
+              <summary>{t.plan.howLower}</summary>
+              <p class="small">{t.plan.howLowerText}</p>
               <dl class="sum" data-s="work" set:html={rowsHtml(v.work)} />
               <p class="small" data-s="workNote">{v.workNote}</p>
-              <p class="small"><a href="/methodology/">How we calculate, and our sources</a></p>
+              <p class="small"><a href={L('/methodology/')}>{t.plan.method}</a></p>
             </details>
           </section>
 
           <div class="plan-extras" data-s="extras" set:html={extrasHtml(v.extras)} />
 
           <section class="plan-card" aria-labelledby="room-h">
-            <h3 id="room-h">Check your room</h3>
+            <h3 id="room-h">{t.plan.checkRoom}</h3>
             <p data-s="roomText">{v.room.text}</p>
             <p class="note room-switch" data-s="roomSwitch" hidden></p>
             <div class="plan-room" data-room="fhsa" hidden={v.room.kind !== 'fhsa'}>
               <div class="field">
-                <label class="field-label" for="r-fhsa">Already have an FHSA? Room left for <span data-room-year>{v.plan.roomYear}</span>, after what you’ve put in this year <span class="field-hint">optional</span></label>
-                <div class="money-input"><input class="input" id="r-fhsa" inputmode="numeric" autocomplete="off" placeholder="From CRA My Account" /></div>
+                <label class="field-label" for="r-fhsa">{t.plan.fhsaBefore} <span data-room-year>{v.plan.roomYear}</span>{t.plan.fhsaAfter} <span class="field-hint">{t.plan.optional}</span></label>
+                <div class="money-input"><input class="input" id="r-fhsa" inputmode="numeric" autocomplete="off" placeholder={t.plan.fhsaPlaceholder} /></div>
               </div>
-              <p class="xsmall muted">You also need to be a resident of Canada, at least 18 (19 in some provinces), and no older than 71 at the end of the year you open it. <a href="/fhsa-calculator/#room">Work out your room from past deposits</a></p>
+              <p class="xsmall muted">{t.plan.fhsaNote} <a href={L('/fhsa-calculator/#room')}>{t.plan.fhsaLink}</a></p>
             </div>
             <div class="plan-room" data-room="rrsp" hidden={v.room.kind !== 'rrsp'}>
               <div class="field">
-                <label class="field-label" for="r-rrsp">Your RRSP deduction limit <span class="field-hint">optional</span></label>
-                <div class="money-input"><input class="input" id="r-rrsp" inputmode="numeric" autocomplete="off" placeholder="On your Notice of Assessment" /></div>
+                <label class="field-label" for="r-rrsp">{t.plan.rrspLabel} <span class="field-hint">{t.plan.optional}</span></label>
+                <div class="money-input"><input class="input" id="r-rrsp" inputmode="numeric" autocomplete="off" placeholder={t.plan.rrspPlaceholder} /></div>
               </div>
-              <p class="xsmall muted">New room is 18% of last year’s earned income, up to a yearly maximum, less any workplace pension adjustment, plus room you haven’t used. <a href="/rrsp-calculator/#room">Estimate it</a></p>
+              <p class="xsmall muted">{t.plan.rrspNote(f.pct(0.18))} <a href={L('/rrsp-calculator/#room')}>{t.plan.rrspLink}</a></p>
             </div>
             <div class="plan-room" data-room="tfsa" hidden={v.room.kind !== 'tfsa'}>
               <div class="field">
-                <label class="field-label" for="r-born">The year you were born <span class="field-hint">optional</span></label>
-                <input class="input" id="r-born" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="For example 1998" />
+                <label class="field-label" for="r-born">{t.plan.bornLabel} <span class="field-hint">{t.plan.optional}</span></label>
+                <input class="input" id="r-born" inputmode="numeric" autocomplete="off" maxlength="4" placeholder={t.plan.bornPlaceholder} />
               </div>
               <p class="note" data-s="tfsaRoom" hidden></p>
-              <p class="xsmall muted">To open a TFSA you need to live in Canada, have a Social Insurance Number and be 18 or older (19 in some provinces, where the room from 18 waits for you). Already put money in, or taken some out? <a href="/tfsa-calculator/">Work out your exact room</a></p>
+              <p class="xsmall muted">{t.plan.tfsaNote} <a href={L('/tfsa-calculator/')}>{t.plan.tfsaLink}</a></p>
             </div>
           </section>
         </div>
@@ -152,24 +177,24 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
         <section class="plan-card plan-grow" aria-labelledby="grow-h">
           <div class="grow-head">
             <h3 id="grow-h" data-s="growTitle">{v.growth.title}</h3>
-            <div class="segmented" role="group" aria-label="Years to look ahead" data-horizons>
-              {v.growth.horizons.map((h) => <button type="button" data-h={h} aria-pressed={h === v.growth.horizon ? 'true' : 'false'}>{h} years</button>)}
+            <div class="segmented" role="group" aria-label={t.plan.yearsAhead} data-horizons>
+              {v.growth.horizons.map((h) => <button type="button" data-h={h} aria-pressed={h === v.growth.horizon ? 'true' : 'false'}>{c.script.years(h)}</button>)}
             </div>
           </div>
           <p class="grow-lead" data-s="growLead">{v.growth.lead}</p>
           <p class="grow-why" data-s="growWhy" hidden={!v.growth.why}>{v.growth.why}</p>
           <figure class="grow">
             <div class="grow-plot">
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Chart: what you put in, and the range it could grow to" data-chart>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={t.plan.chart} data-chart>
                 <path class="g-band" data-g="band" d={g.band} />
                 <path class="g-deposits" data-g="deposits" d={g.deposits} />
                 <path class="g-mid" data-g="mid" d={g.mid} />
               </svg>
             </div>
             <figcaption class="grow-key">
-              <span><i class="k k-deposits"></i>What you put in <b class="num" data-s="gDeposits">{money(v.growth.projection.deposits)}</b></span>
-              <span><i class="k k-mid"></i>If it earned 5% a year <b class="num" data-s="gMid">{money(v.growth.projection.mid)}</b></span>
-              <span><i class="k k-band"></i>At 3% to 7% <b class="num" data-s="gRange">{money(v.growth.projection.low)} to {money(v.growth.projection.high)}</b></span>
+              <span><i class="k k-deposits"></i>{t.plan.legend.put} <b class="num" data-s="gDeposits">{f.money(v.growth.projection.deposits)}</b></span>
+              <span><i class="k k-mid"></i>{t.plan.legend.mid(f.pct(GROWTH_RATES.mid))} <b class="num" data-s="gMid">{f.money(v.growth.projection.mid)}</b></span>
+              <span><i class="k k-band"></i>{t.plan.legend.band(f.pct(GROWTH_RATES.low), f.pct(GROWTH_RATES.high))} <b class="num" data-s="gRange">{c.script.range(f.money(v.growth.projection.low), f.money(v.growth.projection.high))}</b></span>
             </figcaption>
           </figure>
           <p class="xsmall muted" data-s="growCaveat">{v.growth.caveat}</p>
@@ -209,6 +234,8 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
   .tok select { appearance: none; cursor: pointer; padding-right: 0.7em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75 6 6.25l4.5-4.5' stroke='%231c1713' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 0.08em center / 0.42em auto no-repeat; text-overflow: ellipsis; }
   .tok select option { font: 500 1rem var(--font-sans); color: #1c1713; }
   .tok-sign { margin-right: 0.02em; }
+  /* French: the sign follows the amount (60 000 $), with a thin gap before it */
+  html:lang(fr) .tok-sign { margin-right: 0; margin-left: 0.18em; }
   .say-hint { font-size: var(--fs-xs); color: var(--ink-3); }
   .say-reset { font: inherit; font-weight: 650; color: var(--ink-2); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; min-height: 24px; }
   .say-reset:hover { color: var(--maple-ink); }
@@ -350,6 +377,7 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
     .hero-grid { display: block !important; }
     .pb { box-shadow: none; padding: 0; border-radius: 0; }
     .pb::before { content: 'MapleSavings.ca: your savings plan'; font: 700 0.8rem var(--font-sans); color: #463e38; }
+    html:lang(fr) .pb::before { content: 'MapleSavings.ca\a0: votre plan d’épargne'; }
     .say-main { font-size: 1.4rem; }
     .tok { background: none; box-shadow: none; padding: 0; margin: 0 0.2em; text-decoration: underline; }
     .tok select { background-image: none; }

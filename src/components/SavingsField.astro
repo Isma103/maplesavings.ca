@@ -3,7 +3,8 @@
 // change the answer most and keeps the rest in a fold ("More options", or on a province page "Lower it
 // with an RRSP or FHSA"), in an order that depends on the page (SavingsCalculator.astro). Each field is
 // written once here so every page gets the same one. Labels and hints fit on one line at 390px.
-import { PROVINCES, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
+// Its words are in src/copy/savings-calculator.{en,fr}.ts, picked by the URL's language.
+import { PROVINCES, type Province } from '../lib/tax/engine';
 interface Props {
   name: 'income' | 'rrsp' | 'room' | 'fhsa' | 'province' | 'year' | 'other' | 'withheld';
   province?: Province;
@@ -16,52 +17,63 @@ interface Props {
   pageProvince?: Province;
 }
 const { name, province = 'ON', fixed = false, fhsaOn = false, also = false, pageProvince } = Astro.props;
+// Dynamic imports: a static one would move this component's CSS on every page (src/lib/chrome.ts).
+const { langOf, pickLang, formatter, provinceName } = await import('../lib/chrome');
+const { FHSA_LIMITS } = await import('../lib/fhsa');
+const { en } = await import('../copy/savings-calculator.en');
+const { fr } = await import('../copy/savings-calculator.fr');
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr).fields;
+const F = formatter(lang);
+const fhsaFigures = { annual: F.money(FHSA_LIMITS.annual), carry: F.money(FHSA_LIMITS.carryForwardMax), max: F.money(FHSA_LIMITS.annual + FHSA_LIMITS.carryForwardMax) };
+// The picker lists the provinces in the page's alphabetical order (French: Colombie-Britannique after Alberta)
+const provinces: readonly Province[] = lang === 'fr' ? [...PROVINCES].sort((a, b) => provinceName(lang, a).localeCompare(provinceName(lang, b), 'fr-CA')) : PROVINCES;
 ---
 {name === 'income' && (
   <div class="field">
-    <label class="field-label" for="c-income">What you earn in a year <span class="field-hint">before tax</span></label>
-    <div class="money-input"><input class="input" id="c-income" name="income" inputmode="numeric" autocomplete="off" placeholder="For example 60,000" /></div>
-    <input class="range" type="range" min="0" max="300000" step="1000" aria-label="Income slider" data-for="c-income" />
+    <label class="field-label" for="c-income">{t.income.label} <span class="field-hint">{t.income.hint}</span></label>
+    <div class="money-input"><input class="input" id="c-income" name="income" inputmode="numeric" autocomplete="off" placeholder={t.income.placeholder(F.num(60000))} /></div>
+    <input class="range" type="range" min="0" max="300000" step="1000" aria-label={t.income.slider} data-for="c-income" />
   </div>
 )}
 {name === 'rrsp' && (
   <div class="field">
-    <label class="field-label" for="c-rrsp">{also ? 'Also into an RRSP' : 'Into your RRSP'} <span class="field-hint" data-rrsp-hint>{also ? 'optional' : 'up to your limit'}</span></label>
+    <label class="field-label" for="c-rrsp">{also ? t.rrsp.labelAlso : t.rrsp.label} <span class="field-hint" data-rrsp-hint>{also ? t.rrsp.hintAlso : t.rrsp.hint}</span></label>
     <div class="money-input"><input class="input" id="c-rrsp" name="rrsp" inputmode="numeric" autocomplete="off" /></div>
-    <input class="range" type="range" min="0" max="35000" step="250" aria-label="RRSP contribution slider" data-for="c-rrsp" />
+    <input class="range" type="range" min="0" max="35000" step="250" aria-label={t.rrsp.slider} data-for="c-rrsp" />
     <p class="field-note" data-note="rrsp" role="status" hidden></p>
     <p class="field-warn" data-warn="rrsp" role="status" hidden></p>
   </div>
 )}
 {name === 'room' && (
   <div class="field" data-room-wrap hidden>
-    <label class="field-label" for="c-room">Your RRSP deduction limit <span class="field-hint">if you know it</span></label>
-    <div class="money-input"><input class="input" id="c-room" name="rrspRoom" inputmode="numeric" autocomplete="off" placeholder="On your Notice of Assessment" /></div>
+    <label class="field-label" for="c-room">{t.room.label} <span class="field-hint">{t.room.hint}</span></label>
+    <div class="money-input"><input class="input" id="c-room" name="rrspRoom" inputmode="numeric" autocomplete="off" placeholder={t.room.placeholder} /></div>
   </div>
 )}
 {name === 'fhsa' && (
   <div class:list={['field fhsa-field', { 'fhsa-fixed': fixed }]} data-fhsa-wrap>
-    <label class="switch" hidden={fixed}><input type="checkbox" name="fhsaOn" checked={fhsaOn} /> {also ? 'I’m also saving for a first home (FHSA)' : 'I’m saving for a first home (FHSA)'}</label>
+    <label class="switch" hidden={fixed}><input type="checkbox" name="fhsaOn" checked={fhsaOn} /> {also ? t.fhsa.toggleAlso : t.fhsa.toggle}</label>
     <div class="fhsa-inner">
-      <label class="field-label" for="c-fhsa">Into your FHSA <span class="field-hint">up to $8,000 a year</span></label>
+      <label class="field-label" for="c-fhsa">{t.fhsa.label} <span class="field-hint">{t.fhsa.hint(fhsaFigures)}</span></label>
       <div class="money-input"><input class="input" id="c-fhsa" name="fhsa" inputmode="numeric" autocomplete="off" /></div>
-      <input class="range" type="range" min="0" max="16000" step="250" aria-label="FHSA contribution slider" data-for="c-fhsa" />
-      <p class="field-note" data-note="fhsa" role="status" hidden>More than $8,000 only fits if your FHSA was open before this year and has unused room carried forward. A new FHSA has $8,000 of room.</p>
-      <p class="field-warn" data-warn="fhsa" role="status" hidden>The most you can put in an FHSA in one year is $16,000 ($8,000 plus up to $8,000 carried forward). We’ve used $16,000.</p>
+      <input class="range" type="range" min="0" max="16000" step="250" aria-label={t.fhsa.slider} data-for="c-fhsa" />
+      <p class="field-note" data-note="fhsa" role="status" hidden>{t.fhsa.note(fhsaFigures)}</p>
+      <p class="field-warn" data-warn="fhsa" role="status" hidden>{t.fhsa.warn(fhsaFigures)}</p>
     </div>
   </div>
 )}
 {name === 'province' && (
   <div class="field">
-    <label class="field-label" for="c-province">Province or territory {pageProvince && <span class="field-hint">this page opens on {PROVINCE_NAMES[pageProvince]}</span>}</label>
+    <label class="field-label" for="c-province">{t.province.label} {pageProvince && <span class="field-hint">{t.province.opensOn(provinceName(lang, pageProvince))}</span>}</label>
     <select class="select" id="c-province" name="province">
-      {PROVINCES.map((p) => <option value={p} selected={p === province}>{PROVINCE_NAMES[p]}</option>)}
+      {provinces.map((p) => <option value={p} selected={p === province}>{provinceName(lang, p)}</option>)}
     </select>
   </div>
 )}
 {name === 'year' && (
   <div class="field">
-    <span class="field-label" id="c-year-label">Tax year</span>
+    <span class="field-label" id="c-year-label">{t.year}</span>
     <div class="segmented" role="group" aria-labelledby="c-year-label">
       <button type="button" data-year="2026" aria-pressed="true">2026</button>
       <button type="button" data-year="2025" aria-pressed="false">2025</button>
@@ -70,14 +82,14 @@ const { name, province = 'ON', fixed = false, fhsaOn = false, also = false, page
 )}
 {name === 'other' && (
   <div class="field">
-    <label class="field-label" for="c-other">Other taxable income <span class="field-hint">interest, rent, side work</span></label>
+    <label class="field-label" for="c-other">{t.other.label} <span class="field-hint">{t.other.hint}</span></label>
     <div class="money-input"><input class="input" id="c-other" name="other" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
   </div>
 )}
 {name === 'withheld' && (
   <div class="field">
-    <label class="field-label" for="c-withheld">Tax already taken off your pay <span class="field-hint">T4 box 22</span></label>
-    <div class="money-input"><input class="input" id="c-withheld" name="withheld" inputmode="numeric" autocomplete="off" placeholder="Optional" /></div>
+    <label class="field-label" for="c-withheld">{t.withheld.label} <span class="field-hint">{t.withheld.hint}</span></label>
+    <div class="money-input"><input class="input" id="c-withheld" name="withheld" inputmode="numeric" autocomplete="off" placeholder={t.withheld.placeholder} /></div>
   </div>
 )}
 <style>

@@ -1,0 +1,30 @@
+// Version française de ./tfsa-script.en.ts : ce que le calculateur de droits CELI écrit dans sa réponse.
+// Les montants arrivent déjà formatés (« 7 000 $ »), les années comme nombres. Espace insécable avant
+// « : ; ? ! % $ ».
+import type { Copy } from './tfsa-script.en';
+
+export const fr: Copy = {
+  sinceYear: (year) => `Depuis ${year}`,
+  recapIn: (amount) => `${amount} versés`,
+  recapOut: (amount) => `${amount} retirés`,
+  label: (year) => `Vos droits de cotisation au CELI pour ${year}`,
+  overLabel: (year) => `Vous dépassez vos droits de cotisation au CELI pour ${year}`,
+  ask: 'Inscrivez votre année de naissance',
+  subAsk: (first, total, year) => `Les droits commencent l’année de vos 18 ans. Les plafonds annuels depuis ${first} totalisent ${total} pour ${year}.`,
+  subYoung: (start) => `Les droits commencent l’année de vos 18 ans. Vos premiers droits arrivent en ${start}.`,
+  subOver: (excessTax) => `Vous avez versé plus que vos droits ne le permettent. L’excédent est imposé à ${excessTax} par mois jusqu’à ce que vous le retiriez ou que de nouveaux droits l’absorbent.`,
+  subRoom: (start) => `Vos droits ont commencé en ${start}. Ce que votre argent rapporte dans un CELI n’est pas imposé au Canada.`,
+  january: (nextYear, back) => `Au 1er janvier ${nextYear}${back ? `, avec les ${back} retirés cette année qui vous reviennent` : ''}`,
+  overBy: (amount) => `dépassement de ${amount}`,
+  limitsAdded: (from, to, n) => `Plafonds de ${from} à ${to}, additionnés (${n} ${n < 2 ? 'an' : 'ans'})`,
+  addedBack: 'Retraits des années précédentes, qui vous reviennent',
+  putIn: 'Tout ce que vous avez versé',
+  overIn: (year) => `Dépassement en ${year}`,
+  roomIn: (year) => `Droits que vous pouvez utiliser en ${year}`,
+  nextTitle: 'Prochaine étape : ouvrir un CELI',
+  nextTitleYoung: 'Prochaine étape : ouvrir un CELI dès que vous pouvez signer un contrat',
+  nextNote: 'Il faut avoir 18 ans, ou 19 ans dans certaines provinces et certains territoires.',
+  nextLink: 'Prochaine étape : ouvrir un CELI. Ça se fait en ligne en quelques minutes.',
+  nextLinkYoung: 'Prochaine étape : ouvrir un CELI dès que vous pouvez signer un contrat (18 ou 19 ans, selon votre province).',
+  warn: (amount) => `Les ${amount} retirés cette année ne sont pas encore des droits. Les remettre avant le 1er janvier utilise d’autres droits, et vous fait dépasser votre plafond si vous n’en avez plus.`,
+};

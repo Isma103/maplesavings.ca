@@ -2,89 +2,104 @@
 // This year's and next year's limits for the three accounts, plus the deadlines for this tax year.
 // Evergreen URL: at each tax-year update the years and figures move with PARAMS / PUBLISHED_2027.
 // Sentences that ask for a deposit by a date have a version for after it (DECISIONS, "Wording tied to a date").
+// Also /fr/guides/plafonds-reer-celi-celiapp/ (src/pages/fr/guides/plafonds-reer-celi-celiapp.astro renders
+// this file): the language comes from the URL, the words from src/copy/limits.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from '../../lib/tax/params';
 import { TFSA_LIMITS, TFSA_FIRST_YEAR, sumLimits } from '../../lib/tfsa';
 import { dayAfter, pick, type DatedText } from '../../lib/dated';
+import { langOf, link, pickLang, formatter } from '../../lib/chrome';
+import { en } from '../../copy/limits.en';
+import { fr } from '../../copy/limits.fr';
 
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
 const Y = CURRENT_YEAR;
 const N = Y + 1;
 const L = PARAMS[Y].limits;
 const rrspNext = PUBLISHED_2027.rrspDollar;
 const tfsaNext = TFSA_LIMITS[N];
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+const money = F.money;
 const D = DEADLINES;
 const tfsaTotalNow = sumLimits(TFSA_FIRST_YEAR, Y);
 const tfsaTotalNext = sumLimits(TFSA_FIRST_YEAR, N);
+/** RRSP and TFSA rules not in the tax parameters (CRA): RRSP room is 18% of earned income; the TFSA limit
+ *  is indexed in $500 steps; an excess is taxed 1% a month. */
+const RULES = { rate: 0.18, tfsaStep: 500, penalty: 0.01 };
 // Earned income that gives the full RRSP dollar limit (18% rule)
-const fullRoomIncome = Math.ceil(rrspNext / 0.18);
-const rrsp60 = Math.round(60000 * 0.18);
+const fullRoomIncome = Math.ceil(rrspNext / RULES.rate);
+const SALARY = 60000;
+const rrsp60 = Math.round(SALARY * RULES.rate);
+const x = {
+  L: (to: string) => link(lang, to),
+  Y, prev: Y - 1, N,
+  rrsp: money(L.rrspDollar), rrspNext: money(rrspNext), tfsa: money(L.tfsa), tfsaNext: money(tfsaNext),
+  annual: money(L.fhsaAnnual), lifetime: money(L.fhsaLifetime), carry: money(L.fhsaCarryForwardMax),
+  firstYear: TFSA_FIRST_YEAR, tfsaTotalNow: money(tfsaTotalNow), tfsaTotalNext: money(tfsaTotalNext),
+  fullRoomIncome: money(fullRoomIncome), salary: money(SALARY), salaryRoom: money(rrsp60),
+  rate: F.pct(RULES.rate), step: money(RULES.tfsaStep), penalty: F.pct(RULES.penalty),
+  fhsaDue: F.longDate(D.fhsa.date), rrspDue: F.longDate(D.rrsp.date), jan1: F.monthDay(`${N}-01-01`), jan1Y: F.longDate(`${Y}-01-01`), jan1N: F.longDate(`${N}-01-01`),
+  checked: `${F.month(12)} 2026`,
+};
 
 const rrspNow: DatedText[] = [
-  { until: D.rrsp.date, text: `Deposits made from January 1, ${Y} to ${D.rrsp.label} that you haven’t already deducted on your ${Y - 1} return can go on your ${Y} return, up to your deduction limit. Bank transfers take a few business days, so don’t leave it to the last day.` },
-  { from: dayAfter(D.rrsp.date), text: `The deadline for the ${Y} tax year has passed. Deposits made now go on a later return, and any room you didn’t use carries forward with no time limit.` },
+  { until: D.rrsp.date, text: t.rrspNow.before(x) },
+  { from: dayAfter(D.rrsp.date), text: t.rrspNow.after(x) },
 ];
 const fhsaNow: DatedText[] = [
-  { until: D.fhsa.date, text: `An FHSA deposit counts for ${Y} only if it’s in the account by ${D.fhsa.label}. There is no grace period.` },
-  { from: dayAfter(D.fhsa.date), text: `The ${Y} FHSA deadline has passed: deposits made now count for the year they’re made in.` },
+  { until: D.fhsa.date, text: t.fhsaNow.before(x) },
+  { from: dayAfter(D.fhsa.date), text: t.fhsaNow.after(x) },
 ];
 const r = pick(rrspNow);
 const f = pick(fhsaNow);
-
-const faq = [
-  { q: `What is the RRSP limit for ${Y}?`, a: `<p>${money(L.rrspDollar)}. That’s the most new RRSP room anyone gets for ${Y}. Your own new room is 18% of your ${Y - 1} earned income, up to that figure, minus any pension adjustment from a workplace plan. Room you didn’t use before is added on top. For ${N} the limit is ${money(rrspNext)}.</p>` },
-  { q: `What is the RRSP limit for ${N}?`, a: `<p>${money(rrspNext)}. That’s the most new RRSP room anyone can get for ${N}. Your own new room is 18% of your ${Y} earned income, up to that figure, minus any pension adjustment from a workplace plan. Room you didn’t use before is added on top.</p>` },
-  { q: `What is the TFSA limit for ${N}?`, a: `<p>${money(tfsaNext)}, up from ${money(L.tfsa)} in ${Y}. It’s added to your room on January 1, ${N}, on top of any room you haven’t used.</p>` },
-  { q: `What is the RRSP deadline for the ${Y} tax year?`, a: `<p>${D.rrsp.label}. Contributions made from January 1, ${Y} to that day that you haven’t already deducted on your ${Y - 1} return can go on your ${Y} return, up to your deduction limit.</p>` },
-  { q: `How much TFSA room do I have in ${N} if I’ve never contributed?`, a: `<p>If you were 18 or older in ${TFSA_FIRST_YEAR} and have lived in Canada since then, ${money(tfsaTotalNext)}. If you turned 18 later, your room starts that year: the <a href="/tfsa-calculator/">TFSA room calculator</a> adds it up from your birth year.</p>` },
-  { q: `Does the FHSA limit change in ${N}?`, a: `<p>No. The FHSA limit is ${money(L.fhsaAnnual)} a year and ${money(L.fhsaLifetime)} in total. It isn’t indexed, unlike the RRSP and TFSA limits.</p>` },
-];
+const b = t.body;
 ---
 <Article
-  title={`RRSP, TFSA & FHSA Limits for ${Y} and ${N}`}
-  description={`RRSP limit: ${money(L.rrspDollar)} for ${Y}, ${money(rrspNext)} for ${N}. TFSA: ${money(L.tfsa)} for ${Y}, ${money(tfsaNext)} for ${N}. Plus the FHSA limits and the ${Y} deadlines.`}
-  published="2026-12-02"
-  h1={`RRSP, TFSA and FHSA limits for ${Y} and ${N}`}
+  title={t.title(x)}
+  description={t.description(x)}
+  published={lang === 'en' ? '2026-12-02' : undefined}
+  h1={t.h1(x)}
   path="/blog/rrsp-tfsa-fhsa-limits/"
-  eyebrow="Limits and deadlines"
-  faq={faq}
-  callout={{ title: 'Which account first?', body: 'Limits tell you the most you can put in. The plan on the home page tells you where your money does the most, from one sentence about you.', href: '/#plan', label: 'Make my plan' }}
+  eyebrow={t.eyebrow}
+  faq={t.faq(x)}
+  callout={{ ...t.callout, href: link(lang, '/#plan') }}
 >
-  <p>Each of the three registered accounts has a yearly limit, set by the federal government. For {Y} the RRSP limit is {money(L.rrspDollar)} and the TFSA limit {money(L.tfsa)}; for {N} they are {money(rrspNext)} and {money(tfsaNext)}. The RRSP limit rises with average wages and the TFSA limit with inflation (in $500 steps); the FHSA’s never changes. Here are the figures the Canada Revenue Agency has published, with what each one means for you.</p>
+  <p set:html={b.intro(x)} />
 
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Limits by year">
+  <div class="table-wrap" tabindex="0" role="region" aria-label={b.table.label}>
     <table>
-      <thead><tr><th scope="col">Account</th><th scope="col">{Y}</th><th scope="col">{N}</th></tr></thead>
+      <thead><tr><th scope="col">{b.table.account}</th><th scope="col">{Y}</th><th scope="col">{N}</th></tr></thead>
       <tbody>
-        <tr><td>RRSP (most new room anyone gets)</td><td>{money(L.rrspDollar)}</td><td>{money(rrspNext)}</td></tr>
-        <tr><td>TFSA (new room each year)</td><td>{money(L.tfsa)}</td><td>{money(tfsaNext)}</td></tr>
-        <tr><td>FHSA (each year; {money(L.fhsaLifetime)} in total)</td><td>{money(L.fhsaAnnual)}</td><td>{money(L.fhsaAnnual)}</td></tr>
+        <tr><td>{b.table.rrsp}</td><td>{x.rrsp}</td><td>{x.rrspNext}</td></tr>
+        <tr><td>{b.table.tfsa}</td><td>{x.tfsa}</td><td>{x.tfsaNext}</td></tr>
+        <tr><td>{b.table.fhsa(x)}</td><td>{x.annual}</td><td>{x.annual}</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Deadlines for the {Y} tax year: FHSA deposits by {D.fhsa.label}, RRSP deposits by {D.rrsp.label}. A TFSA has no deadline.</p>
+  <p set:html={b.deadlines(x)} />
 
-  <h2>RRSP: your new room is probably less than {money(rrspNext)}</h2>
-  <p>The RRSP figure is a ceiling on the new room each year. Your new room is 18% of your earned income from the year before (mostly pay from work), so you only get the full {money(rrspNext)} of new room with about {money(fullRoomIncome)} of earned income in {Y}. On a $60,000 salary, the year’s new room is {money(rrsp60)}. Room you didn’t use in earlier years carries forward with no time limit, and a workplace pension plan lowers it (the “pension adjustment”).</p>
-  <p>Your exact limit is on the Notice of Assessment the CRA sends after you file, and in CRA My Account. The <a href="/rrsp-calculator/">RRSP calculator</a> shows what a deposit saves you in tax.</p>
+  <h2>{b.rrspH(x)}</h2>
+  <p set:html={b.rrsp(x)} />
+  <p set:html={b.exact(x)} />
 
-  <h2>RRSP deadline for the {Y} tax year: {D.rrsp.label}</h2>
+  <h2>{b.rrspDeadlineH(x)}</h2>
   <p data-dated-group hidden={!r}><span data-dated={JSON.stringify(rrspNow)}>{r?.text}</span></p>
-  <p>Unlike the FHSA, the RRSP gives you the first 60 days of the new year. That’s why the date moves: it’s the 60th day of {N}. What counts and what happens if you miss it: <a href="/blog/rrsp-deadline/">the RRSP deadline, explained</a>.</p>
+  <p set:html={b.sixty(x)} />
 
-  <h2>TFSA: {money(tfsaNext)} of new room on January 1, {N}</h2>
-  <p>TFSA room builds every year from the year you turn 18, whether or not you open an account. Someone who was 18 or older in {TFSA_FIRST_YEAR}, has lived in Canada since and has never put money in a TFSA has {money(tfsaTotalNow)} of room in {Y}, and {money(tfsaTotalNext)} in {N}.</p>
-  <p>Money you take out comes back as room on January 1 of the next year, not right away. Putting it back the same year can count as an over-contribution, which costs 1% a month. The <a href="/tfsa-calculator/">TFSA room calculator</a> works out your room from your birth year, deposits and withdrawals.</p>
+  <h2>{b.tfsaH(x)}</h2>
+  <p set:html={b.tfsa(x)} />
+  <p set:html={b.withdraw(x)} />
 
-  <h2>FHSA: {money(L.fhsaAnnual)} a year, {money(L.fhsaLifetime)} in total</h2>
+  <h2>{b.fhsaH(x)}</h2>
   <p data-dated-group hidden={!f}><span data-dated={JSON.stringify(fhsaNow)}>{f?.text}</span></p>
-  <p>FHSA room starts the year you open your first account, not at 18, and up to {money(L.fhsaCarryForwardMax)} of unused room carries forward. See <a href="/blog/fhsa-deadline/">the FHSA deadline, explained</a> and the <a href="/fhsa-calculator/">FHSA calculator</a>.</p>
+  <p set:html={b.fhsa(x)} />
 
-  <h2>Which limit matters to you?</h2>
-  <p>Most people starting out are nowhere near any of these limits, so the better question is which account to use first. Saving for a first home: usually the FHSA. Saving for retirement on a good income: the RRSP. Saving for anything else, or on a lower income: the TFSA.</p>
+  <h2>{b.whichH}</h2>
+  <p set:html={b.which} />
 
-  <NextStep guide title="Open the account that fits" button="Open a Wealthsimple account" more={{ href: '/rrsp-calculator/', label: 'See what a deposit would save you' }}>Whichever account fits, it has to be open before money can go in, and FHSA room only starts the year you open your first one. An FHSA is only for first-time home buyers.</NextStep>
+  <NextStep guide title={b.nextStep.title} button={b.nextStep.button} more={{ href: link(lang, '/rrsp-calculator/'), label: b.nextStep.more }}>{b.nextStep.text}</NextStep>
 
-  <p class="small muted">Sources: Canada Revenue Agency, “MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE”, “The TFSA dollar limit” and “First Home Savings Account (FHSA)”, checked December 2026. This page is general information, not tax advice.</p>
+  <p class="small muted" set:html={b.sources(x)} />
 </Article>

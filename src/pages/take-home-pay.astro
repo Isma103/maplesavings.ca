@@ -1,48 +1,70 @@
 ---
+// Also /fr/salaire-net/ (src/pages/fr/salaire-net.astro renders this file): the language comes from the URL.
+// The words are src/copy/take-home-pay.{en,fr}.ts (`en`/`fr` for the page, `enScript`/`frScript` for the script).
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
-import { PROVINCES, PROVINCE_NAMES, calculateTax } from '../lib/tax/engine';
-import { RATES_CHECKED } from '../lib/tax/params';
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
-const ex = calculateTax({ year: 2026, province: 'ON', employmentIncome: 80000 });
-const exNet = 80000 - ex.incomeTax - ex.payroll.total;
-const faq = [
-  { q: 'How is take-home pay calculated?', a: '<p>Gross salary minus federal and provincial income tax, CPP or QPP contributions (including CPP2), EI premiums and, in Quebec, QPIP premiums. Income tax is reduced by the basic personal amount, the Canada employment amount and credits for your CPP and EI contributions.</p>' },
-  { q: `What is the take-home pay on $80,000 in Ontario?`, a: `<p>About <strong>${money(exNet)}</strong> a year in 2026, or ${money(exNet / 26)} every two weeks. Income tax is about ${money(ex.incomeTax)} and CPP, CPP2 and EI add up to ${money(ex.payroll.total)}.</p>` },
-  { q: 'What are the 2026 CPP and EI maximums?', a: '<p>CPP: 5.95% of earnings between $3,500 and $74,600, a maximum of $4,230.45, plus CPP2 of 4% between $74,600 and $85,000 (up to $416). EI: 1.63% up to $68,900 of insurable earnings, a maximum of $1,123.07. In Quebec, QPP is 6.30% (up to $4,479.30), EI is 1.30% and QPIP is 0.430% up to $103,000.</p>' },
-  { q: 'Why is my pay cheque different from this estimate?', a: '<p>Payroll withholding is set per pay period and doesn’t know about deductions or credits you claim at tax time. Benefits, pension contributions, union dues and bonuses also change it. The annual figure here is closer to what you actually owe for the year.</p>' },
-  { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. It lowers your income tax for the year, which usually comes back as a refund when you file.</p>' },
-];
+import { PROVINCES, calculateTax } from '../lib/tax/engine';
+import { PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
+// With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
+const [{ langOf, link, pickLang, formatter, provinceName }, { en }, { fr }] = await Promise.all([
+  import('../lib/chrome'), import('../copy/take-home-pay.en'), import('../copy/take-home-pay.fr'),
+]);
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
+const L = (to: string) => link(lang, to);
+/** The tax year the calculator works out (its script uses the same year). */
+const YEAR = 2026;
+/** The example the page opens on and the FAQ works out. */
+const EX_SALARY = 80000;
+const EX_PROVINCE = 'ON';
+const ex = calculateTax({ year: YEAR, province: EX_PROVINCE, employmentIncome: EX_SALARY });
+const exNet = EX_SALARY - ex.incomeTax - ex.payroll.total;
+const P = PARAMS[YEAR];
+const pensionable = P.cpp.ympe - P.cpp.exemption;
+const x = {
+  L, year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON),
+  ex: { salary: F.money(EX_SALARY), code: EX_PROVINCE, province: provinceName(lang, EX_PROVINCE), net: F.money(exNet), biweekly: F.money(exNet / 26), tax: F.money(ex.incomeTax), payroll: F.money(ex.payroll.total) },
+  p: {
+    cppRate: F.pct(P.cpp.rate, 2), exemption: F.money(P.cpp.exemption), ympe: F.money(P.cpp.ympe), cppMax: F.cents(pensionable * P.cpp.rate),
+    cpp2Rate: F.pct(P.cpp.cpp2Rate), yampe: F.money(P.cpp.yampe), cpp2Max: F.money((P.cpp.yampe - P.cpp.ympe) * P.cpp.cpp2Rate),
+    eiRate: F.pct(P.ei.rate, 2), eiInsurable: F.money(P.ei.maxInsurable), eiMax: F.cents(P.ei.maxInsurable * P.ei.rate),
+    qppRate: F.pct(P.qpp.rate, 2), qppMax: F.cents(pensionable * P.qpp.rate), eiQcRate: F.pct(P.ei.quebecRate, 2),
+    qpipRate: F.pct(P.qpip.rate, 3), qpipInsurable: F.money(P.qpip.maxInsurable),
+  },
+};
+const faq = t.faq(x);
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
-const APP_DESC = "Free 2026 take-home pay calculator for every province: net salary after federal and provincial tax, CPP or QPP, EI and QPIP, per year, month and pay cheque.";
+const APP_DESC = t.description(YEAR);
+const zero = F.money(0);
 ---
-<Base title="Take-Home Pay Calculator Canada 2026" description={APP_DESC} schema={[faqSchema, appLd('Take-home pay calculator', '/take-home-pay/', APP_DESC)]} crumbs={calcCrumbs('Take-home pay calculator')} world="maple">
-  <Masthead crumbs={calcCrumbs('Take-home pay calculator')}>
-    <Fragment slot="title">Take-home pay calculator <span class="yr">2026</span></Fragment>
-    What lands in your account after income tax, CPP or QPP, EI and, in Quebec, QPIP.
+<Base title={t.title(YEAR)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/take-home-pay/', APP_DESC, lang)]} crumbs={calcCrumbs(t.name, lang)} world="maple">
+  <Masthead crumbs={calcCrumbs(t.name, lang)}>
+    <Fragment slot="title">{`${t.h1} `}<span class="yr">{YEAR}</span></Fragment>
+    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
       <div class="tool" data-thp>
-        <form class="tool-in" novalidate aria-label="Your salary">
+        <form class="tool-in" novalidate aria-label={t.form.label}>
           <div class="field">
-            <label class="field-label" for="t-salary">Your salary for the year <span class="field-hint">before tax</span></label>
-            <div class="money-input"><input class="input" id="t-salary" inputmode="numeric" value="80,000" autocomplete="off" /></div>
-            <input class="range" type="range" min="0" max="300000" step="1000" value="80000" aria-label="Salary slider" data-for="t-salary" />
+            <label class="field-label" for="t-salary">{`${t.form.salary} `}<span class="field-hint">{t.form.salaryHint}</span></label>
+            <div class="money-input"><input class="input" id="t-salary" inputmode="numeric" value={F.digits(EX_SALARY)} autocomplete="off" /></div>
+            <input class="range" type="range" min="0" max="300000" step="1000" value="80000" aria-label={t.form.slider} data-for="t-salary" />
           </div>
           <div class="field">
-            <label class="field-label" for="t-province">Province or territory</label>
-            <select class="select" id="t-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{PROVINCE_NAMES[p]}</option>)}</select>
+            <label class="field-label" for="t-province">{t.form.province}</label>
+            <select class="select" id="t-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{provinceName(lang, p)}</option>)}</select>
           </div>
           <details class="reveal tool-more" data-fold>
-            <summary><span>More options<span class="field-hint" data-recap data-empty="An RRSP deposit">An RRSP deposit</span></span></summary>
+            <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty}>{t.form.moreEmpty}</span></span></summary>
             <div>
               <div class="field">
-                <label class="field-label" for="t-rrsp">Going into an RRSP this year <span class="field-hint">lowers income tax</span></label>
+                <label class="field-label" for="t-rrsp">{`${t.form.rrsp} `}<span class="field-hint">{t.form.rrspHint}</span></label>
                 <div class="money-input"><input class="input" id="t-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
                 <p class="field-note" data-rrsp-note role="status" hidden></p>
               </div>
@@ -50,44 +72,44 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
           </details>
           <p class="you-note" data-you hidden></p>
         </form>
-        <section class="slip tool-out thp-out" aria-live="polite" aria-label="Your take-home pay">
-          <span class="chip res-example" data-example>Example</span>
-          <p class="slip-label">Take-home pay for 2026</p>
-          <p class="slip-big" data-t="net">$0</p>
+        <section class="slip tool-out thp-out" aria-live="polite" aria-label={t.out.label}>
+          <span class="chip res-example" data-example>{t.out.example}</span>
+          <p class="slip-label">{t.out.slipLabel(YEAR)}</p>
+          <p class="slip-big" data-t="net">{zero}</p>
           <dl class="pairs thp-periods">
-            <div><dt>A month</dt><dd data-t="monthly">$0</dd></div>
-            <div><dt>Every 2 weeks</dt><dd data-t="biweekly">$0</dd></div>
-            <div><dt>Twice a month</dt><dd data-t="semimonthly">$0</dd></div>
-            <div><dt>A week</dt><dd data-t="weekly">$0</dd></div>
+            <div><dt>{t.out.monthly}</dt><dd data-t="monthly">{zero}</dd></div>
+            <div><dt>{t.out.biweekly}</dt><dd data-t="biweekly">{zero}</dd></div>
+            <div><dt>{t.out.semimonthly}</dt><dd data-t="semimonthly">{zero}</dd></div>
+            <div><dt>{t.out.weekly}</dt><dd data-t="weekly">{zero}</dd></div>
           </dl>
           <div class="share-bar" aria-hidden="true">
             <i class="w-net" data-w="net"></i><i class="w-fed" data-w="fed"></i><i class="w-prov" data-w="prov"></i><i class="w-pay" data-w="pay"></i>
           </div>
           <dl class="sum">
-            <div class="sum-row"><dt>Salary before tax</dt><dd data-t="gross">$0</dd></div>
-            <div class="sum-row"><dt><i class="key k-fed"></i>Federal income tax</dt><dd data-t="fed">$0</dd></div>
-            <div class="sum-row"><dt><i class="key k-prov"></i><span data-t="provName">Provincial</span> income tax</dt><dd data-t="prov">$0</dd></div>
-            <div class="sum-row"><dt><i class="key k-pay"></i><span data-t="pensionName">CPP</span>, including the second contribution</dt><dd data-t="cpp">$0</dd></div>
-            <div class="sum-row"><dt><i class="key k-pay"></i>EI premiums</dt><dd data-t="ei">$0</dd></div>
-            <div class="sum-row" data-qpip hidden><dt><i class="key k-pay"></i>QPIP premiums</dt><dd data-t="qpip">$0</dd></div>
-            <div class="sum-row" data-rrsp-row hidden><dt>Into your RRSP</dt><dd data-t="rrsp">$0</dd></div>
-            <div class="sum-row is-total is-mark"><dt><i class="key k-net"></i>Take-home pay</dt><dd data-t="net2">$0</dd></div>
+            <div class="sum-row"><dt>{t.out.gross}</dt><dd data-t="gross">{zero}</dd></div>
+            <div class="sum-row"><dt><i class="key k-fed"></i>{t.out.fed}</dt><dd data-t="fed">{zero}</dd></div>
+            <div class="sum-row"><dt><i class="key k-prov"></i>{t.out.prov.before}<span data-t="provName">{t.out.prov.name}</span>{t.out.prov.after}</dt><dd data-t="prov">{zero}</dd></div>
+            <div class="sum-row"><dt><i class="key k-pay"></i><span data-t="pensionName">{t.out.pension.name}</span>{t.out.pension.after}</dt><dd data-t="cpp">{zero}</dd></div>
+            <div class="sum-row"><dt><i class="key k-pay"></i>{t.out.ei}</dt><dd data-t="ei">{zero}</dd></div>
+            <div class="sum-row" data-qpip hidden><dt><i class="key k-pay"></i>{t.out.qpip}</dt><dd data-t="qpip">{zero}</dd></div>
+            <div class="sum-row" data-rrsp-row hidden><dt>{t.out.rrsp}</dt><dd data-t="rrsp">{zero}</dd></div>
+            <div class="sum-row is-total is-mark"><dt><i class="key k-net"></i>{t.out.net}</dt><dd data-t="net2">{zero}</dd></div>
           </dl>
           <details class="reveal">
-            <summary>How it’s worked out</summary>
+            <summary>{t.out.how}</summary>
             <dl class="sum thp-rates">
-              <div class="sum-row"><dt>Share of your pay that is deducted</dt><dd data-t="avg">0%</dd></div>
-              <div class="sum-row"><dt>Income tax on your next dollar (marginal rate)</dt><dd data-t="marg">0%</dd></div>
+              <div class="sum-row"><dt>{t.out.avg}</dt><dd data-t="avg">{F.pct(0)}</dd></div>
+              <div class="sum-row"><dt>{t.out.marg}</dt><dd data-t="marg">{F.pct(0)}</dd></div>
             </dl>
           </details>
-          <p class="slip-fine">An estimate for one employee with no other income, from CRA and Revenu Québec 2026 rates, checked {RATES_CHECKED}. Your CRA assessment may differ. Your numbers stay on this device. <a href="/methodology/">How we calculate</a></p>
+          <p class="slip-fine">{`${t.out.fine(x)} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
-      <NextStep title="Keep more of what you earn" button="Open a Wealthsimple account" more={{ href: '/rrsp-calculator/', label: 'See what a deposit would save you' }}>Money you put into an RRSP or FHSA comes off your taxable income, so you can pay less income tax for the year, if you owe tax and have the room. An FHSA is only for first-time home buyers. The saving usually comes back as a refund when you file, not on your pay cheque.</NextStep>
+      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/rrsp-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>
     </div>
   </section>
-  <section class="section sunk"><div class="wrap"><Faq items={faq} title="Take-home pay questions" more={[{ href: '/blog/marginal-tax-rate-explained/', label: 'Marginal tax rate, explained' }, { href: '/blog/tax-brackets-canada-2026/', label: 'Tax brackets for every province' }, { href: '/rrsp-calculator/', label: 'What an RRSP deposit saves' }, { href: '/blog/how-to-reduce-taxes-canada/', label: 'How to reduce your income tax' }, { href: '/investment-calculator/', label: 'See what regular savings could grow to' }]} /></div></section>
-  <CtaBand title="Pay less tax on what you earn" body="Moving part of your pay into an RRSP or FHSA lowers the tax you pay on it. Opening an account takes a few minutes." />
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more.map((m) => ({ href: L(m.href), label: m.label }))} /></div></section>
+  <CtaBand title={t.cta.title} body={t.cta.body} />
 </Base>
 
 <script>
@@ -99,6 +121,11 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
   import { guessProvince, readProfile, writeProfile } from '../lib/profile';
   import { filledNote } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
+  import { pageLang, pickLang } from '../lib/i18n';
+  import { enScript } from '../copy/take-home-pay.en';
+  import { frScript } from '../copy/take-home-pay.fr';
+  // The words this script writes, in the page's language (<html lang>)
+  const t = pickLang(pageLang(), enScript, frScript);
   const root = document.querySelector<HTMLElement>('[data-thp]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-t="${k}"]`).forEach((e) => (e.textContent = v));
@@ -121,7 +148,7 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
     salary.set(you.income);
     if (you.province) prov.value = you.province;
     chip.hide();
-    filledNote(youNote, 'Filled in with what you entered earlier in this visit. It stays on this device.', () => { salary.set(80000); prov.value = startProvince; chip.show(); render(); });
+    filledNote(youNote, t.filled, () => { salary.set(80000); prov.value = startProvince; chip.show(); render(); });
   }
   function render() {
     const province = prov.value as Province;
@@ -136,24 +163,22 @@ const APP_DESC = "Free 2026 take-home pay calculator for every province: net sal
     const net = Math.max(0, Math.round(s) - fed - pr - cpp - ei - qpip - Math.round(put));
     tweenMoney(q('[data-t="net"]'), net);
     set('net2', fmt$(net));
-    peek('Take-home, a month', fmt$(net / 12));
+    peek(t.peek, fmt$(net / 12));
     set('monthly', fmt$(net / 12)); set('biweekly', fmt$(net / 26)); set('semimonthly', fmt$(net / 24)); set('weekly', fmt$(net / 52));
     const neg = (n: number) => `−${fmt$(n)}`;
     set('gross', fmt$(s));
-    set('fed', neg(fed)); set('prov', neg(pr)); set('provName', PROVINCE_NAMES[province]);
-    set('pensionName', province === 'QC' ? 'QPP' : 'CPP'); set('cpp', neg(cpp)); set('ei', neg(ei)); set('qpip', neg(qpip));
+    set('fed', neg(fed)); set('prov', neg(pr)); set('provName', t.provName(province, PROVINCE_NAMES[province]));
+    set('pensionName', t.pension(province === 'QC')); set('cpp', neg(cpp)); set('ei', neg(ei)); set('qpip', neg(qpip));
     q('[data-qpip]').hidden = province !== 'QC';
     q('[data-rrsp-row]').hidden = put <= 0; set('rrsp', neg(put));
     // The saving only exists if there is RRSP room for the deposit; one year adds the yearly maximum at most
     const max = PARAMS[2026].limits.rrspDollar;
     const rrspNote = q('[data-rrsp-note]');
     rrspNote.hidden = put <= 0;
-    const over = rrsp.get() > s && s > 0 ? `That is more than the salary above, so we’ve used ${fmt$(put)}. ` : '';
-    rrspNote.textContent = over + (put > max
-      ? `This assumes you have ${fmt$(put)} of RRSP room. One year adds ${fmt$(max)} at most, so that much only fits with room you haven’t used from earlier years.`
-      : `This assumes you have ${fmt$(put)} of RRSP room. Your limit is on your Notice of Assessment.`);
-    recapFold(fold, put > 0 ? [`RRSP ${fmt$(put)}`] : []);
-    set('avg', s ? fmtPct((fed + pr + cpp + ei + qpip) / s) : '0%');
+    const over = rrsp.get() > s && s > 0 ? t.over(fmt$(put)) : '';
+    rrspNote.textContent = over + (put > max ? t.beyond(fmt$(put), fmt$(max)) : t.assumes(fmt$(put)));
+    recapFold(fold, put > 0 ? [t.recap(fmt$(put))] : []);
+    set('avg', s ? fmtPct((fed + pr + cpp + ei + qpip) / s) : fmtPct(0));
     set('marg', fmtPct(marginalRate({ ...input, otherIncome: 0 })));
     const tot = s || 1;
     const w = (k: string, v: number) => (q<HTMLElement>(`[data-w="${k}"]`).style.width = `${(Math.max(0, v) / tot) * 100}%`);

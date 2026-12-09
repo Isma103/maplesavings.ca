@@ -5,68 +5,87 @@
 // year (room then starts in that year), at most one year past the site's tax year. FHSA room rules don't change
 // with the year ($8,000 a year, $40,000 in all), so nothing else depends on it. The RRSP card stays on the site's
 // tax year: until the deadline (March 1), contributions are deducted against that year's limit.
+// Its words are in src/copy/room-calculator.{en,fr}.ts, picked by the URL's language, here and in the script.
 import { CURRENT_YEAR } from '../lib/tax/params';
 import { FHSA_LIMITS } from '../lib/fhsa';
 interface Props { kind: 'fhsa' | 'rrsp' }
 const { kind } = Astro.props;
 const fhsaYears = Array.from({ length: CURRENT_YEAR - FHSA_LIMITS.firstYear + 1 }, (_, i) => FHSA_LIMITS.firstYear + i);
+// Dynamic imports: a static one would move this component's CSS on every page (src/lib/chrome.ts).
+const { langOf, pickLang, formatter } = await import('../lib/chrome');
+const { en } = await import('../copy/room-calculator.en');
+const { fr } = await import('../copy/room-calculator.fr');
+const lang = langOf(Astro.url.pathname);
+const t = pickLang(lang, en, fr);
+const F = formatter(lang);
+/** Last year: RRSP room comes from its earned income, and its Notice of Assessment shows the limit. */
+const lastYear = CURRENT_YEAR - 1;
 ---
 <div class="room" data-room={kind} data-room-year={CURRENT_YEAR} id="room">
   <div class="sec-head">
-    <h2>{kind === 'fhsa' ? 'How much room does your FHSA have?' : 'What is your RRSP deduction limit?'}</h2>
+    <h2>{kind === 'fhsa' ? t.fhsa.h : t.rrsp.h}</h2>
     <p class="lede">{kind === 'fhsa'
-      ? 'Room starts the year you open your first FHSA: $8,000 a year, and unused room carries forward, but only up to $8,000.'
-      : 'It comes from what you earned last year, so this year’s salary can’t tell you. Your Notice of Assessment has the exact figure; this is the estimate.'}</p>
+      ? t.fhsa.lede(F.money(FHSA_LIMITS.annual), F.money(FHSA_LIMITS.carryForwardMax))
+      : t.rrsp.lede}</p>
   </div>
   <div class="tool">
-    <form class="tool-in" novalidate aria-label={kind === 'fhsa' ? 'Your FHSA so far' : 'Last year’s income'}>
+    <form class="tool-in" novalidate aria-label={kind === 'fhsa' ? t.fhsa.form : t.rrsp.form}>
       {kind === 'fhsa' ? (
         <>
           <div class="field">
-            <label class="field-label" for="r-opened">Year you opened your first FHSA</label>
+            <label class="field-label" for="r-opened">{t.fhsa.opened}</label>
             <select class="select" id="r-opened">
-              {[...fhsaYears].reverse().map((y) => <option value={y}>{y === CURRENT_YEAR ? `${y} (or not opened yet)` : y}</option>)}
+              {[...fhsaYears].reverse().map((y) => <option value={y}>{y === CURRENT_YEAR ? t.fhsa.notYet(y) : y}</option>)}
             </select>
           </div>
-          <p class="small muted" data-fhsa-years-hint hidden>For each year, add up what you contributed plus anything you transferred in from an RRSP.</p>
+          <p class="small muted" data-fhsa-years-hint hidden>{t.fhsa.yearsHint}</p>
           {fhsaYears.map((y) => (
             <div class="field" data-fhsa-year={y} hidden>
-              <label class="field-label" for={`r-dep-${y}`}>Put in during {y}</label>
+              <label class="field-label" for={`r-dep-${y}`}>{t.fhsa.putIn(y)}</label>
               <div class="money-input"><input class="input" id={`r-dep-${y}`} inputmode="numeric" placeholder="0" autocomplete="off" /></div>
             </div>
           ))}
-          <p class="small muted">Shortcut: CRA My Account shows your exact FHSA participation room.</p>
+          <p class="small muted">{t.fhsa.shortcut}</p>
         </>
       ) : (
         <>
           <div class="field">
-            <label class="field-label" for="r-earned">What you earned in 2025 <span class="field-hint">salary, self-employment, rental</span></label>
-            <div class="money-input"><input class="input" id="r-earned" inputmode="numeric" placeholder="For example 60,000" autocomplete="off" /></div>
+            <label class="field-label" for="r-earned">{t.rrsp.earned(lastYear)} <span class="field-hint">{t.rrsp.earnedHint}</span></label>
+            <div class="money-input"><input class="input" id="r-earned" inputmode="numeric" placeholder={t.rrsp.earnedPlaceholder(F.num(60000))} autocomplete="off" /></div>
           </div>
           <div class="field">
-            <label class="field-label" for="r-unused">Unused room carried forward <span class="field-hint">on your 2025 Notice of Assessment</span></label>
+            <label class="field-label" for="r-unused">{t.rrsp.unused} <span class="field-hint">{t.rrsp.unusedHint(lastYear)}</span></label>
             <div class="money-input"><input class="input" id="r-unused" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
           </div>
           <div class="field">
-            <label class="field-label" for="r-pa">2025 pension adjustment <span class="field-hint">box 52 of your T4, if you have a workplace pension</span></label>
+            <label class="field-label" for="r-pa">{t.rrsp.pa(lastYear)} <span class="field-hint">{t.rrsp.paHint}</span></label>
             <div class="money-input"><input class="input" id="r-pa" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
           </div>
         </>
       )}
     </form>
     <section class="slip slip-light tool-out" aria-live="polite">
-      <p class="slip-label">{kind === 'fhsa' ? <>Your <span data-room-y>{CURRENT_YEAR}</span> FHSA room</> : 'Your estimated 2026 RRSP limit'}</p>
-      <p class:list={['slip-big', { text: kind === 'rrsp' }]} data-room-out>{kind === 'rrsp' ? 'Add last year’s income' : '$8,000'}</p>
+      <p class="slip-label">{kind === 'fhsa' ? <>{t.fhsa.out[0]}<span data-room-y>{CURRENT_YEAR}</span>{t.fhsa.out[1]}</> : t.rrsp.out(CURRENT_YEAR)}</p>
+      <p class:list={['slip-big', { text: kind === 'rrsp' }]} data-room-out>{kind === 'rrsp' ? t.rrsp.empty : F.money(FHSA_LIMITS.annual)}</p>
       <p class="slip-sub" data-room-detail></p>
-      {kind === 'rrsp' && <button type="button" class="btn btn-ghost room-use" data-room-use hidden>Use this limit in the calculator</button>}
+      {kind === 'rrsp' && <button type="button" class="btn btn-ghost room-use" data-room-use hidden>{t.rrsp.use}</button>}
     </section>
   </div>
 </div>
 
 <script>
-  import { parseMoney, groupDigits, fmt$ } from '../scripts/format';
-  import { fhsaRoom } from '../lib/fhsa';
+  import { parseMoney, groupDigits, fmt$, fmtPct } from '../scripts/format';
+  import { fhsaRoom, FHSA_LIMITS } from '../lib/fhsa';
   import { resultShown } from '../scripts/funnel';
+  import { pageLang, pickLang } from '../lib/i18n';
+  import { en } from '../copy/room-calculator.en';
+  import { fr } from '../copy/room-calculator.fr';
+  // The page's language (<html lang>); the sentences are typed in the copy files, figures written by format.ts
+  const t = pickLang(pageLang(), en, fr);
+  // New RRSP room: 18% of last year's earned income, up to the 2026 dollar limit (PARAMS[2026].limits.rrspDollar)
+  const RRSP_SHARE = 0.18, RRSP_MAX = 33810;
+  // An excess left in an FHSA is taxed at 1% a month (CRA)
+  const PENALTY = 0.01;
   document.querySelectorAll<HTMLElement>('[data-room]').forEach((root) => {
     const kind = root.dataset.room;
     const big = root.querySelector<HTMLElement>('[data-room-out]')!;
@@ -79,7 +98,7 @@ const fhsaYears = Array.from({ length: CURRENT_YEAR - FHSA_LIMITS.firstYear + 1 
     if (Y > base) {
       const sel = root.querySelector<HTMLSelectElement>('#r-opened')!;
       sel.options[0].textContent = String(base);
-      sel.add(new Option(`${Y} (or not opened yet)`, String(Y), true, true), 0);
+      sel.add(new Option(t.fhsa.notYet(Y), String(Y), true, true), 0);
       root.querySelectorAll<HTMLElement>('[data-room-y]').forEach((el) => { el.textContent = String(Y); });
     }
     const render = () => {
@@ -97,24 +116,24 @@ const fhsaYears = Array.from({ length: CURRENT_YEAR - FHSA_LIMITS.firstYear + 1 
         const r = fhsaRoom(opened, deposits, Y);
         big.textContent = fmt$(r.room);
         big.classList.remove('text');
-        const excess = r.excessYear ? ` Your ${r.excessYear} deposits were ${fmt$(r.excessAmount)} over that year’s room. We assume it’s still in the account, which lowers this year’s room; if you withdrew it, your room is higher. An over-contribution is taxed at 1% a month until it’s fixed, so check CRA My Account.` : '';
+        const excess = r.excessYear ? t.fhsa.excess(r.excessYear, fmt$(r.excessAmount), fmtPct(PENALTY)) : '';
         detail.textContent = r.lifetimeLeft === 0
-          ? 'You have reached the $40,000 lifetime limit.' + excess
-          : `$8,000 for ${Y}${r.carryForward ? ` + ${fmt$(r.carryForward)} carried forward` : ''}${r.room < 8000 + r.carryForward ? ' (capped by your lifetime limit)' : ''}. ${fmt$(r.lifetimeLeft)} of your $40,000 lifetime limit is left.` + excess;
+          ? t.fhsa.reached(fmt$(FHSA_LIMITS.lifetime)) + excess
+          : t.fhsa.detail({ annual: fmt$(FHSA_LIMITS.annual), year: Y, carry: r.carryForward ? fmt$(r.carryForward) : null, capped: r.room < 8000 + r.carryForward, left: fmt$(r.lifetimeLeft), lifetime: fmt$(FHSA_LIMITS.lifetime) }) + excess;
       } else {
         const earned = val('r-earned');
         // No "$0" before anything is entered: someone arriving from "how much can I put in?" would read it as none
         big.classList.toggle('text', earned <= 0 && val('r-unused') <= 0);
         if (earned <= 0 && val('r-unused') <= 0) {
-          big.textContent = 'Add last year’s income';
-          detail.textContent = 'New room is 18% of what you earned last year, up to $33,810, plus room you haven’t used.';
+          big.textContent = t.rrsp.empty;
+          detail.textContent = t.rrsp.emptyDetail(fmtPct(RRSP_SHARE), fmt$(RRSP_MAX));
           if (use) use.hidden = true;
           return;
         }
-        const fresh = Math.max(0, Math.min(earned * 0.18, 33810) - val('r-pa'));
+        const fresh = Math.max(0, Math.min(earned * RRSP_SHARE, RRSP_MAX) - val('r-pa'));
         rrspRoom = Math.round(fresh + val('r-unused'));
         big.textContent = fmt$(rrspRoom);
-        detail.textContent = `${fmt$(fresh)} of new room (18% of ${fmt$(earned)}, up to $33,810${val('r-pa') ? ', minus your pension adjustment' : ''}) plus ${fmt$(val('r-unused'))} carried forward. Your Notice of Assessment has the exact figure.`;
+        detail.textContent = t.rrsp.detail({ fresh: fmt$(fresh), share: fmtPct(RRSP_SHARE), earned: fmt$(earned), max: fmt$(RRSP_MAX), pa: !!val('r-pa'), unused: fmt$(val('r-unused')) });
         if (use) use.hidden = false;
       }
     };
