@@ -6,7 +6,7 @@
 // (src/lib/plan-view.ts), so the page is complete without JavaScript and never shifts when it loads.
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
 import { CURRENT_YEAR } from '../lib/tax/params';
-import { REFERRAL, REFERRAL_LEAD, REFERRAL_CONDITIONS, WEALTHSIMPLE_FAQ } from '../lib/site';
+import { REFERRAL, REFERRAL_BEFORE, REFERRAL_LEAD, REFERRAL_CONDITIONS, WEALTHSIMPLE_FAQ } from '../lib/site';
 import { planView, rowsHtml, routeHtml, extrasHtml, growthPaths, money, type ViewInput } from '../lib/plan-view';
 import ReferralCode from './ReferralCode.astro';
 
@@ -76,8 +76,9 @@ const goals = [['home', 'a first home'], ['retire', 'retirement'], ['flex', 'any
           <ol class="route route-first" data-s="routeFirst" set:html={routeHtml(v.route.slice(0, 1))} />
           <div class="plan-act" data-act-open>
             <p class="small act-lead" data-s="ctaLead">{v.cta.lead}</p>
+            <p class="small" data-act-open>{REFERRAL_BEFORE}</p>
             <a class="btn btn-lg" data-s="cta" data-r-cta data-placement="plan_steps" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank">{v.cta.button}</a>
-            <p class="small" data-act-open>{REFERRAL_LEAD} The link opens Wealthsimple’s sign-up page, and you choose the account there. <a href="/disclosure/">How the referral works</a></p>
+            <p class="small ref-terms" data-act-open>{REFERRAL_LEAD} The link opens Wealthsimple’s sign-up page, and you choose the account there. <a href="/disclosure/">How the referral works</a></p>
             <ReferralCode data-act-open />
             <details class="reveal" data-act-open>
               <summary>The conditions, in full</summary>

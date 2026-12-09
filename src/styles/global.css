@@ -314,8 +314,9 @@ h1 em, h2 em { font-style: normal; color: var(--maple); }
   .peek-go { flex: none; display: inline-flex; align-items: center; gap: 0.35em; min-height: 40px; padding: 0 0.9rem; border: 1.5px solid rgba(255, 255, 255, 0.5); border-radius: 999px; color: #fff; font-weight: 650; white-space: nowrap; }
 }
 @media (max-width: 360px) { button.peek-bar { padding-inline: 0.9rem; } .peek-go { padding-inline: 0.7rem; } }
-/* Where the bar's tap lands: clear of the sticky header, and no ring on a card that was only scrolled to */
-[data-next-step], [data-cta], .tool-out { scroll-margin-top: 88px; }
+/* Where the bar's tap lands: clear of the sticky header (html's scroll-padding-top does that; a margin of 88px on top of it
+   left the step's button below an iPhone's screen), and no ring on a card that was only scrolled to */
+[data-next-step], [data-cta], .tool-out { scroll-margin-top: 0.5rem; }
 [data-next-step]:focus, [data-cta]:focus, .tool-out:focus { outline: none; }
 
 /* Rolling-digit odometer */

@@ -1,5 +1,5 @@
 ---
-import { REFERRAL, REFERRAL_FINE_PRINT } from '../lib/site';
+import { REFERRAL, REFERRAL_BEFORE, REFERRAL_FINE_PRINT } from '../lib/site';
 import { pick, type DatedText } from '../lib/dated';
 /** A list for `title` or `body` is wording that depends on the day (a deadline, then what follows it). */
 /** `gated`: on the home page the planner hides the band when no account can be opened yet (under 18). */
@@ -24,6 +24,7 @@ const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) :
         <p data-dated={all(body)}>{now(body)}</p>
       </div>
       <div class="side">
+        <p class="xsmall">{REFERRAL_BEFORE}</p>
         <a class="btn btn-light btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement="closing_band">Open a Wealthsimple account <span class="arrow" aria-hidden="true">→</span></a>
         <p class="xsmall">{REFERRAL_FINE_PRINT} Terms checked {REFERRAL.termsChecked}. <a href="/disclosure/">Full disclosure</a></p>
       </div>

@@ -1,5 +1,5 @@
 ---
-import { REFERRAL, REFERRAL_LEAD } from '../lib/site';
+import { REFERRAL, REFERRAL_BEFORE, REFERRAL_LEAD } from '../lib/site';
 import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
 import ReferralCode from './ReferralCode.astro';
 /** The one next step under a calculator's answer, with the referral button and its disclosure beside it.
@@ -17,6 +17,7 @@ const { title, button, more, startHidden = false, guide = false } = Astro.props;
     {more && <p class="next-more"><a href={more.href}>{more.label} <span aria-hidden="true">→</span></a></p>}
   </div>
   <div class="next-side">
+    <p class="small">{REFERRAL_BEFORE}</p>
     <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement={guide ? 'guide_body' : 'result_panel'}>{button}</a>
     <p class="small">{REFERRAL_LEAD} Any bank or investing app that offers these accounts follows the same tax rules. <a href="/disclosure/">How the referral works</a></p>
     <ReferralCode />

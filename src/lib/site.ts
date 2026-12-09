@@ -31,11 +31,15 @@ export const REFERRAL = {
  *  November 26, 2026), both read December 8, 2026. */
 export const REFERRAL_CODE = REFERRAL.href.slice(REFERRAL.href.lastIndexOf('/') + 1);
 
-/** One-line referral terms shown under every referral button. Source: REFERRAL.termsUrl. */
-export const REFERRAL_FINE_PRINT = `Referral link. If you’re new to Wealthsimple, you and MapleSavings each get $${REFERRAL.bonus} after you deposit $${REFERRAL.minDeposit} or more from outside Wealthsimple within ${REFERRAL.fundingDays} days and leave it there. It’s paid into a Wealthsimple chequing account (if you don’t have one, you have ${REFERRAL.chequingDays} days from Wealthsimple’s notice to open one) and must stay at Wealthsimple ${REFERRAL.holdDays} days. Opening is free; managed portfolios charge a yearly fee.`;
+/** The disclosure itself, said before every referral button, in the same block (Ad Standards' disclosure
+ *  guidelines: before the link). Short, so the button stays on a phone's screen; the terms follow the button. */
+export const REFERRAL_BEFORE = 'This is our referral link: MapleSavings earns a bonus if you open and fund an account through it.';
 
-/** The same terms in two parts: the sentence everyone should read before the click, then the conditions. */
-export const REFERRAL_LEAD = `This is our referral link. If you’re new to Wealthsimple and deposit $${REFERRAL.minDeposit} or more from outside Wealthsimple within ${REFERRAL.fundingDays} days, you and MapleSavings each get $${REFERRAL.bonus}.`;
+/** The referral terms in one paragraph, shown after the closing band's button. Source: REFERRAL.termsUrl. */
+export const REFERRAL_FINE_PRINT = `If you’re new to Wealthsimple, you and MapleSavings each get $${REFERRAL.bonus} after you deposit $${REFERRAL.minDeposit} or more from outside Wealthsimple within ${REFERRAL.fundingDays} days and leave it there. It’s paid into a Wealthsimple chequing account (if you don’t have one, you have ${REFERRAL.chequingDays} days from Wealthsimple’s notice to open one) and must stay at Wealthsimple ${REFERRAL.holdDays} days. Opening is free; managed portfolios charge a yearly fee.`;
+
+/** The same terms in two parts: the sentence shown right after the button, then the conditions. */
+export const REFERRAL_LEAD = `If you’re new to Wealthsimple and deposit $${REFERRAL.minDeposit} or more from outside Wealthsimple within ${REFERRAL.fundingDays} days, you and MapleSavings each get $${REFERRAL.bonus}.`;
 export const REFERRAL_CONDITIONS = [
   'You need to be new to Wealthsimple, a Canadian resident and the age of majority in your province.',
   `The ${REFERRAL.fundingDays} days start when you sign up with the link, or when you enter the code in the app (deposits made in the 7 days before you enter it count too). Money you take back out in that time is subtracted from the $${REFERRAL.minDeposit}.`,

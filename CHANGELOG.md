@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-08: v12.1: ready for the Wealthsimple review
+- **About:** who runs MapleSavings (one person, an accounting student in Quebec, not a financial adviser and not registered with any securities regulator). The disclosure says who receives the referral bonus.
+- **Referral buttons:** a one-sentence disclosure now comes before every referral button, and the terms follow it.
+- **Typing "60k":** every calculator reads it as $60,000.
+- **Investment growth:** the answer on what return to assume cites the 2026 projection guidelines that Canadian financial planners use.
+
 ## 2026-12-08: v12: fixes from the accuracy and compliance audit
 - **Manitoba:** 2026 tax uses the brackets in Manitoba's Income Tax Act, $47,000 and $100,000 (frozen since 2024). The site had $47,564 and $101,200 from a CRA summary page and showed up to $66.80 too little Manitoba tax.
 - **Capital gains calculator:** a loss typed as "-5,000" or "(5,000)" is no longer taxed as a gain; it explains how a net capital loss is used.

@@ -361,7 +361,7 @@ test('the plan leads to one next step: the button sits under the first step, bef
   expect(btn.y).toBeLessThan(rest.y);
   expect(btn.y).toBeLessThan(grow.y);
   // The disclosure stays beside it, and the Wealthsimple questions are one tap away
-  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app)')).toContainText('This is our referral link');
+  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):not(.ref-terms)')).toContainText('This is our referral link');
   await page.locator('.plan-ws summary').click();
   await expect(page.locator('.plan-ws')).toContainText('Is my money protected?');
 });
@@ -429,7 +429,7 @@ test('a saver who is not 18 yet is not told to open a TFSA or put money in now',
   await expect(page.locator('[data-s="routeFirst"]')).toContainText('In 2028');
   await expect(page.locator('.plan-act')).toBeHidden();
   await expect(page.locator('[data-r-cta]')).toBeHidden();
-  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app)')).toBeHidden(); // the referral sentence leaves with its button
+  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):visible')).toHaveCount(0); // the referral sentences (before and after the button) leave with it
   await expect(page.locator('.plan-act .ref-app')).toBeHidden(); // and so does the code for the app
   await expect(page.locator('.plan-act details').first()).toBeHidden();
   await expect(page.locator('.plan-act details').last()).toBeHidden();
@@ -439,8 +439,8 @@ test('a saver who is not 18 yet is not told to open a TFSA or put money in now',
   await expect(page.locator('.plan-act')).toBeVisible();
   await expect(page.locator('[data-r-cta]')).toBeVisible();
   await expect(page.locator('.cta-band')).toBeVisible();
-  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app)')).toBeVisible();
-  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app)')).toContainText('This is our referral link');
+  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):visible')).toHaveCount(2); // the disclosure before the button, the terms after it
+  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):not(.ref-terms)')).toContainText('This is our referral link');
   await expect(page.locator('.plan-act a[href="/disclosure/"]')).toBeVisible();
 });
 

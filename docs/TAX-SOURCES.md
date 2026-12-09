@@ -103,6 +103,9 @@ Every 2026 schedule in `brackets.ts` was compared, threshold by threshold and ra
 
 Still open: confirm Manitoba against the 2026 MB428 when CRA publishes it (5007-c-26e.pdf returned 404 on 2026-12-08). The Ontario Health Premium is still checked against CRA forms only.
 
+## Verified 2026-12-08 (v12.1): the growth calculator's return range
+- Institute of Financial Planning and FP Canada Standards Council, Projection Assumption Guidelines for 2026 (https://institutpf.org/en/projection-assumption-guidelines, read 2026-12-08): "before any adjustments for administrative and investment management fees", inflation 2.10%, short-term 2.40%, fixed income 3.20%, Canadian equities 6.30%, U.S. equities 6.40%, international developed-market equities 6.60%, emerging-market equities 7.50%, borrowing rate 4.40%. Updated each April: re-read then. Used in `src/pages/investment-calculator.astro` ("What return should I assume?"). FP Canada's own pages for the guidelines returned 404 that day.
+
 ## Tax year 2027: ready to enter (CRA T4127, 124th edition, effective January 1, 2027; page dated 2026-11-30; read 2026-12-08)
 Copied from the guide's Chapter 8 tables (`…/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html`). The CRA says the guide reflects changes "if enacted as proposed".
 

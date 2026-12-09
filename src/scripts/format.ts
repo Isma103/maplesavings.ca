@@ -7,15 +7,16 @@ export const fmtPct = (n: number, digits = 1) => {
 export const fmtK = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k` : `$${Math.round(n)}`);
 /** No calculator has a use for more than a billion dollars; beyond it figures stop fitting the page. */
 export const MONEY_CEILING = 1_000_000_000;
+/** Reads a typed amount. Also the way people write pay: "60k" or "62.5k" is 60,000 or 62,500, on every
+ *  calculator (until 2026-12-08 only the plan read it, and the others took "60k" for $60). A sign or
+ *  brackets are ignored here: a field that means something by them (a capital loss) reads them itself. */
 export const parseMoney = (s: string) => {
-  const n = Number(String(s).replace(/[^0-9.]/g, ''));
+  const k = /^\s*[-−(]?\s*\$?\s*(\d+(?:[.,]\d+)?)\s*k\s*\)?\s*$/i.exec(String(s));
+  const n = k ? Math.round(Number(k[1].replace(',', '.')) * 1000) : Number(String(s).replace(/[^0-9.]/g, ''));
   return Number.isFinite(n) ? Math.min(n, MONEY_CEILING) : 0;
 };
-/** Like parseMoney, and also reads the way people write pay: "60k" or "62.5k" is 60,000 or 62,500. */
-export const parseAmount = (s: string) => {
-  const k = /^\s*\$?\s*(\d+(?:[.,]\d+)?)\s*k\s*$/i.exec(String(s));
-  return k ? Math.round(Number(k[1].replace(',', '.')) * 1000) : Math.round(parseMoney(s));
-};
+/** parseMoney in whole dollars. */
+export const parseAmount = (s: string) => Math.round(parseMoney(s));
 export const groupDigits = (n: number) => (n ? Math.round(n).toLocaleString('en-CA') : '');
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

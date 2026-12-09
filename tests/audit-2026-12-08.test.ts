@@ -6,6 +6,7 @@ import { calculateTax } from '../src/lib/tax/engine';
 import { fhsaRoom } from '../src/lib/fhsa';
 import { buildPlan, roomYear } from '../src/lib/plan';
 import { planView, type ViewInput } from '../src/lib/plan-view';
+import { parseAmount, parseMoney } from '../src/scripts/format';
 
 describe('Manitoba 2026 thresholds follow the Income Tax Act, not the CRA rates page', () => {
   // Manitoba Income Tax Act (C.C.S.M. c. I10) s. 4.1(2): $47,000 and $100,000 "for the 2024 taxation year and
@@ -142,5 +143,26 @@ describe('the home plan counts room for the calendar year the visitor is in', ()
     const base = { goal: 'retire' as const, income: 120000, province: 'ON' as const, amount: 5000 };
     expect(buildPlan({ ...base, now: new Date('2027-01-05T10:00:00') }).taxSaved).toBe(buildPlan(base).taxSaved);
     expect(buildPlan({ goal: 'flex', income: 50000, province: 'ON', amount: 18000 }).leadAmt).toBe(7000);
+  });
+});
+
+describe('a typed amount: "60k" is $60,000 on every calculator', () => {
+  it('reads k as thousands, with a decimal point or comma', () => {
+    expect(parseMoney('60k')).toBe(60000);
+    expect(parseMoney(' $62.5K ')).toBe(62500);
+    expect(parseMoney('62,5k')).toBe(62500);
+    expect(parseAmount('60k')).toBe(60000);
+  });
+  it('reads ordinary figures as before', () => {
+    expect(parseMoney('60,000')).toBe(60000);
+    expect(parseMoney('$1,234.56')).toBe(1234.56);
+    expect(parseAmount('$1,234.56')).toBe(1235);
+    expect(parseMoney('')).toBe(0);
+    expect(parseMoney('abc')).toBe(0);
+    expect(parseMoney('9999999999999')).toBe(1_000_000_000);
+  });
+  it('keeps the size of a loss typed with k: the sign is the capital gains page’s to read', () => {
+    expect(parseMoney('-5k')).toBe(5000);
+    expect(parseMoney('(5k)')).toBe(5000);
   });
 });

@@ -89,3 +89,53 @@ test.describe('the home plan counts room for the calendar year', () => {
     await expect(page.locator('label[for="r-fhsa"]')).toContainText('Room left for 2027');
   });
 });
+
+// "60k" is how people write pay. Until 2026-12-08 only the plan read it; the other calculators took it for $60.
+test('"60k" means $60,000 on the calculators, as it does in the plan', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // figures are set at once, not counted up
+  await page.goto('/take-home-pay/');
+  await page.locator('#t-salary').fill('60,000');
+  await page.locator('#t-salary').blur();
+  await expect(page.locator('[data-t="gross"]').first()).toContainText('60,000');
+  const net = await page.locator('[data-t="net"]').first().textContent();
+  await page.locator('#t-salary').fill('60k');
+  await expect(page.locator('[data-t="gross"]').first()).toContainText('60,000');
+  await expect(page.locator('[data-t="net"]').first()).toHaveText(net!);
+  await page.locator('#t-salary').blur();
+  await expect(page.locator('#t-salary')).toHaveValue('60,000');
+  await page.goto('/tax-refund/');
+  await page.locator('[data-f="employment"]').fill('62.5k');
+  await page.locator('[data-f="employment"]').blur();
+  await expect(page.locator('[data-f="employment"]')).toHaveValue('62,500');
+  await page.goto('/capital-gains/');
+  await page.locator('#g-gain').fill('10k');
+  await page.locator('#g-gain').blur();
+  await expect(page.locator('#g-gain')).toHaveValue('10,000');
+});
+
+// The disclosure comes before the link (Ad Standards' disclosure guidelines: "before a URL"), in the same
+// block as the button, on every kind of page that has a referral button.
+test('every referral button has its disclosure before it, in the same block', async ({ page }) => {
+  const pages = ['/', '/fhsa-calculator/', '/rrsp-calculator/', '/tfsa-calculator/', '/take-home-pay/', '/tax-refund/', '/capital-gains/', '/investment-calculator/', '/ontario/', '/quebec/', '/blog/rrsp-deadline/', '/blog/fhsa-vs-rrsp/', '/blog/'];
+  let buttons = 0;
+  for (const p of pages) {
+    const res = await page.goto(p);
+    if (!res || res.status() !== 200) continue; // a guide may be renamed; the sitemap test holds the URLs
+    const found = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('a.btn[href*="wealthsimple.com/invite/"]')].map((a) => {
+      const says = (el: Element) => /referral link/i.test(el.textContent ?? '');
+      const before = [...(a.parentElement?.children ?? [])].filter((el) => el !== a && says(el) && (el.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
+      return { placement: a.dataset.placement ?? '', ok: before.length > 0 };
+    }));
+    buttons += found.length;
+    expect(found.filter((f) => !f.ok), p).toEqual([]);
+  }
+  expect(buttons).toBeGreaterThan(12);
+});
+
+test('About says who runs the site and that they are not registered; the disclosure says who the referrer is', async ({ page }) => {
+  await page.goto('/about/');
+  await expect(page.locator('main')).toContainText('built and run by one person');
+  await expect(page.locator('main')).toContainText('is not a financial adviser and is not registered with any securities regulator');
+  await page.goto('/disclosure/');
+  await expect(page.locator('main')).toContainText('Under those terms the referrer is a person, not a company');
+});
