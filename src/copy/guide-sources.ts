@@ -6,17 +6,22 @@
 // Manitoba's Income Tax Act is one bilingual PDF, so both languages link the same file.
 import type { Lang } from '../lib/i18n';
 
-/** The day every page below was read, YYYY-MM-DD. Change it only after reading them again. */
+/** The day every page below was read, YYYY-MM-DD, unless its entry gives its own `read` day. Change it only after
+ *  reading them again. */
 export const SOURCES_READ = '2026-12-08';
+/** The pages added for the filing-deadline guide (src/pages/blog/tax-filing-deadline.astro), read later. */
+const DEADLINES_READ = '2026-12-09';
 
 export type SourceId =
   | 'rrspDates' | 'rrspLimit' | 'rrspWhere' | 'rrspUnused' | 'rrspOver' | 'rrspClaim' | 'rrsp71' | 't4040' | 'line20800'
   | 'withdrawalRates' | 't1213' | 'hbp' | 'fhsa' | 'fhsaDeduct' | 'fhsaContrib' | 'fhsaOpen' | 'fhsaWithdraw' | 'fhsaClose'
   | 'limits' | 'tfsaWhat' | 'tfsaContrib' | 'tfsaTax' | 'rates' | 'mbAct' | 'rqRates' | 'rq214' | 'login'
   | 'line21200' | 'line21400' | 'line21900' | 'line32300' | 'tuitionCarry' | 'medical' | 'line34900' | 'line31260'
-  | 'line30000' | 'gstCredit' | 'cwb';
+  | 'line30000' | 'gstCredit' | 'cwb'
+  | 'dueDates' | 'deadlines2027' | 'ita150' | 'rqDeadline' | 'instalments' | 'instalmentsWho' | 'netfile' | 'lateFiling' | 'ita162' | 'prescribed';
 
-export interface Source { org: string; label: string; href: string }
+/** `read`: the day this page was read, when it is not SOURCES_READ. */
+export interface Source { org: string; label: string; href: string; read?: string }
 
 const CRA_EN = 'https://www.canada.ca/en/revenue-agency/services';
 const CRA_FR = 'https://www.canada.ca/fr/agence-revenu/services';
@@ -29,9 +34,12 @@ const FHSA_FR = `${CRA_FR}/impot/particuliers/sujets/compte-epargne-libre-impot-
 const TFSA_EN = `${CRA_EN}/tax/individuals/topics/tax-free-savings-account`;
 const TFSA_FR = `${CRA_FR}/impot/particuliers/sujets/compte-epargne-libre-impot`;
 const MB_ACT = 'https://web2.gov.mb.ca/laws/statutes/ccsm/_pdf.php?cap=i10';
+const INST_EN = `${CRA_EN}/payments/payments-cra/individual-payments/income-tax-instalments`;
+const INST_FR = `${CRA_FR}/paiements/paiements-arc/paiements-particuliers/impots-acomptes-provisionnels`;
+const R = DEADLINES_READ;
 
 const en: Record<SourceId, Source> = {
-  rrspDates: { org: 'CRA', label: 'Important dates for RRSPs, HBP, LLP, FHSAs and more', href: `${RRSP_EN}/important-dates-rrsp-rrif-rdsp.html` },
+  rrspDates: { org: 'CRA', label: 'Important dates for RRSPs, HBP, LLP, FHSAs and more', href: `${RRSP_EN}/important-dates-rrsp-rrif-rdsp.html`, read: R },
   rrspLimit: { org: 'CRA', label: 'How contributions affect your RRSP deduction limit', href: `${RRSP_EN}/contributing-a-rrsp-prpp/contributions-affect-your-rrsp-prpp-deduction-limit.html` },
   rrspWhere: { org: 'CRA', label: 'Where can you find your RRSP deduction limit', href: `${RRSP_EN}/contributing-a-rrsp-prpp/where-you-find-your-rrsp-prpp-deduction-limit.html` },
   rrspUnused: { org: 'CRA', label: 'What to do with unused RRSP, PRPP or SPP contributions', href: `${RRSP_EN}/contributing-a-rrsp-prpp/what-unused-rrsp-prpp-contributions.html` },
@@ -69,10 +77,20 @@ const en: Record<SourceId, Source> = {
   line30000: { org: 'CRA', label: 'Line 30000 – Basic personal amount', href: `${LINES_EN}/line-30000-basic-personal-amount.html` },
   gstCredit: { org: 'CRA', label: 'GST/HST credit – Overview', href: `${CRA_EN}/child-family-benefits/goods-services-tax-harmonized-sales-tax-gst-hst-credit.html` },
   cwb: { org: 'CRA', label: 'Canada workers benefit (CWB)', href: `${LINES_EN}/line-45300-canada-workers-benefit-cwb.html` },
+  dueDates: { org: 'CRA', label: 'Due dates and payment dates – Personal income tax', href: `${CRA_EN}/tax/individuals/topics/important-dates-individuals.html`, read: R },
+  deadlines2027: { org: 'CRA', label: '2027 Tax deadlines for Canadian businesses and self-employed individuals', href: 'https://www.canada.ca/en/services/taxes/resources-for-small-and-medium-businesses/2026-tax-deadlines-canadian-businesses-self-employed-individuals.html', read: R },
+  ita150: { org: 'Justice Canada', label: 'Income Tax Act, section 150 (when a return is due)', href: 'https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-150.html', read: R },
+  rqDeadline: { org: 'Revenu Québec', label: 'Deadline for Filing Your Income Tax Return', href: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/filing-your-income-tax-return/deadline-for-filing-your-income-tax-return/', read: R },
+  instalments: { org: 'CRA', label: 'Payment due dates – Required tax instalments for individuals', href: `${INST_EN}/due-dates.html`, read: R },
+  instalmentsWho: { org: 'CRA', label: 'Who has to pay – Required tax instalments for individuals', href: `${INST_EN}/who-pays-instalments.html`, read: R },
+  netfile: { org: 'CRA', label: 'Tax software for filing personal taxes (NETFILE)', href: 'https://www.canada.ca/en/services/taxes/income-tax/personal-income-tax/how-file/tax-software.html', read: R },
+  lateFiling: { org: 'CRA', label: 'Interest and penalties on late taxes – Personal income tax', href: `${CRA_EN}/tax/individuals/topics/about-your-tax-return/interest-penalties/late-filing-penalty.html`, read: R },
+  ita162: { org: 'Justice Canada', label: 'Income Tax Act, section 162 (penalties for filing late)', href: 'https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-162.html', read: R },
+  prescribed: { org: 'CRA', label: 'Interest rates for the first calendar quarter of 2027', href: `${CRA_EN}/tax/prescribed-interest-rates/2027-q1.html`, read: R },
 };
 
 const fr: Record<SourceId, Source> = {
-  rrspDates: { org: 'ARC', label: 'Dates importantes pour REER, RAP, REEP, CELIAPP et plus', href: `${RRSP_FR}/dates-importantes-reer-reei-reep.html` },
+  rrspDates: { org: 'ARC', label: 'Dates importantes pour REER, RAP, REEP, CELIAPP et plus', href: `${RRSP_FR}/dates-importantes-reer-reei-reep.html`, read: R },
   rrspLimit: { org: 'ARC', label: 'Effet de vos cotisations sur le maximum déductible au titre des REER', href: `${RRSP_FR}/cotiser-a-reer-a-rpac-a/effet-vos-cotisations-maximum-deductible-votre-reer-rpac.html` },
   rrspWhere: { org: 'ARC', label: 'Connaître le maximum déductible au titre des REER', href: `${RRSP_FR}/cotiser-a-reer-a-rpac-a/connaitre-maximum-deductible-votre-reer-rpac.html` },
   rrspUnused: { org: 'ARC', label: 'Quoi faire avec les cotisations inutilisées d’un REER, d’un RPAC ou d’un RPD', href: `${RRSP_FR}/cotiser-a-reer-a-rpac-a/quoi-faire-cotisations-inutilisees-reer-rpac.html` },
@@ -110,9 +128,22 @@ const fr: Record<SourceId, Source> = {
   line30000: { org: 'ARC', label: 'Ligne 30000 – Montant personnel de base', href: `${LINES_FR}/ligne-30000-montant-personnel-base.html` },
   gstCredit: { org: 'ARC', label: 'Crédit pour la taxe sur les produits et services/taxe de vente harmonisée (TPS/TVH)', href: `${CRA_FR}/prestations-enfants-familles/credit-taxe-produits-services-taxe-vente-harmonisee-tps-tvh.html` },
   cwb: { org: 'ARC', label: 'Allocation canadienne pour les travailleurs (ACT)', href: `${LINES_FR}/ligne-45300-allocation-canadienne-travailleurs-act.html` },
+  dueDates: { org: 'ARC', label: 'Dates limites et dates de paiement – Impôt sur le revenu des particuliers', href: `${CRA_FR}/impot/particuliers/sujets/dates-importantes-particuliers.html`, read: R },
+  deadlines2027: { org: 'ARC', label: 'Dates limites de production des déclarations de revenus de 2027 pour les entreprises canadiennes et les travailleurs indépendants', href: 'https://www.canada.ca/fr/services/impots/ressources-intention-des-petites-et-moyennes-entreprises/dates-limites-production-declarations-revenus-2026-entreprises-canadiennes-travailleurs-independants.html', read: R },
+  ita150: { org: 'Justice Canada', label: 'Loi de l’impôt sur le revenu, article 150 (date limite de la déclaration)', href: 'https://laws-lois.justice.gc.ca/fra/lois/I-3.3/section-150.html', read: R },
+  rqDeadline: { org: 'Revenu Québec', label: 'Date limite pour transmettre votre déclaration de revenus', href: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/transmettre-votre-declaration-de-revenus/date-limite-pour-transmettre-votre-declaration/', read: R },
+  instalments: { org: 'ARC', label: 'Dates limites de paiement – Devoir payer ses impôts par acomptes provisionnels', href: `${INST_FR}/dates-limites.html`, read: R },
+  instalmentsWho: { org: 'ARC', label: 'Qui doit en payer – Devoir payer ses impôts par acomptes provisionnels', href: `${INST_FR}/qui-paie-acomptes-provisionnels.html`, read: R },
+  netfile: { org: 'ARC', label: 'Logiciels d’impôt pour les déclarations de revenus des particuliers (IMPÔTNET)', href: 'https://www.canada.ca/fr/services/impots/impot-sur-le-revenu/impot-sur-le-revenu-des-particuliers/comment-produire/logiciel-impot.html', read: R },
+  lateFiling: { org: 'ARC', label: 'Intérêts et pénalités sur les impôts en retard – Impôt sur le revenu des particuliers', href: `${CRA_FR}/impot/particuliers/sujets/tout-votre-declaration-revenus/interets-penalites/penalite-production-tardive.html`, read: R },
+  ita162: { org: 'Justice Canada', label: 'Loi de l’impôt sur le revenu, article 162 (pénalités pour production tardive)', href: 'https://laws-lois.justice.gc.ca/fra/lois/I-3.3/section-162.html', read: R },
+  prescribed: { org: 'ARC', label: 'Taux d’intérêt pour le premier trimestre civil de 2027', href: `${CRA_FR}/impot/taux-interet-prescrits/2027-q1.html`, read: R },
 };
 
 export const GUIDE_SOURCES: Record<Lang, Record<SourceId, Source>> = { en, fr };
 
 /** The sources a guide lists, in its language and in the order given. */
 export const sourcesFor = (lang: Lang, ids: readonly SourceId[]): Source[] => ids.map((id) => GUIDE_SOURCES[lang][id]);
+
+/** The day a guide's sources were read: the earliest of their days, so the date shown is true of every page listed. */
+export const readOn = (sources: readonly Source[]): string => sources.map((s) => s.read ?? SOURCES_READ).sort()[0] ?? SOURCES_READ;

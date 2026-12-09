@@ -37,6 +37,7 @@ export const en = {
     ],
     guides: (x: X): GuideEntry[] => [
       { href: '/blog/rrsp-deadline/', title: 'The RRSP deadline, explained', blurb: `What has to happen by ${x.rrspDue}, which tax year a deposit counts for, and what happens if you miss it.` },
+      { href: '/blog/tax-filing-deadline/', title: 'The tax filing deadline', blurb: `When your ${x.year} return and any balance owing are due, the self-employed and Quebec dates, instalments, and what filing late costs.` },
       { href: '/blog/fhsa-deadline/', title: 'The FHSA deadline, explained', blurb: `What has to happen by ${x.fhsaDue}, why opening the account early gives you room, and what happens if you miss it.` },
       { href: '/blog/rrsp-tfsa-fhsa-limits/', title: 'RRSP, TFSA and FHSA limits', blurb: 'This year’s and next year’s limits for all three accounts, and the deadlines for this tax year, in one table.' },
       { href: '/blog/tax-brackets-canada-2026/', title: brackets(2026), blurb: `Every ${2026} federal bracket, each province’s lowest and top rate, and a link to its full brackets.` },

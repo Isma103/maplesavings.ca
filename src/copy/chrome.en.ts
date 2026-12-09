@@ -41,6 +41,7 @@ export const en = {
     guidesTitle: 'Guides',
     guides: (year: number) => [
       { to: '/blog/rrsp-deadline/', label: 'RRSP deadline' },
+      { to: '/blog/tax-filing-deadline/', label: 'Tax filing deadline' },
       { to: '/blog/rrsp-tax-refund/', label: 'How much tax an RRSP gets you back' },
       { to: '/blog/fhsa-deadline/', label: 'FHSA deadline' },
       { to: '/blog/rrsp-vs-fhsa/', label: 'RRSP or FHSA first' },

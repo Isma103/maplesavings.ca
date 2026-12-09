@@ -63,7 +63,7 @@ const x = {
   dayAfterDue: F.longDate(dayAfter(due.date)),
   windowStart: F.longDate(dayAfter(prevDue)),
   moved: prevMoved, prevDay60: F.longDate(prevDay60), prevDay60Weekday: weekdayOf(prevDay60), prevDue: F.longDate(prevDue), prevDueWeekday: weekdayOf(prevDue), prevDueDay: F.monthDay(prevDue),
-  filing: F.longDate(filing.date), selfEmployed: F.longDate(businessDay(`${next}-06-15`)), fhsaDue: F.longDate(fhsa.date),
+  filing: F.longDate(filing.date), selfEmployed: F.longDate(DEADLINES.selfEmployed.date), fhsaDue: F.longDate(fhsa.date),
   jan1: F.monthDay(`${next}-01-01`), dec31: F.monthDay(`${Y}-12-31`), jan1Next: F.longDate(`${next}-01-01`), dec31Y: F.longDate(`${Y}-12-31`), dec31Next: F.longDate(`${next}-12-31`), overDue: F.longDate(`${next}-03-31`),
   rrspDollar: F.money(L.rrspDollar), tfsaNext: F.money(tfsaNext), deposit: F.money(DEPOSIT),
   save60: F.money(save60), save90: F.money(save90), salary60: F.money(SALARIES[0]), salary90: F.money(SALARIES[1]),
@@ -105,7 +105,7 @@ const dates = [
   { date: x.jan1Next, what: dt.tfsa(x), link: { href: link(lang, '/blog/rrsp-tfsa-fhsa-limits/'), label: dt.tfsaLink } },
   { date: x.due, what: dt.rrsp(x) },
   { date: x.filing, what: dt.filing(x), link: { href: link(lang, '/tax-refund/'), label: dt.filingLink } },
-  { date: x.selfEmployed, what: dt.selfEmployed(x) },
+  { date: x.selfEmployed, what: dt.selfEmployed(x), link: { href: link(lang, '/blog/tax-filing-deadline/'), label: dt.allDatesLink } },
 ];
 const b = t.body;
 ---

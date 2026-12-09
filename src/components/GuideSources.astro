@@ -4,7 +4,7 @@
 // official pages. The addresses and titles are in src/copy/guide-sources.ts, the words in src/copy/guides.*.ts.
 // No <style> of its own: it sits in the guide's .prose column and uses its heading, list and small-print styles.
 import { AUTHOR, langOf, link, pickLang, formatter } from '../lib/chrome';
-import { sourcesFor, SOURCES_READ, type SourceId } from '../copy/guide-sources';
+import { sourcesFor, readOn, type SourceId } from '../copy/guide-sources';
 import { en } from '../copy/guides.en';
 import { fr } from '../copy/guides.fr';
 interface Props {
@@ -17,6 +17,6 @@ const items = sourcesFor(lang, Astro.props.ids);
 if (!items.length) throw new Error(`${Astro.url.pathname}: a guide lists no official source`);
 ---
 <h2 id="sources">{s.h}</h2>
-<p>{s.read(formatter(lang).longDate(SOURCES_READ))}</p>
+<p>{s.read(formatter(lang).longDate(readOn(items)))}</p>
 <ul>{items.map((i) => <li>{i.org}{lang === 'fr' ? ' : ' : ': '}<a href={i.href}>{i.label}</a></li>)}</ul>
 <p class="small muted" set:html={s.note({ name: AUTHOR.name, method: link(lang, '/methodology/') })} />

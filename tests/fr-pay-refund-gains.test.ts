@@ -54,7 +54,7 @@ function thpArgs(F: Formatter, lang: 'en' | 'fr'): thpEn.ThpArgs {
 function refArgs(F: Formatter, lang: 'en' | 'fr'): refEn.RefundArgs {
   return {
     L: (to) => link(lang, to), year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON),
-    due: F.longDate(DEADLINES.filing.date), dueSelfEmployed: F.longDate('2027-06-15'), dueDay: F.monthDay(DEADLINES.filing.date),
+    due: F.longDate(DEADLINES.filing.date), dueSelfEmployed: F.longDate(DEADLINES.selfEmployed.date), dueDay: F.monthDay(DEADLINES.filing.date),
     examplePay: F.digits(75000), exampleWithheld: F.digits(14000), healthFundMax: F.money(1000),
   };
 }
@@ -135,7 +135,7 @@ describe('English: the figures from params.ts print what the pages printed befor
 
   it('refund: the deadlines and the example', () => {
     const x = refArgs(en, 'en');
-    expect(refEn.en.faq(x)[1].a).toBe('<p>The CRA usually issues a refund within about two weeks of an electronic return filed with direct deposit, and later for paper returns. The 2026 return is due April 30, 2027, or June 15, 2027 if you or your spouse are self-employed (any balance owing is still due April 30).</p>');
+    expect(refEn.en.faq(x)[1].a).toBe('<p>The CRA usually issues a refund within about two weeks of an electronic return filed with direct deposit, and later for paper returns. The 2026 return is due April 30, 2027, or June 15, 2027 if you or your spouse are self-employed (any balance owing is still due April 30). <a href="/blog/tax-filing-deadline/">Every filing date, and what filing late costs</a>.</p>');
     expect(refEn.en.form.employmentPh(x)).toBe('For example 75,000');
     expect(refEn.en.form.withheldPh(x)).toBe('For example 14,000');
     expect(refEn.enScript.sub.owing(x.dueDay)).toBe('More tax is owed than was taken off during the year. The balance is due by April 30.');

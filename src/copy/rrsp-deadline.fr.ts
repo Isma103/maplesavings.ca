@@ -41,6 +41,7 @@ export const fr: Copy = {
     filing: (x) => `Date limite pour produire votre déclaration de revenus de ${x.Y} et pour payer tout solde dû.`,
     filingLink: 'Estimez votre remboursement complet',
     selfEmployed: (x) => `Date limite de production si vous ou votre époux ou conjoint de fait êtes travailleur autonome. Tout solde dû doit quand même être payé au plus tard le ${x.filing}.`,
+    allDatesLink: 'Toutes les dates de production',
   },
   faq: (x) => [
     x.moved

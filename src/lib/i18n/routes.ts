@@ -21,6 +21,7 @@ export const PROVINCE_SLUGS_FR: Record<Province, string> = {
 export const GUIDE_SLUGS: Record<string, string> = {
   'fhsa-deadline': 'date-limite-celiapp',
   'rrsp-deadline': 'date-limite-reer',
+  'tax-filing-deadline': 'date-limite-impot',
   'rrsp-tax-refund': 'remboursement-impot-reer',
   'rrsp-tfsa-fhsa-limits': 'plafonds-reer-celi-celiapp',
   'tax-brackets-canada-2025': 'paliers-imposition-canada-2025',

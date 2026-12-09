@@ -27,11 +27,9 @@ const v = refundView(exampleInput(YEAR, EXAMPLE.province, EXAMPLE.pay, EXAMPLE.w
 const ex = { payAmount: EXAMPLE.pay, pay: F.money(EXAMPLE.pay), withheld: F.money(EXAMPLE.withheld), code: EXAMPLE.province, name: provinceName(lang, EXAMPLE.province), year: YEAR };
 const answer = t.answer({ ...ex, amount: F.money(v.amount), kind: v.kind });
 const headline = v.kind === 'tax' ? ts.label.tax(YEAR) : v.kind === 'owing' ? ts.label.owing : ts.label.refund;
-/** When the YEAR return is due for the self-employed and their spouse or common-law partner (CRA); a balance owing is still due on DEADLINES.filing. */
-const DUE_SELF_EMPLOYED = '2027-06-15';
 const x = {
   L, year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON),
-  due: F.longDate(DEADLINES.filing.date), dueSelfEmployed: F.longDate(DUE_SELF_EMPLOYED), dueDay: F.monthDay(DEADLINES.filing.date),
+  due: F.longDate(DEADLINES.filing.date), dueSelfEmployed: F.longDate(DEADLINES.selfEmployed.date), dueDay: F.monthDay(DEADLINES.filing.date),
   examplePay: F.digits(EXAMPLE.pay), exampleWithheld: F.digits(EXAMPLE.withheld),
   healthFundMax: F.money(QC_HEALTH_FUND_MAX),
 };

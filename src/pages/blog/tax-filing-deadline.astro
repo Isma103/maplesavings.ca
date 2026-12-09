@@ -1,0 +1,69 @@
+---
+// The tax filing deadline, for the reader who searches "tax deadline 2027" from January to June: every date for
+// DEADLINES.taxYear's return in one table, the self-employed and Quebec rules, the weekend rule, when NETFILE opens,
+// and what filing late costs. Evergreen URL like /blog/rrsp-deadline/; every date, rate and amount comes from
+// src/lib/tax/params.ts (sources and check dates there and in docs/TAX-SOURCES.md, "Read 2026-12-09") through
+// src/lib/deadlines.ts. The short answer has a version for each stretch of the year, so it never asks for something
+// by a day that has passed (DECISIONS, "Wording tied to a date").
+// Also /fr/guides/date-limite-impot/ (src/pages/fr/guides/date-limite-impot.astro renders this file): the language
+// comes from the URL, the words from src/copy/tax-filing-deadline.*.ts.
+import Article from '../../layouts/Article.astro';
+import GuideSources from '../../components/GuideSources.astro';
+import { filingDeadlineView } from '../../lib/deadlines';
+import { pick } from '../../lib/dated';
+import { langOf, link } from '../../lib/chrome';
+
+const lang = langOf(Astro.url.pathname);
+// Every date and figure, written out, and the dated versions of the short answer and chip (src/lib/deadlines.ts)
+const { t, x, shortAnswer, netfileUntil, chip, rows } = filingDeadlineView(lang);
+const sa = pick(shortAnswer);
+const nf = pick(netfileUntil);
+const b = t.body;
+---
+<Article
+  title={t.title(x)}
+  published="2026-12-09"
+  description={t.description(x)}
+  h1={t.h1(x)}
+  path="/blog/tax-filing-deadline/"
+  eyebrow={t.eyebrow}
+  faq={t.faq(x)}
+  when={chip}
+  callout={{ ...t.callout(x), href: link(lang, '/tax-refund/') }}
+>
+  <blockquote data-short-answer><strong>{t.shortAnswer.label}</strong> <span data-dated={JSON.stringify(shortAnswer)}>{sa?.text}</span><span data-dated-group hidden={!nf}><span data-dated={JSON.stringify(netfileUntil)}></span> <Fragment set:html={t.shortAnswer.netfile(x)} /></span></blockquote>
+
+  <h2 id="dates">{b.datesH(x)}</h2>
+  <p>{b.datesIntro(x)}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dates" data-dates-table>
+    <table aria-labelledby="dates">
+      <thead><tr><th scope="col">{b.dateCol}</th><th scope="col">{b.whatCol}</th></tr></thead>
+      <tbody>{rows.map((r) => <tr><td><time datetime={r.datetime}>{r.label}</time></td><td>{r.what}{r.link && <> <a href={r.link.href}>{r.link.label}</a></>}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2 id="self-employed">{b.businessH}</h2>
+  <p>{b.business(x)}</p>
+  <p set:html={b.businessTool(x)} />
+
+  <h2 id="quebec">{b.quebecH}</h2>
+  <p>{b.quebec(x)}</p>
+
+  <h2 id="weekend">{b.weekendH}</h2>
+  <p>{b.weekend(x)}</p>
+
+  <h2 id="netfile">{b.netfileH}</h2>
+  <p set:html={b.netfile(x)} />
+
+  <h2 id="late">{b.lateH}</h2>
+  <p>{b.late(x)}</p>
+  <p>{b.interest(x)}</p>
+  <h3>{b.exampleH}</h3>
+  <p data-late-example>{b.example(x)}</p>
+  <p>{b.refund(x)}</p>
+
+  <h2 id="how-we-know">{b.howH}</h2>
+  <p>{b.how(x)}</p>
+  <p set:html={b.more(x)} />
+  <GuideSources ids={['dueDates', 'deadlines2027', 'ita150', 'rrspDates', 'rqDeadline', 'instalments', 'instalmentsWho', 'netfile', 'lateFiling', 'ita162', 'prescribed']} />
+</Article>

@@ -31,6 +31,7 @@ export const fr: Copy = {
     guidesTitle: 'Guides',
     guides: (year) => [
       { to: '/blog/rrsp-deadline/', label: 'Date limite du REER' },
+      { to: '/blog/tax-filing-deadline/', label: 'Date limite d’impôt' },
       { to: '/blog/rrsp-tax-refund/', label: 'Retour d’impôt REER' },
       { to: '/blog/fhsa-deadline/', label: 'Date limite du CELIAPP' },
       { to: '/blog/rrsp-vs-fhsa/', label: 'REER ou CELIAPP en premier' },

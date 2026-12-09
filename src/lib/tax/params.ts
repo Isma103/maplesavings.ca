@@ -114,8 +114,47 @@ export const DEADLINES = {
   taxYear: 2026,
   fhsa: { date: '2026-12-31', label: 'December 31, 2026' },
   rrsp: { date: '2027-03-01', label: 'March 1, 2027' },
+  /** Everyone's return, and everyone's balance owing (the self-employed included). Income Tax Act s. 150(1)(d)(i);
+   *  payment: the CRA, "2027 Tax deadlines for Canadian businesses and self-employed individuals" (page 2026-10-16,
+   *  read 2026-12-09: "Payment deadline for balances owing: April 30, 2027"). */
   filing: { date: '2027-04-30', label: 'April 30, 2027' },
+  /** The return of someone who, or whose spouse or common-law partner, carried on a business in the tax year
+   *  (unless it was mainly tax-shelter investments). Income Tax Act s. 150(1)(d)(ii); the CRA's 2027 deadlines page
+   *  above ("Income tax and benefit return filing deadline: June 15, 2027"). The balance is still due `filing`. */
+  selfEmployed: { date: '2027-06-15', label: 'June 15, 2027' },
 } as const;
+
+/** Quarterly instalments, for anyone the CRA asks to pay them: due on these days (month-day) of each year, moved
+ *  to the next business day when one falls on a weekend or holiday. Required when net tax owing is more than
+ *  `threshold` ($1,800 for a Quebec resident) this year and in either of the two years before. CRA, "Payment due
+ *  dates – Required tax instalments for individuals" and "Who has to pay" (pages 2026-01-20); for 2027 the CRA's
+ *  2027 deadlines page lists "March 15, June 15, September 15, and December 15, 2027" (read 2026-12-09). */
+export const INSTALMENTS = { days: ['03-15', '06-15', '09-15', '12-15'], threshold: 3000, quebecThreshold: 1800 } as const;
+
+/** Late-filing penalty on an individual's return: `rate` of the balance owing plus `perMonth` of it for each
+ *  complete month late, up to `months`; `repeat` when a penalty was charged in any of the three years before and the
+ *  CRA had sent a demand to file. Income Tax Act s. 162(1) and (2) (current to 2026-11-12); CRA, "Interest and
+ *  penalties on late taxes" (page 2026-01-20), both read 2026-12-09. Interest is extra (PRESCRIBED_RATE). */
+export const LATE_FILING = { rate: 0.05, perMonth: 0.01, months: 12, repeat: { rate: 0.1, perMonth: 0.02, months: 20 } } as const;
+
+/** The CRA's interest rate on overdue taxes for the latest quarter it has published: compounded daily from the day
+ *  after the due date, and it can change every three months. CRA, "Interest rates for the first calendar quarter"
+ *  (2027-q1.html, page 2026-11-27, read 2026-12-09). The rate for a 2026 balance owing from May 1, 2027 (the second
+ *  quarter) is not published yet, so pages quote this one as the latest, never as the rate that will apply. */
+export const PRESCRIBED_RATE = { overdue: 0.07, from: '2027-01-01', to: '2027-03-31' } as const;
+
+/** The CRA's page "Due dates and payment dates – Personal income tax" (important-dates-individuals.html): the tax
+ *  year whose dates it shows, and the day we last read it. On 2026-12-09 it still showed 2025 returns (page dated
+ *  2026-09-17), so the filing-deadline guide says its 2026 dates rest on the Income Tax Act's rule. Move both when
+ *  the CRA updates the page. */
+export const DUE_DATES_PAGE = { showsYear: 2025, checked: '2026-12-09' } as const;
+
+/** NETFILE (IMPÔTNET in French), the CRA's service that takes returns from certified software. `opens` is the day it
+ *  opens for DEADLINES.taxYear's returns, or null while the CRA has not announced it; `checked` is the day its page
+ *  was last read; `opened` is the day it opened for the year before's returns. CRA, "Tax software for filing personal
+ *  taxes" (page 2026-02-23, read 2026-12-09: open from Monday, February 23, 2026 to January 29, 2027 for 2018 to 2025
+ *  returns, nothing yet for 2026). Set `opens` when the CRA announces it, and move `checked`. */
+export const NETFILE: { opens: string | null; checked: string; opened: string } = { opens: null, checked: '2026-12-09', opened: '2026-02-23' };
 
 /** The day the rates every calculator uses were last checked against the CRA and Revenu Québec (TAX-SOURCES.md).
  *  Shown under each tax result. Move it whenever the rates are checked again, e.g. in the January tax-year update. */

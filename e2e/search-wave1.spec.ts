@@ -39,11 +39,11 @@ test.describe('the footer: a Guides column', () => {
     ['/', 'Guides', '/blog/rrsp-deadline/'],
     ['/fr/', 'Guides', '/fr/guides/date-limite-reer/'],
   ] as const) {
-    test(`${path}: the seven guides, in the page’s language, and the footer still fits a phone @webkit`, async ({ page }) => {
+    test(`${path}: the eight guides, in the page’s language, and the footer still fits a phone @webkit`, async ({ page }) => {
       await page.goto(path);
       const col = page.locator('footer').getByRole('navigation', { name, exact: true });
       const links = col.getByRole('link');
-      await expect(links).toHaveCount(7);
+      await expect(links).toHaveCount(8);
       await expect(links.first()).toHaveAttribute('href', deadline);
       for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))) {
         if (path === '/fr/') expect(href).toMatch(/^\/fr\/guides\//);

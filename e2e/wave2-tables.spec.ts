@@ -110,3 +110,75 @@ test('every province page answers take-home pay on $60,000 and links to the take
     expect(norm(await item.locator('summary').textContent())).toContain(q);
   }
 });
+
+// Item 12, the filing-deadline guide pair (/blog/tax-filing-deadline/, /fr/guides/date-limite-impot/): the short answer
+// names every date in its first 100 words, the dates table gives each date as a <time> a machine can read and fits a
+// phone (or says it slides), and the dated wording moves on with the calendar. Figures: tests/filing-deadline.test.ts.
+const words = (s: string) => norm(s).split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w));
+for (const [path, needs, later, chipLater] of [
+  ['/blog/tax-filing-deadline/', ['April 30, 2027', 'June 15, 2027', 'March 1, 2027', 'December 31, 2026', 'TP-1', 'September 15', 'weekend', 'NETFILE', 'not announced yet'], 'was due Friday, April 30, 2027', 'Business owners: due June 15'],
+  ['/fr/guides/date-limite-impot/', ['30 avril 2027', '15 juin 2027', '1er mars 2027', '31 décembre 2026', 'TP-1', '15 septembre', 'fin de semaine', 'IMPÔTNET', 'pas encore annoncée'], 'était due le vendredi 30 avril 2027', 'Entreprises : dues le 15 juin'],
+] as const) {
+  test(`${path}: the short answer names every date in its first 100 words, and the dates table fits a phone @webkit`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-09T10:00:00'));
+    for (const width of [390, 320, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      const first100 = words((await page.locator('article .prose').first().innerText())).slice(0, 100).join(' ');
+      for (const n of needs) expect(first100, `${path} ${width}px: ${n}`).toContain(n);
+      // The NETFILE sentence links the CRA's page
+      await expect(page.locator('[data-short-answer] a[href^="https://www.canada.ca/"]')).toHaveCount(1);
+      const box = page.locator('[data-dates-table]');
+      expect(await box.getAttribute('aria-labelledby')).toBe('dates');
+      const times = box.locator('tbody time[datetime]');
+      await expect(times).toHaveCount(9);
+      for (const d of await times.evaluateAll((els) => els.map((e) => e.getAttribute('datetime') ?? ''))) expect(d).toMatch(/^\d{4}-\d{2}(-\d{2})?$/);
+      const over = await box.evaluate((el) => el.scrollWidth - el.clientWidth > 1);
+      const hint = box.locator('xpath=preceding-sibling::*[1][contains(@class, "table-hint")]');
+      if (over) await expect(hint).toBeVisible();
+      else if (await hint.count()) await expect(hint).toBeHidden();
+      await noPageScroll(page, `${path} ${width}px`);
+    }
+  });
+
+  test(`${path}: the wording moves on after April 30, and drops the year after 2027`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-05-01T10:00:00'));
+    await page.goto(path);
+    expect(norm(await page.locator('[data-short-answer]').textContent())).toContain(later);
+    expect(norm(await page.locator('p.chip').first().textContent())).toContain(chipLater);
+    await page.clock.setFixedTime(new Date('2028-01-02T10:00:00'));
+    await page.goto(path);
+    const text = norm(await page.locator('[data-short-answer]').innerText());
+    expect(text).not.toMatch(/20\d\d/);
+    await expect(page.locator('[data-short-answer] a')).toBeHidden();
+  });
+}
+
+test('the RRSP deadline guide and the refund estimator link the filing-deadline guide, in their language', async ({ page }) => {
+  for (const [path, href] of [
+    ['/blog/rrsp-deadline/', '/blog/tax-filing-deadline/'], ['/fr/guides/date-limite-reer/', '/fr/guides/date-limite-impot/'],
+    ['/tax-refund/', '/blog/tax-filing-deadline/'], ['/fr/remboursement-impot/', '/fr/guides/date-limite-impot/'],
+    ['/blog/', '/blog/tax-filing-deadline/'], ['/fr/guides/', '/fr/guides/date-limite-impot/'],
+  ] as const) {
+    await page.goto(path);
+    expect(await page.locator(`main a[href="${href}"]`).count(), path).toBeGreaterThan(0);
+  }
+  await page.goto('/blog/rrsp-deadline/');
+  await expect(page.locator('.table-wrap tbody tr').last().locator(`a[href="/blog/tax-filing-deadline/"]`)).toHaveCount(1);
+});
+
+test('the filing-deadline pair is in the sitemap with its alternates, and each page names the other', async ({ page, request }) => {
+  const xml = await (await request.get('/sitemap.xml')).text();
+  const en = 'https://maplesavings.ca/blog/tax-filing-deadline/';
+  const fr = 'https://maplesavings.ca/fr/guides/date-limite-impot/';
+  for (const loc of [en, fr]) {
+    const entry = xml.split('<url>').find((u) => u.startsWith(`<loc>${loc}</loc>`)) ?? '';
+    expect(entry, loc).toContain(`hreflang="en-CA" href="${en}"`);
+    expect(entry, loc).toContain(`hreflang="fr-CA" href="${fr}"`);
+    expect(entry, loc).toContain(`hreflang="x-default" href="${en}"`);
+  }
+  for (const [path, other, lang] of [['/blog/tax-filing-deadline/', fr, 'fr-CA'], ['/fr/guides/date-limite-impot/', en, 'en-CA']] as const) {
+    await page.goto(path);
+    await expect(page.locator(`head link[rel="alternate"][hreflang="${lang}"]`)).toHaveAttribute('href', other);
+  }
+});

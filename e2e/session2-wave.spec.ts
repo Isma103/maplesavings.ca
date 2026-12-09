@@ -265,8 +265,8 @@ test.describe('guides', () => {
   }
 
   test('every guide, in both languages, lists linked sources and links the methodology', async ({ page }) => {
-    const guides = ['/blog/rrsp-vs-fhsa/', '/blog/marginal-tax-rate-explained/', '/blog/how-to-reduce-taxes-canada/', '/blog/fhsa-deadline/', '/blog/rrsp-deadline/', '/blog/rrsp-tax-refund/', '/blog/rrsp-tfsa-fhsa-limits/',
-      '/fr/guides/reer-ou-celiapp/', '/fr/guides/taux-marginal-imposition/', '/fr/guides/reduire-ses-impots-canada/', '/fr/guides/date-limite-celiapp/', '/fr/guides/date-limite-reer/', '/fr/guides/remboursement-impot-reer/', '/fr/guides/plafonds-reer-celi-celiapp/'];
+    const guides = ['/blog/rrsp-vs-fhsa/', '/blog/marginal-tax-rate-explained/', '/blog/how-to-reduce-taxes-canada/', '/blog/fhsa-deadline/', '/blog/rrsp-deadline/', '/blog/rrsp-tax-refund/', '/blog/rrsp-tfsa-fhsa-limits/', '/blog/tax-filing-deadline/',
+      '/fr/guides/reer-ou-celiapp/', '/fr/guides/taux-marginal-imposition/', '/fr/guides/reduire-ses-impots-canada/', '/fr/guides/date-limite-celiapp/', '/fr/guides/date-limite-reer/', '/fr/guides/remboursement-impot-reer/', '/fr/guides/plafonds-reer-celi-celiapp/', '/fr/guides/date-limite-impot/'];
     for (const g of guides) {
       const res = await page.goto(g);
       expect(res?.status(), g).toBe(200);
