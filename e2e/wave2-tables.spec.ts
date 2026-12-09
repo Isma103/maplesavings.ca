@@ -45,8 +45,25 @@ for (const [path, caption, group, explain] of [
   });
 }
 
+// The deadline sentence above the RRSP table is dated: shown through the RRSP deadline, hidden the day after, so it
+// never outlives March 1 on a page that is only rebuilt when it changes (wave-2 code review F5)
+test('the province RRSP table’s deadline sentence goes once the RRSP deadline has passed', async ({ page }) => {
+  for (const [path, words] of [['/ontario/', 'deposits made by March 1, 2027 count'], ['/fr/colombie-britannique/', 'les cotisations versées au plus tard le 1er mars 2027 comptent']] as const) {
+    await page.clock.setFixedTime(new Date('2027-03-01T10:00:00'));
+    await page.goto(path);
+    const line = page.locator('[data-rrsp-deadline]');
+    await expect(line).toBeVisible();
+    expect(norm(await line.textContent())).toContain(words);
+    await page.clock.setFixedTime(new Date('2027-03-02T10:00:00'));
+    await page.goto(path);
+    await expect(line).toBeHidden();
+    // The rest of the paragraph stays: what the table shows, and that these are savings, not refunds
+    await expect(page.locator('.rrsp-sec h2 + p')).toContainText(path.startsWith('/fr/') ? 'pas des montants de remboursement' : 'not refund amounts');
+  }
+});
+
 test('the province pages say what they are as a web application, in their language', async ({ page }) => {
-  for (const [path, url, lang] of [['/yukon/', 'https://maplesavings.ca/yukon/', 'en-CA'], ['/fr/yukon/', 'https://maplesavings.ca/fr/yukon/', 'fr-CA']] as const) {
+  for (const [path, url, lang] of [['/yukon/', 'https://maplesavings.ca/yukon/', 'en-CA'], ['/fr/yukon/', 'https://maplesavings.ca/fr/yukon/', 'fr-CA'], ['/fr/colombie-britannique/', 'https://maplesavings.ca/fr/colombie-britannique/', 'fr-CA']] as const) {
     await page.goto(path);
     const nodes = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent!)).flat());
     const app = nodes.find((n: { '@type'?: string }) => n['@type'] === 'WebApplication');
@@ -101,8 +118,8 @@ for (const [path, first, lineCols] of [['/take-home-pay/', 'Ontario', 6], ['/fr/
 
 test('every province page answers take-home pay on $60,000 and links to the take-home calculator in its language', async ({ page }) => {
   for (const [path, href, q] of [
-    ['/alberta/', '/take-home-pay/', 'What is the take-home pay on a $60,000 salary in Alberta?'],
-    ['/fr/quebec/', '/fr/salaire-net/', 'Quel est le salaire net pour un salaire de 60 000 $ au Québec ?'],
+    ['/alberta/', '/take-home-pay/', 'How much is $60,000 a year after tax in Alberta?'],
+    ['/fr/quebec/', '/fr/salaire-net/', 'Quel est le salaire net pour 60 000 $ par année au Québec ?'],
   ] as const) {
     await page.goto(path);
     const item = page.locator('details.faq-item').filter({ has: page.locator(`a[href="${href}"]`) });
@@ -116,8 +133,8 @@ test('every province page answers take-home pay on $60,000 and links to the take
 // phone (or says it slides), and the dated wording moves on with the calendar. Figures: tests/filing-deadline.test.ts.
 const words = (s: string) => norm(s).split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w));
 for (const [path, needs, later, chipLater] of [
-  ['/blog/tax-filing-deadline/', ['April 30, 2027', 'June 15, 2027', 'March 1, 2027', 'December 31, 2026', 'TP-1', 'September 15', 'weekend', 'NETFILE', 'not announced yet'], 'was due Friday, April 30, 2027', 'Business owners: due June 15'],
-  ['/fr/guides/date-limite-impot/', ['30 avril 2027', '15 juin 2027', '1er mars 2027', '31 décembre 2026', 'TP-1', '15 septembre', 'fin de semaine', 'IMPÔTNET', 'pas encore annoncée'], 'était due le vendredi 30 avril 2027', 'Entreprises : dues le 15 juin'],
+  ['/blog/tax-filing-deadline/', ['April 30, 2027', 'June 15, 2027', 'March 1, 2027', 'December 31, 2026', 'TP-1', 'September 15', 'weekend', 'NETFILE', 'not announced as of December 9, 2026'], 'was due Friday, April 30, 2027', 'Self-employed: due June 15'],
+  ['/fr/guides/date-limite-impot/', ['30 avril 2027', '15 juin 2027', '1er mars 2027', '31 décembre 2026', 'TP-1', '15 septembre', 'fin de semaine', 'IMPÔTNET', 'pas encore annoncée le 9 décembre 2026'], 'était due le vendredi 30 avril 2027', 'Travailleurs autonomes : le 15 juin'],
 ] as const) {
   test(`${path}: the short answer names every date in its first 100 words, and the dates table fits a phone @webkit`, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-09T10:00:00'));
@@ -129,7 +146,9 @@ for (const [path, needs, later, chipLater] of [
       // The NETFILE sentence links the CRA's page
       await expect(page.locator('[data-short-answer] a[href^="https://www.canada.ca/"]')).toHaveCount(1);
       const box = page.locator('[data-dates-table]');
-      expect(await box.getAttribute('aria-labelledby')).toBe('dates');
+      // Named by its caption, which says the tax year, like the wave's other tables (SEO review SEO-W2-04)
+      expect(await box.getAttribute('aria-labelledby')).toBe('dates-cap');
+      expect(norm(await box.locator('caption').textContent())).toMatch(path.startsWith('/fr/') ? /^Dates limites fiscales de l’année d’imposition 2026$/ : /^Tax deadlines for the 2026 tax year$/);
       const times = box.locator('tbody time[datetime]');
       await expect(times).toHaveCount(9);
       for (const d of await times.evaluateAll((els) => els.map((e) => e.getAttribute('datetime') ?? ''))) expect(d).toMatch(/^\d{4}-\d{2}(-\d{2})?$/);

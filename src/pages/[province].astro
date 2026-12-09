@@ -71,7 +71,7 @@ const lede = '\n    ' + v.lede + ' ';
   <section class="section-tight rrsp-sec">
     <div class="wrap wrap-narrow stack">
       <h2 id="rrsp-saves">{v.rrsp.h}</h2>
-      <p>{v.rrsp.intro}</p>
+      <p><span data-dated={JSON.stringify(v.rrsp.deadline)} data-rrsp-deadline hidden={!v.rrsp.deadlineNow}>{v.rrsp.deadlineNow}</span> {v.rrsp.intro}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="rrsp-cap" data-rrsp-table>
         <table class="table-compact rrsp-table">
           <caption id="rrsp-cap" class="visually-hidden">{v.rrsp.caption}</caption>

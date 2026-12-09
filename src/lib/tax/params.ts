@@ -106,11 +106,9 @@ export const QC_HEALTH_FUND_MAX = 1000;
  *  imports, so the browser calculators can share it without loading the planner (src/lib/plan.ts re-exports it). */
 export const RRSP_FIRST_RATE = 0.25;
 
-/** Contribution deadlines that matter for the 2026 tax year */
-export const DEADLINES = {
-  /** The tax year these deadlines belong to. It moves only when the CRA publishes the next year's RRSP
-   *  deadline, not with CURRENT_YEAR: from January 1 to the RRSP deadline (day 60) the RRSP pages still
-   *  speak about this year (audit 2026-12-08, F1). Every date below must belong to it (tests/engine-session2). */
+/** The deadlines of the 2026 tax year: the deposits that count on its return, and the return itself. */
+const TAX_YEAR_2026_DATES = {
+  /** The tax year these deadlines belong to. Every date below must belong to it (tests/engine-session2). */
   taxYear: 2026,
   fhsa: { date: '2026-12-31', label: 'December 31, 2026' },
   rrsp: { date: '2027-03-01', label: 'March 1, 2027' },
@@ -123,6 +121,18 @@ export const DEADLINES = {
    *  above ("Income tax and benefit return filing deadline: June 15, 2027"). The balance is still due `filing`. */
   selfEmployed: { date: '2027-06-15', label: 'June 15, 2027' },
 } as const;
+
+/** The deposit season: the tax year whose RRSP and FHSA deposits the pages talk about. It moves only when the CRA
+ *  publishes the next year's RRSP deadline, not with CURRENT_YEAR: from January 1 to the RRSP deadline (day 60) the
+ *  RRSP pages still speak about this year (audit 2026-12-08, F1). When it moves (about March 2), add the next year's
+ *  dates beside TAX_YEAR_2026_DATES and point DEADLINES at them; FILING stays. */
+export const DEADLINES = TAX_YEAR_2026_DATES;
+
+/** The filing season: the tax year whose returns are being filed, for the filing-deadline guide and the refund
+ *  estimator. It moves only after that year's self-employed deadline has passed (June 16), so those pages keep
+ *  speaking about the return being filed while DEADLINES has moved on to the next year's deposits (wave-2 SEO review,
+ *  SEO-W2-05). Until then it is the same object as DEADLINES (tests/filing-deadline.test.ts). */
+export const FILING = TAX_YEAR_2026_DATES;
 
 /** Quarterly instalments, for anyone the CRA asks to pay them: due on these days (month-day) of each year, moved
  *  to the next business day when one falls on a weekend or holiday. Required when net tax owing is more than
@@ -140,8 +150,9 @@ export const LATE_FILING = { rate: 0.05, perMonth: 0.01, months: 12, repeat: { r
 /** The CRA's interest rate on overdue taxes for the latest quarter it has published: compounded daily from the day
  *  after the due date, and it can change every three months. CRA, "Interest rates for the first calendar quarter"
  *  (2027-q1.html, page 2026-11-27, read 2026-12-09). The rate for a 2026 balance owing from May 1, 2027 (the second
- *  quarter) is not published yet, so pages quote this one as the latest, never as the rate that will apply. */
-export const PRESCRIBED_RATE = { overdue: 0.07, from: '2027-01-01', to: '2027-03-31' } as const;
+ *  quarter) was not published on `checked`, so pages quote this one as the latest published that day, never as the
+ *  rate that will apply. Move `checked` (and the rate) when the CRA's next quarter is read. */
+export const PRESCRIBED_RATE = { overdue: 0.07, from: '2027-01-01', to: '2027-03-31', checked: '2026-12-09' } as const;
 
 /** The CRA's page "Due dates and payment dates – Personal income tax" (important-dates-individuals.html): the tax
  *  year whose dates it shows, and the day we last read it. On 2026-12-09 it still showed 2025 returns (page dated
@@ -150,7 +161,7 @@ export const PRESCRIBED_RATE = { overdue: 0.07, from: '2027-01-01', to: '2027-03
 export const DUE_DATES_PAGE = { showsYear: 2025, checked: '2026-12-09' } as const;
 
 /** NETFILE (IMPÔTNET in French), the CRA's service that takes returns from certified software. `opens` is the day it
- *  opens for DEADLINES.taxYear's returns, or null while the CRA has not announced it; `checked` is the day its page
+ *  opens for FILING.taxYear's returns, or null while the CRA has not announced it; `checked` is the day its page
  *  was last read; `opened` is the day it opened for the year before's returns. CRA, "Tax software for filing personal
  *  taxes" (page 2026-02-23, read 2026-12-09: open from Monday, February 23, 2026 to January 29, 2027 for 2018 to 2025
  *  returns, nothing yet for 2026). Set `opens` when the CRA announces it, and move `checked`. */

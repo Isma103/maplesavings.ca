@@ -35,14 +35,15 @@ const b = t.body;
 
   <h2 id="dates">{b.datesH(x)}</h2>
   <p>{b.datesIntro(x)}</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dates" data-dates-table>
-    <table aria-labelledby="dates">
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dates-cap" data-dates-table>
+    <table>
+      <caption id="dates-cap" class="visually-hidden">{b.caption(x)}</caption>
       <thead><tr><th scope="col">{b.dateCol}</th><th scope="col">{b.whatCol}</th></tr></thead>
       <tbody>{rows.map((r) => <tr><td><time datetime={r.datetime}>{r.label}</time></td><td>{r.what}{r.link && <> <a href={r.link.href}>{r.link.label}</a></>}</td></tr>)}</tbody>
     </table>
   </div>
 
-  <h2 id="self-employed">{b.businessH}</h2>
+  <h2 id="self-employed">{b.businessH(x)}</h2>
   <p>{b.business(x)}</p>
   <p set:html={b.businessTool(x)} />
 
@@ -65,5 +66,5 @@ const b = t.body;
   <h2 id="how-we-know">{b.howH}</h2>
   <p>{b.how(x)}</p>
   <p set:html={b.more(x)} />
-  <GuideSources ids={['dueDates', 'deadlines2027', 'ita150', 'rrspDates', 'rqDeadline', 'instalments', 'instalmentsWho', 'netfile', 'lateFiling', 'ita162', 'prescribed']} />
+  <GuideSources ids={['dueDates', 'deadlines2027', 'infoReturns', 'ita150', 'rrspDates', 'rqDeadline', 'instalments', 'instalmentsWho', 'netfile', 'lateFiling', 'ita162', 'prescribed']} />
 </Article>

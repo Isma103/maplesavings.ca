@@ -89,7 +89,8 @@ export const en = {
   common: {
     h: (year: number) => `Take-home pay on common salaries in ${year}`,
     intro: 'Each figure is the salary less federal and provincial income tax, CPP or QPP contributions and EI premiums, and in Quebec QPIP premiums, for one employee with no other income or deductions. Under it is the pay every two weeks: the year’s take-home divided by 26. These are estimates. Your pay cheques also depend on how your employer withholds tax, and on benefits, pension plans and union dues.',
-    caption: (year: number, names: string[]) => `Take-home pay in ${year} on common salaries, a year and every two weeks, in ${list(names)}`,
+    /** `places`: the table's provinces, in its order, with their names in the page's language. */
+    caption: (year: number, places: { code: Province; name: string }[]) => `Take-home pay in ${year} on common salaries, a year and every two weeks, in ${list(places.map((p) => p.name))}`,
     salary: 'Salary',
     /** A column heading shown short on every screen (the full name is read out instead, and is in the caption). */
     short: { BC: 'B.C.' } as Partial<Record<Province, string>>,
@@ -126,7 +127,7 @@ export const en = {
     { q: `What are the ${x.year} CPP and EI maximums?`, a: `<p>CPP: ${x.p.cppRate} of earnings between ${x.p.exemption} and ${x.p.ympe}, a maximum of ${x.p.cppMax}, plus CPP2 of ${x.p.cpp2Rate} between ${x.p.ympe} and ${x.p.yampe} (up to ${x.p.cpp2Max}). EI: ${x.p.eiRate} up to ${x.p.eiInsurable} of insurable earnings, a maximum of ${x.p.eiMax}. In Quebec, QPP is ${x.p.qppRate} (up to ${x.p.qppMax}), EI is ${x.p.eiQcRate} and QPIP is ${x.p.qpipRate} up to ${x.p.qpipInsurable}.</p>` },
     { q: 'Why is my pay cheque different from this estimate?', a: '<p>Payroll withholding is set per pay period and doesn’t know about deductions or credits you claim at tax time. Benefits, pension contributions, union dues and bonuses also change it. The annual figure here is closer to what you actually owe for the year.</p>' },
     { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. If you have the room, it lowers your income tax for the year, which usually shows up when you file, as a bigger refund or a smaller balance owing.</p>' },
-    ...x.at.map((a) => ({ q: `How much is ${a.salary} a year after tax?`, a: `<p>In ${x.year}, ${aOrAn(a.amount)} ${a.salary} salary takes home about ${perProvince(a)}, for one employee with no other income. Use the calculator above for any other province or salary.</p>` })),
+    ...x.at.map((a) => ({ q: `How much is ${a.salary} a year after tax?`, a: `<p>In ${x.year}, take-home pay on ${aOrAn(a.amount)} ${a.salary} salary is about ${perProvince(a)}, for one employee with no other income. Use the calculator above for any other province or salary.</p>` })),
   ],
   /** Where to go next, beside the questions. Keys are English paths. */
   more: [

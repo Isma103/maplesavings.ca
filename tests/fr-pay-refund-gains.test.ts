@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { link } from '../src/lib/i18n';
 import { formatter, parseMoney, type Formatter } from '../src/lib/i18n/format';
 import { PROVINCES, PROVINCE_NAMES, calculateTax, type Province } from '../src/lib/tax/engine';
-import { PARAMS, DEADLINES, RATES_CHECKED_ON } from '../src/lib/tax/params';
+import { PARAMS, FILING, RATES_CHECKED_ON } from '../src/lib/tax/params';
 import { estimateRefund } from '../src/lib/tax/refund';
 import { BRACKETS } from '../src/lib/tax/brackets';
 import { lowIncomeLeftOut } from '../src/lib/low-income-note';
@@ -54,7 +54,7 @@ function thpArgs(F: Formatter, lang: 'en' | 'fr'): thpEn.ThpArgs {
 function refArgs(F: Formatter, lang: 'en' | 'fr'): refEn.RefundArgs {
   return {
     L: (to) => link(lang, to), year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON),
-    due: F.longDate(DEADLINES.filing.date), dueSelfEmployed: F.longDate(DEADLINES.selfEmployed.date), dueDay: F.monthDay(DEADLINES.filing.date),
+    due: F.longDate(FILING.filing.date), dueSelfEmployed: F.longDate(FILING.selfEmployed.date), dueDay: F.monthDay(FILING.filing.date),
     examplePay: F.digits(75000), exampleWithheld: F.digits(14000), healthFundMax: F.money(1000),
   };
 }
@@ -84,7 +84,7 @@ const en = formatter('en');
 function thpStrings(thp: thpEn.ThpArgs): string[] {
   const { common: cm, breakdown: b, ...page } = thpFr.fr;
   const out = strings(page, (f, k) => (k === 'title' || k === 'description' || k === 'slipLabel' ? (f as (y: number) => string)(YEAR) : (f as (x: thpEn.ThpArgs) => unknown)(thp)));
-  out.push(cm.h(YEAR), cm.intro, cm.caption(YEAR, TABLE_PROVINCES.fr.map((p) => provinceName('fr', p))), cm.salary, cm.perYear, cm.perTwoWeeks);
+  out.push(cm.h(YEAR), cm.intro, cm.caption(YEAR, TABLE_PROVINCES.fr.map((p) => ({ code: p, name: provinceName('fr', p) }))), cm.salary, cm.perYear, cm.perTwoWeeks);
   for (const code of PROVINCES) {
     const name = provinceName('fr', code);
     out.push(b.h(code, name), b.intro(code, name, fr.pct(P.federal.quebecAbatement, 1), fr.money(P.cpp.ympe)), b.caption(YEAR, code, name), ...Object.values(b.th(code, name)));
@@ -113,7 +113,7 @@ function frenchStrings(): string[] {
   out.push(r.announce(r.label.refund, m), r.announce(r.label.tax(YEAR), m), c.announce(m, fr.money(60000)));
   out.push(r.filled, r.rrsp(m, max), r.fhsaCut(2023, fr.money(32000), YEAR), r.fhsaCarry(fr.money(8000), fr.money(16000)), r.added(1), r.added(3));
   out.push(r.label.tax(YEAR), r.label.owing, r.label.refund, r.peek.tax(YEAR), r.peek.owing, r.peek.refund);
-  out.push(r.sub.tax, r.sub.owing(fr.monthDay(DEADLINES.filing.date)), r.sub.refund, r.result.owing, r.result.refund);
+  out.push(r.sub.tax, r.sub.owing(fr.monthDay(FILING.filing.date)), r.sub.refund, r.result.owing, r.result.refund);
   out.push(c.filled, c.loss(3), c.gain(25), c.empty, c.recap(m));
   return out;
 }
@@ -226,7 +226,7 @@ describe('French: the same page, said in French', () => {
     expect(refFr.fr.faq(ref)[1].a).toContain('le 30 avril 2027, ou le 15 juin 2027');
     expect(refFr.fr.form.employmentPh(ref)).toBe(`Par exemple 75${NBSP}000`);
     expect(cgFr.fr.faq(cgArgs(fr, 'fr'))[1].a).toContain('en janvier 2025, puis l’a annulée le 21 mars 2025');
-    expect(refFr.frScript.sub.owing(fr.monthDay(DEADLINES.filing.date))).toContain('le 30 avril.');
+    expect(refFr.frScript.sub.owing(fr.monthDay(FILING.filing.date))).toContain('le 30 avril.');
   });
 
   it('plural and agreement: one addition, several additions', () => {

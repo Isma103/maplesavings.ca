@@ -326,8 +326,10 @@ export const en = {
   /** What an RRSP deposit saves at two salaries (src/lib/provinces.ts, rrspTable; search wave 2, item 8). `r.year` is
    *  the tax year the RRSP deadline belongs to and `r.due` that deadline, written out. */
   rrsp: {
-    h: (x: X) => `What an RRSP deposit saves ${where(x)}`,
-    intro: (x: X, r: { year: number; due: string }) => `For your ${r.year} return, deposits made by ${r.due} count. The table shows the tax an RRSP deposit saves one person with employment income only ${where(x)}, and what the deposit really costs once that saving is counted. These are estimates of tax saved, not refund amounts: your refund also depends on how much tax was taken off your pay. Each row assumes you have the RRSP room for the deposit.`,
+    h: (x: X) => `RRSP tax savings ${where(x)}: what a deposit saves`,
+    /** The deadline sentence, shown until the deadline has passed (a dated text on the page). */
+    deadline: (r: { year: number; due: string }) => `For your ${r.year} return, deposits made by ${r.due} count.`,
+    intro: (x: X) => `The table shows the tax an RRSP deposit saves one person with employment income only ${where(x)}, and what the deposit really costs once that saving is counted. These are estimates of tax saved, not refund amounts: your refund also depends on how much tax was taken off your pay. Each row assumes you have the RRSP room for the deposit.`,
     caption: (x: X, year: number) => `Estimated tax saved by an RRSP deposit ${where(x)}, ${year} tax year`,
     deposit: 'RRSP deposit',
     saved: 'Tax saved',
@@ -339,7 +341,7 @@ export const en = {
     explain: (x: X, e: SlicesWords & { salary: string; amount: number; deposit: string; shift: string | null }) => `How the ${e.deposit} row on ${aOrAn(e.amount)} ${e.salary} salary adds up: the deposit lowers taxable income from ${e.from} (the salary less the deduction for enhanced ${x.quebec ? 'QPP' : 'CPP'} contributions) to ${e.to}${e.shift ? ` (Quebec taxes that income after the ${e.shift} deduction for workers, so each Quebec bracket line falls ${e.shift} higher)` : ''}. Each slice it removes saves the combined federal and ${level(x)} rate that slice was taxed at, from the top down: ${sliceList(e)}.${extraWords(x, e)} That makes ${e.total}, with each part rounded to the dollar so the parts add up.`,
     more: (x: X): Part[] => [
       'Real cost: the deposit minus the tax it saves. ',
-      { href: x.L('/rrsp-calculator/'), text: 'Work out your own deposit' },
+      { href: x.L('/rrsp-calculator/'), text: 'Work out your own deposit in the RRSP calculator' },
       ', or see ',
       { href: x.L('/blog/rrsp-tax-refund/'), text: 'what a deposit saves in every province' },
       '.',
@@ -423,7 +425,7 @@ export const en = {
       { q: `How much does a ${n.money(x.save.amount)} RRSP contribution save ${where(x)}?`, a: `<p>At ${n.money(x.at.income)} of employment income it lowers your ${x.year} tax by about <strong>${n.money(x.save.saved)}</strong>: ${how}.${extraWords(x, s)} Use the calculator above for your own income: the saving depends on which bracket the deduction comes out of.</p>` },
       { q: `What is the top marginal tax rate ${where(x)}?`, a: `<p>The top combined rate for ${x.year} is <strong>${n.pct(x.top)}</strong> on ordinary income such as salary and interest.</p>` },
       { q: `Can I open an FHSA ${where(x)}?`, a: `<p>Yes. The FHSA is a federal account available in every province and territory. If you are a Canadian resident, at least ${x.fhsa.minAge}${x.fhsa.minAge === 19 ? ` (the age of majority ${where(x)})` : ''} when you open it and ${x.fhsa.maxAge} or younger on December 31 of that year, and haven’t lived, this year or in the previous four calendar years, in a home owned by you or your current spouse or common-law partner, you can contribute ${n.money(x.fhsa.annual)} a year, up to ${n.money(x.fhsa.lifetime)}, and deduct it from your income.</p>` },
-      { q: `What is the take-home pay on ${aOrAn(h.amount)} ${h.salary} salary ${where(x)}?`, a: `<p>About <strong>${h.net}</strong> a year in ${x.year}, or ${h.biweekly} every two weeks, for one employee with no other income: the ${h.salary} salary less ${h.tax} of federal and ${level(x)} income tax and ${h.payroll} of ${x.quebec ? 'QPP contributions and EI and QPIP premiums' : 'CPP contributions and EI premiums'}. <a href="${x.L('/take-home-pay/')}">The take-home pay calculator</a> works it out for any salary, a month and per pay.</p>` },
+      { q: `How much is ${h.salary} a year after tax ${where(x)}?`, a: `<p>About <strong>${h.net}</strong> a year in ${x.year}, or ${h.biweekly} every two weeks, for one employee with no other income: the ${h.salary} salary less ${h.tax} of federal and ${level(x)} income tax and ${h.payroll} of ${x.quebec ? 'QPP contributions and EI and QPIP premiums' : 'CPP contributions and EI premiums'}. <a href="${x.L('/take-home-pay/')}">The take-home pay calculator</a> works it out for any salary, a month and per pay.</p>` },
     ];
   },
   faqTitle: (x: X) => `${x.name} tax questions`,

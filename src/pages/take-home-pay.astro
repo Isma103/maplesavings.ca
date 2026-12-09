@@ -140,7 +140,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
       <p>{t.common.intro}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="common-cap" data-common-table>
         <table class="table-compact thp-common">
-          <caption id="common-cap" class="visually-hidden">{t.common.caption(YEAR, tableProvinces.map((p) => provinceName(lang, p)))}</caption>
+          <caption id="common-cap" class="visually-hidden">{t.common.caption(YEAR, tableProvinces.map((p) => ({ code: p, name: provinceName(lang, p) })))}</caption>
           <thead><tr><th scope="col">{t.common.salary}</th>{tableProvinces.map((p) => <th scope="col" class="r">{t.common.short[p] ? <Fragment><span aria-hidden="true">{t.common.short[p]}</span><span class="visually-hidden">{provinceName(lang, p)}</span></Fragment> : provinceName(lang, p)}</th>)}</tr></thead>
           <tbody>{table.map((r) => (
             <tr><td>{F.money(r.salary)}</td>{r.cells.map((c) => (

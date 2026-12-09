@@ -24,7 +24,7 @@ export const fr: Copy = {
     ],
     guides: (x) => [
       { href: '/blog/rrsp-deadline/', title: 'La date limite du REER, expliquée', blurb: `Ce qui doit se faire d’ici le ${x.rrspDue}, pour quelle année d’imposition une cotisation compte, et ce qui arrive si vous ratez la date limite.` },
-      { href: '/blog/tax-filing-deadline/', title: 'La date limite d’impôt', blurb: `Quand votre déclaration de ${x.year} et tout solde dû sont exigibles, les dates des travailleurs autonomes et du Québec, les acomptes provisionnels, et le coût d’un retard.` },
+      { href: '/blog/tax-filing-deadline/', title: 'La date limite d’impôt', blurb: `Quand produire votre déclaration de ${x.year} et payer tout solde dû, les dates des travailleurs autonomes et du Québec, les acomptes provisionnels et le coût d’un retard.` },
       { href: '/blog/fhsa-deadline/', title: 'La date limite du CELIAPP, expliquée', blurb: `Ce qui doit se faire d’ici le ${x.fhsaDue}, pourquoi ouvrir le compte tôt vous donne des droits de participation, et ce qui arrive si vous ratez la date limite.` },
       { href: '/blog/rrsp-tfsa-fhsa-limits/', title: 'Plafonds du REER, du CELI et du CELIAPP', blurb: 'Les plafonds de cette année et de l’an prochain pour les trois comptes, et les dates limites de cette année d’imposition, dans un seul tableau.' },
       { href: '/blog/tax-brackets-canada-2026/', title: brackets(2026), blurb: `Tous les paliers fédéraux de ${2026}, le taux le plus bas et le plus élevé de chaque province, et un lien vers tous ses paliers.` },

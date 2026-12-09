@@ -11,6 +11,7 @@ import { provinceName, provinceLinks } from './site';
 import { chromeCopy } from './chrome';
 import { savings } from './savings-view';
 import { takeHome } from './take-home-view';
+import { pick, type DatedText } from './dated';
 import { en as provinceEn, type Num, type NoteFigures, type Note, type PageArgs, type Part, type Sources, type ExampleLine, type Rank, type SlicesWords, type HomeWords } from '../copy/province.en';
 import { fr as provinceFr } from '../copy/province.fr';
 import { en as bracketsEn, type GuideFigures } from '../copy/brackets.en';
@@ -396,6 +397,7 @@ export function provinceView(lang: Lang, code: Province) {
     total: n.money(s.total),
   });
   const rt = rrspTable(code);
+  const deadlineText: DatedText[] = [{ until: rt.due, text: t.rrsp.deadline({ year: rt.year, due: F.longDate(rt.due) }) }];
   // Take-home pay on the calculator's salary, for the question that leads to the take-home page (search wave 2, item 11)
   const homeWords = (h: ReturnType<typeof takeHome>): HomeWords => ({
     amount: h.salary, salary: n.money(h.salary), net: n.money(h.net), biweekly: n.money(h.biweekly), tax: n.money(h.tax), payroll: n.money(h.payroll),
@@ -421,7 +423,10 @@ export function provinceView(lang: Lang, code: Province) {
     },
     rrsp: {
       h: t.rrsp.h(x),
-      intro: t.rrsp.intro(x, { year: rt.year, due: F.longDate(rt.due) }),
+      // The deadline sentence holds until the RRSP deadline, then the page's script hides it (src/scripts/dated.ts)
+      deadline: deadlineText,
+      deadlineNow: pick(deadlineText)?.text ?? '',
+      intro: t.rrsp.intro(x),
       caption: t.rrsp.caption(x, rt.year),
       th: { deposit: t.rrsp.deposit, saved: t.rrsp.saved, cost: t.rrsp.cost },
       groups: rt.groups.map((g) => ({ label: t.rrsp.group(n.money(g.salary), g.salary), rows: g.rows.map((r) => ({ amount: n.money(r.amount), saved: n.money(r.saved), cost: n.money(r.cost) })) })),

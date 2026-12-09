@@ -6,6 +6,7 @@ import { calculateTax, deductionSavings, PROVINCES, type Province } from '../src
 import { BRACKETS } from '../src/lib/tax/brackets';
 import { DEADLINES, SK_BPA_STEP, type Year } from '../src/lib/tax/params';
 import { provinceView, rrspTable, savingSlices, RRSP_TABLE, num } from '../src/lib/provinces';
+import { pick } from '../src/lib/dated';
 import { appLd } from '../src/lib/schema';
 import { formatter } from '../src/lib/i18n/format';
 import { PROVINCE_SLUGS } from '../src/lib/site';
@@ -47,6 +48,7 @@ describe('the RRSP table on every province page', () => {
     expect(row('QC', 80000, 5000)).toBe(1806);
     expect(row('NU', 60000, 10000)).toBe(1968); // 912 × 27.5% + 2,722 × 21% + 6,366 × 18% = 1,968.30
     expect(row('AB', 80000, 10000)).toBe(3050); // 10,000 × 30.5%
+    expect(row('NS', 80000, 10000)).toBe(3717); // 10,000 × 37.17% (wave-2 tax review)
   });
 
   it('is rendered in both languages with a caption that names the year, and says the figures are not refunds', () => {
@@ -54,7 +56,11 @@ describe('the RRSP table on every province page', () => {
       const v = provinceView(lang, code);
       const n = num(lang);
       expect(v.rrsp.caption).toContain(String(Y));
-      expect(v.rrsp.intro).toContain(formatter(lang).longDate(DEADLINES.rrsp.date));
+      // The deadline sentence is dated: shown until the RRSP deadline, gone the day after (wave-2 code review F5)
+      expect(v.rrsp.deadline).toEqual([{ until: DEADLINES.rrsp.date, text: expect.stringContaining(formatter(lang).longDate(DEADLINES.rrsp.date)) }]);
+      expect(pick(v.rrsp.deadline, new Date(`${DEADLINES.rrsp.date}T12:00:00`))).toBeDefined();
+      expect(pick(v.rrsp.deadline, new Date('2027-03-02T12:00:00'))).toBeUndefined();
+      expect(v.rrsp.intro).not.toContain(formatter(lang).longDate(DEADLINES.rrsp.date));
       expect(v.rrsp.intro).toMatch(lang === 'en' ? /not refund amounts/ : /pas des montants de remboursement/);
       expect(v.rrsp.groups).toHaveLength(RRSP_TABLE.salaries.length);
       const r = rrspTable(code);
@@ -172,5 +178,10 @@ describe('the WebApplication node', () => {
       expect(ld.url).toBe(lang === 'en' ? 'https://maplesavings.ca/nunavut/' : 'https://maplesavings.ca/fr/nunavut/');
       expect(ld.inLanguage).toBe(lang === 'en' ? 'en-CA' : 'fr-CA');
     }
+    // A province whose French address differs from its English one (wave-2 code review F7)
+    const bc = provinceView('fr', 'BC');
+    expect(appLd(bc.h1, `/${PROVINCE_SLUGS.BC}/`, bc.description, 'fr').url).toBe('https://maplesavings.ca/fr/colombie-britannique/');
+    const bcEn = provinceView('en', 'BC');
+    expect(appLd(bcEn.h1, `/${PROVINCE_SLUGS.BC}/`, bcEn.description, 'en').url).toBe('https://maplesavings.ca/bc/');
   });
 });

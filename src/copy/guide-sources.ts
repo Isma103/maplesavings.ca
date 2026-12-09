@@ -18,7 +18,7 @@ export type SourceId =
   | 'limits' | 'tfsaWhat' | 'tfsaContrib' | 'tfsaTax' | 'rates' | 'mbAct' | 'rqRates' | 'rq214' | 'login'
   | 'line21200' | 'line21400' | 'line21900' | 'line32300' | 'tuitionCarry' | 'medical' | 'line34900' | 'line31260'
   | 'line30000' | 'gstCredit' | 'cwb'
-  | 'dueDates' | 'deadlines2027' | 'ita150' | 'rqDeadline' | 'instalments' | 'instalmentsWho' | 'netfile' | 'lateFiling' | 'ita162' | 'prescribed';
+  | 'dueDates' | 'deadlines2027' | 'infoReturns' | 'ita150' | 'rqDeadline' | 'instalments' | 'instalmentsWho' | 'netfile' | 'lateFiling' | 'ita162' | 'prescribed';
 
 /** `read`: the day this page was read, when it is not SOURCES_READ. */
 export interface Source { org: string; label: string; href: string; read?: string }
@@ -79,6 +79,7 @@ const en: Record<SourceId, Source> = {
   cwb: { org: 'CRA', label: 'Canada workers benefit (CWB)', href: `${LINES_EN}/line-45300-canada-workers-benefit-cwb.html` },
   dueDates: { org: 'CRA', label: 'Due dates and payment dates – Personal income tax', href: `${CRA_EN}/tax/individuals/topics/important-dates-individuals.html`, read: R },
   deadlines2027: { org: 'CRA', label: '2027 Tax deadlines for Canadian businesses and self-employed individuals', href: 'https://www.canada.ca/en/services/taxes/resources-for-small-and-medium-businesses/2026-tax-deadlines-canadian-businesses-self-employed-individuals.html', read: R },
+  infoReturns: { org: 'CRA', label: 'When to file information returns (T4 and T4A slips)', href: `${CRA_EN}/tax/businesses/topics/payroll/file-information-returns-slip-summaries/when-to-file.html`, read: R },
   ita150: { org: 'Justice Canada', label: 'Income Tax Act, section 150 (when a return is due)', href: 'https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-150.html', read: R },
   rqDeadline: { org: 'Revenu Québec', label: 'Deadline for Filing Your Income Tax Return', href: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/filing-your-income-tax-return/deadline-for-filing-your-income-tax-return/', read: R },
   instalments: { org: 'CRA', label: 'Payment due dates – Required tax instalments for individuals', href: `${INST_EN}/due-dates.html`, read: R },
@@ -130,6 +131,7 @@ const fr: Record<SourceId, Source> = {
   cwb: { org: 'ARC', label: 'Allocation canadienne pour les travailleurs (ACT)', href: `${LINES_FR}/ligne-45300-allocation-canadienne-travailleurs-act.html` },
   dueDates: { org: 'ARC', label: 'Dates limites et dates de paiement – Impôt sur le revenu des particuliers', href: `${CRA_FR}/impot/particuliers/sujets/dates-importantes-particuliers.html`, read: R },
   deadlines2027: { org: 'ARC', label: 'Dates limites de production des déclarations de revenus de 2027 pour les entreprises canadiennes et les travailleurs indépendants', href: 'https://www.canada.ca/fr/services/impots/ressources-intention-des-petites-et-moyennes-entreprises/dates-limites-production-declarations-revenus-2026-entreprises-canadiennes-travailleurs-independants.html', read: R },
+  infoReturns: { org: 'ARC', label: 'Quand produire une déclaration de renseignements (feuillets T4 et T4A)', href: `${CRA_FR}/impot/entreprises/sujets/retenues-paie/produire-declarations-renseignements-feuillets-sommaires/quand-produire.html`, read: R },
   ita150: { org: 'Justice Canada', label: 'Loi de l’impôt sur le revenu, article 150 (date limite de la déclaration)', href: 'https://laws-lois.justice.gc.ca/fra/lois/I-3.3/section-150.html', read: R },
   rqDeadline: { org: 'Revenu Québec', label: 'Date limite pour transmettre votre déclaration de revenus', href: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/transmettre-votre-declaration-de-revenus/date-limite-pour-transmettre-votre-declaration/', read: R },
   instalments: { org: 'ARC', label: 'Dates limites de paiement – Devoir payer ses impôts par acomptes provisionnels', href: `${INST_FR}/dates-limites.html`, read: R },

@@ -46,6 +46,11 @@ describe('the table of common salaries', () => {
     expect(row.cells.find((c) => c.province === 'ON')!.net).toBe(60303);
     expect(row.cells.find((c) => c.province === 'QC')!.net).toBe(57012);
   });
+
+  it('matches the wave-2 tax review’s Quebec $100,000 line by line (2026-12-09)', () => {
+    // Federal tax after the 16.5% abatement $11,054, Quebec tax $13,140, QPP $4,895, EI $896, QPIP $430: $69,585 left
+    expect(takeHome(YEAR, 'QC', 100000)).toMatchObject({ fed: 11054, prov: 13140, cpp: 4895, ei: 896, qpip: 430, net: 69585 });
+  });
 });
 
 describe('the line-by-line table', () => {
@@ -126,7 +131,8 @@ describe('the take-home question on every province page', () => {
       expect(h.salary - h.tax - h.payroll).toBe(h.net);
       expect(amount(n.money(h.tax)) + amount(n.money(h.payroll)) + amount(n.money(h.net))).toBe(CALC_INCOME);
     }
-    expect(text(provinceView('en', 'ON').faq.at(-1)!.q)).toBe('What is the take-home pay on a $60,000 salary in Ontario?');
+    expect(text(provinceView('en', 'ON').faq.at(-1)!.q)).toBe('How much is $60,000 a year after tax in Ontario?');
+    expect(sp(text(provinceView('fr', 'QC').faq.at(-1)!.q))).toBe('Quel est le salaire net pour 60 000 $ par année au Québec ?');
     expect(text(provinceView('en', 'QC').faq.at(-1)!.a)).toContain('QPP contributions and EI and QPIP premiums');
     expect(text(provinceView('fr', 'QC').faq.at(-1)!.a)).toContain('au RRQ, à l’assurance-emploi et au RQAP');
   });

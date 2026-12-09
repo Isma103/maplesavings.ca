@@ -75,6 +75,36 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - On an iPhone 13 profile (WebKit, 390x664), after the phone bar's "Next step" jump on /rrsp-calculator/: the button sits at 571 to 627px of 664 (production, 5179ab6). With the full terms above the button it sat at 749 to 805, off the screen (local build, the first version of the change).
 - Cookies on production after the owner switched Bot Fight Mode off (dashboard read at about 20:15): `cf_clearance` in Chromium and WebKit at about 20:00; at about 20:50, none in a nine-page Chromium visit, `cf_clearance` in a WebKit iPhone-profile visit; Cloudflare's script found by curl in the home page's HTML only.
 
+## v14.1, 2026-12-09: search season, wave 2 (before: 203a889, production; after: the review-fix commit on top of ca37330, local build, not pushed)
+| Measure | Before | After | Source |
+|---|---|---|---|
+| Pages built / sitemap URLs | 73 / 72 | 75 / 74 (37 French pages, plus the bilingual 404) | check-dist |
+| Unit tests | 611 (41 files) | 650 (44 files; typecheck clean) | `npm run verify` |
+| check-dist | 0 errors, 0 warnings, 73 pages | 0 errors, 0 warnings, 75 pages | `npm run verify` |
+| Browser tests | 690 (664 passed, 26 skipped) | 728 tests: 702 passed, 26 skipped, 0 failed (16.4 min). Three full runs: the first, on the build before the information-returns source was added, 702 passed; the second, on the final build, 701 passed and 1 failed on a local-server ECONNRESET in the tracker screenshot test (`route.fetch`), which passed in the other two; the third, the final state, clean | `npm run build && E2E_PORT=4335 npx playwright test --workers=2` |
+| Review findings (tax, French, SEO, code) | | 2 block-level (SEO, code; both on statements, one also the tax review's only error), every should-fix and the cheap notes applied; 5 not applied with reasons (tax T3, T4, T5; code F9; the SEO review's step to make the RRSP guide read `FILING`) | the four reviews; DECISIONS "search wave 2, the review fixes" |
+| Words on an English province page (main text) | about 1,930 | about 2,300 | wave-2 SEO review, 2026-12-09 |
+| Page weight, HTML | | province pages +1.4 KB (+6%), /take-home-pay/ +2.3 KB (+11%); the new guides 21.0 KB (English) and 22.4 KB (French) | wave-2 SEO review, 2026-12-09 |
+
+**How much of a province page is its own** (wave-2 SEO review, 2026-12-09: the share of the first page's five-word sequences, in its main text, that the other page or pages do not have; "masked" replaces every number and province name first, so it counts wording only). Before is the production HTML (203a889), after the reviewer's build of wave 2 before the review fixes, which changed a few headings and one sentence per page and were not re-measured.
+| Pair or page | Unmasked, before → after | Masked, before → after |
+|---|---|---|
+| Ontario vs B.C. | 20.9% → 22.9% | 7.1% → 7.3% |
+| Ontario vs Alberta | 20.9% → 22.8% | 7.4% → 7.8% |
+| French Quebec vs French Ontario | 33.1% → 34.6% | 21.9% → 21.4% |
+
+| Page vs all 12 others, masked | Before → after |
+|---|---|
+| Ontario | 6.5% → 6.8% |
+| B.C. | 3.0% → 2.5% |
+| Alberta | 3.3% → 2.8% |
+| Quebec | 17.6% → 16.8% |
+| New Brunswick | 0.6% → 0.5% |
+| Saskatchewan | 1.5% → 3.4% |
+| Northwest Territories | 1.6% → 2.7% |
+| Nunavut | 2.7% → 3.5% |
+Reading: the shared RRSP table adds the same wording to every page, so pages without new hand-written notes (B.C., Alberta, New Brunswick) became slightly less their own; Saskatchewan and the territories, which gained sourced notes, became more. Next actions lists one or two sourced facts each for NB, NL, PEI, Alberta and B.C.
+
 ## v14, 2026-12-09: search season, wave 1 (before: ae99837, production; after: the review-fix commit on top of 4366f7c, local build, not pushed)
 | Measure | Before | After | Source |
 |---|---|---|---|
