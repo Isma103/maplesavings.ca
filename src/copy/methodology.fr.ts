@@ -16,12 +16,12 @@ export const fr: Copy = {
   sources: {
     h: 'Sources',
     items: (x: X) => [
-      `<strong>Paliers et taux d’imposition, de ${x.firstYear} à ${x.year} :</strong> page de l’ARC « Taux d’impôt sur le revenu canadien pour les particuliers » et, pour le Québec, Revenu Québec.`,
+      `<strong>Paliers et taux d’imposition, de ${x.firstYear} à ${x.year} :</strong> page de l’ARC « Taux d’imposition et tranches de revenu » et, pour le Québec, Revenu Québec.`,
       `<strong>Montants personnels de base et montants des crédits fédéraux :</strong> formulaires TD1 de l’ARC pour ${x.year} (Déclaration des crédits d’impôt personnels) et tables des retenues sur la paie de l’ARC (T4032).`,
       '<strong>RPC, RPC2 et assurance-emploi :</strong> pages de l’ARC sur les taux de cotisation. <strong>RRQ et RQAP :</strong> tableaux des taux de Revenu Québec.',
-      `<strong>Surtaxe, contribution-santé et réduction d’impôt de l’Ontario :</strong> T4032ON de l’ARC, janvier ${x.year}. <strong>Crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu (CIPFR) :</strong> énoncé économique de l’automne ${x.year} de l’Ontario.`,
+      `<strong>Surtaxe, contribution-santé et réduction d’impôt de l’Ontario :</strong> T4032ON de l’ARC, janvier ${x.year}. <strong>Crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu (CIPFR) :</strong> Perspectives économiques et revue financière de l’Ontario ${x.year}.`,
       `<strong>Réduction d’impôt de la Colombie-Britannique :</strong> T4032BC de l’ARC, janvier ${x.year}. <strong>Déduction pour travailleur (Québec) :</strong> Revenu Québec.`,
-      '<strong>Plafonds du REER et du CELI :</strong> page de l’ARC « Plafonds CD, PD, REER, RPDB, RVAA, CELI, MGA et MSGA ».',
+      '<strong>Plafonds du REER et du CELI :</strong> page de l’ARC « Plafonds des CD, des PD, des REER, des RPDB, des RVDAA, des CELI, MGAP et le MSGAP ».',
     ],
   },
   steps: {

@@ -43,13 +43,13 @@ export const fr: Copy = {
   },
   rrsp: {
     h: 'Comment les cotisations au REER et au CELIAPP utilisent les paliers',
-    p: (x, n) => `Une déduction est retirée du haut de votre revenu, là où votre taux est le plus élevé. En Ontario, une personne qui gagne ${n.money(x.income)} en ${x.year} et qui cotise ${n.money(x.amount)} à un REER économise environ <strong>${n.money(x.saved)}</strong> d’impôt, parce que ces dollars sortent des paliers fédéraux et ontariens les plus élevés qu’elle atteint. <a href="${x.plan}">Faites votre propre calcul</a>.`,
+    p: (x, n) => `Une déduction se soustrait du haut de votre revenu, là où votre taux est le plus élevé. En Ontario, une personne qui gagne ${n.money(x.income)} en ${x.year} et qui cotise ${n.money(x.amount)} à un REER économise environ <strong>${n.money(x.saved)}</strong> d’impôt, parce que ces dollars sortent des paliers fédéraux et ontariens les plus élevés qu’elle atteint. <a href="${x.plan}">Faites votre propre calcul</a>.`,
   },
   next: {
     title: `Pas encore de REER ni de CELIAPP${NBSP}?`,
     button: 'Ouvrir un compte Wealthsimple',
     more: 'Voyez ce qu’une cotisation vous ferait économiser',
-    body: 'La déduction n’existe qu’une fois l’argent versé dans un REER ou un CELIAPP, et elle ne réduit votre impôt que si votre revenu est assez élevé pour que vous payiez de l’impôt et qu’il vous reste des droits de cotisation au REER ou des droits de participation au CELIAPP. Le CELIAPP est réservé aux personnes qui achètent leur première habitation.',
+    body: 'La déduction n’existe qu’une fois l’argent versé dans un REER ou un CELIAPP, et elle ne réduit votre impôt que si votre revenu est assez élevé pour que vous payiez de l’impôt, et si vous avez des droits de cotisation au REER ou des droits de participation au CELIAPP. Le CELIAPP est réservé aux personnes qui achètent leur première habitation.',
   },
   toNext: (year, href) => `<strong>Vous préparez votre déclaration de ${year}${NBSP}?</strong> Consultez les <a href="${href}">paliers d’imposition ${year}</a>.`,
   toPrev: (year, href) => `Vous cherchez l’année précédente${NBSP}? Consultez les <a href="${href}">paliers d’imposition ${year}</a>.`,

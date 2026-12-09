@@ -16,7 +16,7 @@ export const fr: Copy = {
     shortcut: 'Raccourci : Mon dossier de l’ARC indique vos droits de participation exacts au CELIAPP.',
     out: ['Vos droits CELIAPP pour ', ''],
     reached: (lifetime) => `Vous avez atteint le plafond à vie de ${lifetime}.`,
-    detail: (w) => `${w.annual} pour ${w.year}${w.carry ? ` + ${w.carry} reportés` : ''}${w.capped ? ' (limité par votre plafond à vie)' : ''}. Il vous reste ${w.left} sur votre plafond à vie de ${w.lifetime}.`,
+    detail: (w) => `${w.annual} pour ${w.year}${w.carry ? ` + ${w.carry} reportés` : ''}${w.capped ? ' (total limité par votre plafond à vie)' : ''}. Il vous reste ${w.left} sur votre plafond à vie de ${w.lifetime}.`,
     excess: (year, amount, penalty) => ` Vos dépôts de ${year} dépassaient de ${amount} les droits de cette année-là. Nous supposons que cet excédent est encore dans le compte, ce qui réduit vos droits de cette année ; si vous l’avez retiré, vos droits sont plus élevés. Une cotisation excédentaire est imposée à ${penalty} par mois jusqu’à ce qu’elle soit corrigée : vérifiez Mon dossier de l’ARC.`,
   },
   rrsp: {
@@ -24,7 +24,7 @@ export const fr: Copy = {
     lede: 'Il dépend de ce que vous avez gagné l’an dernier : votre salaire de cette année ne peut donc pas vous le dire. Votre avis de cotisation indique le montant exact ; ceci en est une estimation.',
     form: 'Revenu de l’an dernier',
     earned: (y) => `Ce que vous avez gagné en ${y}`,
-    earnedHint: 'salaire, travail autonome, location',
+    earnedHint: 'salaire, travail autonome, loyers',
     earnedPlaceholder: (n) => `Par exemple ${n}`,
     unused: 'Droits inutilisés reportés',
     unusedHint: (y) => `sur votre avis de cotisation de ${y}`,

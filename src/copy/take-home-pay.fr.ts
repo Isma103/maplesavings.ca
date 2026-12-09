@@ -41,14 +41,14 @@ export const fr: Copy = {
     how: 'Le détail du calcul',
     avg: 'Part de votre paie qui est retenue',
     marg: 'Impôt sur votre prochain dollar (taux marginal)',
-    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Calcul fait pour un seul salarié sans autre revenu, avec les taux ${x.year} de l’ARC et de Revenu Québec, vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
+    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Calcul fait pour un salarié qui n’a pas d’autre revenu, avec les taux ${x.year} de l’ARC et de Revenu Québec, vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
     fineLink: 'Notre méthode de calcul',
   },
   next: {
-    title: 'Gardez plus de ce que vous gagnez',
+    title: 'Gardez une plus grande part de ce que vous gagnez',
     button: 'Ouvrir un compte Wealthsimple',
     more: 'Voir ce qu’une cotisation vous ferait économiser',
-    body: 'L’argent que vous cotisez à un REER ou à un CELIAPP est déduit de votre revenu imposable : vous pouvez donc payer moins d’impôt pour l’année, si vous avez de l’impôt à payer et les droits de cotisation nécessaires. Le CELIAPP est réservé aux personnes qui achètent une première habitation. L’économie revient généralement sous forme de remboursement quand vous produisez votre déclaration de revenus, pas sur votre paie.',
+    body: 'L’argent que vous versez dans un REER ou un CELIAPP est déduit de votre revenu imposable : vous pouvez donc payer moins d’impôt pour l’année, si vous avez de l’impôt à payer et les droits nécessaires. Le CELIAPP est réservé aux personnes qui achètent une première habitation. L’économie revient généralement sous forme de remboursement quand vous produisez votre déclaration de revenus, pas sur votre paie.',
   },
   faqTitle: 'Questions sur le salaire net',
   faq: (x: X) => [
@@ -73,7 +73,7 @@ export const fr: Copy = {
 
 export const frScript: ScriptCopy = {
   peek: 'Salaire net par mois',
-  filled: 'Rempli avec ce que vous avez entré plus tôt pendant cette visite. Ces données restent sur cet appareil.',
+  filled: 'Nous avons repris ce que vous avez entré plus tôt pendant cette visite. Ces données restent sur cet appareil.',
   provName: (code) => PROVINCE_OF[code],
   pension: (quebec) => (quebec ? 'RRQ' : 'RPC'),
   over: (used) => `C’est plus que le salaire indiqué plus haut : nous avons donc utilisé ${used}. `,

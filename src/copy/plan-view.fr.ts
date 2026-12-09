@@ -77,7 +77,7 @@ export const fr: PlanCopy = {
     less: (amount) => `Votre revenu, moins les ${amount}`,
     tax: 'Impôt sur le revenu',
     diff: 'La différence',
-    note: (a) => `Sur les ${a.save} économisés, ${a.fed} sont de l’impôt fédéral et ${a.provSave}, de l’impôt ${PROV_OF[a.p]}. Vous récupérez donc environ ${a.cents} pour chaque dollar que vous versez. Le calcul suppose que votre revenu vient d’un emploi et ne tient pas compte d’un conjoint.`,
+    note: (a) => `Votre économie de ${a.save} se répartit ainsi : ${a.fed} d’impôt fédéral et ${a.provSave} d’impôt ${PROV_OF[a.p]}. Vous récupérez donc environ ${a.cents} pour chaque dollar que vous versez. Le calcul suppose que votre revenu vient d’un emploi et ne tient pas compte d’un conjoint.`,
   },
   other: {
     title: (amount) => `Les ${amount} qui restent`,
@@ -151,13 +151,13 @@ export const fr: PlanCopy = {
     fhsaYours: (amount) => `Calcul fait avec les ${amount} de droits de participation au CELIAPP que vous avez entrés.`,
     rrspKnown: 'Calcul fait avec le maximum déductible au titre des REER que vous avez entré.',
     rrspBig: (amount, yearMax) => `On suppose que vous avez ${amount} de droits de cotisation REER. Une année en ajoute au plus ${yearMax} : un tel montant n’entre donc que si vous avez des droits inutilisés des années passées.`,
-    rrspAssume: (amount) => `On suppose que vous avez ${amount} de droits de cotisation REER. À un premier emploi, vous n’en avez peut-être pas encore.`,
+    rrspAssume: (amount) => `On suppose que vous avez ${amount} de droits de cotisation REER. Si vous en êtes à votre premier emploi, vous n’en avez peut-être pas encore.`,
     tfsaUnder18: (since) => `Vos droits de cotisation au CELI commencent en ${since}, l’année de vos 18 ans.`,
     tfsa: (a) => `Vous pouvez verser ${a.newRoom} pour ${a.year}, plus les droits inutilisés accumulés depuis ${a.first} ou depuis l’année de vos 18 ans, selon la plus tardive des deux.`,
   },
 
   route: {
-    quebec: ' Au Québec, vous la demandez aussi dans votre déclaration de revenus provinciale.',
+    quebec: ' Au Québec, vous demandez aussi la déduction dans votre déclaration de revenus du Québec.',
     arrives: { saving: 'C’est à ce moment que l’économie se concrétise.', keep: 'Vous pouvez demander la déduction à ce moment-là, ou la garder pour une année future où elle réduira votre impôt.' },
     first: 'D’abord',
     thisYear: 'Cette année',
@@ -232,12 +232,12 @@ export const fr: PlanCopy = {
         if (a.pattern === 'takes') return `Sur vos ${a.each}, un CELIAPP accepte ${a.c} par année : ${a.sum} de votre poche ${when}.`;
         return `Ce scénario verse ${a.first} dans votre CELIAPP cette année${a.entered ? ' (les droits que vous avez entrés)' : ''}, puis ${a.c} par année : ${a.sum} de votre poche ${when}.`;
       },
-      yearly: (annual, carry) => `Un CELIAPP reçoit ${annual} de nouveaux droits par année, plus un maximum de ${carry} de droits inutilisés l’année précédente. `,
+      yearly: (annual, carry) => `Un CELIAPP reçoit ${annual} de nouveaux droits par année, plus jusqu’à ${carry} de droits inutilisés de l’année précédente. `,
       stops: (a) => `${a.named ? `${a.life}, c’est` : 'C’est'} le plafond à vie du CELIAPP : les cotisations s’arrêtent donc là${a.grows ? ', et l’argent continue de fructifier' : ''}.`,
       sooner: ' Ce que vous y avez déjà versé compte aussi dans ce plafond : vous pourriez donc l’atteindre plus tôt.',
       after: (year) => ` Ce que vous épargnerez après la ${nth(year)} année devrait aller dans un autre compte.`,
     },
-    leans: (since) => `Ce calcul compte les droits que vous auriez si vous habitez au Canada depuis ${since} et n’avez jamais cotisé à un CELI.`,
+    leans: (since) => `Ce calcul compte les droits que vous avez si vous habitez au Canada depuis ${since} et n’avez jamais cotisé à un CELI.`,
     rule: {
       rrsp: (rate, room) => `Chaque année, les nouveaux droits REER sont de ${rate} de ce que vous avez gagné l’année précédente, jusqu’à un maximum annuel : environ ${room} à votre niveau de revenu.`,
       under18: (since) => `Les droits de cotisation au CELI commencent l’année de vos 18 ans, soit ${since} dans votre cas.`,

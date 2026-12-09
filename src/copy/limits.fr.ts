@@ -30,7 +30,7 @@ export const fr: Copy = {
     table: {
       label: 'Plafonds par année',
       account: 'Compte',
-      rrsp: 'REER (maximum de nouveaux droits pour quiconque)',
+      rrsp: 'REER (maximum de nouveaux droits par personne)',
       tfsa: 'CELI (nouveaux droits chaque année)',
       fhsa: (x) => `CELIAPP (chaque année ; ${x.lifetime} au total)`,
     },

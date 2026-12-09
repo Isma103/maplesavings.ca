@@ -45,13 +45,13 @@ export const fr: Copy = {
   nextStep: { sameRules: 'Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.', howReferral: 'Comment fonctionne le parrainage' },
   referralCode: {
     before: 'Vous vous inscrivez plutôt dans l’application Wealthsimple ? Utilisez notre code de parrainage, ',
-    after: (days) => ` (icône du cadeau, puis l’option pour entrer un code d’invitation), avant votre premier dépôt ou dans les ${days} jours qui suivent.`,
+    after: (days) => ` (icône du cadeau, onglet Inviter des amis, puis Entrer le code d’invitation), avant votre premier dépôt ou dans les ${days} jours qui suivent.`,
   },
   wsQuestions: { summary: 'Questions sur Wealthsimple', which: { q: 'Quel compte vais-je ouvrir ?', a: 'Le lien ouvre la page d’inscription de Wealthsimple, et c’est là que vous choisissez le compte.' } },
   notFound: {
     title: 'Page introuvable',
     description: 'Cette page n’existe pas. Essayez plutôt l’un de nos calculateurs d’impôt.',
-    h1: 'Cette page n’est pas ici.',
+    h1: 'Cette page est introuvable.',
     lede: 'Elle a peut-être changé d’adresse. Voici nos calculateurs :',
   },
 };

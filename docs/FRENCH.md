@@ -95,4 +95,4 @@ Typography: non-breaking space before `:` `;` `?` `!` `%` `$` and inside « guil
 
 The line required on every calculator: "Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation."
 
-Wealthsimple's product names and its bonus conditions are quoted from Wealthsimple's own French pages (help.wealthsimple.com/hc/fr-ca), never translated freely.
+Wealthsimple's product names and its bonus conditions are quoted from Wealthsimple's own French pages, never translated freely: the French terms (« Promotion « Invitez des ami·es à Wealthsimple » 2026 », Modalités et conditions: `REFERRAL.termsUrlFr`), wealthsimple.com/fr-ca/referrals, and « Comment nous protégeons votre argent » for OCRI, FCPI and SADC. Don't take bonus wording from the French help article « Confirmez votre invitation »: its text is older than the English and still describes a « prime supplémentaire » that the 2026 promotion doesn't have. CIPF is « FCPI », never the old « FCPE ».

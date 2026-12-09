@@ -25,13 +25,13 @@ export const fr: Copy = {
       label: 'Dans votre CELIAPP',
       hint: (f: FhsaFigures) => `jusqu’à ${f.annual} par année`,
       slider: 'Curseur de la cotisation CELIAPP',
-      note: (f: FhsaFigures) => `Plus de ${f.annual} n’est possible que si votre CELIAPP était ouvert avant cette année et qu’il a des droits de participation inutilisés reportés. Un nouveau CELIAPP a ${f.annual} de droits.`,
+      note: (f: FhsaFigures) => `Verser plus de ${f.annual} n’est possible que si votre CELIAPP était déjà ouvert avant cette année et qu’il a des droits de participation inutilisés reportés. Un nouveau CELIAPP a ${f.annual} de droits.`,
       warn: (f: FhsaFigures) => `Le maximum que vous pouvez verser dans un CELIAPP en une année est de ${f.max} (${f.annual} plus jusqu’à ${f.carry} de droits reportés). Nous avons utilisé ${f.max}.`,
     },
     province: { label: 'Province ou territoire', opensOn: (name) => `par défaut : ${name}` },
     year: 'Année d’imposition',
     other: { label: 'Autres revenus imposables', hint: 'intérêts, loyers, travail d’appoint' },
-    withheld: { label: 'Impôt déjà retenu sur votre paie', hint: 'case 22 du feuillet T4', placeholder: 'Facultatif' },
+    withheld: { label: 'Impôt déjà retenu sur votre paie', hint: 'case 22 du feuillet T4 ; au Québec, ajoutez la case E du relevé 1', placeholder: 'Facultatif' },
   },
 
   form: 'Votre situation',
@@ -86,20 +86,20 @@ export const fr: Copy = {
   peek: { label: 'Moins d’impôt', go: 'Étape suivante' },
 
   script: {
-    filled: 'Rempli avec ce que vous avez entré plus tôt pendant cette visite. Ces chiffres restent sur cet appareil.',
+    filled: 'Vos chiffres viennent de ce que vous avez entré plus tôt pendant cette visite. Ils restent sur cet appareil.',
     provOf: (code, name) => `${OF[code]}${name}`,
     rrspNote: {
-      over: (amt, limit) => `Ce calcul suppose que vous avez ${amt} de droits de cotisation REER. Une année en ajoute au plus ${limit} : un tel montant n’entre donc qu’avec des droits inutilisés des années précédentes.`,
+      over: (amt, limit) => `Ce calcul suppose que vous avez ${amt} de droits de cotisation REER. Une année en ajoute au plus ${limit} : un tel montant n’est donc possible qu’avec des droits inutilisés des années précédentes.`,
       within: (amt) => `Ce calcul suppose que vous avez ${amt} de droits de cotisation REER. Si vous n’avez rien gagné l’an dernier, vous n’avez pas de nouveaux droits.`,
     },
     rrspWarn: (w) =>
-      `${w.deductible ? `Seuls ${w.deductible} peuvent être déduits pour ${w.year}. Vous pourrez déduire les ${w.later} restants` : `Rien de ce montant ne peut être déduit pour ${w.year}. Vous pourrez le déduire`} au cours d’une année suivante, une fois que vous aurez des droits, mais la partie qui dépasse votre maximum de plus de ${w.buffer} est imposée à ${w.penalty} par mois.`,
+      `${w.deductible ? `Seuls ${w.deductible} peuvent être déduits pour ${w.year}. Vous pourrez déduire les ${w.later} restants` : `Aucune partie de ce montant ne peut être déduite pour ${w.year}. Vous pourrez le déduire`} au cours d’une année suivante, une fois que vous aurez des droits, mais la partie qui dépasse votre maximum de plus de ${w.buffer} est imposée à ${w.penalty} par mois.`,
     peek: { saving: 'Moins d’impôt', tax: 'Impôt sur le revenu' },
     savingsLine: {
       empty: 'Entrez votre revenu pour voir l’impôt économisé.',
       none: (fhsaOn) => `Entrez un montant pour votre ${fhsaOn ? 'CELIAPP ou votre REER' : 'REER'} pour voir ce qu’il retranche de votre impôt.`,
       over: 'Vous versez plus que ce que vous gagnez : une partie de la déduction n’a donc rien à réduire. Vous pourrez déduire la partie inutilisée au cours d’une année suivante.',
-      back: (cents, ifRoom, contrib) => `Environ <b>${cents} ¢</b> vous reviennent pour chaque dollar versé${ifRoom ? ', si vous avez les droits de cotisation REER' : ''}. Vous versez quand même les ${contrib} au complet ; l’économie arrive quand vous produisez votre déclaration.`,
+      back: (cents, ifRoom, contrib) => `Environ <b>${cents} ¢</b> vous reviennent pour chaque dollar versé${ifRoom ? ', si vous avez assez de droits de cotisation REER' : ''}. Vous versez quand même les ${contrib} au complet ; l’économie arrive quand vous produisez votre déclaration.`,
     },
     ladderQuestion: {
       nothing: 'Pourquoi une déduction ne fait rien économiser à ce revenu',

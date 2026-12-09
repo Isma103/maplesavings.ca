@@ -27,7 +27,7 @@ export const fr: Copy = {
     groups: {
       income: { title: 'Autres revenus', hint: 'travail autonome, pension, prestations, placements' },
       deductions: { title: 'REER, CELIAPP et autres déductions', hint: '' },
-      credits: { title: 'Scolarité, frais médicaux et dons', hint: 'et 65 ans ou plus, invalidité' },
+      credits: { title: 'Scolarité, frais médicaux et dons', hint: 'et 65 ans ou plus, handicap' },
     },
     fields: {
       selfEmployment: { label: 'Revenu de travail autonome (net)', hint: 'après les dépenses d’entreprise' },
@@ -52,7 +52,7 @@ export const fr: Copy = {
     label: 'Votre estimation',
     example: 'Exemple',
     slipLabel: 'Remboursement estimé',
-    owed: 'Montant dû pour l’année',
+    owed: 'Total à payer pour l’année',
     withheld: 'Déjà retenu',
     result: 'Remboursement',
     how: 'Le détail du calcul',
@@ -63,20 +63,20 @@ export const fr: Copy = {
     se: 'RPC ou RRQ sur le travail autonome',
     avg: 'Part de votre revenu qui va à l’impôt',
     marg: 'Impôt sur votre prochain dollar (taux marginal)',
-    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Calcul fait pour une personne qui remplit sa déclaration seule, avec les taux de l’ARC et de Revenu Québec vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
+    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Calcul fait pour la déclaration d’une seule personne, avec les taux de l’ARC et de Revenu Québec vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
     fineLink: 'Ce qui est inclus, et ce qui ne l’est pas',
   },
   next: {
     title: 'Une cotisation peut réduire votre impôt',
     button: 'Ouvrir un compte Wealthsimple',
     more: 'Voir ce qu’une cotisation vous ferait économiser',
-    body: 'Les cotisations à un REER ou à un CELIAPP sont des déductions : elles peuvent réduire l’impôt que vous devez, ce qui augmente un remboursement ou diminue un solde à payer, si vous avez de l’impôt à payer, les droits nécessaires et que vous cotisez avant la date limite de l’année. Le CELIAPP est réservé aux personnes qui achètent une première habitation. Le compte doit être ouvert avant que vous puissiez y verser de l’argent.',
+    body: 'Les cotisations à un REER ou à un CELIAPP sont des déductions : elles peuvent réduire l’impôt que vous devez, ce qui augmente un remboursement ou diminue un solde à payer, si vous avez de l’impôt à payer et les droits nécessaires, et que vous cotisez avant la date limite qui s’applique à cette année. Le CELIAPP est réservé aux personnes qui achètent une première habitation. Le compte doit être ouvert avant que vous puissiez y verser de l’argent.',
   },
   faqTitle: 'Questions sur le remboursement',
   faq: (x: X) => [
     { q: 'Comment mon remboursement d’impôt est-il calculé ?', a: '<p>Votre remboursement est l’impôt déjà retenu sur votre paie ou votre pension (case 22 de votre feuillet T4 et cases semblables) moins l’impôt que vous devez réellement pour l’année. Si on a retenu plus que ce que vous devez, on vous rembourse la différence ; sinon, vous avez un solde à payer. Les travailleurs autonomes doivent aussi payer des cotisations au RPC ou au RRQ sur leurs gains.</p>' },
-    { q: `Quand vais-je recevoir mon remboursement de ${x.year} ?`, a: `<p>L’ARC verse généralement un remboursement environ deux semaines après une déclaration transmise par voie électronique avec le dépôt direct, et plus tard pour une déclaration papier. La déclaration de ${x.year} doit être produite au plus tard le ${x.due}, ou le ${x.dueSelfEmployed} si vous ou votre époux ou conjoint de fait êtes travailleur autonome (tout solde à payer doit quand même être payé au plus tard le ${x.dueDay}).</p>` },
-    { q: 'Pourquoi mon remboursement est-il plus petit que mon économie REER ?', a: `<p>Le REER réduit l’impôt que vous devez. Votre remboursement dépend aussi de ce que votre employeur a retenu. Si on a retenu trop peu pendant l’année, une partie de l’économie REER sert à combler ce manque. <a href="${x.L('/blog/rrsp-tax-refund/')}">Ce qu’une cotisation REER fait économiser, selon le revenu</a>.</p>` },
+    { q: `Quand vais-je recevoir mon remboursement de ${x.year} ?`, a: `<p>L’ARC verse généralement un remboursement environ deux semaines après une déclaration transmise par voie électronique avec le dépôt direct, et plus tard pour une déclaration papier. La déclaration de ${x.year} doit être produite au plus tard le ${x.due}, ou le ${x.dueSelfEmployed} si vous ou votre époux ou conjoint de fait êtes travailleur autonome (tout solde à payer doit quand même être réglé au plus tard le ${x.dueDay}).</p>` },
+    { q: 'Pourquoi mon remboursement est-il plus petit que l’économie d’impôt de mon REER ?', a: `<p>Le REER réduit l’impôt que vous devez. Votre remboursement dépend aussi de ce que votre employeur a retenu. Si on a retenu trop peu pendant l’année, une partie de l’économie d’impôt du REER sert à combler ce manque. <a href="${x.L('/blog/rrsp-tax-refund/')}">Ce qu’une cotisation REER fait économiser, selon le revenu</a>.</p>` },
     { q: 'Qu’est-ce que cet estimateur ne prend pas en compte ?', a: '<p>Les crédits pour époux ou conjoint de fait et pour personnes à charge, le crédit pour la TPS/TVH, l’Allocation canadienne pour les travailleurs (qui augmente le remboursement des travailleurs à faible revenu) et d’autres prestations, le remboursement des prestations de la Sécurité de la vieillesse ou de l’assurance-emploi exigé aux revenus plus élevés, la plupart des crédits propres à une province, les crédits pour impôt étranger, les dividendes non déterminés, l’impôt minimum de remplacement et les cotisations au RQAP sur le revenu de travail autonome au Québec. Les crédits provinciaux pour âge, pour revenu de pension, pour personnes handicapées et pour frais médicaux sont estimés avec les montants fédéraux. Servez-vous-en comme d’une estimation proche de la réalité, puis confirmez avec votre déclaration de revenus.</p>' },
   ],
   more: [

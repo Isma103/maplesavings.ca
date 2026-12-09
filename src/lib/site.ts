@@ -103,7 +103,7 @@ export const PROVINCE_NAMES_FR: Record<Province, string> = {
 export const provinceName = (lang: Lang, code: Province) => (lang === 'fr' ? PROVINCE_NAMES_FR : PROVINCE_NAMES)[code];
 
 /** Every province and territory page, named and linked in a language. */
-export const provinceLinks = (lang: Lang) => PROVINCES.map((code) => ({ code, name: provinceName(lang, code), href: link(lang, `/${PROVINCE_SLUGS[code]}/`) }));
+export const provinceLinks = (lang: Lang) => PROVINCES.map((code) => ({ code, name: provinceName(lang, code), href: link(lang, `/${PROVINCE_SLUGS[code]}/`) })).sort((a, b) => (lang === 'fr' ? a.name.localeCompare(b.name, 'fr-CA') : 0));
 export const PROVINCE_LINKS = provinceLinks('en');
 
 /** The first four are the plan and the three accounts; the rest are about pay, tax and growth. The header groups them that way. */

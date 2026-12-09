@@ -12,7 +12,7 @@ export const fr: Copy = {
   h1: 'Calculateur de CELIAPP',
   lede: 'Voyez ce qu’un compte d’épargne libre d’impôt pour l’achat d’une première propriété (CELIAPP) retranche de votre impôt cette année.',
   chip: {
-    before: (a) => `Les cotisations doivent être versées au plus tard le ${a.due}`,
+    before: (a) => `Date limite des cotisations : ${a.due}`,
     after: (a) => `Les dépôts faits maintenant comptent pour ${a.next}`,
   },
   band: {

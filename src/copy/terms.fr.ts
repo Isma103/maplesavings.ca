@@ -27,7 +27,7 @@ export const fr: Copy = {
     },
     {
       h: 'Aucun lien avec l’ARC',
-      p: 'MapleSavings est un site Web indépendant. Nous <strong>ne sommes ni affiliés à l’Agence du revenu du Canada (ARC), ni approuvés par elle, ni liés à elle</strong>, pas plus qu’à Revenu Québec ou à tout autre organisme gouvernemental. Les résultats de nos calculateurs ne constituent pas des cotisations officielles et n’ont aucune valeur juridique.',
+      p: 'MapleSavings est un site Web indépendant. Nous <strong>ne sommes ni affiliés à l’Agence du revenu du Canada (ARC), ni approuvés par elle, ni liés à elle</strong>, et il en va de même pour Revenu Québec et pour tout autre organisme gouvernemental. Les résultats de nos calculateurs ne sont pas des avis de cotisation officiels et n’ont aucune valeur juridique.',
     },
     {
       h: 'Liens de parrainage',
@@ -51,7 +51,7 @@ export const fr: Copy = {
     },
     {
       h: 'Loi applicable',
-      p: 'Les présentes conditions sont régies par les lois applicables au Canada. Si une disposition des présentes conditions est jugée inapplicable, les autres dispositions demeurent en vigueur.',
+      p: 'Les présentes conditions sont régies par les lois applicables au Canada. Si une disposition des présentes conditions est jugée inexécutoire, les autres dispositions demeurent en vigueur.',
     },
   ],
 };

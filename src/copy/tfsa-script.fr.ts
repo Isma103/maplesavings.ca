@@ -22,9 +22,9 @@ export const fr: Copy = {
   overIn: (year) => `Dépassement en ${year}`,
   roomIn: (year) => `Droits que vous pouvez utiliser en ${year}`,
   nextTitle: 'Prochaine étape : ouvrir un CELI',
-  nextTitleYoung: 'Prochaine étape : ouvrir un CELI dès que vous pouvez signer un contrat',
+  nextTitleYoung: 'Prochaine étape : ouvrir un CELI dès que vous pourrez signer un contrat',
   nextNote: 'Il faut avoir 18 ans, ou 19 ans dans certaines provinces et certains territoires.',
   nextLink: 'Prochaine étape : ouvrir un CELI. Ça se fait en ligne en quelques minutes.',
-  nextLinkYoung: 'Prochaine étape : ouvrir un CELI dès que vous pouvez signer un contrat (18 ou 19 ans, selon votre province).',
-  warn: (amount) => `Les ${amount} retirés cette année ne sont pas encore des droits. Les remettre avant le 1er janvier utilise d’autres droits, et vous fait dépasser votre plafond si vous n’en avez plus.`,
+  nextLinkYoung: 'Prochaine étape : ouvrir un CELI dès que vous pourrez signer un contrat (18 ou 19 ans, selon votre province).',
+  warn: (amount) => `Les ${amount} retirés cette année ne redeviendront des droits que le 1er janvier. Si vous les remettez avant, vous utilisez d’autres droits, ou vous dépassez votre plafond s’il ne vous en reste pas.`,
 };

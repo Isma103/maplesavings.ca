@@ -21,7 +21,7 @@ export const fr: Copy = {
     ],
     person: (x: X) => `Selon ces conditions, la personne qui parraine est un particulier, et non une entreprise. MapleSavings est géré par une seule personne, Ismail (voir <a href="${x.L('/about/')}">À propos</a>), qui reçoit la prime versée à la personne qui parraine. Wealthsimple montre au nouveau client le nom de la personne qui l’a parrainé.`,
     tax: 'Les conditions de Wealthsimple précisent aussi qu’une prime comme celle-ci a des incidences fiscales dans la plupart des cas et que Wealthsimple n’émet aucun feuillet fiscal pour une prime versée dans un compte non enregistré : il vous revient donc de la déclarer, s’il y a lieu.',
-    change: (x: X) => `Wealthsimple peut modifier l’offre ou y mettre fin en tout temps. Ses propres conditions s’appliquent toujours : ${out(x.termsUrl, 'conditions de la promotion de parrainage de Wealthsimple')}.`,
+    change: (x: X) => `Wealthsimple peut modifier l’offre ou y mettre fin en tout temps. Ses propres conditions s’appliquent toujours : ${out(x.termsUrl, 'modalités de la promotion « Invitez des ami·es à Wealthsimple »')}.`,
   },
   unchanged: {
     h: 'Ce que le parrainage ne change pas',
