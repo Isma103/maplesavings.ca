@@ -160,6 +160,18 @@ export const PRESCRIBED_RATE = { overdue: 0.07, from: '2027-01-01', to: '2027-03
  *  the CRA updates the page. */
 export const DUE_DATES_PAGE = { showsYear: 2025, checked: '2026-12-09' } as const;
 
+/** How long a refund takes, as the CRA and Revenu Québec state it (read 2026-12-09; TAX-SOURCES, wave 3). CRA, "Tax
+ *  refunds" (page 2026-10-22): "Processing times apply only if we receive your return on or before the filing due
+ *  date. Electronic filing … Within 2 weeks … Non-resident or international filers … Within 16 weeks"; paper returns
+ *  point to its processing-times page, with no figure on this one. Revenu Québec, "Income Tax Refunds": "within 14 days
+ *  if you file your tax return online, within 28 days if you file your tax return by mail … we start processing
+ *  returns at the beginning of March … If you file your return after March 31, wait four weeks before contacting us." */
+export const REFUND_TIMES = {
+  cra: { onlineWeeks: 2, nonResidentWeeks: 16, page: '2026-10-22' },
+  rq: { onlineDays: 14, mailDays: 28, lateWaitWeeks: 4 },
+  checked: '2026-12-09',
+} as const;
+
 /** NETFILE (IMPÔTNET in French), the CRA's service that takes returns from certified software. `opens` is the day it
  *  opens for FILING.taxYear's returns, or null while the CRA has not announced it; `checked` is the day its page
  *  was last read; `opened` is the day it opened for the year before's returns. CRA, "Tax software for filing personal

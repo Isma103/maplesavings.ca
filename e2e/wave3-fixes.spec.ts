@@ -141,3 +141,24 @@ test('QA-W2-05: a total row is one band, and « Assurance-emploi » heads its co
   await expect(page.locator('[data-breakdown-table] th .nobr', { hasText: 'Assurance-emploi' })).toHaveCount(1);
   expect(await oneLine(page, '[data-breakdown-table] th .nobr')).toEqual([]);
 });
+
+// The refund estimator's filing-season questions (critique item 12): when a refund comes, in the CRA's and Revenu
+// Québec's own terms, in both languages, in the page and in its FAQ structured data.
+for (const [path, qs, guide] of [
+  ['/tax-refund/', ['When will I get my 2026 tax refund?', 'When will I get my Quebec tax refund?', 'Why is my tax refund taking longer?'], '/blog/tax-filing-deadline/'],
+  ['/fr/remboursement-impot/', ['Quand vais-je recevoir mon remboursement d’impôt de 2026', 'Quand vais-je recevoir mon remboursement d’impôt du Québec', 'Pourquoi mon remboursement d’impôt prend-il plus de temps'], '/fr/guides/date-limite-impot/'],
+] as const) {
+  test(`${path}: the refund timing questions, sourced, and the link to the filing deadline guide`, async ({ page }) => {
+    await page.goto(path);
+    const ld = plain((await page.locator('script[type="application/ld+json"]').allTextContents()).join(' '));
+    for (const q of qs) {
+      await expect(page.locator('main').getByText(q, { exact: false }).first()).toBeAttached();
+      expect(ld, q).toContain(plain(q));
+    }
+    const main = plain(await page.locator('main').textContent());
+    expect(main).toMatch(path.startsWith('/fr/') ? /dans les 2 semaines/ : /within 2 weeks/);
+    expect(main).toMatch(path.startsWith('/fr/') ? /dans les 14 jours/ : /within 14 days/);
+    expect(main, 'the two weeks are not tied to direct deposit').not.toMatch(/two weeks of an electronic return filed with direct deposit|avec le dépôt direct, et plus tard/);
+    await expect(page.locator(`main a[href="${guide}"]`).first()).toBeAttached();
+  });
+}

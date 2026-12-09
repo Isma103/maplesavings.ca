@@ -8,7 +8,7 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
 import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
-import { FILING, QC_HEALTH_FUND_MAX, RATES_CHECKED_ON } from '../lib/tax/params';
+import { FILING, QC_HEALTH_FUND_MAX, RATES_CHECKED_ON, REFUND_TIMES } from '../lib/tax/params';
 // With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
 const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en, enScript }, { fr, frScript }, { refundView, exampleInput, REFUND_EXAMPLES }] = await Promise.all([
   import('../lib/chrome'), import('../copy/tax-refund.en'), import('../copy/tax-refund.fr'), import('../lib/refund-view'),
@@ -33,6 +33,7 @@ const x = {
   due: F.longDate(FILING.filing.date), dueSelfEmployed: F.longDate(FILING.selfEmployed.date), dueDay: F.monthDay(FILING.filing.date),
   examplePay: F.digits(EXAMPLE.pay), exampleWithheld: F.digits(EXAMPLE.withheld),
   healthFundMax: F.money(QC_HEALTH_FUND_MAX),
+  times: { craOnlineWeeks: REFUND_TIMES.cra.onlineWeeks, craNonResidentWeeks: REFUND_TIMES.cra.nonResidentWeeks, rqOnlineDays: REFUND_TIMES.rq.onlineDays, rqMailDays: REFUND_TIMES.rq.mailDays, rqLateWaitWeeks: REFUND_TIMES.rq.lateWaitWeeks },
 };
 // The fine print, split around the day the rates were checked, so the date itself can be a <time> element
 const fine = t.out.fine(x).split(x.ratesChecked) as [string, string];

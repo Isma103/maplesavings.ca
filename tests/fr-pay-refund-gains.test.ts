@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { link } from '../src/lib/i18n';
 import { formatter, parseMoney, type Formatter } from '../src/lib/i18n/format';
 import { PROVINCES, PROVINCE_NAMES, calculateTax, type Province } from '../src/lib/tax/engine';
-import { PARAMS, FILING, RATES_CHECKED_ON } from '../src/lib/tax/params';
+import { PARAMS, FILING, RATES_CHECKED_ON, REFUND_TIMES } from '../src/lib/tax/params';
 import { estimateRefund } from '../src/lib/tax/refund';
 import { BRACKETS } from '../src/lib/tax/brackets';
 import { lowIncomeLeftOut } from '../src/lib/low-income-note';
@@ -56,6 +56,7 @@ function refArgs(F: Formatter, lang: 'en' | 'fr'): refEn.RefundArgs {
     L: (to) => link(lang, to), year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON),
     due: F.longDate(FILING.filing.date), dueSelfEmployed: F.longDate(FILING.selfEmployed.date), dueDay: F.monthDay(FILING.filing.date),
     examplePay: F.digits(75000), exampleWithheld: F.digits(14000), healthFundMax: F.money(1000),
+    times: { craOnlineWeeks: REFUND_TIMES.cra.onlineWeeks, craNonResidentWeeks: REFUND_TIMES.cra.nonResidentWeeks, rqOnlineDays: REFUND_TIMES.rq.onlineDays, rqMailDays: REFUND_TIMES.rq.mailDays, rqLateWaitWeeks: REFUND_TIMES.rq.lateWaitWeeks },
   };
 }
 function cgArgs(F: Formatter, lang: 'en' | 'fr'): cgEn.CgArgs {
@@ -135,7 +136,9 @@ describe('English: the figures from params.ts print what the pages printed befor
 
   it('refund: the deadlines and the example', () => {
     const x = refArgs(en, 'en');
-    expect(refEn.en.faq(x)[1].a).toBe('<p>The CRA usually issues a refund within about two weeks of an electronic return filed with direct deposit, and later for paper returns. The 2026 return is due April 30, 2027, or June 15, 2027 if you or your spouse are self-employed (any balance owing is still due April 30). <a href="/blog/tax-filing-deadline/">Every filing date, and what filing late costs</a>.</p>');
+    // Each timing sentence is the CRA's or Revenu Québec's (REFUND_TIMES): the figures and the "by the due date" condition
+    expect(refEn.en.faq(x)[1].a).toBe('<p>The CRA says it processes a return filed electronically within 2 weeks, when it gets the return by the due date (within 16 weeks for non-residents and international filers). A paper return takes longer; the CRA lists the current time on its processing-times page. The refund goes into your bank account if direct deposit is set up before you file, and comes by cheque if it isn’t. The 2026 return is due April 30, 2027, or June 15, 2027 if you or your spouse are self-employed (any balance owing is still due April 30). <a href="/blog/tax-filing-deadline/">Every filing date, and what filing late costs</a>.</p>');
+    expect(refEn.en.faq(x)[2].a).toContain('within 14 days of a return filed online and within 28 days of one sent by mail');
     expect(refEn.en.form.employmentPh(x)).toBe('For example 75,000');
     expect(refEn.en.form.withheldPh(x)).toBe('For example 14,000');
     expect(refEn.enScript.sub.owing(x.dueDay)).toBe('More tax is owed than was taken off during the year. The balance is due by April 30.');
@@ -164,7 +167,7 @@ describe('English: the figures from params.ts print what the pages printed befor
     expect(refEn.en.cta.title).toBe('Lower the tax on your next return');
     expect(refEn.en.cta.body).not.toMatch(/most common/);
     expect(refEn.en.out.fine(x)).toContain('Your CRA assessment may differ.');
-    expect(refEn.en.faq(x)[3].a).toContain('low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick');
+    expect(refEn.en.faq(x)[5].a).toContain('low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick');
     expect(refEn.enScript.announce('Estimated refund', '$351')).toBe('Estimated refund: $351.');
   });
 
@@ -207,7 +210,7 @@ describe('French: the same page, said in French', () => {
       expect(f.more.map((m) => m.href)).toEqual(e.more.map((m) => m.href));
       for (const m of f.more) expect(link('fr', m.href)).toMatch(/^\/fr\//);
     }
-    expect(refFr.fr.faq(refArgs(fr, 'fr'))[2].a).toContain('href="/fr/guides/remboursement-impot-reer/"');
+    expect(refFr.fr.faq(refArgs(fr, 'fr'))[4].a).toContain('href="/fr/guides/remboursement-impot-reer/"');
   });
 
   it('the figures are the engine’s, written the French way', () => {
