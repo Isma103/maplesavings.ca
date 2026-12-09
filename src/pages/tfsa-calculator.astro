@@ -25,6 +25,8 @@ const years = Object.keys(TFSA_LIMITS).map(Number).sort((a, b) => a - b);
 const residentYears = years.filter((y) => y <= Y).reverse();
 // Names the next year as soon as its limit is published: from January 1 the calculator answers for it (v11)
 const nextPublished = Boolean(TFSA_LIMITS[Y + 1]);
+/** The year of birth the FAQ works out (people search "TFSA room if born in 2000"). */
+const EX_BORN = 2000;
 /** The combined bracket rate under which the plan leads with a TFSA (src/lib/plan.ts, RRSP_FIRST_RATE). */
 const TFSA_FIRST_BELOW = RRSP_FIRST_RATE;
 /** Official pages, checked 2026-12-08: the CRA account sign-in; the CRA's table of TFSA dollar limits
@@ -44,6 +46,9 @@ const SRC = {
 const x = {
   L: (to: string) => link(lang, to), year: Y, next: Y + 1, first: TFSA_FIRST_YEAR,
   limit: F.money(TFSA_LIMITS[Y]), nextLimit: F.money(TFSA_LIMITS[Y + 1]), total: F.money(total), excessTax: F.pct(TFSA_EXCESS_TAX, 0),
+  nextTotal: nextPublished ? F.money(sumLimits(TFSA_FIRST_YEAR, Y + 1)) : '', oldestBorn: TFSA_FIRST_YEAR - 18,
+  // The FAQ's example year of birth (an input, not a figure): its room is the CRA's limits added up from the year it turned 18
+  ex: { born: EX_BORN, room: F.money(sumLimits(EX_BORN + 18, Y)), nextRoom: nextPublished ? F.money(sumLimits(EX_BORN + 18, Y + 1)) : '' },
   tfsaFirstBelow: F.pct(TFSA_FIRST_BELOW, 0), src: SRC[lang],
 };
 /** Room by year of birth, for this year and the next once its limit is published (F6, 2026-12-08). */
@@ -62,8 +67,8 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
     { until: `${Y}-12-31`, text: t.chip.now(x) },
     { from: `${Y + 1}-01-01`, until: `${Y + 1}-12-31`, text: t.chip.next(x) },
   ]}>
-    <Fragment slot="title">{`${t.h1} `}<span class="yr" data-tfsa-year>{Y}</span></Fragment>
-    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
+    <Fragment slot="title">{`${t.h1} `}<span class="yr" data-tfsa-year>{Y}</span>{t.h1After}</Fragment>
+    {`\n    ${t.lede(x)}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">

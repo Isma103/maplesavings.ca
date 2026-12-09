@@ -138,7 +138,7 @@ export const fr: Copy = {
   description: (x) => {
     const base = `Calculez votre impôt ${x.year} ${dans(x)}${NBSP}: taux marginal (${x.n.pct(x.at.marginal, 1)} à ${x.n.short(x.at.income)}) et économie d’impôt estimée d’un REER ou d’un CELIAPP.`;
     const checked = ` Paliers officiels ${x.year}.`;
-    return (base + checked).length <= 160 ? base + checked : base;
+    return (base + checked).length <= 158 ? base + checked : base;
   },
   h1: (x) => `Calculateur d’impôt ${dans(x)}`,
   lede: (x) => `Votre impôt sur le revenu de ${x.year} ${dans(x)}, et l’impôt sur le prochain dollar que vous gagnerez.`,
@@ -245,6 +245,8 @@ export const fr: Copy = {
     { href: x.L('/take-home-pay/'), label: 'Salaire net après impôt' },
     { href: x.L('/blog/tax-brackets-canada-2026/'), label: `Paliers d’imposition ${x.year} de chaque province` },
     { href: x.L('/rrsp-calculator/'), label: 'Calculateur de REER' },
+    { href: x.L('/blog/rrsp-deadline/'), label: 'La date limite du REER, expliquée' },
+    { href: x.L('/blog/rrsp-tax-refund/'), label: `Retour d’impôt REER${NBSP}: combien${NBSP}?` },
     { href: x.L('/fhsa-calculator/'), label: `Vous économisez pour une première propriété${NBSP}? Calculateur de CELIAPP` },
     { href: x.L('/tfsa-calculator/'), label: 'Calculateur de droits CELI' },
     { href: x.L('/blog/marginal-tax-rate-explained/'), label: 'Le taux marginal d’imposition, expliqué' },

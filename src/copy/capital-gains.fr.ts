@@ -6,7 +6,7 @@ type X = CgArgs;
 
 export const fr: Copy = {
   title: (year) => `Calcul de l’impôt sur le gain en capital ${year}`,
-  description: (x: X) => `Calculez l’impôt ${x.year} sur un gain en capital (actions, FNB, crypto, immeuble) dans votre province, au taux d’inclusion de ${x.inclusion}, et l’effet d’une déduction REER.`,
+  description: (x: X) => `Calculez l’impôt ${x.year} sur un gain en capital (actions, FNB, crypto, immeuble) par province, au taux d’inclusion de ${x.inclusion}, et l’effet d’une déduction REER.`,
   name: 'Calculateur d’impôt sur le gain en capital',
   h1: 'Calculateur d’impôt sur le gain en capital',
   lede: 'Quand vous vendez plus cher que ce que vous avez payé, la moitié du profit est imposée à votre taux.',

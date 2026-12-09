@@ -53,7 +53,7 @@ Typography: non-breaking space before `:` `;` `?` `!` `%` `$` and inside « guil
 | income tax | impôt sur le revenu; "l'impôt" |
 | tax return | déclaration de revenus (never "rapport d'impôt" in running text; it may appear once as what people call it) |
 | notice of assessment | avis de cotisation |
-| tax refund | remboursement d'impôt |
+| tax refund | remboursement d'impôt; "retour d'impôt" (what Quebec types) only in the titles, headlines, descriptions and FAQ questions of the refund estimator, the RRSP refund guide and the FHSA calculator, and in one REER-calculator question and its description, each time near a sentence that says what is estimated (DECISIONS 2026-12-09, search wave 1) |
 | balance owing | solde à payer |
 | estimated tax saved | économie d'impôt estimée (never "votre remboursement") |
 | take-home pay / net pay | salaire net; paie nette |

@@ -35,11 +35,13 @@ const x = {
     cppRate: F.pct(P.cpp.rate, 2), exemption: F.money(P.cpp.exemption), ympe: F.money(P.cpp.ympe), cppMax: F.cents(pensionable * P.cpp.rate),
     cpp2Rate: F.pct(P.cpp.cpp2Rate), yampe: F.money(P.cpp.yampe), cpp2Max: F.money((P.cpp.yampe - P.cpp.ympe) * P.cpp.cpp2Rate),
     eiRate: F.pct(P.ei.rate, 2), eiInsurable: F.money(P.ei.maxInsurable), eiMax: F.cents(P.ei.maxInsurable * P.ei.rate),
-    qppRate: F.pct(P.qpp.rate, 2), qppMax: F.cents(pensionable * P.qpp.rate), eiQcRate: F.pct(P.ei.quebecRate, 2),
-    qpipRate: F.pct(P.qpip.rate, 3), qpipInsurable: F.money(P.qpip.maxInsurable),
+    qppRate: F.pct(P.qpp.rate, 2), qppMax: F.cents(pensionable * P.qpp.rate), eiQcRate: F.pct(P.ei.quebecRate, 2), eiQcMax: F.cents(P.ei.maxInsurable * P.ei.quebecRate),
+    qpipRate: F.pct(P.qpip.rate, 3), qpipInsurable: F.money(P.qpip.maxInsurable), qpipMax: F.cents(P.qpip.maxInsurable * P.qpip.rate),
     ceaCredit: F.money(P.federal.canadaEmploymentAmount * fedLow),
   },
 };
+// The fine print, split around the day the rates were checked, so the date itself can be a <time> element
+const fine = t.out.fine(x).split(x.ratesChecked) as [string, string];
 const faq = t.faq(x);
 // One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
 const faqSchema = faqLd(faq, lang);
@@ -109,7 +111,7 @@ const zero = F.money(0);
             </dl>
           </details>
           <p class="slip-fine" data-low-income hidden></p>
-          <p class="slip-fine">{`${t.out.fine(x)} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
+          <p class="slip-fine">{fine[0]}<time datetime={RATES_CHECKED_ON}>{x.ratesChecked}</time>{`${fine[1]} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
       <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/rrsp-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>

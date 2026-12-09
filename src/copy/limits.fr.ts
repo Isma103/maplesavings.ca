@@ -5,7 +5,7 @@ import type { Copy } from './limits.en';
 
 export const fr: Copy = {
   title: (x) => `Plafonds REER, CELI et CELIAPP ${x.Y} et ${x.N}`,
-  description: (x) => `Plafond REER : ${x.rrsp} pour ${x.Y}, ${x.rrspNext} pour ${x.N}. CELI : ${x.tfsa} pour ${x.Y}, ${x.tfsaNext} pour ${x.N}. Et les plafonds du CELIAPP et les dates limites de ${x.Y}.`,
+  description: (x) => `Maximum REER : ${x.rrsp} pour ${x.Y}, ${x.rrspNext} pour ${x.N}. CELI : ${x.tfsa} pour ${x.Y}, ${x.tfsaNext} pour ${x.N}. Et les plafonds du CELIAPP et les dates limites de ${x.Y}.`,
   h1: (x) => `Plafonds du REER, du CELI et du CELIAPP pour ${x.Y} et ${x.N}`,
   eyebrow: 'Plafonds et dates limites',
   callout: { title: 'Quel compte en premier ?', body: 'Les plafonds vous disent le maximum que vous pouvez verser. Le plan de la page d’accueil vous dit où votre argent rapporte le plus, à partir d’une phrase sur vous.', label: 'Faire mon plan' },

@@ -5,7 +5,7 @@ import type { Copy } from './home.en';
 import { PROV_IN } from './plan-view.fr';
 
 export const fr: Copy = {
-  title: 'CELIAPP, REER ou CELI : par lequel commencer ?',
+  title: 'CELIAPP, REER ou CELI : lequel en premier ?',
   description: 'Vous hésitez entre CELIAPP, REER et CELI ? Changez quelques mots d’une phrase pour voir quel compte vous convient et l’impôt qu’il pourrait vous épargner.',
   appName: 'Calculateur d’économies d’impôt MapleSavings',
   trust: ['Gratuit', 'Sans inscription', 'Confidentiel : calculé sur votre appareil'],
@@ -28,13 +28,14 @@ export const fr: Copy = {
     ],
   },
   tools: { eyebrow: 'Calculateurs', h2: 'Un calculateur pour chaque question d’argent' },
+  calcRow: 'Tous les calculateurs',
   provinces: {
     h2: (amount) => `Ce que ${amount} vous font économiser selon votre province`,
     text: (a) => `Impôt économisé en ${a.year} en versant ${a.amount} dans un REER ou un CELIAPP, avec un salaire de ${a.income}. Choisissez votre province pour voir son calculateur complet.`,
   },
   faqLabel: 'Questions fréquentes',
   faqTitle: 'De bonnes questions à poser',
-  more: { fhsa: 'La date limite du CELIAPP, expliquée', rrsp: 'La date limite du REER, expliquée', limits: 'Plafonds et dates limites du REER, du CELI et du CELIAPP', all: 'Tous les guides' },
+  more: { fhsa: 'La date limite du CELIAPP, expliquée', rrsp: 'La date limite du REER, expliquée', limits: 'Plafonds et dates limites du REER, du CELI et du CELIAPP', refund: 'Retour d’impôt REER : combien ?', vsFhsa: 'REER ou CELIAPP : lequel remplir en premier', all: 'Tous les guides' },
   faq: (a) => [
     { q: 'Je n’ai jamais investi. Par où commencer ?', a: `<p>Commencez par décider à quoi servira l’argent. Vous épargnez pour une première propriété ? Le CELIAPP passe habituellement en premier. Vous épargnez pour la retraite ? Le REER passe habituellement en premier dès que chaque dollar de plus que vous gagnez est imposé à ${a.rrspRate} ou plus, au fédéral et au provincial ensemble. Cela commence vers ${a.rrspFrom} de revenu imposable en Ontario, en Alberta, en Colombie-Britannique et dans les territoires, et plus bas au Québec, dans les provinces de l’Atlantique, au Manitoba et en Saskatchewan. En deçà, le CELI passe habituellement en premier, et les droits REER que vous n’utilisez pas restent disponibles pour une année future. Le plan en haut de cette page vérifie votre province. Vous voulez de la flexibilité, ou votre revenu est bas ? Le CELI. Vous n’êtes pas obligé d’investir tout de suite : vous pouvez ouvrir le compte, y garder des espèces et apprendre au fur et à mesure.</p>` },
     { q: 'Faut-il beaucoup d’argent pour commencer ?', a: `<p>Non. Vous pouvez ouvrir le compte d’abord et y verser de l’argent quand vous le pouvez, même un petit montant. Chez Wealthsimple, qui nous verse une prime de parrainage si vous vous inscrivez avec notre lien, l’ouverture est gratuite, et dans un compte Courtage (placement autogéré) vous pouvez garder l’argent en espèces pendant que vous apprenez. Pour la prime de parrainage, les ${a.deposit} doivent aller dans un compte Courtage, Placements gérés, Crypto ou chèques ; les conditions de Wealthsimple ne nomment pas son compte d’épargne enregistré. Les règles fiscales sont les mêmes, que vous versiez ${a.small} ou ${a.big}.</p>` },

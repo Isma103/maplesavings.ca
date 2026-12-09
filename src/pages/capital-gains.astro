@@ -34,6 +34,8 @@ const x = {
     deferred: `${F.month(PROPOSAL.deferredMonth)} ${PROPOSAL.deferredYear}`, cancelled: F.longDate(PROPOSAL.cancelled),
   },
 };
+// The fine print, split around the day the rates were checked, so the date itself can be a <time> element
+const fine = t.out.fine(x).split(x.ratesChecked) as [string, string];
 const faq = t.faq(x);
 // One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
 const faqSchema = faqLd(faq, lang);
@@ -79,7 +81,7 @@ const zero = F.money(0);
               <div class="sum-row" data-o-row="rrsp" hidden><dt>{t.out.rrspSave}</dt><dd data-o="rrspSave">{zero}</dd></div>
             </dl>
           </details>
-          <p class="slip-fine">{`${t.out.fine(x)} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
+          <p class="slip-fine">{fine[0]}<time datetime={RATES_CHECKED_ON}>{x.ratesChecked}</time>{`${fine[1]} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
       <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/tfsa-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>

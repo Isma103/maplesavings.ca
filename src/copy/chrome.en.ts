@@ -36,7 +36,19 @@ export const en = {
     provinces: 'Provinces and territories',
     provincesTitle: 'Provinces & territories',
     company: 'Company',
-    links: { guides: 'Guides', method: 'How we calculate', about: 'About', disclosure: 'Referral disclosure', privacy: 'Privacy', terms: 'Terms' },
+    /** The guides column: the RRSP and FHSA season's guides first, the least-linked ones included (TS-08).
+     *  `year`: the tax year of the brackets guide it links (src/components/Footer.astro). */
+    guidesTitle: 'Guides',
+    guides: (year: number) => [
+      { to: '/blog/rrsp-deadline/', label: 'RRSP deadline' },
+      { to: '/blog/rrsp-tax-refund/', label: 'What an RRSP saves you' },
+      { to: '/blog/fhsa-deadline/', label: 'FHSA deadline' },
+      { to: '/blog/rrsp-vs-fhsa/', label: 'RRSP or FHSA first' },
+      { to: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits' },
+      { to: '/blog/tax-brackets-canada-2026/', label: `Tax brackets ${year}` },
+      { to: '/blog/how-to-reduce-taxes-canada/', label: 'How to pay less tax' },
+    ],
+    links: { guides: 'All guides', method: 'How we calculate', about: 'About', disclosure: 'Referral disclosure', privacy: 'Privacy', terms: 'Terms' },
     howReferral: 'How the referral works',
     legal: (from: number, to: number) => `Estimates and general information only, not tax, legal or investment advice. MapleSavings is not a registered dealer or adviser, and its opinions are its own, not Wealthsimple’s. Tax data: CRA, Revenu Québec and provincial law, ${from}–${to} tax years. © 2026 MapleSavings.`,
   },

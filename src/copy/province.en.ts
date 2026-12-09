@@ -339,6 +339,9 @@ export const en = {
     { href: x.L('/take-home-pay/'), label: 'Take-home pay after tax' },
     { href: x.L('/blog/tax-brackets-canada-2026/'), label: `${x.year} tax brackets for every province` },
     { href: x.L('/rrsp-calculator/'), label: 'RRSP calculator' },
+    // The RRSP season's two guides, from the pages Search Console shows for "rrsp calculator <province>" (TS-08)
+    { href: x.L('/blog/rrsp-deadline/'), label: 'The RRSP deadline, explained' },
+    { href: x.L('/blog/rrsp-tax-refund/'), label: 'How much tax an RRSP gets you back' },
     { href: x.L('/fhsa-calculator/'), label: 'Saving for a first home? FHSA calculator' },
     { href: x.L('/tfsa-calculator/'), label: 'TFSA room calculator' },
     { href: x.L('/blog/marginal-tax-rate-explained/'), label: 'Marginal tax rate, explained' },

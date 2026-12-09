@@ -38,8 +38,8 @@ function thpArgs(F: Formatter, lang: 'en' | 'fr'): thpEn.ThpArgs {
       cppRate: F.pct(P.cpp.rate, 2), exemption: F.money(P.cpp.exemption), ympe: F.money(P.cpp.ympe), cppMax: F.cents(pensionable * P.cpp.rate),
       cpp2Rate: F.pct(P.cpp.cpp2Rate), yampe: F.money(P.cpp.yampe), cpp2Max: F.money((P.cpp.yampe - P.cpp.ympe) * P.cpp.cpp2Rate),
       eiRate: F.pct(P.ei.rate, 2), eiInsurable: F.money(P.ei.maxInsurable), eiMax: F.cents(P.ei.maxInsurable * P.ei.rate),
-      qppRate: F.pct(P.qpp.rate, 2), qppMax: F.cents(pensionable * P.qpp.rate), eiQcRate: F.pct(P.ei.quebecRate, 2),
-      qpipRate: F.pct(P.qpip.rate, 3), qpipInsurable: F.money(P.qpip.maxInsurable),
+      qppRate: F.pct(P.qpp.rate, 2), qppMax: F.cents(pensionable * P.qpp.rate), eiQcRate: F.pct(P.ei.quebecRate, 2), eiQcMax: F.cents(P.ei.maxInsurable * P.ei.quebecRate),
+      qpipRate: F.pct(P.qpip.rate, 3), qpipInsurable: F.money(P.qpip.maxInsurable), qpipMax: F.cents(P.qpip.maxInsurable * P.qpip.rate),
       ceaCredit: F.money(P.federal.canadaEmploymentAmount * BRACKETS[YEAR].federal.brackets[0][1]),
     },
   };
@@ -245,8 +245,15 @@ describe('French typography and leftovers (docs/FRENCH.md)', () => {
     for (const s of ['case 14 du feuillet T4', 'case 22 du feuillet T4', 'case E du relevé 1', 'case 24 du feuillet T5', 'formulaire T2202', 'avis de cotisation', 'économie d’impôt']) {
       expect(joined, s).toContain(s);
     }
-    // An estimated saving is never called a refund, and "retour d’impôt" appears once, as what people call it
-    expect(joined.match(/retour d’impôt/g)?.length).toBe(1);
+    // "retour d’impôt", what people in Quebec type, names the refund estimator itself (PLAN-CRITIQUE section 4, 2026-12-09):
+    // its lede defines it as the refund, and the take-home pay and capital gains pages never use it
+    expect(joined).toContain('Le retour d’impôt, c’est le remboursement');
+    const thp = thpArgs(fr, 'fr'), cg = cgArgs(fr, 'fr');
+    const elsewhere = [
+      ...strings(thpFr.fr, (f, k) => (k === 'title' || k === 'description' || k === 'slipLabel' ? (f as (y: number) => string)(YEAR) : (f as (x: thpEn.ThpArgs) => unknown)(thp))),
+      ...strings(cgFr.fr, (f, k) => (k === 'title' ? (f as (y: number) => string)(YEAR) : (f as (x: cgEn.CgArgs) => unknown)(cg))),
+    ].join(' ');
+    expect(elsewhere).not.toContain('retour d’impôt');
   });
 });
 

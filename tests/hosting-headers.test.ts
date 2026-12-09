@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import vercelConfig from '../vercel.json';
+import { ROUTES } from '../src/lib/i18n/routes';
 
 // vercel.json applies its headers to every response on a path, 404s included. On 2026-12-03 a 404
 // for a new /_astro/ file, served for a moment right after a deploy, was kept for a year by Cloudflare
@@ -55,9 +56,40 @@ describe('short links', () => {
   });
 
   it('is permanent, stays on this site and ends on a page with a trailing slash', () => {
-    for (const r of redirects) {
+    for (const r of redirects.filter((x) => /^\/(ig|r)\b/.test(x.source))) {
       expect(r.permanent).toBe(true);
       expect(r.destination).toMatch(/^\/(take-home-pay\/|investment-calculator\/)?\?utm_source=instagram&/);
+    }
+  });
+});
+
+// Addresses people guess or type from the other language (technical review, fix 12, 2026-12-09): each one answered
+// 404. Added only: no page of the site moves. Each source is written with its trailing slash (Vercel adds the slash
+// first), is not a page of the site, and leads in one hop to a page that is.
+describe('redirect safety nets', () => {
+  const redirects = (vercelConfig as unknown as { redirects: { source: string; destination: string; permanent: boolean }[] }).redirects;
+  const nets = redirects.filter((r) => !/^\/(ig|r)\b/.test(r.source));
+  const pages = new Set([...Object.keys(ROUTES), ...Object.values(ROUTES)]);
+
+  it('sends each guessed address to its page', () => {
+    const to = Object.fromEntries(nets.map((r) => [r.source, r.destination]));
+    expect(to).toEqual({
+      '/fr/blog/': '/fr/guides/',
+      '/fr/fhsa-calculator/': '/fr/calculateur-celiapp/',
+      '/fr/rrsp-calculator/': '/fr/calculateur-reer/',
+      '/fr/tfsa-calculator/': '/fr/calculateur-celi/',
+      '/fr/take-home-pay/': '/fr/salaire-net/',
+      '/fr/tax-refund/': '/fr/remboursement-impot/',
+      '/british-columbia/': '/bc/',
+    });
+  });
+
+  it('is permanent, never shadows a page and lands on one in one hop', () => {
+    for (const r of nets) {
+      expect(r.permanent).toBe(true);
+      expect(r.source.endsWith('/'), r.source).toBe(true);
+      expect(pages.has(r.source), `${r.source} is a page of the site`).toBe(false);
+      expect(pages.has(r.destination), `${r.destination} is not a page of the site`).toBe(true);
     }
   });
 });

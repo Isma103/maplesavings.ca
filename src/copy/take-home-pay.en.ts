@@ -16,7 +16,7 @@ export interface ThpArgs {
   /** The year's payroll rates and maximums (src/lib/tax/params.ts), formatted. */
   p: {
     cppRate: string; exemption: string; ympe: string; cppMax: string; cpp2Rate: string; yampe: string; cpp2Max: string;
-    eiRate: string; eiInsurable: string; eiMax: string; qppRate: string; qppMax: string; eiQcRate: string; qpipRate: string; qpipInsurable: string;
+    eiRate: string; eiInsurable: string; eiMax: string; qppRate: string; qppMax: string; eiQcRate: string; eiQcMax: string; qpipRate: string; qpipInsurable: string; qpipMax: string;
     /** The most the Canada employment amount takes off federal tax: the amount times the lowest federal rate. */
     ceaCredit: string;
   };

@@ -26,6 +26,8 @@ const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
 const F = formatter(lang);
 const ref = referralCopy(lang);
+// The words around the day the rates were checked, so the date itself can be a <time> element
+const checkedAround = t.fine.after('\u0000').split('\u0000') as [string, string];
 const fhsaOn = focus === 'fhsa';
 // A beginner sees only the questions they can answer and the answer depends on; the rest wait in a
 // fold whose summary lists what is inside, or what was changed there (design review v6, rule 3).
@@ -107,7 +109,7 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
       </div>
       </details>
       <p class="slip-fine" data-out="lowNote" hidden></p>
-      <p class="slip-fine">{t.fine.before}<span data-out="dataYear">2026</span>{t.fine.after(F.longDate(RATES_CHECKED_ON))}<a href={link(lang, '/methodology/')}>{t.fine.link}</a></p>
+      <p class="slip-fine">{t.fine.before}<span data-out="dataYear">2026</span>{checkedAround[0]}<time datetime={RATES_CHECKED_ON}>{F.longDate(RATES_CHECKED_ON)}</time>{checkedAround[1]}<a href={link(lang, '/methodology/')}>{t.fine.link}</a></p>
     </section>
   </div>
 

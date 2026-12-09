@@ -21,6 +21,10 @@ const L = (to: string) => link(lang, to);
         <p class="col-title">{t.calculators}</p>
         <ul>{calculators(lang).map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul>
       </nav>
+      <nav aria-label={t.guidesTitle}>
+        <p class="col-title">{t.guidesTitle}</p>
+        <ul>{t.guides(CURRENT_YEAR).map((g) => <li><a href={L(g.to)}>{g.label}</a></li>)}</ul>
+      </nav>
       <nav aria-label={t.provinces}>
         <p class="col-title">{t.provincesTitle}</p>
         <ul class="two">{provinceLinks(lang).map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
@@ -46,7 +50,8 @@ const L = (to: string) => link(lang, to);
 
 <style>
   .site-footer { background: var(--night); color: var(--night-ink-2); padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem) var(--s6); font-size: var(--fs-sm); border-radius: var(--r-xl) var(--r-xl) 0 0; }
-  .top { display: grid; grid-template-columns: 1.3fr 1fr 1.4fr 0.9fr; gap: var(--s6); }
+  /* Five columns on a wide screen: the site, calculators, guides, provinces (two narrow columns of their own), the company */
+  .top { display: grid; grid-template-columns: 1fr 0.9fr 1fr 1.7fr 0.85fr; gap: var(--s5); }
   .about { display: grid; gap: var(--s4); align-content: start; max-width: 34ch; }
   .col-title { color: var(--night-ink); font-weight: 650; margin-bottom: var(--s3); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
@@ -55,6 +60,7 @@ const L = (to: string) => link(lang, to);
   a:hover { color: #fff; text-decoration: underline; }
   .legal { margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid var(--night-line); display: grid; gap: var(--s2); font-size: var(--fs-xs); }
   .legal a { display: inline; min-height: 0; text-decoration: underline; }
-  @media (max-width: 900px) { .top { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; max-width: none; } }
+  @media (max-width: 1100px) { .top { grid-template-columns: 1fr 1fr 1fr; } .about { grid-column: 1 / -1; max-width: none; } }
+  @media (max-width: 900px) { .top { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .top { grid-template-columns: 1fr; } a { min-height: 44px; } }
 </style>

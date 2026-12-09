@@ -12,7 +12,14 @@
     { "source": "/r/:film(v032)", "destination": "/investment-calculator/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true },
     { "source": "/r/:film(v032)/", "destination": "/investment-calculator/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true },
     { "source": "/r/:film(v[0-9][0-9][0-9])", "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true },
-    { "source": "/r/:film(v[0-9][0-9][0-9])/", "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true }
+    { "source": "/r/:film(v[0-9][0-9][0-9])/", "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=always-on&utm_content=:film-link", "permanent": true },
+    { "source": "/fr/blog/", "destination": "/fr/guides/", "permanent": true },
+    { "source": "/fr/fhsa-calculator/", "destination": "/fr/calculateur-celiapp/", "permanent": true },
+    { "source": "/fr/rrsp-calculator/", "destination": "/fr/calculateur-reer/", "permanent": true },
+    { "source": "/fr/tfsa-calculator/", "destination": "/fr/calculateur-celi/", "permanent": true },
+    { "source": "/fr/take-home-pay/", "destination": "/fr/salaire-net/", "permanent": true },
+    { "source": "/fr/tax-refund/", "destination": "/fr/remboursement-impot/", "permanent": true },
+    { "source": "/british-columbia/", "destination": "/bc/", "permanent": true }
   ],
   "headers": [
     {

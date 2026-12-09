@@ -15,8 +15,14 @@ export interface TfsaArgs {
   /** This year's limit and next year's, written out. */
   limit: string;
   nextLimit: string;
-  /** Every limit from the first year to this one, added up, written out. */
+  /** Every limit from the first year to this one, added up, written out; and to next year, once its limit is
+   *  published ('' until then). */
   total: string;
+  nextTotal: string;
+  /** The year of birth of the oldest row of the table: everyone born then or earlier turned 18 by the first year. */
+  oldestBorn: number;
+  /** The FAQ's example year of birth, and the room it gives for this year and next year ('' until published). */
+  ex: { born: number; room: string; nextRoom: string };
   /** The tax on an excess, a month, written out ("1%"). */
   excessTax: string;
   /** The combined bracket rate under which the plan puts a TFSA before an RRSP (src/lib/plan.ts), written out ("25%"). */
@@ -32,9 +38,11 @@ const myAccount = (x: X) => `<a href="${x.src.account}" rel="noopener noreferrer
 export const en = {
   /** `nextPublished`: next year's limit is published, so the page answers for it from January 1. */
   title: (x: X, nextPublished: boolean) => `TFSA Contribution Room Calculator ${x.year}${nextPublished ? ` & ${x.next}` : ''}`,
+  // "by year of birth" in the headline, this line and one question (PLAN-CRITIQUE W1-A1); the title keeps "Contribution
+  // Room Calculator", the words people type first.
   description: (x: X, nextPublished: boolean) => nextPublished
-    ? `How much TFSA room do you have? Add up your room since you turned 18, with what past withdrawals give back. Answers for ${x.year}, and for ${x.next} from January 1.`
-    : `How much TFSA room do you have? Add up your room for ${x.year} since you turned 18, with what past withdrawals give back. Your numbers stay on your device.`,
+    ? `TFSA contribution room by year of birth: ${x.total} for ${x.year} if you were born in ${x.oldestBorn} or earlier and never put money in, ${x.nextTotal} for ${x.next}. Withdrawals counted.`
+    : `TFSA contribution room by year of birth: ${x.total} for ${x.year} if you were born in ${x.oldestBorn} or earlier and never put money in. Past withdrawals counted.`,
   /** The calculator's name in the breadcrumb and the structured data. */
   name: 'TFSA room calculator',
   /** The dated chip above the headline: until December 31, then from January 1 of the next year. */
@@ -44,7 +52,10 @@ export const en = {
   },
   /** The headline; the year follows it in its own element. */
   h1: 'TFSA room calculator',
-  lede: 'See how much you can put in a Tax-Free Savings Account (TFSA) this year. That amount is your “room”.',
+  /** After the year, which sits in its own element. */
+  h1After: ', by year of birth',
+  /** The answer in the first lines: the room of everyone 18 or older since the first year. */
+  lede: (x: X) => `See how much you can put in a Tax-Free Savings Account (TFSA) this year. That amount is your “room”. Born in ${x.oldestBorn} or earlier, in Canada since ${x.first} and never put money in? Your room is ${x.total} for ${x.year}${x.nextTotal ? `, and ${x.nextTotal} from January 1, ${x.next}` : ''}.`,
   form: {
     label: 'Your TFSA so far',
     born: 'The year you were born',
@@ -95,6 +106,7 @@ export const en = {
   faq: (x: X) => [
     { q: `What is the TFSA limit for ${x.year}?`, a: `<p><strong>${x.limit}</strong>. That is the new room everyone 18 or older who lives in Canada gets for ${x.year}. The limit for ${x.next} is ${x.nextLimit}.</p>` },
     { q: 'How much TFSA room do I have if I’ve never put money in?', a: `<p>Add up the limit for every year since you turned 18, starting no earlier than ${x.first}, for the years you lived in Canada. Someone who was 18 or older in ${x.first} and has always lived in Canada has <strong>${x.total}</strong> of room for ${x.year}. <a href="#by-birth">The table by year of birth</a> gives everyone else’s.</p>` },
+    { q: `How much TFSA room do I have if I was born in ${x.ex.born}?`, a: `<p>If you were born in ${x.ex.born}, have lived in Canada since you turned 18 in ${x.ex.born + 18} and have never put money in a TFSA, your room is <strong>${x.ex.room}</strong> for ${x.year}${x.ex.nextRoom ? `, and ${x.ex.nextRoom} from January 1, ${x.next}` : ''}. <a href="#by-birth">The table by year of birth</a> gives every other year, and the calculator above counts what you’ve put in and taken out.</p>` },
     { q: 'What happens to my room when I take money out?', a: '<p>You get it back, but not right away. What you withdraw is added back to your room on <strong>January 1 of the next year</strong>. If you put the money back sooner without other room available, you will be over your limit.</p>' },
     { q: 'What if I put in too much?', a: `<p>The excess is taxed at <strong>${x.excessTax} a month</strong>, on the highest excess in each month, for as long as it stays in. Taking it out in the same month doesn’t avoid the tax: that month still counts. So take the extra out as soon as you notice, or wait for new room on January 1 to absorb it.</p><p>You also have to file a TFSA Return (Form RC243) by June 30 of the next year, even if you already took the money out. If it was an honest mistake and you fixed it quickly, you can ask the CRA in a letter to waive or cancel the tax.</p><p>It most often happens in two ways: putting back money you took out earlier in the same year, and moving a TFSA yourself instead of asking for a direct transfer between institutions. ${myAccount(x)} shows the room the CRA has on file, but early in the year it can be out of date: institutions report the past year’s deposits and withdrawals only at the end of February.</p>` },
     { q: 'Do I have to invest inside a TFSA?', a: '<p>No. Despite the name, a TFSA can hold cash, GICs, funds or stocks. You can open one, keep cash in it and decide later. Interest, dividends and gains inside it generally aren’t taxed in Canada, as long as you stay within your room. (Dividends from US shares can still lose a US withholding tax.)</p>' },

@@ -25,6 +25,8 @@ const tfsaArgs = (lang: Lang): TfsaArgs => {
   const F = formatter(lang);
   return {
     L: (to) => link(lang, to), year: Y, next: Y + 1, first: TFSA_FIRST_YEAR, limit: F.money(TFSA_LIMITS[Y]), nextLimit: F.money(TFSA_LIMITS[Y + 1]), total: F.money(sumLimits(TFSA_FIRST_YEAR, Y)), excessTax: F.pct(TFSA_EXCESS_TAX, 0),
+    nextTotal: F.money(sumLimits(TFSA_FIRST_YEAR, Y + 1)), oldestBorn: TFSA_FIRST_YEAR - 18,
+    ex: { born: 2000, room: F.money(sumLimits(2018, Y)), nextRoom: F.money(sumLimits(2018, Y + 1)) },
     tfsaFirstBelow: F.pct(0.25, 0), src: { account: 'https://example.org/account', limits: 'https://example.org/limits', opening: 'https://example.org/opening' },
   };
 };
@@ -56,7 +58,7 @@ function FRENCH_COPY(): [string, string][] {
   const tfsaPage: Record<string, unknown[][]> = {
     'title': [[tx, true], [tx, false]], 'description': [[tx, true], [tx, false]], 'chip.now': [[tx]], 'chip.next': [[tx]],
     'out.fine': [[tx]], 'byBirth.roomFor': [[2026], [2027]], 'byBirth.orEarlier': [[1991]], 'byBirth.note': [[tx]],
-    'faq': [[tx]], 'more': [[tx]],
+    'faq': [[tx]], 'more': [[tx]], 'lede': [[tx]],
   };
   const tfsaScript: Record<string, unknown[][]> = {
     sinceYear: [[2027]], recapIn: [[FF.money(5000)]], recapOut: [[FF.money(1500)]], label: [[2026]], overLabel: [[2026]],
@@ -114,7 +116,9 @@ describe('English: the words the scripts write are the ones they wrote before', 
     const x = tfsaArgs('en');
     expect(tfsaEn.title(x, true)).toBe('TFSA Contribution Room Calculator 2026 & 2027');
     expect(tfsaEn.title(x, false)).toBe('TFSA Contribution Room Calculator 2026');
-    expect(tfsaEn.description(x, false)).toBe('How much TFSA room do you have? Add up your room for 2026 since you turned 18, with what past withdrawals give back. Your numbers stay on your device.');
+    // Rewritten 2026-12-09 (PLAN-CRITIQUE W1-A1): "by year of birth" and the answer itself, from the CRA's limits
+    expect(tfsaEn.description(x, false)).toBe('TFSA contribution room by year of birth: $109,000 for 2026 if you were born in 1991 or earlier and never put money in. Past withdrawals counted.');
+    expect(tfsaEn.description(x, true)).toBe('TFSA contribution room by year of birth: $109,000 for 2026 if you were born in 1991 or earlier and never put money in, $116,500 for 2027. Withdrawals counted.');
   });
   it('investment answer', () => {
     const w = investScriptEn;

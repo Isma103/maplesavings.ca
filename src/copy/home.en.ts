@@ -42,13 +42,15 @@ export const en = {
     ],
   },
   tools: { eyebrow: 'Calculators', h2: 'A calculator for each money question' },
+  /** The plain row of calculator links under the first screen (its name for screen readers, and its label). */
+  calcRow: 'All calculators',
   provinces: {
     h2: (amount: string) => `What ${amount} saves where you live`,
     text: (a: { year: number; amount: string; income: string }) => `Tax saved in ${a.year} by putting ${a.amount} in an RRSP or FHSA on a ${a.income} salary. Pick your province for its full calculator.`,
   },
   faqLabel: 'Frequently asked questions',
   faqTitle: 'Good questions to ask',
-  more: { fhsa: 'The FHSA deadline, explained', rrsp: 'The RRSP deadline, explained', limits: 'RRSP, TFSA and FHSA limits and deadlines', all: 'All guides' },
+  more: { fhsa: 'The FHSA deadline, explained', rrsp: 'The RRSP deadline, explained', limits: 'RRSP, TFSA and FHSA limits and deadlines', refund: 'How much tax an RRSP gets you back', vsFhsa: 'RRSP or FHSA: which to fill first', all: 'All guides' },
   faq: (a: FaqArgs) => [
     { q: 'I’ve never invested. Where do I start?', a: `<p>Start by deciding what the money is for. Saving for a first home? An FHSA usually comes first. Saving for retirement? An RRSP usually comes first once each extra dollar you earn is taxed at ${a.rrspRate} or more, federal and provincial together. That starts around ${a.rrspFrom} of taxable income in Ontario, Alberta, British Columbia and the territories, and lower in Quebec, the Atlantic provinces, Manitoba and Saskatchewan. Below that, a TFSA usually comes first, and RRSP room you don’t use waits for a later year. The plan at the top of this page checks your province. Want flexibility, or your income is low? A TFSA. You don’t have to invest right away: you can open the account, keep cash in it, and learn as you go.</p>` },
     { q: 'Do I need a lot of money to start?', a: `<p>No. You can open the account first and add money when you can, even a small amount. Opening one at Wealthsimple, where we earn a referral bonus if you sign up through our link, is free, and in a self-directed account you can keep the money as cash while you learn. For the referral bonus, the ${a.deposit} has to go into a self-directed, managed, crypto or chequing account; Wealthsimple’s terms don’t list its Registered Savings Account. The tax rules are the same whether you put in ${a.small} or ${a.big}.</p>` },

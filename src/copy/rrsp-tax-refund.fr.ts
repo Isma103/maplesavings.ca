@@ -4,7 +4,9 @@
 import type { Copy } from './rrsp-tax-refund.en';
 
 export const fr: Copy = {
-  title: (x) => `Remboursement d’impôt REER ${x.Y} : combien ?`,
+  // « Retour d’impôt REER » : la recherche que ce guide porte seul (PLAN-CRITIQUE, section 4) ; il explique pourquoi
+  // l’impôt économisé n’est pas le remboursement.
+  title: (x) => `Retour d’impôt REER ${x.Y} : combien ?`,
   description: (x) => `Une cotisation REER de ${x.amount} réduit l’impôt de ${x.Y} d’environ ${x.low60} à ${x.high60} pour un salaire de ${x.at}, selon la province. Voyez ensuite votre cas.`,
   h1: (x) => `Combien d’impôt un REER vous fait récupérer en ${x.Y}`,
   eyebrow: 'Remboursement d’impôt REER',

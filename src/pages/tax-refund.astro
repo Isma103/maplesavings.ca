@@ -29,6 +29,8 @@ const x = {
   examplePay: F.digits(EXAMPLE.pay), exampleWithheld: F.digits(EXAMPLE.withheld),
   healthFundMax: F.money(QC_HEALTH_FUND_MAX),
 };
+// The fine print, split around the day the rates were checked, so the date itself can be a <time> element
+const fine = t.out.fine(x).split(x.ratesChecked) as [string, string];
 const money = (id: keyof typeof t.form.fields, ph = '0') => ({ id, label: t.form.fields[id].label, hint: t.form.fields[id].hint, ph });
 // Named after what people recognise on their slips; the hint says what is inside while the fold is closed
 const groups = [
@@ -122,7 +124,7 @@ const zero = F.money(0);
             </dl>
           </details>
           <p class="slip-fine" data-low-income hidden></p>
-          <p class="slip-fine">{`${t.out.fine(x)} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
+          <p class="slip-fine">{fine[0]}<time datetime={RATES_CHECKED_ON}>{x.ratesChecked}</time>{`${fine[1]} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
       <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/rrsp-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>

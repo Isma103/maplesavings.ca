@@ -63,9 +63,10 @@ export const fr: Copy = {
   toNext: (year, href) => `<strong>Vous préparez votre déclaration de ${year}${NBSP}?</strong> Consultez les <a href="${href}">paliers d’imposition ${year}</a>.`,
   toPrev: (year, href) => `Vous cherchez l’année précédente${NBSP}? Consultez les <a href="${href}">paliers d’imposition ${year}</a>.`,
   page: {
-    title: (year) => `Paliers d’imposition ${year}${NBSP}: fédéral et provinces`,
+    // 60 caractères au plus avec « | MapleSavings » ; « tranches d’imposition », l’autre mot cherché, dans la description
+    title: (year) => `Taux et paliers d’imposition ${year} au Canada`,
     eyebrow: (year) => `Paliers d’imposition ${year}`,
-    description: (year) => `Paliers d’imposition ${year}${NBSP}: tous les paliers fédéraux et, par province ou territoire, le taux le plus bas, le taux le plus élevé et le taux combiné maximal.`,
+    description: (year) => `Paliers et tranches d’imposition ${year}${NBSP}: les paliers fédéraux et, par province ou territoire, le taux le plus bas, le plus élevé et le taux combiné maximal.`,
     h1: (year) => `Paliers d’imposition ${year} au Canada${NBSP}: taux fédéraux et provinciaux`,
     faq: (g, n) => [
       { q: `Quels sont les paliers d’imposition fédéraux pour ${g.year}${NBSP}?`, a: `<p>Voyez le tableau ci-dessus${NBSP}: ${MOTS[g.count]} paliers fédéraux, de ${n.rate(g.low)} à ${n.rate(g.top)}. Chaque taux s’applique seulement au revenu compris dans son palier.</p>` },

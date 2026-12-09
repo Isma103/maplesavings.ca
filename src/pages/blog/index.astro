@@ -13,7 +13,9 @@ const t = pickLang(lang, en, fr).index;
 const c = chromeCopy(lang).article;
 const F = formatter(lang);
 const jsonDates = import.meta.glob<{ default: { updated?: string } }>('../../content/pages/blog__*.json', { eager: true });
-const dateOf = (href: string) => UPDATED[href] ?? Object.entries(jsonDates).find(([k]) => href.includes(k.match(/blog__(.+).json$/)![1]))?.[1].default.updated;
+// The words around a guide's date ("Updated " and "."), so the date itself can be a <time> element
+const around = t.updated('\u0000').split('\u0000') as [string, string];
+const dateOf = (href: string) =>UPDATED[href] ?? Object.entries(jsonDates).find(([k]) => href.includes(k.match(/blog__(.+).json$/)![1]))?.[1].default.updated;
 // The tax year the deadlines belong to (DEADLINES.taxYear), which stays put from January 1 to the RRSP deadline.
 const year = DEADLINES.taxYear;
 // First the beginner path, read in order; then the dated reference pages (audit 2026-12-08, F19).
@@ -38,7 +40,7 @@ const lede = '\n    ' + t.lede(year) + '\n  ';
           <li><a href={link(lang, g.href)}>
             <h3>{g.title}</h3>
             <p>{g.blurb}</p>
-            <span class="when">{dateOf(g.href) ? t.updated(F.longDate(dateOf(g.href)!)) : ""}</span>
+            <span class="when">{dateOf(g.href) ? <>{around[0]}<time datetime={dateOf(g.href)}>{F.longDate(dateOf(g.href)!)}</time>{around[1]}</> : ""}</span>
           </a></li>
         ))}
       </ol>
@@ -48,7 +50,7 @@ const lede = '\n    ' + t.lede(year) + '\n  ';
           <li><a href={link(lang, g.href)}>
             <h3>{g.title}</h3>
             <p>{g.blurb}</p>
-            <span class="when">{dateOf(g.href) ? t.updated(F.longDate(dateOf(g.href)!)) : ""}</span>
+            <span class="when">{dateOf(g.href) ? <>{around[0]}<time datetime={dateOf(g.href)}>{F.longDate(dateOf(g.href)!)}</time>{around[1]}</> : ""}</span>
           </a></li>
         ))}
       </ul>

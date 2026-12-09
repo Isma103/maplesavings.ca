@@ -27,8 +27,10 @@ export interface RrspPageArgs {
 type A = RrspPageArgs;
 
 export const en = {
-  title: (a: A) => `RRSP Calculator ${a.y}: Tax Saved and Limit`,
-  description: (a: A) => `Free RRSP calculator for ${a.y}: the tax your contribution saves in any province, what it really costs you, and your deduction limit. Deadline ${a.due}.`,
+  // One query per page (PLAN-CRITIQUE section 4): the words Search Console shows for this calculator, "rrsp contribution
+  // calculator" and "rrsp calculator canada". No "refund": the page works out tax saved (the refund guide owns that query).
+  title: (a: A) => `RRSP Contribution Calculator Canada ${a.y}`,
+  description: (a: A) => `Free RRSP contribution calculator for ${a.y}: the tax a contribution saves in your province, what it really costs, and your deduction limit. Deadline ${a.due}.`,
   /** The calculator's name: breadcrumbs and structured data. */
   name: 'RRSP calculator',
   /** The headline, before the year. */
@@ -64,6 +66,8 @@ export const en = {
     { href: a.L('/blog/rrsp-tax-refund/'), label: 'How much tax an RRSP gets you back' },
     { href: a.L('/blog/rrsp-tfsa-fhsa-limits/'), label: 'RRSP, TFSA and FHSA limits and deadlines' },
     { href: a.L('/fhsa-calculator/'), label: 'Saving for a first home? FHSA calculator' },
+    { href: a.L('/blog/rrsp-vs-fhsa/'), label: 'RRSP or FHSA: which to fill first' },
+    { href: a.L('/blog/how-to-reduce-taxes-canada/'), label: 'Other ways to pay less tax' },
     { href: a.L('/tax-refund/'), label: 'Estimate your whole tax refund' },
   ],
 };

@@ -15,7 +15,7 @@ export const fr: Copy = {
     '/rrsp-calculator/': { name: 'Calculateur de REER', short: 'REER', blurb: 'Ce qu’une cotisation REER retranche de votre impôt, et vos droits de cotisation.' },
     '/tfsa-calculator/': { name: 'Calculateur de droits CELI', short: 'CELI', blurb: 'Vos droits accumulés depuis vos 18 ans, et ce qu’un retrait vous redonne.' },
     '/take-home-pay/': { name: 'Salaire net', short: 'Salaire net', blurb: 'Ce qui arrive dans votre compte après l’impôt, le RPC ou le RRQ, et l’assurance-emploi.' },
-    '/tax-refund/': { name: 'Estimateur de remboursement d’impôt', short: 'Remboursement d’impôt', blurb: 'Si on vous rembourse ou si vous devez de l’argent, d’après vos feuillets.' },
+    '/tax-refund/': { name: 'Calculateur de retour d’impôt', short: 'Retour d’impôt', blurb: 'Si on vous rembourse ou si vous devez de l’argent, d’après vos feuillets.' },
     '/capital-gains/': { name: 'Impôt sur le gain en capital', short: 'Gain en capital', blurb: 'L’impôt sur un gain tiré d’actions, de FNB, de cryptomonnaies ou d’un immeuble.' },
     '/investment-calculator/': { name: 'Croissance d’un placement', short: 'Croissance d’un placement', blurb: 'Ce que des épargnes régulières pourraient devenir, ou ce qu’un objectif demande.' },
   },

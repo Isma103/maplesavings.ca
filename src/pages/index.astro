@@ -48,6 +48,8 @@ const accounts = t.accounts.cards({ year: CURRENT_YEAR, fhsaAnnual: money(L.fhsa
   .map((a) => ({ ...a, href: to(calcHref[a.id]) }));
 // Every calculator, and the plan last (it is on this page: the card links to it), so the grid fills 4 x 2 and 2 x 4
 const tools = [...calculators(lang).filter((c) => c.href !== to('/')), ...calculators(lang).filter((c) => c.href === to('/')).map((c) => ({ ...c, href: `${to('/')}#plan` }))];
+// The row under the hero: the calculators on other pages, the RRSP calculator first
+const rowTools = [...tools.filter((c) => c.href === to('/rrsp-calculator/')), ...tools.filter((c) => c.href !== to('/rrsp-calculator/') && !c.href.startsWith(`${to('/')}#`))];
 
 const faq = t.faq({
   year: CURRENT_YEAR, small: money(50), big: money(5000), income: money(60000), amount: money(5000), p: 'ON', save: money(ex),
@@ -89,6 +91,16 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
       </div>
     </div>
   </section>
+
+  {/* Every calculator, one plain row just after the first screen's answer, so its links come near the top of the
+      page (the RRSP calculator first: the queries the v1 home page held are its own; PLAN-CRITIQUE 6.2). Outside the
+      hero, so the landscape, the sentence card and the answer stay as they are. */}
+  <nav class="calc-row" aria-label={t.calcRow}>
+    <div class="wrap">
+      <p class="calc-row-h">{t.calcRow}</p>
+      <ul>{rowTools.map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul>
+    </div>
+  </nav>
 
   <Planner part="plan" />
 
@@ -156,7 +168,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   </section>
 
   <section class="section" aria-label={t.faqLabel}>
-    <div class="wrap"><Faq items={faq} title={t.faqTitle} more={[...deadlineGuides, { href: to('/blog/rrsp-tfsa-fhsa-limits/'), label: t.more.limits }, { href: to('/blog/'), label: t.more.all }]} /></div>
+    <div class="wrap"><Faq items={faq} title={t.faqTitle} more={[...deadlineGuides, { href: to('/blog/rrsp-tax-refund/'), label: t.more.refund }, { href: to('/blog/rrsp-vs-fhsa/'), label: t.more.vsFhsa }, { href: to('/blog/rrsp-tfsa-fhsa-limits/'), label: t.more.limits }, { href: to('/blog/'), label: t.more.all }]} /></div>
   </section>
 
   <CtaBand gated title={t.cta.title} body={t.cta.body} />
@@ -185,6 +197,12 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .fact { display: flex; gap: var(--s4); align-items: center; max-width: 30rem; padding: var(--s3) var(--s4); border-radius: var(--r-md); background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(6px); font-size: var(--fs-sm); color: var(--ink-2); }
   .fact-num { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; letter-spacing: -0.04em; color: var(--maple-ink); line-height: 1; white-space: nowrap; }
   .hero-tool { scroll-margin-top: 90px; }
+
+  .calc-row .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); }
+  .calc-row-h { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .calc-row ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: var(--s4); }
+  .calc-row a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.25em; transition: color 140ms var(--ease), text-decoration-color 140ms var(--ease); }
+  .calc-row a:hover { color: var(--ink); text-decoration-color: currentColor; }
 
   .acc-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
   .acc { border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line-soft); overflow: hidden; display: grid; grid-template-rows: auto 1fr; transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease); }

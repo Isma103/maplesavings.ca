@@ -56,7 +56,8 @@ const baseSchema = {
   '@id': ORG_ID,
   name: 'MapleSavings',
   url: `${SITE.url}/`,
-  logo: `${SITE.url}/favicon.svg`,
+  // A raster logo, square and at least 112px (Google's rule for Organization logos): the 512px icon already served
+  logo: `${SITE.url}/icon-512.png`,
   description: t.org,
   email: SITE.contactEmail,
   areaServed: 'CA',

@@ -8,7 +8,9 @@ import { CRA_LINKS } from './cra-links';
 
 export const fr: Copy = {
   title: (a) => `Calculateur REER ${a.y} : impôt économisé`,
-  description: (a) => `Calculateur REER ${a.y} gratuit : l’impôt économisé dans chaque province, ce que la cotisation vous coûte vraiment et votre plafond. Date limite : ${a.due}.`,
+  // « retour d’impôt » ici et dans une question, pas dans le titre : la page calcule l’impôt économisé, et le guide
+  // /fr/guides/remboursement-impot-reer/ porte cette recherche (PLAN-CRITIQUE, section 4).
+  description: (a) => `Calculateur REER ${a.y} : l’impôt qu’une cotisation fait économiser, son effet sur votre retour d’impôt et votre plafond. Date limite : ${a.due}.`,
   name: 'Calculateur de REER',
   h1: 'Calculateur de REER',
   lede: 'Voyez ce qu’un régime enregistré d’épargne-retraite (REER) retranche de votre impôt cette année.',
@@ -28,7 +30,7 @@ export const fr: Copy = {
   faq: (a) => [
     { q: `Quel est le plafond de cotisation REER pour ${a.y} ?`, a: `<p>${a.share} de votre revenu gagné en ${a.prev} (surtout la paie de votre travail), jusqu’à <strong>${a.max}</strong>, moins votre facteur d’équivalence s’il y a lieu, plus les droits inutilisés des années précédentes. Le montant exact figure sur votre dernier avis de cotisation (que l’ARC vous envoie après avoir traité votre déclaration) ou dans <a href="${CRA_LINKS.fr.login}">Mon dossier de l’ARC</a>. Le plafond en dollars de ${a.nextMaxYear} est de ${a.nextMax}.</p>` },
     { q: `Quelle est la date limite du REER pour l’année d’imposition ${a.y} ?`, a: `<p><strong>Le ${a.due}.</strong> Les cotisations versées du ${a.yearStart} au ${a.due} que vous n’avez pas déduites dans votre déclaration de ${a.prev} peuvent être déduites dans votre déclaration de ${a.y}, jusqu’à concurrence de votre maximum déductible. Ce qui compte d’ici là, et quoi faire si vous la ratez : <a href="${a.L('/blog/rrsp-deadline/')}">la date limite du REER, expliquée</a>.</p>` },
-    { q: 'Combien d’impôt ma cotisation REER va-t-elle me faire récupérer ?', a: `<p>Votre économie d’impôt correspond à peu près à la cotisation multipliée par votre taux marginal, mais une grosse cotisation peut vous faire passer à un palier inférieur : les derniers dollars font alors économiser moins. Le calculateur ci-dessus fait ce calcul palier par palier. Que vous voyiez cette économie sous forme de remboursement dépend de l’impôt déjà retenu sur votre paie. <a href="${a.L('/blog/rrsp-tax-refund/')}">Voyez le tableau ${a.y} par revenu et par province</a>.</p>` },
+    { q: 'Quel retour d’impôt pour une cotisation REER ?', a: `<p>Une cotisation REER vous donne une économie d’impôt estimée, pas un montant de remboursement. Elle vaut à peu près la cotisation multipliée par votre taux marginal. Une grosse cotisation peut toutefois vous faire passer à un palier inférieur, et les derniers dollars font alors économiser moins. Le calculateur ci-dessus fait ce calcul palier par palier. Cette économie réduit l’impôt que vous devez pour l’année ; elle se traduit par un retour d’impôt plus élevé ou un solde à payer plus petit, selon l’impôt déjà retenu sur votre paie. <a href="${a.L('/blog/rrsp-tax-refund/')}">Le retour d’impôt REER ${a.y}, par revenu et par province</a>.</p>` },
     { q: 'Que se passe-t-il si je cotise trop à mon REER ?', a: `<p>Si vous aviez 18 ans ou plus à un moment de l’année précédente, vous pouvez verser jusqu’à ${a.buffer} de plus que votre maximum sans pénalité, mais cette partie ne peut pas être déduite tant que de nouveaux droits ne la couvrent pas. Au-delà, l’excédent est imposé à ${a.penalty} par mois jusqu’à ce que vous le retiriez ou que de nouveaux droits l’absorbent.</p>` },
     { q: 'Vaut-il mieux un REER ou un CELI ?', a: '<p>Si votre taux marginal aujourd’hui est plus élevé que celui que vous prévoyez avoir à la retraite, le REER l’emporte généralement : vous déduisez à un taux élevé et retirez à un taux plus bas. Si votre taux est bas maintenant, un CELI est souvent préférable, et vous pouvez garder vos droits REER pour des années où votre revenu sera plus élevé.</p>' },
   ],
@@ -37,6 +39,8 @@ export const fr: Copy = {
     { href: a.L('/blog/rrsp-tax-refund/'), label: 'Combien d’impôt un REER vous fait récupérer' },
     { href: a.L('/blog/rrsp-tfsa-fhsa-limits/'), label: 'Plafonds et dates limites du REER, du CELI et du CELIAPP' },
     { href: a.L('/fhsa-calculator/'), label: 'Vous épargnez pour une première habitation ? Calculateur de CELIAPP' },
-    { href: a.L('/tax-refund/'), label: 'Estimez votre remboursement d’impôt complet' },
+    { href: a.L('/blog/rrsp-vs-fhsa/'), label: 'REER ou CELIAPP : lequel remplir en premier' },
+    { href: a.L('/blog/how-to-reduce-taxes-canada/'), label: 'D’autres façons de payer moins d’impôt' },
+    { href: a.L('/tax-refund/'), label: 'Estimez votre retour d’impôt complet' },
   ],
 };

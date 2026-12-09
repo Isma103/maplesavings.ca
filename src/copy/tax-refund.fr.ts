@@ -8,11 +8,13 @@ import { PROVINCE_OF } from './calc-province.fr';
 type X = RefundArgs;
 
 export const fr: Copy = {
-  title: (year) => `Calcul du remboursement d’impôt ${year}`,
-  description: (year) => `Estimez votre remboursement d’impôt ${year} (le « retour d’impôt ») ou votre solde à payer selon vos revenus, vos cotisations REER ou CELIAPP et vos crédits.`,
-  name: 'Estimateur de remboursement d’impôt',
-  h1: 'Estimateur de remboursement d’impôt',
-  lede: 'Voyez si vous recevrez un remboursement ou si vous aurez un solde à payer, avant de produire votre déclaration.',
+  // « retour d’impôt » : le mot que l’on cherche au Québec (PLAN-CRITIQUE, section 4). Ici, il est juste : la page estime
+  // le remboursement lui-même (ou le solde à payer), à partir de l’impôt déjà retenu.
+  title: (year) => `Retour d’impôt ${year} : calcul Québec et Canada`,
+  description: (year) => `Calculez votre retour d’impôt ${year} au Québec ou ailleurs au Canada : remboursement ou solde à payer selon vos revenus, l’impôt retenu et vos REER.`,
+  name: 'Calculateur de retour d’impôt',
+  h1: 'Calculateur de retour d’impôt',
+  lede: 'Le retour d’impôt, c’est le remboursement que vous recevez quand on a retenu sur votre paie plus d’impôt que vous n’en devez. Voyez si vous en recevrez un ou si vous aurez plutôt un solde à payer, avant de produire votre déclaration.',
   form: {
     label: 'Votre situation fiscale',
     province: 'Province ou territoire',
@@ -27,7 +29,7 @@ export const fr: Copy = {
     groups: {
       income: { title: 'Autres revenus', hint: 'travail autonome, pension, prestations, placements' },
       deductions: { title: 'REER, CELIAPP et autres déductions', hint: '' },
-      credits: { title: 'Scolarité, frais médicaux et dons', hint: 'et 65 ans ou plus, handicap' },
+      credits: { title: 'Scolarité, frais médicaux et dons', hint: 'et 65 ans ou plus, handicap' },
     },
     fields: {
       selfEmployment: { label: 'Revenu de travail autonome (net)', hint: 'après les dépenses d’entreprise' },
@@ -45,7 +47,7 @@ export const fr: Copy = {
       medical: { label: 'Frais médicaux', hint: 'pour vous et votre famille' },
       donations: { label: 'Dons de bienfaisance', hint: '' },
     },
-    age65: '65 ans ou plus au 31 décembre',
+    age65: '65 ans ou plus au 31 décembre',
     disability: 'Demande approuvée pour le crédit d’impôt pour personnes handicapées',
   },
   out: {

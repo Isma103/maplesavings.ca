@@ -8,7 +8,7 @@ export const fr: Copy = {
   // « | MapleSavings » compris, un titre de plus de 60 caractères est coupé dans les résultats de recherche
   title: 'Calculateur de placement à intérêts composés',
   // 160 caractères au plus : au-delà, un résultat de recherche coupe la description
-  description: 'Calculateur d’intérêts composés : projetez votre solde, ou trouvez l’épargne mensuelle, le rendement, la mise de départ ou le délai pour atteindre un objectif.',
+  description: 'Calculateur d’intérêts composés : projetez un solde, ou trouvez l’épargne mensuelle, le rendement, la mise de départ ou le délai pour atteindre un objectif.',
   name: 'Calculateur de croissance des placements',
   h1: 'Calculateur de croissance des placements',
   lede: 'Ce que pourrait devenir une épargne régulière. Le rendement est une hypothèse, pas une promesse.',
