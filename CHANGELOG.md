@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 2026-12-08: v12: fixes from the accuracy and compliance audit
+- **Manitoba:** 2026 tax uses the brackets in Manitoba's Income Tax Act, $47,000 and $100,000 (frozen since 2024). The site had $47,564 and $101,200 from a CRA summary page and showed up to $66.80 too little Manitoba tax.
+- **Capital gains calculator:** a loss typed as "-5,000" or "(5,000)" is no longer taxed as a gain; it explains how a net capital loss is used.
+- **Refund estimator:** the marginal rate is right just above each bracket threshold; the list of what it leaves out names the Canada workers benefit, repayments of OAS or EI benefits and QPIP on Quebec self-employment.
+- **FHSA room:** an over-contribution larger than one year of room keeps lowering the room of later years.
+- **Home plan:** from January 1 it counts TFSA and FHSA room for the new year, and says when a TFSA can be opened by someone turning 18.
+- **Every calculator** says its result is an estimate; rates checked December 8, 2026.
+- **Referral conditions:** the 90 days to open a chequing account for the bonus, Wealthsimple's note on tax, and the limit on adding a code late.
+- **Disclosure, About, Terms, footer:** MapleSavings is not a registered dealer or adviser and its opinions are its own; why a referral bonus is a conflict of interest, and Wealthsimple's own disclosure.
+- **Privacy:** who is in charge of personal information, and your rights under Quebec's and Canada's privacy laws.
+
 ## 2026-12-08: v11, fourth batch: the new year, checked early
 - **FHSA room:** from January 1 the room card on the FHSA calculator answers for the new year (someone who hasn't opened an FHSA gets $8,000 for 2027, not for 2026), and 2026 becomes a year with its own deposits.
 - **RRSP deadline answer:** contributions from January 1, 2026 that weren't deducted on the 2025 return also count for 2026.
