@@ -26,6 +26,7 @@ export const UPDATED: Record<string, string> = {
   '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-09',
   '/blog/tax-brackets-canada-2025/': '2026-12-09',
   '/blog/tax-brackets-canada-2026/': '2026-12-09',
+  '/blog/tax-brackets-canada-2027/': '2026-12-09',
   '/about/': '2026-12-09',
   '/methodology/': '2026-12-09',
   '/disclosure/': '2026-12-09',

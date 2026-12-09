@@ -96,6 +96,8 @@ export const en = {
   /** The link to the other year's guide. */
   toNext: (year: number, href: string) => `<strong>Filing for ${year}?</strong> See the <a href="${href}">${year} tax brackets</a>.`,
   toPrev: (year: number, href: string) => `Looking for last year? See the <a href="${href}">${year} tax brackets</a>.`,
+  /** The 2026 guide's link to the next year's, whose federal and most provincial figures are out (src/lib/tax/brackets-2027.ts). */
+  toLater: (year: number, href: string) => `Looking ahead? See the <a href="${href}">${year} tax brackets</a> published so far.`,
   /** The guide pages themselves (src/pages/blog/tax-brackets-canada-<year>.astro). */
   page: {
     title: (year: number) => `Canada Tax Brackets ${year}: Federal & Provinces`,

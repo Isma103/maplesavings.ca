@@ -1,0 +1,84 @@
+---
+// The 2027 tax brackets, for the reader who searches "tax brackets 2027" or "<province> tax brackets 2027" from now:
+// the federal schedule and the twelve provinces and territories that have published, each beside 2026, and Quebec
+// said plainly as not published yet. Only published figures (src/lib/tax/brackets-2027.ts, sources and dates in
+// docs/TAX-SOURCES.md); no calculator uses them (DECISIONS, 2026-12-09). Every figure and sentence is worked out by
+// src/lib/guide-2027.ts, which tests/brackets-2027.test.ts holds to the CRA's tables.
+// Also /fr/guides/paliers-imposition-canada-2027/ (src/pages/fr/guides/ renders this file): the language comes from the URL.
+import Article from '../../layouts/Article.astro';
+import GuideSources from '../../components/GuideSources.astro';
+import NoBreak from '../../components/NoBreak.astro';
+import { langOf } from '../../lib/chrome';
+import { guide2027 } from '../../lib/guide-2027';
+
+const lang = langOf(Astro.url.pathname);
+const { t, x, fed, provs, quebecName } = guide2027(lang);
+const head = (id: string) => `${id}-cap`;
+---
+<Article
+  title={t.page.title(x)}
+  eyebrow={t.page.eyebrow(x)}
+  description={t.page.description(x)}
+  h1={t.page.h1(x)}
+  path="/blog/tax-brackets-canada-2027/"
+  published="2026-12-09"
+  faq={t.faq(x)}
+>
+  <blockquote data-short-answer><strong>{t.short.label}</strong> <Fragment set:html={t.short.text(x)} /></blockquote>
+
+  <h2 id="federal">{t.fed.h(x)}</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="federal-cap" data-brackets="federal">
+    <table class="table-compact">
+      <caption id="federal-cap" class="visually-hidden">{t.fed.caption(x)}</caption>
+      <thead><tr><th scope="col">{t.table.income}</th><th scope="col" class="r">{t.table.rate}</th><th scope="col" class="r">{t.table.change(x)}</th></tr></thead>
+      <tbody>{fed.steps.map((s) => <tr><td>{s.range}</td><td class="r">{s.rate}</td><td class="r">{s.change}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p>{t.fed.bpa(x)}</p>
+
+  <h2 id="provinces">{t.glance.h(x)}</h2>
+  <p>{t.glance.intro(x)}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="glance-cap" data-brackets="glance">
+    <table class="table-compact">
+      <caption id="glance-cap" class="visually-hidden">{t.glance.caption(x)}</caption>
+      <thead><tr><th scope="col">{t.glance.place}</th><th scope="col" class="r">{t.glance.bpa(x)}</th></tr></thead>
+      <tbody>
+        {provs.map((r) => <tr><td><a href={`#${r.p.toLowerCase()}`}><NoBreak text={r.name} /></a><span class="cell-note">{t.glance.indexed(r.index)}</span></td><td class="r">{x.bpaOf[r.p]}<span class="cell-note">{t.glance.since(r.bpaChange, x)}</span></td></tr>)}
+        <tr data-quebec><td><a href="#quebec">{quebecName}</a></td><td class="r" set:html={t.glance.quebec(x)} /></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="quebec">{t.quebec.h(x)}</h2>
+  <p set:html={t.quebec.p1(x)} />
+  <p set:html={t.quebec.p2(x)} />
+
+  <h2 id="each">{t.prov.h2(x)}</h2>
+  {provs.map((r) => (
+    <section aria-labelledby={r.p.toLowerCase()} data-province={r.p}>
+      <h3 id={r.p.toLowerCase()}>{t.prov.h(r.p, r.name, x)}</h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby={head(r.p)}>
+        <table class="table-compact">
+          <caption id={head(r.p)} class="visually-hidden">{t.prov.caption(r.p, r.name, x)}</caption>
+          <thead><tr><th scope="col">{t.table.income}</th><th scope="col" class="r">{t.table.rate}</th><th scope="col" class="r">{t.table.change(x)}</th></tr></thead>
+          <tbody>{r.steps.map((s) => <tr><td>{s.range}</td><td class="r">{s.rate}</td><td class="r">{s.change}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>{t.prov.bpa(r.name, x.bpaOf[r.p], r.bpaChange, x)}{t.prov.note(r.p, x) && <Fragment set:html={` ${t.prov.note(r.p, x)}`} />} <a href={r.href}>{t.prov.calc(r.p, r.name, x)}</a>.</p>
+    </section>
+  ))}
+
+  <h2 id="which-year">{t.which.h}</h2>
+  <p set:html={t.which.p(x)} />
+
+  <h2 id="how-final">{t.final.h}</h2>
+  <p set:html={t.final.p(x)} />
+  <p set:html={t.toPrev(x)} />
+  <GuideSources ids={['indexation2027', 't4127jan2027', 'mbAct', 'rates', 'rqRates', 'rqChanges2027']} />
+</Article>
+
+<style>
+  /* Under a name, how its amounts moved; under a basic personal amount, how far it moved from 2026 (as in the
+     take-home tables). Two columns, so the overview fits a 320px phone with the long French names whole */
+  .cell-note { display: block; margin-top: 0.15rem; font-size: var(--fs-xs); color: var(--ink-3); }
+</style>

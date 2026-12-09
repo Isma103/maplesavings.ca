@@ -62,6 +62,7 @@ export const fr: Copy = {
   },
   toNext: (year, href) => `<strong>Vous préparez votre déclaration de ${year}${NBSP}?</strong> Consultez les <a href="${href}">paliers d’imposition ${year}</a>.`,
   toPrev: (year, href) => `Vous cherchez l’année précédente${NBSP}? Consultez les <a href="${href}">paliers d’imposition ${year}</a>.`,
+  toLater: (year, href) => `Vous regardez l’année prochaine${NBSP}? Consultez les <a href="${href}">paliers d’imposition ${year}</a> publiés jusqu’ici.`,
   page: {
     // 60 caractères au plus avec « | MapleSavings » ; « tranches d’imposition », l’autre mot cherché, dans la description
     title: (year) => `Taux et paliers d’imposition ${year} au Canada`,

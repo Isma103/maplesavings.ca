@@ -26,6 +26,7 @@ export const GUIDE_SLUGS: Record<string, string> = {
   'rrsp-tfsa-fhsa-limits': 'plafonds-reer-celi-celiapp',
   'tax-brackets-canada-2025': 'paliers-imposition-canada-2025',
   'tax-brackets-canada-2026': 'paliers-imposition-canada-2026',
+  'tax-brackets-canada-2027': 'paliers-imposition-canada-2027',
   'how-to-reduce-taxes-canada': 'reduire-ses-impots-canada',
   'marginal-tax-rate-explained': 'taux-marginal-imposition',
   'rrsp-vs-fhsa': 'reer-ou-celiapp',

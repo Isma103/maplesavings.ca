@@ -18,7 +18,9 @@ export type SourceId =
   | 'limits' | 'tfsaWhat' | 'tfsaContrib' | 'tfsaTax' | 'rates' | 'mbAct' | 'rqRates' | 'rq214' | 'login'
   | 'line21200' | 'line21400' | 'line21900' | 'line32300' | 'tuitionCarry' | 'medical' | 'line34900' | 'line31260'
   | 'line30000' | 'gstCredit' | 'cwb'
-  | 'dueDates' | 'deadlines2027' | 'infoReturns' | 'ita150' | 'rqDeadline' | 'instalments' | 'instalmentsWho' | 'netfile' | 'lateFiling' | 'ita162' | 'prescribed';
+  | 'dueDates' | 'deadlines2027' | 'infoReturns' | 'ita150' | 'rqDeadline' | 'instalments' | 'instalmentsWho' | 'netfile' | 'lateFiling' | 'ita162' | 'prescribed'
+  // The 2027 bracket guide (src/lib/tax/brackets-2027.ts), read 2026-12-09
+  | 'indexation2027' | 't4127jan2027' | 'rqChanges2027';
 
 /** `read`: the day this page was read, when it is not SOURCES_READ. */
 export interface Source { org: string; label: string; href: string; read?: string }
@@ -88,6 +90,9 @@ const en: Record<SourceId, Source> = {
   lateFiling: { org: 'CRA', label: 'Interest and penalties on late taxes – Personal income tax', href: `${CRA_EN}/tax/individuals/topics/about-your-tax-return/interest-penalties/late-filing-penalty.html`, read: R },
   ita162: { org: 'Justice Canada', label: 'Income Tax Act, section 162 (penalties for filing late)', href: 'https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-162.html', read: R },
   prescribed: { org: 'CRA', label: 'Interest rates for the first calendar quarter of 2027', href: `${CRA_EN}/tax/prescribed-interest-rates/2027-q1.html`, read: R },
+  indexation2027: { org: 'CRA', label: 'Indexation adjustment for personal income tax and benefit amounts', href: `${CRA_EN}/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html`, read: R },
+  t4127jan2027: { org: 'CRA', label: 'T4127-JAN Payroll Deductions Formulas - 124th Edition - Effective January 1, 2027', href: `${CRA_EN}/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan.html`, read: R },
+  rqChanges2027: { org: 'Revenu Québec', label: 'Employers: Principal Changes for 2027', href: 'https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-2027/', read: R },
 };
 
 const fr: Record<SourceId, Source> = {
@@ -140,6 +145,9 @@ const fr: Record<SourceId, Source> = {
   lateFiling: { org: 'ARC', label: 'Intérêts et pénalités sur les impôts en retard – Impôt sur le revenu des particuliers', href: `${CRA_FR}/impot/particuliers/sujets/tout-votre-declaration-revenus/interets-penalites/penalite-production-tardive.html`, read: R },
   ita162: { org: 'Justice Canada', label: 'Loi de l’impôt sur le revenu, article 162 (pénalités pour production tardive)', href: 'https://laws-lois.justice.gc.ca/fra/lois/I-3.3/section-162.html', read: R },
   prescribed: { org: 'ARC', label: 'Taux d’intérêt pour le premier trimestre civil de 2027', href: `${CRA_FR}/impot/taux-interet-prescrits/2027-q1.html`, read: R },
+  indexation2027: { org: 'ARC', label: 'Rajustement de montants en fonction de l’indexation pour l’impôt des particuliers et les prestations', href: `${CRA_FR}/impot/particuliers/foire-questions-particuliers/rajustement-montants-fonction-indexation-impot-particuliers-prestations.html`, read: R },
+  t4127jan2027: { org: 'ARC', label: 'T4127-JAN Formules pour le calcul des retenues sur la paie - 124e édition - En vigueur le 1er janvier 2027', href: `${CRA_FR}/formulaires-publications/retenues-paie/t4127-formules-calcul-retenues-paie/t4127-jan.html`, read: R },
+  rqChanges2027: { org: 'Revenu Québec', label: 'Employeur – Principaux changements 2027', href: 'https://www.revenuquebec.ca/fr/entreprises/retenues-a-la-source-et-cotisations-de-lemployeur/employeur-principaux-changements-2027/', read: R },
 };
 
 export const GUIDE_SOURCES: Record<Lang, Record<SourceId, Source>> = { en, fr };
