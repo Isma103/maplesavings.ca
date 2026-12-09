@@ -12,6 +12,8 @@ export const fr: Copy = {
   name: 'Calculateur de croissance des placements',
   h1: 'Calculateur de croissance des placements',
   lede: 'Ce que pourrait devenir une épargne régulière. Le rendement est une hypothèse, pas une promesse.',
+  answer: (e) => `Par exemple, ${e.start} au départ et ${e.add} par mois donnent environ ${e.end} après ${e.years} ans, si le placement rapporte ${e.rate} par année.`,
+  exampleLine: (e) => `${e.start} au départ, ${e.add} par mois, ${e.rate} par année pendant ${e.years} ans.`,
   form: {
     label: 'Votre plan',
     target: 'Votre objectif',

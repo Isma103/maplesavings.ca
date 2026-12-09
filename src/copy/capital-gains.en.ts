@@ -2,6 +2,12 @@
 // `en` is what the page prints at build time; `enScript` is what its script writes once someone types,
 // kept apart so the browser loads only the script's words. No figure is typed here: the page passes the
 // inclusion rate, the limits and the dates, formatted in the page's language.
+import type { Province } from '../lib/tax/engine';
+import { aOrAn, inProvince } from './example-words.en';
+
+/** The calculator's example (TS-01): the gain and the salary (as numbers for "a" or "an", and written out), the tax
+ *  the gain adds and what is kept, the province and the tax year. */
+export interface GainExample { gainAmount: number; gain: string; incomeAmount: number; income: string; tax: string; keep: string; code: Province; name: string; year: number }
 
 export interface CgArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
@@ -26,6 +32,8 @@ export const en = {
   name: 'Capital gains tax calculator',
   h1: 'Capital gains tax calculator',
   lede: 'When you sell for more than you paid, half the profit is taxed at your rate.',
+  /** After the lede: the calculator's example, worked out by it (TS-01). */
+  answer: (e: GainExample) => `In ${e.year}, ${aOrAn(e.gainAmount)} ${e.gain} capital gain on top of ${aOrAn(e.incomeAmount)} ${e.income} salary ${inProvince(e.code, e.name)} adds about ${e.tax} of income tax, so you keep ${e.keep}.`,
   form: {
     label: 'Your gain',
     gain: 'Your gain',
@@ -83,6 +91,8 @@ export type Copy = typeof en;
 /** What the page's script writes. Amounts arrive formatted in the page's language. */
 export const enScript = {
   filled: 'Your income and province are filled in from earlier in this visit. They stay on this device.',
+  /** Beside the "Example" label while the figures are the page's own example: what they are worked out for. */
+  example: (e: Omit<GainExample, 'tax' | 'keep'>) => `${aOrAn(e.gainAmount) === 'an' ? 'An' : 'A'} ${e.gain} gain on ${aOrAn(e.incomeAmount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${e.year}.`,
   /** Under the answer when the figure typed is a loss; `years` is how far back a net capital loss can be carried. */
   loss: (years: number) => `A capital loss isn’t taxed. Report it on your return: a net capital loss can be used against taxable capital gains of the ${years} previous years or any later year. A loss on personal things, such as a car or furniture, can’t be used this way.`,
   /** Under the answer for a gain: `cents` of each dollar of gain go to tax. */

@@ -15,8 +15,12 @@ interface Props {
   also?: boolean;
   /** Province picker on a province page: say which province the page opens on. */
   pageProvince?: Province;
+  /** The example's figure in an amount field: the HTML holds what the answer is worked out for (TS-01). */
+  value?: number;
+  /** The example's RRSP deposit: the limit field shows only beside one. */
+  rrspIn?: number;
 }
-const { name, province = 'ON', fixed = false, fhsaOn = false, also = false, pageProvince } = Astro.props;
+const { name, province = 'ON', fixed = false, fhsaOn = false, also = false, pageProvince, value, rrspIn = 0 } = Astro.props;
 // Dynamic imports: a static one would move this component's CSS on every page (src/lib/chrome.ts).
 const { langOf, pickLang, formatter, provinceName } = await import('../lib/chrome');
 const { FHSA_LIMITS } = await import('../lib/fhsa');
@@ -28,36 +32,39 @@ const F = formatter(lang);
 const fhsaFigures = { annual: F.money(FHSA_LIMITS.annual), carry: F.money(FHSA_LIMITS.carryForwardMax), max: F.money(FHSA_LIMITS.annual + FHSA_LIMITS.carryForwardMax) };
 // The picker lists the provinces in the page's alphabetical order (French: Colombie-Britannique after Alberta)
 const provinces: readonly Province[] = lang === 'fr' ? [...PROVINCES].sort((a, b) => provinceName(lang, a).localeCompare(provinceName(lang, b), 'fr-CA')) : PROVINCES;
+/** An amount field's value as the script writes it ("80,000" / « 80 000 »), and its slider's position. */
+const digits = value === undefined ? undefined : F.digits(value);
+const slider = (max: number) => (value === undefined ? {} : { value: String(Math.min(value, max)), style: `--pct: ${(Math.min(value, max) / max) * 100}%` });
 ---
 {name === 'income' && (
   <div class="field">
     <label class="field-label" for="c-income">{t.income.label} <span class="field-hint">{t.income.hint}</span></label>
-    <div class="money-input"><input class="input" id="c-income" name="income" inputmode="numeric" autocomplete="off" placeholder={t.income.placeholder(F.num(60000))} /></div>
-    <input class="range" type="range" min="0" max="300000" step="1000" aria-label={t.income.slider} data-for="c-income" />
+    <div class="money-input"><input class="input" id="c-income" name="income" inputmode="numeric" autocomplete="off" placeholder={t.income.placeholder(F.num(60000))} value={digits} /></div>
+    <input class="range" type="range" min="0" max="300000" step="1000" aria-label={t.income.slider} aria-valuetext={value === undefined ? undefined : F.money(value)} data-for="c-income" {...slider(300000)} />
   </div>
 )}
 {name === 'rrsp' && (
   <div class="field">
     <label class="field-label" for="c-rrsp">{also ? t.rrsp.labelAlso : t.rrsp.label} <span class="field-hint" data-rrsp-hint>{also ? t.rrsp.hintAlso : t.rrsp.hint}</span></label>
-    <div class="money-input"><input class="input" id="c-rrsp" name="rrsp" inputmode="numeric" autocomplete="off" /></div>
-    <input class="range" type="range" min="0" max="35000" step="250" aria-label={t.rrsp.slider} data-for="c-rrsp" />
+    <div class="money-input"><input class="input" id="c-rrsp" name="rrsp" inputmode="numeric" autocomplete="off" value={digits} /></div>
+    <input class="range" type="range" min="0" max="35000" step="250" aria-label={t.rrsp.slider} aria-valuetext={value === undefined ? undefined : F.money(value)} data-for="c-rrsp" {...slider(35000)} />
     <p class="field-note" data-note="rrsp" role="status" hidden></p>
     <p class="field-warn" data-warn="rrsp" role="status" hidden></p>
   </div>
 )}
 {name === 'room' && (
-  <div class="field" data-room-wrap hidden>
+  <div class="field" data-room-wrap hidden={rrspIn <= 0}>
     <label class="field-label" for="c-room">{t.room.label} <span class="field-hint">{t.room.hint}</span></label>
     <div class="money-input"><input class="input" id="c-room" name="rrspRoom" inputmode="numeric" autocomplete="off" placeholder={t.room.placeholder} /></div>
   </div>
 )}
 {name === 'fhsa' && (
-  <div class:list={['field fhsa-field', { 'fhsa-fixed': fixed }]} data-fhsa-wrap>
+  <div class:list={['field fhsa-field', { 'fhsa-fixed': fixed, off: !fhsaOn }]} data-fhsa-wrap>
     <label class="switch" hidden={fixed}><input type="checkbox" name="fhsaOn" checked={fhsaOn} /> {also ? t.fhsa.toggleAlso : t.fhsa.toggle}</label>
     <div class="fhsa-inner">
       <label class="field-label" for="c-fhsa">{t.fhsa.label} <span class="field-hint">{t.fhsa.hint(fhsaFigures)}</span></label>
-      <div class="money-input"><input class="input" id="c-fhsa" name="fhsa" inputmode="numeric" autocomplete="off" /></div>
-      <input class="range" type="range" min="0" max="16000" step="250" aria-label={t.fhsa.slider} data-for="c-fhsa" />
+      <div class="money-input"><input class="input" id="c-fhsa" name="fhsa" inputmode="numeric" autocomplete="off" value={digits} /></div>
+      <input class="range" type="range" min="0" max="16000" step="250" aria-label={t.fhsa.slider} aria-valuetext={value === undefined ? undefined : F.money(value)} data-for="c-fhsa" {...slider(16000)} />
       <p class="field-note" data-note="fhsa" role="status" hidden>{t.fhsa.note(fhsaFigures)}</p>
       <p class="field-warn" data-warn="fhsa" role="status" hidden>{t.fhsa.warn(fhsaFigures)}</p>
     </div>

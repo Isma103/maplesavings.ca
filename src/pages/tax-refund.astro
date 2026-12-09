@@ -7,11 +7,11 @@ import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
-import { PROVINCES } from '../lib/tax/engine';
+import { PROVINCES, PROVINCE_NAMES } from '../lib/tax/engine';
 import { DEADLINES, QC_HEALTH_FUND_MAX, RATES_CHECKED_ON } from '../lib/tax/params';
 // With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
-const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en }, { fr }] = await Promise.all([
-  import('../lib/chrome'), import('../copy/tax-refund.en'), import('../copy/tax-refund.fr'),
+const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en, enScript }, { fr, frScript }, { refundView, exampleInput, REFUND_EXAMPLES }] = await Promise.all([
+  import('../lib/chrome'), import('../copy/tax-refund.en'), import('../copy/tax-refund.fr'), import('../lib/refund-view'),
 ]);
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
@@ -19,8 +19,14 @@ const F = formatter(lang);
 const L = (to: string) => link(lang, to);
 /** The tax year the estimator opens on. */
 const YEAR = 2026;
-/** The example the estimator opens on (its script fills in the same figures). */
-const EXAMPLE = { pay: 75000, withheld: 14000 };
+/** The example the estimator opens on, worked out in the HTML by the function its script uses (src/lib/refund-view.ts, TS-01):
+ *  Ontario in English, Quebec in French, the province each page opens on in Eastern time (guessProvince). */
+const EXAMPLE = REFUND_EXAMPLES[lang];
+const ts = pickLang(lang, enScript, frScript);
+const v = refundView(exampleInput(YEAR, EXAMPLE.province, EXAMPLE.pay, EXAMPLE.withheld));
+const ex = { payAmount: EXAMPLE.pay, pay: F.money(EXAMPLE.pay), withheld: F.money(EXAMPLE.withheld), code: EXAMPLE.province, name: provinceName(lang, EXAMPLE.province), year: YEAR };
+const answer = t.answer({ ...ex, amount: F.money(v.amount), kind: v.kind });
+const headline = v.kind === 'tax' ? ts.label.tax(YEAR) : v.kind === 'owing' ? ts.label.owing : ts.label.refund;
 /** When the YEAR return is due for the self-employed and their spouse or common-law partner (CRA); a balance owing is still due on DEADLINES.filing. */
 const DUE_SELF_EMPLOYED = '2027-06-15';
 const x = {
@@ -45,21 +51,21 @@ const faq = t.faq(x);
 // One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
 const faqSchema = faqLd(faq, lang);
 const APP_DESC = t.description(YEAR);
-const zero = F.money(0);
+const provRow = ts.provName(EXAMPLE.province, PROVINCE_NAMES[EXAMPLE.province]);
 ---
 <Base title={t.title(YEAR)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/tax-refund/', APP_DESC, lang)]} crumbs={calcCrumbs(t.name, lang)} world="maple">
   <Masthead crumbs={calcCrumbs(t.name, lang)}>
     <Fragment slot="title">{`${t.h1} `}<span class="yr">{YEAR}</span></Fragment>
-    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
+    {`\n    ${t.lede} `}<span data-answer>{answer}</span>{'\n  '}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
-      <div class="tool" data-refund>
+      <div class="tool" data-refund data-ex-pay={EXAMPLE.pay} data-ex-withheld={EXAMPLE.withheld}>
         <form class="tool-in" novalidate aria-label={t.form.label}>
           <div class="tool-row tool-row-fixed">
             <div class="field">
               <label class="field-label" for="f-province">{t.form.province}</label>
-              <select class="select" id="f-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{provinceName(lang, p)}</option>)}</select>
+              <select class="select" id="f-province">{PROVINCES.map((p) => <option value={p} selected={p === EXAMPLE.province}>{provinceName(lang, p)}</option>)}</select>
             </div>
             <div class="field">
               <label class="field-label" for="f-year">{t.form.year}</label>
@@ -68,11 +74,11 @@ const zero = F.money(0);
           </div>
           <div class="field">
             <label class="field-label" for="f-employment">{`${t.form.employment} `}<span class="field-hint">{t.form.employmentHint}</span></label>
-            <div class="money-input"><input class="input" id="f-employment" data-f="employment" inputmode="numeric" placeholder={t.form.employmentPh(x)} autocomplete="off" /></div>
+            <div class="money-input"><input class="input" id="f-employment" data-f="employment" inputmode="numeric" placeholder={t.form.employmentPh(x)} autocomplete="off" value={F.digits(EXAMPLE.pay)} /></div>
           </div>
           <div class="field">
             <label class="field-label" for="f-withheld">{`${t.form.withheld} `}<span class="field-hint">{t.form.withheldHint}</span></label>
-            <div class="money-input"><input class="input" id="f-withheld" data-f="withheld" inputmode="numeric" placeholder={t.form.withheldPh(x)} autocomplete="off" aria-describedby="f-withheld-t4" /></div>
+            <div class="money-input"><input class="input" id="f-withheld" data-f="withheld" inputmode="numeric" placeholder={t.form.withheldPh(x)} autocomplete="off" aria-describedby="f-withheld-t4" value={F.digits(EXAMPLE.withheld)} /></div>
             <p class="field-note" id="f-withheld-t4">{t.form.noT4}</p>
           </div>
           {groups.map((g) => (
@@ -101,29 +107,29 @@ const zero = F.money(0);
         <section class="slip tool-out tr-out" aria-label={t.out.label}>
           {/* Screen readers hear one sentence once the figures settle, not every digit of the count (audit 2026-12-08, a11y F1) */}
           <p class="visually-hidden" aria-live="polite" data-announce></p>
-          <span class="chip res-example" data-example>{t.out.example}</span>
-          <p class="slip-label" data-o="label">{t.out.slipLabel}</p>
-          <p class="slip-big" data-o="amount">{zero}</p>
-          <p class="slip-sub" data-o="sub"></p>
+          <p class="res-example" data-example><span class="chip">{t.out.example}</span> <span data-example-says>{ts.example(ex)}</span></p>
+          <p class="slip-label" data-o="label">{headline}</p>
+          <p class="slip-big" data-o="amount" data-value={v.amount}>{F.money(v.amount)}</p>
+          <p class="slip-sub" data-o="sub">{v.kind === 'tax' ? ts.sub.tax : v.kind === 'owing' ? ts.sub.owing(x.dueDay) : ts.sub.refund}</p>
           <dl class="sum">
-            <div class="sum-row"><dt>{t.out.owed}</dt><dd data-o="owed">{zero}</dd></div>
-            <div class="sum-row" data-o-row="withheld"><dt>{t.out.withheld}</dt><dd data-o="withheld">{zero}</dd></div>
-            <div class="sum-row is-total is-mark" data-o-row="result"><dt data-o="resultLabel">{t.out.result}</dt><dd data-o="result">{zero}</dd></div>
+            <div class="sum-row"><dt>{t.out.owed}</dt><dd data-o="owed">{F.money(v.owed)}</dd></div>
+            <div class="sum-row" data-o-row="withheld" hidden={v.kind === 'tax'}><dt>{t.out.withheld}</dt><dd data-o="withheld">{`−${F.money(v.withheld)}`}</dd></div>
+            <div class="sum-row is-total is-mark" data-o-row="result" hidden={v.kind === 'tax'}><dt data-o="resultLabel">{v.kind === 'owing' ? ts.result.owing : ts.result.refund}</dt><dd data-o="result">{F.money(v.amount)}</dd></div>
           </dl>
           <details class="reveal">
             <summary>{t.out.how}</summary>
             <dl class="sum tr-rates">
-              <div class="sum-row"><dt>{t.out.total}</dt><dd data-o="total">{zero}</dd></div>
-              <div class="sum-row"><dt>{t.out.net}</dt><dd data-o="net">{zero}</dd></div>
-              <div class="sum-row is-gap"><dt>{t.out.fed}</dt><dd data-o="fed">{zero}</dd></div>
-              <div class="sum-row"><dt>{t.out.prov.before}<span data-o="provName">{t.out.prov.name}</span>{t.out.prov.after}</dt><dd data-o="prov">{zero}</dd></div>
-              <div class="sum-row" data-o-row="se" hidden><dt>{t.out.se}</dt><dd data-o="se">{zero}</dd></div>
-              <div class="sum-row is-total"><dt>{t.out.owed}</dt><dd data-o="owed">{zero}</dd></div>
-              <div class="sum-row is-gap"><dt>{t.out.avg}</dt><dd data-o="avg">{F.pct(0)}</dd></div>
-              <div class="sum-row"><dt>{t.out.marg}</dt><dd data-o="marg">{F.pct(0)}</dd></div>
+              <div class="sum-row"><dt>{t.out.total}</dt><dd data-o="total">{F.money(v.r.tax.totalIncome)}</dd></div>
+              <div class="sum-row"><dt>{t.out.net}</dt><dd data-o="net">{F.money(v.r.tax.netIncome)}</dd></div>
+              <div class="sum-row is-gap"><dt>{t.out.fed}</dt><dd data-o="fed">{F.money(v.fed)}</dd></div>
+              <div class="sum-row"><dt>{t.out.prov.before}<span data-o="provName">{provRow}</span>{t.out.prov.after}</dt><dd data-o="prov">{F.money(v.prov)}</dd></div>
+              <div class="sum-row" data-o-row="se" hidden={v.se <= 0}><dt>{t.out.se}</dt><dd data-o="se">{v.se > 0 ? F.money(v.se) : ''}</dd></div>
+              <div class="sum-row is-total"><dt>{t.out.owed}</dt><dd data-o="owed">{F.money(v.owed)}</dd></div>
+              <div class="sum-row is-gap"><dt>{t.out.avg}</dt><dd data-o="avg">{F.pct(v.avg, 1)}</dd></div>
+              <div class="sum-row"><dt>{t.out.marg}</dt><dd data-o="marg">{F.pct(v.marg, 1)}</dd></div>
             </dl>
           </details>
-          <p class="slip-fine" data-low-income hidden></p>
+          <p class="slip-fine" data-low-income hidden={!v.lowIncome}>{v.lowIncome ? ts.lowIncome(EXAMPLE.province, PROVINCE_NAMES[EXAMPLE.province]) : ''}</p>
           <p class="slip-fine">{fine[0]}<time datetime={RATES_CHECKED_ON}>{x.ratesChecked}</time>{`${fine[1]} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
@@ -135,8 +141,10 @@ const zero = F.money(0);
 </Base>
 
 <script>
-  import { estimateRefund, type RefundInput } from '../lib/tax/refund';
-  import { marginalRate, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
+  import type { RefundInput } from '../lib/tax/refund';
+  import { refundView } from '../lib/refund-view';
+  import { PROVINCE_NAMES, type Province } from '../lib/tax/engine';
+  import { provinceName } from '../lib/province-name';
   import { PARAMS, DEADLINES, type Year } from '../lib/tax/params';
   import { FHSA_LIMITS } from '../lib/fhsa';
   import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
@@ -147,7 +155,6 @@ const zero = F.money(0);
   import { resultShown } from '../scripts/funnel';
   import type { Lang } from '../lib/i18n';
   import { formatter } from '../lib/i18n/format';
-  import { lowIncomeLeftOut } from '../lib/low-income-note';
   import { startWithWords } from '../scripts/lazy-words';
   import { enScript, type ScriptCopy } from '../copy/tax-refund.en';
   const root = document.querySelector<HTMLElement>('[data-refund]')!;
@@ -165,8 +172,12 @@ const zero = F.money(0);
   const provEl = q<HTMLSelectElement>('#f-province');
   const youNote = q('[data-you]');
   const chip = exampleChip(q('.tool-in'), q('[data-example]'));
-  // The likely province from the time zone and language (never sent anywhere); the picker is on screen
-  const startProvince = guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language);
+  // The likely province from the time zone (never sent anywhere); the picker is on screen. The page's language
+  // settles Eastern time, so the page opens on the example its HTML answers (TS-01): Ontario in English, Quebec in French.
+  const startProvince = guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, lang);
+  const exPay = Number(root.dataset.exPay), exWithheld = Number(root.dataset.exWithheld);
+  const exampleBox = q('[data-example]');
+  const exampleSays = root.querySelector<HTMLElement>('[data-example-says]');
   provEl.value = startProvince;
   const you = readProfile();
   const employmentEl = q<HTMLInputElement>('[data-f="employment"]');
@@ -176,11 +187,12 @@ const zero = F.money(0);
   // and the answer becomes the year's tax with a prompt for box 22, as when the visit already knows their
   // income. Other edits keep it (adding an RRSP deposit to the example shows how a refund grows).
   let withheldIsExample = false;
-  const showExample = () => { employmentEl.value = groupDigits(75000); withheldEl.value = groupDigits(14000); withheldIsExample = true; };
+  const showExample = () => { employmentEl.value = groupDigits(exPay); withheldEl.value = groupDigits(exWithheld); withheldIsExample = true; };
   withheldEl.addEventListener('input', () => { withheldIsExample = false; });
   employmentEl.addEventListener('input', () => { if (withheldIsExample) { withheldIsExample = false; withheldEl.value = ''; } });
   if (you.income !== undefined) {
     employmentEl.value = groupDigits(you.income) || '0';
+    withheldEl.value = ''; // the example's tax taken off was the example's, not theirs (the HTML holds it)
     if (you.province) provEl.value = you.province;
     chip.hide();
     filledNote(youNote, t.filled, () => {
@@ -222,14 +234,16 @@ const zero = F.money(0);
       const n = [...fold.querySelectorAll<HTMLInputElement>('input')].filter((el) => el.type === 'checkbox' ? el.checked : parseMoney(el.value) > 0).length;
       recapFold(fold, n ? [t.added(n)] : []);
     });
-    const r = estimateRefund(input);
-    // Round each line once; every total on the slip is the sum of the rounded lines above it.
-    const fed = Math.round(r.federalTax), prov = Math.round(r.provincialTax), se = Math.round(r.selfEmployedCpp);
-    const owed = fed + prov + se;
-    const withheld = Math.round(input.withheld);
-    const known = withheld > 0;
+    // The same function as the page's HTML (src/lib/refund-view.ts), so the example never changes when this takes over.
+    // Each line rounded once; every total on the slip is the sum of the rounded lines above it.
+    const v = refundView(input);
+    // No income at all: no referral button under an empty answer (TS-01)
+    if (v.r.tax.totalIncome <= 0) document.querySelector<HTMLElement>('[data-next-step]')!.hidden = true;
+    const { r, fed, prov, se, owed, withheld } = v;
+    const known = v.kind !== 'tax';
     const diff = withheld - owed;
-    const owing = known && diff < 0;
+    const owing = v.kind === 'owing';
+    if (exampleSays && !exampleBox.hidden) exampleSays.textContent = t.example({ payAmount: input.employment, pay: fmt$(input.employment), withheld: fmt$(withheld), code: province, name: provinceName(lang, province), year });
     root.classList.toggle('owing', owing);
     const headline = !known ? t.label.tax(year) : owing ? t.label.owing : t.label.refund;
     set('label', headline);
@@ -245,14 +259,11 @@ const zero = F.money(0);
     q('[data-o-row="result"]').hidden = !known;
     set('resultLabel', owing ? t.result.owing : t.result.refund);
     set('result', fmt$(Math.abs(diff)));
-    const tot = r.tax.totalIncome || 1;
-    set('avg', fmtPct(r.incomeTax / tot));
-    // calculateTax takes the enhanced CPP/QPP and CPP2 deductions off employment income itself: don't pass them twice
-    const payDeductions = r.tax.payroll.cppEnhanced + r.tax.payroll.cpp2;
-    set('marg', fmtPct(marginalRate({ year, province, employmentIncome: input.employment, otherIncome: r.tax.totalIncome - input.employment, deductions: r.tax.totalIncome - r.tax.netIncome - payDeductions })));
+    set('avg', fmtPct(v.avg));
+    set('marg', fmtPct(v.marg));
     // The engine leaves out some provinces' low-income tax reductions: say so where they can matter
     const lowNote = q('[data-low-income]');
-    lowNote.hidden = !lowIncomeLeftOut(province, r.tax.netIncome, prov);
+    lowNote.hidden = !v.lowIncome;
     lowNote.textContent = lowNote.hidden ? '' : t.lowIncome(province, PROVINCE_NAMES[province]);
     // One sentence for screen readers once the typing stops; not on the first render, which nobody asked for
     clearTimeout(announceTimer);

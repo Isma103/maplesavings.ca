@@ -45,11 +45,35 @@ const APP_DESC = t.description;
 const fine = t.out.fine.split(/[[\]]/) as [string, string, string];
 /** The example the page opens on (the script reads the fields, so these are what it starts from). */
 const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 25 };
+// The example answered in the HTML by the engine the script uses (src/lib/invest.ts), with the page's settings, so a
+// crawler reads the balance a visitor sees before changing anything and nothing moves when the script takes over (TS-01).
+const { solve } = await import('../lib/invest');
+const run = solve('endamount', {
+  startingAmount: START.start, contributionAmount: START.add, contributionFreq: 'monthly', contributionTiming: 'end',
+  annualRate: START.ratePoints / 100, compoundFreq: 'annually', years: START.years, targetAmount: START.target,
+});
+if (!run.achievable) throw new Error('the investment example must have an answer');
+const exStart = Math.round(run.startingAmount), exAdded = Math.round(run.totalContributions), exEnd = Math.round(run.endBalance);
+const exWords = { start: F.money(START.start), add: F.money(START.add), rate: F.pct(START.ratePoints / 100, 0), years: START.years };
+/** The answer's sum, chart and yearly rows, written as the script writes them (its render()). */
+const row = (label: string, value: string, cls = '') => `<div class="sum-row ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
+const sumHtml = row(s.started, F.money(exStart)) + row(s.added, F.money(exAdded)) + row(s.growth, F.money(exEnd - exStart - exAdded), 'is-mark') + row(s.total.balance, F.money(exEnd), 'is-total');
+const chartHtml = (() => {
+  const max = Math.max(...run.yearly.map((y) => y.balance), 1);
+  const h = (v: number) => `${(v / max) * 100}%`;
+  let put = run.startingAmount;
+  return run.yearly.map((y) => {
+    put += y.deposit;
+    const contrib = Math.max(0, put - run.startingAmount), growth = Math.max(0, y.balance - put);
+    return `<div class="bar" title="${s.bar(y.year, F.money(y.balance))}"><span class="s-growth" style="height:${h(growth)}"></span><span class="s-contrib" style="height:${h(contrib)}"></span><span class="s-start" style="height:${h(run.startingAmount)}"></span></div>`;
+  }).join('');
+})();
+const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.money(y.deposit)}</td><td class="r">${F.money(y.interest)}</td><td class="r"><b>${F.money(y.balance)}</b></td></tr>`).join('');
 ---
 <Base title={t.title} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/investment-calculator/', APP_DESC, lang)]} crumbs={calcCrumbs(t.name, lang)} world="lake">
   <Masthead crumbs={calcCrumbs(t.name, lang)}>
     <Fragment slot="title">{t.h1}</Fragment>
-    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
+    {`\n    ${t.lede} `}<span data-answer>{t.answer({ ...exWords, end: F.money(exEnd) })}</span>{'\n  '}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
@@ -85,11 +109,11 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
             </details>
           </form>
           <section class="slip tool-out inv-out" aria-label={t.out.label}>
-            <span class="chip res-example" data-example>{t.out.example}</span>
+            <p class="res-example" data-example><span class="chip">{t.out.example}</span> <span data-example-says>{t.exampleLine(exWords)}</span></p>
             <p class="slip-label" data-o="label">{s.balanceAfter(START.years)}</p>
-            <p class="slip-big" data-o="value">{F.money(0)}</p>
-            <dl class="sum" data-o="sum"></dl>
-            <div class="chart" data-chart aria-hidden="true"></div>
+            <p class="slip-big" data-o="value" data-value={run.solvedValue}>{F.money(run.solvedValue)}</p>
+            <dl class="sum" data-o="sum" set:html={sumHtml} />
+            <div class="chart" data-chart aria-hidden="true" set:html={chartHtml} />
             <div class="legend small"><span><i class="key k-start"></i>{s.started}</span><span><i class="key k-contrib"></i>{s.added}</span><span><i class="key k-growth"></i>{s.growth}</span></div>
             <p class="slip-fine">{fine[0]}<a href={link(lang, '/#plan')}>{fine[1]}</a>{fine[2]}</p>
             {/* One sentence for screen readers, once typing stops: the panel itself counts up digit by digit (a11y F1) */}
@@ -98,7 +122,7 @@ const START = { target: 500_000, start: 10_000, add: 500, ratePoints: 6, years: 
         </div>
         <details class="reveal sched">
           <summary>{t.schedule.summary}</summary>
-          <div class="table-wrap" tabindex="0" role="region" aria-label={t.schedule.table}><table class="table-compact"><thead><tr><th scope="col">{t.schedule.year}</th><th scope="col" class="r">{t.schedule.added}</th><th scope="col" class="r">{t.schedule.growth}</th><th scope="col" class="r">{t.schedule.balance}</th></tr></thead><tbody data-rows></tbody></table></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label={t.schedule.table}><table class="table-compact"><thead><tr><th scope="col">{t.schedule.year}</th><th scope="col" class="r">{t.schedule.added}</th><th scope="col" class="r">{t.schedule.growth}</th><th scope="col" class="r">{t.schedule.balance}</th></tr></thead><tbody data-rows set:html={rowsHtml} /></table></div>
         </details>
       </div>
       <NextStep title={t.nextStep.title} button={t.nextStep.button} more={{ href: link(lang, '/#plan'), label: t.nextStep.more }}>{t.nextStep.body}</NextStep>

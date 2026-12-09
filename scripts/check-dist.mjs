@@ -375,6 +375,64 @@ for (const [path, { html, ids }] of pages) {
   if (hasReferral && !linksDisclosure) err(path, `has a referral link but no link to ${disclosurePath}`);
 }
 
+// Calculator answers in the HTML (TS-01, 2026-12-09). A calculator's answer panel (a `.slip` that holds an
+// `[data-example]` line) is what a crawler or an AI fetcher reads before any script runs, so it carries the page's
+// example worked out, never "$0".
+// R1: the panel's visible text (outside `hidden` elements) holds no zero amount ("$0", "0 $", "0%", "0 %"), except
+//     inside `[data-zero-ok]`.
+// R2: the example line names a figure; on a tax calculator (one with a province list), the year and a province too.
+// R3: the first 100 words of <main> after the breadcrumb hold a money amount, and on a tax calculator a year.
+/** The index just past the end of the element whose start tag is at `start` (our own well-formed output). */
+function elementEnd(html, start) {
+  let depth = 0;
+  const re = /<(\/?)([a-zA-Z][\w-]*)\b[^>]*?(\/?)>/g;
+  re.lastIndex = start;
+  for (let m; (m = re.exec(html));) {
+    const tag = m[2].toLowerCase();
+    if (m[1]) { if (--depth === 0) return re.lastIndex; }
+    else if (!m[3] && !VOID_TAGS.has(tag)) depth++;
+  }
+  return html.length;
+}
+/** `html` without the elements that carry `hidden` (or `data-zero-ok`), and without their contents. */
+function dropHidden(html) {
+  for (;;) {
+    const m = html.match(/<[a-zA-Z][\w-]*\b[^>]*\s(?:hidden|data-zero-ok)(?=[\s>=/])[^>]*>/);
+    if (!m) return html;
+    html = html.slice(0, m.index) + html.slice(elementEnd(html, m.index));
+  }
+}
+const textOf = (html) => decode(stripScriptsAndStyles(html).replace(/<[^>]+>/g, ' ')).replace(/&nbsp;/g, ' ');
+const ZERO_NODE = /^[−-]?(?:\$0(?:\.0+)?|0(?:,0+)?[\s  ]\$|0(?:[.,]0+)?[   ]?%)$/;
+const ZERO_IN_TEXT = /(?:^|[ (])[−-]?(?:\$0(?![\d,.]*\d)|0(?:,0+)?[  ]\$|0(?:[.,]0+)?[  ]?%)/;
+const PROVINCE_WORDS = /Alberta|British Columbia|Colombie-Britannique|Manitoba|New Brunswick|Nouveau-Brunswick|Newfoundland|Terre-Neuve|Nova Scotia|Nouvelle-Écosse|Northwest Territories|Territoires du Nord-Ouest|Nunavut|Ontario|Prince Edward Island|Île-du-Prince-Édouard|Quebec|Québec|Saskatchewan|Yukon/;
+const MONEY = /\$\s?\d|\d[   ]?\$/;
+for (const [path, { html }] of pages) {
+  const main = (html.match(/<main\b[\s\S]*<\/main>/i) || [''])[0];
+  const taxCalc = /<select\b[^>]*\sid="[a-z]-province"/.test(main);
+  let panels = 0;
+  for (const m of main.matchAll(/<(section|div)\b[^>]*\sclass="[^"]*\bslip\b[^"]*"[^>]*>/g)) {
+    const panel = main.slice(m.index, elementEnd(main, m.index));
+    if (!/\sdata-example(?=[\s>=])/.test(panel)) continue;
+    panels++;
+    // R1, node by node (the figures sit in their own elements) and inside sentences
+    const shown = dropHidden(panel);
+    for (const node of stripScriptsAndStyles(shown).split(/<[^>]+>/).map((s) => decode(s).replace(/&nbsp;/g, ' ').trim()).filter(Boolean)) {
+      if (ZERO_NODE.test(node) || ZERO_IN_TEXT.test(node)) err(path, `the answer panel shows a zero amount before any script runs: "${node.slice(0, 80)}" (TS-01)`);
+    }
+    // R2
+    const ex = panel.match(/<[a-zA-Z][\w-]*\b[^>]*\sdata-example(?=[\s>=])[^>]*>/);
+    const line = ex ? textOf(panel.slice(ex.index, elementEnd(panel, ex.index))) : '';
+    if (!/\d/.test(line)) err(path, `the example line names no figure: "${line.trim().slice(0, 80)}" (TS-01)`);
+    if (taxCalc && !(/\b20\d\d\b/.test(line) && PROVINCE_WORDS.test(line))) err(path, `the example line names no year or no province: "${line.trim().slice(0, 80)}" (TS-01)`);
+  }
+  if (!panels) continue;
+  // R3
+  const afterCrumbs = main.replace(/<nav\b[^>]*aria-label="(?:Breadcrumb|Fil d’Ariane)"[\s\S]*?<\/nav>/, '');
+  const first = textOf(dropHidden(afterCrumbs)).replace(/\s+/g, ' ').trim().split(' ').slice(0, 100).join(' ');
+  if (!MONEY.test(first) || (taxCalc && !/\b20\d\d\b/.test(first))) err(path, `no answer with a money amount${taxCalc ? ' and a year' : ''} in the first 100 words (TS-01)`);
+}
+
 // JS chunk budget
 for (const f of files.filter((f) => f.endsWith('.js'))) {
   const size = statSync(f).size;

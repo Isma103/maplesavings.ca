@@ -168,6 +168,9 @@ for (const [path, field, chip, lands] of [['/fr/calculateur-reer/', '#c-income',
       const bar = page.locator('button.peek-bar');
       await expect(bar).toBeHidden();
       await say(page, field, '91 000');
+      // The sentence that answers the example under the headline (TS-01) makes the page taller, so Tab can scroll the
+      // answer's top onto the screen, where the bar rightly leaves: put it back just under the screen, the form in view
+      await page.locator('.tool-out').first().evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - window.innerHeight + 20));
       await expect(bar).toBeVisible();
       await expect(bar).toContainText(chip);
       // The savings calculators write their own bar (SavingsCalculator.astro); the others take peek.ts's

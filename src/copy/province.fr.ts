@@ -142,6 +142,7 @@ export const fr: Copy = {
   },
   h1: (x) => `Calculateur d’impôt ${dans(x)}`,
   lede: (x) => `Votre impôt sur le revenu de ${x.year} ${dans(x)}, et l’impôt sur le prochain dollar que vous gagnerez.`,
+  answer: (x, e) => `Par exemple, pour un salaire de ${e.income}, l’impôt sur le revenu de ${e.year} ${dans(x)} est d’environ ${e.tax}, et le prochain dollar gagné est imposé à ${e.marginal}.`,
   range: (from, to) => `${from} à ${to}`,
   over: (from) => `Plus de ${from}`,
   rates: {

@@ -7,11 +7,11 @@ import { appLd, calcCrumbs } from '../lib/schema';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import NextStep from '../components/NextStep.astro';
-import { PROVINCES } from '../lib/tax/engine';
+import { PROVINCES, type Province } from '../lib/tax/engine';
 import { PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
 // With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
-const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en }, { fr }] = await Promise.all([
-  import('../lib/chrome'), import('../copy/capital-gains.en'), import('../copy/capital-gains.fr'),
+const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en, enScript }, { fr, frScript }, { gains }] = await Promise.all([
+  import('../lib/chrome'), import('../copy/capital-gains.en'), import('../copy/capital-gains.fr'), import('../lib/gains-view'),
 ]);
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
@@ -40,20 +40,26 @@ const faq = t.faq(x);
 // One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
 const faqSchema = faqLd(faq, lang);
 const APP_DESC = t.description(x);
-const zero = F.money(0);
+// The calculator's example, answered in the HTML (TS-01) by the function its script uses (src/lib/gains-view.ts):
+// Ontario in English, Quebec in French, the province each page opens on in Eastern time (guessProvince).
+const ts = pickLang(lang, enScript, frScript);
+const EX: { province: Province; gain: number; income: number } = { province: lang === 'fr' ? 'QC' : 'ON', gain: 20000, income: 80000 };
+const v = gains(YEAR, EX.province, EX.gain, EX.income);
+const ex = { gainAmount: EX.gain, gain: F.money(EX.gain), incomeAmount: EX.income, income: F.money(EX.income), code: EX.province, name: provinceName(lang, EX.province), year: YEAR };
+const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
 ---
 <Base title={t.title(YEAR)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/capital-gains/', APP_DESC, lang)]} crumbs={calcCrumbs(t.name, lang)} world="maple">
   <Masthead crumbs={calcCrumbs(t.name, lang)}>
     <Fragment slot="title">{`${t.h1} `}<span class="yr">{YEAR}</span></Fragment>
-    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
+    {`\n    ${t.lede} `}<span data-answer>{answer}</span>{'\n  '}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
-      <div class="tool" data-cg>
+      <div class="tool" data-cg data-ex-gain={EX.gain} data-ex-income={EX.income}>
         <form class="tool-in" novalidate aria-label={t.form.label}>
-          <div class="field"><label class="field-label" for="g-gain">{`${t.form.gain} `}<span class="field-hint">{t.form.gainHint}</span></label><div class="money-input"><input class="input" id="g-gain" inputmode="numeric" value={F.digits(20000)} autocomplete="off" /></div></div>
-          <div class="field"><label class="field-label" for="g-income">{`${t.form.income} `}<span class="field-hint">{t.form.incomeHint}</span></label><div class="money-input"><input class="input" id="g-income" inputmode="numeric" value={F.digits(80000)} autocomplete="off" /></div></div>
-          <div class="field"><label class="field-label" for="g-province">{t.form.province}</label><select class="select" id="g-province">{PROVINCES.map((p) => <option value={p} selected={p === 'ON'}>{provinceName(lang, p)}</option>)}</select></div>
+          <div class="field"><label class="field-label" for="g-gain">{`${t.form.gain} `}<span class="field-hint">{t.form.gainHint}</span></label><div class="money-input"><input class="input" id="g-gain" inputmode="numeric" value={F.digits(EX.gain)} autocomplete="off" /></div></div>
+          <div class="field"><label class="field-label" for="g-income">{`${t.form.income} `}<span class="field-hint">{t.form.incomeHint}</span></label><div class="money-input"><input class="input" id="g-income" inputmode="numeric" value={F.digits(EX.income)} autocomplete="off" /></div></div>
+          <div class="field"><label class="field-label" for="g-province">{t.form.province}</label><select class="select" id="g-province">{PROVINCES.map((p) => <option value={p} selected={p === EX.province}>{provinceName(lang, p)}</option>)}</select></div>
           <details class="reveal tool-more" data-fold>
             <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty}>{t.form.moreEmpty}</span></span></summary>
             <div>
@@ -65,20 +71,20 @@ const zero = F.money(0);
         <section class="slip tool-out cg-out" aria-label={t.out.label}>
           {/* Screen readers hear one sentence once the figures settle, not every digit of the count (audit 2026-12-08, a11y F1) */}
           <p class="visually-hidden" aria-live="polite" data-announce></p>
-          <span class="chip res-example" data-example>{t.out.example}</span>
+          <p class="res-example" data-example><span class="chip">{t.out.example}</span> <span data-example-says>{ts.example(ex)}</span></p>
           <p class="slip-label">{t.out.slipLabel}</p>
-          <p class="slip-big" data-o="tax">{zero}</p>
-          <p class="slip-sub" data-o="sub"></p>
+          <p class="slip-big" data-o="tax" data-value={v.tax}>{F.money(v.tax)}</p>
+          <p class="slip-sub" data-o="sub">{ts.gain(v.cents)}</p>
           <dl class="sum" data-o-sum>
-            <div class="sum-row"><dt>{t.out.gain}</dt><dd data-o="gain">{zero}</dd></div>
-            <div class="sum-row"><dt>{t.out.tax}</dt><dd data-o="taxNeg">{zero}</dd></div>
-            <div class="sum-row is-total is-mark"><dt>{t.out.keep}</dt><dd data-o="keep">{zero}</dd></div>
+            <div class="sum-row"><dt>{t.out.gain}</dt><dd data-o="gain">{F.money(EX.gain)}</dd></div>
+            <div class="sum-row"><dt>{t.out.tax}</dt><dd data-o="taxNeg">{`−${F.money(v.tax)}`}</dd></div>
+            <div class="sum-row is-total is-mark"><dt>{t.out.keep}</dt><dd data-o="keep">{F.money(v.keep)}</dd></div>
           </dl>
           <details class="reveal" data-o-how>
             <summary>{t.out.how}</summary>
             <dl class="sum cg-more">
-              <div class="sum-row"><dt>{t.out.taxable}</dt><dd data-o="taxable">{zero}</dd></div>
-              <div class="sum-row" data-o-row="rrsp" hidden><dt>{t.out.rrspSave}</dt><dd data-o="rrspSave">{zero}</dd></div>
+              <div class="sum-row"><dt>{t.out.taxable}</dt><dd data-o="taxable">{F.money(v.taxable)}</dd></div>
+              <div class="sum-row" data-o-row="rrsp" hidden><dt>{t.out.rrspSave}</dt><dd data-o="rrspSave"></dd></div>
             </dl>
           </details>
           <p class="slip-fine">{fine[0]}<time datetime={RATES_CHECKED_ON}>{x.ratesChecked}</time>{`${fine[1]} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
@@ -92,7 +98,10 @@ const zero = F.money(0);
 </Base>
 
 <script>
-  import { calculateTax, deductionSavings, type Province } from '../lib/tax/engine';
+  import type { Province } from '../lib/tax/engine';
+  import { gains } from '../lib/gains-view';
+  import { provinceName } from '../lib/province-name';
+  import type { Lang } from '../lib/i18n';
   import { fmt$, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
   import { guessProvince, readProfile } from '../lib/profile';
   import { filledNote, noteWordsFr } from '../scripts/you-note';
@@ -112,15 +121,19 @@ const zero = F.money(0);
   const set = (k: string, v: string) => (q(`[data-o="${k}"]`).textContent = v);
   const chip = exampleChip(q('.tool-in'), q('[data-example]'));
   const fold = q<HTMLDetailsElement>('[data-fold]');
-  // The likely province from the time zone and language (never sent anywhere); the picker is on screen
-  const startProvince = guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language);
+  // The likely province from the time zone (never sent anywhere); the picker is on screen. The page's language
+  // settles Eastern time, so the page opens on the example its HTML answers (TS-01): Ontario in English, Quebec in French.
+  const lang: Lang = document.documentElement.lang.startsWith('fr') ? 'fr' : 'en';
+  const startProvince = guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, lang);
+  const exampleSays = root.querySelector<HTMLElement>('[data-example-says]');
+  const exampleBox = q('[data-example]');
   q<HTMLSelectElement>('#g-province').value = startProvince;
   const you = readProfile();
   if (you.income !== undefined) {
     q<HTMLInputElement>('#g-income').value = groupDigits(you.income) || '0';
     chip.hide();
     filledNote(q('[data-you]'), t.filled, () => {
-      q<HTMLInputElement>('#g-income').value = groupDigits(80000);
+      q<HTMLInputElement>('#g-income').value = groupDigits(Number(root.dataset.exIncome));
       q<HTMLSelectElement>('#g-province').value = startProvince;
       chip.show();
       render();
@@ -137,23 +150,25 @@ const zero = F.money(0);
     const gain = loss ? 0 : parseMoney(q<HTMLInputElement>('#g-gain').value);
     const income = parseMoney(q<HTMLInputElement>('#g-income').value);
     const rrsp = parseMoney(q<HTMLInputElement>('#g-rrsp').value);
-    const base = { year: 2026 as const, province, employmentIncome: income, deductions: rrsp };
-    const without = calculateTax(base).incomeTax;
-    const withGain = calculateTax({ ...base, capitalGains: gain }).incomeTax;
-    const tax = Math.round(withGain - without);
+    // The same function as the page's HTML (src/lib/gains-view.ts), so the example never changes when this takes over
+    const v = gains(2026, province, gain, income, rrsp);
+    // No income and no gain: no referral button under an empty answer (TS-01)
+    document.querySelector<HTMLElement>('[data-next-step]')!.hidden = gain + income <= 0;
+    const tax = v.tax;
     tweenMoney(q('[data-o="tax"]'), tax);
+    if (exampleSays && !exampleBox.hidden) exampleSays.textContent = t.example({ gainAmount: gain, gain: fmt$(gain), incomeAmount: income, income: fmt$(income), code: province, name: provinceName(lang, province), year: 2026 });
     set('gain', fmt$(gain));
     set('taxNeg', `−${fmt$(tax)}`);
-    set('taxable', fmt$(gain / 2));
-    set('keep', fmt$(gain - tax));
-    set('sub', loss ? t.loss(CARRY_BACK_YEARS) : gain ? t.gain(Math.round((tax / gain) * 100)) : t.empty);
+    set('taxable', fmt$(v.taxable));
+    set('keep', fmt$(v.keep));
+    set('sub', loss ? t.loss(CARRY_BACK_YEARS) : gain ? t.gain(v.cents) : t.empty);
     // A loss has no gain, no tax and nothing kept to add up: only the sentence above is shown
     q('[data-o-sum]').hidden = loss;
     q('[data-o-how]').hidden = loss;
     q('[data-o-row="rrsp"]').hidden = rrsp <= 0;
     recapFold(fold, rrsp > 0 ? [t.recap(fmt$(rrsp))] : []);
     q('[data-rrsp-note]').hidden = rrsp <= 0;
-    if (rrsp > 0) set('rrspSave', fmt$(deductionSavings({ ...base, deductions: 0, capitalGains: gain }, rrsp)));
+    if (rrsp > 0) set('rrspSave', fmt$(v.rrspSave));
     // One sentence for screen readers once the typing stops; not on the first render, which nobody asked for
     clearTimeout(announceTimer);
     const said = loss ? t.loss(CARRY_BACK_YEARS) : gain ? t.announce(fmt$(tax), fmt$(gain - tax)) : t.empty;

@@ -21,8 +21,8 @@ const v = provinceView(lang, code);
 // One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
 const faqSchema = faqLd(v.faq, lang);
 // The line break and indent around the line under the headline are what Astro kept when the English words
-// were written straight into the template; keeping them keeps the English markup as it was.
-const lede = '\n    ' + v.lede + '\n  ';
+// were written straight into the template. The answer to the calculator's example follows it (TS-01).
+const lede = '\n    ' + v.lede + ' ';
 ---
 <Base
   title={v.title}
@@ -34,9 +34,9 @@ const lede = '\n    ' + v.lede + '\n  ';
 >
   <Masthead crumbs={v.crumbs}>
     <Fragment slot="title">{`${v.h1} `}<span class="yr">{v.year}</span></Fragment>
-    {lede}
+    {lede}<span data-answer>{v.answer}</span>{'\n  '}
   </Masthead>
-  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator province={code} lead="tax" rrsp={0} /></div></section>
+  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator province={code} lead="tax" income={v.calcIncome} rrsp={0} /></div></section>
 
   <section class="section sunk">
     <div class="wrap two">

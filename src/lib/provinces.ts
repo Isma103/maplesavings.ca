@@ -9,6 +9,7 @@ import { link, type Lang } from './i18n';
 import { formatter } from './i18n/format';
 import { provinceName, provinceLinks } from './site';
 import { chromeCopy } from './chrome';
+import { savings } from './savings-view';
 import { en as provinceEn, type Num, type NoteFigures, type Note, type PageArgs, type Part, type Sources, type ExampleLine, type Rank } from '../copy/province.en';
 import { fr as provinceFr } from '../copy/province.fr';
 import { en as bracketsEn, type GuideFigures } from '../copy/brackets.en';
@@ -254,10 +255,20 @@ export function pageFigures(code: Province) {
 }
 
 /** Everything a province page says, in a language: the template only places it. */
+/** The salary the calculator on a province page opens with, and answers in the page's HTML (TS-01). */
+export const CALC_INCOME = 60000;
+
+/** The calculator's example on a province page: the figures its answer panel opens with (src/lib/savings-view.ts). */
+export function calcExample(code: Province) {
+  return savings({ year: YEAR, province: code, income: CALC_INCOME, other: 0, rrspIn: 0, roomLimit: null, fhsaAmt: 0, incomeTyped: true });
+}
+
 export function provinceView(lang: Lang, code: Province) {
   const t = lang === 'fr' ? provinceFr : provinceEn;
   const n = num(lang);
   const f = pageFigures(code);
+  const F = formatter(lang);
+  const ex = calcExample(code);
   const names = Object.fromEntries(PROVINCES.map((p) => [p, provinceName(lang, p)])) as Record<Province, string>;
   const x: PageArgs = { ...f, name: provinceName(lang, code), names, src: SOURCES[lang], n, L: (to) => link(lang, to) };
   // A credit or reduction takes dollars off: "−$2,950" (a minus sign, U+2212)
@@ -273,6 +284,8 @@ export function provinceView(lang: Lang, code: Province) {
     description: t.description(x),
     h1: t.h1(x),
     lede: t.lede(x),
+    answer: t.answer(x, { amount: CALC_INCOME, income: F.money(CALC_INCOME), tax: F.money(ex.taxBefore), marginal: F.pct(ex.mBefore, 1), year: YEAR }),
+    calcIncome: CALC_INCOME,
     crumbs: [{ href: link(lang, '/'), label: chromeCopy(lang).article.home }, { label: x.name }],
     rates: { h: t.rates.h(x), source: t.rates.source(x), income: t.rates.income, rate: t.rates.rate, rows },
     byIncome: {

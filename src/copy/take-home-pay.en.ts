@@ -3,6 +3,7 @@
 // kept apart so the browser loads only the script's words. No figure is typed here: the page and the
 // script compute every amount and rate from the engine and src/lib/tax/params.ts, then format them.
 import type { Province } from '../lib/tax/engine';
+import { aOrAn, inProvince } from './example-words.en';
 
 export interface ThpArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
@@ -11,8 +12,9 @@ export interface ThpArgs {
   year: number;
   /** The day the rates were last checked, written out. */
   ratesChecked: string;
-  /** The FAQ's worked example, from the engine, formatted: the salary, its province, take-home pay and its parts. */
-  ex: { salary: string; code: Province; province: string; net: string; biweekly: string; tax: string; payroll: string };
+  /** The example the page opens on, which its FAQ and its answer sentence work out (src/lib/take-home-view.ts),
+   *  formatted: the salary (and the amount, for "a" or "an"), its province, take-home pay and its parts. */
+  ex: { amount: number; salary: string; code: Province; province: string; net: string; biweekly: string; tax: string; payroll: string };
   /** The year's payroll rates and maximums (src/lib/tax/params.ts), formatted. */
   p: {
     cppRate: string; exemption: string; ympe: string; cppMax: string; cpp2Rate: string; yampe: string; cpp2Max: string;
@@ -30,6 +32,8 @@ export const en = {
   name: 'Take-home pay calculator',
   h1: 'Take-home pay calculator',
   lede: 'What lands in your account after income tax, CPP or QPP (the Canada or Quebec Pension Plan), EI (Employment Insurance) and, in Quebec, QPIP (the Quebec Parental Insurance Plan).',
+  /** The example's answer, after the lede: a figure and a year in the page's first lines (TS-01). */
+  answer: (x: X) => `In ${x.year}, ${aOrAn(x.ex.amount)} ${x.ex.salary} salary ${inProvince(x.ex.code, x.ex.province)} takes home about ${x.ex.net} a year (${x.ex.biweekly} every two weeks) after income tax, ${x.ex.code === 'QC' ? 'QPP, EI and QPIP' : 'CPP and EI'}.`,
   form: {
     label: 'Your salary',
     salary: 'Your salary for the year',
@@ -77,7 +81,7 @@ export const en = {
   faqTitle: 'Take-home pay questions',
   faq: (x: X) => [
     { q: 'How is take-home pay calculated?', a: `<p>Gross salary minus federal and provincial income tax, CPP or QPP contributions (including the second contribution, CPP2 or QPP2, on pay above ${x.p.ympe}), EI premiums and, in Quebec, QPIP premiums. Income tax is reduced by the basic personal amount, the Canada employment amount (a federal credit for employees, worth up to about ${x.p.ceaCredit} for ${x.year}) and credits for your CPP and EI contributions. In Quebec, the credits for QPP, EI and QPIP contributions are on the federal return only.</p>` },
-    { q: `What is the take-home pay on ${x.ex.salary} in ${x.ex.province}?`, a: `<p>About <strong>${x.ex.net}</strong> a year in ${x.year}, or ${x.ex.biweekly} every two weeks. Income tax is about ${x.ex.tax} and CPP, CPP2 and EI add up to ${x.ex.payroll}.</p>` },
+    { q: `What is the take-home pay on ${x.ex.salary} ${inProvince(x.ex.code, x.ex.province)}?`, a: `<p>About <strong>${x.ex.net}</strong> a year in ${x.year}, or ${x.ex.biweekly} every two weeks. Income tax is about ${x.ex.tax} and ${x.ex.code === 'QC' ? 'QPP, QPP2, EI and QPIP' : 'CPP, CPP2 and EI'} add up to ${x.ex.payroll}.</p>` },
     { q: `What are the ${x.year} CPP and EI maximums?`, a: `<p>CPP: ${x.p.cppRate} of earnings between ${x.p.exemption} and ${x.p.ympe}, a maximum of ${x.p.cppMax}, plus CPP2 of ${x.p.cpp2Rate} between ${x.p.ympe} and ${x.p.yampe} (up to ${x.p.cpp2Max}). EI: ${x.p.eiRate} up to ${x.p.eiInsurable} of insurable earnings, a maximum of ${x.p.eiMax}. In Quebec, QPP is ${x.p.qppRate} (up to ${x.p.qppMax}), EI is ${x.p.eiQcRate} and QPIP is ${x.p.qpipRate} up to ${x.p.qpipInsurable}.</p>` },
     { q: 'Why is my pay cheque different from this estimate?', a: '<p>Payroll withholding is set per pay period and doesn’t know about deductions or credits you claim at tax time. Benefits, pension contributions, union dues and bonuses also change it. The annual figure here is closer to what you actually owe for the year.</p>' },
     { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. If you have the room, it lowers your income tax for the year, which usually shows up when you file, as a bigger refund or a smaller balance owing.</p>' },
@@ -102,6 +106,8 @@ export type Copy = typeof en;
 export const enScript = {
   /** The label of the phone results bar. */
   peek: 'Take-home, a month',
+  /** After the "Example" label, while the figures are the page's example: what it is worked out for. */
+  example: (amount: number, salary: string, code: Province, name: string, year: number) => `${aOrAn(amount) === 'an' ? 'An' : 'A'} ${salary} salary ${inProvince(code, name)}, ${year}.`,
   filled: 'Filled in with what you entered earlier in this visit. It stays on this device.',
   /** The provincial row's name: `name` is the province's English name. */
   provName: (_code: Province, name: string) => name,

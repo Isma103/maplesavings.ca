@@ -5,6 +5,7 @@
 // Espace insécable (U+00A0) avant « : ; ? ! % $ ».
 import type { Copy } from './rrsp-calculator.en';
 import { CRA_LINKS } from './cra-links';
+import { PROVINCE_IN } from './calc-province.fr';
 
 export const fr: Copy = {
   title: (a) => `Calculateur REER ${a.y} : impôt économisé`,
@@ -14,6 +15,7 @@ export const fr: Copy = {
   name: 'Calculateur de REER',
   h1: 'Calculateur de REER',
   lede: 'Voyez ce qu’un régime enregistré d’épargne-retraite (REER) retranche de votre impôt cette année.',
+  answer: (e) => `Pour un salaire de ${e.income} ${PROVINCE_IN[e.code]}, une cotisation REER de ${e.deposit} déduite pour ${e.year} fait économiser environ ${e.saved} d’impôt.`,
   chip: {
     before: (a) => `Cotisations pour ${a.y} : jusqu’au ${a.due}`,
     after: (a) => `Les dépôts faits maintenant comptent pour ${a.next}`,

@@ -3,6 +3,11 @@
 // kept apart so the browser loads only the script's words. No figure is typed here: dates, limits and
 // the example's amounts come from the page and its script, formatted in the page's language.
 import type { Province } from '../lib/tax/engine';
+import { aOrAn, inProvince } from './example-words.en';
+
+/** The estimator's example (TS-01): the salary (as a number for "a" or "an", and written out), the tax taken off it,
+ *  the answer (a refund, a balance owing, or the year's tax), the province and the tax year. */
+export interface RefundExample { payAmount: number; pay: string; withheld: string; amount: string; kind: 'tax' | 'owing' | 'refund'; code: Province; name: string; year: number }
 
 export interface RefundArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
@@ -35,6 +40,8 @@ export const en = {
   name: 'Tax refund estimator',
   h1: 'Tax refund estimator',
   lede: 'See whether you’ll get money back or owe a balance, before you file.',
+  /** After the lede: the estimator's example, worked out by it (TS-01). */
+  answer: (e: RefundExample) => `Example: on ${aOrAn(e.payAmount)} ${e.pay} salary ${inProvince(e.code, e.name)} with ${e.withheld} of income tax taken off the pay in ${e.year}, ${e.kind === 'owing' ? `the estimated balance owing is about ${e.amount}` : e.kind === 'refund' ? `the estimated refund is about ${e.amount}` : `the year’s income tax is about ${e.amount}`}.`,
   form: {
     label: 'Your tax situation',
     province: 'Province or territory',
@@ -123,6 +130,8 @@ export type Copy = typeof en;
 /** What the page's script writes. Amounts and dates arrive formatted in the page's language. */
 export const enScript = {
   filled: 'Your income and province are filled in from earlier in this visit. Add the tax already taken off your pay to see your refund.',
+  /** Beside the "Example" label while the figures are the page's own example: what they are worked out for. */
+  example: (e: Omit<RefundExample, 'amount' | 'kind'>) => `${aOrAn(e.payAmount) === 'an' ? 'An' : 'A'} ${e.pay} salary ${inProvince(e.code, e.name)}, ${e.withheld} of tax taken off, ${e.year}.`,
   /** Under the RRSP field: a deduction above one year's dollar limit. */
   rrsp: (amount: string, max: string) => `This assumes your deduction limit covers ${amount}. One year adds ${max} at most, so that much only fits with room you haven’t used from earlier years.`,
   /** Under the FHSA field: more than anyone can have put into FHSAs by the end of the year, so the figure was cut. */

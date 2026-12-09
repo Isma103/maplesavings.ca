@@ -4,7 +4,7 @@
 // relevé 1 (case E : impôt du Québec retenu), feuillet T5 (case 24), formulaire T2202.
 //   : espace insécable avant « : ; ? ! % $ ».
 import type { Copy, ScriptCopy, RefundArgs } from './tax-refund.en';
-import { PROVINCE_OF } from './calc-province.fr';
+import { PROVINCE_IN, PROVINCE_OF } from './calc-province.fr';
 type X = RefundArgs;
 
 export const fr: Copy = {
@@ -15,6 +15,7 @@ export const fr: Copy = {
   name: 'Calculateur de retour d’impôt',
   h1: 'Calculateur de retour d’impôt',
   lede: 'Le retour d’impôt, c’est le remboursement que vous recevez quand on a retenu sur votre paie plus d’impôt que vous n’en devez. Voyez si vous en recevrez un ou si vous aurez plutôt un solde à payer, avant de produire votre déclaration.',
+  answer: (e) => `Par exemple, pour un salaire de ${e.pay} ${PROVINCE_IN[e.code]} sur lequel ${e.withheld} d’impôt ont été retenus en ${e.year}, ${e.kind === 'owing' ? `le solde à payer estimé est d’environ ${e.amount}` : e.kind === 'refund' ? `le remboursement estimé est d’environ ${e.amount}` : `l’impôt de l’année est d’environ ${e.amount}`}.`,
   form: {
     label: 'Votre situation fiscale',
     province: 'Province ou territoire',
@@ -96,6 +97,7 @@ export const fr: Copy = {
 
 export const frScript: ScriptCopy = {
   filled: 'Votre revenu et votre province viennent de ce que vous avez entré plus tôt pendant cette visite. Ajoutez l’impôt déjà retenu sur votre paie pour voir votre remboursement.',
+  example: (e) => `Un salaire de ${e.pay} ${PROVINCE_IN[e.code]}, ${e.withheld} d’impôt retenu, en ${e.year}.`,
   rrsp: (amount, max) => `On suppose que votre maximum déductible au titre des REER couvre ${amount}. Une seule année en ajoute au plus ${max} : un tel montant n’est possible qu’avec des droits inutilisés des années précédentes.`,
   fhsaCut: (firstYear, most, year) => `Le CELIAPP existe depuis ${firstYear} : personne ne peut y avoir versé plus de ${most} à la fin de ${year}. C’est le maximum déductible pour ${year}, alors nous avons utilisé ${most}.`,
   fhsaCarry: (annual, most) => `Plus de ${annual} suppose des droits de participation inutilisés reportés d’une année précédente (jusqu’à ${most} en une année), ou des cotisations d’années précédentes que vous n’avez pas encore déduites.`,

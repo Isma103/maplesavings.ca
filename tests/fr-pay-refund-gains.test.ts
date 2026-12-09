@@ -13,6 +13,7 @@ import { PARAMS, DEADLINES, RATES_CHECKED_ON } from '../src/lib/tax/params';
 import { estimateRefund } from '../src/lib/tax/refund';
 import { BRACKETS } from '../src/lib/tax/brackets';
 import { lowIncomeLeftOut } from '../src/lib/low-income-note';
+import { takeHome } from '../src/lib/take-home-view';
 import { provinceName } from '../src/lib/site';
 import * as thpEn from '../src/copy/take-home-pay.en';
 import * as thpFr from '../src/copy/take-home-pay.fr';
@@ -28,12 +29,13 @@ const P = PARAMS[YEAR];
 
 /** The arguments each page builds, in a language (the same expressions as the pages' frontmatter). */
 function thpArgs(F: Formatter, lang: 'en' | 'fr'): thpEn.ThpArgs {
-  const ex = calculateTax({ year: YEAR, province: 'ON', employmentIncome: 80000 });
-  const exNet = 80000 - ex.incomeTax - ex.payroll.total;
+  // The page's example: Ontario in English, Quebec in French (TS-01, 2026-12-09), from the page's own view
+  const code = lang === 'fr' ? 'QC' : 'ON';
+  const v = takeHome(YEAR, code, 80000);
   const pensionable = P.cpp.ympe - P.cpp.exemption;
   return {
     L: (to) => link(lang, to), year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON),
-    ex: { salary: F.money(80000), code: 'ON', province: provinceName(lang, 'ON'), net: F.money(exNet), biweekly: F.money(exNet / 26), tax: F.money(ex.incomeTax), payroll: F.money(ex.payroll.total) },
+    ex: { amount: 80000, salary: F.money(80000), code, province: provinceName(lang, code), net: F.money(v.net), biweekly: F.money(v.biweekly), tax: F.money(v.tax), payroll: F.money(v.payroll) },
     p: {
       cppRate: F.pct(P.cpp.rate, 2), exemption: F.money(P.cpp.exemption), ympe: F.money(P.cpp.ympe), cppMax: F.cents(pensionable * P.cpp.rate),
       cpp2Rate: F.pct(P.cpp.cpp2Rate), yampe: F.money(P.cpp.yampe), cpp2Max: F.money((P.cpp.yampe - P.cpp.ympe) * P.cpp.cpp2Rate),
@@ -75,10 +77,15 @@ const en = formatter('en');
 /** All the French these calculators can print or write, with sample figures. */
 function frenchStrings(): string[] {
   const thp = thpArgs(fr, 'fr'), ref = refArgs(fr, 'fr'), cg = cgArgs(fr, 'fr');
+  // The examples' sentences (TS-01), with each answer the estimator can give
+  const refEx = { payAmount: 75000, pay: fr.money(75000), withheld: fr.money(16500), amount: fr.money(1178), code: 'QC' as const, name: 'Québec', year: YEAR };
+  const cgEx = { gainAmount: 20000, gain: fr.money(20000), incomeAmount: 80000, income: fr.money(80000), tax: fr.money(3612), keep: fr.money(16388), code: 'QC' as const, name: 'Québec', year: YEAR };
   const out: string[] = [];
   out.push(...strings(thpFr.fr, (f, k) => (k === 'title' || k === 'description' || k === 'slipLabel' ? (f as (y: number) => string)(YEAR) : (f as (x: thpEn.ThpArgs) => unknown)(thp))));
-  out.push(...strings(refFr.fr, (f, k) => (k === 'title' || k === 'description' ? (f as (y: number) => string)(YEAR) : (f as (x: refEn.RefundArgs) => unknown)(ref))));
-  out.push(...strings(cgFr.fr, (f, k) => (k === 'title' ? (f as (y: number) => string)(YEAR) : (f as (x: cgEn.CgArgs) => unknown)(cg))));
+  out.push(...strings(refFr.fr, (f, k) => (k === 'title' || k === 'description' ? (f as (y: number) => string)(YEAR) : k === 'answer' ? (['tax', 'owing', 'refund'] as const).map((kind) => refFr.fr.answer({ ...refEx, kind })) : (f as (x: refEn.RefundArgs) => unknown)(ref))));
+  out.push(...strings(cgFr.fr, (f, k) => (k === 'title' ? (f as (y: number) => string)(YEAR) : k === 'answer' ? cgFr.fr.answer(cgEx) : (f as (x: cgEn.CgArgs) => unknown)(cg))));
+  out.push(refFr.frScript.example(refEx), cgFr.frScript.example(cgEx));
+  for (const code of PROVINCES) out.push(thpFr.frScript.example(60000, fr.money(60000), code, provinceName('fr', code), YEAR), refFr.frScript.example({ ...refEx, code }), cgFr.frScript.example({ ...cgEx, code }));
   const t = thpFr.frScript, r = refFr.frScript, c = cgFr.frScript;
   const m = fr.money(36000), max = fr.money(P.limits.rrspDollar);
   out.push(t.peek, t.filled, t.over(m), t.beyond(m, max), t.assumes(m), t.recap(m));
@@ -99,6 +106,11 @@ describe('English: the figures from params.ts print what the pages printed befor
     expect(faq[2].q).toBe('What are the 2026 CPP and EI maximums?');
     expect(faq[2].a).toBe('<p>CPP: 5.95% of earnings between $3,500 and $74,600, a maximum of $4,230.45, plus CPP2 of 4% between $74,600 and $85,000 (up to $416). EI: 1.63% up to $68,900 of insurable earnings, a maximum of $1,123.07. In Quebec, QPP is 6.30% (up to $4,479.30), EI is 1.30% and QPIP is 0.430% up to $103,000.</p>');
     expect(faq[1].q).toBe('What is the take-home pay on $80,000 in Ontario?');
+    // The answer adds the panel's rounded lines (src/lib/take-home-view.ts): $4,446 of CPP and CPP2 and $1,123 of EI
+    // make $5,569 (the unrounded sum, $5,569.52, used to print $5,570 under a panel that showed the two lines)
+    expect(faq[1].a).toBe('<p>About <strong>$60,303</strong> a year in 2026, or $2,319 every two weeks. Income tax is about $14,128 and CPP, CPP2 and EI add up to $5,569.</p>');
+    expect(thpEn.en.answer(thpArgs(en, 'en'))).toBe('In 2026, an $80,000 salary in Ontario takes home about $60,303 a year ($2,319 every two weeks) after income tax, CPP and EI.');
+    expect(thpEn.enScript.example(80000, '$80,000', 'ON', 'Ontario', 2026)).toBe('An $80,000 salary in Ontario, 2026.');
     expect(thpEn.en.title(YEAR)).toBe('Take-Home Pay Calculator Canada 2026');
     expect(thpEn.en.out.fine(thpArgs(en, 'en'))).toBe('An estimate for one employee with no other income, from CRA and Revenu Québec 2026 rates, checked December 8, 2026. Your CRA assessment may differ. Your numbers stay on this device.');
   });
@@ -185,7 +197,13 @@ describe('French: the same page, said in French', () => {
     expect(faq[2].a).toContain(`5,95${NBSP}%`);
     expect(faq[2].a).toContain(`4${NBSP}230,45${NBSP}$`);
     expect(faq[2].a).toContain(`0,430${NBSP}%`);
-    expect(faq[1].q).toBe(`Quel est le salaire net pour 80${NBSP}000${NBSP}$ par année en Ontario${NBSP}?`);
+    // The French page opens on Quebec, and its FAQ works out the same example (TS-01, 2026-12-09): QPP, QPP2, EI and
+    // QPIP from the view's rounded lines, so the panel and the answer never differ
+    expect(faq[1].q).toBe(`Quel est le salaire net pour 80${NBSP}000${NBSP}$ par année au Québec${NBSP}?`);
+    const qc = takeHome(YEAR, 'QC', 80000);
+    expect(faq[1].a).toContain(`Environ <strong>${fr.money(qc.net)}</strong> par année en 2026, soit ${fr.money(qc.biweekly)} aux deux semaines`);
+    expect(faq[1].a).toContain(`le RRQ, la deuxième cotisation au RRQ, l’assurance-emploi et le RQAP totalisent ${fr.money(qc.cpp + qc.ei + qc.qpip)}`);
+    expect(thpFr.fr.answer(thpArgs(fr, 'fr'))).toBe(`En 2026, un salaire de 80${NBSP}000${NBSP}$ au Québec donne un salaire net d’environ ${fr.money(qc.net)} par année (${fr.money(qc.biweekly)} aux deux semaines), après l’impôt, le RRQ, l’assurance-emploi et le RQAP.`);
     const ref = refArgs(fr, 'fr');
     expect(refFr.fr.faq(ref)[1].a).toContain('le 30 avril 2027, ou le 15 juin 2027');
     expect(refFr.fr.form.employmentPh(ref)).toBe(`Par exemple 75${NBSP}000`);

@@ -5,6 +5,7 @@
 // Espace insécable (U+00A0) avant « : ; ? ! % $ » et entre un nombre et son unité (« 60 jours »).
 import type { Copy } from './fhsa-calculator.en';
 import { CRA_LINKS } from './cra-links';
+import { PROVINCE_IN } from './calc-province.fr';
 
 export const fr: Copy = {
   // « retour d’impôt » : ce que l’on cherche au Québec (PLAN-CRITIQUE, section 4). Permis ici parce que la réponse
@@ -15,6 +16,7 @@ export const fr: Copy = {
   name: 'Calculateur de CELIAPP',
   h1: 'Calculateur de CELIAPP',
   lede: 'Voyez ce qu’un compte d’épargne libre d’impôt pour l’achat d’une première propriété (CELIAPP) retranche de votre impôt cette année.',
+  answer: (e) => `Pour un salaire de ${e.income} ${PROVINCE_IN[e.code]}, ${e.deposit} versés dans un CELIAPP pour ${e.year} font économiser environ ${e.saved} d’impôt.`,
   chip: {
     before: (a) => `Date limite des cotisations : ${a.due}`,
     after: (a) => `Les dépôts faits maintenant comptent pour ${a.next}`,

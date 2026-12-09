@@ -67,7 +67,9 @@ function FRENCH_COPY(): [string, string][] {
     overIn: [[2026]], roomIn: [[2026]], warn: [[FF.money(2000)]],
     say: [[tfsaScriptFr.label(2026), FF.money(83500), ''], [tfsaScriptFr.label(2026), FF.money(0), tfsaScriptFr.subYoung(2027)]],
   };
-  const investPage: Record<string, unknown[][]> = { 'faq': [[ix]], 'more': [[ix]] };
+  // The calculator's example (TS-01), in the words the page gives it
+  const gx = { start: FF.money(10000), add: FF.money(500), rate: FF.pct(0.06, 0), years: 25, end: FF.money(381063) };
+  const investPage: Record<string, unknown[][]> = { 'faq': [[ix]], 'more': [[ix]], 'answer': [[gx]], 'exampleLine': [[gx]] };
   const investScript: Record<string, unknown[][]> = {
     workingOut: Object.values(investScriptFr.modeNames).map((n) => [n]), compounding: Object.values(investFr.form.compOptions).map((o) => [o]),
     balanceAfter: [[1], [25]], putInLabel: [[true], [false]], bar: [[3, FF.money(12345)]],

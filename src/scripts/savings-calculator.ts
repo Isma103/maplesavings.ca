@@ -1,8 +1,9 @@
-import { calculateTax, combinedBrackets, deductionSavings, marginalRate, quebecWorkerDeduction, statutoryRates, PROVINCE_NAMES, type Province, type TaxInput } from '../lib/tax/engine';
+import { calculateTax, combinedBrackets, deductionSavings, marginalRate, statutoryRates, PROVINCE_NAMES, type Province, type TaxInput } from '../lib/tax/engine';
+import { savings, savingsLineText, ladderQuestionText } from '../lib/savings-view';
 import { lowIncomeLeftOut } from '../lib/low-income-note';
 import { DEADLINES, PARAMS, PUBLISHED_2027, RRSP_FIRST_RATE, type Year } from '../lib/tax/params';
 import { bindMoney, fmt$, fmtK, fmtPct, parseMoney, tweenMoney } from './format';
-import { FHSA_LIMITS, rrspDeductible } from '../lib/fhsa';
+import { FHSA_LIMITS } from '../lib/fhsa';
 import { guessProvince, readProfile, writeProfile } from '../lib/profile';
 import { countdown, daysLeft, inWindow, phase, sixtiethDay } from '../lib/dated';
 import { filledNote, noteWordsFr } from './you-note';
@@ -121,9 +122,12 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
   rrsp.set(Number(root.dataset.rrsp));
   fhsa.set(Number(root.dataset.fhsa) || 8000);
   fhsaToggle.checked = root.dataset.fhsaOn === '1';
-  // A general calculator opens on the visitor's likely province (time zone and language, never sent
-  // anywhere); the picker stays on screen so a wrong guess is one tap away. A province page keeps its own.
-  const startProvince = provincePage ? (root.dataset.province ?? 'ON') : guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language);
+  // A general calculator opens on the visitor's likely province (time zone, never sent anywhere); the picker
+  // stays on screen so a wrong guess is one tap away. A province page keeps its own. The page's language, not the
+  // browser's, settles Eastern time, so the page opens on the example its HTML already answers (TS-01): Ontario in
+  // English, Quebec in French.
+  const startProvince = provincePage ? (root.dataset.province ?? 'ON') : guessProvince(Intl.DateTimeFormat().resolvedOptions().timeZone, document.documentElement.lang);
+  const exampleSays = root.querySelector<HTMLElement>('[data-example-says]');
   provinceSel.value = startProvince;
   const you = readProfile();
   if (you.income !== undefined) {
@@ -181,32 +185,23 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     const rrspIn = rrsp.get();
     // Only the part within the deduction limit reduces this year's tax; the rest carries forward
     const roomLimit = roomEl.value.trim() === '' ? null : parseMoney(roomEl.value);
-    const { deductible: rrspAmt, carriedForward: rrspLater } = rrspDeductible(rrspIn, roomLimit);
+    // An income of 0 that was typed is an answer too: no tax, so nothing for a deposit to lower (audit CRO-01)
+    const incomeTyped = $<HTMLInputElement>('#c-income').value.trim() !== '';
+    // The same function as the page's HTML (src/lib/savings-view.ts), so the example the page opens on never changes
+    // when this script takes over. Each piece rounded once; every total derived from the rounded pieces.
+    const v = savings({ year, province, income: inc, other: oth, rrspIn, roomLimit, fhsaAmt, incomeTyped });
+    const { rrspAmt, rrspLater, base, before, after, fhsaSave, rrspSave, total, fedSave, deducted, contrib, taxBefore, mBefore, mAfter, qcDed } = v;
     $('[data-room-wrap]').hidden = rrspIn <= 0;
-    const base: TaxInput = { year, province, employmentIncome: inc, otherIncome: oth };
     root.classList.toggle('is-empty', inc + oth <= 0);
+    // While the figures are the example, the sentence beside its label says what they are worked out for
+    if (exampleSays && !exampleChip.hidden) exampleSays.textContent = s.example[provincePage ? 'tax' : focus === 'fhsa' ? 'fhsa' : 'rrsp']({ amount: inc, income: fmt$(inc), fhsa: fmt$(fhsaAmt), rrsp: fmt$(rrspIn), code: province, name: provinceName(lang, province), year });
     // Screen readers hear the slider's amount, not a bare number (audit F5)
     range('c-income')?.setAttribute('aria-valuetext', fmt$(inc));
     range('c-rrsp')?.setAttribute('aria-valuetext', fmt$(rrspIn));
     range('c-fhsa')?.setAttribute('aria-valuetext', fmt$(fhsa.get()));
     // A Quebec employee's own Quebec tax is on the RL-1, so the hint names both slips there (audit D15)
     root.querySelectorAll<HTMLElement>('[data-withheld-hint]').forEach((el) => { el.hidden = (el.dataset.withheldHint === 'qc') !== (province === 'QC'); });
-    // Quebec taxes taxable income less the deduction for workers: the chart and the rates move by it (audit S2-T06)
-    const qcDed = province === 'QC' ? quebecWorkerDeduction(year, inc) : 0;
-
-    const before = calculateTax(base);
-    // FHSA first (it's the better account for buyers), then the RRSP on top of it.
-    // Round each piece once and derive every displayed total from the rounded pieces.
-    const fhsaSave = Math.round(deductionSavings(base, fhsaAmt));
-    const rrspSave = Math.round(deductionSavings({ ...base, deductions: fhsaAmt }, rrspAmt));
-    const after = calculateTax({ ...base, deductions: fhsaAmt + rrspAmt });
-    const total = fhsaSave + rrspSave;
-    const fedSave = Math.round(before.federal.net - after.federal.net);
-    const deducted = fhsaAmt + rrspAmt;
-    const contrib = fhsaAmt + rrspIn;
-    const taxBefore = Math.round(before.incomeTax);
-    const mBefore = marginalRate(base);
-    const mAfter = marginalRate({ ...base, deductions: deducted });
+    // Quebec taxes taxable income less the deduction for workers (qcDed): the chart and the rates move by it (audit S2-T06)
     const provName = provinceName(lang, province);
 
     // Validation messages
@@ -224,7 +219,6 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     $('[data-warn="fhsa"]').hidden = !fhsaWarned;
     // A new FHSA has one year of room; anything above it needs room carried forward from an earlier year
     $('[data-note="fhsa"]').hidden = fhsaWarned || !(fhsaOn && fhsaAmt > PARAMS[year].limits.fhsaAnnual);
-    const overIncome = contrib > inc + oth && inc + oth > 0;
 
     for (const k of ['year', 'year3', 'dataYear']) setText(k, String(year));
     setText('taxBefore', fmt$(taxBefore));
@@ -236,21 +230,8 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     setText('peekLabel', contrib > 0 ? s.peek.saving : s.peek.tax);
     saving = contrib > 0 && inc + oth > 0;
     peekRefresh?.();
-    // An income of 0 that was typed is an answer too: no tax, so nothing for a deposit to lower (audit CRO-01).
-    // A deposit that saves nothing says why instead of "about 0¢ comes back" (CRO-01, CRO-02).
-    const incomeTyped = $<HTMLInputElement>('#c-income').value.trim() !== '';
-    const noRoom = rrspIn > 0 && rrspAmt === 0 && roomLimit !== null && fhsaAmt === 0;
-    setHTML('savingsLine', inc + oth <= 0
-      ? incomeTyped ? s.savingsLine.zero(fmt$(0), year) : s.savingsLine.empty
-      : contrib <= 0
-        ? s.savingsLine.none(fhsaOn)
-        : overIncome
-          ? s.savingsLine.over
-          : taxBefore === 0
-            ? s.savingsLine.noTax(year)
-            : noRoom
-              ? s.savingsLine.noRoom({ amt: fmt$(rrspIn), year, buffer: fmt$(2000), penalty: fmtPct(0.01) })
-              : s.savingsLine.back(Math.round((total / contrib) * 100), rrspIn > 0 && roomLimit === null, fmt$(contrib)));
+    // A deposit that saves nothing says why instead of "about 0¢ comes back" (CRO-01, CRO-02)
+    setHTML('savingsLine', savingsLineText(s, v.line, { fhsaOn, year, rrspIn, contrib, fmt$, fmtPct }));
     setText('fhsaIn', fmt$(fhsaAmt));
     setText('rrspIn', fmt$(rrspIn));
     row('fhsaIn').hidden = !fhsaOn;
@@ -261,18 +242,13 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     setText('mAfter', same ? '' : fmtPct(mAfter));
     const arrow = root.querySelector<HTMLElement>('.marg-arrow');
     if (arrow) arrow.hidden = same;
-    setText('avgRate', inc + oth > 0 ? fmtPct((taxBefore - total) / (inc + oth)) : fmtPct(0));
+    setText('avgRate', fmtPct(v.avgAfter));
     // Province pages answer their own question under the tax: the rate on the next dollar and the share
     // of income, before any contribution; and they show no saving at all until there is a contribution.
     setText('mNow', same ? fmtPct(mBefore) : `${fmtPct(mBefore)} → ${fmtPct(mAfter)}`);
-    setText('avgNow', inc + oth > 0 ? fmtPct(taxBefore / (inc + oth)) : fmtPct(0));
+    setText('avgNow', fmtPct(v.avgNow));
     $('.res-save').hidden = provincePage && contrib <= 0;
-    {
-      // A deposit that saves nothing while there is tax (no RRSP room left): the question is about the next dollar
-      const byNext = contrib <= 0 || (total === 0 && taxBefore > 0);
-      const cents = Math.round((byNext ? mBefore : total / contrib) * 100);
-      setText('ladQ', cents <= 0 ? s.ladderQuestion.nothing : byNext ? s.ladderQuestion.next(cents) : s.ladderQuestion.each(cents));
-    }
+    setText('ladQ', ladderQuestionText(s, v.ladder));
     setText('fhsaSave', fmt$(fhsaSave));
     setText('rrspSave', fmt$(rrspSave));
     setText('fedSave', fmt$(fedSave));
@@ -280,9 +256,12 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     for (const k of ['provName', 'provName2', 'provName3']) setText(k, s.provOf(province, provName));
     row('fhsa').hidden = !fhsaOn;
     row('rrsp').hidden = rrspIn <= 0;
+    // Nothing put in, nothing saved: no "$0" lines (TS-01; a province page opens that way)
+    row('fedSave').hidden = contrib <= 0;
+    row('provSave').hidden = contrib <= 0;
     $('[data-split]').hidden = contrib <= 0;
-    const share = (k: string, v: number) => ($(`[data-bar="${k}"]`).style.width = contrib > 0 ? `${(Math.max(0, v) / contrib) * 100}%` : '0');
-    share('you', contrib - total); share('back', total);
+    $<HTMLElement>('[data-bar="you"]').style.width = `${v.bar.you}%`;
+    $<HTMLElement>('[data-bar="back"]').style.width = `${v.bar.back}%`;
     setText('youLabel', s.youLabel(fmt$(contrib - total)));
     setText('backLabel', s.backLabel(fmt$(total)));
 

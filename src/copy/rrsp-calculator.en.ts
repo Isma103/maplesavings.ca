@@ -3,6 +3,7 @@
 // The calculator and the room card have their own copy (savings-calculator.*, room-calculator.*). No figure
 // is typed here: limits, dates and years arrive in `a`, written in the page's language.
 import { CRA_LINKS } from './cra-links';
+import { aOrAn, inProvince, type DepositAnswer } from './example-words.en';
 
 export interface RrspPageArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
@@ -36,6 +37,8 @@ export const en = {
   /** The headline, before the year. */
   h1: 'RRSP calculator',
   lede: 'See what a Registered Retirement Savings Plan (RRSP) takes off your tax this year.',
+  /** After the lede: the page's example, worked out by the calculator below it (TS-01). A saving, never a refund. */
+  answer: (e: DepositAnswer) => `On ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${aOrAn(e.depositAmount)} ${e.deposit} RRSP contribution deducted for ${e.year} saves about ${e.saved} in income tax.`,
   /** The chip above the headline: until the deadline, then until next year's deadline. */
   chip: {
     before: (a: A) => `Counts for ${a.y} until ${a.due}`,

@@ -7,11 +7,12 @@ import SavingsCalculator from '../components/SavingsCalculator.astro';
 import RoomCalculator from '../components/RoomCalculator.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { deductionSavings } from '../lib/tax/engine';
+import { deductionSavings, type Province } from '../lib/tax/engine';
 import { CURRENT_YEAR, DEADLINES, PARAMS } from '../lib/tax/params';
 import { dayAfter } from '../lib/dated';
 // The words come by dynamic import: a static one would move this page's CSS (src/lib/chrome.ts).
-const { langOf, link, pickLang, formatter, faqLd } = await import('../lib/chrome');
+const { langOf, link, pickLang, formatter, faqLd, provinceName } = await import('../lib/chrome');
+const { savings } = await import('../lib/savings-view');
 const { en } = await import('../copy/fhsa-calculator.en');
 const { fr } = await import('../copy/fhsa-calculator.fr');
 const lang = langOf(Astro.url.pathname);
@@ -52,13 +53,18 @@ const faq = t.faq(a);
 const faqSchema = faqLd(faq, lang);
 const APP_DESC = t.description(a);
 const crumbs = calcCrumbs(t.name, lang);
+// The calculator's example, answered in the HTML under the headline and in the panel (TS-01): Ontario in English,
+// Quebec in French, the province each page opens on in Eastern time (src/lib/profile.ts, guessProvince).
+const EX: { province: Province; income: number; fhsa: number } = lang === 'fr' ? { province: 'QC', income: 70000, fhsa: room.fhsaAnnual } : { province: 'ON', income: 60000, fhsa: room.fhsaAnnual };
+const exV = savings({ year: 2026, province: EX.province, income: EX.income, other: 0, rrspIn: 0, roomLimit: null, fhsaAmt: EX.fhsa, incomeTyped: true });
+const answer = { amount: EX.income, income: F.money(EX.income), depositAmount: EX.fhsa, deposit: F.money(EX.fhsa), saved: F.money(exV.total), code: EX.province, name: provinceName(lang, EX.province), year: 2026 };
 ---
 <Base title={t.title(a)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/fhsa-calculator/', APP_DESC, lang)]} crumbs={crumbs} world="sun">
   <Masthead crumbs={crumbs} when={chip}>
     <Fragment slot="title">{`${t.h1} `}<span class="yr">{CURRENT_YEAR}</span></Fragment>
-    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
+    {`\n    ${t.lede} `}<span data-answer>{t.answer(answer)}</span>{'\n  '}
   </Masthead>
-  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="fhsa" rrsp={0} fhsa={8000} /></div></section>
+  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="fhsa" province={EX.province} income={EX.income} rrsp={0} fhsa={EX.fhsa} /></div></section>
   <section class="section-tight basics-sec" aria-labelledby="basics-h">
     <div class="wrap">
       <h2 id="basics-h">{t.basicsTitle}</h2>

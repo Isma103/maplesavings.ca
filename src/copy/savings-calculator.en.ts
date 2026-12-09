@@ -10,6 +10,7 @@
 // is a [before, slot, after] triple, so each language puts the slot where its word order wants it.
 import type { Province } from '../lib/tax/engine';
 import { CRA_LINKS } from './cra-links';
+import { aOrAn, inProvince } from './example-words.en';
 
 /** What the script's sentences share: the tax year and its deadlines, written out. */
 export interface CalcContext {
@@ -24,6 +25,10 @@ export interface CalcContext {
   fhsaDay: string;
 }
 type X = CalcContext;
+
+/** What the example line beside the "Example" label names (TS-01): the income (as a number for "a" or "an", and
+ *  written out), the deposits, the province and the tax year. */
+export interface ExampleArgs { amount: number; income: string; fhsa: string; rrsp: string; code: Province; name: string; year: number }
 
 /** The figures the FHSA field states: the yearly room, the most that can be carried in, and their sum. */
 export interface FhsaFigures { annual: string; carry: string; max: string }
@@ -117,6 +122,12 @@ export const en = {
   // ── src/scripts/savings-calculator.ts (written in the browser) ──
   script: {
     filled: 'Filled in with what you entered earlier in this visit. It stays on this device.',
+    /** Beside the "Example" label while the figures are the page's own example: what they are worked out for. */
+    example: {
+      fhsa: (e: ExampleArgs) => `${e.fhsa} into an FHSA on ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${e.year}.`,
+      rrsp: (e: ExampleArgs) => `${e.rrsp} into an RRSP on ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${e.year}.`,
+      tax: (e: ExampleArgs) => `${aOrAn(e.amount) === 'an' ? 'An' : 'A'} ${e.income} salary ${inProvince(e.code, e.name)}, ${e.year}.`,
+    },
     /** The province in the slots marked provName: "Ontario part of the saving". */
     provOf: (_code: Province, name: string) => name,
     rrspNote: {

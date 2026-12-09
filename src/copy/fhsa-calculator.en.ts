@@ -4,6 +4,7 @@
 // room-calculator.*). No figure is typed here: limits, dates and the worked example arrive in `a`,
 // written in the page's language, from src/lib/tax/params.ts and the tax engine.
 import { CRA_LINKS } from './cra-links';
+import { aOrAn, inProvince, type DepositAnswer } from './example-words.en';
 
 export interface FhsaPageArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
@@ -40,6 +41,8 @@ export const en = {
   /** The headline, before the year. */
   h1: 'FHSA calculator',
   lede: 'See what a First Home Savings Account (FHSA) takes off your tax this year.',
+  /** After the lede: the page's example, worked out by the calculator below it (TS-01). A saving, never a refund. */
+  answer: (e: DepositAnswer) => `On ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${e.deposit} put into an FHSA for ${e.year} saves about ${e.saved} in income tax.`,
   /** The chip above the headline: before the deadline, then until the next year ends. */
   chip: {
     before: (a: A) => `Contributions must be in by ${a.due}`,

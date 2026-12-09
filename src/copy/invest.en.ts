@@ -4,6 +4,10 @@
 // script writes as the visitor changes the plan (and the answer's labels) is in ./invest-script.en.ts.
 import type { Mode } from '../lib/invest';
 
+/** The calculator's example (TS-01): what is there to start, what is added each month, the yearly return assumed,
+ *  the years, and the balance the calculator works out, all written out in the page's language. */
+export interface GrowthExample { start: string; add: string; rate: string; years: number; end: string }
+
 export interface InvestArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
   L: (to: string) => string;
@@ -32,6 +36,10 @@ export const en = {
   name: 'Investment growth calculator',
   h1: 'Investment growth calculator',
   lede: 'What regular saving could grow to. The return is an assumption, not a promise.',
+  /** After the lede: the calculator's example, worked out by it (TS-01). */
+  answer: (e: GrowthExample) => `Example: ${e.start} to start and ${e.add} a month comes to about ${e.end} after ${e.years} years, if it grows ${e.rate} a year.`,
+  /** Beside the "Example" label on the answer. */
+  exampleLine: (e: Omit<GrowthExample, 'end'>) => `${e.start} to start, ${e.add} a month, ${e.rate} a year for ${e.years} years.`,
   form: {
     label: 'Your plan',
     target: 'Your goal',

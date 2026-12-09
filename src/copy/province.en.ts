@@ -3,6 +3,7 @@
 // engine, so no rate, threshold or amount is typed here. The English is exactly what the pages said before
 // the site had a French side. The French twin is ./province.fr.ts.
 import type { Province } from '../lib/tax/engine';
+import { aOrAn, inProvince, type TaxAnswer } from './example-words.en';
 
 /** How a figure is written in the page's language (src/lib/provinces.ts, `num`). */
 export interface Num {
@@ -230,6 +231,8 @@ export const en = {
   /** The headline; the page puts the year after it. */
   h1: (x: X) => `${x.name} income tax calculator`,
   lede: (x: X) => `Your ${x.year} income tax in ${x.name}, and the tax on your next dollar.`,
+  /** After the lede: the calculator's example, worked out by it (TS-01). */
+  answer: (x: X, e: TaxAnswer) => `Example: on ${aOrAn(e.amount)} ${e.income} salary, ${e.year} income tax ${inProvince(x.code, x.name)} comes to about ${e.tax}, and the next dollar earned is taxed at ${e.marginal}.`,
   /** A bracket's range in the tables and the first question: "$0 to $54,345", "Over $132,245". */
   range: (from: string, to: string) => `${from} to ${to}`,
   over: (from: string) => `Over ${from}`,

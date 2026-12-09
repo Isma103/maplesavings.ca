@@ -8,9 +8,11 @@ import RoomCalculator from '../components/RoomCalculator.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from '../lib/tax/params';
+import type { Province } from '../lib/tax/engine';
 import { dayAfter, sixtiethDay } from '../lib/dated';
 // The words come by dynamic import: a static one would move this page's CSS (src/lib/chrome.ts).
-const { langOf, link, pickLang, formatter, faqLd } = await import('../lib/chrome');
+const { langOf, link, pickLang, formatter, faqLd, provinceName } = await import('../lib/chrome');
+const { savings } = await import('../lib/savings-view');
 const { en } = await import('../copy/rrsp-calculator.en');
 const { fr } = await import('../copy/rrsp-calculator.fr');
 const lang = langOf(Astro.url.pathname);
@@ -48,13 +50,18 @@ const faq = t.faq(a);
 const faqSchema = faqLd(faq, lang);
 const APP_DESC = t.description(a);
 const crumbs = calcCrumbs(t.name, lang);
+// The calculator's example, answered in the HTML under the headline and in the panel (TS-01): Ontario in English,
+// Quebec in French, the province each page opens on in Eastern time (src/lib/profile.ts, guessProvince).
+const EX: { province: Province; income: number; rrsp: number } = { province: lang === 'fr' ? 'QC' : 'ON', income: 80000, rrsp: 5000 };
+const exV = savings({ year: 2026, province: EX.province, income: EX.income, other: 0, rrspIn: EX.rrsp, roomLimit: null, fhsaAmt: 0, incomeTyped: true });
+const answer = { amount: EX.income, income: F.money(EX.income), depositAmount: EX.rrsp, deposit: F.money(EX.rrsp), saved: F.money(exV.total), code: EX.province, name: provinceName(lang, EX.province), year: 2026 };
 ---
 <Base title={t.title(a)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/rrsp-calculator/', APP_DESC, lang)]} crumbs={crumbs} world="pine">
   <Masthead crumbs={crumbs} when={chip}>
     <Fragment slot="title">{`${t.h1} `}<span class="yr">{CURRENT_YEAR}</span></Fragment>
-    {`\n    ${t.lede}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
+    {`\n    ${t.lede} `}<span data-answer>{t.answer(answer)}</span>{'\n  '}
   </Masthead>
-  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="rrsp" income={80000} rrsp={5000} fhsa={0} /></div></section>
+  <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="rrsp" province={EX.province} income={EX.income} rrsp={EX.rrsp} fhsa={0} /></div></section>
   <section class="section sunk"><div class="wrap"><RoomCalculator kind="rrsp" /></div></section>
   <section class="section"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(a)} /></div></section>
   <CtaBand title={bandTitle} body={bandBody} />

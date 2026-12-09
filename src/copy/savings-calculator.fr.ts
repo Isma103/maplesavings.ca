@@ -6,6 +6,7 @@
 import type { Copy, FhsaFigures } from './savings-calculator.en';
 import type { Province } from '../lib/tax/engine';
 import { CRA_LINKS } from './cra-links';
+import { PROVINCE_IN } from './calc-province.fr';
 
 /** « de l’Ontario », « du Québec », « de la Colombie-Britannique » : l’article qui va devant chaque nom. */
 const OF: Record<Province, string> = {
@@ -89,6 +90,11 @@ export const fr: Copy = {
 
   script: {
     filled: 'Vos chiffres viennent de ce que vous avez entré plus tôt pendant cette visite. Ils restent sur cet appareil.',
+    example: {
+      fhsa: (e) => `${e.fhsa} dans un CELIAPP, pour un salaire de ${e.income} ${PROVINCE_IN[e.code]}, en ${e.year}.`,
+      rrsp: (e) => `${e.rrsp} dans un REER, pour un salaire de ${e.income} ${PROVINCE_IN[e.code]}, en ${e.year}.`,
+      tax: (e) => `Un salaire de ${e.income} ${PROVINCE_IN[e.code]}, en ${e.year}.`,
+    },
     provOf: (code, name) => `${OF[code]}${name}`,
     rrspNote: {
       over: (amt, limit) => `Ce calcul suppose que vous avez ${amt} de droits de cotisation REER. Une année en ajoute au plus ${limit} : un tel montant n’est donc possible qu’avec des droits inutilisés des années précédentes.`,
