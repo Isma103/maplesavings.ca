@@ -15,6 +15,8 @@ export interface ThpArgs {
   /** The example the page opens on, which its FAQ and its answer sentence work out (src/lib/take-home-view.ts),
    *  formatted: the salary (and the amount, for "a" or "an"), its province, take-home pay and its parts. */
   ex: { amount: number; salary: string; code: Province; province: string; net: string; biweekly: string; tax: string; payroll: string };
+  /** The "$60,000 after tax" questions: each salary, and its take-home pay in the table's provinces, formatted. */
+  at: { amount: number; salary: string; cells: { code: Province; name: string; net: string; biweekly: string }[] }[];
   /** The year's payroll rates and maximums (src/lib/tax/params.ts), formatted. */
   p: {
     cppRate: string; exemption: string; ympe: string; cppMax: string; cpp2Rate: string; yampe: string; cpp2Max: string;
@@ -24,6 +26,11 @@ export interface ThpArgs {
   };
 }
 type X = ThpArgs;
+
+/** "a, b, c and d". */
+const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+/** "$45,123 in Ontario ($1,736 every two weeks)", for each province of a common salary. */
+const perProvince = (a: X['at'][number]) => list(a.cells.map((c) => `<strong>${c.net}</strong> ${inProvince(c.code, c.name)} (${c.biweekly} every two weeks)`));
 
 export const en = {
   title: (year: number) => `Take-Home Pay Calculator Canada ${year}`,
@@ -78,6 +85,40 @@ export const en = {
     more: 'See what a deposit would save you',
     body: 'Money you put into an RRSP or FHSA comes off your taxable income, so you can pay less income tax for the year, if you owe tax and have the room. An FHSA is only for first-time home buyers. The saving usually shows up when you file, as a bigger refund or a smaller balance owing, not on your pay cheque.',
   },
+  /** The table of common salaries (search wave 2, item 11): the deductions are explained once, here. */
+  common: {
+    h: (year: number) => `Take-home pay on common salaries in ${year}`,
+    intro: 'Each figure is the salary less federal and provincial income tax, CPP or QPP contributions and EI premiums, and in Quebec QPIP premiums, for one employee with no other income or deductions. Under it is the pay every two weeks: the year’s take-home divided by 26. These are estimates. Your pay cheques also depend on how your employer withholds tax, and on benefits, pension plans and union dues.',
+    caption: (year: number, names: string[]) => `Take-home pay in ${year} on common salaries, a year and every two weeks, in ${list(names)}`,
+    salary: 'Salary',
+    /** A column heading shown short on every screen (the full name is read out instead, and is in the caption). */
+    short: { BC: 'B.C.' } as Partial<Record<Province, string>>,
+    /** Read after each figure by screen readers and text-only readers; not shown. */
+    perYear: 'a year',
+    perTwoWeeks: 'every two weeks',
+  },
+  /** The same salaries in the example's province, line by line. */
+  breakdown: {
+    h: (code: Province, name: string) => `Where the money goes ${inProvince(code, name)}`,
+    /** `ympe`: the first earnings ceiling, above which the second contribution (CPP2 or QPP2) applies. */
+    intro: (code: Province, name: string, abatement: string, ympe: string) => {
+      const plan = code === 'QC' ? 'QPP' : 'CPP';
+      const first = code === 'QC'
+        ? `The same salaries in Quebec, line by line. Federal tax is shown after the Quebec abatement, which takes ${abatement} off the federal tax of Quebec residents.`
+        : `The same salaries ${inProvince(code, name)}, line by line.${code === 'ON' ? ' Ontario tax includes the Ontario Health Premium.' : ''}`;
+      return `${first} The ${plan} column includes the second contribution (${plan}2) on pay above ${ympe}. Each line is rounded to the dollar, so take-home pay is the salary less the lines.`;
+    },
+    caption: (year: number, code: Province, name: string) => `Income tax, payroll contributions and take-home pay ${inProvince(code, name)} in ${year}, by salary`,
+    th: (code: Province, name: string) => ({
+      salary: 'Salary',
+      fed: code === 'QC' ? 'Federal tax after abatement' : 'Federal tax',
+      prov: `${name} tax`,
+      cpp: code === 'QC' ? 'QPP' : 'CPP',
+      ei: 'EI',
+      qpip: 'QPIP',
+      net: 'Take-home',
+    }),
+  },
   faqTitle: 'Take-home pay questions',
   faq: (x: X) => [
     { q: 'How is take-home pay calculated?', a: `<p>Gross salary minus federal and provincial income tax, CPP or QPP contributions (including the second contribution, CPP2 or QPP2, on pay above ${x.p.ympe}), EI premiums and, in Quebec, QPIP premiums. Income tax is reduced by the basic personal amount, the Canada employment amount (a federal credit for employees, worth up to about ${x.p.ceaCredit} for ${x.year}) and credits for your CPP and EI contributions. In Quebec, the credits for QPP, EI and QPIP contributions are on the federal return only.</p>` },
@@ -85,6 +126,7 @@ export const en = {
     { q: `What are the ${x.year} CPP and EI maximums?`, a: `<p>CPP: ${x.p.cppRate} of earnings between ${x.p.exemption} and ${x.p.ympe}, a maximum of ${x.p.cppMax}, plus CPP2 of ${x.p.cpp2Rate} between ${x.p.ympe} and ${x.p.yampe} (up to ${x.p.cpp2Max}). EI: ${x.p.eiRate} up to ${x.p.eiInsurable} of insurable earnings, a maximum of ${x.p.eiMax}. In Quebec, QPP is ${x.p.qppRate} (up to ${x.p.qppMax}), EI is ${x.p.eiQcRate} and QPIP is ${x.p.qpipRate} up to ${x.p.qpipInsurable}.</p>` },
     { q: 'Why is my pay cheque different from this estimate?', a: '<p>Payroll withholding is set per pay period and doesn’t know about deductions or credits you claim at tax time. Benefits, pension contributions, union dues and bonuses also change it. The annual figure here is closer to what you actually owe for the year.</p>' },
     { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. If you have the room, it lowers your income tax for the year, which usually shows up when you file, as a bigger refund or a smaller balance owing.</p>' },
+    ...x.at.map((a) => ({ q: `How much is ${a.salary} a year after tax?`, a: `<p>In ${x.year}, ${aOrAn(a.amount)} ${a.salary} salary takes home about ${perProvince(a)}, for one employee with no other income. Use the calculator above for any other province or salary.</p>` })),
   ],
   /** Where to go next, beside the questions. Keys are English paths. */
   more: [

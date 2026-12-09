@@ -58,3 +58,24 @@ export function takeHome(year: Year, province: Province, salary: number, rrsp = 
     bar: { net: share(net + put), fed: share(fed), prov: share(prov), pay: share(cpp + ei + qpip) },
   };
 }
+
+/** The take-home page's tables (search wave 2, item 11): common salaries, in the four provinces most visitors
+ *  live in, in the order each language lists them. tests/take-home-tables.test.ts pins every figure to takeHome(). */
+export const COMMON_SALARIES = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 120000, 150000] as const;
+export const TABLE_PROVINCES = { en: ['ON', 'QC', 'BC', 'AB'], fr: ['QC', 'ON', 'BC', 'AB'] } as const satisfies Record<'en' | 'fr', readonly Province[]>;
+
+/** Take-home pay for each common salary in each of `provinces`: the year's figure and every two weeks. */
+export function salaryTable(year: Year, provinces: readonly Province[]) {
+  return COMMON_SALARIES.map((salary) => ({
+    salary,
+    cells: provinces.map((province) => {
+      const v = takeHome(year, province, salary);
+      return { province, net: v.net, biweekly: v.biweekly };
+    }),
+  }));
+}
+
+/** Each common salary in one province, line by line: every line rounded once, so net = salary − the lines. */
+export function breakdownTable(year: Year, province: Province) {
+  return COMMON_SALARIES.map((salary) => takeHome(year, province, salary));
+}

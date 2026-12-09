@@ -290,7 +290,7 @@ export const fr: Copy = {
       ];
     },
   },
-  faq: (x, rows, s) => {
+  faq: (x, rows, s, h) => {
     const n = x.n;
     // Une tranche : « 5 000 $ × 29,65 % = 1 483 $ » ; plusieurs : chaque tranche et son taux
     const comment = s.parts.length === 1
@@ -302,6 +302,7 @@ export const fr: Copy = {
       { q: `Combien une cotisation de ${n.money(x.save.amount)} à un REER fait-elle économiser ${dans(x)}${NBSP}?`, a: `<p>Avec un revenu d’emploi de ${n.money(x.at.income)}, elle réduit votre impôt de ${x.year} d’environ <strong>${n.money(x.save.saved)}</strong>${NBSP}: ${comment}.${autres(x, s)} Utilisez le calculateur ci-dessus avec votre propre revenu${NBSP}: l’économie dépend du palier dans lequel tombent les dollars déduits.</p>` },
       { q: `Quel est le taux marginal d’imposition le plus élevé ${dans(x)}${NBSP}?`, a: `<p>Le taux combiné le plus élevé pour ${x.year} est de <strong>${n.pct(x.top)}</strong> sur le revenu ordinaire, comme le salaire et les intérêts.</p>` },
       { q: `Puis-je ouvrir un CELIAPP ${dans(x)}${NBSP}?`, a: `<p>Oui. Le CELIAPP est un compte fédéral offert dans toutes les provinces et tous les territoires. Si vous êtes résident du Canada, que vous avez au moins ${x.fhsa.minAge}${NBSP}ans${x.fhsa.minAge === 19 ? ` (l’âge de la majorité ${dans(x)})` : ''} à l’ouverture du compte et ${x.fhsa.maxAge}${NBSP}ans ou moins au 31${NBSP}décembre de cette année-là, et que vous n’avez pas habité, cette année ou au cours des quatre années civiles précédentes, dans une habitation dont vous ou votre époux ou conjoint de fait actuel étiez propriétaire, vous pouvez cotiser ${n.money(x.fhsa.annual)} par année, jusqu’à ${n.money(x.fhsa.lifetime)} au total, et déduire ces cotisations de votre revenu.</p>` },
+      { q: `Quel est le salaire net pour un salaire de ${h.salary} ${dans(x)}${NBSP}?`, a: `<p>Environ <strong>${h.net}</strong> par année en ${x.year}, soit ${h.biweekly} aux deux semaines, pour un salarié qui n’a pas d’autre revenu${NBSP}: le salaire de ${h.salary}, moins ${h.tax} d’impôt fédéral et ${palier(x)}, et ${h.payroll} de cotisations ${x.quebec ? 'au RRQ, à l’assurance-emploi et au RQAP' : 'au RPC et à l’assurance-emploi'}. <a href="${x.L('/take-home-pay/')}">Le calculateur de salaire net</a> fait le calcul pour n’importe quel salaire, par mois et par paie.</p>` },
     ];
   },
   faqTitle: (x) => `Questions sur l’impôt ${dans(x)}`,

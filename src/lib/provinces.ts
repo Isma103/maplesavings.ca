@@ -10,7 +10,8 @@ import { formatter } from './i18n/format';
 import { provinceName, provinceLinks } from './site';
 import { chromeCopy } from './chrome';
 import { savings } from './savings-view';
-import { en as provinceEn, type Num, type NoteFigures, type Note, type PageArgs, type Part, type Sources, type ExampleLine, type Rank, type SlicesWords } from '../copy/province.en';
+import { takeHome } from './take-home-view';
+import { en as provinceEn, type Num, type NoteFigures, type Note, type PageArgs, type Part, type Sources, type ExampleLine, type Rank, type SlicesWords, type HomeWords } from '../copy/province.en';
 import { fr as provinceFr } from '../copy/province.fr';
 import { en as bracketsEn, type GuideFigures } from '../copy/brackets.en';
 import { fr as bracketsFr } from '../copy/brackets.fr';
@@ -395,6 +396,10 @@ export function provinceView(lang: Lang, code: Province) {
     total: n.money(s.total),
   });
   const rt = rrspTable(code);
+  // Take-home pay on the calculator's salary, for the question that leads to the take-home page (search wave 2, item 11)
+  const homeWords = (h: ReturnType<typeof takeHome>): HomeWords => ({
+    amount: h.salary, salary: n.money(h.salary), net: n.money(h.net), biweekly: n.money(h.biweekly), tax: n.money(h.tax), payroll: n.money(h.payroll),
+  });
   return {
     year: f.year,
     name: x.name,
@@ -431,7 +436,7 @@ export function provinceView(lang: Lang, code: Province) {
       credits: t.example.credits(x),
     },
     compare: { h: t.compare.h(x), items: t.compare.items(x) },
-    faq: t.faq(x, rows, words(savingSlices(code, YEAR, EXAMPLE.income, EXAMPLE.rrsp))),
+    faq: t.faq(x, rows, words(savingSlices(code, YEAR, EXAMPLE.income, EXAMPLE.rrsp)), homeWords(takeHome(YEAR, code, CALC_INCOME))),
     faqTitle: t.faqTitle(x),
     faqMore: t.faqMore(x),
     others: { h: t.others, links: others },

@@ -55,3 +55,58 @@ test('the province pages say what they are as a web application, in their langua
     expect(app.inLanguage).toBe(lang);
   }
 });
+
+// Item 11, the take-home tables: four provinces' take-home pay on common salaries (each cell's second figure is the
+// year over 26), then the example's province line by line, where each row's take-home is the salary less its lines.
+// The four-province table fits a 390px phone and the line-by-line one a desktop; when either is wider than its box
+// (320px, and the line-by-line table on a phone), the scroll hint says so.
+for (const [path, first, lineCols] of [['/take-home-pay/', 'Ontario', 6], ['/fr/salaire-net/', 'Québec', 7]] as const) {
+  test(`${path}: the common-salary tables add up, and say so when they slide on a phone @webkit`, async ({ page, browserName }) => {
+    for (const width of [390, 320, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      const common = page.locator('[data-common-table]');
+      expect(await common.getAttribute('aria-labelledby')).toBe('common-cap');
+      expect(norm(await common.locator('thead th').nth(1).textContent())).toBe(first);
+      const rows = common.locator('tbody tr');
+      await expect(rows).toHaveCount(9);
+      for (const r of await rows.all()) {
+        for (const cell of await r.locator('td.r').all()) {
+          const year = money((await cell.locator('b').textContent())!);
+          const twoWeeks = money((await cell.locator('.per').textContent())!);
+          expect(Math.abs(twoWeeks - year / 26)).toBeLessThanOrEqual(0.5);
+        }
+      }
+      const lines = page.locator('[data-breakdown-table]');
+      await expect(lines.locator('thead th')).toHaveCount(lineCols);
+      for (const r of await lines.locator('tbody tr').all()) {
+        const v = (await r.locator('td').allTextContents()).map(money);
+        const [salary, ...rest] = v;
+        const net = rest[rest.length - 1];
+        expect(salary - rest.slice(0, -1).reduce((a, b) => a + b, 0), `${path} ${salary}`).toBe(net);
+      }
+      // A table wider than its box says so above it (src/scripts/tables.ts); one that fits shows no hint
+      for (const box of [common, lines]) {
+        const over = await box.evaluate((el) => el.scrollWidth - el.clientWidth > 1);
+        const hint = box.locator('xpath=preceding-sibling::*[1][contains(@class, "table-hint")]');
+        if (over) await expect(hint).toBeVisible();
+        else if (await hint.count()) await expect(hint).toBeHidden();
+      }
+      if (browserName === 'chromium' && width === 390) expect(await common.evaluate((el) => el.scrollWidth - el.clientWidth), `${path} four provinces at 390`).toBeLessThanOrEqual(1);
+      if (width === 1440) expect(await lines.evaluate((el) => el.scrollWidth - el.clientWidth), `${path} line by line at 1440`).toBeLessThanOrEqual(1);
+      await noPageScroll(page, `${path} ${width}px`);
+    }
+  });
+}
+
+test('every province page answers take-home pay on $60,000 and links to the take-home calculator in its language', async ({ page }) => {
+  for (const [path, href, q] of [
+    ['/alberta/', '/take-home-pay/', 'What is the take-home pay on a $60,000 salary in Alberta?'],
+    ['/fr/quebec/', '/fr/salaire-net/', 'Quel est le salaire net pour un salaire de 60 000 $ au Québec ?'],
+  ] as const) {
+    await page.goto(path);
+    const item = page.locator('details.faq-item').filter({ has: page.locator(`a[href="${href}"]`) });
+    await expect(item).toHaveCount(1);
+    expect(norm(await item.locator('summary').textContent())).toContain(q);
+  }
+});

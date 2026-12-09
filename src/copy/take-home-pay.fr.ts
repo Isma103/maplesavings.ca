@@ -4,6 +4,12 @@
 import type { Copy, ScriptCopy, ThpArgs } from './take-home-pay.en';
 import { PROVINCE_IN, PROVINCE_OF } from './calc-province.fr';
 type X = ThpArgs;
+const NBSP = ' ';
+
+/** « a, b, c et d ». */
+const liste = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}`);
+/** « 45 123 $ au Québec (1 736 $ aux deux semaines) », pour chaque province d’un salaire courant. */
+const parProvince = (a: X['at'][number]) => liste(a.cells.map((c) => `<strong>${c.net}</strong> ${PROVINCE_IN[c.code]} (${c.biweekly} aux deux semaines)`));
 
 export const fr: Copy = {
   title: (year) => `Calcul du salaire net ${year} (Québec et Canada)`,
@@ -51,6 +57,34 @@ export const fr: Copy = {
     more: 'Voir ce qu’une cotisation vous ferait économiser',
     body: 'L’argent que vous versez dans un REER ou un CELIAPP est déduit de votre revenu imposable : vous pouvez donc payer moins d’impôt pour l’année, si vous avez de l’impôt à payer et les droits nécessaires. Le CELIAPP est réservé aux personnes qui achètent une première habitation. L’économie se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé, pas sur votre paie.',
   },
+  common: {
+    h: (year) => `Le salaire net des salaires courants en ${year}`,
+    intro: 'Chaque montant est le salaire moins l’impôt fédéral et provincial, les cotisations au RRQ ou au RPC et à l’assurance-emploi et, au Québec, les cotisations au RQAP, pour un salarié qui n’a pas d’autre revenu ni de déduction. En dessous figure la paie aux deux semaines, soit le salaire net de l’année divisé par 26. Ce sont des estimations. Vos paies dépendent aussi de la façon dont votre employeur retient l’impôt, ainsi que des avantages sociaux, des régimes de retraite et des cotisations syndicales.',
+    caption: (year, names) => `Salaire net en ${year} selon le salaire, par année et aux deux semaines, ${liste(names)}`,
+    salary: 'Salaire',
+    short: { BC: 'C.-B.' },
+    perYear: 'par année',
+    perTwoWeeks: 'aux deux semaines',
+  },
+  breakdown: {
+    h: (code) => `Où va l’argent ${PROVINCE_IN[code]}`,
+    intro: (code, _name, abatement, ympe) => {
+      const premier = code === 'QC'
+        ? `Les mêmes salaires au Québec, ligne par ligne. L’impôt fédéral est indiqué après l’abattement du Québec, qui réduit de ${abatement} l’impôt fédéral des résidents du Québec.`
+        : `Les mêmes salaires ${PROVINCE_IN[code]}, ligne par ligne.${code === 'ON' ? ' L’impôt de l’Ontario comprend la contribution-santé de l’Ontario.' : ''}`;
+      return `${premier} La colonne ${code === 'QC' ? 'RRQ' : 'RPC'} comprend la deuxième cotisation, sur la paie au-delà de ${ympe}. Chaque ligne est arrondie au dollar${NBSP}: le salaire net est donc le salaire moins les lignes.`;
+    },
+    caption: (year, code) => `Impôt, cotisations et salaire net ${PROVINCE_IN[code]} en ${year}, selon le salaire`,
+    th: (code) => ({
+      salary: 'Salaire',
+      fed: code === 'QC' ? 'Impôt fédéral après abattement' : 'Impôt fédéral',
+      prov: `Impôt ${PROVINCE_OF[code]}`,
+      cpp: code === 'QC' ? 'RRQ' : 'RPC',
+      ei: 'Assurance-emploi',
+      qpip: 'RQAP',
+      net: 'Salaire net',
+    }),
+  },
   faqTitle: 'Questions sur le salaire net',
   faq: (x: X) => [
     { q: 'Comment le salaire net est-il calculé ?', a: `<p>C’est le salaire brut moins l’impôt fédéral et provincial, les cotisations au RPC ou au RRQ (y compris la deuxième cotisation, sur la paie au-delà de ${x.p.ympe}), les cotisations à l’assurance-emploi et, au Québec, les cotisations au RQAP. L’impôt est réduit par le montant personnel de base, le montant canadien pour emploi (un crédit fédéral pour les salariés, qui vaut au plus environ ${x.p.ceaCredit} pour ${x.year}) et les crédits pour vos cotisations au RPC et à l’assurance-emploi. Au Québec, les crédits pour les cotisations au RRQ, à l’assurance-emploi et au RQAP ne s’appliquent que dans la déclaration fédérale.</p>` },
@@ -58,6 +92,7 @@ export const fr: Copy = {
     { q: `Quels sont les maximums du RRQ, du RQAP et de l’assurance-emploi pour ${x.year} ?`, a: `<p>Au Québec : RRQ, ${x.p.qppRate} des gains entre ${x.p.exemption} et ${x.p.ympe}, pour un maximum de ${x.p.qppMax}, plus la deuxième cotisation de ${x.p.cpp2Rate} entre ${x.p.ympe} et ${x.p.yampe} (jusqu’à ${x.p.cpp2Max}) ; RQAP, ${x.p.qpipRate} jusqu’à ${x.p.qpipInsurable} de revenus assurables, pour un maximum de ${x.p.qpipMax} ; assurance-emploi, ${x.p.eiQcRate} jusqu’à ${x.p.eiInsurable}, pour un maximum de ${x.p.eiQcMax}. Ailleurs au Canada : RPC, ${x.p.cppRate} des gains entre ${x.p.exemption} et ${x.p.ympe}, pour un maximum de ${x.p.cppMax}, plus la même deuxième cotisation ; assurance-emploi, ${x.p.eiRate} jusqu’à ${x.p.eiInsurable} de gains assurables, pour un maximum de ${x.p.eiMax}.</p>` },
     { q: 'Pourquoi ma paie est-elle différente de cette estimation ?', a: '<p>Les retenues à la source sont calculées pour chaque période de paie et ne tiennent pas compte des déductions ou des crédits que vous demandez dans votre déclaration de revenus. Les avantages sociaux, les cotisations à un régime de retraite, les cotisations syndicales et les primes les font aussi varier. Le montant annuel affiché ici est plus proche de ce que vous devez vraiment pour l’année.</p>' },
     { q: 'Une cotisation REER augmente-t-elle mon salaire net ?', a: '<p>Pas sur votre paie, sauf si votre employeur offre un REER collectif par retenue sur le salaire. Si vous avez les droits nécessaires, elle réduit votre impôt de l’année, ce qui se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé.</p>' },
+    ...x.at.map((a) => ({ q: `Combien donne un salaire de ${a.salary} par année après impôt${NBSP}?`, a: `<p>En ${x.year}, un salaire de ${a.salary} donne un salaire net d’environ ${parProvince(a)}, pour un salarié qui n’a pas d’autre revenu. Utilisez le calculateur ci-dessus pour une autre province ou un autre salaire.</p>` })),
   ],
   more: [
     { href: '/blog/marginal-tax-rate-explained/', label: 'Le taux marginal d’imposition, expliqué' },

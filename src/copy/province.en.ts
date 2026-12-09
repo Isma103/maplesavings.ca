@@ -25,6 +25,10 @@ export type Part = string | { href: string; text: string };
 /** A bracket: [lower threshold, rate]. The last one is open-ended. */
 export type Bracket = readonly [number, number];
 
+/** Take-home pay on the calculator's salary, formatted: the salary less income tax and payroll contributions, which
+ *  add up from the same rounded lines (src/lib/take-home-view.ts). */
+export interface HomeWords { amount: number; salary: string; net: string; biweekly: string; tax: string; payroll: string }
+
 /** What a province's notes state, all from the engine's data (src/lib/provinces.ts, noteFigures). */
 export interface NoteFigures {
   year: number;
@@ -407,7 +411,7 @@ export const en = {
     },
   },
   /** `rows`: the brackets as the table writes them; `s`: the example deposit's saving taken apart. */
-  faq: (x: X, rows: { range: string; rate: string }[], s: SlicesWords) => {
+  faq: (x: X, rows: { range: string; rate: string }[], s: SlicesWords, h: HomeWords) => {
     const n = x.n;
     // One slice: "5,000 × 29.65% = $1,483"; more: each slice with its rate
     const how = s.parts.length === 1
@@ -419,6 +423,7 @@ export const en = {
       { q: `How much does a ${n.money(x.save.amount)} RRSP contribution save ${where(x)}?`, a: `<p>At ${n.money(x.at.income)} of employment income it lowers your ${x.year} tax by about <strong>${n.money(x.save.saved)}</strong>: ${how}.${extraWords(x, s)} Use the calculator above for your own income: the saving depends on which bracket the deduction comes out of.</p>` },
       { q: `What is the top marginal tax rate ${where(x)}?`, a: `<p>The top combined rate for ${x.year} is <strong>${n.pct(x.top)}</strong> on ordinary income such as salary and interest.</p>` },
       { q: `Can I open an FHSA ${where(x)}?`, a: `<p>Yes. The FHSA is a federal account available in every province and territory. If you are a Canadian resident, at least ${x.fhsa.minAge}${x.fhsa.minAge === 19 ? ` (the age of majority ${where(x)})` : ''} when you open it and ${x.fhsa.maxAge} or younger on December 31 of that year, and haven’t lived, this year or in the previous four calendar years, in a home owned by you or your current spouse or common-law partner, you can contribute ${n.money(x.fhsa.annual)} a year, up to ${n.money(x.fhsa.lifetime)}, and deduct it from your income.</p>` },
+      { q: `What is the take-home pay on ${aOrAn(h.amount)} ${h.salary} salary ${where(x)}?`, a: `<p>About <strong>${h.net}</strong> a year in ${x.year}, or ${h.biweekly} every two weeks, for one employee with no other income: the ${h.salary} salary less ${h.tax} of federal and ${level(x)} income tax and ${h.payroll} of ${x.quebec ? 'QPP contributions and EI and QPIP premiums' : 'CPP contributions and EI premiums'}. <a href="${x.L('/take-home-pay/')}">The take-home pay calculator</a> works it out for any salary, a month and per pay.</p>` },
     ];
   },
   faqTitle: (x: X) => `${x.name} tax questions`,

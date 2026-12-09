@@ -13,7 +13,7 @@ import { PARAMS, DEADLINES, RATES_CHECKED_ON } from '../src/lib/tax/params';
 import { estimateRefund } from '../src/lib/tax/refund';
 import { BRACKETS } from '../src/lib/tax/brackets';
 import { lowIncomeLeftOut } from '../src/lib/low-income-note';
-import { takeHome } from '../src/lib/take-home-view';
+import { takeHome, salaryTable, TABLE_PROVINCES } from '../src/lib/take-home-view';
 import { provinceName } from '../src/lib/site';
 import * as thpEn from '../src/copy/take-home-pay.en';
 import * as thpFr from '../src/copy/take-home-pay.fr';
@@ -35,6 +35,11 @@ function thpArgs(F: Formatter, lang: 'en' | 'fr'): thpEn.ThpArgs {
   const pensionable = P.cpp.ympe - P.cpp.exemption;
   return {
     L: (to) => link(lang, to), year: YEAR, ratesChecked: F.longDate(RATES_CHECKED_ON),
+    // The "$60,000 after tax" questions (search wave 2, item 11), from the table's rows as the page builds them
+    at: [60000, 100000].map((amount) => ({
+      amount, salary: F.money(amount),
+      cells: salaryTable(YEAR, TABLE_PROVINCES[lang]).find((r) => r.salary === amount)!.cells.map((c) => ({ code: c.province, name: provinceName(lang, c.province), net: F.money(c.net), biweekly: F.money(c.biweekly) })),
+    })),
     ex: { amount: 80000, salary: F.money(80000), code, province: provinceName(lang, code), net: F.money(v.net), biweekly: F.money(v.biweekly), tax: F.money(v.tax), payroll: F.money(v.payroll) },
     p: {
       cppRate: F.pct(P.cpp.rate, 2), exemption: F.money(P.cpp.exemption), ympe: F.money(P.cpp.ympe), cppMax: F.cents(pensionable * P.cpp.rate),
@@ -74,6 +79,19 @@ function strings(v: unknown, call: (f: (...a: never[]) => unknown, key: string) 
 const fr = formatter('fr');
 const en = formatter('en');
 
+/** All the French the take-home page prints. Its two tables' words take other arguments than the page's: they are
+ *  added for every province they can name (search wave 2, item 11). */
+function thpStrings(thp: thpEn.ThpArgs): string[] {
+  const { common: cm, breakdown: b, ...page } = thpFr.fr;
+  const out = strings(page, (f, k) => (k === 'title' || k === 'description' || k === 'slipLabel' ? (f as (y: number) => string)(YEAR) : (f as (x: thpEn.ThpArgs) => unknown)(thp)));
+  out.push(cm.h(YEAR), cm.intro, cm.caption(YEAR, TABLE_PROVINCES.fr.map((p) => provinceName('fr', p))), cm.salary, cm.perYear, cm.perTwoWeeks);
+  for (const code of PROVINCES) {
+    const name = provinceName('fr', code);
+    out.push(b.h(code, name), b.intro(code, name, fr.pct(P.federal.quebecAbatement, 1), fr.money(P.cpp.ympe)), b.caption(YEAR, code, name), ...Object.values(b.th(code, name)));
+  }
+  return out;
+}
+
 /** All the French these calculators can print or write, with sample figures. */
 function frenchStrings(): string[] {
   const thp = thpArgs(fr, 'fr'), ref = refArgs(fr, 'fr'), cg = cgArgs(fr, 'fr');
@@ -81,7 +99,7 @@ function frenchStrings(): string[] {
   const refEx = { payAmount: 75000, pay: fr.money(75000), withheld: fr.money(16500), amount: fr.money(1178), code: 'QC' as const, name: 'Québec', year: YEAR };
   const cgEx = { gainAmount: 20000, gain: fr.money(20000), incomeAmount: 80000, income: fr.money(80000), tax: fr.money(3612), keep: fr.money(16388), code: 'QC' as const, name: 'Québec', year: YEAR };
   const out: string[] = [];
-  out.push(...strings(thpFr.fr, (f, k) => (k === 'title' || k === 'description' || k === 'slipLabel' ? (f as (y: number) => string)(YEAR) : (f as (x: thpEn.ThpArgs) => unknown)(thp))));
+  out.push(...thpStrings(thp));
   out.push(...strings(refFr.fr, (f, k) => (k === 'title' || k === 'description' ? (f as (y: number) => string)(YEAR) : k === 'answer' ? (['tax', 'owing', 'refund'] as const).map((kind) => refFr.fr.answer({ ...refEx, kind })) : (f as (x: refEn.RefundArgs) => unknown)(ref))));
   out.push(...strings(cgFr.fr, (f, k) => (k === 'title' ? (f as (y: number) => string)(YEAR) : k === 'answer' ? cgFr.fr.answer(cgEx) : (f as (x: cgEn.CgArgs) => unknown)(cg))));
   out.push(refFr.frScript.example(refEx), cgFr.frScript.example(cgEx));
@@ -268,7 +286,7 @@ describe('French typography and leftovers (docs/FRENCH.md)', () => {
     expect(joined).toContain('Le retour d’impôt, c’est le remboursement');
     const thp = thpArgs(fr, 'fr'), cg = cgArgs(fr, 'fr');
     const elsewhere = [
-      ...strings(thpFr.fr, (f, k) => (k === 'title' || k === 'description' || k === 'slipLabel' ? (f as (y: number) => string)(YEAR) : (f as (x: thpEn.ThpArgs) => unknown)(thp))),
+      ...thpStrings(thp),
       ...strings(cgFr.fr, (f, k) => (k === 'title' ? (f as (y: number) => string)(YEAR) : (f as (x: cgEn.CgArgs) => unknown)(cg))),
     ].join(' ');
     expect(elsewhere).not.toContain('retour d’impôt');
