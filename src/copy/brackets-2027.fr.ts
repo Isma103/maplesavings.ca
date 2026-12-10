@@ -39,7 +39,7 @@ export const fr: Copy = {
   },
   glance: {
     h: (x) => `Montants personnels de base de ${x.year}, par province et territoire`,
-    intro: (x) => `Chaque province et territoire impose le même revenu imposable selon ses propres paliers et son propre montant personnel de base, en plus de l’impôt fédéral. Ce sont les chiffres des formules de calcul des retenues sur la paie de l’ARC au ${x.jan1}, que l’ARC présente tels qu’ils s’appliqueront s’ils sont adoptés comme proposé. ${x.allRatesSame ? `Tous les taux sont les mêmes qu’en ${x.prev}${NB}: seuls les seuils et les montants ont bougé, chacun selon sa propre indexation` : 'Les seuils et les montants ont bougé selon l’indexation de chacun'}, et ceux ${list(x.unmoved.map((u) => PROVINCE_OF[u.code]))} n’ont pas bougé du tout.`,
+    intro: (x) => `Chaque province et territoire impose le même revenu imposable selon ses propres paliers et son propre montant personnel de base, en plus de l’impôt fédéral. Ce sont les chiffres des formules de calcul des retenues sur la paie de l’ARC au ${x.jan1}, qui tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé. ${x.allRatesSame ? `Tous les taux sont les mêmes qu’en ${x.prev}${NB}: seuls les seuils et les montants ont bougé, chacun selon sa propre indexation` : 'Les seuils et les montants ont bougé selon l’indexation de chacun'}, et ceux ${list(x.unmoved.map((u) => PROVINCE_OF[u.code]))} n’ont pas bougé du tout.`,
     caption: (x) => `Indexation et montant personnel de base de ${x.year} dans chaque province et territoire, et variation depuis ${x.prev}`,
     place: 'Province ou territoire',
     indexed: (how) => `indexation${NB}: ${how}`,
@@ -59,7 +59,7 @@ export const fr: Copy = {
     calc: (code) => `calculateur d’impôt ${PROVINCE_IN[code]}`,
     note: (code, x) => ({
       AB: `L’Alberta indexe ses montants selon l’inflation, sans dépasser ${x.indexOf.AB}.`,
-      BC: `La Colombie-Britannique a annoncé le ${x.bcAnnounced} la suspension de l’indexation de ses paliers et de ses crédits d’impôt non remboursables pour les années ${x.bcFrom} à ${x.bcTo}. Les formules de paie de l’ARC appliquent cette suspension, si elle est adoptée comme proposé${NB}: ses chiffres de ${x.year} y sont donc ceux de ${x.prev}.`,
+      BC: `La Colombie-Britannique a suspendu l’indexation de ses paliers et de ses crédits d’impôt non remboursables pour les années ${x.bcFrom} à ${x.bcTo} (mesure annoncée le ${x.bcAnnounced} et adoptée dans sa loi budgétaire de ${x.bcActYear}, la <i lang="en">${x.bcAct}</i>)${NB}: ses chiffres de ${x.year} sont donc ceux de ${x.prev}, comme dans les formules de paie de l’ARC.`,
       MB: `Les seuils du Manitoba sont fixés par sa Loi de l’impôt sur le revenu à ${x.mb[0]} et ${x.mb[1]} pour ${x.mbSince} et les années suivantes${NB}: ils ne bougent donc pas. (La page des taux de ${x.prev} de l’ARC indique des chiffres indexés, que ni la loi ni les formules de paie de l’ARC n’utilisent.) Son montant personnel de base de ${x.bpaOf.MB} diminue aussi entre ${x.mbPhase[0]} et ${x.mbPhase[1]} de revenu net, jusqu’à zéro à partir de ${x.mbPhase[1]}.`,
       NL: `Terre-Neuve-et-Labrador a annoncé un montant personnel de base de ${x.nlBase} plus l’indexation pour ${x.year}. Les formules de paie de l’ARC, qui l’appliquent s’il est adopté comme proposé, le fixent à ${x.bpaOf.NL}.`,
       ON: `L’Ontario ajoute aussi une surtaxe${NB}: ${x.onSurtax[0].rate} de son impôt de base au-delà de ${x.onSurtax[0].from}, et ${x.onSurtax[1].rate} de plus au-delà de ${x.onSurtax[1].from}.`,
@@ -79,7 +79,7 @@ export const fr: Copy = {
   },
   final: {
     h: `Ces chiffres sont-ils définitifs${NB}?`,
-    p: (x) => `Les chiffres fédéraux sont définitifs${NB}: la page de l’ARC sur l’indexation, mise à jour le ${x.fedPage}, les présente, indexés de ${x.fedIndex} comme l’exige chaque année la Loi de l’impôt sur le revenu. Les chiffres des provinces et territoires sont ceux des formules de calcul des retenues sur la paie de l’ARC en vigueur le ${x.jan1} (mises à jour le ${x.payrollPage}), que l’ARC présente tels qu’ils s’appliqueront s’ils sont adoptés comme proposé${NB}; les seuils du Manitoba sont fixés par sa loi. Le ${x.checked}, la page de l’ARC sur les taux d’imposition et les tranches de revenu ne présentait pas encore ${x.year}.`,
+    p: (x) => `Les chiffres fédéraux sont définitifs${NB}: la page de l’ARC sur l’indexation, mise à jour le ${x.fedPage}, les présente, indexés de ${x.fedIndex} comme l’exige chaque année la Loi de l’impôt sur le revenu. Les chiffres des provinces et territoires sont ceux des formules de calcul des retenues sur la paie de l’ARC en vigueur le ${x.jan1} (mises à jour le ${x.payrollPage}), qui tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé${NB}; les seuils du Manitoba sont fixés par sa loi. Le ${x.checked}, la page de l’ARC sur les taux d’imposition et les tranches de revenu ne présentait pas encore ${x.year}.`,
   },
   toPrev: (x) => `Vous cherchez les paliers de votre déclaration de ${x.prev}${NB}? Consultez les <a href="${x.links.guide2026}">paliers d’imposition ${x.prev}</a>.`,
   faq: (x) => [

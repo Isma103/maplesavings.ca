@@ -160,7 +160,7 @@ describe('French guides: written the French way', () => {
       expect(fr.title.endsWith(' | MapleSavings')).toBe(true);
       expect(fr.title.length).toBeLessThanOrEqual(60);
       expect(fr.description.length).toBeGreaterThanOrEqual(120);
-      expect(fr.description.length).toBeLessThanOrEqual(160);
+      expect(fr.description.length).toBeLessThanOrEqual(158);
     });
     it(`${name}: no English-formatted figure, nothing undefined`, () => {
       expect(all).not.toMatch(/\$\d/); // "$85,000"

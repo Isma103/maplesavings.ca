@@ -256,7 +256,7 @@ describe('French: the same page, said in French', () => {
     const descriptions = [thpFr.fr.description(YEAR), refFr.fr.description(YEAR), cgFr.fr.description(cgArgs(fr, 'fr'))];
     for (const d of descriptions) {
       expect(d.length, d).toBeGreaterThanOrEqual(120);
-      expect(d.length, d).toBeLessThanOrEqual(160);
+      expect(d.length, d).toBeLessThanOrEqual(158);
     }
     expect(new Set([...titles, ...descriptions]).size).toBe(6);
   });

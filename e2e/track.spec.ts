@@ -7,6 +7,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { CLS_BUCKETS, INP_BUCKETS, LCP_BUCKETS, cleanProps } from '../src/lib/track';
+import { pixelDiff } from './pixels';
 
 type Ev = [string, number, Record<string, unknown>];
 interface Body { v: number; sid: string; pv: number; n: number; path: string; tool: string; sent: number; ev: Ev[] }
@@ -587,24 +588,72 @@ test.describe('the page is unchanged', () => {
     });
     let sent = 0;
     await page.route('**/api/collect', (route) => { sent++; return mode === 'endpoint-blocked' ? route.abort() : route.fulfill({ status: 204 }); });
+    /** Everything a visitor could see, as text: each rendered element's box on the page, how it is shown (display,
+     *  visibility, opacity, transform, filter) and painted (colours, borders, outline, shadow, SVG fill and stroke),
+     *  the same for its ::before and ::after, then the page's text.
+     *  The tracker may change none of it, by a pixel or a colour unit. Elements that are not rendered at all (no box:
+     *  `display: none` or inside one) are left out: a visitor cannot see them, and the tables' "Slide sideways" line,
+     *  created and hidden again when a table is measured wider than its box for a moment, is one of them in some
+     *  loads and absent in others, with or without the tracker (in 2 of 462 comparisons on 2026-12-09, one of them
+     *  between two loads with the tracker on; the pictures matched). */
+    const picture = () => page.evaluate(() => {
+      const lines: string[] = [];
+      for (const el of document.querySelectorAll('*')) {
+        if (!el.getClientRects().length) continue;
+        const r = el.getBoundingClientRect();
+        const paint = (s: CSSStyleDeclaration) => [s.display, s.visibility, s.opacity, s.transform, s.filter, s.color, s.backgroundColor,
+          s.backgroundImage, s.borderColor, s.borderWidth, s.outline, s.boxShadow, s.fill, s.stroke];
+        lines.push([`${el.tagName}${el.id ? `#${el.id}` : ''}`, [r.x, r.y + scrollY, r.width, r.height].map((v) => v.toFixed(2)).join(','), ...paint(getComputedStyle(el))].join(' '));
+        // ::before and ::after have no box of their own to read; their content, place, size and paint stand for it
+        for (const pseudo of ['::before', '::after']) {
+          const p = getComputedStyle(el, pseudo);
+          if (p.content !== 'none' && p.content !== 'normal') lines.push([pseudo, p.content, p.position, p.top, p.left, p.width, p.height, ...paint(p)].join(' '));
+        }
+      }
+      return `${lines.join('\n')}\n${document.body.innerText}`;
+    });
     const shot = async (path: string) => {
       await page.goto(path, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
+      await page.waitForLoadState('networkidle');
       await page.waitForTimeout(250);
-      const img = await page.screenshot({ fullPage: true, animations: 'disabled' });
+      // `scale: 'css'`: one screenshot pixel per CSS pixel on phones too (the mobile project draws 2.6 device pixels
+      // per CSS pixel), so a decoded picture stays small enough to compare in memory
+      const img = await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' });
+      const seen = await picture();
       const cls = await page.evaluate(() => (window as Window & { __cls?: number }).__cls ?? 0);
       await leave(page);
-      return { img, cls };
+      return { img, seen, cls };
     };
     const differ: string[] = [];
     let maxCls = 0;
-    // A few pages repaint a slider's edge a few pixels differently from one load to the next, with or
-    // without the tracker. So each mode gets up to three loads, and a page passes when some load with
-    // the tracker on is pixel-identical to one with it blocked and one with its endpoint blocked.
-    type Img = Awaited<ReturnType<Page['screenshot']>>;
-    const match = (xs: Img[], ys: Img[]) => xs.some((x) => ys.some((y) => x.equals(y)));
+    // Two loads of a page can paint differently by noise the tracker has nothing to do with: on 2026-12-09 a page
+    // now and then painted 14 to 80 pixels along a text field's right border one colour unit (of 255) apart, between
+    // two loads with the tracker on as well as with it blocked, every box, colour and word identical (METRICS v14.2).
+    // So two loads match when what a visitor could see (`picture()`: boxes, styles, text) is identical AND at most
+    // MAX_DIFF_PIXEL_RATIO of the pixels changed at all. 0.01% is 16 times the largest share seen (80 pixels of a
+    // 1440 x 8,896 page, 0.0006%) and far under what any visible change makes: a 20px strip across a 1440 x 10,000
+    // page is 28,800 pixels, 20 times the 1,440 allowed, and it also moves every box below it. A change in colour,
+    // size, position or text anywhere fails on `picture()` alone, whatever its number of pixels. Each mode still gets
+    // up to three loads, and a page passes when some load with the tracker on matches one with it blocked and one
+    // with its endpoint blocked.
+    const MAX_DIFF_PIXEL_RATIO = 0.0001;
+    type Shot = Awaited<ReturnType<typeof shot>>;
+    const pixels = (x: Shot, y: Shot) => (x.img.equals(y.img) ? 0 : pixelDiff(x.img, y.img).ratio);
+    const same = (x: Shot, y: Shot) => x.seen === y.seen && pixels(x, y) <= MAX_DIFF_PIXEL_RATIO;
+    const match = (xs: Shot[], ys: Shot[]) => xs.some((x) => ys.some((y) => same(x, y)));
+    /** For the failure message: the closest pair, as "what a visitor sees differs" or the share of pixels. */
+    const closest = (xs: Shot[], ys: Shot[]) => {
+      const seenSame = xs.some((x) => ys.some((y) => x.seen === y.seen));
+      if (!seenSame) {
+        const [a, b] = [xs[0].seen.split('\n'), ys[0].seen.split('\n')];
+        const i = a.findIndex((l, k) => l !== b[k]);
+        return `boxes, styles or text differ (first at line ${i}: "${a[i]}" / "${b[i]}")`;
+      }
+      return `pixels: ${Math.min(...xs.flatMap((x) => ys.filter((y) => x.seen === y.seen).map((y) => pixels(x, y)))) * 100}% changed`;
+    };
     for (const path of paths) {
-      const ons: Img[] = [], offs: Img[] = [], cuts: Img[] = [], clsOn: number[] = [], clsOff: number[] = [];
+      const ons: Shot[] = [], offs: Shot[] = [], cuts: Shot[] = [], clsOn: number[] = [], clsOff: number[] = [];
       // A few pages shift a little by themselves (fonts, a busy machine), by an amount that varies from
       // load to load. The tracker changes nothing on the page, so some load with it on must shift no
       // more than the worst load with it blocked.
@@ -616,10 +665,11 @@ test.describe('the page is unchanged', () => {
         const off = await shot(path);
         mode = 'endpoint-blocked';
         const cut = await shot(path);
-        ons.push(on.img); offs.push(off.img); cuts.push(cut.img); clsOn.push(on.cls); clsOff.push(off.cls);
+        ons.push(on); offs.push(off); cuts.push(cut); clsOn.push(on.cls); clsOff.push(off.cls);
         if (match(ons, offs) && match(ons, cuts) && noWorse()) break;
       }
-      if (!match(ons, offs) || !match(ons, cuts)) differ.push(path);
+      if (!match(ons, offs)) differ.push(`${path} with the tracker's script blocked: ${closest(ons, offs)}`);
+      if (!match(ons, cuts)) differ.push(`${path} with its endpoint blocked: ${closest(ons, cuts)}`);
       expect(noWorse(), `layout shift on ${path}: tracker on ${clsOn.join(', ')}, blocked ${clsOff.join(', ')}`).toBe(true);
       expect(Math.max(...clsOn), `layout shift on ${path} with the tracker on`).toBeLessThan(0.1);
       maxCls = Math.max(maxCls, ...clsOn);

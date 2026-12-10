@@ -23,7 +23,8 @@ export interface X {
   count: number; unmoved: { code: Jurisdiction2027; name: string }[];
   bpaOf: Record<Jurisdiction2027, string>; bandsOf: Record<Jurisdiction2027, Band[]>; indexOf: Record<Jurisdiction2027, string>;
   abatement: string;
-  bcFrom: number; bcTo: number; bcAnnounced: string;
+  /** B.C.'s pause: its years, the day it was announced, and the Act that enacted it, with the Act's own year. */
+  bcFrom: number; bcTo: number; bcAnnounced: string; bcAct: string; bcActYear: number;
   nlBase: string; skStep: string; mb: [string, string]; mbSince: number; mbPhase: [string, string]; onSurtax: [{ from: string; rate: string }, { from: string; rate: string }];
   links: { guide2026: string; deadline: string; quebec: string; marginal: string; rqRates: string; rqChanges: string };
 }
@@ -62,7 +63,7 @@ export const en = {
   },
   glance: {
     h: (x: X) => `Basic personal amounts for ${x.year}, by province and territory`,
-    intro: (x: X) => `Each province and territory taxes the same taxable income with its own brackets and its own basic personal amount, added to the federal tax. These are the figures in the CRA’s payroll formulas for ${x.jan1}, which the CRA gives as they will apply if enacted as proposed. ${x.allRatesSame ? `Every rate is the same as in ${x.prev}: only thresholds and amounts moved, each by its own indexation` : 'Thresholds and amounts moved by each one’s indexation'}, and ${list(x.unmoved.map((u) => u.name))} did not move at all.`,
+    intro: (x: X) => `Each province and territory taxes the same taxable income with its own brackets and its own basic personal amount, added to the federal tax. These are the figures in the CRA’s payroll formulas for ${x.jan1}, which include some recently announced changes the CRA applies if enacted as proposed. ${x.allRatesSame ? `Every rate is the same as in ${x.prev}: only thresholds and amounts moved, each by its own indexation` : 'Thresholds and amounts moved by each one’s indexation'}, and ${list(x.unmoved.map((u) => u.name))} did not move at all.`,
     caption: (x: X) => `Indexation and basic personal amount for ${x.year} in each province and territory, and the change from ${x.prev}`,
     place: 'Province or territory',
     /** Under each name: how its amounts moved for the year (a rate, or one of the words below). */
@@ -88,8 +89,8 @@ export const en = {
     /** One more fact where a province's figures need it, each from the CRA's payroll formulas or the province's law. */
     note: (code: Jurisdiction2027, x: X): string | undefined => ({
       AB: `Alberta raises its amounts by inflation or ${x.indexOf.AB}, whichever is lower.`,
-      // Announced and applied by the CRA "if enacted as proposed"; enactment not verified (code review W3-01)
-      BC: `British Columbia announced on ${x.bcAnnounced} a pause in the indexation of its brackets and non-refundable tax credits for ${x.bcFrom} to ${x.bcTo}. The CRA’s payroll formulas apply the pause, if enacted as proposed, so its ${x.year} figures there are its ${x.prev} ones.`,
+      // Enacted: the Budget Measures Implementation Act, 2026, S.B.C. 2026, c. 5 (tax review of wave 3, #4; NOTES_2027.bcPause)
+      BC: `British Columbia paused the indexation of its brackets and non-refundable tax credits for ${x.bcFrom} to ${x.bcTo} (announced on ${x.bcAnnounced}, and enacted in its ${x.bcAct}), so its ${x.year} figures are its ${x.prev} ones, as in the CRA’s payroll formulas.`,
       MB: `Manitoba’s thresholds are set in its Income Tax Act at ${x.mb[0]} and ${x.mb[1]} for ${x.mbSince} and every year after, so they do not move. (The CRA’s own page of ${x.prev} rates shows indexed figures that neither the Act nor the CRA’s payroll formulas use.) Its basic personal amount of ${x.bpaOf.MB} also shrinks between ${x.mbPhase[0]} and ${x.mbPhase[1]} of net income, to nothing from ${x.mbPhase[1]}.`,
       NL: `Newfoundland and Labrador announced a basic personal amount of ${x.nlBase} plus indexation for ${x.year}. The CRA’s payroll formulas, which apply it if enacted as proposed, put it at ${x.bpaOf.NL}.`,
       ON: `Ontario also adds a surtax: ${x.onSurtax[0].rate} of its basic tax above ${x.onSurtax[0].from}, and another ${x.onSurtax[1].rate} above ${x.onSurtax[1].from}.`,
@@ -109,7 +110,7 @@ export const en = {
   },
   final: {
     h: 'How final these figures are',
-    p: (x: X) => `The federal figures are final: the CRA’s indexation page, updated ${x.fedPage}, gives them, raised ${x.fedIndex} as the Income Tax Act requires each year. The provincial and territorial figures are the ones in the CRA’s payroll formulas effective ${x.jan1} (updated ${x.payrollPage}), which the CRA gives as they will apply if enacted as proposed; Manitoba’s thresholds are set in its Income Tax Act. On ${x.checked}, the CRA’s page of tax rates and income brackets did not have ${x.year} yet.`,
+    p: (x: X) => `The federal figures are final: the CRA’s indexation page, updated ${x.fedPage}, gives them, raised ${x.fedIndex} as the Income Tax Act requires each year. The provincial and territorial figures are the ones in the CRA’s payroll formulas effective ${x.jan1} (updated ${x.payrollPage}), which include some recently announced changes the CRA applies if enacted as proposed; Manitoba’s thresholds are set in its Income Tax Act. On ${x.checked}, the CRA’s page of tax rates and income brackets did not have ${x.year} yet.`,
   },
   toPrev: (x: X) => `Looking for the brackets of your ${x.prev} return? See the <a href="${x.links.guide2026}">${x.prev} tax brackets</a>.`,
   faq: (x: X) => [

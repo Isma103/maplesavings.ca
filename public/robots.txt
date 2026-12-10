@@ -1,7 +1,8 @@
 User-agent: *
 Allow: /
 
-# AI search and answer engines: allowed, so answers can cite and link MapleSavings
+# AI search and answer engines: allowed, so answers can cite and link MapleSavings.
+# Those not named in this file (Perplexity-User, DuckAssistBot, search engines) are allowed by the group above.
 User-agent: OAI-SearchBot
 Allow: /
 
@@ -17,7 +18,7 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-# Model-training crawlers: blocked
+# Crawlers that collect pages to train AI models, or to sell as data for training: blocked
 User-agent: GPTBot
 Disallow: /
 
@@ -43,6 +44,39 @@ User-agent: Applebot-Extended
 Disallow: /
 
 User-agent: meta-externalagent
+Disallow: /
+
+User-agent: DeepseekBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: xAI-Bot
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: Omgilibot
+Disallow: /
+
+User-agent: ImagesiftBot
+Disallow: /
+
+User-agent: PanguBot
+Disallow: /
+
+User-agent: Timpibot
+Disallow: /
+
+User-agent: Kangaroo Bot
+Disallow: /
+
+User-agent: AI2Bot
 Disallow: /
 
 Sitemap: https://maplesavings.ca/sitemap.xml

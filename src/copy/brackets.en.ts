@@ -97,12 +97,15 @@ export const en = {
   toNext: (year: number, href: string) => `<strong>Filing for ${year}?</strong> See the <a href="${href}">${year} tax brackets</a>.`,
   toPrev: (year: number, href: string) => `Looking for last year? See the <a href="${href}">${year} tax brackets</a>.`,
   /** The 2026 guide's link to the next year's, whose federal and most provincial figures are out (src/lib/tax/brackets-2027.ts). */
-  toLater: (year: number, href: string) => `Tax taken off pay from January ${year} uses the <a href="${href}">${year} tax brackets</a> published so far.`,
+  // Pay uses all of the year's brackets, Quebec's included once Revenu Québec publishes them; the guide has only the
+  // ones published so far (tax review of wave 3, #7)
+  toLater: (year: number, href: string) => `Tax taken off pay from January ${year} uses the ${year} brackets; the ones published so far are in the <a href="${href}">${year} tax brackets guide</a>.`,
   /** The guide pages themselves (src/pages/blog/tax-brackets-canada-<year>.astro). */
   page: {
     title: (year: number) => `Canada Tax Brackets ${year}: Federal & Provinces`,
     eyebrow: (year: number) => `Tax brackets ${year}`,
-    description: (year: number) => `${year} Canadian tax brackets: every federal bracket, and each province and territory’s lowest rate, top rate and top combined rate, with a link to its full brackets.`,
+    // 155 characters at most (check-dist fails above 158, where search results cut it; Ahrefs audit 2026-12-09)
+    description: (year: number) => `${year} Canadian tax brackets: every federal bracket, and each province and territory’s lowest, top and top combined rates, with a link to its full brackets.`,
     h1: (year: number) => `Canada tax brackets ${year}: federal and provincial rates`,
     faq: (g: GuideFigures, n: Num) => [
       { q: `What are the federal tax brackets for ${g.year}?`, a: `<p>See the table above: ${WORDS[g.count]} federal brackets from ${n.rate(g.low)} to ${n.rate(g.top)}. Each rate applies only to income inside its band.</p>` },

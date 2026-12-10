@@ -70,7 +70,7 @@ describe('FHSA deadline guide: what a deposit saves, before and after December 3
     expect(fhsaFr.descriptionAfter(x)).toContain('compte pour 2027, pas pour 2026');
     for (const d of [fhsaEn.descriptionAfter(x), fhsaFr.descriptionAfter(x)]) {
       expect(d.length).toBeGreaterThanOrEqual(120);
-      expect(d.length).toBeLessThanOrEqual(160);
+      expect(d.length).toBeLessThanOrEqual(158);
     }
   });
 });

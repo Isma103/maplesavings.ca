@@ -438,7 +438,7 @@ describe('French reads as French', () => {
     }
     for (const d of [fhsaFr.description(a), rrspFr.description(b)]) {
       expect(d.length).toBeGreaterThanOrEqual(120);
-      expect(d.length).toBeLessThanOrEqual(160);
+      expect(d.length).toBeLessThanOrEqual(158);
     }
     expect(fhsaFr.title(a)).not.toBe(rrspFr.title(b));
   });

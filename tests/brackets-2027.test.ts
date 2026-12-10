@@ -43,6 +43,19 @@ describe('2027 figures, as the CRA published them', () => {
     expect(NOTES_2027.mbBpaPhaseOut).toEqual([200000, 400000]);
     const bpamb = (ni: number) => (ni <= 200000 ? 15780 : ni >= 400000 ? 0 : 15780 - ((ni - 200000) * 15780) / 200000);
     expect(bpamb(300000)).toBe(7890);
+    // The tax review of wave 3's hand-worked cases: $15,780 at $200,000, $7,890 at $300,000, nothing from $400,000
+    const [phaseFrom, phaseTo] = NOTES_2027.mbBpaPhaseOut;
+    const mbAt = (ni: number) => (ni <= phaseFrom ? PROVINCES_2027.MB.bpa : ni >= phaseTo ? 0 : PROVINCES_2027.MB.bpa - ((ni - phaseFrom) * PROVINCES_2027.MB.bpa) / (phaseTo - phaseFrom));
+    expect([mbAt(200000), mbAt(300000), mbAt(400000), mbAt(450000)]).toEqual([15780, 7890, 0, 0]);
+    // N.L.: round(15,000 × 1.033) = 15,495; Saskatchewan: round(20,381 × 1.026) + 500 = 21,411
+    expect(Math.round(15000 * 1.033)).toBe(PROVINCES_2027.NL.bpa);
+    expect(BRACKETS[2026].SK.bpa).toBe(20381);
+    expect(Math.round(20381 * 1.026) + 500).toBe(PROVINCES_2027.SK.bpa);
+    // Ontario's surtax thresholds, indexed 2.1% from 2026's: 5,818 × 1.021 = 5,940.18, and T4127 gives 5,940;
+    // 7,446 × 1.021 = 7,602.37, and T4127 gives 7,603. The figures are T4127's (pinned above); this checks each is
+    // within $1 of the product, the most the rounding of the published 2026 amounts can account for
+    expect(PARAMS[2026].ontario.surtax).toEqual([5818, 7446]);
+    PARAMS[2026].ontario.surtax.forEach((v, k) => expect(Math.abs(NOTES_2027.onSurtax[k][0] - v * (1 + (PROVINCES_2027.ON.index as number))), `ON surtax ${k + 1}`).toBeLessThanOrEqual(1));
     expect(CHECKED_2027).toBe('2026-12-09');
   });
   it('British Columbia (paused), Manitoba (fixed by its Act) and Prince Edward Island (not indexed) equal their 2026 schedules', () => {
@@ -51,6 +64,9 @@ describe('2027 figures, as the CRA published them', () => {
       expect(PROVINCES_2027[p].bpa, p).toBe(BRACKETS[2026][p].bpa);
     }
     expect(PROVINCES_2027.MB.brackets.slice(1).map((b) => b[0])).toEqual([47000, 100000]);
+    // B.C.'s pause, enacted for 2027 to 2030 (Budget Measures Implementation Act, 2026)
+    expect(PROVINCES_2027.BC.index).toBe('paused');
+    expect(NOTES_2027.bcPause).toMatchObject({ from: 2027, to: 2030, announced: '2026-02-17', act: 'Budget Measures Implementation Act, 2026', actYear: 2026 });
   });
   it('every indexed figure is its 2026 figure raised by the published factor, to the dollar (a check on the typing)', () => {
     const raised = (before: number, i: number) => before * (1 + i);
@@ -147,8 +163,17 @@ describe('the 2027 guide, as written', () => {
     }
     expect(fr.t.page.title(fr.x)).toBe('Taux et paliers d’imposition 2027 au Canada');
     expect(en.t.page.title(en.x)).toBe('Tax Brackets 2027 Canada: Federal & Provinces');
-    // B.C.'s pause and N.L.'s amount are announced, applied by the CRA "if enacted as proposed" (code review W3-01)
-    for (const g of [en, fr]) for (const p of ['BC', 'NL'] as const) expect(g.t.prov.note(p, g.x), p).toMatch(/if enacted as proposed|s’il est adopté comme proposé|si elle est adoptée comme proposé/);
+    // N.L.'s amount is announced, applied by the CRA "if enacted as proposed" (code review W3-01); B.C.'s pause is law:
+    // the Budget Measures Implementation Act, 2026, S.B.C. 2026, c. 5 (tax review of wave 3), so its note says so and
+    // carries no "if enacted"
+    for (const g of [en, fr]) expect(g.t.prov.note('NL', g.x)).toMatch(/if enacted as proposed|s’il est adopté comme proposé/);
+    const plain = (s: string | undefined) => (s ?? '').replace(/<[^>]+>/g, '').replace(/[  ]/g, ' ');
+    expect(plain(en.t.prov.note('BC', en.x))).toBe('British Columbia paused the indexation of its brackets and non-refundable tax credits for 2027 to 2030 (announced on February 17, 2026, and enacted in its Budget Measures Implementation Act, 2026), so its 2027 figures are its 2026 ones, as in the CRA’s payroll formulas.');
+    expect(plain(fr.t.prov.note('BC', fr.x))).toBe('La Colombie-Britannique a suspendu l’indexation de ses paliers et de ses crédits d’impôt non remboursables pour les années 2027 à 2030 (mesure annoncée le 17 février 2026 et adoptée dans sa loi budgétaire de 2026, la Budget Measures Implementation Act, 2026) : ses chiffres de 2027 sont donc ceux de 2026, comme dans les formules de paie de l’ARC.');
+    // T4127 says it reflects "some" changes announced "which, if enacted as proposed, would be effective January 1,
+    // 2027": the qualifier names some changes, not every provincial figure (tax review of wave 3, optional note)
+    for (const s of [en.t.glance.intro(en.x), en.t.final.p(en.x)]) expect(s).toContain('which include some recently announced changes the CRA applies if enacted as proposed');
+    for (const s of [fr.t.glance.intro(fr.x), fr.t.final.p(fr.x)]) expect(s).toContain('qui tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé');
     expect(en.t.prov.note('MB', en.x)).toContain('shrinks between $200,000 and $400,000 of net income, to nothing from $400,000');
     // The return being filed and the calculators' year are read from their own places (code review W3-07)
     expect(en.x.taxYear).toBe(FILING.taxYear);

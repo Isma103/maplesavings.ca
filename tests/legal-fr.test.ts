@@ -330,7 +330,7 @@ describe('French as a reader sees it', () => {
     for (const p of pages) {
       expect(`${p.title} | MapleSavings`.length, p.title).toBeLessThanOrEqual(60);
       expect(p.description.length, p.description).toBeGreaterThanOrEqual(120);
-      expect(p.description.length, p.description).toBeLessThanOrEqual(160);
+      expect(p.description.length, p.description).toBeLessThanOrEqual(158);
     }
     expect(new Set(pages.map((p) => p.title)).size).toBe(pages.length);
   });

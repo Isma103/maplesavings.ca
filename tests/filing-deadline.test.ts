@@ -228,7 +228,7 @@ describe('the guide, in both languages', () => {
       expect(`${v.t.title(v.x)} | MapleSavings`.length).toBeLessThanOrEqual(60);
       const d = v.t.description(v.x);
       expect(d.length).toBeGreaterThanOrEqual(70);
-      expect(d.length).toBeLessThanOrEqual(165);
+      expect(d.length).toBeLessThanOrEqual(158);
     }
     const faq = en.t.faq(en.x);
     expect(faq.map((f) => f.q)).toEqual(['When is the tax deadline in 2027?', 'Do the self-employed have until June 15 to pay?', 'What happens if I file my taxes late?', 'When can I file my 2026 taxes online?', 'Is the Quebec tax deadline different?', 'Who has to pay tax by instalments?', 'Is the RRSP deadline the same as the tax deadline?']);

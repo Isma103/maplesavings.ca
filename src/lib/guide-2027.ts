@@ -78,6 +78,7 @@ export function guide2027(lang: Lang) {
     indexOf: each((p) => { const i = PROVINCES_2027[p].index; return typeof i === 'number' ? n.rate(i) : ''; }),
     abatement: n.rate(NOTES_2027.quebecAbatement),
     bcFrom: NOTES_2027.bcPause.from, bcTo: NOTES_2027.bcPause.to, bcAnnounced: time(NOTES_2027.bcPause.announced),
+    bcAct: NOTES_2027.bcPause.act, bcActYear: NOTES_2027.bcPause.actYear,
     nlBase: n.money(NOTES_2027.nlBpaBase), skStep: n.money(SK_BPA_STEP.amount), mb: [n.money(mb[1][0]), n.money(mb[2][0])], mbSince: NOTES_2027.mbSince,
     mbPhase: [n.money(NOTES_2027.mbBpaPhaseOut[0]), n.money(NOTES_2027.mbBpaPhaseOut[1])],
     onSurtax: [{ from: n.money(NOTES_2027.onSurtax[0][0]), rate: n.rate(NOTES_2027.onSurtax[0][1]) }, { from: n.money(NOTES_2027.onSurtax[1][0]), rate: n.rate(NOTES_2027.onSurtax[1][1]) }],

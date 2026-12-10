@@ -132,7 +132,7 @@ describe('province pages', () => {
         expect(`${v.title} | MapleSavings`.length, v.title).toBeLessThanOrEqual(max);
         if (lang === 'fr') {
           expect(v.description.length, v.description).toBeGreaterThanOrEqual(120);
-          expect(v.description.length, v.description).toBeLessThanOrEqual(160);
+          expect(v.description.length, v.description).toBeLessThanOrEqual(158);
         }
       }
     });
@@ -331,7 +331,7 @@ describe('bracket guides', () => {
       expect(fr.faq.length).toBe(en.faq.length);
       for (const s of strings(fr)) expectFrench(s);
       expect(fr.description.length).toBeGreaterThanOrEqual(120);
-      expect(fr.description.length).toBeLessThanOrEqual(160);
+      expect(fr.description.length).toBeLessThanOrEqual(158);
       expect(fr.title).not.toBe(guidePage('fr', year === 2025 ? 2026 : 2025).title);
     });
   }

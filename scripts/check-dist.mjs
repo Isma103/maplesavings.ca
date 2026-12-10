@@ -28,7 +28,9 @@ const SCRIPT_ORIGIN_ALLOWLIST = [
 ];
 const TITLE_MAX = 65;
 const DESC_MIN = 70;
-const DESC_MAX = 165;
+// Search results cut a description at about 155 to 160 characters (Ahrefs' audit of 2026-12-09 flagged two brackets
+// guides at 163): a page over DESC_MAX fails the build, in either language, the 404s included (DECISIONS, wave 3 closing).
+const DESC_MAX = 158;
 const JS_CHUNK_BUDGET = 60 * 1024; // per file, uncompressed
 
 const errors = [];
@@ -235,7 +237,8 @@ for (const [path, { html, ids }] of pages) {
   const descTag = head.match(/<meta[^>]+name="description"[^>]*>/i);
   const desc = descTag ? decode(attr(descTag[0], 'content') || '') : '';
   if (!desc) err(path, 'missing meta description');
-  else if (!is404 && (desc.length < DESC_MIN || desc.length > DESC_MAX)) warn(path, `meta description is ${desc.length} chars (want ${DESC_MIN}-${DESC_MAX})`);
+  else if (desc.length > DESC_MAX) err(path, `meta description is ${desc.length} chars (at most ${DESC_MAX}): "${desc}"`);
+  else if (!is404 && desc.length < DESC_MIN) warn(path, `meta description is ${desc.length} chars (want ${DESC_MIN}-${DESC_MAX})`);
 
   // Canonical
   if (!is404) {

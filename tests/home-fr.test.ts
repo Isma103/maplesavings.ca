@@ -191,7 +191,7 @@ describe('home page in French: the words around the plan', () => {
   it('the title and description fit what search results show', () => {
     expect(`${homeFr.title} | MapleSavings`.length).toBeLessThanOrEqual(65);
     expect(homeFr.description.length).toBeGreaterThanOrEqual(120);
-    expect(homeFr.description.length).toBeLessThanOrEqual(160);
+    expect(homeFr.description.length).toBeLessThanOrEqual(158);
   });
   it('the plan keeps the estimate note a calculator page must show', () => {
     expect(plannerFr.plan.estimate.startsWith('Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation.')).toBe(true);

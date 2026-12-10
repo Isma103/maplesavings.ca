@@ -7,6 +7,9 @@ declare module 'node:fs' {
   export function readdirSync(path: string | URL, options?: { recursive?: boolean }): string[];
   export function existsSync(path: string | URL): boolean;
 }
+declare module 'node:zlib' {
+  export function inflateSync(data: Uint8Array): Uint8Array;
+}
 declare module 'node:sqlite' {
   export class DatabaseSync {
     constructor(path: string);
