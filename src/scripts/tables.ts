@@ -31,10 +31,21 @@ function mark(wrap: HTMLElement) {
 }
 
 if (wraps.length && 'ResizeObserver' in window) {
-  // A size change re-checks (a phone turned sideways, a folded table opened); so does a scroll
-  const watch = new ResizeObserver((entries) => entries.forEach((e) => mark(e.target as HTMLElement)));
-  wraps.forEach((wrap) => {
+  // A size change re-checks (a phone turned sideways, a folded table opened); so does a scroll, and a table that
+  // grows or shrinks inside a box that keeps its size (a web font arriving). The first check waits for the page's
+  // fonts: measured with a fallback font, a table that fits could look wider than its box for a moment, and the
+  // line would appear and go again, moving the table (a layout shift that depended on when this script ran;
+  // PROGRESS v14.2, 0b).
+  const watch = new ResizeObserver((entries) => entries.forEach((e) => {
+    const wrap = (e.target as HTMLElement).closest<HTMLElement>('.table-wrap');
+    if (wrap) mark(wrap);
+  }));
+  const start = () => wraps.forEach((wrap) => {
     watch.observe(wrap);
+    const table = wrap.querySelector('table');
+    if (table) watch.observe(table);
     wrap.addEventListener('scroll', () => mark(wrap), { passive: true });
   });
+  if (document.fonts?.ready) document.fonts.ready.then(start, start);
+  else start();
 }

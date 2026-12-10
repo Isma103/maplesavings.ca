@@ -4,7 +4,7 @@
 // The words are in src/copy/plan-view.en.ts and .fr.ts; this file decides which ones apply and
 // writes the figures in the page's language (formatter(lang)). English is the default.
 import { buildPlan, projectSavings, roomRule, rrspNewRoom, GROWTH_RATES, LAST_ROOM_YEAR, RRSP_FIRST_RATE, type Cadence, type Goal, type Plan, type PlanInput, type Projection } from './plan';
-import { CURRENT_YEAR, DEADLINES, PARAMS, PUBLISHED_2027 } from './tax/params';
+import { CURRENT_YEAR, DEADLINES, PARAMS, rrspDollarLimit } from './tax/params';
 import { combinedBrackets } from './tax/engine';
 import { TFSA_FIRST_YEAR, TFSA_LIMITS } from './tfsa';
 import { link, type Lang } from './i18n';
@@ -497,7 +497,7 @@ function growthWords(a: { plan: Plan; projection: Projection; each: string; amou
         ? G.rule.known({ since: plan.tfsaSince as number, room: M(plan.tfsaRoom), year: R, next: tfsaNext === undefined ? undefined : M(tfsaNext), jan1: f.longDate(`${R + 1}-01-01`) })
         : G.rule.unknown({ newRoom: M(plan.tfsaNew), year: R, next: tfsaNext === undefined ? undefined : M(tfsaNext), nextYear: R + 1 });
   const note = plan.lead === 'rrsp'
-    ? G.note.rrsp(Y + 1, M(PUBLISHED_2027.rrspDollar))
+    ? G.note.rrsp(Y + 1, M(rrspDollarLimit(Y + 1)))
     : G.note.tfsa(LAST_ROOM_YEAR, M(TFSA_LIMITS[LAST_ROOM_YEAR]));
   if (total <= 0) return { lead: G.nothing(n), why: rule, note: '' };
 

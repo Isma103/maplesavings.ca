@@ -62,6 +62,8 @@ export const en = {
     h: 'Sources and who wrote this',
     read: (date: string) => `The official pages this guide relies on, read ${date}:`,
     note: (x: { name: string; method: string }) => `Written by ${x.name}, an accounting student in Quebec who runs MapleSavings. He isn’t a financial adviser or a tax professional. The figures come from the same tax engine as our calculators, and the rules are checked against the pages above: <a href="${x.method}">how we calculate</a> explains the method and its limits. This guide is general information, not advice for your situation.`,
+    /** The note of a guide to a year the calculators don't work out yet: `year` that year, `calcYear` theirs. */
+    noteAhead: (x: { name: string; method: string; year: number; calcYear: number }) => `Written by ${x.name}, an accounting student in Quebec who runs MapleSavings. He isn’t a financial adviser or a tax professional. The ${x.year} figures are taken from the official pages above; our calculators stay on ${x.calcYear} until Quebec has published its ${x.year} figures. <a href="${x.method}">How we calculate</a> explains the method and its limits. This guide is general information, not advice for your situation.`,
   },
 };
 

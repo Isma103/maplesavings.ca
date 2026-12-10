@@ -131,10 +131,13 @@ export const en = {
     { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. If you have the room, it lowers your income tax for the year, which usually shows up when you file, as a bigger refund or a smaller balance owing.</p>' },
     ...x.at.map((a) => ({ q: `How much is ${a.salary} a year after tax?`, a: `<p>In ${x.year}, take-home pay on ${aOrAn(a.amount)} ${a.salary} salary is about ${perProvince(a)}, for one employee with no other income. Use the calculator above for any other province or salary.</p>` })),
   ],
-  /** Where to go next, beside the questions. Keys are English paths. */
-  more: [
+  /** Where to go next, beside the questions. Keys are English paths. `year`: the year the calculator works out, whose
+   *  brackets guide is linked (SEO-W3-04); `ahead`: the next year's guide while it is published ahead of the
+   *  calculators, else null (SEO-W3-01). */
+  more: (year: number, ahead: string | null) => [
     { href: '/blog/marginal-tax-rate-explained/', label: 'Marginal tax rate, explained' },
-    { href: '/blog/tax-brackets-canada-2026/', label: 'Tax brackets for every province' },
+    { href: `/blog/tax-brackets-canada-${year}/`, label: 'Tax brackets for every province' },
+    ...(ahead ? [{ href: ahead, label: `The ${year + 1} brackets, for pay from January` }] : []),
     { href: '/rrsp-calculator/', label: 'What an RRSP deposit saves' },
     { href: '/blog/how-to-reduce-taxes-canada/', label: 'How to reduce your income tax' },
     { href: '/investment-calculator/', label: 'See what regular savings could grow to' },

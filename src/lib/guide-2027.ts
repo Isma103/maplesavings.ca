@@ -3,7 +3,7 @@
 // compared with the 2026 tables the calculators use, written out in a language.
 import { BRACKETS, type Bracket } from './tax/brackets';
 import { CURRENT_YEAR, FILING, PARAMS, SK_BPA_STEP } from './tax/params';
-import { FEDERAL_2027, PROVINCES_2027, NOTES_2027, PAGES_2027, CHECKED_2027, type Jurisdiction2027, type Indexing2027 } from './tax/brackets-2027';
+import { FEDERAL_2027, PROVINCES_2027, NOTES_2027, PAGES_2027, CHECKED_2027, YEAR_2027, type Jurisdiction2027, type Indexing2027 } from './tax/brackets-2027';
 import { num } from './provinces';
 import { formatter } from './i18n/format';
 import { link, type Lang } from './i18n';
@@ -13,7 +13,7 @@ import { en, type X, type Step, type Band } from '../copy/brackets-2027.en';
 import { fr } from '../copy/brackets-2027.fr';
 import { sourcesFor } from '../copy/guide-sources';
 
-export const YEAR_2027 = 2027;
+export { YEAR_2027 };
 const PREV = 2026;
 
 /** One schedule against the year before: each bracket's range, rate, and how far its lower threshold moved. The two
@@ -51,7 +51,9 @@ export function guide2027(lang: Lang) {
     const lines = compare(s.brackets, BRACKETS[PREV][p].brackets);
     const bpaBefore = BRACKETS[PREV][p].bpa;
     return {
-      p, name: provinceName(lang, p), href: link(lang, `/${PROVINCE_SLUGS[p]}/`), steps: steps(lines), lines,
+      // `id`: the section's anchor, the province page's own slug (/blog/tax-brackets-canada-2027/#ontario), which the
+      // province pages link to (SEO-W3-11)
+      p, id: PROVINCE_SLUGS[p], name: provinceName(lang, p), href: link(lang, `/${PROVINCE_SLUGS[p]}/`), steps: steps(lines), lines,
       bpa: s.bpa, bpaBefore, bpaChange: s.bpa === bpaBefore ? null : change(s.bpa - bpaBefore), index: index(s.index), source: s.source,
       unmoved: s.bpa === bpaBefore && lines.every((l) => l.change === 0),
       ratesSame: lines.every((l) => l.rate === l.rateBefore),
@@ -61,7 +63,8 @@ export function guide2027(lang: Lang) {
   const mb = PROVINCES_2027.MB.brackets;
 
   const x: X = {
-    year: YEAR_2027, prev: PREV, taxYear: CURRENT_YEAR, filingDue: time(FILING.filing.date), returnYear: YEAR_2027 + 1,
+    // The return being filed (FILING) and the calculators' year (CURRENT_YEAR) move in different months (code review W3-07)
+    year: YEAR_2027, prev: PREV, taxYear: FILING.taxYear, calcYear: CURRENT_YEAR, filingDue: time(FILING.filing.date), returnYear: YEAR_2027 + 1,
     checked: time(CHECKED_2027), fedPage: time(PAGES_2027.indexation2027), payrollPage: time(PAGES_2027.t4127jan2027), jan1: F.longDate(`${YEAR_2027}-01-01`),
     fedIndex: n.rate(FEDERAL_2027.index), fedBands: bands(FEDERAL_2027.brackets),
     fedRatesSame: fed.every((l) => l.rate === l.rateBefore),
@@ -76,11 +79,13 @@ export function guide2027(lang: Lang) {
     abatement: n.rate(NOTES_2027.quebecAbatement),
     bcFrom: NOTES_2027.bcPause.from, bcTo: NOTES_2027.bcPause.to, bcAnnounced: time(NOTES_2027.bcPause.announced),
     nlBase: n.money(NOTES_2027.nlBpaBase), skStep: n.money(SK_BPA_STEP.amount), mb: [n.money(mb[1][0]), n.money(mb[2][0])], mbSince: NOTES_2027.mbSince,
+    mbPhase: [n.money(NOTES_2027.mbBpaPhaseOut[0]), n.money(NOTES_2027.mbBpaPhaseOut[1])],
     onSurtax: [{ from: n.money(NOTES_2027.onSurtax[0][0]), rate: n.rate(NOTES_2027.onSurtax[0][1]) }, { from: n.money(NOTES_2027.onSurtax[1][0]), rate: n.rate(NOTES_2027.onSurtax[1][1]) }],
     links: {
       guide2026: link(lang, '/blog/tax-brackets-canada-2026/'), deadline: link(lang, '/blog/tax-filing-deadline/'), quebec: link(lang, '/quebec/'),
+      marginal: link(lang, '/blog/marginal-tax-rate-explained/'),
       rqRates: sourcesFor(lang, ['rqRates'])[0].href, rqChanges: sourcesFor(lang, ['rqChanges2027'])[0].href,
     },
   };
-  return { t, x, n, fed: { steps: steps(fed), lines: fed }, provs, quebecName: provinceName(lang, 'QC'), quebecHref: link(lang, '/quebec/') };
+  return { t, x, n, fed: { steps: steps(fed), lines: fed }, provs, quebecName: provinceName(lang, 'QC'), quebecId: PROVINCE_SLUGS.QC, quebecHref: link(lang, '/quebec/') };
 }

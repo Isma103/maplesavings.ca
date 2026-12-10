@@ -10,6 +10,9 @@ import { fr } from '../copy/guides.fr';
 interface Props {
   /** The official pages this guide relies on, in the order a reader meets them. */
   ids: readonly SourceId[];
+  /** A guide to a year the calculators do not work out yet (the 2027 brackets): its figures come from the pages
+   *  above, not from the engine, so the note says that instead (SEO-W3-02). */
+  ahead?: { year: number; calcYear: number };
 }
 const lang = langOf(Astro.url.pathname);
 const s = pickLang(lang, en, fr).sources;
@@ -19,4 +22,4 @@ if (!items.length) throw new Error(`${Astro.url.pathname}: a guide lists no offi
 <h2 id="sources">{s.h}</h2>
 <p>{s.read(formatter(lang).longDate(readOn(items)))}</p>
 <ul>{items.map((i) => <li>{i.org}{lang === 'fr' ? ' : ' : ': '}<a href={i.href}>{i.label}</a></li>)}</ul>
-<p class="small muted" set:html={s.note({ name: AUTHOR.name, method: link(lang, '/methodology/') })} />
+<p class="small muted" set:html={Astro.props.ahead ? s.noteAhead({ name: AUTHOR.name, method: link(lang, '/methodology/'), ...Astro.props.ahead }) : s.note({ name: AUTHOR.name, method: link(lang, '/methodology/') })} />

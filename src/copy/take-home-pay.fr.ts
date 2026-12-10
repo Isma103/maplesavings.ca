@@ -95,9 +95,10 @@ export const fr: Copy = {
     { q: 'Une cotisation REER augmente-t-elle mon salaire net ?', a: '<p>Pas sur votre paie, sauf si votre employeur offre un REER collectif par retenue sur le salaire. Si vous avez les droits nécessaires, elle réduit votre impôt de l’année, ce qui se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé.</p>' },
     ...x.at.map((a) => ({ q: `Combien reste-t-il d’un salaire de ${a.salary} par année après impôt${NBSP}?`, a: `<p>En ${x.year}, sur un salaire de ${a.salary}, il reste après impôt et cotisations environ ${parProvince(a)}, pour un salarié qui n’a pas d’autre revenu. Utilisez le calculateur ci-dessus pour une autre province ou un autre salaire.</p>` })),
   ],
-  more: [
+  more: (year, ahead) => [
     { href: '/blog/marginal-tax-rate-explained/', label: 'Le taux marginal d’imposition, expliqué' },
-    { href: '/blog/tax-brackets-canada-2026/', label: 'Les paliers d’imposition de chaque province' },
+    { href: `/blog/tax-brackets-canada-${year}/`, label: 'Les paliers d’imposition de chaque province' },
+    ...(ahead ? [{ href: ahead, label: `Les paliers de ${year + 1}, pour la paie dès janvier` }] : []),
     { href: '/rrsp-calculator/', label: 'Ce qu’une cotisation REER fait économiser' },
     { href: '/blog/how-to-reduce-taxes-canada/', label: 'Comment réduire votre impôt' },
     { href: '/investment-calculator/', label: 'Ce que des épargnes régulières pourraient devenir' },

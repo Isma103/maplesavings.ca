@@ -309,7 +309,8 @@ export const fr: Copy = {
   faqTitle: (x) => `Questions sur l’impôt ${dans(x)}`,
   faqMore: (x) => [
     { href: x.L('/take-home-pay/'), label: 'Salaire net après impôt' },
-    { href: x.L('/blog/tax-brackets-canada-2026/'), label: `Paliers d’imposition ${x.year} de chaque province` },
+    { href: x.L(`/blog/tax-brackets-canada-${x.year}/`), label: `Paliers d’imposition ${x.year} de chaque province` },
+    ...(x.ahead ? [{ href: x.ahead, label: `Les paliers de ${x.year + 1} publiés jusqu’ici` }] : []),
     { href: x.L('/rrsp-calculator/'), label: 'Calculateur de REER' },
     { href: x.L('/blog/rrsp-deadline/'), label: 'La date limite du REER, expliquée' },
     { href: x.L('/blog/rrsp-tax-refund/'), label: `Retour d’impôt REER${NBSP}: combien${NBSP}?` },

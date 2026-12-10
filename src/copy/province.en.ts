@@ -108,6 +108,9 @@ export type NoteFn = (a: NoteFigures, n: Num) => Note;
 /** What the page states about one province, all from the engine (src/lib/provinces.ts, pageFigures). */
 export interface PageArgs {
   code: Province;
+  /** The next year's brackets guide, at this province's section, while the calculators work out an earlier year
+   *  (null once they work out that year). */
+  ahead: string | null;
   /** The province's name in the page's language. */
   name: string;
   year: number;
@@ -431,7 +434,11 @@ export const en = {
   faqTitle: (x: X) => `${x.name} tax questions`,
   faqMore: (x: X) => [
     { href: x.L('/take-home-pay/'), label: 'Take-home pay after tax' },
-    { href: x.L('/blog/tax-brackets-canada-2026/'), label: `${x.year} tax brackets for every province` },
+    // The guide of the year the page shows, so its address and its label move together (SEO-W3-04)
+    { href: x.L(`/blog/tax-brackets-canada-${x.year}/`), label: `${x.year} tax brackets for every province` },
+    // The next year's, published before the calculators can use it; the province's name stays out of the link text,
+    // so this page stays the one for "<province> tax brackets" (SEO-W3-01, overlap map)
+    ...(x.ahead ? [{ href: x.ahead, label: `The ${x.year + 1} brackets published so far` }] : []),
     { href: x.L('/rrsp-calculator/'), label: 'RRSP calculator' },
     // The RRSP season's two guides, from the pages Search Console shows for "rrsp calculator <province>" (TS-08)
     { href: x.L('/blog/rrsp-deadline/'), label: 'The RRSP deadline, explained' },

@@ -207,8 +207,11 @@ describe('French: the same page, said in French', () => {
       [cgEn.en, cgFr.fr, cgArgs(en, 'en'), cgArgs(fr, 'fr')],
     ] as const) {
       expect((f.faq as (x: unknown) => unknown[])(fx).length).toBe((e.faq as (x: unknown) => unknown[])(ex).length);
-      expect(f.more.map((m) => m.href)).toEqual(e.more.map((m) => m.href));
-      for (const m of f.more) expect(link('fr', m.href)).toMatch(/^\/fr\//);
+      // The take-home page's list is a function of its year and of the next year's guide (SEO-W3-01, -04)
+      type More = { href: string; label: string }[] | ((year: number, ahead: string | null) => { href: string; label: string }[]);
+      const list = (m: More) => (typeof m === 'function' ? m(2026, '/blog/tax-brackets-canada-2027/') : m);
+      expect(list(f.more).map((m) => m.href)).toEqual(list(e.more).map((m) => m.href));
+      for (const m of list(f.more)) expect(link('fr', m.href.split('#')[0])).toMatch(/^\/fr\//);
     }
     expect(refFr.fr.faq(refArgs(fr, 'fr'))[4].a).toContain('href="/fr/guides/remboursement-impot-reer/"');
   });

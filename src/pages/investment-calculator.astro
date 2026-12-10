@@ -109,7 +109,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
             </details>
           </form>
           <section class="slip tool-out inv-out" aria-label={t.out.label}>
-            <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden>{t.out.yours}</span></span> <span data-example-says>{t.exampleLine(exWords)}</span></p>
+            <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden data-nosnippet>{t.out.yours}</span></span> <span data-example-says>{t.exampleLine(exWords)}</span></p>
             <p class="slip-label" data-o="label">{s.balanceAfter(START.years)}</p>
             <p class="slip-big" data-o="value" data-value={run.solvedValue}>{F.money(run.solvedValue)}</p>
             <dl class="sum" data-o="sum" set:html={sumHtml} />

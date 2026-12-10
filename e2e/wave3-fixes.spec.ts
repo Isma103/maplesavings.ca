@@ -146,7 +146,7 @@ test('QA-W2-05: a total row is one band, and « Assurance-emploi » heads its co
 // Québec's own terms, in both languages, in the page and in its FAQ structured data.
 for (const [path, qs, guide] of [
   ['/tax-refund/', ['When will I get my 2026 tax refund?', 'When will I get my Quebec tax refund?', 'Why is my tax refund taking longer?'], '/blog/tax-filing-deadline/'],
-  ['/fr/remboursement-impot/', ['Quand vais-je recevoir mon remboursement d’impôt de 2026', 'Quand vais-je recevoir mon remboursement d’impôt du Québec', 'Pourquoi mon remboursement d’impôt prend-il plus de temps'], '/fr/guides/date-limite-impot/'],
+  ['/fr/remboursement-impot/', ['Quand vais-je recevoir mon remboursement d’impôt de 2026', 'Quand vais-je recevoir mon retour d’impôt du Québec', 'Pourquoi mon remboursement d’impôt prend-il plus de temps'], '/fr/guides/date-limite-impot/'],
 ] as const) {
   test(`${path}: the refund timing questions, sourced, and the link to the filing deadline guide`, async ({ page }) => {
     await page.goto(path);

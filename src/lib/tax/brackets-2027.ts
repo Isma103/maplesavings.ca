@@ -13,6 +13,16 @@
 // Act, s. 4.1(2), so they are final. The CRA's own 2027 rates page was not up on 2026-12-09.
 import type { Schedule } from './brackets';
 import type { Province } from './engine';
+import { CURRENT_YEAR } from './params';
+
+/** The year this file's figures are for, which the calculators do not use yet (the 2027 guide, and the links the
+ *  province pages give to it until the tax-year switch). */
+export const YEAR_2027 = 2027;
+
+/** The 2027 guide's address while the calculators work out an earlier year, for the pages that link to it (the
+ *  province pages, at their own section, and the take-home pay calculator; SEO-W3-01); null from the tax-year
+ *  switch, when this file goes and the 2027 guide becomes the year's own guide. */
+export const GUIDE_2027: string | null = CURRENT_YEAR < YEAR_2027 ? '/blog/tax-brackets-canada-2027/' : null;
 
 /** The day every figure below was read from its source, YYYY-MM-DD. */
 export const CHECKED_2027 = '2026-12-09';
@@ -70,6 +80,10 @@ export const NOTES_2027 = {
   bcPause: { from: 2027, to: 2030, announced: '2026-02-17' },
   /** Manitoba's thresholds are fixed "for the 2024 taxation year and each subsequent taxation year" (Income Tax Act, s. 4.1(2)) */
   mbSince: 2024,
+  /** Manitoba's basic personal amount shrinks between these two net incomes, to $0 from the second (T4127 "Manitoba
+   *  Basic Personal Amount (BPAMB) Formula": "Where $200,000 < NI < $400,000, BPAMB = $15,780 − (NI − $200,000) ×
+   *  ($15,780 / $200,000); Where NI ≥ $400,000, BPAMB = $0"; the engine applies the same rule to 2026) */
+  mbBpaPhaseOut: [200000, 400000],
   /** "For 2027, the BPA is increased to $15,000 plus indexation, resulting in a BPA of $15,495" */
   nlBpaBase: 15000,
   /** Ontario surtax (table 8.2, V1): 20% of Ontario basic tax above the first amount, a further 36% above the second */

@@ -11,9 +11,9 @@ import NoBreak from '../components/NoBreak.astro';
 import { PROVINCES, PROVINCE_NAMES, type Province } from '../lib/tax/engine';
 import { CURRENT_YEAR, PARAMS, RATES_CHECKED_ON } from '../lib/tax/params';
 // With await import(): one more static import would reorder this page's CSS (docs/FRENCH.md).
-const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en, enScript }, { fr, frScript }, { BRACKETS }, { takeHome, salaryTable, breakdownTable, TABLE_PROVINCES }, { lowIncomeLeftOut }] = await Promise.all([
+const [{ langOf, link, pickLang, formatter, provinceName, faqLd }, { en, enScript }, { fr, frScript }, { BRACKETS }, { takeHome, salaryTable, breakdownTable, TABLE_PROVINCES }, { lowIncomeLeftOut }, { GUIDE_2027 }] = await Promise.all([
   import('../lib/chrome'), import('../copy/take-home-pay.en'), import('../copy/take-home-pay.fr'), import('../lib/tax/brackets'),
-  import('../lib/take-home-view'), import('../lib/low-income-note'),
+  import('../lib/take-home-view'), import('../lib/low-income-note'), import('../lib/tax/brackets-2027'),
 ]);
 const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr);
@@ -99,7 +99,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
           {/* Screen readers hear one sentence once the figures settle, not every digit of the count (audit 2026-12-08, a11y F1) */}
           <p class="visually-hidden" aria-live="polite" data-announce></p>
           {/* The example the HTML answers, named in a sentence (TS-01); "Your figures" takes the label's place on the first edit (QA-W2-01) */}
-          <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden>{t.out.yours}</span></span> <span data-example-says>{ts.example(EX_SALARY, F.money(EX_SALARY), EX_PROVINCE, provinceName(lang, EX_PROVINCE), YEAR)}</span></p>
+          <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden data-nosnippet>{t.out.yours}</span></span> <span data-example-says>{ts.example(EX_SALARY, F.money(EX_SALARY), EX_PROVINCE, provinceName(lang, EX_PROVINCE), YEAR)}</span></p>
           <p class="slip-label">{t.out.slipLabel(YEAR)}</p>
           <p class="slip-big" data-t="net" data-value={v.net}>{F.money(v.net)}</p>
           <dl class="pairs thp-periods">
@@ -173,7 +173,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
       </div>
     </div>
   </section>
-  <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more.map((m) => ({ href: L(m.href), label: m.label }))} /></div></section>
+  <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(YEAR, GUIDE_2027).map((m) => ({ href: L(m.href), label: m.label }))} /></div></section>
   <CtaBand title={t.cta.title} body={t.cta.body} />
 </Base>
 

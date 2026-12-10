@@ -2,7 +2,7 @@
 // Pure and framework-free so it is unit-tested (tests/plan.test.ts). All tax figures come from
 // the shared engine; the account logic matches the long-standing quick estimate and account finder.
 import { calculateTax, deductionSavings, marginalRate, quebecWorkerDeduction, statutoryRates, type Province } from './tax/engine';
-import { CURRENT_YEAR, PARAMS, PUBLISHED_2027, RRSP_FIRST_RATE } from './tax/params';
+import { CURRENT_YEAR, PARAMS, RRSP_FIRST_RATE, rrspDollarLimit } from './tax/params';
 import { simulate } from './invest';
 import { tfsaRoom as tfsaRoomFor, TFSA_LIMITS } from './tfsa';
 
@@ -242,9 +242,10 @@ export function roomRule(input: PlanInput, plan: Plan): RoomRule {
   };
 }
 
-/** New RRSP room a year of this earned income creates for the year after: 18%, up to the latest published maximum, in whole dollars. */
+/** New RRSP room a year of this earned income creates for the year after: 18%, up to that year's published maximum
+ *  (the plan's note names the same year and figure), in whole dollars. */
 export function rrspNewRoom(income: number): number {
-  return Math.floor(Math.min(0.18 * clamp(income, 0, 5_000_000), PUBLISHED_2027.rrspDollar));
+  return Math.floor(Math.min(0.18 * clamp(income, 0, 5_000_000), rrspDollarLimit(CURRENT_YEAR + 1)));
 }
 
 /** What goes into the account in each year when `perYear` is put aside and only what fits is counted. */

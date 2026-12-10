@@ -2,9 +2,9 @@
 // tables as read on 2026-12-09, the guide's sums and comparisons checked independently, and the guards that keep the
 // calculators on 2026 until Quebec publishes (DECISIONS, 2026-12-09).
 import { describe, it, expect } from 'vitest';
-import { FEDERAL_2027, PROVINCES_2027, NOTES_2027, CHECKED_2027 } from '../src/lib/tax/brackets-2027';
+import { FEDERAL_2027, PROVINCES_2027, NOTES_2027, CHECKED_2027, GUIDE_2027 } from '../src/lib/tax/brackets-2027';
 import { BRACKETS } from '../src/lib/tax/brackets';
-import { CURRENT_YEAR, DEADLINES, FILING, PARAMS, YEARS, SK_BPA_STEP } from '../src/lib/tax/params';
+import { CURRENT_YEAR, DEADLINES, FILING, PARAMS, YEARS, SK_BPA_STEP, rrspDollarLimit } from '../src/lib/tax/params';
 import { calculateTax } from '../src/lib/tax/engine';
 import { guide2027 } from '../src/lib/guide-2027';
 
@@ -39,6 +39,10 @@ describe('2027 figures, as the CRA published them', () => {
     for (const [p, s] of Object.entries(PROVINCES_2027)) expect(asTable(s), p).toEqual(T4127[p]);
     expect(NOTES_2027.onSurtax).toEqual([[5940, 0.20], [7603, 0.36]]);
     expect(NOTES_2027.quebecAbatement).toBe(0.165);
+    // T4127's BPAMB formula: $15,780 to $200,000 of net income, then less, $0 from $400,000 (tax review W3, T-3)
+    expect(NOTES_2027.mbBpaPhaseOut).toEqual([200000, 400000]);
+    const bpamb = (ni: number) => (ni <= 200000 ? 15780 : ni >= 400000 ? 0 : 15780 - ((ni - 200000) * 15780) / 200000);
+    expect(bpamb(300000)).toBe(7890);
     expect(CHECKED_2027).toBe('2026-12-09');
   });
   it('British Columbia (paused), Manitoba (fixed by its Act) and Prince Edward Island (not indexed) equal their 2026 schedules', () => {
@@ -85,6 +89,17 @@ describe('the calculators stay on 2026 while Quebec has not published 2027', () 
     expect(CURRENT_YEAR).toBe(2026);
     expect(DEADLINES.taxYear).toBe(2026);
     expect(FILING.taxYear).toBe(2026);
+    // Until then, the province pages and the take-home calculator link the 2027 guide
+    expect(GUIDE_2027).toBe('/blog/tax-brackets-canada-2027/');
+  });
+  it('the next year’s RRSP dollar limit is the CRA’s figure for the year it is labelled with (tax review W3, T-2)', () => {
+    // CRA, "MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE", read 2026-12-09
+    expect(rrspDollarLimit(2026)).toBe(33810);
+    expect(rrspDollarLimit(2027)).toBe(35390);
+    expect(rrspDollarLimit(2028)).toBe(36390);
+    expect(() => rrspDollarLimit(2029)).toThrow(/not published/);
+    // The RRSP calculator's FAQ and the plan's note: "The {CURRENT_YEAR + 1} dollar limit is …"
+    expect(rrspDollarLimit(CURRENT_YEAR + 1)).toBe(35390);
   });
   it('2026 results are the ones the calculators gave before the 2027 data existed', () => {
     const tax = (province: 'ON' | 'QC' | 'BC' | 'AB' | 'MB', employmentIncome: number) => calculateTax({ year: 2026, province, employmentIncome }).incomeTax;
@@ -115,15 +130,15 @@ describe('the 2027 guide, as written', () => {
     const plain = (s: string) => s.replace(/<[^>]+>/g, '');
     const words = plain(en.t.short.text(en.x)).split(/\s+/);
     expect(words.length).toBeLessThanOrEqual(100);
-    expect(plain(en.t.short.text(en.x))).toBe('For 2027, federal income tax is 14% on the first $60,044 of taxable income, 20.5% up to $120,088, 26% up to $186,157, 29% up to $265,203 and 33% above that. The thresholds rose 2.6% from 2026 and the rates did not change. The CRA has also published 2027 figures for 12 provinces and territories. Quebec has not published its 2027 brackets yet (checked December 9, 2026).');
+    expect(plain(en.t.short.text(en.x))).toBe('For 2027, federal income tax is 14% on the first $60,044 of taxable income, 20.5% up to $120,088, 26% up to $186,157, 29% up to $265,203 and 33% above that. The thresholds rose 2.6% from 2026 and the rates did not change. The federal basic personal amount is $16,879. The CRA has also published 2027 figures for 12 provinces and territories. Quebec has not published its 2027 brackets yet (checked December 9, 2026).');
     expect(plain(fr.t.short.text(fr.x)).replace(/[  ]/g, ' ')).toContain('Le Québec n’a pas encore publié ses paliers de 2027 (vérifié le 9 décembre 2026)');
   });
   it('every sentence, caption and answer is whole in both languages, with French typography', () => {
     for (const g of [en, fr]) {
       const { t, x } = g;
       const texts = [
-        ...Object.values(t.page).map((f) => f(x)), t.short.text(x), t.fed.h(x), t.fed.caption(x), t.fed.bpa(x), t.glance.h(x), t.glance.intro(x), t.glance.caption(x), t.glance.quebec(x),
-        t.prov.h2(x), ...g.provs.flatMap((r) => [t.prov.h(r.p, r.name, x), t.prov.caption(r.p, r.name, x), t.prov.bpa(r.name, x.bpaOf[r.p], r.bpaChange, x), t.prov.calc(r.p, r.name, x), t.prov.note(r.p, x) ?? '', t.glance.indexed(r.index), t.glance.since(r.bpaChange, x)]),
+        ...Object.values(t.page).map((f) => f(x)), t.short.text(x), t.fed.h(x), t.fed.caption(x), t.fed.bpa(x), t.fed.how(x), t.glance.h(x), t.glance.intro(x), t.glance.caption(x), t.glance.quebec(x),
+        t.prov.h2(x), ...g.provs.flatMap((r) => [t.prov.h(r.p, r.name, x), t.prov.caption(r.p, r.name, x), t.prov.bpa(r.name, x.bpaOf[r.p], r.bpaChange, x), t.prov.calcPre(x), t.prov.calc(r.p, r.name, x), t.prov.note(r.p, x) ?? '', t.glance.indexed(r.index), t.glance.since(r.bpaChange, x)]),
         t.quebec.h(x), t.quebec.p1(x), t.quebec.p2(x), t.which.p(x), t.final.p(x), t.toPrev(x), ...t.faq(x).flatMap((f) => [f.q, f.a]),
       ];
       for (const s of texts) expect(s, s).not.toMatch(/undefined|NaN|\[object|null/);
@@ -131,6 +146,13 @@ describe('the 2027 guide, as written', () => {
       if (g === fr) for (const s of texts) expect(s.replace(/<[^>]+>/g, ''), s).not.toMatch(/[^  ][:;?!]|\d[%$]|\d %|\d \$/);
     }
     expect(fr.t.page.title(fr.x)).toBe('Taux et paliers d’imposition 2027 au Canada');
-    expect(en.t.page.title(en.x)).toBe('Tax Brackets 2027 Canada: Federal and Provinces');
+    expect(en.t.page.title(en.x)).toBe('Tax Brackets 2027 Canada: Federal & Provinces');
+    // B.C.'s pause and N.L.'s amount are announced, applied by the CRA "if enacted as proposed" (code review W3-01)
+    for (const g of [en, fr]) for (const p of ['BC', 'NL'] as const) expect(g.t.prov.note(p, g.x), p).toMatch(/if enacted as proposed|s’il est adopté comme proposé|si elle est adoptée comme proposé/);
+    expect(en.t.prov.note('MB', en.x)).toContain('shrinks between $200,000 and $400,000 of net income, to nothing from $400,000');
+    // The return being filed and the calculators' year are read from their own places (code review W3-07)
+    expect(en.x.taxYear).toBe(FILING.taxYear);
+    expect(en.x.calcYear).toBe(CURRENT_YEAR);
+    expect(en.provs.find((r) => r.p === 'ON')!.id).toBe('ontario');
   });
 });

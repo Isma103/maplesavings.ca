@@ -12,7 +12,7 @@ import { langOf } from '../../lib/chrome';
 import { guide2027 } from '../../lib/guide-2027';
 
 const lang = langOf(Astro.url.pathname);
-const { t, x, fed, provs, quebecName } = guide2027(lang);
+const { t, x, fed, provs, quebecName, quebecId } = guide2027(lang);
 const head = (id: string) => `${id}-cap`;
 ---
 <Article
@@ -35,6 +35,7 @@ const head = (id: string) => `${id}-cap`;
     </table>
   </div>
   <p>{t.fed.bpa(x)}</p>
+  <p set:html={t.fed.how(x)} />
 
   <h2 id="provinces">{t.glance.h(x)}</h2>
   <p>{t.glance.intro(x)}</p>
@@ -43,20 +44,20 @@ const head = (id: string) => `${id}-cap`;
       <caption id="glance-cap" class="visually-hidden">{t.glance.caption(x)}</caption>
       <thead><tr><th scope="col">{t.glance.place}</th><th scope="col" class="r">{t.glance.bpa(x)}</th></tr></thead>
       <tbody>
-        {provs.map((r) => <tr><td><a href={`#${r.p.toLowerCase()}`}><NoBreak text={r.name} /></a><span class="cell-note">{t.glance.indexed(r.index)}</span></td><td class="r">{x.bpaOf[r.p]}<span class="cell-note">{t.glance.since(r.bpaChange, x)}</span></td></tr>)}
-        <tr data-quebec><td><a href="#quebec">{quebecName}</a></td><td class="r" set:html={t.glance.quebec(x)} /></tr>
+        {provs.map((r) => <tr><td><a href={`#${r.id}`}><NoBreak text={r.name} /></a><span class="cell-note">{t.glance.indexed(r.index)}</span></td><td class="r">{x.bpaOf[r.p]}<span class="cell-note">{t.glance.since(r.bpaChange, x)}</span></td></tr>)}
+        <tr data-quebec><td><a href={`#${quebecId}`}>{quebecName}</a></td><td class="r" set:html={t.glance.quebec(x)} /></tr>
       </tbody>
     </table>
   </div>
 
-  <h2 id="quebec">{t.quebec.h(x)}</h2>
+  <h2 id={quebecId}>{t.quebec.h(x)}</h2>
   <p set:html={t.quebec.p1(x)} />
   <p set:html={t.quebec.p2(x)} />
 
   <h2 id="each">{t.prov.h2(x)}</h2>
   {provs.map((r) => (
-    <section aria-labelledby={r.p.toLowerCase()} data-province={r.p}>
-      <h3 id={r.p.toLowerCase()}>{t.prov.h(r.p, r.name, x)}</h3>
+    <section aria-labelledby={r.id} data-province={r.p}>
+      <h3 id={r.id}>{t.prov.h(r.p, r.name, x)}</h3>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby={head(r.p)}>
         <table class="table-compact">
           <caption id={head(r.p)} class="visually-hidden">{t.prov.caption(r.p, r.name, x)}</caption>
@@ -64,7 +65,7 @@ const head = (id: string) => `${id}-cap`;
           <tbody>{r.steps.map((s) => <tr><td>{s.range}</td><td class="r">{s.rate}</td><td class="r">{s.change}</td></tr>)}</tbody>
         </table>
       </div>
-      <p>{t.prov.bpa(r.name, x.bpaOf[r.p], r.bpaChange, x)}{t.prov.note(r.p, x) && <Fragment set:html={` ${t.prov.note(r.p, x)}`} />} <a href={r.href}>{t.prov.calc(r.p, r.name, x)}</a>.</p>
+      <p>{t.prov.bpa(r.name, x.bpaOf[r.p], r.bpaChange, x)}{t.prov.note(r.p, x) && <Fragment set:html={` ${t.prov.note(r.p, x)}`} />} {t.prov.calcPre(x)} <a href={r.href}>{t.prov.calc(r.p, r.name, x)}</a>.</p>
     </section>
   ))}
 
@@ -74,7 +75,7 @@ const head = (id: string) => `${id}-cap`;
   <h2 id="how-final">{t.final.h}</h2>
   <p set:html={t.final.p(x)} />
   <p set:html={t.toPrev(x)} />
-  <GuideSources ids={['indexation2027', 't4127jan2027', 'mbAct', 'rates', 'rqRates', 'rqChanges2027']} />
+  <GuideSources ids={['indexation2027', 't4127jan2027', 'mbAct', 'rates', 'rqRates', 'rqChanges2027']} ahead={{ year: x.year, calcYear: x.calcYear }} />
 </Article>
 
 <style>

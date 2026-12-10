@@ -9,7 +9,9 @@ import type { Lang } from '../lib/i18n';
 /** The day every page below was read, YYYY-MM-DD, unless its entry gives its own `read` day. Change it only after
  *  reading them again. */
 export const SOURCES_READ = '2026-12-08';
-/** The pages added for the filing-deadline guide (src/pages/blog/tax-filing-deadline.astro), read later. */
+/** The pages added for the filing-deadline guide (src/pages/blog/tax-filing-deadline.astro) and the 2027 bracket
+ *  guide, read later; the CRA's rates page, Revenu Québec's and Manitoba's Act were read again that day for the 2027
+ *  guide (docs/TAX-SOURCES.md, wave 3). */
 const DEADLINES_READ = '2026-12-09';
 
 export type SourceId =
@@ -63,9 +65,9 @@ const en: Record<SourceId, Source> = {
   tfsaWhat: { org: 'CRA', label: 'What is a TFSA', href: `${TFSA_EN}/what.html` },
   tfsaContrib: { org: 'CRA', label: 'Contributing to a TFSA', href: `${TFSA_EN}/contributing.html` },
   tfsaTax: { org: 'CRA', label: 'Owing tax on a TFSA', href: `${TFSA_EN}/owing-tax.html` },
-  rates: { org: 'CRA', label: 'Current year tax rates and income brackets', href: `${CRA_EN}/tax/individuals/tax-rates-brackets/current-year.html` },
-  mbAct: { org: 'Manitoba', label: 'The Income Tax Act (C.C.S.M. c. I10), s. 4.1: Manitoba’s brackets, which the CRA rates page lists differently', href: MB_ACT },
-  rqRates: { org: 'Revenu Québec', label: 'Income Tax Rates', href: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/' },
+  rates: { org: 'CRA', label: 'Current year tax rates and income brackets', href: `${CRA_EN}/tax/individuals/tax-rates-brackets/current-year.html`, read: R },
+  mbAct: { org: 'Manitoba', label: 'The Income Tax Act (C.C.S.M. c. I10), s. 4.1: Manitoba’s brackets, which the CRA rates page lists differently', href: MB_ACT, read: R },
+  rqRates: { org: 'Revenu Québec', label: 'Income Tax Rates', href: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/', read: R },
   rq214: { org: 'Revenu Québec', label: 'Line 214 – RRSP or PRPP/VRSP deduction', href: 'https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/line-by-line-help/201-to-260-net-income/line-214/' },
   login: { org: 'CRA', label: 'Sign in to your CRA account (My Account)', href: `${CRA_EN}/e-services/cra-login-services.html` },
   line21200: { org: 'CRA', label: 'Line 21200 – Annual union, professional, or like dues', href: `${LINES_EN}/line-21200-annual-union-professional-like-dues.html` },
@@ -118,9 +120,9 @@ const fr: Record<SourceId, Source> = {
   tfsaWhat: { org: 'ARC', label: 'Qu’est-ce qu’un CELI', href: `${TFSA_FR}/quest-ce-celi.html` },
   tfsaContrib: { org: 'ARC', label: 'Cotiser à un CELI', href: `${TFSA_FR}/cotiser.html` },
   tfsaTax: { org: 'ARC', label: 'Devoir payer de l’impôt sur un CELI', href: `${TFSA_FR}/devoir-impot.html` },
-  rates: { org: 'ARC', label: 'Taux d’imposition et tranches de revenu pour l’année en cours', href: `${CRA_FR}/impot/particuliers/taux-imposition-tranches-revenu/annee-en-cours.html` },
-  mbAct: { org: 'Manitoba', label: 'Loi de l’impôt sur le revenu (C.P.L.M. c. I10), art. 4.1 : les paliers du Manitoba, que la page des taux de l’ARC présente autrement', href: MB_ACT },
-  rqRates: { org: 'Revenu Québec', label: 'Taux d’imposition', href: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/taux-dimposition/' },
+  rates: { org: 'ARC', label: 'Taux d’imposition et tranches de revenu pour l’année en cours', href: `${CRA_FR}/impot/particuliers/taux-imposition-tranches-revenu/annee-en-cours.html`, read: R },
+  mbAct: { org: 'Manitoba', label: 'Loi de l’impôt sur le revenu (C.P.L.M. c. I10), art. 4.1 : les paliers du Manitoba, que la page des taux de l’ARC présente autrement', href: MB_ACT, read: R },
+  rqRates: { org: 'Revenu Québec', label: 'Taux d’imposition', href: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/taux-dimposition/', read: R },
   rq214: { org: 'Revenu Québec', label: 'Ligne 214 – Déduction pour REER ou RPAC/RVER', href: 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/aide-par-ligne/201-a-260-revenu-net/ligne-214/' },
   login: { org: 'ARC', label: 'Se connecter à son compte de l’ARC (Mon dossier)', href: `${CRA_FR}/services-electroniques/services-ouverture-session-arc.html` },
   line21200: { org: 'ARC', label: 'Ligne 21200 – Cotisations annuelles syndicales, professionnelles et semblables', href: `${LINES_FR}/ligne-21200-cotisations-annuelles-syndicales-professionnelles-semblables.html` },

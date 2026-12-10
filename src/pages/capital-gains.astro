@@ -71,7 +71,7 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
         <section class="slip tool-out cg-out" aria-label={t.out.label}>
           {/* Screen readers hear one sentence once the figures settle, not every digit of the count (audit 2026-12-08, a11y F1) */}
           <p class="visually-hidden" aria-live="polite" data-announce></p>
-          <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden>{t.out.yours}</span></span> <span data-example-says>{ts.example(ex)}</span></p>
+          <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden data-nosnippet>{t.out.yours}</span></span> <span data-example-says>{ts.example(ex)}</span></p>
           <p class="slip-label">{t.out.slipLabel}</p>
           <p class="slip-big" data-o="tax" data-value={v.tax}>{F.money(v.tax)}</p>
           <p class="slip-sub" data-o="sub">{ts.gain(v.cents)}</p>

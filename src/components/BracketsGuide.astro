@@ -42,6 +42,8 @@ const RATE_CUT = '2025-07-01';
 const fp = PARAMS[year].federal;
 ---
 <p>{t.intro(year, { low: pct(fed.brackets[0][1]), lowTo: money(fed.brackets[1][0]), top: pct(fed.brackets[fed.brackets.length - 1][1]), topFrom: money(fed.brackets[fed.brackets.length - 1][0]) })}</p>
+{/* Right under the short answer, for the December and January reader who wants the brackets on January's pay (SEO-W3-10) */}
+{year === 2026 && <p set:html={t.toLater(2027, link(lang, '/blog/tax-brackets-canada-2027/'))} />}
 
 <h2>{t.fed.h(year)}</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label={t.fed.h(year)}><table>
@@ -89,7 +91,6 @@ const fp = PARAMS[year].federal;
 <p set:html={t.rrsp.p({ year, income: ON_EXAMPLE.income, amount: ON_EXAMPLE.amount, saved: onSave, plan: link(lang, '/#plan') }, n)} />
 {year === CURRENT_YEAR && <NextStep guide title={t.next.title} button={t.next.button} more={{ href: link(lang, '/rrsp-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>}
 {year === 2025 ? <p set:html={t.toNext(2026, link(lang, '/blog/tax-brackets-canada-2026/'))} /> : <p set:html={t.toPrev(2025, link(lang, '/blog/tax-brackets-canada-2025/'))} />}
-{year === 2026 && <p set:html={t.toLater(2027, link(lang, '/blog/tax-brackets-canada-2027/'))} />}
 
 <style>
   /* The province names and headers wrap, so the five columns fit a phone (audit 2026-12-08, design F1) */

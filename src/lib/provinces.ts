@@ -7,7 +7,8 @@ import { BRACKETS } from './tax/brackets';
 import { CURRENT_YEAR, DEADLINES, PARAMS, ONTARIO_LIFT, QUEBEC_WORKER_RATE, SK_BPA_STEP, YEARS, type Year } from './tax/params';
 import { link, type Lang } from './i18n';
 import { formatter } from './i18n/format';
-import { provinceName, provinceLinks } from './site';
+import { provinceName, provinceLinks, PROVINCE_SLUGS } from './site';
+import { GUIDE_2027 } from './tax/brackets-2027';
 import { chromeCopy } from './chrome';
 import { savings } from './savings-view';
 import { takeHome } from './take-home-view';
@@ -383,7 +384,11 @@ export function provinceView(lang: Lang, code: Province) {
   const F = formatter(lang);
   const ex = calcExample(code);
   const names = Object.fromEntries(PROVINCES.map((p) => [p, provinceName(lang, p)])) as Record<Province, string>;
-  const x: PageArgs = { ...f, name: provinceName(lang, code), names, src: SOURCES[lang], n, L: (to) => link(lang, to) };
+  const x: PageArgs = {
+    ...f, name: provinceName(lang, code), names, src: SOURCES[lang], n, L: (to) => link(lang, to),
+    // The next year's brackets guide at this province's own section, while the calculators are on an earlier year
+    ahead: GUIDE_2027 ? link(lang, `${GUIDE_2027}#${PROVINCE_SLUGS[code]}`) : null,
+  };
   // A credit or reduction takes dollars off: "−$2,950" (a minus sign, U+2212)
   const signed = (v: number) => (v < 0 ? `−${n.money(-v)}` : n.money(v));
   const rows = f.rows.map((r) => ({ range: r.upper ? t.range(n.money(r.lower), n.money(r.upper)) : t.over(n.money(r.lower)), rate: n.pct(r.rate) }));

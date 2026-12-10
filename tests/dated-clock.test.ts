@@ -5,7 +5,7 @@
 // .astro pages build themselves); this file applies it to the views and proves the rule itself catches both faults.
 import { describe, expect, it } from 'vitest';
 import { CLOCKS, checkDated, pickOn, problemsOn, rrspDeadlineFor, staleOn, wrongYearOn } from '../scripts/dated-rules.mjs';
-import { countdown, sixtiethDay, type DatedText } from '../src/lib/dated';
+import { countdown, dayAfter, sixtiethDay, type DatedText } from '../src/lib/dated';
 import { businessDay, filingDeadlineView } from '../src/lib/deadlines';
 import { planView } from '../src/lib/plan-view';
 import type { Goal } from '../src/lib/plan';
@@ -30,6 +30,31 @@ const sentences = (html: string) => html.replace(/<[^>]+>/g, ' ').split(/(?<=[.!
 describe('the rule catches both faults, in both languages', () => {
   it('is read on the days the critique names', () => {
     expect(CLOCKS).toEqual(['2026-12-31', '2027-01-01', '2027-03-01', '2027-03-02', '2027-04-30', '2027-05-01', '2027-06-16']);
+  });
+  it('is read on the live seasons’ own deadlines and the days after them, so a season moved without its clocks fails', () => {
+    expect(CLOCKS).toEqual(expect.arrayContaining([
+      DEADLINES.fhsa.date, dayAfter(DEADLINES.fhsa.date), DEADLINES.rrsp.date, dayAfter(DEADLINES.rrsp.date),
+      FILING.filing.date, dayAfter(FILING.filing.date), dayAfter(FILING.selfEmployed.date),
+    ]));
+  });
+  it('reads a date written without its year, a colon before it, and a wording that is only a date (code review W3-02)', () => {
+    const ref = CLOCKS[0];
+    for (const [text, day] of [
+      ['2026 deposits due by December 31', '2027-01-01'], ['Open your FHSA by December 31', '2027-01-01'], ['2026 deposits due by March 1', '2027-03-02'],
+      ['2026 returns due April 30', '2027-05-01'], ['Self-employed: due June 15', '2027-06-16'], ['Dec 31', '2027-01-01'],
+      ['Date limite des cotisations : 31 décembre 2026', '2027-01-01'], ['Cotisations 2026 : au plus tard le 31 décembre', '2027-01-01'],
+      ['1er mars', '2027-03-02'], ['31 déc.', '2027-01-01'],
+    ] as const) {
+      expect(staleOn(text, day, ref), `${text} on ${day}`).toHaveLength(1);
+      // The day before it passes, each is still true
+      const before = new Date(Date.parse(`${day}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
+      expect(staleOn(text, before, ref), `${text} on ${before}`).toEqual([]);
+    }
+    // Without a first day to place it, a date with no year is not read (the plan's strings), and words are not dates
+    expect(staleOn('Open your FHSA by December 31', '2027-01-01')).toEqual([]);
+    expect(staleOn('You may 2 times, or 2 maisons, by then', '2027-06-16', ref)).toEqual([]);
+    // A wording that starts after the date places it in the next year
+    expect(checkDated([{ from: '2027-01-01', text: 'Deposits for 2027 are due by December 31' }])).toEqual([]);
   });
   it('a past day named as still to come', () => {
     expect(staleOn('To count for 2026, a deposit has to be in your RRSP by March 1, 2027.', '2027-03-01')).toEqual([]);
@@ -132,17 +157,34 @@ describe('the JSON guides name no date of their own (src/lib/guide-dates.ts)', (
     expect(filled.join(' ')).toMatch(/pour 2026, au plus tard le 1er.mars 2027|1er.mars 2027/);
     expect(() => fillGuideDates('by {rrspDeadline}', 'en')).toThrow(/unknown date name/);
   });
-  it('a sentence that names a deadline names the deadlines’ tax year', () => {
+  // Sentence by sentence, inside each paragraph, list item or table row (a row's cells together: "Contribution
+  // deadline for {depositYear} | {rrspDue} | {fhsaDue}" is one statement)
+  const units = (t: string) => t.split(/<\/?(?:li|tr|p|h[23])\b[^>]*>/).flatMap((b) => b.replace(/<[^>]+>/g, ' ').split(/(?<=[.!?])\s+/));
+  it('a sentence that names a deadline names its tax year as {depositYear}, never typed (tax review W3, T-1)', () => {
     let named = 0;
-    for (const [file, g] of Object.entries(guides)) for (const t of texts(g)) {
-      // Sentence by sentence, inside each paragraph, list item or table cell
-      for (const s of t.split(/<\/?(?:li|td|th|p|h[23])\b[^>]*>/).flatMap((b) => b.replace(/<[^>]+>/g, ' ').split(/(?<=[.!?])\s+/))) {
-        if (!/\{(fhsaDue|rrspDue)\}/.test(s)) continue;
-        if (/\b20\d\d\b/.test(s)) named++;
-        for (const y of s.match(/\b20\d\d\b/g) ?? []) expect([DEADLINES.taxYear, DEADLINES.taxYear - 1], `${file}: ${s.slice(0, 120)}`).toContain(Number(y));
+    for (const [file, g] of Object.entries(guides)) for (const t of texts(g)) for (const s of units(t)) {
+      if (!/\{(fhsaDue|rrspDue)\}/.test(s)) continue;
+      if (s.includes('{depositYear}')) named++;
+      expect(s.match(/\b20\d\d\b/g), `${file}: a year typed beside a deadline: ${s.slice(0, 120)}`).toBeNull();
+    }
+    expect(named, 'sentences with a deadline and its year').toBeGreaterThanOrEqual(10);
+  });
+  it('after the March move (DEADLINES on 2027), no guide puts 2026 beside the 2027 deadlines', () => {
+    const march = { taxYear: 2027, fhsa: { date: '2027-12-31' }, rrsp: { date: rrspDeadlineFor(2027) } };
+    const dates = { en: ['February 29, 2028', 'December 31, 2027'], fr: ['29 février 2028', '31 décembre 2027'] };
+    let read = 0;
+    for (const [file, g] of Object.entries(guides)) {
+      const lang = file.includes('/fr/') ? 'fr' : 'en';
+      for (const t of texts(g)) for (const raw of units(t)) {
+        if (!/\{(fhsaDue|rrspDue)\}/.test(raw)) continue;
+        let s = fillGuideDates(raw, lang, march).replace(/[  ]/g, ' ');
+        for (const d of dates[lang]) s = s.split(d).join('DATE');
+        expect(s, file).toContain('DATE');
+        for (const y of s.match(/\b20\d\d\b/g) ?? []) expect(Number(y), `${file}: ${s.slice(0, 120)}`).toBe(2027);
+        read++;
       }
     }
-    expect(named, 'sentences with a deadline and a year').toBeGreaterThanOrEqual(10);
+    expect(read).toBeGreaterThanOrEqual(10);
   });
 });
 
@@ -150,12 +192,15 @@ describe('the calculators take their year from params.ts, so the January tax-yea
   // A rates year typed into a calculator, a view or the year switch: CURRENT_YEAR (or FILING.taxYear for the refund
   // estimator, whose page throws if its YEAR and FILING disagree) is the one place. The year-by-year guides, the
   // 2027 guide and dated facts (a source's year, a law's start) are not rates years and are not looked at.
-  const RATES_YEAR = /(PARAMS|BRACKETS)\[20\d\d\]|\byear: 20\d\d\b|\b(takeHome|gains|savings|deductionSavings|incomeTax|calculateTax)\(20\d\d|data-year="20\d\d"|\bconst (YEAR|year)(: Year)? = 20\d\d\b/;
+  // Also the comparisons and declarations a script writes (code review W3-04): `let year: Year = 2026`, `year !== 2026`,
+  // `getFullYear() > 2026`, `hash.get('y') === '2025'`
+  const RATES_YEAR = /(PARAMS|BRACKETS)\[20\d\d\]|\byear: 20\d\d\b|\b(takeHome|gains|savings|deductionSavings|incomeTax|calculateTax)\(20\d\d|data-year="20\d\d"|\bconst (YEAR|year)(: Year)? = 20\d\d\b|\b(?:let|const|var)\s+(?:year|YEAR|Y|PREV|prev)\b(?:\s*:\s*Year)?\s*=\s*20\d\d\b|\b(?:year|YEAR)\s*[!=]==?\s*20\d\d\b|getFullYear\(\)\s*[<>]=?\s*20\d\d\b|\.get\('y'\)\s*===\s*'20\d\d'/;
   const files = import.meta.glob(['../src/scripts/*.ts', '../src/lib/*.ts', '../src/components/*.astro', '../src/pages/**/*.astro'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
   const ALLOWED: Record<string, RegExp> = {
     '../src/pages/tax-refund.astro': /const YEAR = 2026;/, // guarded against FILING.taxYear by the page itself
     '../src/pages/about.astro': /FIRST_GUIDES = \{ year: 2026/, // the month the first guides were published
     '../src/pages/investment-calculator.astro': /PAG = \{ year: 2026/, // the edition of the FP Canada / IQPF guidelines
+    '../src/components/BracketsGuide.astro': /year === 20(25|26)\b/, // the year-by-year guides' own lines (2025's link to 2026, 2026's notes)
   };
   it('no rates year is typed outside params.ts', () => {
     expect(Object.keys(files).length).toBeGreaterThan(60);

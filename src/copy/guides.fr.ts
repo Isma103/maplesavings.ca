@@ -27,7 +27,7 @@ export const fr: Copy = {
       { href: '/blog/tax-filing-deadline/', title: 'La date limite d’impôt', blurb: `Quand produire votre déclaration de ${x.year} et payer tout solde dû, les dates des travailleurs autonomes et du Québec, les acomptes provisionnels et le coût d’un retard.` },
       { href: '/blog/fhsa-deadline/', title: 'La date limite du CELIAPP, expliquée', blurb: `Ce qui doit se faire d’ici le ${x.fhsaDue}, pourquoi ouvrir le compte tôt vous donne des droits de participation, et ce qui arrive si vous ratez la date limite.` },
       { href: '/blog/rrsp-tfsa-fhsa-limits/', title: 'Plafonds du REER, du CELI et du CELIAPP', blurb: 'Les plafonds du REER, du CELI et du CELIAPP par année, avec les dates limites qui s’y rattachent, dans un seul tableau.' },
-      { href: '/blog/tax-brackets-canada-2027/', title: brackets(2027), blurb: `Les paliers fédéraux de ${2027} et ceux des provinces et territoires qui les ont publiés, comparés à ${2026}. Ceux du Québec ne sont pas encore connus.` },
+      { href: '/blog/tax-brackets-canada-2027/', title: brackets(2027), blurb: `Les paliers fédéraux de ${2027} et ceux des provinces et territoires qui les ont publiés, comparés à ${2026}. Ceux du Québec ne sont pas encore publiés.` },
       { href: '/blog/tax-brackets-canada-2026/', title: brackets(2026), blurb: `Tous les paliers fédéraux de ${2026}, le taux le plus bas et le plus élevé de chaque province, et un lien vers tous ses paliers.` },
       { href: '/blog/tax-brackets-canada-2025/', title: brackets(2025), blurb: `Les taux de l’an dernier, pour produire ou comparer votre déclaration de ${2025}.` },
     ],
@@ -45,5 +45,6 @@ export const fr: Copy = {
     h: 'Sources et auteur',
     read: (date) => `Les pages officielles sur lesquelles s’appuie ce guide, consultées le ${date} :`,
     note: (x) => `Rédigé par ${x.name}, étudiant en comptabilité au Québec, qui tient MapleSavings. Il n’est ni conseiller financier ni fiscaliste. Les chiffres viennent du même moteur de calcul que nos calculateurs, et les règles sont vérifiées auprès des pages ci-dessus : <a href="${x.method}">notre méthode de calcul</a> en explique le fonctionnement et les limites. Ce guide donne de l’information générale, pas un conseil adapté à votre situation.`,
+    noteAhead: (x) => `Rédigé par ${x.name}, étudiant en comptabilité au Québec, qui tient MapleSavings. Il n’est ni conseiller financier ni fiscaliste. Les chiffres de ${x.year} sont repris des pages officielles ci-dessus ; nos calculateurs restent sur ${x.calcYear} tant que le Québec n’a pas publié ses chiffres de ${x.year}. <a href="${x.method}">Notre méthode de calcul</a> en explique le fonctionnement et les limites. Ce guide donne de l’information générale, pas un conseil adapté à votre situation.`,
   },
 };

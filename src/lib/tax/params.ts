@@ -190,6 +190,20 @@ export const RATES_CHECKED_ON = '2026-12-08';
  *  Not a full tax year: never used in 2026 calculations. Add 2027 to BRACKETS/PARAMS once provinces publish. */
 export const PUBLISHED_2027 = { tfsa: 7500, rrspDollar: 35390, ympe: 76700, yampe: 87400 } as const;
 
+/** RRSP dollar limits the CRA has published for years after the calculators' tax years (canada.ca "MP, DB, RRSP,
+ *  DPSP, ALDA, TFSA limits, YMPE and the YAMPE", read 2026-12-09: 2027 $35,390; 2028 $36,390, which is "1/9 the
+ *  money purchase limit" row's RRSP column). Add the next one when the CRA publishes it, each November. */
+export const RRSP_DOLLAR_AHEAD: Readonly<Record<number, number>> = { 2027: PUBLISHED_2027.rrspDollar, 2028: 36390 };
+
+/** The RRSP dollar limit of `year`: PARAMS once it is one of the site's tax years, else the CRA's published figure.
+ *  Throws when the CRA has not published it, so no page states one year's limit under another year's label (the
+ *  RRSP calculator's FAQ and the plan count "next year" from CURRENT_YEAR; tax review W3, T-2). */
+export function rrspDollarLimit(year: number): number {
+  const v = (PARAMS as Partial<Record<number, (typeof PARAMS)[Year]>>)[year]?.limits.rrspDollar ?? RRSP_DOLLAR_AHEAD[year];
+  if (v === undefined) throw new Error(`params: the CRA has not published an RRSP dollar limit for ${year} (RRSP_DOLLAR_AHEAD)`);
+  return v;
+}
+
 /** Saskatchewan's basic personal amount rises by `amount` more than indexation in each of the `from` to `to`
  *  taxation years (The Saskatchewan Affordability Act: "$500 annual increases to the Basic Personal Tax Credit
  *  Amount … for each of the 2025, 2026, 2027 and 2028 taxation years", saskatchewan.ca "Personal Income Tax", read
