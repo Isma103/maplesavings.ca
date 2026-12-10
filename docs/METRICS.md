@@ -77,7 +77,7 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - On an iPhone 13 profile (WebKit, 390x664), after the phone bar's "Next step" jump on /rrsp-calculator/: the button sits at 571 to 627px of 664 (production, 5179ab6). With the full terms above the button it sat at 749 to 805, off the screen (local build, the first version of the change).
 - Cookies on production after the owner switched Bot Fight Mode off (dashboard read at about 20:15): `cf_clearance` in Chromium and WebKit at about 20:00; at about 20:50, none in a nine-page Chromium visit, `cf_clearance` in a WebKit iPhone-profile visit; Cloudflare's script found by curl in the home page's HTML only.
 
-## v14.2, 2026-12-09: search season, wave 3 (before: 237c441, production; after: bb647b6, then the review-fix commit, local builds, not pushed)
+## v14.2, 2026-12-09: search season, wave 3 (before: 237c441, production; after: bb647b6, then the review-fix commit, local builds; pushed and live at 057c2b3 the same day)
 | Measure | Before | After | Source |
 |---|---|---|---|
 | Pages built / sitemap URLs | 75 / 74 | 77 / 76 (38 French pages, plus the bilingual 404) | check-dist |
@@ -103,7 +103,7 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 | The hardened "same picture" against deliberate tracker changes (group 1 of 7, desktop, 11 pages) | | a fixed 20px banner when the endpoint answers: fails on 11 of 11 pages, against both other modes; the h1 one colour unit darker: 11 of 11; a 40px `footer::after` square: 11 of 11; an in-flow 20px banner: fails on the layout-shift check | temporary mutations of `src/scripts/track.ts`, built and run one at a time, reverted (`git diff` empty) |
 | Full browser suite, the closing commit | 802: 775 passed, 26 skipped, 1 failed (41.6 min) | 802: **776 passed, 26 skipped, 0 failed** (25.7 min, the first full run), the 14 "same picture" groups included | `npm run build && E2E_PORT=4335 npx playwright test --workers=2` |
 
-## v14.1, 2026-12-09: search season, wave 2 (before: 203a889, production; after: the review-fix commit on top of ca37330, local build, not pushed)
+## v14.1, 2026-12-09: search season, wave 2 (before: 203a889, production; after: the review-fix commit on top of ca37330, local build; live the same day)
 | Measure | Before | After | Source |
 |---|---|---|---|
 | Pages built / sitemap URLs | 73 / 72 | 75 / 74 (37 French pages, plus the bilingual 404) | check-dist |
@@ -133,7 +133,7 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 | Nunavut | 2.7% → 3.5% |
 Reading: the shared RRSP table adds the same wording to every page, so pages without new hand-written notes (B.C., Alberta, New Brunswick) became slightly less their own; Saskatchewan and the territories, which gained sourced notes, became more. Next actions lists one or two sourced facts each for NB, NL, PEI, Alberta and B.C.
 
-## v14, 2026-12-09: search season, wave 1 (before: ae99837, production; after: the review-fix commit on top of 4366f7c, local build, not pushed)
+## v14, 2026-12-09: search season, wave 1 (before: ae99837, production; after: the review-fix commit on top of 4366f7c, local build; live the same day)
 | Measure | Before | After | Source |
 |---|---|---|---|
 | Zero amounts ("$0", « 0 $ », "0%", "0¢") in the visible answer panels of the HTML, before any script runs | 376, on 38 of 38 calculator and province pages | 0 on 38 of 38; the build now fails on any (check-dist R1 to R4) | the same counting script on production pages fetched by HTTP and on `dist/` (private scratch `measure.mjs`), 2026-12-09 |
