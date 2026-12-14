@@ -248,7 +248,11 @@ const W = t.card.widths;
   .plan-acct { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
   .plan-acct [data-s='acct'] { padding: 0.22rem 0.6rem; border-radius: 999px; font-size: var(--fs-xs); font-weight: 750; letter-spacing: 0.02em; line-height: 1.3; background: var(--accent-tint); color: var(--accent-ink); transition: background-color 300ms var(--ease), color 300ms var(--ease); }
   .plan-stamp { padding: 0.22rem 0.6rem; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; background: var(--paper-sunk); color: var(--ink-2); }
-  .pb-answer h2 { font-size: clamp(1.55rem, 1.2rem + 1.25vw, 2.1rem); }
+  /* The title is a sentence ("This plan starts with an FHSA"), sized to the card it sits in (cqi: 1% of the answer's
+     width), so the example's title holds on one line on a computer and the first screen keeps the hills, the sentence
+     and the answer. A longer title (a TFSA that keeps RRSP room for later) wraps. */
+  .pb-answer { container-type: inline-size; }
+  .pb-answer h2 { font-size: clamp(1.3rem, 7.3cqi, 1.875rem); }
   .pb-answer h2:focus { outline: none; }
   .plan-answer { display: grid; gap: var(--s2); padding: clamp(1.1rem, 0.85rem + 1vw, 1.5rem); }
   .plan-answer .slip-big { margin: 0; font-size: clamp(3rem, 2.3rem + 2.8vw, 4.1rem); }

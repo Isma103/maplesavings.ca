@@ -114,7 +114,7 @@ function frenchStrings(): string[] {
   out.push(r.announce(r.label.refund, m), r.announce(r.label.tax(YEAR), m), c.announce(m, fr.money(60000)));
   out.push(r.filled, r.rrsp(m, max), r.fhsaCut(2023, fr.money(32000), YEAR), r.fhsaCarry(fr.money(8000), fr.money(16000)), r.added(1), r.added(3));
   out.push(r.label.tax(YEAR), r.label.owing, r.label.refund, r.peek.tax(YEAR), r.peek.owing, r.peek.refund);
-  out.push(r.sub.tax, r.sub.owing(fr.monthDay(FILING.filing.date)), r.sub.refund, r.result.owing, r.result.refund);
+  out.push(r.sub.tax(false), r.sub.tax(true), r.sub.owing(fr.monthDay(FILING.filing.date)), r.sub.refund, r.result.owing, r.result.refund);
   out.push(c.filled, c.loss(3), c.gain(25), c.empty, c.recap(m));
   return out;
 }

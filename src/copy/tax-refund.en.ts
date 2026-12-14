@@ -155,7 +155,8 @@ export const enScript = {
   peek: { tax: (year: number) => `Tax for ${year}`, owing: 'Balance owing', refund: 'Estimated refund' },
   /** The sentence under the headline; `day` is when a balance is due. */
   sub: {
-    tax: 'This is the tax for the whole year. Add the tax already taken off your pay (box 22 of your T4) to see whether you get a refund.',
+    /** `quebec`: a Quebec employee's Quebec tax is on the RL-1 slip, so the line names both slips there (audit 2026-12-14). */
+    tax: (quebec: boolean) => `This is the tax for the whole year. Add the tax already taken off your pay (${quebec ? 'box 22 of your T4 plus box E of your RL-1' : 'box 22 of your T4'}) to see whether you get a refund.`,
     owing: (day: string) => `More tax is owed than was taken off during the year. The balance is due by ${day}.`,
     refund: 'More tax was taken off during the year than you owe, so the difference comes back.',
   },

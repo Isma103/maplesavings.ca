@@ -7,23 +7,23 @@
 // Dates were set on 2026-12-02 from the last commit that changed each page's source.
 
 /** Every province and territory page is one template fed by the tax engine. */
-export const PROVINCE_PAGES_UPDATED = '2026-12-09';
+export const PROVINCE_PAGES_UPDATED = '2026-12-14';
 
 export const UPDATED: Record<string, string> = {
-  '/': '2026-12-09',
-  '/fhsa-calculator/': '2026-12-09',
-  '/rrsp-calculator/': '2026-12-09',
-  '/tfsa-calculator/': '2026-12-09',
+  '/': '2026-12-14',
+  '/fhsa-calculator/': '2026-12-14',
+  '/rrsp-calculator/': '2026-12-14',
+  '/tfsa-calculator/': '2026-12-14',
   '/take-home-pay/': '2026-12-09',
-  '/tax-refund/': '2026-12-09',
+  '/tax-refund/': '2026-12-14',
   '/capital-gains/': '2026-12-09',
   '/investment-calculator/': '2026-12-09',
   '/blog/': '2026-12-09',
   '/blog/fhsa-deadline/': '2026-12-09',
   '/blog/rrsp-deadline/': '2026-12-09',
-  '/blog/tax-filing-deadline/': '2026-12-09',
-  '/blog/rrsp-tax-refund/': '2026-12-09',
-  '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-09',
+  '/blog/tax-filing-deadline/': '2026-12-14',
+  '/blog/rrsp-tax-refund/': '2026-12-14',
+  '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-14',
   '/blog/tax-brackets-canada-2025/': '2026-12-09',
   '/blog/tax-brackets-canada-2026/': '2026-12-09',
   '/blog/tax-brackets-canada-2027/': '2026-12-09',

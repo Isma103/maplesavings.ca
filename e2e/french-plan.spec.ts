@@ -87,14 +87,14 @@ test('the French plan loads without a jump, then answers every control', async (
   // Wired once loaded: each control changes the plan
   const title = page.locator('[data-s="title"]');
   await page.locator('#s-goal').selectOption('retire');
-  await expect(title).toHaveText('Commencez par un REER');
+  await expect(title).toHaveText('Ce plan commence par un REER');
   await page.locator('#s-goal').selectOption('flex');
-  await expect(title).toHaveText('Commencez par un CELI');
+  await expect(title).toHaveText('Ce plan commence par un CELI');
   await page.locator('#s-goal').selectOption('home');
   await page.locator('#s-owned').selectOption('yes');
-  await expect(title).toHaveText('Commencez par un CELI');
+  await expect(title).toHaveText('Ce plan commence par un CELI');
   await page.locator('#s-owned').selectOption('no');
-  await expect(title).toHaveText('Commencez par un CELIAPP');
+  await expect(title).toHaveText('Ce plan commence par un CELIAPP');
   const before = await page.locator('[data-s="big"]').textContent();
   await page.locator('#s-province').selectOption('QC');
   await expect(page.locator('[data-s="big"]')).not.toHaveText(before!);
@@ -131,7 +131,7 @@ test('"Copier un lien" copies a French link, and the link reopens the plan in Fr
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
   await expect(page.locator('#s-income')).toHaveValue(/^120[  ]000$/);
   await expect(page.locator('#s-province')).toHaveValue('AB');
-  await expect(page.locator('[data-s="title"]')).toHaveText('Commencez par un REER');
+  await expect(page.locator('[data-s="title"]')).toHaveText('Ce plan commence par un REER');
   await expect(page.locator('[data-s="big"]')).toHaveText(FR_MONEY);
 });
 

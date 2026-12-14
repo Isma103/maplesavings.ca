@@ -107,11 +107,15 @@ test.describe('zero income and zero room', () => {
     await page.locator('#c-rrsp').fill('5000');
     await expect(page.locator('[data-out="ctaBtn"]')).toContainText('Open a TFSA');
     await expect(page.locator('[data-insights]')).not.toContainText('to count for 2026');
-    // The closing band is the same for every answer, so it leads with the visitor's own answer
-    await expect(page.locator('.cta-band')).toContainText('Open the account the calculator points you to.');
+    // The closing band is the same for every answer, so it states the RRSP deadline, says a TFSA has none, and tells
+    // no one which account to open (audit 2026-12-14)
+    await expect(page.locator('.cta-band')).toContainText('An RRSP contribution counts for 2026 when it reaches the account by March 1, 2027');
+    await expect(page.locator('.cta-band')).toContainText('A TFSA has no deadline.');
     await expect(page.locator('.cta-band')).not.toContainText('Open an RRSP now');
+    await expect(page.locator('.cta-band .copy')).not.toContainText(/Open the account|points you to/);
     await page.goto('/fr/calculateur-reer/');
-    await expect(page.locator('.cta-band')).toContainText('Ouvrez le compte vers lequel le calculateur vous oriente.');
+    await expect(page.locator('.cta-band')).toContainText('Un CELI n’a pas de date limite.');
+    await expect(page.locator('.cta-band .copy')).not.toContainText(/Ouvrez le compte|vous oriente/);
   });
 });
 

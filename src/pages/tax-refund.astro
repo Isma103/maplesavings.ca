@@ -110,7 +110,7 @@ const provRow = ts.provName(EXAMPLE.province, PROVINCE_NAMES[EXAMPLE.province]);
           <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden data-nosnippet>{t.out.yours}</span></span> <span data-example-says>{ts.example(ex)}</span></p>
           <p class="slip-label" data-o="label">{headline}</p>
           <p class="slip-big" data-o="amount" data-value={v.amount}>{F.money(v.amount)}</p>
-          <p class="slip-sub" data-o="sub">{v.kind === 'tax' ? ts.sub.tax : v.kind === 'owing' ? ts.sub.owing(x.dueDay) : ts.sub.refund}</p>
+          <p class="slip-sub" data-o="sub">{v.kind === 'tax' ? ts.sub.tax(EXAMPLE.province === 'QC') : v.kind === 'owing' ? ts.sub.owing(x.dueDay) : ts.sub.refund}</p>
           <dl class="sum">
             <div class="sum-row"><dt>{t.out.owed}</dt><dd data-o="owed">{F.money(v.owed)}</dd></div>
             <div class="sum-row" data-o-row="withheld" hidden={v.kind === 'tax'}><dt>{t.out.withheld}</dt><dd data-o="withheld">{`−${F.money(v.withheld)}`}</dd></div>
@@ -250,7 +250,7 @@ const provRow = ts.provName(EXAMPLE.province, PROVINCE_NAMES[EXAMPLE.province]);
     set('label', headline);
     tweenMoney(q('[data-o="amount"]'), known ? Math.abs(diff) : owed);
     peek(!known ? t.peek.tax(year) : owing ? t.peek.owing : t.peek.refund, fmt$(known ? Math.abs(diff) : owed));
-    set('sub', !known ? t.sub.tax : owing ? t.sub.owing(dueDay) : t.sub.refund);
+    set('sub', !known ? t.sub.tax(province === 'QC') : owing ? t.sub.owing(dueDay) : t.sub.refund);
     set('total', fmt$(r.tax.totalIncome)); set('net', fmt$(r.tax.netIncome));
     set('fed', fmt$(fed)); set('prov', fmt$(prov));
     set('provName', t.provName(province, PROVINCE_NAMES[province]));

@@ -133,7 +133,7 @@ test('the home plan in French: typing, French figures, sums that add up, the sam
   await say(page, '#s-amount', '6 500');
   await expect(page.locator('#s-amount')).toHaveValue(FR_DIGITS('6 500'));
   await page.waitForTimeout(700);
-  await expect(page.locator('[data-s="title"]')).toHaveText('Commencez par un CELIAPP');
+  await expect(page.locator('[data-s="title"]')).toHaveText('Ce plan commence par un CELIAPP');
   const big = (await page.locator('[data-s="big"]').textContent())!.trim();
   expect(big).toMatch(FR_MONEY);
   // The worked sum: put in, minus tax no longer paid, equals the cost (from the rounded lines shown)
@@ -303,7 +303,7 @@ test.describe('French wording that depends on the date', () => {
     await page.goto('/fr/calculateur-celiapp/');
     await expect(page.locator('.masthead .chip')).toHaveText(/Les dépôts faits maintenant comptent pour 2027/);
     await expect(page.locator('.masthead .chip')).not.toHaveClass(/chip-maple/);
-    await expect(page.locator('.cta-band h2')).toHaveText('Ouvrez votre CELIAPP et faites démarrer vos droits');
+    await expect(page.locator('.cta-band h2')).toHaveText('Les droits du CELIAPP commencent l’année où le compte est ouvert');
     await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('Un dépôt fait maintenant dans un CELIAPP compte pour 2027');
     // "The 2026 deadline was December 31, 2026" may be said; asking for a deposit by then may not
     await expect(page.locator('[data-cta]')).not.toContainText('au plus tard le 31 décembre 2026');
@@ -339,7 +339,7 @@ test.describe('French wording that depends on the date', () => {
     await page.clock.setFixedTime(new Date('2027-03-05T10:00:00'));
     await page.goto('/fr/calculateur-reer/');
     await expect(page.locator('.masthead .chip')).toHaveText(/Les dépôts faits maintenant comptent pour 2027/);
-    await expect(page.locator('.cta-band h2')).toHaveText('Ouvrez un REER au moment qui vous convient');
+    await expect(page.locator('.cta-band h2')).toHaveText('Un REER peut s’ouvrir à tout moment de l’année');
     await say(page, '#c-income', '120 000');
     await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('Un dépôt fait maintenant dans un REER compte pour 2027');
     await expect(page.locator('[data-cta]')).not.toContainText('1er mars 2027 pour économiser');

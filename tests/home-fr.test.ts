@@ -126,7 +126,7 @@ describe('home page in French: the example', () => {
     const e = planView(base, 'en');
     expect(v.code).toBe('FHSA');
     expect(v.name).toBe('CELIAPP');
-    expect(v.title).toBe('Commencez par un CELIAPP');
+    expect(v.title).toBe('Ce plan commence par un CELIAPP');
     expect(v.big).toBe(`${e.bigValue}${NB}$`);
     expect(v.bigNote).toBe(`Estimation aux taux d’imposition de 2026 pour 2${NB}400${NB}$ par année.`);
     expect(v.sum[0].value).toBe(`2${NB}400${NB}$`);

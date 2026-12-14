@@ -28,12 +28,12 @@ export const en = {
   overIn: (year: number) => `Over the limit in ${year}`,
   roomIn: (year: number) => `Room you can use in ${year}`,
   /** The next-step card's title, and its title for someone who may not be old enough to sign yet. */
-  nextTitle: 'Next: open a TFSA',
-  nextTitleYoung: 'Next: open a TFSA once you can sign a contract',
+  nextTitle: 'Opening a TFSA',
+  nextTitleYoung: 'A TFSA can be opened once you can sign a contract',
   nextNote: 'You need to be 18, or 19 in some provinces and territories.',
   /** The link under the answer to the next-step card. */
-  nextLink: 'Next: open a TFSA. It takes a few minutes online.',
-  nextLinkYoung: 'Next: open a TFSA once you can sign a contract (18 or 19, depending on your province).',
+  nextLink: 'How a TFSA is opened: often a few minutes online.',
+  nextLinkYoung: 'A TFSA can be opened once you can sign a contract (18 or 19, depending on your province).',
   warn: (amount: string) => `The ${amount} you took out this year isn’t room yet. Putting it back before January 1 uses up other room, and goes over if you have none.`,
   /** What a screen reader hears once the visitor stops typing: the answer's label and figure, and `more` (a sentence, or ''). */
   say: (label: string, value: string, more: string) => `${label}: ${value}.${more ? ` ${more}` : ''}`,

@@ -260,7 +260,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     :global(html:lang(fr)) .hero-tool :global(.pb) { padding: 1.5rem 1.75rem; }
     :global(html:lang(fr)) .hero-tool :global(.plan-acct) { flex-wrap: nowrap; align-items: flex-start; }
     :global(html:lang(fr)) .hero-tool :global(.plan-stamp) { flex-shrink: 0; }
-    :global(html:lang(fr)) .hero-tool :global(.pb-answer h2) { font-size: 1.9rem; }
+    :global(html:lang(fr)) .hero-tool :global(.pb-answer h2) { font-size: clamp(1.25rem, 6.2cqi, 1.625rem); }
     :global(html:lang(fr)) .hero-tool :global(.split-key) { column-gap: var(--s2); }
     /* The French headline a size down, so it sets in three lines instead of four with "en" hanging (post-deploy F2) */
     :global(html:lang(fr)) .hero-copy h1 { font-size: clamp(2.75rem, 1.4rem + 3.4vw, 4.25rem); max-width: 14ch; }

@@ -26,7 +26,8 @@ export const en = {
   tag: (name: string, full: string) => `${name} · ${full}`,
   /** The amount as the visitor gave it: "$200 a month" or "$2,400 a year". */
   each: (amount: string, monthly: boolean) => (monthly ? `${amount} a month` : `${amount} a year`),
-  startWith: (acct: Acct) => `Start with ${an(acct)} ${NAME[acct]}`,
+  /** What the plan does, not advice: "This plan starts with…" (audit 2026-12-14). */
+  startWith: (acct: Acct) => `This plan starts with ${an(acct)} ${NAME[acct]}`,
   /** The first row of the sum; `monthly` is the monthly amount, written, when the visitor gave one. */
   putIn: (monthly?: string) => (monthly ? `You put in (${monthly} a month)` : 'You put in'),
   /** Said after any suggestion to put more than a year's new room in a TFSA (leading space). */
@@ -113,8 +114,8 @@ export const en = {
     title: 'What about an RRSP?',
     text: (max: string) => `The Home Buyers’ Plan lets you take up to ${max} out of an RRSP for a first home and repay it over 15 years. It works with money already in your RRSP: what you put in has to stay there at least 90 days before you take it out under the plan, or it may not be deductible. An RRSP deposit saves the most at a higher income.`,
   },
-  compareTitle: 'Start with a TFSA, and keep your RRSP room for later',
-  under18Title: 'Start with a TFSA when you turn 18',
+  compareTitle: 'This plan starts with a TFSA and keeps your RRSP room for later',
+  under18Title: 'This plan starts with a TFSA when you turn 18',
   tfsaBig: {
     label: { under18: 'Your TFSA room starts in', held: 'Into your TFSA this year', monthly: 'Into your TFSA each year', plain: 'Into your TFSA' },
     note: {
@@ -286,13 +287,13 @@ export const en = {
   cta: {
     button: (acct: Acct) => `Open ${an(acct)} ${NAME[acct]} at Wealthsimple`,
     under18: { title: 'Nothing to open yet', lead: (since: number) => `You can open a TFSA once you’re 18 (19 in some provinces), and your room starts in ${since}. Until then a regular savings account can hold what you save.` },
-    open: { title: 'Open the account', lead: 'We suggest Wealthsimple because it’s easy to start online. For tax, any bank or app works the same.' },
+    open: { title: 'Open the account', lead: 'The button below goes to Wealthsimple. Any bank or investing app that offers these accounts follows the same tax rules.' },
   },
   /** What a screen reader hears once the plan has changed. */
   announce: {
-    tfsa: (title: string, why: string) => `Your plan: ${title}. ${why}`,
-    noTax: (title: string) => `Your plan: ${title}. You don’t pay income tax this year, so the deduction can wait for a later year.`,
-    saving: (a: { title: string; save: string; ifRoom: boolean }) => `Your plan: ${a.title}. Estimated income tax you would no longer pay: ${a.save}${a.ifRoom ? ', if you have the RRSP room' : ''}.`,
+    tfsa: (title: string, why: string) => `${title}. ${why}`,
+    noTax: (title: string) => `${title}. You don’t pay income tax this year, so the deduction can wait for a later year.`,
+    saving: (a: { title: string; save: string; ifRoom: boolean }) => `${a.title}. Estimated income tax you would no longer pay: ${a.save}${a.ifRoom ? ', if you have the RRSP room' : ''}.`,
   },
 
   /** Words the planner's browser script writes (src/scripts/planner.ts); Planner.astro prints the same ones at build time. */

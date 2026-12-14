@@ -74,6 +74,6 @@ export const fr: Copy = {
     out: (x) => `Le REER reporte l’impôt jusqu’au moment où vous retirez l’argent. Un retrait s’ajoute à votre revenu de l’année et il est imposé à votre taux de ce moment-là. Votre institution en retient une partie pour l’impôt au moment du retrait, et la différence se règle quand vous produisez votre déclaration : vous pourriez devoir plus ou récupérer une partie. Retirer de l’argent ne vous redonne pas les droits de cotisation. Le REER est le plus avantageux quand votre taux d’imposition est plus bas au moment du retrait, habituellement à la retraite, qu’au moment de la cotisation. Vous achetez une première habitation ? <a href="${x.L('/blog/rrsp-vs-fhsa/')}">REER ou CELIAPP</a> compare les deux comptes.`,
     ownH: 'Votre propre montant, palier par palier',
     own: (x) => `Le <a href="${x.L('/rrsp-calculator/')}">calculateur de REER</a> calcule l’économie pour votre revenu et votre province, palier par palier, et ce que la cotisation vous coûte vraiment.`,
-    examples: (x) => `Chiffres : moteur de calcul de MapleSavings, avec les taux ${x.Y} de l’ARC et de Revenu Québec (paliers fédéraux et provinciaux, crédits et primes), revenu d’emploi seulement, personne seule.`,
+    examples: (x) => `Chiffres : moteur de calcul de MapleSavings, avec les taux ${x.Y} de l’ARC et de Revenu Québec (paliers fédéraux et provinciaux, crédits et cotisations), revenu d’emploi seulement, personne seule.`,
   },
 };

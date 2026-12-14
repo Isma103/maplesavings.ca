@@ -17,7 +17,7 @@ test.describe('the planner', () => {
     await page.goto('/');
     await page.locator('#s-province').selectOption('ON');
     const v = planView(EXAMPLE);
-    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
+    await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with an FHSA');
     await expect(page.locator('[data-s="big"]')).toHaveText(fmt(v.plan.leadSave));
     await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'sun');
     // The worked sum on screen: put in, minus tax no longer paid, equals the cost
@@ -35,7 +35,7 @@ test.describe('the planner', () => {
     await page.locator('#s-cadence').selectOption('year');
     await say(page, '#s-amount', '5000');
     const v = planView({ goal: 'home', ownedRecently: false, income: 75000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000 });
-    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
+    await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with an FHSA');
     await expect(page.locator('[data-s="big"]')).toHaveText(fmt(v.plan.leadSave));
     await expect(example).toBeHidden();
     const cta = page.locator('[data-r-cta]');
@@ -52,7 +52,7 @@ test.describe('the planner', () => {
     await page.locator('#s-province').selectOption('ON');
     await page.locator('#s-cadence').selectOption('year');
     await say(page, '#s-amount', '6000');
-    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an RRSP');
+    await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with an RRSP');
     await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'pine');
     await expect(page.locator('[data-owned]')).toBeHidden();
     await expect(page.locator('[data-s="bigNote"]')).toContainText('RRSP room');
@@ -65,7 +65,7 @@ test.describe('the planner', () => {
   test('flexible saver: TFSA, zero tax on growth, and a room estimate from a birth year', async ({ page }) => {
     await page.goto('/');
     await page.locator('#s-goal').selectOption('flex');
-    await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA');
+    await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with a TFSA');
     await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'lake');
     // The headline is what goes in ($200 a month), and the note says there is no tax break today
     await expect(page.locator('[data-s="bigLabel"]')).toHaveText('Into your TFSA each year');
@@ -79,7 +79,7 @@ test.describe('the planner', () => {
   test('someone who has lived in a home they or a partner owned is not sent to an FHSA', async ({ page }) => {
     await page.goto('/');
     await page.locator('#s-owned').selectOption('yes');
-    await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA');
+    await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with a TFSA');
     await expect(page.locator('[data-s="why"]')).toContainText('isn’t open to you');
   });
 
@@ -89,7 +89,7 @@ test.describe('the planner', () => {
     await page.keyboard.type('48k');
     await page.keyboard.press('Enter');
     await expect(page.locator('#s-income')).toHaveValue('48,000');
-    await expect(page.locator('[data-s="announce"]')).toContainText('Your plan');
+    await expect(page.locator('[data-s="announce"]')).toContainText('This plan starts with');
     // An amount of zero is allowed and does not break the page
     await say(page, '#s-amount', '0');
     await expect(page.locator('[data-s="big"]')).toHaveText('$0');
@@ -99,7 +99,7 @@ test.describe('the planner', () => {
     await page.goto('/#g=retire&o=no&i=120000&p=AB&a=500&c=month');
     await expect(page.locator('#s-income')).toHaveValue('120,000');
     await expect(page.locator('#s-province')).toHaveValue('AB');
-    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an RRSP');
+    await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with an RRSP');
   });
 
   test('the TFSA plan’s growth figure is reproduced by the investment calculator it links to', async ({ page }) => {
@@ -173,7 +173,7 @@ test.describe('the planner', () => {
     await page.locator('#s-goal').selectOption('retire');
     await say(page, '#s-income', '120000');
     const rrspPlan = planView({ goal: 'retire', income: 120000, province: 'ON', amount: 10800, cadence: 'month', entered: 900 });
-    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an RRSP');
+    await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with an RRSP');
     await expect(page.locator('[data-s="big"]')).toHaveText(fmt(rrspPlan.plan.leadSave));
     const rrsp = fmt(rrspPlan.plan.leadSave);
     await page.locator('[data-r-detail]').click();
@@ -208,7 +208,7 @@ test.describe('the planner', () => {
     await page.locator('#s-province').selectOption('ON');
     await say(page, '#s-income', '60000');
     await say(page, '#s-amount', '1500');
-    await expect(page.locator('[data-s="title"]')).toHaveText('Start with an RRSP');
+    await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with an RRSP');
     await expect(page.locator('[data-s="growLead"]')).toContainText('$18,000 this year, if you have the room, and $10,800 a year after that: $223,200 from you over 20 years');
     await expect(page.locator('[data-s="growWhy"]')).toContainText('18% of what you earned the year before');
     await expect(page.locator('[data-s="gDeposits"]')).toHaveText('$223,200');
@@ -260,13 +260,13 @@ test('room fields: letters mean “not known”, and a typed zero can be correct
   await page.goto('/');
   await page.locator('#s-province').selectOption('ON');
   await say(page, '#r-fhsa', 'abc');
-  await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
+  await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with an FHSA');
   await expect(page.locator('#r-fhsa')).toHaveValue('');
   await say(page, '#r-fhsa', '0');
-  await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA');
+  await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with a TFSA');
   await expect(page.locator('#r-fhsa')).toBeVisible();
   await say(page, '#r-fhsa', '8000');
-  await expect(page.locator('[data-s="title"]')).toHaveText('Start with an FHSA');
+  await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with an FHSA');
 });
 
 test('an amount above the room is named for what goes in, and switching the unit keeps the amount', async ({ page }) => {
@@ -417,7 +417,7 @@ test('a saver who is not 18 yet is not told to open a TFSA or put money in now',
   await page.goto('/');
   await page.locator('#s-goal').selectOption('flex');
   await say(page, '#r-born', '2010');
-  await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA when you turn 18');
+  await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with a TFSA when you turn 18');
   await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$0');
   await expect(page.locator('[data-s="roomText"]')).toHaveText('Your TFSA room starts in 2028, the year you turn 18.');
   await expect(page.locator('[data-s="tfsaRoom"]')).toBeHidden(); // it would say the same thing a second time
@@ -451,7 +451,7 @@ test.describe('wording that depends on the date', () => {
     await page.goto('/fhsa-calculator/');
     await expect(page.locator('.masthead .chip')).toHaveText(/Contributions must be in by December 31, 2026/);
     await expect(page.locator('.masthead .chip')).toHaveClass(/chip-maple/);
-    await expect(page.locator('.cta-band h2')).toHaveText('Open your FHSA by December 31');
+    await expect(page.locator('.cta-band h2')).toHaveText('An FHSA opened by December 31 has room for 2026');
     await expect(page.locator('[data-out="ctaBody"]')).toContainText('29 days left to count for 2026');
     await expect(page.locator('[data-insights]')).not.toContainText('days left'); // said once, in the button's heading block
     // The page's own example is labelled as one, in the heading as on the answer
@@ -467,7 +467,7 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('[data-out="ctaSteps"]')).toContainText('Open an FHSA, or use the one you have');
     await expect(page.locator('[data-out="ctaSteps"]')).toContainText('Contribute $16,000 by December 31, 2026 if your FHSA has that much room (a new one has $8,000)');
     await page.goto('/rrsp-calculator/');
-    await expect(page.locator('.cta-band h2')).toHaveText('Contribute by March 1, 2027');
+    await expect(page.locator('.cta-band h2')).toHaveText('The RRSP deadline for 2026 is March 1, 2027');
     await expect(page.locator('[data-out="ctaTitle"]')).toHaveText(/^Example: \$[\d,]+ in an RRSP by March 1, 2027 cuts 2026 tax by about \$[\d,]+$/);
     await page.locator('#c-income').fill('70000');
     await expect(page.locator('[data-out="ctaTitle"]')).toContainText('Contribute by March 1, 2027 to save about');
@@ -488,7 +488,7 @@ test.describe('wording that depends on the date', () => {
     await page.goto('/fhsa-calculator/');
     await expect(page.locator('.masthead .chip')).toHaveText(/Deposits made now count for 2027/);
     await expect(page.locator('.masthead .chip')).not.toHaveClass(/chip-maple/);
-    await expect(page.locator('.cta-band h2')).toHaveText('Open your FHSA and start your room');
+    await expect(page.locator('.cta-band h2')).toHaveText('FHSA room starts the year the account is opened');
     await expect(page.locator('.cta-band')).toContainText('$8,000 of room for 2027');
     await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('An FHSA deposit made now counts for 2027');
     await expect(page.locator('[data-insights]')).not.toContainText('count for 2027'); // the heading already says it
@@ -511,7 +511,7 @@ test.describe('wording that depends on the date', () => {
     await page.clock.setFixedTime(new Date('2027-03-15T10:00:00'));
     await page.goto('/rrsp-calculator/');
     await expect(page.locator('.masthead .chip')).toHaveText(/Deposits made now count for 2027/);
-    await expect(page.locator('.cta-band h2')).toHaveText('Open an RRSP when you’re ready');
+    await expect(page.locator('.cta-band h2')).toHaveText('An RRSP can be opened at any time of year');
     await page.locator('#c-income').fill('120000');
     await page.locator('#c-income').blur();
     await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('An RRSP deposit made now counts for 2027');
@@ -561,7 +561,7 @@ test.describe('wording that depends on the date', () => {
     await page.clock.setFixedTime(new Date('2028-03-05T10:00:00'));
     await page.goto('/fhsa-calculator/');
     await expect(page.locator('.masthead .chip')).toBeHidden();
-    await expect(page.locator('.cta-band h2')).toHaveText('Open your FHSA and start your room');
+    await expect(page.locator('.cta-band h2')).toHaveText('FHSA room starts the year the account is opened');
     await expect(page.locator('.cta-band .copy')).toContainText('$8,000 of room for that year');
     await expect(page.locator('.cta-band .copy')).not.toContainText('2027');
     await expect(page.locator('[data-insights]')).not.toContainText('count for 2027');
@@ -569,7 +569,7 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('[data-out="ctaSteps"]')).toBeEmpty();
     await page.goto('/rrsp-calculator/');
     await expect(page.locator('.masthead .chip')).toBeHidden();
-    await expect(page.locator('.cta-band h2')).toHaveText('Open an RRSP when you’re ready');
+    await expect(page.locator('.cta-band h2')).toHaveText('An RRSP can be opened at any time of year');
     await expect(page.locator('.cta-band .copy')).not.toContainText('2027');
     await page.locator('#c-income').fill('120000');
     await page.locator('#c-income').blur();

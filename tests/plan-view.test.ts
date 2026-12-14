@@ -370,13 +370,13 @@ describe('plan view: wording fixed in the review of 2026-12-08', () => {
     expect(v.split?.backLabel).toBe(v.plan.leadSave.toLocaleString('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).replace('CA', '') + ' less tax');
     expect(planView(at, 'fr').split?.backLabel).toMatch(/ d’impôt en moins$/);
   });
-  it('opening an account is "usually" free, and the plan says why it suggests Wealthsimple', () => {
+  it('opening an account is "usually" free, and the plan says where its button goes without recommending it', () => {
     for (const goal of ['home', 'flex'] as Goal[]) {
       const v = view({ goal, ownedRecently: goal === 'home' ? false : undefined });
       expect(JSON.stringify(v.route)).not.toMatch(/Free at any bank|free at any bank/);
       expect(JSON.stringify(v.route)).toContain('Usually free to open');
     }
-    expect(view().cta.lead).toBe('We suggest Wealthsimple because it’s easy to start online. For tax, any bank or app works the same.');
+    expect(view().cta.lead).toBe('The button below goes to Wealthsimple. Any bank or investing app that offers these accounts follows the same tax rules.');
   });
 });
 

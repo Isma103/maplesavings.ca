@@ -22,11 +22,11 @@ export const fr: Copy = {
     after: (a) => `Les dépôts faits maintenant comptent pour ${a.next}`,
   },
   band: {
-    title: { before: (a) => `Ouvrez votre CELIAPP d’ici le ${a.dueDay}`, after: 'Ouvrez votre CELIAPP et faites démarrer vos droits' },
+    title: { before: (a) => `Un CELIAPP ouvert au plus tard le ${a.dueDay} a des droits pour ${a.y}`, after: 'Les droits du CELIAPP commencent l’année où le compte est ouvert' },
     body: {
-      before: (a) => `Vos droits de participation au CELIAPP commencent l’année où vous ouvrez le compte, même si vous n’y cotisez pas encore. En ouvrir un maintenant vous donne ${a.annual} de droits pour ${a.y} et lance le report des droits inutilisés.`,
-      next: (a) => `Vos droits de participation au CELIAPP commencent l’année où vous ouvrez le compte, même si vous n’y cotisez pas encore. En ouvrir un en ${a.next} vous donne ${a.annual} de droits pour ${a.next} et lance le report des droits inutilisés.`,
-      later: (a) => `Vos droits de participation au CELIAPP commencent l’année où vous ouvrez le compte, même si vous n’y cotisez pas encore. En ouvrir un vous donne ${a.annual} de droits pour cette année-là et lance le report des droits inutilisés.`,
+      before: (a) => `Le CELIAPP est réservé aux acheteurs d’une première habitation. Si vous y êtes admissible, vos droits de participation commencent l’année où le compte est ouvert, même s’il est vide : ${a.annual} de droits pour ${a.y}. Les droits inutilisés sont reportés à l’année suivante, jusqu’à ${a.carry}.`,
+      next: (a) => `Le CELIAPP est réservé aux acheteurs d’une première habitation. Si vous y êtes admissible, vos droits de participation commencent l’année où le compte est ouvert, même s’il est vide. Un compte ouvert en ${a.next} a ${a.annual} de droits pour ${a.next}. Les droits inutilisés sont reportés à l’année suivante, jusqu’à ${a.carry}.`,
+      later: (a) => `Le CELIAPP est réservé aux acheteurs d’une première habitation. Si vous y êtes admissible, vos droits de participation commencent l’année où le compte est ouvert, même s’il est vide : ${a.annual} de droits pour cette année-là. Les droits inutilisés sont reportés à l’année suivante, jusqu’à ${a.carry}.`,
     },
   },
   basicsTitle: 'Le CELIAPP en trois lignes',

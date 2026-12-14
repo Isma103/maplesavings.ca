@@ -109,7 +109,7 @@ export const frScript: ScriptCopy = {
   label: { tax: (year) => `Impôt pour ${year}`, owing: 'Solde à payer estimé', refund: 'Remboursement estimé' },
   peek: { tax: (year) => `Impôt pour ${year}`, owing: 'Solde à payer', refund: 'Remboursement estimé' },
   sub: {
-    tax: 'C’est l’impôt pour toute l’année. Ajoutez l’impôt déjà retenu sur votre paie (case 22 de votre feuillet T4) pour savoir si vous recevrez un remboursement.',
+    tax: (quebec) => `C’est l’impôt pour toute l’année. Ajoutez l’impôt déjà retenu sur votre paie (${quebec ? 'case 22 de votre feuillet T4 et case E de votre relevé 1' : 'case 22 de votre feuillet T4'}) pour savoir si vous recevrez un remboursement.`,
     owing: (day) => `Vous devez plus d’impôt que ce qui a été retenu pendant l’année. Le solde est à payer au plus tard le ${day}.`,
     refund: 'On a retenu plus d’impôt pendant l’année que ce que vous devez : la différence vous est remboursée.',
   },

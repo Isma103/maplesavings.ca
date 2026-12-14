@@ -50,11 +50,12 @@ export const en = {
     after: (a: A) => `Deposits made now count for ${a.next}`,
   },
   band: {
-    title: { before: (a: A) => `Open your FHSA by ${a.dueDay}`, after: 'Open your FHSA and start your room' },
+    // Information beside the referral button, not an instruction, and the first-time-buyer condition in the block itself (audit 2026-12-14)
+    title: { before: (a: A) => `An FHSA opened by ${a.dueDay} has room for ${a.y}`, after: 'FHSA room starts the year the account is opened' },
     body: {
-      before: (a: A) => `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one now gives you ${a.annual} of room for ${a.y} and starts the carry-forward.`,
-      next: (a: A) => `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one in ${a.next} gives you ${a.annual} of room for ${a.next} and starts the carry-forward.`,
-      later: (a: A) => `Your FHSA room starts the year you open the account, even if you don’t contribute yet. Opening one gives you ${a.annual} of room for that year and starts the carry-forward.`,
+      before: (a: A) => `An FHSA is for first-time home buyers. If you qualify, your room starts the year the account is opened, even with nothing in it: ${a.annual} of room for ${a.y}. Room you don’t use carries forward to the next year, up to ${a.carry}.`,
+      next: (a: A) => `An FHSA is for first-time home buyers. If you qualify, your room starts the year the account is opened, even with nothing in it. An account opened in ${a.next} has ${a.annual} of room for ${a.next}. Room you don’t use carries forward to the next year, up to ${a.carry}.`,
+      later: (a: A) => `An FHSA is for first-time home buyers. If you qualify, your room starts the year the account is opened, even with nothing in it: ${a.annual} of room for that year. Room you don’t use carries forward to the next year, up to ${a.carry}.`,
     },
   },
   basicsTitle: 'The FHSA in three lines',

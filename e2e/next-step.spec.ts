@@ -41,11 +41,11 @@ test('the TFSA next step appears only for an adult with room', async ({ page }) 
   await expect(step).toBeVisible();
   await expect(step.locator('a[href*="wealthsimple.com/invite"]')).toHaveAttribute('href', INVITE);
   await expect(page.locator('[data-o="next"] a')).toHaveAttribute('href', '#next-step');
-  await expect(step.locator('h2')).toHaveText('Next: open a TFSA');
+  await expect(step.locator('h2')).toHaveText('Opening a TFSA');
   await expect(step.locator('[data-next-note]')).toBeHidden();
   // Turning 18 this year can mean 17 today, and some provinces sign at 19: the step says so (tax review)
   await born.fill('2008');
-  await expect(step.locator('h2')).toHaveText('Next: open a TFSA once you can sign a contract');
+  await expect(step.locator('h2')).toHaveText('A TFSA can be opened once you can sign a contract');
   await expect(step.locator('[data-next-note]')).toHaveText('You need to be 18, or 19 in some provinces and territories.');
   await born.fill('2007');
   await expect(page.locator('[data-o="next"] a')).toContainText('once you can sign a contract');

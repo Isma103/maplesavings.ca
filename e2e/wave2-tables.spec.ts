@@ -131,7 +131,7 @@ test('every province page answers take-home pay on $60,000 and links to the take
 const words = (s: string) => norm(s).split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w));
 for (const [path, needs, later, chipLater] of [
   ['/blog/tax-filing-deadline/', ['April 30, 2027', 'June 15, 2027', 'March 1, 2027', 'December 31, 2026', 'TP-1', 'September 15', 'weekend', 'NETFILE', 'not announced as of December 9, 2026'], 'was due Friday, April 30, 2027', 'Self-employed: due June 15'],
-  ['/fr/guides/date-limite-impot/', ['30 avril 2027', '15 juin 2027', '1er mars 2027', '31 décembre 2026', 'TP-1', '15 septembre', 'fin de semaine', 'IMPÔTNET', 'pas encore annoncée le 9 décembre 2026'], 'était due le vendredi 30 avril 2027', 'Travailleurs autonomes : le 15 juin'],
+  ['/fr/guides/date-limite-impot/', ['30 avril 2027', '15 juin 2027', '1er mars 2027', '31 décembre 2026', 'TP-1', '15 septembre', 'fin de semaine', 'IMPÔTNET', 'pas encore annoncée le 9 décembre 2026'], 'était le vendredi 30 avril 2027', 'Travailleurs autonomes : le 15 juin'],
 ] as const) {
   test(`${path}: the short answer names every date in its first 100 words, and the dates table fits a phone @webkit`, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-09T10:00:00'));

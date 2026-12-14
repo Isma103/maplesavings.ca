@@ -119,10 +119,10 @@ describe('the home plan counts room for the calendar year the visitor is in', ()
   it('someone born in 2009 has no room in December 2026 and $7,500 from January 1, 2027', () => {
     const dec = planView({ ...flex, birthYear: 2009, now: new Date('2026-12-20T10:00:00') });
     expect(dec.plan.leadAmt).toBe(0);
-    expect(dec.title).toBe('Start with a TFSA when you turn 18');
+    expect(dec.title).toBe('This plan starts with a TFSA when you turn 18');
     const jan = planView({ ...flex, birthYear: 2009, now: new Date('2027-01-05T10:00:00') });
     expect(jan.plan.leadAmt).toBe(7500);
-    expect(jan.title).toBe('Start with a TFSA');
+    expect(jan.title).toBe('This plan starts with a TFSA');
     expect(all(jan)).toContain('you have about $7,500 of room for 2027');
   });
   it('room since 18 for someone born in 1990: $109,000 for 2026, $116,500 for 2027', () => {

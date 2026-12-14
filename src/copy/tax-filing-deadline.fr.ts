@@ -15,17 +15,17 @@ export const fr: Copy = {
   eyebrow: 'Date limite d’impôt',
   callout: (x) => ({ title: 'Remboursement ou solde à payer ?', body: `Entrez votre revenu et l’impôt retenu sur votre paie pour estimer le résultat de votre déclaration de ${x.Y} avant de la produire.`, label: 'Ouvrir le calculateur de retour d’impôt' }),
   chip: {
-    due: (x) => `Déclarations de ${x.Y} dues le ${x.filingDay}`,
+    due: (x) => `Déclarations de ${x.Y} : date limite le ${x.filingDay}`,
     selfEmployed: (x) => `Travailleurs autonomes : le ${x.selfEmployedDay}`,
   },
   shortAnswer: {
     label: 'En bref.',
     text: (x, p: Past) => [
       p.filing
-        ? `Votre déclaration de ${x.Y} était due le ${x.filingWeekday} ${x.filing}, tout comme le solde dû.`
-        : `Votre déclaration de ${x.Y} est due le ${x.filingWeekday} ${x.filing}, tout comme le solde dû.`,
+        ? `La date limite de votre déclaration de ${x.Y} était le ${x.filingWeekday} ${x.filing}, comme pour le solde dû.`
+        : `Votre déclaration de ${x.Y} : d’ici le ${x.filingWeekday} ${x.filing}, comme le solde dû.`,
       p.selfEmployed
-        ? `Travailleur autonome (vous ou votre conjoint) : elle était due le ${x.selfEmployedWeekday} ${x.selfEmployed}.`
+        ? `Travailleur autonome (vous ou votre conjoint) : la date limite était le ${x.selfEmployedWeekday} ${x.selfEmployed}.`
         : `Travailleur autonome (vous ou votre conjoint) : le ${x.selfEmployedWeekday} ${x.selfEmployed}, mais le solde ${p.filing ? 'était' : 'reste'} dû le ${x.filingDay}.`,
       'La TP-1 du Québec : mêmes dates.',
       p.rrsp
@@ -37,17 +37,17 @@ export const fr: Copy = {
       p.instalments.length ? `Acomptes provisionnels, s’il y a lieu : ${liste(p.instalments)} ${x.next}.` : '',
       'Date qui tombe une fin de semaine : le jour ouvrable suivant.',
     ].filter(Boolean).join(' '),
-    later: (x) => `Une déclaration de revenus est due le ${x.filingDay} de l’année suivante, tout comme le solde dû ; le ${x.selfEmployedDay} si vous ou votre conjoint avez exploité une entreprise, le solde restant dû le ${x.filingDay}. La TP-1 du Québec suit les mêmes dates. Une date limite qui tombe une fin de semaine est reportée au jour ouvrable suivant.`,
+    later: (x) => `Une déclaration de revenus doit être produite au plus tard le ${x.filingDay} de l’année suivante, et le solde dû payé à la même date ; le ${x.selfEmployedDay} si vous ou votre conjoint avez exploité une entreprise, le solde restant dû le ${x.filingDay}. La TP-1 du Québec suit les mêmes dates. Une date limite qui tombe une fin de semaine est reportée au jour ouvrable suivant.`,
     netfile: (x) => x.netfile.opens
       ? `IMPÔTNET accepte les déclarations de ${x.Y} à partir du ${x.netfile.opens} (<a href="${x.netfile.href}">la page IMPÔTNET de l’ARC</a>).`
       : `Ouverture d’IMPÔTNET pour ${x.Y} : pas encore annoncée le ${x.netfile.checked} (<a href="${x.netfile.href}">page de l’ARC</a>).`,
   },
   body: {
     datesH: (x) => `Toutes les dates de votre déclaration de ${x.Y}`,
-    datesIntro: (x) => `Les dates limites de votre déclaration de ${x.Y} et des cotisations qui y comptent, et les acomptes provisionnels dus en ${x.next}. La TP-1 de Revenu Québec est due les mêmes jours que la déclaration fédérale.`,
+    datesIntro: (x) => `Les dates limites de votre déclaration de ${x.Y} et des cotisations qui y comptent, et les acomptes provisionnels dus en ${x.next}. La TP-1 de Revenu Québec doit être produite aux mêmes dates que la déclaration fédérale.`,
     caption: (x) => `Dates limites fiscales de l’année d’imposition ${x.Y}`,
     dateCol: 'Date',
-    whatCol: 'Ce qui est dû',
+    whatCol: 'Échéance',
     what: (x) => ({
       lastInstalment: `Dernier acompte provisionnel de ${x.Y}, si l’ARC vous a demandé d’en verser.`,
       fhsa: `Dernier jour pour les cotisations au CELIAPP qui comptent pour ${x.Y}.`,
@@ -62,7 +62,7 @@ export const fr: Copy = {
     links: { fhsa: 'La date limite du CELIAPP', rrsp: 'La date limite du REER', filing: 'Estimez votre retour d’impôt ou votre solde' },
 
     businessH: (x) => `Travailleurs autonomes : le ${x.selfEmployedDay} pour produire, le ${x.filingDay} pour payer`,
-    business: (x) => `Si vous, ou votre époux ou conjoint de fait, avez exploité une entreprise en ${x.Y}, votre déclaration de ${x.Y} est due le ${x.selfEmployed} plutôt que le ${x.filing}. Il doit s’agir d’une entreprise que vous avez exploitée vous-même, seul ou comme associé d’une société de personnes : l’entreprise d’une société par actions ne compte pas, même si vous en êtes propriétaire, et votre déclaration reste due le ${x.filing}, à moins que vous ou votre conjoint ayez aussi exploité une entreprise à titre personnel. La seule exception prévue à l’article 150 de la Loi de l’impôt sur le revenu vise une entreprise dont les dépenses sont principalement des investissements dans des abris fiscaux : elle garde le ${x.filingDay}. Tout solde dû reste exigible le ${x.filing}, et l’ARC calcule des intérêts sur le montant impayé à partir du ${x.interestFrom}.`,
+    business: (x) => `Si vous, ou votre époux ou conjoint de fait, avez exploité une entreprise en ${x.Y}, votre déclaration de ${x.Y} doit être produite au plus tard le ${x.selfEmployed} plutôt que le ${x.filing}. Il doit s’agir d’une entreprise que vous avez exploitée vous-même, seul ou comme associé d’une société de personnes : l’entreprise d’une société par actions ne compte pas, même si vous en êtes propriétaire, et la date limite de votre déclaration reste le ${x.filing}, à moins que vous ou votre conjoint ayez aussi exploité une entreprise à titre personnel. La seule exception prévue à l’article 150 de la Loi de l’impôt sur le revenu vise une entreprise dont les dépenses sont principalement des investissements dans des abris fiscaux : elle garde le ${x.filingDay}. Tout solde dû reste exigible le ${x.filing}, et l’ARC calcule des intérêts sur le montant impayé à partir du ${x.interestFrom}.`,
     businessTool: (x) => `<a href="${x.L('/tax-refund/')}">Le calculateur de retour d’impôt</a> compte les cotisations au RRQ ou au RPC dues sur un revenu de travail autonome : vous voyez ainsi à peu près ce que vous devrez payer avant le ${x.filingDay}.`,
 
     quebecH: 'Au Québec : deux déclarations, les mêmes dates',
@@ -90,14 +90,14 @@ export const fr: Copy = {
     more: (x) => `Voir aussi : <a href="${x.L('/blog/rrsp-deadline/')}">la date limite du REER, expliquée</a>, <a href="${x.L('/blog/fhsa-deadline/')}">la date limite du CELIAPP</a>, <a href="${x.L('/rrsp-calculator/')}">le calculateur de REER</a> et <a href="${x.L('/fhsa-calculator/')}">le calculateur de CELIAPP</a> (ce qu’une cotisation fait économiser), et <a href="${x.L('/take-home-pay/')}">le calculateur de salaire net</a> (ce qui est retenu sur chaque paie).`,
   },
   faq: (x) => [
-    { q: `Quelle est la date limite pour faire ses impôts en ${x.next} ?`, a: `<p>Le ${x.filingWeekday} ${x.filing}, pour votre déclaration de ${x.Y} et tout solde dû. Si vous ou votre conjoint avez exploité une entreprise en ${x.Y}, la déclaration est due le ${x.selfEmployedWeekday} ${x.selfEmployed}, mais le solde dû reste exigible le ${x.filing}. La TP-1 du Québec suit les mêmes dates.</p>` },
+    { q: `Quelle est la date limite pour faire ses impôts en ${x.next} ?`, a: `<p>Le ${x.filingWeekday} ${x.filing}, pour votre déclaration de ${x.Y} et tout solde dû. Si vous ou votre conjoint avez exploité une entreprise en ${x.Y}, la déclaration doit être produite au plus tard le ${x.selfEmployedWeekday} ${x.selfEmployed}, mais le solde dû reste exigible le ${x.filing}. La TP-1 du Québec suit les mêmes dates.</p>` },
     { q: `Les travailleurs autonomes ont-ils jusqu’au ${x.selfEmployedDay} pour payer ?`, a: `<p>Non. Le ${x.selfEmployedDay} est seulement la date limite de production. Tout solde dû sur une déclaration de ${x.Y} doit être payé au plus tard le ${x.filing}, et l’ARC calcule des intérêts sur le montant impayé à partir du ${x.interestFrom}.</p>` },
     { q: 'Que se passe-t-il si je produis ma déclaration en retard ?', a: `<p>Si vous avez un solde à payer, l’ARC ajoute ${x.rate} du solde dû plus ${x.perMonth} par mois complet de retard, jusqu’à ${x.months} mois, et calcule des intérêts sur le solde. Avec un solde de ${x.ex.balance} et une déclaration produite avec ${x.ex.months} mois complets de retard, la pénalité est de ${x.ex.penalty}, plus les intérêts. Si vous avez droit à un remboursement, il n’y a pas de pénalité, mais vous ne recevez votre remboursement qu’après avoir produit votre déclaration.</p>` },
     { q: `Quand pourrai-je produire ma déclaration de ${x.Y} en ligne ?`, a: x.netfile.opens
       ? `<p>À partir du ${x.netfile.opens}, quand IMPÔTNET ouvre pour les déclarations de ${x.Y}. <a href="${x.netfile.href}">La page IMPÔTNET de l’ARC</a> donne les détails.</p>`
       : `<p>Quand IMPÔTNET ouvrira pour les déclarations de ${x.Y}. Quand nous avons vérifié le ${x.netfile.checked}, l’ARC n’avait pas annoncé la date ; pour les déclarations de ${x.prev}, le service avait ouvert le ${x.netfile.opened}. <a href="${x.netfile.href}">La page IMPÔTNET de l’ARC</a> donnera la date une fois annoncée.</p>` },
-    { q: 'La date limite d’impôt est-elle différente au Québec ?', a: `<p>Non. Votre TP-1 pour Revenu Québec est due le ${x.filing} aussi, ou le ${x.selfEmployed} si vous ou votre conjoint avez exploité une entreprise, et tout solde dû doit être payé au plus tard le ${x.filingDay}. Vous la produisez en plus de votre déclaration fédérale.</p>` },
+    { q: 'La date limite d’impôt est-elle différente au Québec ?', a: `<p>Non. Votre TP-1 pour Revenu Québec doit aussi être produite au plus tard le ${x.filing}, ou le ${x.selfEmployed} si vous ou votre conjoint avez exploité une entreprise, et tout solde dû doit être payé au plus tard le ${x.filingDay}. Vous la produisez en plus de votre déclaration fédérale.</p>` },
     { q: 'Qui doit payer de l’impôt par acomptes provisionnels ?', a: `<p>Vous devez en verser pour ${x.next} si votre impôt net à payer dépasse ${x.threshold} (${x.quebecThreshold} si vous habitez au Québec) pour ${x.next}, et le dépassait aussi pour ${x.Y} ou ${x.prev}. Les dates limites de ${x.next} sont les ${liste(x.instalments)}.</p>` },
-    { q: 'La date limite REER est-elle la même que la date limite d’impôt ?', a: `<p>Non. Les cotisations REER qui comptent pour ${x.Y} doivent être versées au plus tard le ${x.rrsp}, avant que votre déclaration soit due le ${x.filing}. <a href="${x.L('/blog/rrsp-deadline/')}">La date limite du REER, expliquée</a>.</p>` },
+    { q: 'La date limite REER est-elle la même que la date limite d’impôt ?', a: `<p>Non. Les cotisations REER qui comptent pour ${x.Y} doivent être versées au plus tard le ${x.rrsp}, avant la date limite de votre déclaration, le ${x.filing}. <a href="${x.L('/blog/rrsp-deadline/')}">La date limite du REER, expliquée</a>.</p>` },
   ],
 };

@@ -153,7 +153,7 @@ describe('the guide, in both languages', () => {
     expect(pick(en.netfileUntil, at('2027-12-31'))).toBeDefined();
     expect(pick(en.netfileUntil, at('2028-01-01'))).toBeUndefined();
     // The French versions change on the same days
-    expect(sp(pick(fr.shortAnswer, at('2027-05-01'))!.text)).toContain('était due le vendredi 30 avril 2027');
+    expect(sp(pick(fr.shortAnswer, at('2027-05-01'))!.text)).toContain('était le vendredi 30 avril 2027');
     expect(sp(pick(fr.shortAnswer, at('2028-01-01'))!.text)).not.toMatch(/20\d\d/);
     // The chip: maple only in April, gone after June 15
     expect(pick(en.chip, at('2027-03-31'))).toMatchObject({ text: '2026 returns due April 30' });
@@ -247,7 +247,7 @@ describe('wiring: routes, dates, links in, sources', () => {
   it('the pair is a guide route, dated, and in the guides index and the footer in both languages', () => {
     expect(GUIDE_SLUGS['tax-filing-deadline']).toBe('date-limite-impot');
     expect(ROUTES['/blog/tax-filing-deadline/']).toBe('/fr/guides/date-limite-impot/');
-    expect(UPDATED['/blog/tax-filing-deadline/']).toBe('2026-12-09');
+    expect(UPDATED['/blog/tax-filing-deadline/']).toBe('2026-12-14');
     const args = { year: 2026, rrspDue: 'March 1', fhsaDue: 'December 31' };
     expect(guidesEn.index.guides(args).map((g) => g.href)).toContain('/blog/tax-filing-deadline/');
     expect(guidesFr.index.guides(args).map((g) => g.href)).toContain('/blog/tax-filing-deadline/');

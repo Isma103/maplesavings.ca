@@ -116,7 +116,7 @@ describe('the "$60,000 after tax" questions on the take-home page', () => {
 });
 
 describe('the take-home question on every province page', () => {
-  it('states take-home pay on the calculator’s salary, from lines that add up, and links to the take-home page', () => {
+  it('states take-home pay on the calculator’s salary and links to the take-home page, without a second income tax figure', () => {
     for (const lang of ['en', 'fr'] as const) for (const code of PROVINCES) {
       const v = provinceView(lang, code);
       const f = v.faq.find((q) => q.a.includes(`href="${link(lang, '/take-home-pay/')}"`));
@@ -126,10 +126,12 @@ describe('the take-home question on every province page', () => {
       const a = text(f!.a);
       expect(a).toContain(sp(n.money(h.net)));
       expect(a).toContain(sp(n.money(h.biweekly)));
-      expect(a).toContain(sp(n.money(h.tax)));
-      expect(a).toContain(sp(n.money(h.payroll)));
+      // The page's calculator states the year's income tax, rounded once (Ontario: $8,321). The take-home figure comes
+      // from lines each rounded once ($8,320 there), so the answer names no tax or payroll amount: the page shows one
+      // income tax figure, the calculator's (audit 2026-12-14). The lines themselves are on the take-home page.
       expect(h.salary - h.tax - h.payroll).toBe(h.net);
-      expect(amount(n.money(h.tax)) + amount(n.money(h.payroll)) + amount(n.money(h.net))).toBe(CALC_INCOME);
+      const figures = (lang === 'fr' ? a.match(/\d[\d ]*\d \$/g) : a.match(/\$\d[\d,]*/g)) ?? [];
+      expect(figures.map(amount).sort(), `${lang} ${code}: ${a}`).toEqual([h.salary, h.net, Math.round(h.biweekly)].sort());
     }
     expect(text(provinceView('en', 'ON').faq.at(-1)!.q)).toBe('How much is $60,000 a year after tax in Ontario?');
     expect(sp(text(provinceView('fr', 'QC').faq.at(-1)!.q))).toBe('Quel est le salaire net pour 60 000 $ par année au Québec ?');

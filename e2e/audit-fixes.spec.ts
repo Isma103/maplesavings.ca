@@ -80,7 +80,7 @@ test.describe('the home plan counts room for the calendar year', () => {
     // Born in 2009: 18 in 2027, so the room has started
     await page.locator('#r-born').fill('2009');
     await page.locator('#r-born').blur();
-    await expect(page.locator('[data-s="title"]')).toHaveText('Start with a TFSA');
+    await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with a TFSA');
     await expect(page.locator('[data-s="tfsaRoom"]')).toContainText('about $7,500 of room for 2027');
     // An FHSA opened in 2027 looks back to January 1, 2023, and its room is 2027's
     await page.locator('#s-goal').selectOption('home');

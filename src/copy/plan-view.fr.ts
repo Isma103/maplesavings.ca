@@ -33,7 +33,8 @@ export const fr: PlanCopy = {
   // Le nom court seulement : la carte tient ainsi dans le premier écran d’un téléphone ; les noms complets sont dans la section des comptes.
   tag: (name) => name,
   each: (amount, monthly) => (monthly ? `${amount} par mois` : `${amount} par année`),
-  startWith: (acct) => `Commencez par un ${NAME[acct]}`,
+  // Ce que fait le plan, et non un conseil : « Ce plan commence par… » (audit du 2026-12-14)
+  startWith: (acct) => `Ce plan commence par un ${NAME[acct]}`,
   putIn: (monthly) => (monthly ? `Vous versez (${monthly} par mois)` : 'Vous versez'),
   tfsaRoomToo: (newRoom, year) => ` Un CELI n’accepte que ce que vos droits de cotisation permettent : ${newRoom} de nouveaux droits pour ${year}, plus les droits que vous n’avez pas utilisés.`,
 
@@ -111,10 +112,10 @@ export const fr: PlanCopy = {
   },
   hbp: {
     title: 'Et le REER ?',
-    text: (max) => `Le Régime d’accession à la propriété (RAP) vous permet de retirer jusqu’à ${max} d’un REER pour une première habitation et de les rembourser sur 15 ans. Il fonctionne avec l’argent déjà dans votre REER : ce que vous y versez doit y rester au moins 90 jours avant d’être retiré dans le cadre du RAP, sinon il pourrait ne pas être déductible. Une cotisation REER rapporte le plus quand le revenu est plus élevé.`,
+    text: (max) => `Le Régime d’accession à la propriété (RAP) vous permet de retirer jusqu’à ${max} d’un REER pour une première habitation et de les rembourser sur 15 ans. Il fonctionne avec l’argent déjà dans votre REER : ce que vous y versez doit y rester au moins 90 jours avant d’être retiré dans le cadre du RAP, sinon il pourrait ne pas être déductible. Une cotisation REER fait économiser le plus d’impôt quand le revenu est plus élevé.`,
   },
-  compareTitle: 'Commencez par un CELI, et gardez vos droits REER pour plus tard',
-  under18Title: 'Commencez par un CELI à vos 18 ans',
+  compareTitle: 'Ce plan commence par un CELI et garde vos droits REER pour plus tard',
+  under18Title: 'Ce plan commence par un CELI à vos 18 ans',
   tfsaBig: {
     label: { under18: 'Vos droits CELI commencent en', held: 'Versé dans votre CELI cette année', monthly: 'Versé dans votre CELI chaque année', plain: 'Versé dans votre CELI' },
     note: {
@@ -262,12 +263,12 @@ export const fr: PlanCopy = {
   cta: {
     button: (acct) => `Ouvrir un ${NAME[acct]} chez Wealthsimple`,
     under18: { title: 'Rien à ouvrir pour l’instant', lead: (since) => `Vous pouvez ouvrir un CELI dès 18 ans (19 ans dans certaines provinces), et vos droits commencent en ${since}. D’ici là, un compte d’épargne ordinaire peut garder ce que vous épargnez.` },
-    open: { title: 'Ouvrir le compte', lead: 'Nous suggérons Wealthsimple parce qu’on peut y commencer facilement en ligne. Pour l’impôt, n’importe quelle banque ou application fonctionne de la même façon.' },
+    open: { title: 'Ouvrir le compte', lead: 'Le bouton ci-dessous mène à Wealthsimple. Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.' },
   },
   announce: {
-    tfsa: (title, why) => `Votre plan : ${title}. ${why}`,
-    noTax: (title) => `Votre plan : ${title}. Vous ne payez pas d’impôt sur le revenu cette année : la déduction peut donc attendre une année future.`,
-    saving: (a) => `Votre plan : ${a.title}. Impôt sur le revenu que vous ne paieriez plus, selon notre estimation : ${a.save}${a.ifRoom ? ', si vous avez les droits de cotisation REER' : ''}.`,
+    tfsa: (title, why) => `${title}. ${why}`,
+    noTax: (title) => `${title}. Vous ne payez pas d’impôt sur le revenu cette année : la déduction peut donc attendre une année future.`,
+    saving: (a) => `${a.title}. Impôt sur le revenu que vous ne paieriez plus, selon notre estimation : ${a.save}${a.ifRoom ? ', si vous avez les droits de cotisation REER' : ''}.`,
   },
 
   script: {

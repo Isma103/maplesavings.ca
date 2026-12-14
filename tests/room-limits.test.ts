@@ -249,7 +249,7 @@ describe('TFSA: this year’s new room for certain, earlier room once the birth 
     const now18 = tfsa({ perYear: 18000, cadence: 'year', birthYear: 2008, horizon: 5 });
     expect(now18.growth.projection.byYear).toEqual([7000, 7500, 7500, 7500, 7500]);
     const soon = tfsa({ perYear: 2400, cadence: 'month', birthYear: 2010, horizon: 5 });
-    expect(soon.title).toBe('Start with a TFSA when you turn 18');
+    expect(soon.title).toBe('This plan starts with a TFSA when you turn 18');
     expect(soon.sum[0].value).toBe('$0');
     expect(soon.extras[0].title).toBe('Not 18 yet');
     expect(soon.growth.projection.byYear).toEqual([0, 0, 2400, 2400, 2400]);

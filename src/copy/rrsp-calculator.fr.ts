@@ -21,9 +21,9 @@ export const fr: Copy = {
     after: (a) => `Les dépôts faits maintenant comptent pour ${a.next}`,
   },
   band: {
-    title: { before: (a) => `Cotisez au plus tard le ${a.due}`, after: 'Ouvrez un REER au moment qui vous convient' },
+    title: { before: (a) => `La date limite du REER pour ${a.y} est le ${a.due}`, after: 'Un REER peut s’ouvrir à tout moment de l’année' },
     body: {
-      before: (a) => `Ouvrez le compte vers lequel le calculateur vous oriente. Pour un REER, commencez dès maintenant pour que votre virement ait le temps d’arriver avant le ${a.due} ; un CELI n’a pas de date limite. Vous pouvez garder l’argent en espèces ou l’investir dans l’un comme dans l’autre, et la déduction REER compte dans les deux cas.`,
+      before: (a) => `Une cotisation REER compte pour ${a.y} si elle arrive dans le compte au plus tard le ${a.due} : un virement a besoin de temps pour arriver. Un CELI n’a pas de date limite. Dans l’un comme dans l’autre, l’argent peut rester en espèces ou être investi, et la déduction REER compte dans les deux cas.`,
       next: (a) => `Ce que vous versez maintenant se déduit dans votre déclaration de ${a.next}, ou d’une année suivante si vous le choisissez. Vous pouvez y garder l’argent en espèces ou l’investir, et la déduction compte dans les deux cas.`,
       later: 'Dans un REER, vous pouvez garder l’argent en espèces ou l’investir, et la déduction compte dans les deux cas.',
     },

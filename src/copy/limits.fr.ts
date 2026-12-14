@@ -8,7 +8,7 @@ export const fr: Copy = {
   description: (x) => `Maximum REER : ${x.rrsp} pour ${x.Y}, ${x.rrspNext} pour ${x.N}. CELI : ${x.tfsa} pour ${x.Y}, ${x.tfsaNext} pour ${x.N}. Et les plafonds du CELIAPP et les dates limites de ${x.Y}.`,
   h1: (x) => `Plafonds du REER, du CELI et du CELIAPP pour ${x.Y} et ${x.N}`,
   eyebrow: 'Plafonds et dates limites',
-  callout: { title: 'Quel compte en premier ?', body: 'Les plafonds vous disent le maximum que vous pouvez verser. Le plan de la page d’accueil vous dit où votre argent rapporte le plus, à partir d’une phrase sur vous.', label: 'Faire mon plan' },
+  callout: { title: 'Quel compte en premier ?', body: 'Les plafonds vous disent le maximum que vous pouvez verser. Le plan de la page d’accueil estime quel compte passe en premier et ce qu’il retranche de votre impôt, à partir d’une phrase sur vous.', label: 'Faire mon plan' },
   rrspNow: {
     before: (x) => `Les cotisations faites du ${x.jan1Y} au ${x.rrspDue} que vous n’avez pas déjà déduites dans votre déclaration de ${x.prev} peuvent être déduites dans votre déclaration de ${x.Y}, jusqu’à votre maximum déductible. Un virement bancaire prend quelques jours ouvrables : n’attendez pas le dernier jour.`,
     after: (x) => `La date limite pour l’année d’imposition ${x.Y} est passée. Les cotisations faites maintenant se déduisent dans une déclaration ultérieure, et les droits que vous n’avez pas utilisés sont reportés sans limite de temps.`,
