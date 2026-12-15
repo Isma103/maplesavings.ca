@@ -84,7 +84,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
       }
       for (const fhsaOn of [true, false]) expect(s.savingsLine.none(fhsaOn)).toBe(`Add an amount for your ${fhsaOn ? 'FHSA or RRSP' : 'RRSP'} to see what it takes off your tax.`);
       for (const ifRoom of [true, false]) {
-        expect(s.savingsLine.back(a % 100, ifRoom, $(b))).toBe(`About <b>${a % 100}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your latest Notice of Assessment, which the CRA sends after you file)' : ''}. You still put in the full ${$(b)}. It is an estimated tax saving, not a refund amount. When you file, it shows up as a bigger refund or a smaller bill.`);
+        expect(s.savingsLine.back(a % 100, ifRoom, $(b))).toBe(`About <b>${a % 100}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your latest Notice of Assessment, which the CRA sends after you file)' : ''}. You still put in the full ${$(b)}. When you file, the saving usually means a bigger refund or a smaller bill. It is an estimated tax saving, not a refund amount.`);
       }
       expect(s.youLabel($(a))).toBe(`${$(a)} from you`);
       // An estimated saving, never a refund (audit CRO-05)
@@ -138,8 +138,8 @@ describe('English: every sentence of the script, as the old template wrote it', 
     expect(i.firstHome.body($(FHSA_LIMITS.annual), $(FHSA_LIMITS.lifetime))).toBe('If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: $8,000 a year, $40,000 in total.');
     expect(`<button type="button" class="cta-try" data-turn-fhsa>${i.firstHome.act} <span aria-hidden="true">→</span></button>`).toBe('<button type="button" class="cta-try" data-turn-fhsa>See what an FHSA would save you <span aria-hidden="true">→</span></button>');
     expect(i.later.title).toBe('You could get more by claiming later');
-    expect(i.later.fhsa(25)).toBe('At your rate each dollar saves less than 25¢. With an FHSA you can put the money in now and claim the deduction in a later year, when your income is higher.');
-    expect(i.later.rrsp(25)).toBe('At your rate each dollar saves less than 25¢. A contribution made now can be claimed in a year your income is higher. A TFSA is another option this year.');
+    expect(i.later.fhsa(25)).toBe('With these figures, your next dollar of income would be taxed at less than 25%. A deduction saves more when that rate is higher. An FHSA lets you put the money in now and claim the deduction in a later year, when your income is higher.');
+    expect(i.later.rrsp(25)).toBe('With these figures, your next dollar of income would be taxed at less than 25%. A deduction saves more when that rate is higher. A contribution made now can be claimed in a year your income is higher. A TFSA is another option this year.');
     for (const year of [2025, 2026] as const) {
       const limit = PARAMS[year].limits.rrspDollar;
       expect(i.limit.body(E.pct(0.18), $(limit), year)).toBe(`New room is 18% of last year’s earned income (mostly pay from work), up to ${$(limit)} for ${year}, plus unused room. Your exact limit is on your Notice of Assessment (the summary the CRA sends after you file) or in <a href="https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html">CRA My Account</a>. Add it to the calculator to see what you can deduct this year.`);
@@ -182,7 +182,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
     expect(c.fhsaThis.noTaxBody(x, $(8000))).toBe(`At this income a deposit saves no tax for 2026. Opening your first FHSA by ${D.fhsa} still gives you $8,000 of room for 2026, and a deduction you don’t claim now can be claimed in a later year, when it saves more.`);
     expect(c.fhsaNext.bodyNoTax(x)).toBe(`The 2026 deadline was ${D.fhsa}. Opening the account still starts your room for 2027. At this income a deposit saves no tax at 2026 rates, and a deduction you don’t claim now can be claimed in a later year, when it saves more.`);
     expect(c.noRoom.title).toBe('No RRSP room left? A TFSA has its own');
-    expect(c.noRoom.body(x, $(0))).toBe('Your RRSP deduction limit is $0, so an RRSP deposit wouldn’t lower your 2026 tax. A TFSA gives no deduction, but what it earns generally isn’t taxed in Canada, and its room is separate from your RRSP’s.');
+    expect(c.noRoom.body(x, $(0))).toBe('Your RRSP deduction limit is $0, so an RRSP deposit wouldn’t lower your 2026 tax. A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns generally isn’t taxed in Canada, and its room is separate from your RRSP’s.');
     expect(c.noRoom.wait).toBe('New RRSP room: your next Notice of Assessment shows it');
     expect(c.who).toBe('Who can open one: Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it, and who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.');
     for (const latest of [true, false]) expect(c.pastYear.title(latest, 2026)).toBe(`Planning ahead? Switch to 2026 to see ${latest ? 'the latest' : 'this year’s'} savings`);
@@ -193,7 +193,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
       expect(c.pastYear.body(x, 2025, fhsaAhead ? 'both' : rrspAhead ? 'rrsp' : 'none')).toBe(old);
     }
     expect(c.tfsa.title).toBe('A TFSA keeps your RRSP room for a higher-income year');
-    expect(c.tfsa.body(25)).toBe('Your RRSP deduction saves less than 25¢ per dollar right now. What a TFSA earns generally isn’t taxed in Canada, and using one keeps your RRSP room for a higher-income year, when the deduction is worth more.');
+    expect(c.tfsa.body(25)).toBe('With these figures, your next dollar of income would be taxed at less than 25%. A deduction saves more when that rate is higher. A TFSA (Tax-Free Savings Account) gives no deduction, so a deposit takes nothing off this year’s tax. What it earns generally isn’t taxed in Canada, and using one keeps your RRSP room for a higher-income year, when the deduction is worth more.');
     expect(c.tfsa.open).toBe('The account: a TFSA (often a few minutes online)');
     expect(c.tfsa.before($(PARAMS[2026].limits.tfsa), 2026, $(PUBLISHED_2027.tfsa), E.longDate('2027-01-01'))).toBe(`The deposit: up to $7,000 for 2026 plus unused room (${$(PUBLISHED_2027.tfsa)} more from January 1, 2027)`);
     expect(c.tfsa.arrived($(PUBLISHED_2027.tfsa), E.longDate('2027-01-01'))).toBe(`The deposit: up to your room (${$(PUBLISHED_2027.tfsa)} of new room arrived on January 1, 2027)`);

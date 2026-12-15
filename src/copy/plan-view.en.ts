@@ -39,7 +39,7 @@ export const en = {
   why: {
     fhsaNoTax: `${FHSA} The deduction can wait for a later year, when it lowers your tax.`,
     fhsa: FHSA,
-    rrsp: (cents: string) => `${RRSP} At your income, each dollar you put in takes about ${cents} off your tax, and the rate in retirement is often lower.`,
+    rrsp: (cents: string) => `${RRSP} At your income, each dollar you put in takes about ${cents} off your tax, and the tax rate in retirement is often lower.`,
   },
   bigLabel: {
     monthly: 'Income tax you’d no longer pay each year',
@@ -206,7 +206,7 @@ export const en = {
       claimText: (arrives: string, quebec: string) => `The deduction is the amount subtracted from your income before tax is worked out. It goes on line 20800 of your return. ${arrives}${quebec}`,
       inRetirement: 'In retirement',
       out: 'The money comes out as income',
-      outText: 'Withdrawals are taxed as income then, often at a lower rate than the one you’re saving at today.',
+      outText: 'Withdrawals are taxed as income then, often at a lower rate than your tax rate today.',
     },
     tfsa: {
       inYear: (year: number) => `In ${year}`,

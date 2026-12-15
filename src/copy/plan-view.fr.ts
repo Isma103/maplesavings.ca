@@ -46,7 +46,7 @@ export const fr: PlanCopy = {
   why: {
     get fhsaNoTax() { return `${FHSA} La déduction peut attendre une année future, où elle réduira votre impôt.`; },
     get fhsa() { return FHSA; },
-    rrsp: (cents) => `${RRSP} À votre niveau de revenu, chaque dollar que vous y versez retranche environ ${cents} de votre impôt, et le taux à la retraite est souvent plus bas.`,
+    rrsp: (cents) => `${RRSP} À votre niveau de revenu, chaque dollar que vous y versez retranche environ ${cents} de votre impôt, et le taux d’imposition à la retraite est souvent plus bas.`,
   },
   bigLabel: {
     monthly: 'Impôt que vous ne paieriez plus chaque année',
@@ -202,7 +202,7 @@ export const fr: PlanCopy = {
       claimText: (arrives, quebec) => `La déduction est le montant soustrait de votre revenu avant le calcul de l’impôt. Elle s’inscrit à la ligne 20800 de votre déclaration. ${arrives}${quebec}`,
       inRetirement: 'À la retraite',
       out: 'L’argent retiré est imposé comme un revenu',
-      outText: 'Les retraits sont alors imposés comme un revenu, souvent à un taux plus bas que celui auquel vous épargnez aujourd’hui.',
+      outText: 'Les retraits sont alors imposés comme un revenu, souvent à un taux plus bas que votre taux d’imposition d’aujourd’hui.',
     },
     tfsa: {
       inYear: (year) => `En ${year}`,

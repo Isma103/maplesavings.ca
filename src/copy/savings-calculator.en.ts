@@ -153,7 +153,7 @@ export const en = {
       noRoom: (w: { amt: string; year: number; buffer: string; penalty: string }) => `With no RRSP room left, none of this ${w.amt} can be deducted for ${w.year}, and more than ${w.buffer} over your limit is taxed at ${w.penalty} a month.`,
       over: 'You’re putting in more than you earn, so part of the deduction has nothing to reduce. You can claim the unused part in a later year.',
       /** HTML. */
-      back: (cents: number, ifRoom: boolean, contrib: string) => `About <b>${cents}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your latest Notice of Assessment, which the CRA sends after you file)' : ''}. You still put in the full ${contrib}. It is an estimated tax saving, not a refund amount. When you file, it shows up as a bigger refund or a smaller bill.`,
+      back: (cents: number, ifRoom: boolean, contrib: string) => `About <b>${cents}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your latest Notice of Assessment, which the CRA sends after you file)' : ''}. You still put in the full ${contrib}. When you file, the saving usually means a bigger refund or a smaller bill. It is an estimated tax saving, not a refund amount.`,
     },
     ladderQuestion: {
       nothing: 'Why a deduction saves nothing at this income',
@@ -203,8 +203,8 @@ export const en = {
       },
       later: {
         title: 'You could get more by claiming later',
-        fhsa: (cents: number) => `At your rate each dollar saves less than ${cents}¢. With an FHSA you can put the money in now and claim the deduction in a later year, when your income is higher.`,
-        rrsp: (cents: number) => `At your rate each dollar saves less than ${cents}¢. A contribution made now can be claimed in a year your income is higher. A TFSA is another option this year.`,
+        fhsa: (pct: number) => `With these figures, your next dollar of income would be taxed at less than ${pct}%. A deduction saves more when that rate is higher. An FHSA lets you put the money in now and claim the deduction in a later year, when your income is higher.`,
+        rrsp: (pct: number) => `With these figures, your next dollar of income would be taxed at less than ${pct}%. A deduction saves more when that rate is higher. A contribution made now can be claimed in a year your income is higher. A TFSA is another option this year.`,
       },
       limit: {
         title: 'The RRSP saving depends on your deduction limit',
@@ -250,7 +250,7 @@ export const en = {
       /** An RRSP deposit with no RRSP room: the TFSA has its own (audit CRO-02). `limit`: the limit given, written out. */
       noRoom: {
         title: 'No RRSP room left? A TFSA has its own',
-        body: (x: X, limit: string) => `Your RRSP deduction limit is ${limit}, so an RRSP deposit wouldn’t lower your ${x.y} tax. A TFSA gives no deduction, but what it earns generally isn’t taxed in Canada, and its room is separate from your RRSP’s.`,
+        body: (x: X, limit: string) => `Your RRSP deduction limit is ${limit}, so an RRSP deposit wouldn’t lower your ${x.y} tax. A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns generally isn’t taxed in Canada, and its room is separate from your RRSP’s.`,
         wait: 'New RRSP room: your next Notice of Assessment shows it',
       },
       /** A past tax year is selected. `ahead`: which of this year's deadlines are still to come. */
@@ -262,7 +262,7 @@ export const en = {
       },
       tfsa: {
         title: 'A TFSA keeps your RRSP room for a higher-income year',
-        body: (cents: number) => `Your RRSP deduction saves less than ${cents}¢ per dollar right now. What a TFSA earns generally isn’t taxed in Canada, and using one keeps your RRSP room for a higher-income year, when the deduction is worth more.`,
+        body: (pct: number) => `With these figures, your next dollar of income would be taxed at less than ${pct}%. A deduction saves more when that rate is higher. A TFSA (Tax-Free Savings Account) gives no deduction, so a deposit takes nothing off this year’s tax. What it earns generally isn’t taxed in Canada, and using one keeps your RRSP room for a higher-income year, when the deduction is worth more.`,
         // The steps are named for what happens, not as orders (owner's brief, 2026-12-14): the account, the deposit, the return
         open: 'The account: a TFSA (often a few minutes online)',
         /** Before the new year's room arrives, after it, and once that is no longer news. */

@@ -112,7 +112,7 @@ export const fr: Copy = {
       noTax: (year) => `À ce revenu, vous ne paieriez pas d’impôt sur le revenu pour ${year} : ce dépôt n’a donc rien à réduire cette année. Une déduction que vous ne demandez pas maintenant peut être demandée une année suivante, quand elle fera économiser davantage.`,
       noRoom: (w) => `Sans droits de cotisation REER, aucune partie de ces ${w.amt} ne peut être déduite pour ${w.year}, et la partie qui dépasse votre maximum de plus de ${w.buffer} est imposée à ${w.penalty} par mois.`,
       over: 'Vous versez plus que ce que vous gagnez : une partie de la déduction n’a donc rien à réduire. Vous pourrez déduire la partie inutilisée au cours d’une année suivante.',
-      back: (cents, ifRoom, contrib) => `Environ <b>${cents} ¢</b> vous reviennent pour chaque dollar versé${ifRoom ? ', si vous avez assez de droits de cotisation REER (votre maximum figure sur le dernier avis de cotisation de l’ARC, reçu après votre déclaration)' : ''}. Vous versez quand même les ${contrib} au complet. C’est une économie d’impôt estimée, pas un montant de remboursement. Elle augmente votre remboursement ou réduit votre solde à payer quand vous produisez votre déclaration.`,
+      back: (cents, ifRoom, contrib) => `Vous récupérez environ <b>${cents} ¢</b> pour chaque dollar versé${ifRoom ? ', si vous avez assez de droits de cotisation REER (votre maximum figure sur le dernier avis de cotisation de l’ARC, reçu après votre déclaration)' : ''}. Vous versez quand même les ${contrib} au complet. En général, l’économie augmente votre remboursement ou réduit votre solde à payer lors de votre déclaration. C’est une économie d’impôt estimée, pas un montant de remboursement.`,
     },
     ladderQuestion: {
       nothing: 'Pourquoi une déduction ne fait rien économiser à ce revenu',
@@ -156,8 +156,8 @@ export const fr: Copy = {
       },
       later: {
         title: 'Vous pourriez obtenir plus en demandant la déduction plus tard',
-        fhsa: (cents) => `À votre taux, chaque dollar fait économiser moins de ${cents} ¢. Avec un CELIAPP, vous pouvez verser l’argent maintenant et demander la déduction une année suivante, quand votre revenu sera plus élevé.`,
-        rrsp: (cents) => `À votre taux, chaque dollar fait économiser moins de ${cents} ¢. Une cotisation versée maintenant peut être déduite une année où votre revenu sera plus élevé. Le CELI est une autre option cette année.`,
+        fhsa: (pct) => `Avec ces chiffres, votre prochain dollar de revenu serait imposé à moins de ${pct} %. Une déduction fait économiser plus quand ce taux est plus élevé. Un CELIAPP vous permet de verser l’argent maintenant et de demander la déduction une année suivante, quand votre revenu sera plus élevé.`,
+        rrsp: (pct) => `Avec ces chiffres, votre prochain dollar de revenu serait imposé à moins de ${pct} %. Une déduction fait économiser plus quand ce taux est plus élevé. Une cotisation versée maintenant peut être déduite une année où votre revenu sera plus élevé. Le CELI est une autre option cette année.`,
       },
       limit: {
         title: 'L’économie REER dépend de votre maximum déductible',
@@ -196,7 +196,7 @@ export const fr: Copy = {
       who: 'Qui peut en ouvrir un : les résidents du Canada qui ont au moins 18 ans (19 ans dans certaines provinces) et au plus 71 ans à la fin de l’année où ils l’ouvrent, et qui n’ont pas habité, cette année ou au cours des quatre années civiles précédentes, un logement dont eux-mêmes ou leur époux ou conjoint de fait actuel étaient propriétaires.',
       noRoom: {
         title: 'Plus de droits REER ? Un CELI a ses propres droits',
-        body: (x, limit) => `Votre maximum déductible REER est de ${limit} : un dépôt dans un REER ne réduirait donc pas votre impôt de ${x.y}. Un CELI ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada, et ses droits de cotisation sont distincts de ceux du REER.`,
+        body: (x, limit) => `Votre maximum déductible REER est de ${limit} : un dépôt dans un REER ne réduirait donc pas votre impôt de ${x.y}. Un CELI (compte d’épargne libre d’impôt) ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada, et ses droits de cotisation sont distincts de ceux du REER.`,
         wait: 'Nouveaux droits REER : votre prochain avis de cotisation les indiquera',
       },
       pastYear: {
@@ -207,7 +207,7 @@ export const fr: Copy = {
       },
       tfsa: {
         title: 'Un CELI garde vos droits REER pour une année où votre revenu sera plus élevé',
-        body: (cents) => `Votre déduction REER vous fait économiser moins de ${cents} ¢ par dollar en ce moment. Ce que rapporte un CELI n’est généralement pas imposé au Canada, et en utiliser un vous permet de garder vos droits REER pour une année où votre revenu sera plus élevé, quand la déduction vaudra plus.`,
+        body: (pct) => `Avec ces chiffres, votre prochain dollar de revenu serait imposé à moins de ${pct} %. Une déduction fait économiser plus quand ce taux est plus élevé. Un CELI (compte d’épargne libre d’impôt) ne donne aucune déduction : une cotisation ne réduit donc pas votre impôt de cette année. Ce qu’il rapporte n’est généralement pas imposé au Canada, et en utiliser un vous permet de garder vos droits REER pour une année où votre revenu sera plus élevé, quand la déduction vaudra plus.`,
         open: 'Le compte : un CELI (souvent quelques minutes en ligne)',
         before: (limit, y, more, from) => `La cotisation : jusqu’à ${limit} pour ${y}, plus vos droits inutilisés (${more} de plus à compter du ${from})`,
         arrived: (more, on) => `La cotisation : jusqu’à concurrence de vos droits (${more} de nouveaux droits se sont ajoutés le ${on})`,

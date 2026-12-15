@@ -227,14 +227,17 @@ describe('what a first-time reader stumbled on', () => {
     expect(file('savings-calculator.fr.ts')).toContain("body: 'La déduction est le montant soustrait de votre revenu avant le calcul de l’impôt. Elle ne compte que si l’argent est dans le compte lui-même (un CELIAPP ou un REER), pas dans un compte d’épargne ordinaire.'");
   });
 
-  it('under the answer: the limit is on the latest notice of assessment, and the saving shows up as a bigger refund or a smaller bill', () => {
+  it('under the answer: the limit is on the latest notice of assessment, and how the saving reaches the reader comes before the caveat', () => {
     const en = file('savings-calculator.en.ts');
     const fr = file('savings-calculator.fr.ts');
     expect(en).toContain('(your limit is on your latest Notice of Assessment, which the CRA sends after you file)');
-    expect(en).toContain('It is an estimated tax saving, not a refund amount. When you file, it shows up as a bigger refund or a smaller bill.');
+    expect(en).toContain('When you file, the saving usually means a bigger refund or a smaller bill. It is an estimated tax saving, not a refund amount.`');
     expect(en).not.toContain('it arrives when you file');
     expect(fr).toContain('(votre maximum figure sur le dernier avis de cotisation de l’ARC, reçu après votre déclaration)');
-    expect(fr).toContain('C’est une économie d’impôt estimée, pas un montant de remboursement. Elle augmente votre remboursement ou réduit votre solde à payer quand vous produisez votre déclaration.');
+    expect(fr).toContain('En général, l’économie augmente votre remboursement ou réduit votre solde à payer lors de votre déclaration. C’est une économie d’impôt estimée, pas un montant de remboursement.`');
+    // « 1 ¢ vous reviennent » would take the singular; « Vous récupérez environ » fits any number (sixth French review)
+    expect(fr).toContain('`Vous récupérez environ <b>${cents} ¢</b> pour chaque dollar versé${ifRoom');
+    expect(fr).not.toContain('vous reviennent pour chaque dollar');
     expect(fr).not.toContain('elle arrive quand');
   });
 
@@ -271,5 +274,58 @@ describe('what a first-time reader stumbled on', () => {
 
   it('the French refund calculator’s intro keeps the live site’s nine lines on a phone (its income box had slipped under the first screen)', () => {
     expect(file('tax-refund.fr.ts')).toContain('Ce calculateur estime si vous en recevrez un ou si vous aurez un solde à payer en produisant votre déclaration.');
+  });
+});
+
+// Read again where the scripts draw the text (small hours of 2026-12-15): the first two readers and `check:mentions`
+// see the built HTML only, so two more readers went through what the calculators and the home plan write once a
+// visitor types. What they stumbled on that wording could fix is pinned here. What they found in the choice
+// between accounts itself (the plan reads the bracket rate before the deposit, the calculator the rate after it)
+// is logic, and was left for the owner (HANDOFF.md).
+describe('what a first-time reader stumbled on in the text the scripts draw', () => {
+  const file = (name: string) => sources.find((s) => s.rel.endsWith(`/${name}`))!.text;
+  const count = (text: string, part: string) => text.split(part).length - 1;
+
+  it('where the calculator brings up a TFSA, it names the account in full and says it takes nothing off this year’s tax', () => {
+    const en = file('savings-calculator.en.ts');
+    const fr = file('savings-calculator.fr.ts');
+    expect(en).toContain('A TFSA (Tax-Free Savings Account) gives no deduction, so a deposit takes nothing off this year’s tax. What it earns generally isn’t taxed in Canada');
+    expect(en).toContain('A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns generally isn’t taxed in Canada');
+    expect(fr).toContain('Un CELI (compte d’épargne libre d’impôt) ne donne aucune déduction : une cotisation ne réduit donc pas votre impôt de cette année. Ce qu’il rapporte n’est généralement pas imposé au Canada');
+    expect(fr).toContain('Un CELI (compte d’épargne libre d’impôt) ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada');
+  });
+
+  it('the reason given is the figure the page shows ("Tax on your next dollar"), never a saving per dollar that the answer above can contradict', () => {
+    // The block and the card appear when the rate after the deposit is under RRSP_FIRST_RATE. "Your RRSP deduction
+    // saves less than 25¢ per dollar right now" sat under "About 27¢ comes back for each dollar you put in" in about
+    // one state in five; "one more dollar would save less than 25¢" is false where a credit or a premium phases in
+    // just below (Ontario, Prince Edward Island). The rate on the next dollar of income is what the branch reads.
+    const en = file('savings-calculator.en.ts');
+    const fr = file('savings-calculator.fr.ts');
+    // …followed each time by why that rate matters, as a general truth and not as a figure for the next dollar deposited
+    expect(count(en, 'With these figures, your next dollar of income would be taxed at less than ${pct}%. A deduction saves more when that rate is higher.')).toBe(3);
+    expect(count(fr, 'Avec ces chiffres, votre prochain dollar de revenu serait imposé à moins de ${pct} %. Une déduction fait économiser plus quand ce taux est plus élevé.')).toBe(3);
+    for (const gone of ['saves less than', 'save less than', 'At your rate each dollar']) expect(en, gone).not.toContain(gone);
+    for (const gone of ['économiser moins de', 'À votre taux, chaque dollar']) expect(fr, gone).not.toContain(gone);
+  });
+
+  it('who a deposit helps is said without "owe" or « de l’impôt à payer », which a reader shown a refund takes for a balance owing', () => {
+    for (const name of ['tax-refund.en.ts', 'take-home-pay.en.ts']) {
+      expect(file(name), name).toContain('If your income is high enough to pay income tax and you have room (the most you can put in and deduct), a deposit');
+      expect(file(name), name).not.toContain('If you owe tax');
+    }
+    expect(file('tax-refund.en.ts')).toContain('a deposit made by that year’s deadline lowers your tax for that year. That means a bigger refund');
+    for (const name of ['tax-refund.fr.ts', 'take-home-pay.fr.ts']) {
+      expect(file(name), name).toContain('Si vous avez les droits nécessaires (le maximum que vous pouvez verser et déduire) et un revenu assez élevé pour payer de l’impôt, une cotisation');
+      expect(file(name), name).not.toContain('Si vous avez de l’impôt à payer');
+    }
+    expect(file('tax-refund.fr.ts')).toContain('réduit votre impôt de cette année-là. Vous obtenez alors un remboursement plus élevé');
+  });
+
+  it('a rate that is a tax rate says so on the home plan, where the other rates are returns', () => {
+    expect(file('plan-view.en.ts')).toContain('and the tax rate in retirement is often lower.');
+    expect(file('plan-view.en.ts')).toContain('often at a lower rate than your tax rate today.');
+    expect(file('plan-view.fr.ts')).toContain('et le taux d’imposition à la retraite est souvent plus bas.');
+    expect(file('plan-view.fr.ts')).toContain('souvent à un taux plus bas que votre taux d’imposition d’aujourd’hui.');
   });
 });

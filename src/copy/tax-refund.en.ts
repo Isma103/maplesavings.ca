@@ -117,7 +117,7 @@ export const en = {
     body: () => [
       RRSP,
       `${FHSA} This account is only for first-time home buyers.`,
-      'If you owe tax and have room (the most you can put in and deduct), a deposit made by that year’s deadline lowers the tax you owe. That means a bigger refund or a smaller balance owing (tax you still have to pay).',
+      'If your income is high enough to pay income tax and you have room (the most you can put in and deduct), a deposit made by that year’s deadline lowers your tax for that year. That means a bigger refund or a smaller balance owing (tax you still have to pay).',
     ],
   },
   faqTitle: 'Refund questions',

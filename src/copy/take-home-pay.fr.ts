@@ -67,7 +67,7 @@ export const fr: Copy = {
     body: () => [
       RRSP,
       `${FHSA} Ce compte est réservé aux acheteurs d’une première habitation.`,
-      'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous pouvez verser et déduire), une cotisation réduit votre impôt de l’année. L’économie se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé, pas sur votre paie.',
+      'Si vous avez les droits nécessaires (le maximum que vous pouvez verser et déduire) et un revenu assez élevé pour payer de l’impôt, une cotisation réduit votre impôt de l’année. L’économie se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé, pas sur votre paie.',
     ],
   },
   common: {

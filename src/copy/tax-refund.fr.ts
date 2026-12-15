@@ -84,7 +84,7 @@ export const fr: Copy = {
     body: () => [
       RRSP,
       `${FHSA} Ce compte est réservé aux acheteurs d’une première habitation.`,
-      'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous pouvez verser et déduire), une cotisation versée au plus tard à la date limite qui s’applique à cette année réduit l’impôt que vous devez. Vous obtenez alors un remboursement plus élevé ou un solde à payer moins élevé.',
+      'Si vous avez les droits nécessaires (le maximum que vous pouvez verser et déduire) et un revenu assez élevé pour payer de l’impôt, une cotisation versée au plus tard à la date limite qui s’applique à cette année réduit votre impôt de cette année-là. Vous obtenez alors un remboursement plus élevé ou un solde à payer moins élevé.',
     ],
   },
   faqTitle: 'Questions sur le remboursement',
