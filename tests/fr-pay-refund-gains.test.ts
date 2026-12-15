@@ -188,11 +188,11 @@ describe('English: the figures from params.ts print what the pages printed befor
   it('capital gains: the inclusion rate, the cancelled proposal and the FHSA room', () => {
     const x = cgArgs(en, 'en');
     const faq = cgEn.en.faq(x);
-    expect(faq[0].a).toBe('<p>Half of a capital gain is added to your income (the 50% inclusion rate) and taxed at your marginal rate. So a $10,000 gain adds $5,000 to your taxable income. A gain inside a TFSA, RRSP or FHSA is not taxed when it happens.</p>');
-    expect(faq[1].a).toBe('<p>No. The federal government proposed raising the inclusion rate to two-thirds on gains above $250,000, deferred it in January 2025, then cancelled it on March 21, 2025. The rate stays at 50% for individuals.</p>');
-    expect(cgEn.en.form.rrspNote(x)).toBe('This assumes you have room for it. An FHSA takes $8,000 a year (up to $16,000 with unused room), and your RRSP limit is on your Notice of Assessment.');
+    expect(faq[0].a).toBe('<p>Half of a capital gain is added to your income for the year: that share is the 50% inclusion rate. It is taxed at your marginal rate (the tax rate on your last dollars of income). So a $10,000 gain adds $5,000 to your taxable income. A gain inside a TFSA, RRSP or FHSA is not taxed when it happens.</p>');
+    expect(faq[1].a).toBe('<p>No. The federal government proposed raising the inclusion rate (the share of a gain that is taxed) to two-thirds on gains above $250,000, deferred it in January 2025, then cancelled it on March 21, 2025. The rate stays at 50% for individuals.</p>');
+    expect(cgEn.en.form.rrspNote(x)).toBe('This assumes you have room for it. An FHSA takes $8,000 a year (up to $16,000 with unused room from earlier years). Your RRSP limit is on your Notice of Assessment, the summary the CRA sends after you file.');
     expect(cgEn.en.description(x)).toBe('The tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026, at the 50% inclusion rate, and what an RRSP deduction offsets.');
-    expect(cgEn.enScript.gain(25)).toBe('About 25¢ of every dollar of gain goes to tax at your income. Inside a TFSA, RRSP or FHSA the same gain would not be taxed when you make it.');
+    expect(cgEn.enScript.gain(25)).toBe('This is the extra income tax the gain adds for the year. About 25¢ of every dollar of gain goes to tax at your level of income.');
   });
 });
 

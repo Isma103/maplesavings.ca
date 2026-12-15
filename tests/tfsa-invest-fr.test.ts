@@ -69,7 +69,7 @@ function FRENCH_COPY(): [string, string][] {
   };
   // The calculator's example (TS-01), in the words the page gives it
   const gx = { start: FF.money(10000), add: FF.money(500), rate: FF.pct(0.06, 0), years: 25, end: FF.money(381063) };
-  const investPage: Record<string, unknown[][]> = { 'faq': [[ix]], 'more': [[ix]], 'answer': [[gx]], 'exampleLine': [[gx]] };
+  const investPage: Record<string, unknown[][]> = { 'faq': [[ix]], 'more': [[ix]], 'answer': [[gx]], 'exampleLine': [[gx]], 'nextStep.body': [[]] };
   const investScript: Record<string, unknown[][]> = {
     workingOut: Object.values(investScriptFr.modeNames).map((n) => [n]), compounding: Object.values(investFr.form.compOptions).map((o) => [o]),
     balanceAfter: [[1], [25]], putInLabel: [[true], [false]], bar: [[3, FF.money(12345)]],
