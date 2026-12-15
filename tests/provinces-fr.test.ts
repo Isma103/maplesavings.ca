@@ -382,7 +382,7 @@ describe('bracket guides', () => {
     const f = say('fr');
     for (const k of Object.keys(e) as (keyof typeof e)[]) expect(numbersFr(f[k]), `${k}: ${f[k]}`).toEqual(numbersEn(e[k]));
     for (const s of [...Object.values(f), ...strings(fr)].filter((s) => typeof s === 'string')) expectFrench(s as string);
-    expect(e.note).toBe('The lowest federal rate fell to 14% on July 1, 2025, so 2025 used a blended 14.5% for the year. 2026 is the first full year at 14%. Thresholds rose 2% with inflation.');
+    expect(e.note).toBe('The lowest federal rate fell to 14% on July 1, 2025, so 2025 used 14.5% for the whole year, a blend of the old rate and the new one. 2026 is the first full year at 14%. The thresholds (the incomes where each bracket starts) rose 2% with inflation, an adjustment called indexation.');
     expect(f.note).toContain('1er juillet 2025');
   });
 

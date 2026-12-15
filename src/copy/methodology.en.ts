@@ -4,6 +4,7 @@
 // scenarios. Sources are named the way the CRA and Revenu Québec name them in each language, and each one
 // links its publisher's page in the page's language (SRC below; the French copy has the French addresses).
 // Entries with emphasis or links are HTML (the page renders them with set:html).
+import { RRSP_GLOSS, FHSA_GLOSS } from './accounts.en';
 
 export interface MethodologyArgs {
   /** The tax year the page describes, and the first year the brackets cover. */
@@ -115,11 +116,11 @@ export const en = {
   description: (x: X) => `How MapleSavings calculates Canadian income tax for ${x.year}: sources, the order of the calculation, what is included and what isn't, and how we test it.`,
   h1: 'How we calculate',
   eyebrow: 'Methodology',
-  intro: (x: X) => `Every MapleSavings calculator uses one shared tax engine. This page lists its sources, the steps it follows, what it models, what it leaves out and how we test it. Figures were last checked against official sources on ${x.ratesChecked}.`,
+  intro: (x: X) => `Every MapleSavings calculator uses one shared tax engine: the code that works out the tax. This page lists its sources, the steps it follows, what it includes, what it leaves out and how we test it. Figures were last checked against official sources on ${x.ratesChecked}.`,
   sources: {
     h: 'Sources',
     items: (x: X) => [
-      `<strong>Brackets and rates, ${x.firstYear} to ${x.year}:</strong> the CRA’s ${a(SRC.rates, '“Tax rates and income brackets”')} and, for Quebec, Revenu Québec’s ${a(SRC.rqRates, 'income tax rates')}. <strong>${x.MB}</strong> is the exception: ${a(SRC.mbAct, 'The Income Tax Act (Manitoba)')}, s. 4.1(2), sets its thresholds at ${x.mbLow} and ${x.mbHigh} for ${x.mbSince} and later years, without indexing, and we use those. The CRA’s 2026 rates page shows indexed amounts instead.`,
+      `<strong>Brackets and rates, ${x.firstYear} to ${x.year}:</strong> the CRA’s ${a(SRC.rates, '“Tax rates and income brackets”')} and, for Quebec, Revenu Québec’s ${a(SRC.rqRates, 'income tax rates')}. <strong>${x.MB}</strong> is the exception: ${a(SRC.mbAct, 'The Income Tax Act (Manitoba)')}, s. 4.1(2), sets its thresholds at ${x.mbLow} and ${x.mbHigh} for ${x.mbSince} and later years, without indexing (the yearly adjustment for inflation), and we use those. The CRA’s 2026 rates page shows indexed amounts instead.`,
       `<strong>Basic personal amounts and federal credit amounts:</strong> the CRA’s ${a(SRC.td1, `TD1 forms for ${x.year}`)} and its ${a(SRC.t4032, 'payroll deductions tables (T4032)')}.`,
       `<strong>CPP, CPP2 and EI:</strong> the CRA’s pages on ${a(SRC.cpp, 'CPP contribution rates')} and ${a(SRC.ei, 'EI premium rates')}. <strong>QPP and QPIP:</strong> Revenu Québec’s pages on the ${a(SRC.qpp, 'employee QPP contribution')} and the ${a(SRC.qpip, 'employee QPIP premium')}.`,
       `<strong>Ontario surtax, health premium and tax reduction:</strong> the CRA’s ${a(SRC.t4032on, `T4032ON, January ${x.year}`)}. <strong>Ontario LIFT credit:</strong> Ontario’s page on the ${a(SRC.lift, 'low-income workers tax credit')}.`,
@@ -130,23 +131,23 @@ export const en = {
   steps: {
     h: 'How a calculation runs',
     items: (x: X) => [
-      `<strong>Payroll.</strong> CPP or QPP on employment income from ${x.cppFrom} to ${x.cppTo} (${x.cppRate}, or ${x.qppRate} QPP in Quebec), CPP2 at ${x.cpp2Rate} up to ${x.cpp2To}, EI at ${x.eiRate} up to ${x.eiMax} (${x.eiQuebecRate} in Quebec) and QPIP at ${x.qpipRate} up to ${x.qpipMax} in Quebec.`,
-      '<strong>Net income.</strong> Total income minus RRSP, FHSA and other deductions, minus the enhanced part of CPP/QPP and CPP2, which are deductions. Half of a capital gain is included.',
-      `<strong>Federal tax.</strong> Brackets on taxable income, minus non-refundable credits at the lowest rate: the basic personal amount (${x.bpaMax}, reduced to ${x.bpaMin} between ${x.bpaFrom} and ${x.bpaTo}), the Canada employment amount (${x.employmentAmount}), and the base part of CPP/QPP, EI and QPIP. Quebec residents then get the ${x.abatement} abatement.`,
-      '<strong>Provincial or territorial tax.</strong> Brackets, minus the basic personal amount and CPP and EI credits at the lowest rate, plus each province’s rules below.',
-      `<strong>Savings and marginal rates.</strong> A contribution’s saving is the tax before it minus the tax after it, so bracket changes, surtaxes and phase-outs are counted. Marginal rates are measured the same way on the next ${x.step} of income.`,
+      `<strong>Payroll.</strong> The amounts taken off pay besides income tax: Canada Pension Plan (CPP) contributions, or Quebec Pension Plan (QPP) contributions in Quebec, on employment income from ${x.cppFrom} to ${x.cppTo} (${x.cppRate} for CPP, ${x.qppRate} for QPP); a second contribution, CPP2, at ${x.cpp2Rate} up to ${x.cpp2To}; Employment Insurance (EI) premiums at ${x.eiRate} up to ${x.eiMax} (${x.eiQuebecRate} in Quebec); and Quebec Parental Insurance Plan (QPIP) premiums at ${x.qpipRate} up to ${x.qpipMax} in Quebec.`,
+      `<strong>Net income.</strong> Total income minus deductions (amounts subtracted from income before tax is worked out): the deductions for money put into ${RRSP_GLOSS} or ${FHSA_GLOSS}, other deductions, and the enhanced part of CPP/QPP and CPP2, which are deductions too. Half of a capital gain (the profit on a sale) is included in income.`,
+      `<strong>Federal tax.</strong> The federal brackets (ranges of income, each with its own rate) applied to taxable income, minus non-refundable credits (amounts taken off the tax, which can bring it to zero but no lower) at the lowest rate: the basic personal amount (${x.bpaMax}, reduced to ${x.bpaMin} between ${x.bpaFrom} and ${x.bpaTo}), the Canada employment amount (${x.employmentAmount}), and the base part of CPP/QPP, EI and QPIP. Quebec residents then get the ${x.abatement} Quebec abatement, a reduction of federal tax.`,
+      '<strong>Provincial or territorial tax.</strong> The province’s or territory’s own brackets, minus the basic personal amount and CPP and EI credits at the lowest rate, plus each province’s rules below.',
+      `<strong>Savings and marginal rates.</strong> The tax a contribution saves is the tax before it minus the tax after it, so bracket changes, surtaxes (taxes on tax) and credits or reductions that shrink as income rises are all counted. The marginal rate (the tax rate on your last dollars of income) is measured the same way, on the next ${x.step} of income.`,
     ],
   },
   provinces: {
     h: 'Province-specific rules included',
     items: (x: X) => [
-      `<strong>${x.ON}:</strong> surtax (${x.surtaxLow} over ${x.surtaxLowOver} and ${x.surtaxHigh} over ${x.surtaxHighOver} of basic Ontario tax), Ontario Health Premium, Ontario tax reduction, LIFT credit (single filer).`,
+      `<strong>${x.ON}:</strong> surtax (${x.surtaxLow} over ${x.surtaxLowOver} and ${x.surtaxHigh} over ${x.surtaxHighOver} of basic Ontario tax), Ontario Health Premium, Ontario tax reduction, LIFT credit, the Low-income Individuals and Families Tax credit (one person filing alone).`,
       `<strong>${x.QC}:</strong> ${x.abatement} federal abatement, QPP and QPIP, deduction for workers (${x.workerRate} of employment and net self-employment income, up to ${x.workerMax}), no provincial credits for QPP, EI or QPIP.`,
       `<strong>${x.BC}:</strong> BC tax reduction (up to ${x.bcMax}).`,
-      `<strong>${x.MB}:</strong> basic personal amount phase-out from ${x.mbFrom} to ${x.mbTo}.`,
+      `<strong>${x.MB}:</strong> a basic personal amount that shrinks as income rises from ${x.mbFrom} to ${x.mbTo}.`,
       `<strong>${x.NS}:</strong> for ${x.nsYear}, a basic personal amount of ${x.nsBase} plus up to ${x.nsSupplement} more, which shrinks by ${x.nsRate} of taxable income over ${x.nsFrom} and is gone at ${x.nsTo}.`,
-      `<strong>${x.YT}:</strong> basic personal amount phase-out matching the federal one, and the Canada employment amount.`,
-      `<strong>${x.PE}:</strong> low-income tax reduction for a single filer aged ${x.peiAge} or older (${x.peiBase}, plus ${x.peiSenior} at ${x.seniorAge} or older, less ${x.peiRate} of net income over ${x.peiOver}).`,
+      `<strong>${x.YT}:</strong> a basic personal amount that shrinks at high incomes as the federal one does, and the Canada employment amount.`,
+      `<strong>${x.PE}:</strong> low-income tax reduction for one person filing alone, aged ${x.peiAge} or older (${x.peiBase}, plus ${x.peiSenior} at ${x.seniorAge} or older, less ${x.peiRate} of net income over ${x.peiOver}).`,
       '<strong>Order of credits:</strong> we follow the provincial 428 forms: non-refundable credits (including donations), then the Ontario surtax, then the dividend tax credit, then low-income reductions, then the Ontario Health Premium, which no credit can reduce.',
     ],
   },
@@ -155,15 +156,15 @@ export const en = {
     items: (x: X) => [
       'Spousal, dependant, caregiver and other family credits; the GST/HST credit, Canada Child Benefit, Canada workers benefit and other benefits; the repayment of Old Age Security or EI benefits at higher incomes.',
       `Low-income reductions in provinces other than Ontario, BC and PEI (in ${x.NL}, ${x.NS} and ${x.NB}, the calculators say so when your income is low enough for one to apply), and most provincial-only credits.`,
-      'Your RRSP deduction limit. New room comes from last year’s earned income, so we can’t work it out from this year’s salary. Enter the limit from your Notice of Assessment to cap the deduction; otherwise RRSP savings assume you have enough room.',
-      `In the refund estimator: provincial age, pension, disability and medical credits are approximated with the federal amounts; tuition credits are federal plus Quebec’s ${x.qcTuition} credit (other provinces’ tuition credits and carry-forwards are not modelled); donation credits use each jurisdiction’s own rates, including Alberta’s ${x.abDonation} on the first ${x.donationBand} and the higher federal, BC and Quebec rates on income in the top bracket (Quebec’s band uses federal taxable income, an approximation), with gifts capped at ${x.giftsCap} of net income; non-eligible dividends, foreign tax credits, the alternative minimum tax and, in Quebec, QPIP premiums on self-employment income and the Health Services Fund contribution on income other than employment income (up to ${x.qcHealthFundMax}) are not modelled.`,
+      'Your RRSP deduction limit (the most you can deduct, often called your room). New room comes from last year’s earned income, so we can’t work it out from this year’s salary. Enter the limit from your Notice of Assessment (the summary the CRA sends after you file) to cap the deduction; otherwise RRSP savings assume you have enough room.',
+      `In the refund estimator: provincial age, pension, disability and medical credits are estimated with the federal amounts. Tuition credits are the federal credit plus Quebec’s ${x.qcTuition} credit; other provinces’ tuition credits and amounts carried forward from earlier years are left out. Donation credits use each government’s own rates, including Alberta’s ${x.abDonation} on the first ${x.donationBand} and the higher federal, BC and Quebec rates on income in the top bracket (Quebec’s band uses federal taxable income, an approximation), with gifts capped at ${x.giftsCap} of net income. Also left out: non-eligible dividends, foreign tax credits, the alternative minimum tax and, in Quebec, QPIP premiums on self-employment income and the Health Services Fund contribution on income other than employment income (up to ${x.qcHealthFundMax}).`,
       `Everything assumes one person filing alone, resident in one province on ${x.yearEnd}.`,
     ],
-    after: 'For most employees these omissions change the result by little, but your Notice of Assessment is the final word.',
+    after: 'For most employees, what is left out changes the result by little, but your Notice of Assessment is the final word.',
   },
   tests: {
     h: 'How we test it',
-    p: (x: X) => `The engine has automated tests built from hand-calculated scenarios: payroll maximums against CRA and Revenu Québec published maximums, full tax at ${x.testLow} and ${x.testHigh} in Ontario and ${x.testHigh} in Quebec, deductions that cross brackets, top marginal rates in Ontario (${x.onTop}), Quebec and Alberta, and each province-specific rule above. A separate review checked the engine against CRA’s payroll formulas. Every change has to pass these tests before it ships.`,
+    p: (x: X) => `The engine has automated tests built from examples worked out by hand: payroll maximums against CRA and Revenu Québec published maximums, full tax at ${x.testLow} and ${x.testHigh} in Ontario and ${x.testHigh} in Quebec, deductions that cross brackets, top marginal rates in Ontario (${x.onTop}), Quebec and Alberta, and each province-specific rule above. A separate review checked the engine against CRA’s payroll formulas. Every change has to pass these tests before it goes live.`,
     contact: (x: X) => `Spotted something wrong? Email <a href="mailto:${x.email}">${x.email}</a> and we’ll check it against the source.`,
   },
 };

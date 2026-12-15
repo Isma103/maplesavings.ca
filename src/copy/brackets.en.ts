@@ -4,6 +4,7 @@
 // before the site had a French side. Entries with links or emphasis are HTML (rendered with set:html).
 // The French twin is ./brackets.fr.ts.
 import type { Num, Part, Sources } from './province.en';
+import { RRSP, FHSA_GLOSS } from './accounts.en';
 
 /** The sources line under the provincial table: what Manitoba's Act keeps and what the CRA's page prints
  *  (src/lib/provinces.ts, guideSources). */
@@ -37,15 +38,16 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 export const en = {
   /** What the guide shows; its sources are listed under the provincial table (prov.sources). */
   /** `f`: the lowest federal rate and the top of its band, the top rate and where it starts, already written (a rate and
-   *  a threshold in the first 100 words; wave-1 SEO review S9). */
-  intro: (year: number, f: { low: string; lowTo: string; top: string; topFrom: string }) => `In ${year}, federal rates run from ${f.low} on the first ${f.lowTo} of taxable income to ${f.top} above ${f.topFrom}. Canada taxes income in brackets: each rate applies only to the slice of income inside its band, never to your whole income. Federal tax is calculated first, then your province or territory adds its own brackets on top. Here are the ${year} federal brackets, and each province’s and territory’s lowest and top rates.`,
+   *  a threshold in the first 100 words; wave-1 SEO review S9). The first sentence is the answer; the next three say what
+   *  taxable income and a bracket are (plain-language pass, 2026-12-14). */
+  intro: (year: number, f: { low: string; lowTo: string; top: string; topFrom: string }) => `In ${year}, federal rates run from ${f.low} on the first ${f.lowTo} of taxable income to ${f.top} above ${f.topFrom}. Taxable income is your income after deductions. Canada taxes it in brackets: ranges of income, each with its own rate. A rate applies only to the part of your income inside its bracket, never to your whole income. Federal tax is calculated first, then your province or territory adds its own tax, with its own brackets. Here are the ${year} federal brackets, and each province’s and territory’s lowest and top rates.`,
   range: (from: string, to: string) => `${from} to ${to}`,
   over: (from: string) => `Over ${from}`,
   fed: {
     h: (year: number) => `${year} federal tax brackets`,
     income: 'Taxable income',
     rate: 'Federal rate',
-    bpa: (x: { year: number; max: number; min: number; from: number; to: number; low: number }, n: Num) => `The federal basic personal amount for ${x.year} is <strong>${n.money(x.max)}</strong>. It is a credit worth ${n.rate(x.low)} of that amount, so the first ${n.money(x.max)} of income is effectively tax-free federally. It shrinks to ${n.money(x.min)} for net income between ${n.money(x.from)} and ${n.money(x.to)}.`,
+    bpa: (x: { year: number; max: number; min: number; from: number; to: number; low: number }, n: Num) => `The federal basic personal amount for ${x.year} is <strong>${n.money(x.max)}</strong>. It gives a credit (an amount taken off your tax) worth ${n.rate(x.low)} of that amount, so in effect the first ${n.money(x.max)} of income is not taxed federally. It shrinks to ${n.money(x.min)} for net income between ${n.money(x.from)} and ${n.money(x.to)}.`,
   },
   example: {
     h: (income: string) => `How the brackets work: ${income} of taxable income`,
@@ -62,11 +64,11 @@ export const en = {
     starts: (bracket: number) => `Bracket ${bracket} starts at`,
     bpa: 'Basic personal amount',
     /** 2026 only: the cut of the lowest rate on `cut` (a date in words), and how much the thresholds rose. */
-    note2026: (x: { year: number; prev: number; low: number; prevLow: number; cut: string; indexed: number }, n: Num) => `The lowest federal rate fell to ${n.rate(x.low)} on ${x.cut}, so ${x.prev} used a blended ${n.rate(x.prevLow)} for the year. ${x.year} is the first full year at ${n.rate(x.low)}. Thresholds rose ${n.rate(x.indexed)} with inflation.`,
+    note2026: (x: { year: number; prev: number; low: number; prevLow: number; cut: string; indexed: number }, n: Num) => `The lowest federal rate fell to ${n.rate(x.low)} on ${x.cut}, so ${x.prev} used ${n.rate(x.prevLow)} for the whole year, a blend of the old rate and the new one. ${x.year} is the first full year at ${n.rate(x.low)}. The thresholds (the incomes where each bracket starts) rose ${n.rate(x.indexed)} with inflation, an adjustment called indexation.`,
   },
   prov: {
     h: (year: number) => `Provincial and territorial rates for ${year}`,
-    intro: (fedTop: string, abatement: string) => `The top combined rate adds the top federal rate (${fedTop}) to the province’s own, including Ontario’s surtax and Quebec’s ${abatement} federal abatement.`,
+    intro: (fedTop: string, abatement: string) => `The top combined rate is the rate on the last dollars of the highest incomes. It adds the top federal rate (${fedTop}) to the province’s own, including Ontario’s surtax (a tax on tax) and the ${abatement} Quebec abatement (a reduction of federal tax for Quebec residents).`,
     name: 'Province or territory',
     low: 'Lowest rate',
     top: 'Top rate',
@@ -85,13 +87,16 @@ export const en = {
   },
   rrsp: {
     h: 'How RRSP and FHSA contributions use the brackets',
-    p: (x: { year: number; income: number; amount: number; saved: number; plan: string }, n: Num) => `A deduction comes off the top of your income, where your rate is highest. In Ontario, someone earning ${n.money(x.income)} in ${x.year} who contributes ${n.money(x.amount)} to an RRSP saves about <strong>${n.money(x.saved)}</strong> in tax, because those dollars come out of the highest federal and Ontario bands you reach. <a href="${x.plan}">Run your own numbers</a>.`,
+    /** The first text of the guide that names the two accounts: the RRSP in the site's own sentence, the FHSA in its
+     *  short gloss (./accounts.en.ts), then what a deduction is, then the example. */
+    p: (x: { year: number; income: number; amount: number; saved: number; plan: string }, n: Num) => `${RRSP} Money put into ${FHSA_GLOSS} is deducted the same way. A deduction is an amount subtracted from your income before tax is worked out. It comes off the top of your income, where your rate is highest. In Ontario, someone earning ${n.money(x.income)} in ${x.year} who contributes ${n.money(x.amount)} to an RRSP saves about <strong>${n.money(x.saved)}</strong> in tax, because those dollars come out of the highest federal and Ontario brackets they reach. <a href="${x.plan}">Run your own numbers</a>.`,
   },
   next: {
     title: 'No RRSP or FHSA yet?',
     button: 'Open a Wealthsimple account',
     more: 'See what a deposit would save you',
-    body: 'The deduction only exists once the money is in an RRSP or FHSA, and it only lowers your tax if your income is high enough to pay income tax and you have the room. An FHSA is only for first-time home buyers.',
+    // The same two sentences as the guides' card (src/copy/guides.en.ts, nextStep.marginal and nextStep.first)
+    body: 'An RRSP or FHSA deposit only lowers your tax once the money is in the account, and only if your income is high enough to pay income tax and you have the room (the most you are allowed to put in). An FHSA is only for first-time home buyers.',
   },
   /** The link to the other year's guide. */
   toNext: (year: number, href: string) => `<strong>Filing for ${year}?</strong> See the <a href="${href}">${year} tax brackets</a>.`,
@@ -108,8 +113,8 @@ export const en = {
     description: (year: number) => `${year} Canadian tax brackets: every federal bracket, and each province and territory’s lowest, top and top combined rates, with a link to its full brackets.`,
     h1: (year: number) => `Canada tax brackets ${year}: federal and provincial rates`,
     faq: (g: GuideFigures, n: Num) => [
-      { q: `What are the federal tax brackets for ${g.year}?`, a: `<p>See the table above: ${WORDS[g.count]} federal brackets from ${n.rate(g.low)} to ${n.rate(g.top)}. Each rate applies only to income inside its band.</p>` },
-      { q: 'Is the basic personal amount a deduction?', a: `<p>No. It is a non-refundable credit: the amount is multiplied by the lowest federal rate and subtracted from your tax. For ${g.year} the federal amount is ${n.money(g.bpa)}.</p>` },
+      { q: `What are the federal tax brackets for ${g.year}?`, a: `<p>See the table above: ${WORDS[g.count]} federal brackets from ${n.rate(g.low)} to ${n.rate(g.top)}. Each rate applies only to the income inside its bracket.</p>` },
+      { q: 'Is the basic personal amount a deduction?', a: `<p>No. A deduction is subtracted from your income. The basic personal amount is a non-refundable credit: the amount is multiplied by the lowest federal rate and the result is subtracted from your tax. Non-refundable means it can bring your tax down to zero, but no lower. For ${g.year} the federal amount is ${n.money(g.bpa)}.</p>` },
       { q: 'Do provincial taxes apply on top of federal tax?', a: `<p>Yes. Your province or territory has its own brackets and credits, calculated on the same taxable income and added to your federal tax. Quebec residents file a separate provincial return and get a ${n.rate(g.abatement)} reduction of federal tax.</p>` },
       { q: 'Does moving into a higher bracket mean I take home less?', a: '<p>No. A higher rate only applies to the dollars above the threshold, so earning more leaves you with more after income tax. (Benefits based on income, such as the Canada child benefit, can shrink as income rises; that is a separate effect.)</p>' },
     ],
