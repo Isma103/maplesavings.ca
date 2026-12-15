@@ -47,7 +47,7 @@ export const en = {
   answer: (e: DepositAnswer) => `Example: on ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${aOrAn(e.depositAmount)} ${e.deposit} RRSP contribution deducted for ${e.year} saves about ${e.saved} in income tax.`,
   /** The chip above the headline: until the deadline, then until next year's deadline. */
   chip: {
-    before: (a: A) => `Counts for ${a.y} until ${a.due}`,
+    before: (a: A) => `Deposits count for ${a.y} until ${a.due}`,
     after: (a: A) => `Deposits made now count for ${a.next}`,
   },
   band: {

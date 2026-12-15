@@ -21,7 +21,7 @@ const ready = async (page: Page) => { await page.waitForLoadState('networkidle')
 const CALCULATORS: [path: string, firstFieldTop: number][] = [
   ['/rrsp-calculator/', 610], ['/fhsa-calculator/', 610], ['/tfsa-calculator/', 650], ['/tax-refund/', 510], ['/take-home-pay/', 620],
   ['/capital-gains/', 615], ['/investment-calculator/', 540], ['/ontario/', 540], ['/quebec/', 540],
-  ['/fr/calculateur-reer/', 640], ['/fr/calculateur-celiapp/', 690], ['/fr/calculateur-celi/', 775], ['/fr/remboursement-impot/', 750], ['/fr/salaire-net/', 700],
+  ['/fr/calculateur-reer/', 640], ['/fr/calculateur-celiapp/', 690], ['/fr/calculateur-celi/', 775], ['/fr/remboursement-impot/', 720], ['/fr/salaire-net/', 700],
   ['/fr/gain-en-capital/', 730], ['/fr/calculateur-placement/', 635], ['/fr/ontario/', 565], ['/fr/quebec/', 565],
 ];
 

@@ -206,3 +206,70 @@ describe('the French the review named', () => {
     }
   });
 });
+
+// Read as a first-time visitor (small hours of 2026-12-15): two fresh readers, one per language, went through the
+// 11 most-visited pages top to bottom and named where someone who has never heard of these accounts would stop.
+// What both of them raised is pinned here; the fifth tax review and the fifth French review read the result.
+describe('what a first-time reader stumbled on', () => {
+  const file = (name: string) => sources.find((s) => s.rel.endsWith(`/${name}`))!.text;
+
+  it('French never says « ne … qu’une fois l’argent dans le compte » (read as "only one time"), nor English "only counts once"', () => {
+    for (const s of sources) {
+      expect(s.text, s.rel).not.toMatch(/qu’une fois l’argent/);
+      expect(s.text, s.rel).not.toContain('only counts once');
+    }
+    expect(file('brackets.fr.ts')).toContain('Une cotisation REER ou CELIAPP ne réduit votre impôt que lorsque l’argent est dans le compte.');
+    expect(file('guides.fr.ts')).toContain('Une cotisation REER ou CELIAPP ne réduit votre impôt que lorsque l’argent est dans le compte. Il faut aussi que votre revenu soit assez élevé pour que vous payiez de l’impôt sur le revenu, et que vous ayez les droits nécessaires.');
+  });
+
+  it('the block before the referral button says what a deduction is, then what makes it count', () => {
+    expect(file('savings-calculator.en.ts')).toContain("body: 'The deduction is the amount subtracted from your income before tax is worked out. It counts only if the money is in the account itself (an FHSA or RRSP), not in a regular savings account.'");
+    expect(file('savings-calculator.fr.ts')).toContain("body: 'La déduction est le montant soustrait de votre revenu avant le calcul de l’impôt. Elle ne compte que si l’argent est dans le compte lui-même (un CELIAPP ou un REER), pas dans un compte d’épargne ordinaire.'");
+  });
+
+  it('under the answer: the limit is on the latest notice of assessment, and the saving shows up as a bigger refund or a smaller bill', () => {
+    const en = file('savings-calculator.en.ts');
+    const fr = file('savings-calculator.fr.ts');
+    expect(en).toContain('(your limit is on your latest Notice of Assessment, which the CRA sends after you file)');
+    expect(en).toContain('It is an estimated tax saving, not a refund amount. When you file, it shows up as a bigger refund or a smaller bill.');
+    expect(en).not.toContain('it arrives when you file');
+    expect(fr).toContain('(votre maximum figure sur le dernier avis de cotisation de l’ARC, reçu après votre déclaration)');
+    expect(fr).toContain('C’est une économie d’impôt estimée, pas un montant de remboursement. Elle augmente votre remboursement ou réduit votre solde à payer quand vous produisez votre déclaration.');
+    expect(fr).not.toContain('elle arrive quand');
+  });
+
+  it('the home plan’s step "The deduction on your tax return" says what a deduction is, with the line it goes on', () => {
+    const en = file('plan-view.en.ts');
+    const fr = file('plan-view.fr.ts');
+    expect(en).toContain('The deduction is the amount subtracted from your income before tax is worked out. It goes on line 20805 of your return; tax software asks for it.');
+    expect(en).toContain('The deduction is the amount subtracted from your income before tax is worked out. It goes on line 20800 of your return.');
+    expect(fr).toContain('La déduction est le montant soustrait de votre revenu avant le calcul de l’impôt. Elle s’inscrit à la ligne 20805 de votre déclaration ; les logiciels d’impôt vous la demandent.');
+    expect(fr).toContain('La déduction est le montant soustrait de votre revenu avant le calcul de l’impôt. Elle s’inscrit à la ligne 20800 de votre déclaration.');
+  });
+
+  it('an estimate is called one above the home page’s table of provinces, and a transfer "usually" has time to arrive', () => {
+    expect(file('home.en.ts')).toContain('`Estimated tax saved in ${a.year} by putting');
+    expect(file('home.fr.ts')).toContain('`Estimation de l’impôt économisé en ${a.year} en versant');
+    expect(file('rrsp-deadline.en.ts')).toContain('A transfer sent a week ahead usually has time to arrive.');
+    expect(file('rrsp-deadline.fr.ts')).toContain('Un virement envoyé une semaine d’avance a généralement le temps d’arriver.');
+    expect(file('fhsa-deadline.en.ts')).toContain('A transfer sent a week or so before the end of December usually has time to arrive.');
+    expect(file('fhsa-deadline.fr.ts')).toContain('Un virement envoyé environ une semaine avant la fin de décembre a généralement le temps d’arriver.');
+  });
+
+  it('the chips name what they count: the year’s NEW room on the TFSA calculator, "Deposits" on the RRSP calculator', () => {
+    expect(file('tfsa.en.ts')).toContain('now: (x: X) => `New room: ${x.limit} in ${x.year}, ${x.nextLimit} on January 1`');
+    expect(file('tfsa.fr.ts')).toContain('now: (x) => `Droits ${x.year} : +${x.limit}. 1er janvier : +${x.nextLimit}`');
+    expect(file('rrsp-calculator.en.ts')).toContain('before: (a: A) => `Deposits count for ${a.y} until ${a.due}`');
+  });
+
+  it('"balance owing" and the Home Buyers’ Plan are said in plain words where a page first uses them', () => {
+    expect(file('tax-refund.en.ts')).toContain('That means a bigger refund or a smaller balance owing (tax you still have to pay).');
+    expect(file('take-home-pay.en.ts')).toContain('as a bigger refund or a smaller balance owing (tax you still have to pay), not on your pay cheque.');
+    expect(file('blog__rrsp-vs-fhsa.json')).toContain("must be repaid under the Home Buyers' Plan (a federal program for taking money out of an RRSP to buy a home).");
+    expect(sources.find((s) => s.rel.endsWith('/fr/blog__rrsp-vs-fhsa.json'))!.text).toContain('doit être remboursé dans le cadre du Régime d’accession à la propriété (un programme fédéral qui permet de retirer de l’argent d’un REER pour acheter une habitation).');
+  });
+
+  it('the French refund calculator’s intro keeps the live site’s nine lines on a phone (its income box had slipped under the first screen)', () => {
+    expect(file('tax-refund.fr.ts')).toContain('Ce calculateur estime si vous en recevrez un ou si vous aurez un solde à payer en produisant votre déclaration.');
+  });
+});

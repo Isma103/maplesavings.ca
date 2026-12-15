@@ -99,7 +99,7 @@ export const en = {
     body: () => [
       RRSP,
       `${FHSA} This account is only for first-time home buyers.`,
-      'If you owe tax and have room (the most you can put in and deduct), a deposit lowers your income tax for the year. The saving usually shows up when you file your tax return, as a bigger refund or a smaller balance owing, not on your pay cheque.',
+      'If you owe tax and have room (the most you can put in and deduct), a deposit lowers your income tax for the year. The saving usually shows up when you file your tax return, as a bigger refund or a smaller balance owing (tax you still have to pay), not on your pay cheque.',
     ],
   },
   /** The table of common salaries (search wave 2, item 11): the deductions are explained once, here. */

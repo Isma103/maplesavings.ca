@@ -32,7 +32,7 @@ export const fr: Copy = {
   calcRow: 'Tous les calculateurs',
   provinces: {
     h2: (amount) => `Ce que ${amount} vous font économiser selon votre province`,
-    text: (a) => `Impôt économisé en ${a.year} en versant ${a.amount} dans un REER ou un CELIAPP, avec un salaire de ${a.income}. Choisissez votre province pour voir son calculateur complet.`,
+    text: (a) => `Estimation de l’impôt économisé en ${a.year} en versant ${a.amount} dans un REER ou un CELIAPP, avec un salaire de ${a.income}. Choisissez votre province pour voir son calculateur complet.`,
   },
   faqLabel: 'Questions fréquentes',
   faqTitle: 'De bonnes questions à poser',

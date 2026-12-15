@@ -185,7 +185,7 @@ export const fr: PlanCopy = {
       onlyBy: (a) => `Seul ce qui est versé au plus tard le ${a.deadline} compte dans votre déclaration de ${a.year}. Le CELIAPP n’a pas de délai supplémentaire au début de la nouvelle année${a.monthly ? ' ; les cotisations plus tardives comptent pour l’année suivante' : ''}.`,
       calendar: 'Les cotisations comptent pour l’année civile où elles sont faites. Le CELIAPP n’a pas de délai supplémentaire au début de la nouvelle année.',
       reportText: (quebec) => `Vous l’inscrivez à l’annexe 15 quand vous produisez votre déclaration, même sans revenu, et vous la déduisez à la ligne 20805 une année où elle réduit votre impôt.${quebec}`,
-      claimText: (arrives, quebec) => `Ligne 20805 de votre déclaration ; les logiciels d’impôt vous la demandent. ${arrives}${quebec}`,
+      claimText: (arrives, quebec) => `La déduction est le montant soustrait de votre revenu avant le calcul de l’impôt. Elle s’inscrit à la ligne 20805 de votre déclaration ; les logiciels d’impôt vous la demandent. ${arrives}${quebec}`,
       whenBuy: 'À l’achat',
       outText: 'Pour votre première habitation, l’argent et tout ce qu’il a rapporté sortent sans impôt et sans rien à rembourser, si le retrait est admissible.',
       outMore: {
@@ -199,7 +199,7 @@ export const fr: PlanCopy = {
       canClaim: (deadline, year) => `Les cotisations faites jusqu’au ${deadline} peuvent être déduites dans votre déclaration de ${year}.`,
       sixty: 'Les cotisations faites dans les 60 premiers jours d’une année peuvent être déduites dans la déclaration de l’année précédente.',
       reportText: (quebec) => `Vous l’inscrivez à l’annexe 7 quand vous produisez votre déclaration, même sans revenu, et vous la déduisez à la ligne 20800 une année où elle réduit votre impôt.${quebec}`,
-      claimText: (arrives, quebec) => `Ligne 20800 de votre déclaration. ${arrives}${quebec}`,
+      claimText: (arrives, quebec) => `La déduction est le montant soustrait de votre revenu avant le calcul de l’impôt. Elle s’inscrit à la ligne 20800 de votre déclaration. ${arrives}${quebec}`,
       inRetirement: 'À la retraite',
       out: 'L’argent retiré est imposé comme un revenu',
       outText: 'Les retraits sont alors imposés comme un revenu, souvent à un taux plus bas que celui auquel vous épargnez aujourd’hui.',

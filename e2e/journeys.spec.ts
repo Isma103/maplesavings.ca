@@ -496,7 +496,7 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('[data-cta]')).not.toContainText('days left');
     // The RRSP calculator still has its deadline ahead
     await page.goto('/rrsp-calculator/');
-    await expect(page.locator('.masthead .chip')).toHaveText(/Counts for 2026 until March 1, 2027/);
+    await expect(page.locator('.masthead .chip')).toHaveText(/Deposits count for 2026 until March 1, 2027/);
     await expect(page.locator('[data-out="ctaBody"]')).toContainText('days left to count for 2026');
     // The home page leads with the RRSP date, and the plan no longer quotes December 31
     await page.goto('/');

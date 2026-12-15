@@ -73,7 +73,7 @@ export const fr: Copy = {
   },
   cta: {
     title: 'Pour que la déduction compte',
-    body: 'La déduction ne compte qu’une fois l’argent dans le compte lui-même (un CELIAPP ou un REER), pas dans un compte d’épargne ordinaire.',
+    body: 'La déduction est le montant soustrait de votre revenu avant le calcul de l’impôt. Elle ne compte que si l’argent est dans le compte lui-même (un CELIAPP ou un REER), pas dans un compte d’épargne ordinaire.',
     button: 'Ouvrir un compte Wealthsimple',
     sameSaving: 'Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.',
     howReferral: 'Comment fonctionne le parrainage',
@@ -112,7 +112,7 @@ export const fr: Copy = {
       noTax: (year) => `À ce revenu, vous ne paieriez pas d’impôt sur le revenu pour ${year} : ce dépôt n’a donc rien à réduire cette année. Une déduction que vous ne demandez pas maintenant peut être demandée une année suivante, quand elle fera économiser davantage.`,
       noRoom: (w) => `Sans droits de cotisation REER, aucune partie de ces ${w.amt} ne peut être déduite pour ${w.year}, et la partie qui dépasse votre maximum de plus de ${w.buffer} est imposée à ${w.penalty} par mois.`,
       over: 'Vous versez plus que ce que vous gagnez : une partie de la déduction n’a donc rien à réduire. Vous pourrez déduire la partie inutilisée au cours d’une année suivante.',
-      back: (cents, ifRoom, contrib) => `Environ <b>${cents} ¢</b> vous reviennent pour chaque dollar versé${ifRoom ? ', si vous avez assez de droits de cotisation REER (votre maximum figure sur votre avis de cotisation)' : ''}. Vous versez quand même les ${contrib} au complet. C’est une économie d’impôt estimée, pas un montant de remboursement, et elle arrive quand vous produisez votre déclaration.`,
+      back: (cents, ifRoom, contrib) => `Environ <b>${cents} ¢</b> vous reviennent pour chaque dollar versé${ifRoom ? ', si vous avez assez de droits de cotisation REER (votre maximum figure sur le dernier avis de cotisation de l’ARC, reçu après votre déclaration)' : ''}. Vous versez quand même les ${contrib} au complet. C’est une économie d’impôt estimée, pas un montant de remboursement. Elle augmente votre remboursement ou réduit votre solde à payer quand vous produisez votre déclaration.`,
     },
     ladderQuestion: {
       nothing: 'Pourquoi une déduction ne fait rien économiser à ce revenu',

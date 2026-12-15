@@ -59,7 +59,7 @@ export const fr: Copy = {
     title: `Pas encore de REER ni de CELIAPP${NBSP}?`,
     button: 'Ouvrir un compte Wealthsimple',
     more: 'Voyez ce qu’une cotisation vous ferait économiser',
-    body: 'Une cotisation REER ou CELIAPP ne réduit votre impôt qu’une fois l’argent dans le compte. Il faut aussi que votre revenu soit assez élevé pour que vous payiez de l’impôt sur le revenu, et que vous ayez les droits nécessaires (le maximum que vous pouvez verser et déduire). Le CELIAPP est réservé aux acheteurs d’une première habitation.',
+    body: 'Une cotisation REER ou CELIAPP ne réduit votre impôt que lorsque l’argent est dans le compte. Il faut aussi que votre revenu soit assez élevé pour que vous payiez de l’impôt sur le revenu, et que vous ayez les droits nécessaires (le maximum que vous pouvez verser et déduire). Le CELIAPP est réservé aux acheteurs d’une première habitation.',
   },
   toNext: (year, href) => `<strong>Vous préparez votre déclaration de ${year}${NBSP}?</strong> Consultez les <a href="${href}">paliers d’imposition ${year}</a>.`,
   toPrev: (year, href) => `Vous cherchez l’année précédente${NBSP}? Consultez les <a href="${href}">paliers d’imposition ${year}</a>.`,

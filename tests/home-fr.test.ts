@@ -132,7 +132,7 @@ describe('home page in French: the example', () => {
     expect(v.bigNote).toBe(`Estimation aux taux d’imposition de 2026 pour 2${NB}400${NB}$ par année.`);
     expect(v.sum[0].value).toBe(`2${NB}400${NB}$`);
     expect(v.workNote).toContain(`d’impôt${NB}de l’Ontario`);
-    expect(v.route.map((s) => s.text).join(' ')).toContain('Ligne 20805 de votre déclaration');
+    expect(v.route.map((s) => s.text).join(' ')).toContain('Elle s’inscrit à la ligne 20805 de votre déclaration');
     expect(v.route[1].when).toBe(`D’ici le 31 déc. 2026`);
     expect(v.detail.href.startsWith('/fr/')).toBe(true);
   });

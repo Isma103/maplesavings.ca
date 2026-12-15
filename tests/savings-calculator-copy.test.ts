@@ -84,7 +84,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
       }
       for (const fhsaOn of [true, false]) expect(s.savingsLine.none(fhsaOn)).toBe(`Add an amount for your ${fhsaOn ? 'FHSA or RRSP' : 'RRSP'} to see what it takes off your tax.`);
       for (const ifRoom of [true, false]) {
-        expect(s.savingsLine.back(a % 100, ifRoom, $(b))).toBe(`About <b>${a % 100}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your Notice of Assessment)' : ''}. You still put in the full ${$(b)}. It is an estimated tax saving, not a refund amount, and it arrives when you file.`);
+        expect(s.savingsLine.back(a % 100, ifRoom, $(b))).toBe(`About <b>${a % 100}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your latest Notice of Assessment, which the CRA sends after you file)' : ''}. You still put in the full ${$(b)}. It is an estimated tax saving, not a refund amount. When you file, it shows up as a bigger refund or a smaller bill.`);
       }
       expect(s.youLabel($(a))).toBe(`${$(a)} from you`);
       // An estimated saving, never a refund (audit CRO-05)
@@ -235,7 +235,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
     expect(c.rrspNext.title(x)).toBe('An RRSP deposit made now counts for 2027');
     expect(c.sample.put(x)).toBe(`The deposit: by ${D.rrsp}`);
     expect(c.sample.putLater).toBe('The deposit: at any time');
-    expect([calcEn.cta.title, calcEn.cta.body]).toEqual(['What makes the deduction count', 'The deduction only counts once the money is in the account itself (an FHSA or RRSP), not in a regular savings account.']);
+    expect([calcEn.cta.title, calcEn.cta.body]).toEqual(['What makes the deduction count', 'The deduction is the amount subtracted from your income before tax is worked out. It counts only if the money is in the account itself (an FHSA or RRSP), not in a regular savings account.']);
   });
 
   it('the room card', () => {

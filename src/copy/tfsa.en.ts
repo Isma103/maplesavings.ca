@@ -50,7 +50,7 @@ export const en = {
   name: 'TFSA room calculator',
   /** The dated chip above the headline: until December 31, then from January 1 of the next year. */
   chip: {
-    now: (x: X) => `${x.year} room: ${x.limit}. On January 1: ${x.nextLimit} more`,
+    now: (x: X) => `New room: ${x.limit} in ${x.year}, ${x.nextLimit} on January 1`,
     next: (x: X) => `${x.nextLimit} of new room arrived on January 1, ${x.next}`,
   },
   /** The headline; the year follows it in its own element. */

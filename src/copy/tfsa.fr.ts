@@ -17,7 +17,7 @@ export const fr: Copy = {
     : `Droits de cotisation CELI par année de naissance : ${x.total} en ${x.year} si né ou née en ${x.oldestBorn} ou avant, au Canada depuis ${x.first}, jamais cotisé. Retraits compris.`,
   name: 'Calculateur de droits CELI',
   chip: {
-    now: (x) => `Droits ${x.year} : ${x.limit}. Le 1er janvier : +${x.nextLimit}`,
+    now: (x) => `Droits ${x.year} : +${x.limit}. 1er janvier : +${x.nextLimit}`,
     next: (x) => `${x.nextLimit} de nouveaux droits se sont ajoutés le 1er janvier ${x.next}`,
   },
   h1: 'Calculateur de droits CELI',

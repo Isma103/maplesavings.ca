@@ -16,7 +16,7 @@ export const fr: Copy = {
   name: 'Calculateur de retour d’impôt',
   h1: 'Calculateur de retour d’impôt',
   // La première phrase définit « retour d’impôt » (docs/FRENCH.md) ; la deuxième dit ce que le calculateur estime.
-  lede: 'Le retour d’impôt, c’est le remboursement que vous recevez quand l’impôt payé pendant l’année (surtout celui retenu sur votre paie) dépasse l’impôt que vous devez. Ce calculateur estime si vous en recevrez un ou s’il vous restera plutôt un solde à payer quand vous produirez votre déclaration de revenus. Au Québec, ce calcul additionne vos deux déclarations, fédérale et du Québec.',
+  lede: 'Le retour d’impôt, c’est le remboursement que vous recevez quand l’impôt payé pendant l’année (surtout celui retenu sur votre paie) dépasse l’impôt que vous devez. Ce calculateur estime si vous en recevrez un ou si vous aurez un solde à payer en produisant votre déclaration. Au Québec, ce calcul additionne vos deux déclarations, fédérale et du Québec.',
   answer: (e) => `Par exemple, pour un salaire de ${e.pay} ${PROVINCE_IN[e.code]} sur lequel ${e.withheld} d’impôt ont été retenus en ${e.year}, ${e.kind === 'owing' ? `le solde à payer estimé est d’environ ${e.amount}` : e.kind === 'refund' ? `le remboursement estimé est d’environ ${e.amount}` : `l’impôt de l’année est d’environ ${e.amount}`}.`,
   form: {
     label: 'Votre situation fiscale',

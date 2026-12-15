@@ -22,7 +22,7 @@ export const fr: Copy = {
     after: (x) => `La date limite REER pour l’année d’imposition ${x.Y} était le ${x.due}. Les cotisations faites maintenant comptent pour ${x.next}, ou pour une année suivante si vous le choisissez, et les droits que vous n’avez pas utilisés sont reportés sans limite de temps.`,
     later: 'Une cotisation REER compte pour l’année où elle est faite, ou pour l’année précédente si elle est faite dans les 60 premiers jours de la nouvelle année. Les droits que vous n’utilisez pas sont reportés sans limite de temps.',
   },
-  onTime: (x) => `L’argent doit être dans votre REER au plus tard le ${x.due}, pas seulement en route. Un virement de votre banque peut prendre quelques jours ouvrables, et chaque institution fixe sa propre heure limite le dernier jour. Un virement envoyé une semaine d’avance a le temps d’arriver.`,
+  onTime: (x) => `L’argent doit être dans votre REER au plus tard le ${x.due}, pas seulement en route. Un virement de votre banque peut prendre quelques jours ouvrables, et chaque institution fixe sa propre heure limite le dernier jour. Un virement envoyé une semaine d’avance a généralement le temps d’arriver.`,
   missed: {
     before: (x) => `Rien n’est perdu. Une cotisation faite après le ${x.due} compte pour ${x.next} ou une année suivante, et les droits de cotisation REER que vous n’utilisez pas sont reportés sans limite de temps. La seule différence : l’économie d’impôt arrive un an plus tard.`,
     after: (x) => `Rien n’est perdu. Une cotisation faite maintenant compte pour ${x.next} ou une année suivante, et les droits de cotisation REER que vous n’avez pas utilisés sont reportés sans limite de temps. La seule différence : l’économie d’impôt arrive un an plus tard.`,

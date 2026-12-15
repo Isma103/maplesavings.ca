@@ -40,7 +40,7 @@ export const fr: Copy = {
     button: 'Ouvrir un compte Wealthsimple',
     open: 'Le compte doit être ouvert pour qu’une cotisation puisse compter, et vos droits de participation au CELIAPP ne commencent que l’année où vous ouvrez votre premier CELIAPP.',
     first: 'Le CELIAPP est réservé aux acheteurs d’une première habitation.',
-    marginal: 'Une cotisation REER ou CELIAPP ne réduit votre impôt qu’une fois l’argent dans le compte, et seulement si votre revenu est assez élevé pour que vous payiez de l’impôt sur le revenu, et si vous avez les droits nécessaires.',
+    marginal: 'Une cotisation REER ou CELIAPP ne réduit votre impôt que lorsque l’argent est dans le compte. Il faut aussi que votre revenu soit assez élevé pour que vous payiez de l’impôt sur le revenu, et que vous ayez les droits nécessaires.',
     plan: 'Vous hésitez ? Faire mon plan',
     save: 'Voyez ce qu’une cotisation vous ferait économiser',
   },

@@ -47,7 +47,7 @@ export const en = {
   calcRow: 'All calculators',
   provinces: {
     h2: (amount: string) => `What ${amount} saves where you live`,
-    text: (a: { year: number; amount: string; income: string }) => `Tax saved in ${a.year} by putting ${a.amount} in an RRSP or FHSA on a ${a.income} salary. Pick your province for its full calculator.`,
+    text: (a: { year: number; amount: string; income: string }) => `Estimated tax saved in ${a.year} by putting ${a.amount} in an RRSP or FHSA on a ${a.income} salary. Pick your province for its full calculator.`,
   },
   faqLabel: 'Frequently asked questions',
   faqTitle: 'Good questions to ask',

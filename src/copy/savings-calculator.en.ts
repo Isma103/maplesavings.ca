@@ -104,7 +104,7 @@ export const en = {
   cta: {
     title: 'What makes the deduction count',
     /** Says what "the account" is without the jargon "registered account" (audit F05). */
-    body: 'The deduction only counts once the money is in the account itself (an FHSA or RRSP), not in a regular savings account.',
+    body: 'The deduction is the amount subtracted from your income before tax is worked out. It counts only if the money is in the account itself (an FHSA or RRSP), not in a regular savings account.',
     button: 'Open a Wealthsimple account',
     sameSaving: 'Any bank or investing app that offers these accounts follows the same tax rules.',
     howReferral: 'How the referral works',
@@ -153,7 +153,7 @@ export const en = {
       noRoom: (w: { amt: string; year: number; buffer: string; penalty: string }) => `With no RRSP room left, none of this ${w.amt} can be deducted for ${w.year}, and more than ${w.buffer} over your limit is taxed at ${w.penalty} a month.`,
       over: 'You’re putting in more than you earn, so part of the deduction has nothing to reduce. You can claim the unused part in a later year.',
       /** HTML. */
-      back: (cents: number, ifRoom: boolean, contrib: string) => `About <b>${cents}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your Notice of Assessment)' : ''}. You still put in the full ${contrib}. It is an estimated tax saving, not a refund amount, and it arrives when you file.`,
+      back: (cents: number, ifRoom: boolean, contrib: string) => `About <b>${cents}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your latest Notice of Assessment, which the CRA sends after you file)' : ''}. You still put in the full ${contrib}. It is an estimated tax saving, not a refund amount. When you file, it shows up as a bigger refund or a smaller bill.`,
     },
     ladderQuestion: {
       nothing: 'Why a deduction saves nothing at this income',

@@ -188,7 +188,7 @@ export const en = {
       onlyBy: (a: { deadline: string; year: number; monthly: boolean }) => `Only what’s in by ${a.deadline} counts on your ${a.year} return. The FHSA has no extra time in the new year${a.monthly ? '; later deposits count for the year after' : ''}.`,
       calendar: 'Deposits count for the calendar year they’re made in. The FHSA has no extra time in the new year.',
       reportText: (quebec: string) => `You report it on Schedule 15 when you file, even with no income, and claim it on line 20805 in a year it lowers your tax.${quebec}`,
-      claimText: (arrives: string, quebec: string) => `Line 20805 of your return; tax software asks for it. ${arrives}${quebec}`,
+      claimText: (arrives: string, quebec: string) => `The deduction is the amount subtracted from your income before tax is worked out. It goes on line 20805 of your return; tax software asks for it. ${arrives}${quebec}`,
       whenBuy: 'When you buy',
       // The plain sentence, then the CRA's conditions in a closed fold (F02: the step still names every one of them)
       outText: 'For your first home, the money and everything it earned come out tax-free, with nothing to repay, if the withdrawal qualifies.',
@@ -203,7 +203,7 @@ export const en = {
       canClaim: (deadline: string, year: number) => `Deposits made up to ${deadline} can be claimed on your ${year} return.`,
       sixty: 'Deposits in the first 60 days of a year can be claimed on the previous year’s return.',
       reportText: (quebec: string) => `You report it on Schedule 7 when you file, even with no income, and claim it on line 20800 in a year it lowers your tax.${quebec}`,
-      claimText: (arrives: string, quebec: string) => `Line 20800 of your return. ${arrives}${quebec}`,
+      claimText: (arrives: string, quebec: string) => `The deduction is the amount subtracted from your income before tax is worked out. It goes on line 20800 of your return. ${arrives}${quebec}`,
       inRetirement: 'In retirement',
       out: 'The money comes out as income',
       outText: 'Withdrawals are taxed as income then, often at a lower rate than the one you’re saving at today.',

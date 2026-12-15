@@ -76,7 +76,7 @@ export const en = {
     after: (x: X) => `The RRSP deadline for the ${x.Y} tax year was ${x.due}. Deposits made now count for ${x.next}, or a later year if you choose, and room you didn’t use carries forward with no time limit.`,
     later: 'An RRSP deposit counts for the year it is made in, or for the year before if it is made in the first 60 days of the new year. Room you don’t use carries forward with no time limit.',
   },
-  onTime: (x: X) => `Money has to be in your RRSP by ${x.due}, not just on its way. A transfer from your bank can take a few business days, and each provider sets its own cut-off time on the last day. A transfer sent a week ahead has time to arrive.`,
+  onTime: (x: X) => `Money has to be in your RRSP by ${x.due}, not just on its way. A transfer from your bank can take a few business days, and each provider sets its own cut-off time on the last day. A transfer sent a week ahead usually has time to arrive.`,
   missed: {
     before: (x: X) => `Nothing is lost. A deposit made after ${x.due} counts for ${x.next} or a later year, and RRSP room you don’t use carries forward with no time limit. The only difference is that the tax saving comes a year later.`,
     after: (x: X) => `Nothing is lost. A deposit made now counts for ${x.next} or a later year, and RRSP room you didn’t use carries forward with no time limit. The only difference is that the tax saving comes a year later.`,
