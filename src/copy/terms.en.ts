@@ -50,7 +50,7 @@ export const en = {
     },
     {
       h: 'Intellectual property',
-      p: "The content, design, and code of MapleSavings.ca are owned by the site operator unless otherwise noted. You may use the calculators for personal, non-commercial purposes. You may not scrape, republish, or redistribute the site's content or code without permission.",
+      p: "The content, design, and code of MapleSavings.ca are owned by the site operator unless otherwise noted. You may use the calculators for personal, non-commercial purposes. You may not copy with automated tools, republish, or redistribute the site's content or code without permission.",
     },
     {
       h: 'Third-party links',
@@ -58,7 +58,7 @@ export const en = {
     },
     {
       h: 'Changes to the site and these terms',
-      p: 'We may update, change, or discontinue any part of the site at any time without notice. If we make material changes to these terms, we will update the date at the top of this page. Continued use of the site after changes constitutes acceptance of the updated terms.',
+      p: 'We may update, change, or discontinue any part of the site at any time without notice. If we make important changes to these terms, we will update the date at the top of this page. Continued use of the site after changes constitutes acceptance of the updated terms.',
     },
     {
       h: 'Governing law',
