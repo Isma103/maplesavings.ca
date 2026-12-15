@@ -2,7 +2,7 @@
 
 **Preview only. Nothing here is on `main`, and nothing is in production.** Do not merge or deploy without the owner's word.
 
-Last updated: 2026-12-14, about 10:35 PM ET, at the push of the second review round (update this line with every push).
+Last updated: 2026-12-14, about 11:35 PM ET, at the push of batch G (update this line with every push).
 
 ## The owner's rules for this job (message of December 14, evening)
 
@@ -17,7 +17,7 @@ Last updated: 2026-12-14, about 10:35 PM ET, at the push of the second review ro
 The owner is on live Radio-Canada radio on December 15, 2026 at 3:50 PM ET. Two jobs, in this order:
 
 1. **Audit fixes** (done, shippable alone): the eight findings of the audit of December 14.
-2. **Simplification** (in progress): every page, English and French, readable by someone who has never heard of an RRSP, a TFSA or an FHSA. Short sentences, everyday words, each account explained in one plain sentence the first time it appears on a page, the result in plain words first, neutral wording (estimates, not advice).
+2. **Simplification** (in progress): every page, English and French, readable by someone who has never heard of an RRSP, a TFSA or an FHSA. Short sentences, everyday words, each account explained in one plain sentence the first time it appears on a page, the result in plain words first, neutral wording (estimates, not advice). *Since batch G, "one plain sentence" is read as two or three short ones (see "Measured, then shortened").*
 
 The preview is due by 12:00 PM ET on December 15. If time runs short, the audit commit ships alone.
 
@@ -52,9 +52,21 @@ The session that wrote the above died. A second session found its work on disk a
 | the commit after `2ee7f16` (see `git log`) | **The second tax review and the second French review**, of everything after `6511b4c`, applied in both languages. Tax (PASS WITH NOTES, no must-fix): the limits guide's sidebar says "Your room tells you how much you can put in" (it said "Limits tell you the most", which the new intro turns into the yearly figure); the RRSP refund guide says a deposit of the first 60 days goes on Schedule 7 of the year before (checked on the CRA's page and on the form itself tonight); four smaller precisions (the basic personal amount is for "every resident of Canada", a marginal rate is a "tax rate", "a person with no spouse or partner" for "single filer", the federal amount "shrinks above … down to"). French (ready once two sentences were fixed): the FHSA guide read as the opposite of the English (« comme c’est le cas dans un CELI » after a negation), and the RRSP refund guide named a « déclaration ontarienne » that does not exist; ten calques or unclear sentences and twenty polish items. **Page dates**: every page shows December 15, 2026. **Scripts**: three calculators' copy files read the account sentences by name, so the French pages' shared chunk went from 1,733 to 1,262 bytes. | `tests/reviews-2026-12-15.test.ts` pins both rounds. Unit tests: 737 of 737. Build: 77 pages, `check:dist` 0 errors and 0 warnings, `check:mentions` 0 of 220. Compared with the live site on this build: frozen search fields 76 of 76 identical; 122 referral links on 64 pages, nothing between the sentence and the button; no figure added (only the page dates); 1,296 calculator figures in 144 cases, 0 differences. Sources read are in `docs/TAX-SOURCES.md` ("Verified 2026-12-14"). |
 | `deed97c` | **The first-mention check, kept in the repo**: `npm run check:mentions` (`scripts/check-first-mention.mjs`), with `tests/first-mention.test.ts` proving the rule. The limits guide's opening line no longer names the accounts before the list that explains them. | 0 of 220 pairs fail. 12 pairs sit under three listed exceptions (below). Unit tests: 731 of 731. |
 
+## Measured, then shortened (late evening of December 14)
+
+While the measurements were being written down, two of them went the wrong way, so rewriting reopened for one batch.
+
+| Commit | What | Checked |
+|---|---|---|
+| batch G (the commit after `86e277c`, see `git log`) | **Shorter definitions and shorter calculator intros.** *Measured* in the text a reader sees without opening a fold, against the live site: with each account said in one sentence of 29 to 53 words on almost every page, the average English sentence had gone from 13.7 to 14.6 words and the share over 35 words from 1.9% to 2.9%. The RRSP and FHSA calculators' intros had doubled: on a 390x844 phone their first field started 134 to 243 pixels lower (at y=795 of 844 on the French FHSA calculator). *Changed:* a definition is short sentences, none over 20 words: three for an RRSP and an FHSA (what it is; what money put in does to your tax; what happens when it comes out), two for a TFSA. In passing: "an RRSP (a retirement savings account)", "an FHSA (a savings account for a first home)". The three account calculators' intros carry the first sentence only; on the RRSP and FHSA calculators the rest sits under the account's own field (`own` in `src/components/SavingsField.astro`). The RRSP intro says it estimates this year's saving, "not the tax due when you take the money out". Six sentences where a pronoun had lost its noun are fixed in both languages, and the guides index says "in brief", not "each in one sentence". | Third tax review: pass with notes, its one "should fix" applied. Third French review: ready after two fixes; those and four more applied. Unit tests: 749 of 749 (new: `tests/short-sentences.test.ts`). New browser test `e2e/calculator-first-screen.spec.ts`: 34 of 34. *After:* English mean 13.9 words (live 13.7), 7.6% of sentences over 25 words (live 10.3%), 1.8% over 35 (live 1.9%); French mean 15.9 (live 16.1), 14.9% over 25 (live 16.9%), 4.6% over 35 (live 6.5%). First field on a phone: y=579 on the RRSP and FHSA calculators (live 499), 606 and 660 in French (live 552). All 18 calculator pages are in `docs/METRICS.md`, v14.4. The six account calculators' intros take the same number of lines in the fallback font and in Inter at 390, 768, 1024, 1280 and 1440 wide (two English intros were three words from a line boundary and were reworded for it); pages whose first screen moves with a late font: 10 at 1440 (live 13), 10 at 390 (live 10). On this build again: figures against the live site (1,296, 0 differences), edge inputs (2,082 checks), frozen search fields, referral links, language scan, and 248 browser tests of the calculators and journeys. |
+
+**How "one plain sentence" is read.** The brief asks for "short sentences" and for each account "explained in one plain sentence". One sentence that says what an RRSP is, that the deduction has a limit and that withdrawals are taxed is 35 words in English and 38 in French, and the tax review requires all three parts. The branch now says it in three short sentences. If the owner wants exactly one, the first sentence of each definition stands alone (`RRSP_IS`, `FHSA_IS`, `TFSA_IS` in `src/copy/accounts.{en,fr}.ts`); "up to your limit" and "taxed when you take it out" then have to be said close by, as the RRSP and FHSA calculators do under the field.
+
+**What the pass did not do:** make pages shorter. They are about 16% longer in words in English and 13% in French than the live site, because they now explain what they used to assume. Calculator intros are two to four lines longer on a phone than on the live site.
+
 ## The first-mention check and its three exceptions
 
-A page passes when each account is said in words at or before the first block of running text that names it (headings, fold titles, labels, buttons, table headers and bare links cannot hold a definition, so they do not count). "Said in words" is one of the forms in `src/copy/accounts.{en,fr}.ts`: the one sentence, the gloss in passing, the pair sentence (RRSP and FHSA together), the full name beside the letters, the band's "An RRSP is for retirement…", or, in the home page's dated sentence only, two words ("RRSP (retirement savings)").
+A page passes when each account is said in words at or before the first block of running text that names it (headings, fold titles, labels, buttons, table headers and bare links cannot hold a definition, so they do not count). "Said in words" is one of the forms in `src/copy/accounts.{en,fr}.ts`: the definition (or its first sentence), the gloss in passing, the pair sentence (RRSP and FHSA together), the full name beside the letters, the band's "An RRSP is for retirement…", or, in the home page's dated sentence only, two words ("RRSP (retirement savings)").
 
 Exceptions, listed by the script every time it runs:
 
@@ -66,15 +78,17 @@ The script is not part of `npm run verify` yet, so the deploy gate is unchanged.
 
 ## In progress (night of December 14)
 
-- **Rewriting is finished.** Both review rounds are applied. What follows is checking and writing down.
-- **Browser suite**: the run on `2ee7f16` gave 784 passed, 26 skipped, 2 failed: one wording pin in two projects (the closing band's TFSA sentence), since updated. To re-run alone on the final build.
+- **Rewriting stops at 8:00 AM ET on December 15** (rule 4). Three review rounds are applied. Batch G is the last batch that changes what a definition says.
+- **Browser suite**: the run on `2ee7f16` gave 784 passed, 26 skipped, 2 failed (one wording pin in two projects, since updated). The run on `86e277c`, alone with 3 workers: **786 passed, 26 skipped, 0 failed** (15.6 minutes). To run again alone on the final build, which has 52 more tests (the first-screen file).
+- **QA review of `86e277c`** (an independent reviewer, 39 pages at 390, 768 and 1440 wide, four at 320): no must-fix. It passed sideways scroll, one `h1` per page, no console errors, no cookies, the folds with keyboard and touch, the two hand-checked figures, edge inputs, the referral links and disclosure on 16 pages, the phone menu and seven language-switch pairs. Its note that the phone calculators' intros had grown is what batch G answers. Its "five inputs without a label on /rrsp-calculator/" was checked in the built and the live HTML and is not so: each has a `<label for>`, and the switch is wrapped in its label, as on the live site.
+- **Vercel made no preview for `86e277c`** (pushed at 10:27 PM ET; the newest preview then was `2ee7f16`). Check after each push that a deployment exists for the pushed commit.
 
 ## Left to do
 
-1. Browser tests: re-run the suite alone on the final build (`E2E_PORT=4335 npx playwright test --workers=3`; about 17 minutes).
-2. QA review with screenshots at 390, 768 and 1440 in both languages (the province pages and the four calculators of batch B changed their layout a little: folds, a line under the figure, a list in the next-step card; the guides of batch E open with one more paragraph).
-3. On the Vercel preview: every page loads, old addresses redirect, a missing page returns 404.
-4. Docs at the end: `docs/PROGRESS.md`, `CHANGELOG.md`, `docs/DECISIONS.md`, `docs/METRICS.md`.
+1. Browser tests: run the suite alone on the final build (`E2E_PORT=4335 npx playwright test --workers=3`; about 17 minutes).
+2. On the Vercel preview: every page loads, old addresses redirect, a missing page returns 404.
+3. Not covered by the QA review's screenshots: the FHSA calculator, the province pages, the refund, take-home, capital gains and growth calculators, and the guides (the automated suite covers them; nobody has looked at each of them at three widths).
+4. Docs: `docs/PROGRESS.md`, `CHANGELOG.md`, `docs/DECISIONS.md` and `docs/METRICS.md` have their v14.4 sections; bring them up to date with anything done after batch G.
 
 ## From the second reviews, not done (the owner's or a later session's call)
 
@@ -91,16 +105,17 @@ The script is not part of `npm run verify` yet, so the deploy gate is unchanged.
 
 Those marked "passed on `6511b4c`" were run against a local build of that commit and the live site; all of them are to be run again on the final build.
 
-- [x] $60,000 income with a $5,000 contribution gives $1,516 in Quebec and $1,217 in Ontario, on the RRSP and FHSA calculators in both languages and on the home page plan. *Passed on the build of the second review round: 16 places.*
-- [x] The nine test incomes from $20,000 to $400,000 give the same results as the live site, in both provinces. *Passed on the build of the second review round: 1,296 figures in 144 cases, 0 differences. The owner's list did not name the nine incomes; the session chose 20,000, 40,000, 60,000, 80,000, 100,000, 150,000, 200,000, 300,000 and 400,000.*
-- [x] Deadlines read December 31, 2026 (FHSA) and Monday, March 1, 2027 (RRSP) everywhere. *On the build of the second review round, no figure, date or form number was added to any page compared with the live site apart from the page dates (December 15, 2026); what was removed is the old page dates and the audit's change on the province pages.*
+- [x] $60,000 income with a $5,000 contribution gives $1,516 in Quebec and $1,217 in Ontario, on the RRSP and FHSA calculators in both languages and on the home page plan. *Passed on the build of batch G: 16 places.*
+- [x] The nine test incomes from $20,000 to $400,000 give the same results as the live site, in both provinces. *Passed on the build of batch G: 1,296 figures in 144 cases, 0 differences. The owner's list did not name the nine incomes; the session chose 20,000, 40,000, 60,000, 80,000, 100,000, 150,000, 200,000, 300,000 and 400,000.*
+- [x] Deadlines read December 31, 2026 (FHSA) and Monday, March 1, 2027 (RRSP) everywhere. *On the build of batch G, no figure, date or form number was added to any page compared with the live site apart from the page dates (December 15, 2026); what was removed is the old page dates and the audit's change on the province pages.*
 - [ ] All 76 pages load, with no broken links or anchors; old addresses redirect; a missing page returns 404.
-- [x] Every calculator works with a keyboard and on a phone, including empty, zero and very large inputs. *Passed on the build of the second tax review: 18 calculator pages in both languages, at 390 wide with touch and 1440 wide with a keyboard, every field empty, zero, 999,999,999,999, negative and letters: 2,082 checks, no script error, no "NaN" or "undefined" on a page, no sideways scroll. Tab reaches every control of the home pages and of four calculators.*
-- [x] No English on French pages and no French on English pages. *Passed on the build of the second review round, by a scan written apart from the gate: every sentence of the 76 pages (text, labels read aloud, descriptions, FAQ markup) read for the other language's everyday words, none found. The one page with both languages is the 404 page, which is bilingual on purpose.*
-- [x] The referral disclosure sits right before every referral button, word for word, on all 64 pages that have one; the link is unchanged. *Passed on the build of the second review round: 122 referral links on 64 pages, as on the live site, nothing between the sentence and the button.*
-- [x] Every page defines each account it mentions at its first mention. *Passed on the build of the second review round: `npm run check:mentions`, 0 of 220 pairs, with the three exceptions above.*
-- [ ] Script sizes have not grown (see "Traps" below). *Not met as written, by under 1%: measured page by page against the live site (the script a page loads before anything is typed), 34 pages are unchanged and 42 grew, by 722 bytes at most (80,601 to 81,323 on a province page, +0.9%; 706 on the home pages). The growth is the three account sentences, which the plan and the calculator now show and so carry in their scripts (a new 603-byte file), and nothing else: no copy file was pulled into a script. French visitors also load a 1,262-byte file with the French sentences.*
-- [x] Titles, descriptions, `h1`s, canonicals and FAQ questions are identical to the live site on all 76 pages. *Passed on the build of the second review round.*
+- [x] Every calculator works with a keyboard and on a phone, including empty, zero and very large inputs. *Passed on the build of batch G: 18 calculator pages in both languages, at 390 wide with touch and 1440 wide with a keyboard, every field empty, zero, 999,999,999,999, negative and letters: 2,082 checks, no script error, no "NaN" or "undefined" on a page, no sideways scroll. Tab reaches every control of the home pages and of four calculators.*
+- [x] No English on French pages and no French on English pages. *Passed on the build of batch G, by a scan written apart from the gate: every sentence of the 76 pages (text, labels read aloud, descriptions, FAQ markup) read for the other language's everyday words, none found. The one page with both languages is the 404 page, which is bilingual on purpose.*
+- [x] The referral disclosure sits right before every referral button, word for word, on all 64 pages that have one; the link is unchanged. *Passed on the build of batch G: 122 referral links on 64 pages, as on the live site, nothing between the sentence and the button.*
+- [x] Every page defines each account it mentions at its first mention. *Passed on the build of batch G: `npm run check:mentions`, 0 of 220 pairs, with the three exceptions above.*
+- [ ] Script sizes have not grown (see "Traps" below). *Not met as written, by under 1%: measured page by page against the live site (the script a page loads before anything is typed), 34 pages are unchanged and 42 grew, by 723 bytes at most (80,601 to 81,324 on a province page, +0.9%). The growth is the account definitions, which the plan and the calculator now show and so carry in their scripts (a new 604-byte file), and nothing else: no copy file was pulled into a script. French visitors also load a 1,183-byte file with the French definitions. Measured on the build of batch G.*
+- [x] Titles, descriptions, `h1`s, canonicals and FAQ questions are identical to the live site on all 76 pages. *Passed on the build of batch G.*
+- [x] Added by the session: on a 390x844 phone, the first field of each of the 18 calculator pages is whole on the first screen, in both languages. *Passed on the build of batch G (`e2e/calculator-first-screen.spec.ts`).*
 - [ ] The owner clicks the nine source links that refuse automated reads (five on revenuquebec.ca, four on laws-lois.justice.gc.ca).
 
 ## Rules of the pass (for whoever continues)
@@ -109,7 +124,9 @@ Those marked "passed on `6511b4c`" were run against a local build of that commit
 - **Never drop a condition that makes a sentence true** ("if you have the room", "if the withdrawal qualifies", "generally", "about"). Shorten it or move a long list into a fold.
 - **Neutral wording:** say what a thing is or what the estimate shows. No "you should", no instruction to open, choose or fill an account, no claim about returns. Steps are noun phrases ("The deposit: $5,000 by March 1, 2027").
 - **Room, said truly:** RRSP room is "the most you can put in and deduct" (« le maximum que vous pouvez verser et déduire »). Where all three accounts are named, "each account’s limit". A unit test refuses the old gloss.
-- **Definitions:** the first time a page's own text mentions an account, it says the sentence from `src/copy/accounts.{en,fr}.ts`; in passing, the short gloss. JSON guides type the same sentence. `npm run check:mentions` reads the built pages for it; run it after any change of wording.
+- **Definitions:** the first time a page's own text mentions an account, it says the definition from `src/copy/accounts.{en,fr}.ts` (short sentences, none over 20 words: a unit test holds that); in passing, the gloss of a few words. JSON guides type the same sentences. `npm run check:mentions` reads the built pages for it; run it after any change of wording.
+- **A cut sentence needs its noun back.** When one sentence becomes two, a pronoun at the start of the second ("It", "Its", "They", « Il », « Elles », « Ses ») may now point at the wrong noun, and so may the sentence that follows the definition on each page that uses it. The third French review found six.
+- **Calculator intros stay short:** what the account is in one sentence, what the calculator estimates, the example. Anything more goes under the field it is about. `e2e/calculator-first-screen.spec.ts` fails when a first field starts more than one line lower than it does today.
 - **Both languages in the same commit**, natural Quebec French with the CRA's and Revenu Québec's terms (`docs/FRENCH.md`). French files hold real non-breaking spaces (U+00A0) before `: ; ? ! % $`: keep them and add them.
 - Tests pin wording on purpose: update a pin to the new words; never weaken a test of a figure, a sum, a date, a link or the disclosure.
 
@@ -117,4 +134,6 @@ Those marked "passed on `6511b4c`" were run against a local build of that commit
 
 - **Script size:** a copy file that a browser script imports must not read an imported constant at the top of the module (`lede: \`${RRSP} …\`` outside a function). The bundler then keeps the whole module, and the French plan words ended up in every English visitor's download (46 KB became 75 KB). Read it inside a function, or through a getter as `src/copy/plan-view.fr.ts` does. Compare `dist/_astro/*.js` sizes with `main` before shipping.
 - **Dates:** the sitemap and `check-dist` refuse a page date later than today in UTC.
+- **Scratch scripts that import `playwright`** must sit in the repository folder (Node looks for the package from the script's own folder), and must not be committed.
+- **The Cloudflare check "Workers Builds: maplesavings-ca"** fails on every commit of this branch and passes on `main`. It is a test project the owner said to disregard (PROGRESS, v5 notes); Vercel is the host.
 - **Load:** the WebKit browser tests time out at 30 seconds when the machine is busy. Run the suite alone, with `E2E_PORT=4335 npx playwright test --workers=2`.

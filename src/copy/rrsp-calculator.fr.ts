@@ -6,7 +6,7 @@
 import type { Copy } from './rrsp-calculator.en';
 import { CRA_LINKS } from './cra-links';
 import { PROVINCE_IN } from './calc-province.fr';
-import { RRSP, TFSA_GLOSS } from './accounts.fr';
+import { RRSP_IS, TFSA_GLOSS } from './accounts.fr';
 
 export const fr: Copy = {
   title: (a) => `Calculateur REER ${a.y} : impôt économisé`,
@@ -15,7 +15,7 @@ export const fr: Copy = {
   description: (a) => `Calculateur REER ${a.y} : l’impôt qu’une cotisation fait économiser, son effet sur votre retour d’impôt et votre plafond. Date limite : ${a.due}.`,
   name: 'Calculateur de REER',
   h1: 'Calculateur de REER',
-  get lede() { return `${RRSP} Ce calculateur estime ce qu’une cotisation retranche de votre impôt cette année.`; },
+  get lede() { return `${RRSP_IS} Ce calculateur estime ce qu’une cotisation retranche de votre impôt cette année, sans compter l’impôt à payer au retrait.`; },
   answer: (e) => `Par exemple, pour un salaire de ${e.income} ${PROVINCE_IN[e.code]}, une cotisation REER de ${e.deposit} déduite pour ${e.year} fait économiser environ ${e.saved} d’impôt.`,
   chip: {
     before: (a) => `Cotisations pour ${a.y} : jusqu’au ${a.due}`,

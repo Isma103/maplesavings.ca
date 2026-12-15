@@ -77,6 +77,39 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - On an iPhone 13 profile (WebKit, 390x664), after the phone bar's "Next step" jump on /rrsp-calculator/: the button sits at 571 to 627px of 664 (production, 5179ab6). With the full terms above the button it sat at 749 to 805, off the screen (local build, the first version of the change).
 - Cookies on production after the owner switched Bot Fight Mode off (dashboard read at about 20:15): `cf_clearance` in Chromium and WebKit at about 20:00; at about 20:50, none in a nine-page Chromium visit, `cf_clearance` in a WebKit iPhone-profile visit; Cloudflare's script found by curl in the home page's HTML only.
 
+## v14.4, 2026-12-15: every page in plain words (before: production on 2026-12-14, 76 pages saved that evening; after: branch `simplify-dec15` at the batch G commit, local build; NOT live)
+"86e277c" is the branch before batch G, with each account said in one sentence; "G" is the build of the batch G commit. Sentence and first-screen figures come from session scripts that are not in the repo (HANDOFF "Traps"); what they measured is held from now on by `tests/short-sentences.test.ts` and `e2e/calculator-first-screen.spec.ts`.
+| Measure | Before | After | Source |
+|---|---|---|---|
+| Pages built / sitemap URLs | 77 / 76 | 77 / 76 (38 French, plus the bilingual 404) | check-dist |
+| Unit tests | 685 (47 files) | 749 (51 files; typecheck clean) | `npm test` |
+| check-dist | 0 errors, 0 warnings | 0 errors, 0 warnings | `npm run check:dist` |
+| Titles, descriptions, `h1`s, canonicals, FAQ questions, on 76 pages | | identical on 76 of 76 | a script comparing the build with the saved live pages |
+| Referral links / pages with one / text between the disclosure sentence and the button | 122 / 64 / none | 122 / 64 / none | the same |
+| Figures, dates, years and form numbers on a page that the live page does not have | | none but the page dates ("December 15, 2026", « 15 décembre 2026 », 16 pages each) | the same |
+| Calculator figures against the live site: nine incomes ($20,000 to $400,000) x Ontario and Quebec x a $5,000 contribution, on the RRSP and FHSA calculators and the home plan, both languages | | 1,296 figures in 144 cases, 0 differences; $1,217 (Ontario) and $1,516 (Quebec) at $60,000 in 16 places | Chromium on the local build and on production, the visit log's endpoint blocked |
+| Page-and-account pairs where a page names an account in running text before saying what it is | 170 of 220 (measured on the branch at `6511b4c`, where the eight shared places were still as on the live site) | 0 of 220; 12 pairs under three listed exceptions | `npm run check:mentions` |
+| **Sentences a reader sees without opening a fold, English** (38 pages, Wealthsimple's sentences left out) | 2,453 sentences, 33,724 words; mean 13.7, median 11; over 25 words 10.3% (253); over 35 words 1.9% (47) | 86e277c: 39,159 words; mean 14.6; over 25 words 10.9%; over 35 words 2.9% (79). **G: 2,798 sentences, 38,981 words (+15.6%); mean 13.9, median 12; over 25 words 7.6% (214); over 35 words 1.8% (51)** | a script over the built `<main>` of each page: text of `p`, `li`, `summary`, `dd`, `figcaption`, closed folds left out, tables and forms left out |
+| **The same, French** (38 pages) | 2,526 sentences, 40,616 words; mean 16.1, median 13; over 25 words 16.9% (428); over 35 words 6.5% (163) | 86e277c: 46,060 words; mean 16.7; over 25 words 18.3%; over 35 words 6.9% (190). **G: 2,875 sentences, 45,802 words (+12.8%); mean 15.9, median 14; over 25 words 14.9% (427); over 35 words 4.6% (133)** | the same |
+| Sentences over 35 words that the live page does not have (different sentences) / pages with more of them than on the live site | | English: 86e277c 26 / 23 pages; G 23 / 7 pages. French: 86e277c 53 / 18 pages; G 48 / 8 pages | the same script, sentences matched with figures left out |
+| **Phone first screen, 390x844: where the first field starts (lines of the intro)**, /rrsp-calculator/ | y=499 (5 lines) | 86e277c: 633 (10). G: 579 (8) | Chromium, fonts loaded, `getBoundingClientRect` of the first visible input or select in `main` |
+| /fhsa-calculator/ | 499 (5) | 86e277c: 660 (11). G: 579 (8) | the same |
+| /tfsa-calculator/ | 567 (6) | 86e277c: 648 (9). G: 621 (8) | the same |
+| /tax-refund/ / /take-home-pay/ | 452 (5) / 533 (8) | 479 (6) / 587 (10), unchanged by G | the same |
+| /capital-gains/ / /investment-calculator/ / /ontario/ and /quebec/ | 452 (5) each | 582 (9) / 506 (7) / 506 (7), unchanged by G | the same |
+| /fr/calculateur-reer/ | 552 (7) | 86e277c: 687 (12). G: 606 (9) | the same |
+| /fr/calculateur-celiapp/ | 552 (7) | 86e277c: 795 (16). G: 660 (11) | the same |
+| /fr/calculateur-celi/ | 663 (8) | 86e277c: 770 (12). G: 743 (11) | the same |
+| /fr/remboursement-impot/ / /fr/salaire-net/ | 691 (13) / 614 (11) | 718 (14) / 667 (13), unchanged by G | the same |
+| /fr/gain-en-capital/ / /fr/calculateur-placement/ / /fr/ontario/ and /fr/quebec/ | 570 (7) / 521 (6) / 506 (7) | 698 (11) / 601 (9) / 533 (8), unchanged by G | the same |
+| The first field is whole on the first screen (ends at or above y=844), 18 calculator pages | 18 of 18 | 18 of 18 (the test also refuses a start more than one line lower than G's) | `e2e/calculator-first-screen.spec.ts`, mobile project |
+| Script a page loads before anything is typed, 76 pages | 3,826,750 bytes in all | 3,850,410 (+0.6%); 34 pages unchanged, 42 grew, by 723 bytes at most (80,601 to 81,324 on a province page, +0.9%); new files: the English definitions 604 bytes, the French 1,183 | a script adding up the `<script src>` and `modulepreload` files of each page, build against the saved live pages |
+| Pages whose first screen moves 4px or more when the web fonts arrive late, 1440 wide / 390 wide | 13 (worst 86px) / 10 (worst 42px) | 86e277c: 11 (worst 87px) / 10 (worst 42px). **G: 10 (worst 87px) / 10 (worst 42px)**; at 1440 the home page (87px, as on the live site), four guides and five province pages; none of the six account calculators at 390, 768, 1024, 1280 or 1440 | each page laid out once with the web fonts and once with them blocked, block positions compared (no timing) |
+| Edge inputs: every field of the 18 calculator pages empty, zero, 999,999,999,999, negative and letters, at 390 with touch and 1440 with a keyboard | | 2,082 checks: no script error, no "NaN" or "undefined" on a page, no sideways scroll (the sweep's own Tab count flags the two home pages, 25 of 26 controls; a second check that follows the Tab key itself reached 69 of 69 there) | Chromium on the local build |
+| Sentences read as the other language, 77 built files | | 12, all on the 404 page, which is bilingual on purpose | a scan written apart from check-dist's |
+| Browser tests, the full suite alone, 3 workers | (v14.2: 802) | `2ee7f16`: 812: 784 passed, 26 skipped, 2 failed (one wording pin in two projects, since updated). `86e277c`: 812: **786 passed, 26 skipped, 0 failed** (15.6 min). G: run after the push (864 tests with the first-screen file); result in HANDOFF | `E2E_PORT=4335 npx playwright test --workers=3 --reporter=line` on the built `dist` |
+| Independent reviews | | tax: three rounds (no must-fix in the second and third); French: three rounds; QA on `86e277c`: 39 pages at 390, 768 and 1440 wide and four at 320, no must-fix | the reviewers' reports, applied in `e645a3c`, `86e277c` and the batch G commit; sources read in TAX-SOURCES "Verified 2026-12-14" |
+
 ## v14.2, 2026-12-09: search season, wave 3 (before: 237c441, production; after: bb647b6, then the review-fix commit, local builds; pushed and live at 057c2b3 the same day)
 | Measure | Before | After | Source |
 |---|---|---|---|

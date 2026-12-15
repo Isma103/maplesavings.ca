@@ -4,7 +4,7 @@
 // is typed here: limits, dates and years arrive in `a`, written in the page's language.
 import { CRA_LINKS } from './cra-links';
 import { aOrAn, inProvince, type DepositAnswer } from './example-words.en';
-import { RRSP, TFSA_GLOSS } from './accounts.en';
+import { RRSP_IS, TFSA_GLOSS } from './accounts.en';
 
 export interface RrspPageArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
@@ -42,7 +42,7 @@ export const en = {
   /** The headline, before the year. */
   h1: 'RRSP calculator',
   /** The account in the site's one plain sentence, then what the calculator does (a getter: see ./accounts.en.ts). */
-  get lede() { return `${RRSP} This calculator estimates what a contribution takes off your tax this year.`; },
+  get lede() { return `${RRSP_IS} This calculator estimates what a contribution takes off your tax this year, not the tax due when you take the money out.`; },
   /** After the lede: the page's example, worked out by the calculator below it (TS-01). A saving, never a refund. */
   answer: (e: DepositAnswer) => `Example: on ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${aOrAn(e.depositAmount)} ${e.deposit} RRSP contribution deducted for ${e.year} saves about ${e.saved} in income tax.`,
   /** The chip above the headline: until the deadline, then until next year's deadline. */

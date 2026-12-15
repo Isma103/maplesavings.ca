@@ -53,7 +53,7 @@ export const fr: Copy = {
   },
   rrsp: {
     h: 'Comment les cotisations au REER et au CELIAPP utilisent les paliers',
-    p: (x, n) => `${RRSP} L’argent versé dans ${FHSA_GLOSS} se déduit de la même façon. Une déduction est un montant soustrait de votre revenu avant le calcul de l’impôt. Elle est retranchée de vos derniers dollars de revenu, là où votre taux est le plus élevé. En Ontario, une personne qui gagne ${n.money(x.income)} en ${x.year} et qui cotise ${n.money(x.amount)} à un REER économise environ <strong>${n.money(x.saved)}</strong> d’impôt, parce que ces dollars sortent des paliers fédéraux et ontariens les plus élevés qu’elle atteint. <a href="${x.plan}">Faites votre propre calcul</a>.`,
+    p: (x, n) => `${RRSP} L’argent versé dans ${FHSA_GLOSS} se déduit de votre revenu de la même façon. Une déduction est un montant soustrait de votre revenu avant le calcul de l’impôt. Elle est retranchée de vos derniers dollars de revenu, là où votre taux est le plus élevé. En Ontario, une personne qui gagne ${n.money(x.income)} en ${x.year} et qui cotise ${n.money(x.amount)} à un REER économise environ <strong>${n.money(x.saved)}</strong> d’impôt, parce que ces dollars sortent des paliers fédéraux et ontariens les plus élevés qu’elle atteint. <a href="${x.plan}">Faites votre propre calcul</a>.`,
   },
   next: {
     title: `Pas encore de REER ni de CELIAPP${NBSP}?`,

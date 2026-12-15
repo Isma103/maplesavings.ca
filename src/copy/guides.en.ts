@@ -25,8 +25,8 @@ export const en = {
     lede: (year: number) => `Short guides for the ${year} tax year. Every rate and limit comes from an official source: the CRA (Canada Revenue Agency), Revenu Québec or a provincial government. Every example uses the same calculations as our calculators.`,
     /** The beginner path, read in order, then the reference pages (audit 2026-12-08, F19). */
     startH: 'Start here',
-    startLede: 'New here? The three accounts, each in one sentence:',
-    /** Each account in its one plain sentence (./accounts.en.ts): a reader can land here before any other page. */
+    startLede: 'New here? The three accounts, in brief:',
+    /** Each account in its short definition (./accounts.en.ts): a reader can land here before any other page. */
     accounts: [ACCOUNTS.rrsp, ACCOUNTS.tfsa, ACCOUNTS.fhsa],
     /** Above the list of guides. */
     startOrder: 'These guides explain the basics, in this order.',

@@ -45,7 +45,7 @@ export const fr: Copy = {
   },
   body: {
     datesH: (x) => `Toutes les dates de votre déclaration de ${x.Y}`,
-    datesIntro: (x) => `Le tableau donne les dates limites liées à votre déclaration de revenus de ${x.Y}, que vous transmettez à l’ARC (Agence du revenu du Canada) : la déclaration elle-même, le solde dû (l’impôt qu’il vous reste à payer), les cotisations qui comptent pour cette déclaration et les acomptes provisionnels dus en ${x.next} (de l’impôt que certaines personnes doivent payer d’avance, pendant l’année). Ces cotisations sont celles que vous versez dans ${RRSP_GLOSS} ou dans ${FHSA_GLOSS}. Au Québec, la déclaration provinciale (la TP-1, transmise à Revenu Québec) doit être produite aux mêmes dates que la déclaration fédérale.`,
+    datesIntro: (x) => `Le tableau donne les dates limites liées à votre déclaration de revenus de ${x.Y}, que vous transmettez à l’ARC (Agence du revenu du Canada). Ces dates concernent la déclaration elle-même, le solde dû (l’impôt qu’il vous reste à payer), les cotisations qui comptent pour cette déclaration et les acomptes provisionnels dus en ${x.next} (de l’impôt que certaines personnes doivent payer d’avance, pendant l’année). Ces cotisations sont celles que vous versez dans ${RRSP_GLOSS} ou dans ${FHSA_GLOSS}. Au Québec, la déclaration provinciale (la TP-1, transmise à Revenu Québec) doit être produite aux mêmes dates que la déclaration fédérale.`,
     caption: (x) => `Dates limites fiscales de l’année d’imposition ${x.Y}`,
     dateCol: 'Date',
     whatCol: 'Échéance',

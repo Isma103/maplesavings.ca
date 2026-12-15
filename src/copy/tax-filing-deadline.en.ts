@@ -106,7 +106,7 @@ export const en = {
   },
   body: {
     datesH: (x: X) => `Every date for your ${x.Y} return`,
-    datesIntro: (x: X) => `The table lists the deadlines tied to your ${x.Y} tax return, which goes to the CRA (Canada Revenue Agency): the return itself, any balance owing (tax you still have to pay), the deposits that count on it, and the instalments due in ${x.next} (tax that some people have to pay ahead of time, during the year). The deposits are those made to ${RRSP_GLOSS} or to ${FHSA_GLOSS}. In Quebec, the provincial return (the TP-1, which goes to Revenu Québec) is due on the same days as the federal one.`,
+    datesIntro: (x: X) => `The table lists the deadlines tied to your ${x.Y} tax return, which goes to the CRA (Canada Revenue Agency). These dates cover the return itself, any balance owing (tax you still have to pay), the deposits that count on it, and the instalments due in ${x.next} (tax that some people have to pay ahead of time, during the year). The deposits are those made to ${RRSP_GLOSS} or to ${FHSA_GLOSS}. In Quebec, the provincial return (the TP-1, which goes to Revenu Québec) is due on the same days as the federal one.`,
     caption: (x: X) => `Tax deadlines for the ${x.Y} tax year`,
     dateCol: 'Date',
     whatCol: 'What is due',

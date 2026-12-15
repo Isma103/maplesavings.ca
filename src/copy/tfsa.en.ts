@@ -4,7 +4,7 @@
 // emphasis are HTML, rendered with set:html. What the page's script writes in the answer as the
 // visitor types (and the answer's first state, written at build time) is in ./tfsa-script.en.ts.
 
-import { TFSA } from './accounts.en';
+import { TFSA_IS } from './accounts.en';
 
 export interface TfsaArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
@@ -58,7 +58,7 @@ export const en = {
   /** After the year, which sits in its own element. */
   h1After: ', by year of birth',
   /** The answer in the first lines: the room of everyone 18 or older since the first year. */
-  lede: (x: X) => `${TFSA} This calculator shows how much you can put in this year: your “room”. Born in ${x.oldestBorn} or earlier, in Canada since ${x.first} and never put money in? Your room is ${x.total} for ${x.year}${x.nextTotal ? `, and ${x.nextTotal} from January 1, ${x.next}` : ''}.`,
+  lede: (x: X) => `${TFSA_IS} This calculator shows how much you can put in this year: your “room”. Born in ${x.oldestBorn} or earlier, in Canada since ${x.first} and never put money in? Your room is ${x.total} for ${x.year}${x.nextTotal ? `, and ${x.nextTotal} from January 1, ${x.next}` : ''}.`,
   form: {
     label: 'Your TFSA so far',
     born: 'The year you were born',

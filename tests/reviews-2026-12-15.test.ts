@@ -36,13 +36,13 @@ describe('the one sentence per account (tax review B3, French review)', () => {
   });
 
   it('says the RRSP and FHSA deduction has a limit, in both languages', () => {
-    for (const s of [accountsEn.rrsp, accountsEn.fhsa]) expect(s).toContain('money you put in, up to your limit, lowers the income you pay tax on');
-    for (const s of [accountsFr.rrsp, accountsFr.fhsa]) expect(s).toContain('l’argent que vous y versez, jusqu’à votre plafond, réduit le revenu sur lequel vous payez de l’impôt');
+    for (const s of [accountsEn.rrsp, accountsEn.fhsa]) expect(s).toContain('Money you put in, up to your limit, lowers the income you pay tax on');
+    for (const s of [accountsFr.rrsp, accountsFr.fhsa]) expect(s).toContain('L’argent que vous y versez, jusqu’à votre plafond, réduit le revenu sur lequel vous payez de l’impôt');
   });
 
   it('keeps what makes each sentence true: withdrawals taxed, the CRA’s conditions, "generally … in Canada"', () => {
-    expect(accountsEn.rrsp).toContain('it is taxed when you take it out');
-    expect(accountsFr.rrsp).toContain('cet argent est imposé quand vous le retirez');
+    expect(accountsEn.rrsp).toContain('The money is taxed when you take it out.');
+    expect(accountsFr.rrsp).toContain('Cet argent est imposé quand vous le retirez.');
     expect(accountsEn.fhsa).toContain('when the CRA’s conditions are met');
     expect(accountsFr.fhsa).toContain('si les conditions de l’ARC sont remplies');
     for (const s of [accountsEn.tfsa, accountsEn.gloss.tfsa]) expect(s).toMatch(/generally not taxed in Canada/);

@@ -3,7 +3,7 @@
 // (« 7 000 $ », « 1 % »). Vocabulaire de l’ARC : droits de cotisation, droits inutilisés, excédent,
 // Mon dossier de l’ARC, formulaire RC243. Espace insécable avant « : ; ? ! % $ ».
 import type { Copy, TfsaArgs } from './tfsa.en';
-import { TFSA } from './accounts.fr';
+import { TFSA_IS } from './accounts.fr';
 type X = TfsaArgs;
 /** Le compte de l’ARC, avec un lien là où le texte le nomme. */
 const monDossier = (x: X) => `<a href="${x.src.account}" rel="noopener noreferrer" target="_blank">Mon dossier de l’ARC</a>`;
@@ -22,7 +22,7 @@ export const fr: Copy = {
   },
   h1: 'Calculateur de droits CELI',
   h1After: ', selon l’année de naissance',
-  lede: (x) => `${TFSA} Ce calculateur montre combien vous pouvez y verser cette année : ce sont vos droits de cotisation. Vous êtes né ou née en ${x.oldestBorn} ou avant, vous résidez au Canada depuis ${x.first} et n’avez jamais cotisé ? Vos droits sont de ${x.total} pour ${x.year}${x.nextTotal ? `, et de ${x.nextTotal} dès le 1er janvier ${x.next}` : ''}.`,
+  lede: (x) => `${TFSA_IS} Ce calculateur montre combien vous pouvez verser dans un CELI cette année : ce sont vos droits de cotisation. Vous êtes né ou née en ${x.oldestBorn} ou avant, vous résidez au Canada depuis ${x.first} et n’avez jamais cotisé ? Vos droits sont de ${x.total} pour ${x.year}${x.nextTotal ? `, et de ${x.nextTotal} dès le 1er janvier ${x.next}` : ''}.`,
   form: {
     label: 'Votre CELI jusqu’ici',
     born: 'Votre année de naissance',

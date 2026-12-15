@@ -89,7 +89,7 @@ export const en = {
     h: 'How RRSP and FHSA contributions use the brackets',
     /** The first text of the guide that names the two accounts: the RRSP in the site's own sentence, the FHSA in its
      *  short gloss (./accounts.en.ts), then what a deduction is, then the example. */
-    p: (x: { year: number; income: number; amount: number; saved: number; plan: string }, n: Num) => `${RRSP} Money put into ${FHSA_GLOSS} is deducted the same way. A deduction is an amount subtracted from your income before tax is worked out. It comes off the top of your income, where your rate is highest. In Ontario, someone earning ${n.money(x.income)} in ${x.year} who contributes ${n.money(x.amount)} to an RRSP saves about <strong>${n.money(x.saved)}</strong> in tax, because those dollars come out of the highest federal and Ontario brackets they reach. <a href="${x.plan}">Run your own numbers</a>.`,
+    p: (x: { year: number; income: number; amount: number; saved: number; plan: string }, n: Num) => `${RRSP} Money put into ${FHSA_GLOSS} is deducted from your income the same way. A deduction is an amount subtracted from your income before tax is worked out. It comes off the top of your income, where your rate is highest. In Ontario, someone earning ${n.money(x.income)} in ${x.year} who contributes ${n.money(x.amount)} to an RRSP saves about <strong>${n.money(x.saved)}</strong> in tax, because those dollars come out of the highest federal and Ontario brackets they reach. <a href="${x.plan}">Run your own numbers</a>.`,
   },
   next: {
     title: 'No RRSP or FHSA yet?',

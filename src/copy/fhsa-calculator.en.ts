@@ -5,7 +5,7 @@
 // written in the page's language, from src/lib/tax/params.ts and the tax engine.
 import { CRA_LINKS } from './cra-links';
 import { aOrAn, inProvince, type DepositAnswer } from './example-words.en';
-import { FHSA } from './accounts.en';
+import { FHSA_IS } from './accounts.en';
 
 export interface FhsaPageArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
@@ -43,7 +43,7 @@ export const en = {
   /** The headline, before the year. */
   h1: 'FHSA calculator',
   /** The account in the site's one plain sentence, then what the calculator does (a getter: see ./accounts.en.ts). */
-  get lede() { return `${FHSA} This calculator estimates your room (how much you can put in) and what a contribution takes off your tax this year.`; },
+  get lede() { return `${FHSA_IS} This calculator estimates your room (how much you can put in) and what a contribution takes off your tax this year.`; },
   /** After the lede: the page's example, worked out by the calculator below it (TS-01). A saving, never a refund. */
   answer: (e: DepositAnswer) => `Example: on ${aOrAn(e.amount)} ${e.income} salary ${inProvince(e.code, e.name)}, ${e.deposit} put into an FHSA for ${e.year} saves about ${e.saved} in income tax.`,
   /** The chip above the headline: before the deadline, then until the next year ends. */

@@ -46,7 +46,7 @@ export const en = {
     items: (x: X) => [
       `<strong>Official sources only.</strong> Tax brackets, credits, pension contributions (CPP and QPP), Employment Insurance (EI) premiums and account limits come from the CRA, Revenu Québec, Finance Canada and provincial governments (Manitoba’s brackets, for example, come from its Income Tax Act). The <a href="${x.L('/methodology/')}#sources">methodology page</a> links each source. We record where each figure comes from and when it was last checked. Rates were last checked ${x.ratesChecked}.`,
       '<strong>One tax engine.</strong> Every calculator, province page and guide table uses the same engine, so a correction reaches every page at once.',
-      `<strong>Checked before every update.</strong> More than ${x.checks} automated checks run before any change goes live, including tax examples worked out by hand, the rules for how much can go into an RRSP, an FHSA or ${TFSA_GLOSS}, and every worked example in the guides. If one fails, the update doesn’t go live.`,
+      `<strong>Checked before every update.</strong> More than ${x.checks} automated checks run before any change goes live. They include tax examples worked out by hand, the rules for how much can go into an RRSP, an FHSA or ${TFSA_GLOSS}, and every worked example in the guides. If one fails, the update doesn’t go live.`,
       `<strong>Dated.</strong> Each guide shows the date it was last updated. We move the site to each new tax year once its rates are published, and add new limits when the CRA announces them. The ${x.nextYear} TFSA and RRSP limits were added on ${x.limitsAdded}.`,
     ],
   },

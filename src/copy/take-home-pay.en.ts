@@ -98,7 +98,7 @@ export const en = {
     // module at the top level (RRSP as a plain property) would keep the whole page copy in the script.
     body: () => [
       RRSP,
-      `${FHSA} It is only for first-time home buyers.`,
+      `${FHSA} This account is only for first-time home buyers.`,
       'If you owe tax and have room (the most you can put in and deduct), a deposit lowers your income tax for the year. The saving usually shows up when you file your tax return, as a bigger refund or a smaller balance owing, not on your pay cheque.',
     ],
   },

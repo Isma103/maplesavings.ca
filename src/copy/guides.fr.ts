@@ -13,7 +13,7 @@ export const fr: Copy = {
     h1: 'L’impôt au Canada, expliqué simplement',
     lede: (year) => `De courts guides pour l’année d’imposition ${year}. Chaque taux et chaque plafond vient d’une source officielle : l’ARC (Agence du revenu du Canada), Revenu Québec ou un gouvernement provincial. Chaque exemple utilise les mêmes calculs que nos calculateurs.`,
     startH: 'Par où commencer',
-    startLede: 'Vous débutez ? Les trois comptes, chacun en une phrase :',
+    startLede: 'Vous débutez ? Les trois comptes, en bref :',
     accounts: [ACCOUNTS.rrsp, ACCOUNTS.tfsa, ACCOUNTS.fhsa],
     startOrder: 'Ces guides expliquent l’essentiel, dans cet ordre.',
     restH: 'Dates, plafonds et paliers',

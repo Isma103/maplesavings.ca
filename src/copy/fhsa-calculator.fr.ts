@@ -6,7 +6,7 @@
 import type { Copy } from './fhsa-calculator.en';
 import { CRA_LINKS } from './cra-links';
 import { PROVINCE_IN } from './calc-province.fr';
-import { FHSA } from './accounts.fr';
+import { FHSA_IS } from './accounts.fr';
 
 export const fr: Copy = {
   // « retour d’impôt » : ce que l’on cherche au Québec (PLAN-CRITIQUE, section 4). Permis ici parce que la phrase sous
@@ -16,7 +16,7 @@ export const fr: Copy = {
   description: (a) => `Calculateur CELIAPP ${a.y} : vos droits avec le report, ce qu’il vous reste à vie et l’impôt que la déduction fait économiser. Date limite : ${a.dueDay}.`,
   name: 'Calculateur de CELIAPP',
   h1: 'Calculateur de CELIAPP',
-  get lede() { return `${FHSA} Ce calculateur estime vos droits de participation (le montant que vous pouvez y verser) et ce qu’une cotisation retranche de votre impôt cette année.`; },
+  get lede() { return `${FHSA_IS} Ce calculateur estime vos droits de participation (le montant que vous pouvez y verser) et ce qu’une cotisation retranche de votre impôt cette année.`; },
   answer: (e) => `Par exemple, pour un salaire de ${e.income} ${PROVINCE_IN[e.code]}, ${e.deposit} versés dans un CELIAPP pour ${e.year} font économiser environ ${e.saved} d’impôt.`,
   chip: {
     before: (a) => `Date limite des cotisations : ${a.due}`,
