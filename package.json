@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "astro sync && tsc --noEmit -p .",
     "check:dist": "node scripts/check-dist.mjs",
+    "check:mentions": "node scripts/check-first-mention.mjs",
     "verify": "npm run typecheck && npm test && npm run build && npm run check:dist",
     "e2e": "npm run build && playwright test"
   },

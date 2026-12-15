@@ -27,7 +27,7 @@ export const fr: Copy = {
     { q: `Le plafond du CELIAPP change-t-il en ${x.N} ?`, a: `<p>Non. Le plafond du CELIAPP est de ${x.annual} par année et de ${x.lifetime} au total. Contrairement aux plafonds du REER et du CELI, il n’est pas indexé (il n’augmente pas avec les salaires ou les prix).</p>` },
   ],
   body: {
-    lead: 'Le REER, le CELI et le CELIAPP sont trois comptes d’épargne assortis d’un avantage fiscal :',
+    lead: 'Cette page présente les plafonds de trois comptes d’épargne assortis d’un avantage fiscal :',
     get accounts() { return [RRSP, TFSA, FHSA]; },
     intro: (x) => `Vos droits de cotisation (ou de participation, pour le CELIAPP) sont votre plafond personnel dans chaque compte : ce que vous pouvez verser dans un CELI ou un CELIAPP, et ce que vous pouvez verser dans un REER et déduire. Chacun des trois a aussi un plafond annuel, fixé par le gouvernement fédéral, pour les nouveaux droits qu’une année ajoute. Pour ${x.Y}, le plafond du REER est de ${x.rrsp} et celui du CELI, de ${x.tfsa} ; pour ${x.N}, ils sont de ${x.rrspNext} et de ${x.tfsaNext}. Le plafond du REER augmente avec le salaire moyen et celui du CELI, avec l’inflation (par tranches de ${x.step}) ; celui du CELIAPP reste à ${x.annual} par année et n’augmente pas avec l’inflation. Voici les chiffres publiés par l’ARC (Agence du revenu du Canada), avec ce que chacun signifie pour vous.`,
     table: {

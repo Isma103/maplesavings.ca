@@ -72,7 +72,7 @@ export const en = {
   ],
   body: {
     /** The page opens with the three accounts, each in the site's one plain sentence (./accounts.en.ts), as a list. */
-    lead: 'An RRSP, a TFSA and an FHSA are three savings accounts with a tax advantage:',
+    lead: 'This page gives the limits of three savings accounts that have a tax advantage:',
     get accounts() { return [RRSP, TFSA, FHSA]; },
     intro: (x: X) => `Your room is your own limit in each account: how much you can put into a TFSA or an FHSA, and how much you can put into an RRSP and deduct. Each of the three also has a yearly limit, set by the federal government, on the new room a year adds. For ${x.Y} the RRSP limit is ${x.rrsp} and the TFSA limit ${x.tfsa}; for ${x.N} they are ${x.rrspNext} and ${x.tfsaNext}. The RRSP limit rises with average wages and the TFSA limit with inflation (in ${x.step} steps); the FHSA’s stays at ${x.annual} a year and doesn’t rise with inflation. These are the figures published by the CRA (Canada Revenue Agency), with what each one means for you.`,
     table: {
