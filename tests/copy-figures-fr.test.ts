@@ -15,6 +15,8 @@ import { PARAMS } from '../src/lib/tax/params';
 import { BRACKETS } from '../src/lib/tax/brackets';
 import { formatter } from '../src/lib/i18n/format';
 import { ROUTES } from '../src/lib/i18n/routes';
+import { fr as ACCOUNTS } from '../src/copy/accounts.fr';
+import { fr as guidesCopy } from '../src/copy/guides.fr';
 
 type Guide = { title: string; description: string; crumb: string; h1: string; updated: string; body: string; faq: { q: string; a: string }[] };
 
@@ -146,6 +148,30 @@ describe('French guides: the smaller worked examples (audit 2026-12-08, F08/F14)
       expect(text).not.toMatch(/la croissance et les retraits sont libres d’impôt/);
     }
     expect(guide(rrspVsFhsa as Guide)).toContain('de la 15e année suivant l’ouverture de votre premier CELIAPP');
+  });
+});
+
+describe('French guides: each account in its one plain sentence, where the guide first names it (plain-language pass, 2026-12-14)', () => {
+  /** The paragraphs, list items, quotes and table cells of a guide's body, in order, as plain text. Headings aside. */
+  const blocks = (body: string) => body.replace(/<h[23]\b[^>]*>[\s\S]*?<\/h[23]>/g, '\n').split(/<\/?(?:p|li|ul|ol|blockquote|td|th|tr|table|thead|tbody|div)\b[^>]*>/)
+    .map((b) => b.replace(/<[^>]+>/g, ' ').replace(/[ \t\r\n]+/g, ' ').trim()).filter(Boolean);
+  const first = (body: string, name: RegExp) => blocks(body).find((b) => name.test(b)) ?? '';
+  const cases: [string, Guide, ('rrsp' | 'fhsa' | 'tfsa')[]][] = [
+    ['REER ou CELIAPP', rrspVsFhsa as Guide, ['rrsp', 'fhsa', 'tfsa']],
+    ['réduire son impôt', reduceGuide as Guide, ['rrsp', 'fhsa', 'tfsa']],
+    ['taux marginal d’imposition', marginalGuide as Guide, ['rrsp', 'fhsa']],
+  ];
+  // « CELI » is the start of « CELIAPP »: the word boundary keeps them apart
+  const NAME = { rrsp: /\bREER\b/, fhsa: /\bCELIAPP\b/, tfsa: /\bCELI\b/ };
+  for (const [name, g, accounts] of cases) {
+    it(`${name}: the first paragraph that names an account says what it is`, () => {
+      for (const a of accounts) expect(first(g.body, NAME[a]), `${name}: ${a}`).toContain(ACCOUNTS[a]);
+    });
+  }
+  it('the guides index gives the three sentences before its own words name an account', () => {
+    const t = guidesCopy.index;
+    expect(t.accounts).toEqual([ACCOUNTS.rrsp, ACCOUNTS.tfsa, ACCOUNTS.fhsa]);
+    for (const s of [t.lede(2026), t.startH, t.startLede]) expect(s).not.toMatch(/\b(REER|CELI|CELIAPP)\b/);
   });
 });
 

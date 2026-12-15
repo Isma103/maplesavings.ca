@@ -9,6 +9,8 @@ import { calculateTax, deductionSavings, marginalRate, type Province } from '../
 import { PARAMS } from '../src/lib/tax/params';
 import { BRACKETS } from '../src/lib/tax/brackets';
 import { REFERRAL, referralCopy } from '../src/lib/site';
+import { en as ACCOUNTS } from '../src/copy/accounts.en';
+import { en as guidesCopy } from '../src/copy/guides.en';
 const { finePrint: REFERRAL_FINE_PRINT, lead: REFERRAL_LEAD } = referralCopy('en');
 
 /** A guide's text as a reader sees it: tags removed, spaces collapsed. */
@@ -121,6 +123,29 @@ describe('guides: the smaller worked examples (audit 2026-12-08, F08/F14)', () =
       expect(text).not.toMatch(/withdrawals are tax-free\./);
     }
     expect(guide(rrspVsFhsa)).toContain('15th year after you open your first FHSA');
+  });
+});
+
+describe('guides: each account in its one plain sentence, where the guide first names it (plain-language pass, 2026-12-14)', () => {
+  /** The paragraphs, list items, quotes and table cells of a guide's body, in order, as plain text. Headings aside. */
+  const blocks = (body: string) => body.replace(/<h[23]\b[^>]*>[\s\S]*?<\/h[23]>/g, '\n').split(/<\/?(?:p|li|ul|ol|blockquote|td|th|tr|table|thead|tbody|div)\b[^>]*>/)
+    .map((b) => b.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const first = (body: string, name: RegExp) => blocks(body).find((b) => name.test(b)) ?? '';
+  const cases: [string, { body: string }, ('rrsp' | 'fhsa' | 'tfsa')[]][] = [
+    ['RRSP vs FHSA', rrspVsFhsa, ['rrsp', 'fhsa', 'tfsa']],
+    ['how to reduce your income tax', reduceGuide, ['rrsp', 'fhsa', 'tfsa']],
+    ['marginal tax rate', marginalGuide, ['rrsp', 'fhsa']],
+  ];
+  const NAME = { rrsp: /\bRRSPs?\b/, fhsa: /\bFHSAs?\b/, tfsa: /\bTFSAs?\b/ };
+  for (const [name, g, accounts] of cases) {
+    it(`${name}: the first paragraph that names an account says what it is`, () => {
+      for (const a of accounts) expect(first(g.body, NAME[a]), `${name}: ${a}`).toContain(ACCOUNTS[a]);
+    });
+  }
+  it('the guides index gives the three sentences before its own words name an account', () => {
+    const t = guidesCopy.index;
+    expect(t.accounts).toEqual([ACCOUNTS.rrsp, ACCOUNTS.tfsa, ACCOUNTS.fhsa]);
+    for (const s of [t.lede(2026), t.startH, t.startLede]) expect(s).not.toMatch(/\b(RRSP|TFSA|FHSA)s?\b/);
   });
 });
 

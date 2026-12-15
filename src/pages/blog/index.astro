@@ -34,7 +34,9 @@ const lede = '\n    ' + t.lede(year) + '\n  ';
   <section class="section-tight">
     <div class="wrap">
       <h2 class="group-h" id="start-here">{t.startH}</h2>
-      <p class="group-lede">{t.startLede}</p>
+      <p class="group-lede before-list">{t.startLede}</p>
+      <ul class="accounts">{t.accounts.map((a) => <li>{a}</li>)}</ul>
+      <p class="group-lede">{t.startOrder}</p>
       <ol class="guides" aria-labelledby="start-here">
         {start.map((g) => (
           <li><a href={link(lang, g.href)}>
@@ -60,6 +62,10 @@ const lede = '\n    ' + t.lede(year) + '\n  ';
 <style>
   .group-h { margin: 0 0 var(--s2); }
   .group-lede { color: var(--ink-2); margin: 0 0 var(--s4); }
+  .group-lede.before-list { margin-bottom: var(--s2); }
+  /* The three accounts, each in one sentence, for a reader who lands here first (src/copy/accounts.*.ts) */
+  .accounts { margin: 0 0 var(--s4); padding-left: 1.2em; max-width: 72ch; color: var(--ink-2); }
+  .accounts li + li { margin-top: var(--s2); }
   .guides { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
   .guides + .group-h { margin-top: var(--s7); }
   .guides a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: var(--s2) var(--s6); align-items: baseline; padding: var(--s5) var(--s2); border-bottom: 1px solid var(--line); text-decoration: none; transition: background-color 140ms var(--ease); }
