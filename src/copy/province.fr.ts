@@ -277,7 +277,7 @@ export const fr: Copy = {
     // Dans un volet sous le tableau : une ligne calculée, tranche par tranche. `h` est le libellé du volet.
     explain: {
       h: (e) => `Comment se calcule la ligne de ${e.deposit} pour un salaire de ${e.salary}`,
-      text: (x, e) => `La cotisation fait passer le revenu imposable de ${e.from} (le salaire moins la déduction pour les cotisations bonifiées au ${regime(x)}) à ${e.to}.${e.shift ? ` Le Québec impose ce revenu après la déduction pour travailleur de ${e.shift}${NBSP}: chaque palier québécois commence donc ${e.shift} plus haut.` : ''} La cotisation retire le haut de ce revenu. Chaque tranche fait économiser l’impôt au taux combiné, fédéral et ${palier(x)}, auquel elle était imposée${NBSP}: ${tranches(e)}.${autres(x, e)} Total${NBSP}: ${e.total}. Chaque montant est arrondi au dollar pour que le compte soit juste.`,
+      text: (x, e) => `La cotisation fait passer le revenu imposable de ${e.from} (le salaire moins la déduction pour les cotisations bonifiées au ${regime(x)}) à ${e.to}.${e.shift ? ` Le Québec impose ce revenu après la déduction pour travailleur de ${e.shift}${NBSP}: chaque palier québécois commence donc ${e.shift} plus haut.` : ''} La cotisation est soustraite du haut de ce revenu. Chaque tranche retirée fait économiser l’impôt au taux combiné, fédéral et ${palier(x)}, auquel elle était imposée${NBSP}: ${tranches(e)}.${autres(x, e)} Total${NBSP}: ${e.total}. Chaque montant est arrondi au dollar pour que le compte soit juste.`,
     },
     more: (x) => [
       { href: x.L('/rrsp-calculator/'), text: 'Le calculateur de REER' },
