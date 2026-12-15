@@ -3,6 +3,7 @@
 // « IMPÔTNET », « époux ou conjoint de fait ». Les dates arrivent déjà écrites (« 30 avril 2027 ») ; le jour de la
 // semaine précède la date. Espace insécable avant « : ; ? ! % $ ».
 import type { Copy, Past } from './tax-filing-deadline.en';
+import { RRSP_GLOSS, FHSA_GLOSS } from './accounts.fr';
 
 /** « a, b, c et d » */
 const liste = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}`);
@@ -44,7 +45,7 @@ export const fr: Copy = {
   },
   body: {
     datesH: (x) => `Toutes les dates de votre déclaration de ${x.Y}`,
-    datesIntro: (x) => `Les dates limites de votre déclaration de ${x.Y} et des cotisations qui y comptent, et les acomptes provisionnels dus en ${x.next}. La TP-1 de Revenu Québec doit être produite aux mêmes dates que la déclaration fédérale.`,
+    datesIntro: (x) => `Le tableau donne les dates limites liées à votre déclaration de revenus de ${x.Y}, que vous transmettez à l’ARC (Agence du revenu du Canada) : la déclaration elle-même, le solde dû (l’impôt qu’il vous reste à payer), les cotisations qui y comptent et les acomptes provisionnels dus en ${x.next} (de l’impôt que certaines personnes doivent payer d’avance, pendant l’année). Ces cotisations sont celles versées dans ${RRSP_GLOSS} ou dans ${FHSA_GLOSS}. Au Québec, la déclaration provinciale (la TP-1, transmise à Revenu Québec) doit être produite aux mêmes dates que la déclaration fédérale.`,
     caption: (x) => `Dates limites fiscales de l’année d’imposition ${x.Y}`,
     dateCol: 'Date',
     whatCol: 'Échéance',
@@ -63,7 +64,7 @@ export const fr: Copy = {
 
     businessH: (x) => `Travailleurs autonomes : le ${x.selfEmployedDay} pour produire, le ${x.filingDay} pour payer`,
     business: (x) => `Si vous, ou votre époux ou conjoint de fait, avez exploité une entreprise en ${x.Y}, votre déclaration de ${x.Y} doit être produite au plus tard le ${x.selfEmployed} plutôt que le ${x.filing}. Il doit s’agir d’une entreprise que vous avez exploitée vous-même, seul ou comme associé d’une société de personnes : l’entreprise d’une société par actions ne compte pas, même si vous en êtes propriétaire, et la date limite de votre déclaration reste le ${x.filing}, à moins que vous ou votre conjoint ayez aussi exploité une entreprise à titre personnel. La seule exception prévue à l’article 150 de la Loi de l’impôt sur le revenu vise une entreprise dont les dépenses sont principalement des investissements dans des abris fiscaux : elle garde le ${x.filingDay}. Tout solde dû reste exigible le ${x.filing}, et l’ARC calcule des intérêts sur le montant impayé à partir du ${x.interestFrom}.`,
-    businessTool: (x) => `<a href="${x.L('/tax-refund/')}">Le calculateur de retour d’impôt</a> compte les cotisations au RRQ ou au RPC dues sur un revenu de travail autonome : vous voyez ainsi à peu près ce que vous devrez payer avant le ${x.filingDay}.`,
+    businessTool: (x) => `<a href="${x.L('/tax-refund/')}">Le calculateur de retour d’impôt</a> compte les cotisations au Régime de rentes du Québec (RRQ) ou au Régime de pensions du Canada (RPC) dues sur un revenu de travail autonome : vous voyez ainsi à peu près ce que vous devrez payer avant le ${x.filingDay}.`,
 
     quebecH: 'Au Québec : deux déclarations, les mêmes dates',
     quebec: (x) => `Vous produisez deux déclarations : la déclaration fédérale auprès de l’ARC et la TP-1 auprès de Revenu Québec. La date limite de Revenu Québec est aussi le ${x.filingDay}, ou le ${x.selfEmployedDay} si vous ou votre conjoint avez exploité une entreprise ou gagné des revenus comme responsable d’une ressource de type familial ou d’une ressource intermédiaire. Tout solde dû sur la TP-1 doit être payé au plus tard le ${x.filingDay}, et une date limite québécoise qui tombe un samedi ou un dimanche est reportée au jour ouvrable suivant.`,
@@ -78,7 +79,7 @@ export const fr: Copy = {
 
     lateH: 'Et si je produis ma déclaration en retard ?',
     late: (x) => `Si vous avez un solde à payer et produisez après la date limite, l’ARC ajoute une pénalité pour production tardive : ${x.rate} du solde dû, plus ${x.perMonth} de ce solde par mois complet de retard, jusqu’à ${x.months} mois. Si cette pénalité vous a été imposée pour l’une des trois années précédentes et que l’ARC vous avait mis en demeure de produire, elle passe à ${x.repeatRate}, plus ${x.repeatPerMonth} par mois pendant au plus ${x.repeatMonths} mois.`,
-    interest: (x) => `Les intérêts sont à part. L’ARC calcule des intérêts composés quotidiennement sur tout solde impayé après le ${x.filing}, à partir du ${x.interestFrom}, à un taux qu’elle peut modifier tous les trois mois. Quand nous avons vérifié, le ${x.rateChecked}, le dernier taux publié était de ${x.interest}, du ${x.interestStart} au ${x.interestEnd}.`,
+    interest: (x) => `Les intérêts sont à part. L’ARC calcule des intérêts composés quotidiennement (chaque jour, les intérêts s’ajoutent à ce que vous devez) sur tout solde impayé après le ${x.filing}, à partir du ${x.interestFrom}, à un taux qu’elle peut modifier tous les trois mois. Quand nous avons vérifié, le ${x.rateChecked}, le dernier taux publié était de ${x.interest}, du ${x.interestStart} au ${x.interestEnd}.`,
     exampleH: 'Un exemple',
     example: (x) => `Vous devez ${x.ex.balance} sur votre déclaration de ${x.Y} et la produisez le ${x.ex.filed}, avec ${x.ex.months} mois complets de retard, sans pénalité pour production tardive dans les trois années précédentes. La pénalité est de ${x.rate} de ${x.ex.balance} (${x.ex.base}), plus ${x.ex.months} × ${x.perMonth} de ce montant (${x.ex.monthly}) : ${x.ex.penalty}. Les intérêts sur les ${x.ex.balance} à partir du ${x.interestFrom} s’ajoutent. Nous ne les estimons pas, car le taux après le ${x.interestEnd} n’était pas encore publié quand nous avons vérifié.`,
     refund: (x) => `Si vous avez droit à un remboursement, la pénalité, calculée sur le solde dû, est de ${x.zero}, mais vous ne recevez votre remboursement qu’après avoir produit votre déclaration. Si vous ne pouvez pas payer ce que vous devez, l’ARC conseille de produire à temps quand même : la pénalité vise la production tardive, pas le paiement tardif.`,

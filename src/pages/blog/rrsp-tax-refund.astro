@@ -134,6 +134,7 @@ const b = t.body;
   faq={t.faq(x)}
   callout={{ ...t.callout(x), href: link(lang, '/rrsp-calculator/') }}
 >
+  <p>{b.what}</p>
   <blockquote set:html={b.short(x)} />
 
   <h2>{b.ruleH}</h2>

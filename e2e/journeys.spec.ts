@@ -545,7 +545,7 @@ test.describe('wording that depends on the date', () => {
     await page.clock.setFixedTime(new Date('2027-03-15T10:00:00'));
     await page.goto('/blog/rrsp-tfsa-fhsa-limits/');
     await expect(page.locator('.art-body > .prose')).toContainText('The deadline for the 2026 tax year has passed');
-    await expect(page.locator('.art-body > .prose')).not.toContainText('don’t leave it to the last day');
+    await expect(page.locator('.art-body > .prose')).not.toContainText('sent on the last day may arrive too late');
     // A year on, no year is promised at all
     await page.clock.setFixedTime(new Date('2028-03-05T10:00:00'));
     await page.goto('/blog/fhsa-deadline/');

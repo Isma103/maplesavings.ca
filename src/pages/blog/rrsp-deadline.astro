@@ -120,6 +120,7 @@ const b = t.body;
   when={chip}
   callout={{ ...t.callout(x), href: link(lang, '/rrsp-calculator/') }}
 >
+  <p>{b.what}</p>
   <blockquote data-dated-group hidden={!sa}><strong>{t.shortAnswer.label}</strong> <span data-dated={JSON.stringify(shortAnswer)}>{sa?.text}</span></blockquote>
 
   <h2>{b.deadlineH(x)}</h2>
