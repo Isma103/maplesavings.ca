@@ -424,6 +424,8 @@ html, body { overflow-x: clip; }
 .yr { color: var(--maple); font-style: normal; font-weight: inherit; }
 .field-note { font-size: var(--fs-xs); color: var(--ink-2); background: var(--paper-sunk); padding: 0.5rem 0.75rem; border-radius: var(--r-sm); }
 .field-warn { font-size: var(--fs-xs); font-weight: 600; color: #8f2a19; background: var(--maple-tint); padding: 0.5rem 0.75rem; border-radius: var(--r-sm); }
+/* What an account is, said once under the field that first names it (the one sentence of src/copy/accounts.*.ts) */
+.field-about { font-size: var(--fs-xs); color: var(--ink-2); }
 
 /* Page top: the same warm sky as the home hero, fading into the paper behind the tool */
 /* Not under a flat masthead (/blog/, the 404): it has its own sky, and a second one would start under its rule */

@@ -83,7 +83,7 @@ export const en = {
     avg: 'Share of your pay that is taken off',
     // The engine's marginal rate (the next $100 of income), the same figure the RRSP calculator and the
     // guides show: it is what a deduction saves per dollar, not what the next dollar of salary costs (S2-T07)
-    marg: 'Marginal tax rate (about what each $1 deducted for an RRSP or FHSA saves in tax)',
+    marg: 'Marginal tax rate (about what each $1 deducted for an RRSP saves in tax)',
     fine: (x: X) => `An estimate for one employee with no other income. It uses the ${x.year} rates of the CRA (Canada Revenue Agency) and Revenu Québec, checked ${x.ratesChecked}. Your CRA assessment may differ. Your numbers stay on this device.`,
     fineLink: 'How we calculate',
   },

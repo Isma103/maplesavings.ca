@@ -47,6 +47,8 @@ export const en = {
     moreEmpty: 'An RRSP or FHSA deposit',
     rrsp: 'Money you put into an RRSP or FHSA this year',
     rrspHint: 'lowers the tax',
+    /** What the two accounts are, under the field that first names them. A getter, so the page's script does not carry the sentence (./accounts.en.ts). */
+    get rrspAbout() { return ACCOUNTS.pair; },
     rrspNote: (x: X) => `This assumes you have room for it. An FHSA takes ${x.fhsa.annual} a year (up to ${x.fhsa.withCarry} with unused room from earlier years). Your RRSP limit is on your Notice of Assessment, the summary the CRA sends after you file.`,
   },
   out: {
@@ -61,7 +63,7 @@ export const en = {
     how: 'How it’s worked out',
     taxable: 'The half that’s added to your income',
     rrspSave: 'Tax your RRSP or FHSA deposit saves',
-    fine: (x: X) => `An estimate for one person (no spouse taken into account), on a gain made outside a registered account such as a TFSA, RRSP or FHSA. It uses the ${x.year} rates of the CRA (Canada Revenue Agency) and Revenu Québec, checked ${x.ratesChecked}. Your CRA assessment may differ. Your numbers stay on this device.`,
+    fine: (x: X) => `An estimate for one person (no spouse taken into account), on a gain made outside a registered account (the three main ones are described below). It uses the ${x.year} rates of the CRA (Canada Revenue Agency) and Revenu Québec, checked ${x.ratesChecked}. Your CRA assessment may differ. Your numbers stay on this device.`,
     fineLink: 'How we calculate',
   },
   /** The card under the answer, beside the referral button: what the three accounts are and what they do to a gain,

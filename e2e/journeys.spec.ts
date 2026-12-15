@@ -322,10 +322,10 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await page.goto('/tax-refund/');
   await page.locator('summary', { hasText: 'RRSP, FHSA and other deductions' }).click();
   await type('[data-f="fhsa"]', '12000');
-  await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 needs unused FHSA room carried forward');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 only fits with FHSA room you didn’t use in an earlier year ($16,000 in one year at most)');
   // FHSAs began in 2023, so $32,000 is the most anyone can have put in by the end of 2026
   await type('[data-f="fhsa"]', '32000');
-  await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 needs');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 only fits');
   const capped = await page.locator('[data-o="owed"]').first().textContent();
   await type('[data-f="fhsa"]', '90000');
   await expect(page.locator('[data-n="fhsa"]')).toContainText('no one can have put more than $32,000 into one by the end of 2026');
@@ -346,7 +346,7 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await expect(page.locator('[data-rrsp-note]')).toContainText('This assumes you have room for it');
   // The growth calculator says it does not check room
   await page.goto('/investment-calculator/');
-  await expect(page.locator('.inv-out .slip-fine')).toContainText('It doesn’t check how much a TFSA, RRSP or FHSA has room for');
+  await expect(page.locator('.inv-out .slip-fine')).toContainText('It doesn’t check how much you can put into a registered account');
 });
 
 // v5 simplification: one next step, under the first stop of the route and before the growth picture
@@ -501,7 +501,7 @@ test.describe('wording that depends on the date', () => {
     // The home page leads with the RRSP date, and the plan no longer quotes December 31
     await page.goto('/');
     await expect(page.locator('.fact')).toContainText('Mar 1');
-    await expect(page.locator('.fact')).toContainText('FHSA deposits now count for 2027');
+    await expect(page.locator('.fact')).toContainText('FHSA (first-home savings) deposits now count for 2027');
     await expect(page.locator('[data-s="route"]')).not.toContainText('Dec 31, 2026');
     // The TFSA page speaks of January 1 in the past
     await page.goto('/tfsa-calculator/');

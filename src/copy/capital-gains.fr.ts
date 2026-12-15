@@ -25,6 +25,7 @@ export const fr: Copy = {
     moreEmpty: 'Une cotisation REER ou CELIAPP',
     rrsp: 'Ce que vous versez dans un REER ou un CELIAPP cette année',
     rrspHint: 'réduit l’impôt',
+    get rrspAbout() { return ACCOUNTS.pair; },
     rrspNote: (x: X) => `On suppose que vous avez les droits nécessaires. Un CELIAPP accepte ${x.fhsa.annual} par année (jusqu’à ${x.fhsa.withCarry} avec des droits de participation inutilisés des années précédentes). Votre maximum déductible au titre des REER figure sur votre avis de cotisation, le résumé que l’ARC envoie après votre déclaration.`,
   },
   out: {
@@ -38,7 +39,7 @@ export const fr: Copy = {
     how: 'Le détail du calcul',
     taxable: 'La moitié ajoutée à votre revenu',
     rrspSave: 'Impôt économisé grâce à votre cotisation REER ou CELIAPP',
-    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Le calcul vaut pour une seule personne, sans tenir compte d’un conjoint, et pour un gain réalisé hors d’un compte enregistré comme un CELI, un REER ou un CELIAPP. Il utilise les taux ${x.year} de l’ARC (Agence du revenu du Canada) et de Revenu Québec, vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
+    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Le calcul vaut pour une seule personne, sans tenir compte d’un conjoint, et pour un gain réalisé hors d’un compte enregistré (les trois principaux sont décrits plus bas). Il utilise les taux ${x.year} de l’ARC (Agence du revenu du Canada) et de Revenu Québec, vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
     fineLink: 'Notre méthode de calcul',
   },
   // La carte sous la réponse, à côté du bouton de parrainage : ce que sont les trois comptes et leur effet sur un gain,

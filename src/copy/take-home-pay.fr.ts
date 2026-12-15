@@ -53,7 +53,7 @@ export const fr: Copy = {
     net: 'Salaire net',
     how: 'Le détail du calcul',
     avg: 'Part de votre paie qui est retenue',
-    marg: 'Taux marginal d’imposition (environ ce que chaque dollar déduit pour un REER ou un CELIAPP fait économiser d’impôt)',
+    marg: 'Taux marginal d’imposition (environ ce que chaque dollar déduit pour un REER fait économiser d’impôt)',
     fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Le calcul vaut pour un salarié qui n’a pas d’autre revenu. Il utilise les taux ${x.year} de l’ARC (Agence du revenu du Canada) et de Revenu Québec, vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
     fineLink: 'Notre méthode de calcul',
   },

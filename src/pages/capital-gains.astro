@@ -63,7 +63,7 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
           <details class="reveal tool-more" data-fold>
             <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty}>{t.form.moreEmpty}</span></span></summary>
             <div>
-              <div class="field"><label class="field-label" for="g-rrsp">{`${t.form.rrsp} `}<span class="field-hint">{t.form.rrspHint}</span></label><div class="money-input"><input class="input" id="g-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" /></div><p class="field-note" data-rrsp-note role="status" hidden>{t.form.rrspNote(x)}</p></div>
+              <div class="field"><label class="field-label" for="g-rrsp">{`${t.form.rrsp} `}<span class="field-hint">{t.form.rrspHint}</span></label><p class="field-about" id="g-rrsp-about">{t.form.rrspAbout}</p><div class="money-input"><input class="input" id="g-rrsp" inputmode="numeric" placeholder="0" autocomplete="off" aria-describedby="g-rrsp-about" /></div><p class="field-note" data-rrsp-note role="status" hidden>{t.form.rrspNote(x)}</p></div>
             </div>
           </details>
           <p class="you-note" data-you hidden></p>

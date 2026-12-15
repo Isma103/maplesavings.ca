@@ -20,7 +20,11 @@ export const TFSA = 'A TFSA (Tax-Free Savings Account) is a savings account wher
 export const RRSP_GLOSS = 'an RRSP (a retirement savings account that lowers the income you pay tax on)';
 export const FHSA_GLOSS = 'an FHSA (a savings account for a first home that lowers the income you pay tax on)';
 export const TFSA_GLOSS = 'a TFSA (a savings account whose earnings are generally not taxed in Canada)';
+/** The two accounts that give a deduction, in two short sentences: for a field or a note that names both at once. */
+export const PAIR = 'An RRSP is a retirement savings account and an FHSA is a savings account for a first home. Money you put into either one, up to your limit, lowers the income you pay tax on.';
+/** The three accounts by their full names: for a sentence that only names them ("You can open … there"). */
+export const NAMED = 'an RRSP (Registered Retirement Savings Plan), an FHSA (First Home Savings Account) or a TFSA (Tax-Free Savings Account)';
 
-export const en = { rrsp: RRSP, fhsa: FHSA, tfsa: TFSA, gloss: { rrsp: RRSP_GLOSS, fhsa: FHSA_GLOSS, tfsa: TFSA_GLOSS } };
+export const en = { rrsp: RRSP, fhsa: FHSA, tfsa: TFSA, gloss: { rrsp: RRSP_GLOSS, fhsa: FHSA_GLOSS, tfsa: TFSA_GLOSS }, pair: PAIR, named: NAMED };
 
 export type Copy = typeof en;

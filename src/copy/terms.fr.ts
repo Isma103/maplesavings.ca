@@ -20,7 +20,7 @@ export const fr: Copy = {
     },
     {
       h: 'Aucun conseil professionnel',
-      p: 'Les calculateurs et le contenu de ce site sont fournis <strong>uniquement à des fins d’information générale et d’éducation</strong>. Rien sur ce site ne constitue un conseil fiscal, financier, de placement, comptable ou juridique, et rien sur ce site ne devrait remplacer les conseils d’un professionnel qualifié qui connaît votre situation personnelle. Avant de prendre des décisions sur des cotisations à un REER ou à un CELIAPP, sur la production de votre déclaration de revenus ou sur vos placements, consultez un fiscaliste qualifié ou un conseiller financier.',
+      p: 'Les calculateurs et le contenu de ce site sont fournis <strong>uniquement à des fins d’information générale et d’éducation</strong>. Rien sur ce site ne constitue un conseil fiscal, financier, de placement, comptable ou juridique, et rien sur ce site ne devrait remplacer les conseils d’un professionnel qualifié qui connaît votre situation personnelle. Avant de prendre des décisions sur des cotisations à un REER (régime enregistré d’épargne-retraite) ou à un CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété), sur la production de votre déclaration de revenus ou sur vos placements, consultez un fiscaliste qualifié ou un conseiller financier.',
     },
     {
       h: 'Estimations seulement : limites de l’exactitude',

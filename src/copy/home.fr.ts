@@ -13,8 +13,8 @@ export const fr: Copy = {
   h1: 'Votre premier plan d’épargne, en mots simples.',
   lede: 'Des calculateurs gratuits pour les Canadiens qui n’ont jamais investi. Changez les mots d’une phrase pour voir par quel compte d’épargne votre plan pourrait commencer, et combien d’impôt en moins vous pourriez payer.',
   fact: {
-    fhsa: (a) => `Dernier jour pour qu’une cotisation au CELIAPP compte pour ${a.year}. Pour un REER, c’est le ${a.rrspDue}.`,
-    rrsp: (a) => `Dernier jour pour qu’une cotisation au REER compte pour ${a.year}. Les cotisations au CELIAPP comptent maintenant pour ${a.next}.`,
+    fhsa: (a) => `Dernier jour pour qu’une cotisation au CELIAPP (épargne pour une première habitation) compte pour ${a.year}. Pour un REER (épargne-retraite), c’est le ${a.rrspDue}.`,
+    rrsp: (a) => `Dernier jour pour qu’une cotisation au REER (épargne-retraite) compte pour ${a.year}. Les cotisations au CELIAPP (épargne pour une première habitation) comptent maintenant pour ${a.next}.`,
     filing: (year) => `Date limite de la plupart des déclarations de revenus de ${year}, et du paiement de tout solde dû.`,
   },
   accounts: {

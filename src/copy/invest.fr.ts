@@ -45,7 +45,7 @@ export const fr: Copy = {
     yours: 'Vos chiffres',
     // Sous le montant, quelle que soit la question posée : le montant est une illustration, dit avant la somme.
     sub: 'Une illustration, pas une prévision : elle suppose le même rendement chaque année.',
-    fine: 'Estimations seulement. Les vrais placements montent et descendent, peuvent perdre de la valeur et ne sont jamais garantis. Ce calculateur ne déduit ni frais, ni impôt, ni inflation. Il ne vérifie pas vos droits de cotisation au CELI ou au REER, ni vos droits de participation au CELIAPP ; [votre plan], lui, les vérifie. Vos chiffres restent sur cet appareil.',
+    fine: 'Estimations seulement. Les vrais placements montent et descendent, peuvent perdre de la valeur et ne sont jamais garantis. Ce calculateur ne déduit ni frais, ni impôt, ni inflation. Il ne vérifie pas le maximum que vous pouvez verser dans un compte enregistré (les trois principaux sont décrits plus bas) ; [votre plan], lui, le vérifie. Vos chiffres restent sur cet appareil.',
   },
   schedule: { summary: 'Tableau année par année', table: 'Solde année par année', year: 'Année', added: 'Ajouts', growth: 'Croissance', balance: 'Solde' },
   // La carte sous la réponse, à côté du bouton de parrainage : ce que sont les trois comptes, dits comme une information,

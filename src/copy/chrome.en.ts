@@ -68,7 +68,7 @@ export const en = {
   },
   cta: {
     title: 'Where these accounts are opened',
-    body: 'An RRSP, FHSA or TFSA is opened at a bank or an investing app, often online in a few minutes. What you put in an RRSP or FHSA can come off your taxable income. A TFSA gives no deduction, but what it earns is generally not taxed in Canada, even when you take it out.',
+    body: 'A bank or an investing app opens these accounts, often online in a few minutes. An RRSP is for retirement and an FHSA is for a first home: what you put in either one can come off your taxable income. A TFSA is for anything: it gives no deduction, but what it earns is generally not taxed in Canada, even when you take it out.',
     button: 'Open a Wealthsimple account',
     /** Read by screen readers inside every referral button (they open Wealthsimple in a new tab). */
     newTab: ' (opens in a new tab)',
@@ -81,7 +81,7 @@ export const en = {
     before: 'Signing up in the Wealthsimple app instead? Use our referral code, ',
     after: (days: number) => ` (gift icon, Invite friends, Enter referral code), before your first deposit or within ${days} days after it.`,
   },
-  wsQuestions: { summary: 'Questions about Wealthsimple', which: { q: 'Which account do I get?', a: 'Wealthsimple’s sign-up page opens in a new tab, so this page stays open with your numbers, and you choose the account there. A registered account (FHSA, RRSP or TFSA) needs your Social Insurance Number.' } },
+  wsQuestions: { summary: 'Questions about Wealthsimple', which: { q: 'Which account do I get?', a: 'Wealthsimple’s sign-up page opens in a new tab, so this page stays open with your numbers, and you choose the account there. An account with a tax advantage (a “registered” account) needs your Social Insurance Number.' } },
   notFound: {
     title: 'Page not found',
     description: 'This page doesn\'t exist. Try one of our tax calculators.',

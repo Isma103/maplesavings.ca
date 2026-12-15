@@ -76,7 +76,7 @@ export const en = {
     /** Under the big figure, whatever question is being worked out: the figure is an illustration, said before the sum. */
     sub: 'An illustration, not a forecast: it assumes the same return every year.',
     /** [Brackets] mark the link to the plan, which the page draws itself. */
-    fine: 'Real investments go up and down, can lose value, and are never guaranteed. This calculator takes off no fees, tax or inflation. It doesn’t check how much a TFSA, RRSP or FHSA has room for; [your plan] does. Your numbers stay on this device.',
+    fine: 'Real investments go up and down, can lose value, and are never guaranteed. This calculator takes off no fees, tax or inflation. It doesn’t check how much you can put into a registered account (the three main ones are described below); [your plan] does. Your numbers stay on this device.',
   },
   /** `table`: the scrolling table's name for screen readers. */
   schedule: { summary: 'Year-by-year table', table: 'Balance year by year', year: 'Year', added: 'Added', growth: 'Growth', balance: 'Balance' },

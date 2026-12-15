@@ -16,6 +16,10 @@ import { en as refundEn } from '../src/copy/tax-refund.en';
 import { fr as refundFr } from '../src/copy/tax-refund.fr';
 import { en as thpEn } from '../src/copy/take-home-pay.en';
 import { fr as thpFr } from '../src/copy/take-home-pay.fr';
+import { en as chromeEn } from '../src/copy/chrome.en';
+import { fr as chromeFr } from '../src/copy/chrome.fr';
+import { en as homeEn } from '../src/copy/home.en';
+import { fr as homeFr } from '../src/copy/home.fr';
 
 /** Non-breaking spaces as plain ones, so a phrase is found however it is spaced. */
 const sp = (s: string) => s.replace(/[  ]/g, ' ');
@@ -76,8 +80,41 @@ describe('room, said truly (tax review A1, B1, B2)', () => {
   });
 
   it('the marginal rate is what each dollar deducted saves, not each dollar deposited', () => {
-    expect(thpEn.out.marg).toContain('each $1 deducted for an RRSP or FHSA');
-    expect(sp(thpFr.out.marg)).toContain('chaque dollar déduit pour un REER ou un CELIAPP');
+    expect(thpEn.out.marg).toContain('each $1 deducted for an RRSP saves in tax');
+    expect(sp(thpFr.out.marg)).toContain('chaque dollar déduit pour un REER fait économiser');
+  });
+});
+
+// The owner's check "every page defines each account it mentions at its first mention" (2026-12-14): where a page
+// first names an account in running text, it says what the account is. These are the shared sentences that do it on
+// most pages; scripts/check-first-mention.mjs reads the built pages for the rest.
+describe('an account is said in words where a page first names it', () => {
+  const src = (name: string) => sources.find((s) => s.rel.endsWith(`/${name}`))!.text;
+
+  it('the sentence for the two accounts that give a deduction keeps the limit, in both languages', () => {
+    expect(accountsEn.pair).toBe('An RRSP is a retirement savings account and an FHSA is a savings account for a first home. Money you put into either one, up to your limit, lowers the income you pay tax on.');
+    expect(sp(accountsFr.pair)).toBe('Un REER est un compte d’épargne pour la retraite, et un CELIAPP est un compte d’épargne pour une première habitation. L’argent que vous versez dans l’un ou l’autre, jusqu’à votre plafond, réduit le revenu sur lequel vous payez de l’impôt.');
+  });
+
+  it('the three accounts by their full names, and “What is Wealthsimple?” uses them', () => {
+    expect(accountsEn.named).toBe('an RRSP (Registered Retirement Savings Plan), an FHSA (First Home Savings Account) or a TFSA (Tax-Free Savings Account)');
+    expect(sp(accountsFr.named)).toBe('un REER (régime enregistré d’épargne-retraite), un CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) ou un CELI (compte d’épargne libre d’impôt)');
+    expect(src('site.en.ts')).toContain(`You can open ${accountsEn.named} there without visiting a branch.`);
+    expect(src('site.fr.ts')).toContain(`Vous pouvez y ouvrir ${sp(accountsFr.named)} sans vous rendre en succursale.`);
+  });
+
+  it('the band at the foot of a page says what each account is for, and keeps “can” and the TFSA’s “generally”', () => {
+    expect(chromeEn.cta.body).toContain('An RRSP is for retirement and an FHSA is for a first home: what you put in either one can come off your taxable income.');
+    expect(chromeEn.cta.body).toContain('A TFSA is for anything: it gives no deduction, but what it earns is generally not taxed in Canada');
+    expect(sp(chromeFr.cta.body)).toContain('Le REER sert à la retraite et le CELIAPP, à l’achat d’une première habitation : ce que vous versez dans l’un ou l’autre peut être déduit de votre revenu imposable.');
+    expect(sp(chromeFr.cta.body)).toContain('Le CELI sert à tout projet : il ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada');
+  });
+
+  it('the home page’s dated sentence says what each account is for, whichever deadline is next', () => {
+    expect(homeEn.fact.fhsa({ year: 2026, rrspDue: 'March 1, 2027' })).toBe('is the last day an FHSA (first-home savings) deposit counts for 2026. For an RRSP (retirement savings), it’s March 1, 2027.');
+    expect(homeEn.fact.rrsp({ year: 2026, next: 2027 })).toBe('is the last day an RRSP (retirement savings) deposit counts for 2026. FHSA (first-home savings) deposits now count for 2027.');
+    expect(sp(homeFr.fact.fhsa({ year: 2026, rrspDue: '1er mars 2027' }))).toBe('Dernier jour pour qu’une cotisation au CELIAPP (épargne pour une première habitation) compte pour 2026. Pour un REER (épargne-retraite), c’est le 1er mars 2027.');
+    expect(sp(homeFr.fact.rrsp({ year: 2026, next: 2027 }))).toBe('Dernier jour pour qu’une cotisation au REER (épargne-retraite) compte pour 2026. Les cotisations au CELIAPP (épargne pour une première habitation) comptent maintenant pour 2027.');
   });
 });
 

@@ -30,7 +30,7 @@ export const en = {
     },
     {
       h: 'Not professional advice',
-      p: 'The calculators and content on this site are provided for <strong>general information and educational purposes only</strong>. Nothing on this site constitutes tax advice, financial advice, investment advice, accounting advice, or legal advice, and nothing on this site should be relied on as a substitute for advice from a qualified professional who knows your personal circumstances. Before making decisions about RRSP or FHSA contributions, tax filing, or investments, consult a qualified tax professional or financial advisor.',
+      p: 'The calculators and content on this site are provided for <strong>general information and educational purposes only</strong>. Nothing on this site constitutes tax advice, financial advice, investment advice, accounting advice, or legal advice, and nothing on this site should be relied on as a substitute for advice from a qualified professional who knows your personal circumstances. Before making decisions about contributions to an RRSP (Registered Retirement Savings Plan) or an FHSA (First Home Savings Account), tax filing, or investments, consult a qualified tax professional or financial advisor.',
     },
     {
       h: 'Estimates only: accuracy limitations',

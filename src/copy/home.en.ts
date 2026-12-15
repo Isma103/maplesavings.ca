@@ -27,8 +27,8 @@ export const en = {
   lede: 'Free calculators for Canadians who have never invested. Change the words in one sentence to see which savings account your plan could start with, and how much less tax you could pay.',
   /** The dated fact beside the card: these follow the big date (Dec 31, Mar 1, Apr 30). */
   fact: {
-    fhsa: (a: { year: number; rrspDue: string }) => `is the last day an FHSA deposit counts for ${a.year}. For an RRSP it’s ${a.rrspDue}.`,
-    rrsp: (a: { year: number; next: number }) => `is the last day an RRSP deposit counts for ${a.year}. FHSA deposits now count for ${a.next}.`,
+    fhsa: (a: { year: number; rrspDue: string }) => `is the last day an FHSA (first-home savings) deposit counts for ${a.year}. For an RRSP (retirement savings), it’s ${a.rrspDue}.`,
+    rrsp: (a: { year: number; next: number }) => `is the last day an RRSP (retirement savings) deposit counts for ${a.year}. FHSA (first-home savings) deposits now count for ${a.next}.`,
     filing: (year: number) => `is the day most ${year} tax returns are due, along with any tax owing.`,
   },
   accounts: {

@@ -125,7 +125,7 @@ export const en = {
       `<strong>CPP, CPP2 and EI:</strong> the CRA’s pages on ${a(SRC.cpp, 'CPP contribution rates')} and ${a(SRC.ei, 'EI premium rates')}. <strong>QPP and QPIP:</strong> Revenu Québec’s pages on the ${a(SRC.qpp, 'employee QPP contribution')} and the ${a(SRC.qpip, 'employee QPIP premium')}.`,
       `<strong>Ontario surtax, health premium and tax reduction:</strong> the CRA’s ${a(SRC.t4032on, `T4032ON, January ${x.year}`)}. <strong>Ontario LIFT credit:</strong> Ontario’s page on the ${a(SRC.lift, 'low-income workers tax credit')}.`,
       `<strong>BC tax reduction:</strong> the CRA’s ${a(SRC.t4032bc, `T4032BC, January ${x.year}`)}. <strong>Quebec deduction for workers:</strong> Revenu Québec, ${a(SRC.workers, 'line 201 of the Quebec return')}. <strong>${x.NS}’s ${x.nsYear} basic personal amount:</strong> the CRA’s ${a(SRC.td1ns2024, `TD1NS for ${x.nsYear}`)}.`,
-      `<strong>RRSP and TFSA limits:</strong> the CRA’s ${a(SRC.limits, '“MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE”')}.`,
+      `<strong>RRSP (Registered Retirement Savings Plan) and TFSA (Tax-Free Savings Account) limits:</strong> the CRA’s ${a(SRC.limits, '“MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE”')}.`,
     ],
   },
   steps: {

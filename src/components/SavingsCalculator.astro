@@ -58,7 +58,7 @@ const exampleLine = s.example[taxPage ? 'tax' : focus === 'fhsa' ? 'fhsa' : 'rrs
 const lowNote = v.hasIncome && lowIncomeLeftOut(province, v.after.netIncome, Math.round(v.before.provincial.net));
 /** A row's figure, or nothing when the row starts hidden (the script fills it when it shows). */
 const shown = (on: boolean, text: string) => (on ? text : '');
-const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaOn, also: (focus === 'fhsa' && name === 'rrsp') || (focus === 'rrsp' && name === 'fhsa'), pageProvince: taxPage && name === 'province' ? province : undefined, value: name === 'income' ? income : name === 'rrsp' ? rrsp : name === 'fhsa' ? fhsaStart : undefined, rrspIn: rrsp });
+const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaOn, also: (focus === 'fhsa' && name === 'rrsp') || (focus === 'rrsp' && name === 'fhsa'), define: (name === 'rrsp' && focus !== 'rrsp') || (name === 'fhsa' && focus !== 'fhsa'), pageProvince: taxPage && name === 'province' ? province : undefined, value: name === 'income' ? income : name === 'rrsp' ? rrsp : name === 'fhsa' ? fhsaStart : undefined, rrspIn: rrsp });
 ---
 <div class="calc" data-calc data-focus={focus} data-province={province} data-income={income} data-rrsp={rrsp} data-fhsa={fhsa} data-fhsa-on={fhsaOn ? '1' : '0'} id="calculator">
   <div class="tool">

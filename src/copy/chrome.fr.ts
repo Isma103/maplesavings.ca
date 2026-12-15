@@ -55,7 +55,7 @@ export const fr: Copy = {
   },
   cta: {
     title: 'Où s’ouvrent ces comptes',
-    body: 'Un REER, un CELIAPP ou un CELI s’ouvre dans une banque ou une application de placement, souvent en ligne en quelques minutes. Ce que vous versez dans un REER ou un CELIAPP peut être déduit de votre revenu imposable. Le CELI ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada, même quand vous le retirez.',
+    body: 'Une banque ou une application de placement ouvre ces comptes, souvent en ligne en quelques minutes. Le REER sert à la retraite et le CELIAPP, à l’achat d’une première habitation : ce que vous versez dans l’un ou l’autre peut être déduit de votre revenu imposable. Le CELI sert à tout projet : il ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada, même quand vous le retirez.',
     button: 'Ouvrir un compte Wealthsimple',
     newTab: ' (s’ouvre dans un nouvel onglet)',
     checked: (date) => `Conditions vérifiées le ${date}.`,
@@ -66,7 +66,7 @@ export const fr: Copy = {
     before: 'Vous vous inscrivez plutôt dans l’application Wealthsimple ? Utilisez notre code de parrainage, ',
     after: (days) => ` (icône du cadeau, Inviter des amis, puis Entrer le code d’invitation), avant votre premier dépôt ou dans les ${days} jours qui suivent.`,
   },
-  wsQuestions: { summary: 'Questions sur Wealthsimple', which: { q: 'Quel compte vais-je ouvrir ?', a: 'La page d’inscription de Wealthsimple s’ouvre dans un nouvel onglet, donc cette page reste ouverte avec vos chiffres, et c’est là que vous choisissez le compte. Un compte enregistré (CELIAPP, REER ou CELI) exige votre numéro d’assurance sociale.' } },
+  wsQuestions: { summary: 'Questions sur Wealthsimple', which: { q: 'Quel compte vais-je ouvrir ?', a: 'La page d’inscription de Wealthsimple s’ouvre dans un nouvel onglet, donc cette page reste ouverte avec vos chiffres, et c’est là que vous choisissez le compte. Un compte qui donne un avantage fiscal (un compte « enregistré ») exige votre numéro d’assurance sociale.' } },
   notFound: {
     title: 'Page introuvable',
     description: 'Cette page n’existe pas. Essayez plutôt l’un de nos calculateurs d’impôt.',

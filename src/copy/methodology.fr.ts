@@ -43,7 +43,7 @@ export const fr: Copy = {
       `<strong>RPC, RPC2 et assurance-emploi :</strong> pages de l’ARC sur les ${a(SRC.cpp, 'taux de cotisation au RPC')} et les ${a(SRC.ei, 'taux de cotisation à l’assurance-emploi')}. <strong>RRQ et RQAP :</strong> pages de Revenu Québec sur la ${a(SRC.qpp, 'cotisation du salarié au RRQ')} et la ${a(SRC.qpip, 'cotisation du salarié au RQAP')}.`,
       `<strong>Surtaxe, contribution-santé et réduction d’impôt de l’Ontario :</strong> ${a(SRC.t4032on, `T4032ON de l’ARC, janvier ${x.year}`)}. <strong>Crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu (CIPFR) :</strong> page du gouvernement de l’Ontario sur le ${a(SRC.lift, 'crédit d’impôt pour les travailleurs à faible revenu')}.`,
       `<strong>Réduction d’impôt de la Colombie-Britannique :</strong> ${a(SRC.t4032bc, `T4032BC de l’ARC, janvier ${x.year}`)}. <strong>Déduction pour travailleur (Québec) :</strong> Revenu Québec, ${a(SRC.workers, 'ligne 201 de la déclaration du Québec')}. <strong>Montant personnel de base de la ${x.NS} pour ${x.nsYear} :</strong> ${a(SRC.td1ns2024, `formulaire TD1NS de l’ARC pour ${x.nsYear}`)}.`,
-      `<strong>Plafonds du REER et du CELI :</strong> page de l’ARC ${a(SRC.limits, '« Plafonds des CD, des PD, des REER, des RPDB, des RVDAA, des CELI, MGAP et le MSGAP »')}.`,
+      `<strong>Plafonds du REER (régime enregistré d’épargne-retraite) et du CELI (compte d’épargne libre d’impôt) :</strong> page de l’ARC ${a(SRC.limits, '« Plafonds des CD, des PD, des REER, des RPDB, des RVDAA, des CELI, MGAP et le MSGAP »')}.`,
     ],
   },
   steps: {

@@ -15,5 +15,9 @@ export const TFSA = 'Un CELI (compte d’épargne libre d’impôt) est un compt
 export const RRSP_GLOSS = 'un REER (un compte d’épargne-retraite qui réduit le revenu sur lequel vous payez de l’impôt)';
 export const FHSA_GLOSS = 'un CELIAPP (un compte d’épargne pour une première habitation, qui réduit le revenu sur lequel vous payez de l’impôt)';
 export const TFSA_GLOSS = 'un CELI (un compte d’épargne dont les gains ne sont généralement pas imposés au Canada)';
+/** Les deux comptes qui donnent une déduction, en deux phrases courtes. */
+export const PAIR = 'Un REER est un compte d’épargne pour la retraite, et un CELIAPP est un compte d’épargne pour une première habitation. L’argent que vous versez dans l’un ou l’autre, jusqu’à votre plafond, réduit le revenu sur lequel vous payez de l’impôt.';
+/** Les trois comptes par leur nom complet, pour une phrase qui ne fait que les nommer. */
+export const NAMED = 'un REER (régime enregistré d’épargne-retraite), un CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) ou un CELI (compte d’épargne libre d’impôt)';
 
-export const fr: Copy = { rrsp: RRSP, fhsa: FHSA, tfsa: TFSA, gloss: { rrsp: RRSP_GLOSS, fhsa: FHSA_GLOSS, tfsa: TFSA_GLOSS } };
+export const fr: Copy = { rrsp: RRSP, fhsa: FHSA, tfsa: TFSA, gloss: { rrsp: RRSP_GLOSS, fhsa: FHSA_GLOSS, tfsa: TFSA_GLOSS }, pair: PAIR, named: NAMED };
