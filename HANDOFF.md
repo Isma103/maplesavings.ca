@@ -1,8 +1,8 @@
 # HANDOFF: branch `simplify-dec15`
 
-**Preview only. Nothing here is on `main`, and nothing is in production.** Do not merge or deploy without the owner's word.
+**Shipped on December 15, 2026.** The owner said yes to shipping all: `main` was fast-forwarded to `bc13f4e` at 8:42 AM ET and production serves it. This file is kept as the record of the job; the state of the site is in `docs/PROGRESS.md` (v14.4), and what still waits for the owner is under "For the owner" below and in PROGRESS, "Blocked on owner".
 
-Last updated: 2026-12-15, about 8:45 AM ET, after the final checks (update this line with every push). **Rewriting is over (rule 4).** Batch K, the last batch, was pushed at 7:19 AM ET as `511283a`; batch J at 4:12 AM ET as `6ab8006`; batch I at 2:05 AM ET as `531dc91`. The commit after `511283a` changes these notes only.
+Last updated: 2026-12-15, about 9:00 AM ET, after the deploy (the commit that records the deploy changes these notes only). **Rewriting is over (rule 4).** Batch K, the last batch, was pushed at 7:19 AM ET as `511283a`; batch J at 4:12 AM ET as `6ab8006`; batch I at 2:05 AM ET as `531dc91`. The commit after `511283a` changes these notes only.
 
 ## The owner's rules for this job (message of December 14, evening)
 
@@ -154,7 +154,7 @@ The script is not part of `npm run verify` yet, so the deploy gate is unchanged.
 
 ## Left to do
 
-1. **The owner's decision:** ship all, ship only `6691698`, or ship nothing. Nothing is merged or deployed without the owner's message (rule 1). If it ships on another day than December 15, move the page dates first (`src/lib/updated.ts` and the guides' `updated` fields).
+1. **Done: the owner decided to ship all** (a yes in the session, on December 15, to "merge the branch simplify-dec15 into main and push main"). `main` went from `2be3205` to `bc13f4e` by fast-forward at 8:42 AM ET, and Vercel's production deployment was ready about 43 seconds later. On production: the 14 addresses of the deploy skill and all 76 sitemap URLs answer 200; 12 of the 13 one-to-one redirect rules answer as `vercel.json` says, and the thirteenth, `/ig`, gets its trailing slash first and then lands where its rule says, as before the deploy; a missing page answers 404 in each language; the security headers are present; no Cloudflare challenge script on the two home pages, and no cookie after `/` and `/fr/` in a fresh browser profile; the new sentences are the ones served, in the pages and in the scripts, in both languages, and the phrases they replaced are gone; in a real browser at 390 and 1440 wide, 16 pages in both languages are clean (200, one `h1`, no sideways scroll, no console or network error, no cookie, every referral link exact with `rel="sponsored noopener noreferrer"`), and a calculator journey in each language shows the expected figures ($1,345 saved on $5,000 at $62,000 in Ontario; 1 516 $ at 60 000 $ in Quebec). IndexNow accepted the 76 URLs (HTTP 200).
 2. Nobody has looked at every page at three widths. The first QA review looked at 39 pages; the second measured 34 and looked at a sample (the French calculators and two French tables at 390). The automated suite covers the rest.
 3. The final checks are done (the checklist below, each on the build of batch K; the previews above). The report went to the owner in the session, with this recommendation: ship all, once the owner has looked at the preview on a phone, and early enough to check production and roll back before 3:50 PM ET.
 
