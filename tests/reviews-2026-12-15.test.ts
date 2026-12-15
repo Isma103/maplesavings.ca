@@ -197,7 +197,7 @@ describe('the French the review named', () => {
 
   it('there is no « déclaration ontarienne », and the second round’s calques stay out', () => {
     const refund = sources.find((s) => s.rel.endsWith('/rrsp-tax-refund.fr.ts'))!.text;
-    expect(refund).toContain('(un montant que les résidents de l’Ontario paient en même temps que leur impôt, et qui augmente par échelons avec le revenu)');
+    expect(refund).toContain('La contribution-santé est un montant que les résidents de l’Ontario paient en même temps que leur impôt, et qui augmente par échelons avec le revenu.');
     expect(refund).toContain('Le REER fait économiser le plus d’impôt quand votre taux d’imposition est plus bas au moment du retrait');
     for (const s of sources) {
       for (const calque of ['déclaration ontarienne', 'respecte vos droits', 'descendre d’un palier au suivant', 'application de placement ouvre ces comptes', 'la paie de l’ARC', 'produit sa déclaration seule']) {

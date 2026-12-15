@@ -46,7 +46,7 @@ describe('guide: marginal tax rate', () => {
     expect(text).toContain(`$15,000 RRSP contribution in Ontario: about ${money(deductionSavings(emp('ON', 85000), 15000))} saved`);
     expect(text).toContain(`$15,000 RRSP contribution in Quebec: about ${money(deductionSavings(emp('QC', 85000), 15000))} saved`);
     expect(text).toContain(`$8,000 FHSA contribution in Ontario: about ${money(deductionSavings(emp('ON', 85000), 8000))} saved`);
-    expect(text).toContain(`an $85,000 salary adds ${money(0.18 * 85000)} of RRSP room`);
+    expect(text).toContain(`With no workplace pension plan, an $85,000 salary adds ${money(0.18 * 85000)} of RRSP room`);
     expect(text).toContain(`A $10,000 RRSP contribution at a 29.65% marginal rate saves about ${money(deductionSavings(emp('ON', 85000), 10000))}`);
     // "A bit more than 29.65%": the Ontario Health Premium drops a step as well
     expect(deductionSavings(emp('ON', 85000), 15000)).toBeGreaterThan(0.2965 * 15000);

@@ -96,7 +96,7 @@ export const en = {
     button: 'Open a Wealthsimple account',
     more: 'See what a deposit would save you',
     // The same two sentences as the guides' card (src/copy/guides.en.ts, nextStep.marginal and nextStep.first)
-    body: 'An RRSP or FHSA deposit only lowers your tax once the money is in the account, and only if your income is high enough to pay income tax and you have the room (the most you can put in and deduct). An FHSA is only for first-time home buyers.',
+    body: 'An RRSP or FHSA deposit only lowers your tax once the money is in the account. Your income also has to be high enough to pay income tax, and you need the room (the most you can put in and deduct). An FHSA is only for first-time home buyers.',
   },
   /** The link to the other year's guide. */
   toNext: (year: number, href: string) => `<strong>Filing for ${year}?</strong> See the <a href="${href}">${year} tax brackets</a>.`,

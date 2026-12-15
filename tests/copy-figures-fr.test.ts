@@ -63,7 +63,7 @@ describe('French guide: taux marginal d’imposition', () => {
     expect(text).toContain(`Cotisation REER de ${money(15000)} en Ontario${NBSP}: environ ${money(deductionSavings(emp('ON', 85000), 15000))} d’économie`);
     expect(text).toContain(`Cotisation REER de ${money(15000)} au Québec${NBSP}: environ ${money(deductionSavings(emp('QC', 85000), 15000))} d’économie`);
     expect(text).toContain(`Cotisation CELIAPP de ${money(8000)} en Ontario${NBSP}: environ ${money(deductionSavings(emp('ON', 85000), 8000))} d’économie`);
-    expect(text).toContain(`un salaire de ${money(85000)} ajoute ${money(0.18 * 85000)} de droits de cotisation REER`);
+    expect(text).toContain(`Sans régime de retraite d’employeur, un salaire de ${money(85000)} ajoute ${money(0.18 * 85000)} de droits de cotisation REER`);
     expect(text).toContain(`Une cotisation REER de ${money(10000)} à un taux marginal de ${rate2(marginalRate(emp('ON', 85000)))} fait économiser environ ${money(deductionSavings(emp('ON', 85000), 10000))}`);
     expect(deductionSavings(emp('ON', 85000), 15000)).toBeGreaterThan(0.2965 * 15000);
   });

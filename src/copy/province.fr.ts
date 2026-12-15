@@ -149,7 +149,7 @@ const notes: Record<Province, NoteFn> = {
     intro: `La Saskatchewan compte ${MOTS[b.length]} paliers pour ${year}${NBSP}: ${liste(b.map(([, r]) => n.rate(r)))}, avec un montant personnel de base de ${n.money(bpa)}.`,
     notes: [
       `En Saskatchewan, le palier à ${n.rate(b[1][1])} commence à ${n.money(b[1][0])}, et le taux le plus élevé, ${n.rate(top(b)[1])}, s’applique au-delà de ${n.money(top(b)[0])}.`,
-      `Pour ${year}, la Saskatchewan a relevé de ${n.rate(index)} les seuils de ses paliers. Son montant personnel de base a augmenté davantage, de ${n.money(prevBpa)} à ${n.money(bpa)}${NBSP}: sa loi sur l’abordabilité (Saskatchewan Affordability Act) y ajoute ${n.money(sk.step)} par année, en plus de la hausse liée à l’inflation, pour chacune des années ${sk.from} à ${sk.to}. Ce montant donne un crédit calculé à ${n.rate(b[0][1])}, le taux le plus bas de la Saskatchewan.`,
+      `Pour ${year}, la Saskatchewan a relevé de ${n.rate(index)} les seuils de ses paliers. Son montant personnel de base a augmenté davantage, de ${n.money(prevBpa)} à ${n.money(bpa)}. Sa loi sur l’abordabilité (Saskatchewan Affordability Act) y ajoute ${n.money(sk.step)} par année, en plus de la hausse liée à l’inflation, pour chacune des années ${sk.from} à ${sk.to}. Le montant personnel de base donne un crédit calculé à ${n.rate(b[0][1])}, le taux le plus bas de la Saskatchewan.`,
     ],
   }),
   YT: ({ bpa, year, brackets: b }, n) => ({

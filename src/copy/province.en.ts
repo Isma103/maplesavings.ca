@@ -265,7 +265,7 @@ const notes: Record<Province, NoteFn> = {
     intro: `Saskatchewan has ${WORDS[b.length]} brackets for ${year}: ${list(b.map(([, r]) => n.rate(r)))}, with a basic personal amount of ${n.money(bpa)}.`,
     notes: [
       `Saskatchewan’s ${n.rate(b[1][1])} bracket starts at ${n.money(b[1][0])}, and its top rate, ${n.rate(top(b)[1])}, applies above ${n.money(top(b)[0])}.`,
-      `For ${year} Saskatchewan raised its brackets by ${n.rate(index)}. Its basic personal amount rose by more, from ${n.money(prevBpa)} to ${n.money(bpa)}: the Saskatchewan Affordability Act adds ${n.money(sk.step)} a year to it, on top of the increase for inflation, for each year from ${sk.from} to ${sk.to}. The amount gives a credit at ${n.rate(b[0][1])}, Saskatchewan’s lowest rate.`,
+      `For ${year} Saskatchewan raised its brackets by ${n.rate(index)}. Its basic personal amount rose by more, from ${n.money(prevBpa)} to ${n.money(bpa)}: the Saskatchewan Affordability Act adds ${n.money(sk.step)} a year to it, on top of the increase for inflation, for each year from ${sk.from} to ${sk.to}. The basic personal amount gives a credit at ${n.rate(b[0][1])}, Saskatchewan’s lowest rate.`,
     ],
   }),
   YT: ({ bpa, year, brackets: b }, n) => ({

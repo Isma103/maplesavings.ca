@@ -172,8 +172,10 @@ describe('the 2027 guide, as written', () => {
     expect(plain(fr.t.prov.note('BC', fr.x))).toBe('La Colombie-Britannique a suspendu l’indexation de ses paliers et de ses crédits d’impôt non remboursables pour les années 2027 à 2030 (mesure annoncée le 17 février 2026 et adoptée dans sa loi budgétaire de 2026, la Budget Measures Implementation Act, 2026) : ses chiffres de 2027 sont donc ceux de 2026, comme dans les formules de paie de l’ARC.');
     // T4127 says it reflects "some" changes announced "which, if enacted as proposed, would be effective January 1,
     // 2027": the qualifier names some changes, not every provincial figure (tax review of wave 3, optional note)
-    for (const s of [en.t.glance.intro(en.x), en.t.final.p(en.x)]) expect(s).toContain('which include some recently announced changes the CRA applies if enacted as proposed');
-    for (const s of [fr.t.glance.intro(fr.x), fr.t.final.p(fr.x)]) expect(s).toContain('qui tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé');
+    expect(en.t.glance.intro(en.x)).toContain('. The formulas include some recently announced changes the CRA applies if enacted as proposed');
+    expect(en.t.final.p(en.x)).toContain('which include some recently announced changes the CRA applies if enacted as proposed');
+    expect(fr.t.glance.intro(fr.x)).toContain('. Ces formules tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé');
+    expect(fr.t.final.p(fr.x)).toContain('qui tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé');
     expect(en.t.prov.note('MB', en.x)).toContain('shrinks between $200,000 and $400,000 of net income, to nothing from $400,000');
     // The return being filed and the calculators' year are read from their own places (code review W3-07)
     expect(en.x.taxYear).toBe(FILING.taxYear);

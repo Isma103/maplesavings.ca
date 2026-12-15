@@ -135,7 +135,7 @@ export const en = {
     dateCol: 'Date',
     whatCol: 'What happens',
     rightH: 'How an RRSP compares with a TFSA and an FHSA',
-    right: (x: X) => `If your income is low this year, an RRSP deposit may save little tax now. A TFSA gives no deduction, but what it earns is generally not taxed in Canada, and RRSP room you don’t use stays available for a later year: <a href="${x.L('/tfsa-calculator/')}">the TFSA room calculator</a> adds up how much you can put in one. For a first-time home buyer, an FHSA gives the same kind of deduction as an RRSP, and the money comes out tax-free for that home if the withdrawal qualifies. <a href="${x.L('/#plan')}">The plan on the home page</a> estimates which account comes first from one sentence about you, and <a href="${x.L('/blog/rrsp-vs-fhsa/')}">RRSP vs FHSA</a> compares those two accounts.`,
+    right: (x: X) => `If your income is low this year, an RRSP deposit may save little tax now. A TFSA gives no deduction, but what it earns is generally not taxed in Canada. RRSP room you don’t use stays available for a later year. <a href="${x.L('/tfsa-calculator/')}">The TFSA room calculator</a> adds up how much you can put in a TFSA. For a first-time home buyer, an FHSA gives the same kind of deduction as an RRSP, and the money comes out tax-free for that home if the withdrawal qualifies. <a href="${x.L('/#plan')}">The plan on the home page</a> estimates which account comes first from one sentence about you, and <a href="${x.L('/blog/rrsp-vs-fhsa/')}">RRSP vs FHSA</a> compares those two accounts.`,
     examples: (x: X) => `Examples: one person with employment income only, ${x.Y} rules, from the same engine as our calculators.`,
   },
 };
