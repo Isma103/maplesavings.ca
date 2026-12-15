@@ -128,7 +128,10 @@ p { margin: 0; text-wrap: pretty; }
 .section { padding-block: clamp(4rem, 2.5rem + 6vw, 7.5rem); }
 .section-tight { padding-block: clamp(2.75rem, 1.75rem + 4vw, 4.75rem); }
 .eyebrow { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
-.lede { font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3rem); line-height: 1.55; color: var(--ink-2); max-width: 60ch; }
+/* The width is in em, not ch. A ch is the width of the current font's "0", so a 64ch box was 5.6% narrower in the
+   fallback font than in Inter: an intro could take one more line until the web font arrived, and the calculator under
+   it then jumped up a line (measured 2026-12-14). 0.630859375em is one ch in Inter, so nothing moves once it is loaded. */
+.lede { font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3rem); line-height: 1.55; color: var(--ink-2); max-width: calc(60 * 0.630859375em); }
 .muted { color: var(--ink-3); }
 .small { font-size: var(--fs-sm); }
 .xsmall { font-size: var(--fs-xs); }
@@ -433,7 +436,7 @@ main:has(> .masthead:not(.masthead-flat):first-child) { background: linear-gradi
 .masthead { padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) clamp(1.75rem, 1rem + 2vw, 3rem); }
 .masthead > .wrap { display: grid; gap: var(--s4); }
 .masthead > .wrap > * { max-width: 860px; }
-.masthead > .wrap > .lede { max-width: 64ch; }
+.masthead > .wrap > .lede { max-width: calc(64 * 0.630859375em); }
 .masthead .chip { justify-self: start; }
 .masthead-flat { border-bottom: 1px solid var(--line-soft); background: linear-gradient(180deg, var(--sky-top), var(--paper)); }
 .crumbs { font-size: var(--fs-xs); color: var(--ink-3); }
@@ -501,7 +504,7 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .slip-label { font-size: var(--fs-sm); font-weight: 650; color: var(--ink-2); }
 .slip-big { font-family: var(--font-display); font-weight: 650; font-size: var(--fs-money); line-height: 1; letter-spacing: -0.035em; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); margin: var(--s3) 0; }
 .slip-big.text { font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem); line-height: 1.1; }
-.slip-sub { color: var(--ink-2); max-width: 46ch; }
+.slip-sub { color: var(--ink-2); max-width: calc(46 * 0.630859375em); } /* em, not ch: see .lede */
 .slip-sub b { color: var(--ink); font-weight: 650; }
 .slip-fine { font-size: var(--fs-xs); color: var(--ink-2); margin-top: var(--s4); }
 /* The same result on paper, for a quieter second answer */
