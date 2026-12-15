@@ -83,6 +83,7 @@ const b = t.body;
   when={chip}
   callout={{ ...t.callout, href: link(lang, '/fhsa-calculator/') }}
 >
+  <p>{b.what}</p>
   <blockquote data-dated-group hidden={!s}><strong>{t.short.label}</strong> <span data-dated={JSON.stringify(short)}>{s?.text}</span></blockquote>
 
   <h2>{b.deadlineH(x)}</h2>
