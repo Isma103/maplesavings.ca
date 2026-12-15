@@ -228,7 +228,7 @@ describe('TFSA: this year’s new room for certain, earlier room once the birth 
     expect(v.plan.leadAmt).toBe(7000);
     expect(v.sum[0]).toEqual({ label: 'Into your TFSA this year', value: '$7,000' });
     expect(v.extras[0].title).toBe('The other $11,000');
-    expect(v.route[1].title).toBe('Put in up to $7,000 this year');
+    expect(v.route[1].title).toBe('Up to $7,000 goes in this year');
     expect(v.growth.projection.byYear).toEqual([7000, 7500, 7500, 7500, 7500, 7500, 7500, 7500, 7500, 7500]);
     expect(v.growth.lead).toBe('This picture puts in $7,000 this year and $7,500 a year after that: $74,500 from you over 10 years.');
     expect(v.growth.why).toContain('the plan can’t count it without the year you were born');

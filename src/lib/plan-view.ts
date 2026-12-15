@@ -27,7 +27,8 @@ export interface ViewInput extends PlanInput {
 }
 
 export interface Row { label: string; value: string; tone?: 'mark' | 'total' | 'head' }
-export interface Stop { when: string; title: string; text: string; kind: 'now' | 'date' | 'dest' }
+/** `more`: the step's conditions in full, in a closed fold under its plain sentence (the answer first, the details after). */
+export interface Stop { when: string; title: string; text: string; kind: 'now' | 'date' | 'dest'; more?: { summary: string; text: string } }
 /** `fold`: a side question, shown closed (a details element) so it doesn't compete with the plan. */
 export interface Extra { title: string; text: string; fold?: boolean }
 
@@ -334,7 +335,7 @@ export function planViewIn(input: ViewInput, lang: Lang, t: PlanCopy): PlanView 
       keepIt
         ? { kind: 'date', when: T.atTaxTime, title: T.report, text: T.fhsa.reportText(quebec) }
         : { kind: 'date', when: T.atTaxTime, title: T.claim, text: T.fhsa.claimText(arrives, quebec) },
-      { kind: 'dest', when: T.fhsa.whenBuy, title: T.out, text: T.fhsa.outText },
+      { kind: 'dest', when: T.fhsa.whenBuy, title: T.out, text: T.fhsa.outText, more: T.fhsa.outMore },
     ];
   } else if (lead === 'rrsp') {
     route = [
@@ -532,7 +533,7 @@ export function rowsHtml(rows: Row[]): string {
 }
 
 export function routeHtml(stops: Stop[]): string {
-  return stops.map((s) => `<li class="stop stop-${s.kind}"><span class="stop-when">${s.when}</span><div><h4>${s.title}</h4><p>${s.text}</p></div></li>`).join('');
+  return stops.map((s) => `<li class="stop stop-${s.kind}"><span class="stop-when">${s.when}</span><div><h4>${s.title}</h4><p>${s.text}</p>${s.more ? `<details class="stop-more"><summary>${s.more.summary}</summary><p>${s.more.text}</p></details>` : ''}</div></li>`).join('');
 }
 
 export function extrasHtml(extras: Extra[]): string {

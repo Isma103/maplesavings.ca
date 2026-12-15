@@ -39,7 +39,7 @@ export const en = {
     more: 'See the full plan',
   },
   plan: {
-    nextSteps: 'Your next steps',
+    nextSteps: 'How this plan works',
     chooseThere: 'The link opens Wealthsimple’s sign-up page, and you choose the account there.',
     /** Read by screen readers with the button (aria-describedby): it opens a new tab. */
     newTab: 'Opens Wealthsimple’s sign-up page in a new tab.',
@@ -55,7 +55,7 @@ export const en = {
     howLower: 'How does this lower my tax?',
     howLowerText: 'What you put in comes off your income before tax is worked out, so you’re taxed as if you earned less. With your numbers:',
     method: 'How we calculate, and our sources',
-    checkRoom: 'Check your room',
+    checkRoom: 'Your room (the most you can put in)',
     optional: 'optional',
     /** Already have an FHSA? Room left for [year], after what you’ve put in this year */
     fhsaBefore: 'Already have an FHSA? Room left for',

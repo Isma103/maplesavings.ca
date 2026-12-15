@@ -406,7 +406,7 @@ test('no beginner is greeted by a $0 headline, and flexible money is not steered
   await expect(folds.last().locator('summary')).toHaveText('Might you buy your first home one day?');
   await expect(folds.last()).not.toHaveAttribute('open', '');
   await folds.last().locator('summary').click();
-  await expect(folds.last()).toContainText(/Open one (by December 31, 2026 and 2026|in 2027 and 2027)’s room is yours\./); // the date decides which
+  await expect(folds.last()).toContainText(/An account opened (by December 31, 2026 has 2026|in 2027 has 2027)’s room\./); // the date decides which
   await expect(folds.last().locator('a[href="/fhsa-calculator/"]')).toBeVisible();
   // A first-home goal doesn't ask it: the plan itself is about the FHSA
   await page.locator('#s-goal').selectOption('home');

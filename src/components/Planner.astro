@@ -44,7 +44,7 @@ const W = t.card.widths;
           <label class="tok tok-money"><span class="visually-hidden">{t.card.amountLabel}</span><input id="s-amount" name="amount" inputmode="numeric" autocomplete="off" value={F.digits(EXAMPLE.entered)} style={`width:${W.amount}`} /><span class="tok-sign" aria-hidden="true">$</span></label>
           <label class="tok tok-pick"><span class="visually-hidden">{t.card.cadenceLabel}</span><select id="s-cadence" name="cadence" style={`width:${W.cadence}`}><option value="month" selected>{t.card.cadence.month}</option><option value="year">{t.card.cadence.year}</option></select></label>
           {t.card.for}
-          <label class="tok tok-pick"><span class="visually-hidden">{t.card.goalLabel}</span><select id="s-goal" name="goal" style={`width:${W.goal}`}>{goals.map(([val, label]) => <option value={val} selected={val === 'home'}>{label}</option>)}</select></label>.
+          <span class="say-end"><label class="tok tok-pick"><span class="visually-hidden">{t.card.goalLabel}</span><select id="s-goal" name="goal" style={`width:${W.goal}`}>{goals.map(([val, label]) => <option value={val} selected={val === 'home'}>{label}</option>)}</select></label>.</span>
         </p>
       ) : (
         <p class="say-main">
@@ -56,7 +56,7 @@ const W = t.card.widths;
           <label class="tok tok-money"><span class="visually-hidden">{t.card.amountLabel}</span><span class="tok-sign" aria-hidden="true">$</span><input id="s-amount" name="amount" inputmode="numeric" autocomplete="off" value={F.digits(EXAMPLE.entered)} style={`width:${W.amount}`} /></label>
           <label class="tok tok-pick"><span class="visually-hidden">{t.card.cadenceLabel}</span><select id="s-cadence" name="cadence" style={`width:${W.cadence}`}><option value="month" selected>{t.card.cadence.month}</option><option value="year">{t.card.cadence.year}</option></select></label>
           {t.card.for}
-          <label class="tok tok-pick"><span class="visually-hidden">{t.card.goalLabel}</span><select id="s-goal" name="goal" style={`width:${W.goal}`}>{goals.map(([val, label]) => <option value={val} selected={val === 'home'}>{label}</option>)}</select></label>.
+          <span class="say-end"><label class="tok tok-pick"><span class="visually-hidden">{t.card.goalLabel}</span><select id="s-goal" name="goal" style={`width:${W.goal}`}>{goals.map(([val, label]) => <option value={val} selected={val === 'home'}>{label}</option>)}</select></label>.</span>
         </p>
       )}
       <p class="say-more" data-owned>
@@ -216,6 +216,8 @@ const W = t.card.widths;
   .pb { position: relative; background: var(--card); border-radius: var(--r-xl); box-shadow: 0 2px 0 rgba(28, 23, 19, 0.04), 0 40px 80px -36px rgba(80, 30, 10, 0.45); padding: clamp(1.25rem, 0.8rem + 1.8vw, 2.25rem); display: grid; gap: var(--s3); min-width: 0; scroll-margin-top: 90px; }
   .pb > *, .say > * { min-width: 0; }
   .say { display: grid; gap: var(--s3); }
+  /* The last word and the sentence's full stop never part (the full stop sat alone on a line at 375px in French) */
+  .say-end { white-space: nowrap; }
   .say-main { font-family: var(--font-display); font-weight: 650; font-size: clamp(1.45rem, 1.12rem + 1.1vw, 1.75rem); line-height: 1.5; letter-spacing: -0.03em; color: var(--ink); }
   .say-more { font-size: 0.9688rem; line-height: 1.62; font-weight: 550; color: var(--ink-2); }
   .say-fine { display: block; margin-top: 0.15rem; font-size: var(--fs-xs); font-weight: 450; line-height: 1.5; color: var(--ink-3); }
@@ -306,6 +308,12 @@ const W = t.card.widths;
   .stop > div { grid-column: 2; display: grid; gap: 0.2rem; }
   .stop h4 { font-size: 1.05rem; font-weight: 650; }
   .stop p { color: var(--ink-2); font-size: var(--fs-sm); }
+  /* A step's conditions in full, closed under its plain sentence */
+  .stop-more summary { cursor: pointer; display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: var(--fs-sm); font-weight: 650; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.22em; list-style: none; }
+  .stop-more summary::-webkit-details-marker { display: none; }
+  .stop-more summary::after { content: ''; flex: none; width: 0.5em; height: 0.5em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform 200ms var(--ease-out); }
+  .stop-more[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+  .stop-more p { padding-bottom: var(--s2); }
 
   /* Growth picture */
   .grow-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }

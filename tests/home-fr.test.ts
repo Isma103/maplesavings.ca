@@ -208,10 +208,10 @@ describe('home page in French: the sentence reads what a Quebec visitor types', 
 });
 
 describe('home page in French: the card fits a phone’s first screen (e2e/french-plan.spec.ts checks it in a browser)', () => {
-  it('the pill above the answer gives the short name in French and the full name in English', () => {
-    expect(planView(base, 'fr').tag).toBe('CELIAPP');
+  it('the pill above the answer gives the short name and what the account is for in French, the full name in English', () => {
+    expect(planView(base, 'fr').tag).toBe('CELIAPP · première habitation');
     expect(planView(base, 'en').tag).toBe('FHSA · First Home Savings Account');
-    expect(planView({ ...base, goal: 'retire', ownedRecently: undefined, income: 120000 }, 'fr').tag).toBe('REER');
+    expect(planView({ ...base, goal: 'retire', ownedRecently: undefined, income: 120000 }, 'fr').tag).toBe('REER · épargne-retraite');
   });
   it('the shortened card keeps every qualifier of the first-home rule', () => {
     const fine = plannerFr.card.fine;

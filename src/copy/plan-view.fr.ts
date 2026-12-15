@@ -6,6 +6,7 @@
 //   : espace insécable (U+00A0) avant « : ; ? ! % $ ».
 import type { Province } from '../lib/tax/engine';
 import type { Acct, FhsaWhen, PlanCopy } from './plan-view.en';
+import { RRSP, FHSA, TFSA } from './accounts.fr';
 
 const NAME: Record<Acct, string> = { fhsa: 'CELIAPP', rrsp: 'REER', tfsa: 'CELI' };
 
@@ -30,18 +31,22 @@ const PIECE = 'votre numéro d’assurance sociale et d’une pièce d’identit
 export const fr: PlanCopy = {
   name: NAME,
   full: { fhsa: 'Compte d’épargne libre d’impôt pour l’achat d’une première propriété', rrsp: 'Régime enregistré d’épargne-retraite', tfsa: 'Compte d’épargne libre d’impôt' },
-  // Le nom court seulement : la carte tient ainsi dans le premier écran d’un téléphone ; les noms complets sont dans la section des comptes.
-  tag: (name) => name,
+  // Le nom court et à quoi sert le compte (le nom officiel du CELIAPP ne tient pas sur une ligne) : la carte tient ainsi
+  // dans le premier écran d’un téléphone ; la phrase complète est sous le titre du plan et dans la section des comptes.
+  tag: (name) => `${name} · ${name === NAME.fhsa ? 'première habitation' : name === NAME.rrsp ? 'épargne-retraite' : 'épargne libre d’impôt'}`,
   each: (amount, monthly) => (monthly ? `${amount} par mois` : `${amount} par année`),
   // Ce que fait le plan, et non un conseil : « Ce plan commence par… » (audit du 2026-12-14)
   startWith: (acct) => `Ce plan commence par un ${NAME[acct]}`,
   putIn: (monthly) => (monthly ? `Vous versez (${monthly} par mois)` : 'Vous versez'),
   tfsaRoomToo: (newRoom, year) => ` Un CELI n’accepte que ce que vos droits de cotisation permettent : ${newRoom} de nouveaux droits pour ${year}, plus les droits que vous n’avez pas utilisés.`,
 
+  // Des accesseurs (get) et non des valeurs : lire une constante importée dès le chargement du module empêcherait
+  // l’outil d’assemblage de retirer ce fichier du script des pages anglaises, qui le téléchargeraient en entier
+  // (constaté le 2026-12-14 : le script du plan passait de 46 à 75 Ko). Dans une fonction, la lecture est sans effet.
   why: {
-    fhsaNoTax: 'C’est le seul compte dont les cotisations peuvent réduire votre impôt, maintenant ou dans une année future, et qui vous permet de retirer l’argent sans impôt pour acheter votre première propriété.',
-    fhsa: 'C’est le seul compte qui réduit votre impôt quand vous y versez de l’argent et qui vous permet de le retirer sans impôt pour acheter votre première propriété.',
-    rrsp: (cents) => `À votre niveau de revenu, chaque dollar que vous y versez retranche environ ${cents} de votre impôt. Vous paierez de l’impôt quand vous retirerez l’argent à la retraite, souvent à un taux plus bas.`,
+    get fhsaNoTax() { return `${FHSA} La déduction peut attendre une année future, où elle réduira votre impôt.`; },
+    get fhsa() { return FHSA; },
+    rrsp: (cents) => `${RRSP} À votre niveau de revenu, chaque dollar que vous y versez retranche environ ${cents} de votre impôt, et le taux à la retraite est souvent plus bas.`,
   },
   bigLabel: {
     monthly: 'Impôt que vous ne paieriez plus chaque année',
@@ -95,7 +100,7 @@ export const fr: PlanCopy = {
   },
   flexible: {
     title: 'Vous voulez garder l’argent accessible ?',
-    text: 'Un CELI n’offre pas de déduction à garder pour plus tard, mais vous pouvez retirer l’argent en tout temps, pour n’importe quoi. Le CELIAPP convient mieux si votre objectif est une première propriété : il peut rester ouvert jusqu’à 15 ans et, si vous n’achetez pas, l’argent peut être transféré dans un REER sans utiliser vos droits de cotisation REER.',
+    text: 'Un CELI n’offre pas de déduction à garder pour plus tard, mais vous pouvez retirer l’argent en tout temps, pour n’importe quoi. Le CELIAPP est conçu pour une première propriété : il peut rester ouvert jusqu’à 15 ans et, si vous n’achetez pas, l’argent peut être transféré dans un REER sans utiliser vos droits de cotisation REER.',
   },
   unused: {
     title: 'Plus de déduction que vous ne pouvez en utiliser cette année',
@@ -103,12 +108,12 @@ export const fr: PlanCopy = {
   },
 
   tfsaWhy: {
-    blocked: (since) => `Comme vous avez habité depuis le ${since} un logement qui vous appartenait ou qui appartenait à votre conjoint, le CELIAPP ne vous est pas accessible pour le moment. Le CELI convient bien pour une mise de fonds : ce qu’il rapporte n’est généralement pas imposé au Canada, et vous pouvez retirer l’argent en tout temps.`,
-    fhsaFull: (a) => `Votre CELIAPP n’a plus de droits de participation pour ${a.year}. À moins que vous ayez atteint le plafond à vie de ${a.lifetime}, ${a.annual} de nouveaux droits s’ajoutent le ${a.nextJan1}. D’ici là, un CELI fait fructifier votre mise de fonds.`,
-    noTax: (a) => `À ${a.income} par année ${PROV_IN[a.p]}, vous ne payez pas d’impôt sur le revenu pour ${a.year} : une déduction REER n’aurait donc rien à réduire. Un CELI protège quand même de l’impôt ce que vos épargnes rapportent.`,
-    rrspFull: (a) => `Vous n’avez plus de droits de cotisation REER pour ${a.year}. Les nouveaux droits viennent de ce que vous gagnez cette année (${a.rate}, jusqu’au maximum annuel) : en attendant, le CELI est le bon point de départ.`,
-    compare: (cents) => `À votre niveau de revenu, un REER retrancherait environ ${cents} de votre impôt pour chaque dollar versé. Un CELI garde plutôt vos épargnes flexibles, et les droits REER que vous n’utilisez pas sont reportés à une année où votre revenu, et l’économie, pourraient être plus élevés.`,
-    flex: 'C’est le compte flexible. Vous y versez de l’argent, vous le retirez en tout temps pour n’importe quoi, et ce qu’il rapporte n’est généralement pas imposé au Canada.',
+    blocked: (since) => `Vous avez habité depuis le ${since} un logement qui vous appartenait ou qui appartenait à votre conjoint : le CELIAPP (un compte d’épargne pour les acheteurs d’une première habitation) ne vous est donc pas accessible pour le moment. ${TFSA}`,
+    fhsaFull: (a) => `Votre CELIAPP (un compte d’épargne pour une première habitation) n’a plus de droits de participation pour ${a.year}. À moins que vous ayez atteint le plafond à vie de ${a.lifetime}, ${a.annual} de nouveaux droits s’ajoutent le ${a.nextJan1}. D’ici là, un CELI peut recevoir votre mise de fonds. ${TFSA}`,
+    noTax: (a) => `À ${a.income} par année ${PROV_IN[a.p]}, vous ne payez pas d’impôt sur le revenu pour ${a.year} : la déduction d’un REER (un compte d’épargne-retraite) n’aurait donc rien à réduire. ${TFSA}`,
+    rrspFull: (a) => `Vous n’avez plus de droits de cotisation à un REER (un compte d’épargne-retraite) pour ${a.year}. Les nouveaux droits viennent de ce que vous gagnez cette année (${a.rate}, jusqu’au maximum annuel) : en attendant, ce plan utilise un CELI. ${TFSA}`,
+    compare: (cents) => `${TFSA} À votre niveau de revenu, un REER (un compte d’épargne-retraite) retrancherait environ ${cents} de votre impôt pour chaque dollar versé. Les droits REER que vous n’utilisez pas sont reportés aux années suivantes, où votre revenu, et l’économie, pourraient être plus élevés.`,
+    get flex() { return TFSA; },
   },
   hbp: {
     title: 'Et le REER ?',
@@ -124,7 +129,7 @@ export const fr: PlanCopy = {
     },
   },
   tfsaSum: { held: 'Versé dans votre CELI cette année', breakToday: 'Avantage fiscal aujourd’hui', onEarnings: 'Impôt canadien sur ce qu’il rapporte', onWithdrawal: 'Impôt au retrait', none: 'Aucun' },
-  tfsaTiming: 'Un CELI ne réduit pas votre impôt aujourd’hui. Son avantage vient plus tard : ce que vos épargnes rapportent reste à vous.',
+  tfsaTiming: 'Un CELI ne réduit pas votre impôt aujourd’hui. Son avantage vient plus tard : ce que vos épargnes y rapportent n’est généralement pas imposé au Canada.',
   rrspInstead: {
     title: { compare: 'Ce que ferait un REER à la place', flex: 'Un REER pourrait-il réduire mon impôt ?', other: 'Vous préférez un avantage fiscal dès aujourd’hui ?' },
     text: (a) => `${a.how === 'limit' ? `Verser ${a.amount} de cette somme dans un REER (votre maximum déductible)` : a.how === 'all' ? `Verser plutôt les ${a.amount} au complet dans un REER` : `Verser le même montant de ${a.amount} dans un REER`} retrancherait environ ${a.save} de votre impôt de cette année${a.known ? '' : ', si vous avez les droits de cotisation'}. En contrepartie, cet argent est destiné à la retraite et il est imposé quand vous le retirez.`,
@@ -145,7 +150,7 @@ export const fr: PlanCopy = {
       : a.then === 'part'
       ? `Jusqu’à ${a.next} du reste pourront être versés le ${a.jan1}, quand de nouveaux droits s’ajouteront. Ce qui restera devra aller dans un autre compte.`
       : `Le reste pourra être versé le ${a.jan1}, quand ${a.next} de nouveaux droits s’ajouteront, ou aller dans un autre compte dès maintenant.`} Toute somme versée au-delà de vos droits est imposée à ${a.overTax} par mois.`,
-    unknown: (a) => `Un CELI reçoit ${a.newRoom} de nouveaux droits pour ${a.year}. Vous pouvez y verser davantage seulement si vous avez des droits inutilisés des années passées, qui s’accumulent depuis ${a.first} ou depuis l’année de vos 18 ans, selon la plus tardive des deux. Ajoutez votre année de naissance sous « Vérifiez vos droits » et le plan en tiendra compte. Toute somme versée au-delà de vos droits est imposée à ${a.overTax} par mois.`,
+    unknown: (a) => `Un CELI reçoit ${a.newRoom} de nouveaux droits pour ${a.year}. Vous pouvez y verser davantage seulement si vous avez des droits inutilisés des années passées, qui s’accumulent depuis ${a.first} ou depuis l’année de vos 18 ans, selon la plus tardive des deux. Ajoutez votre année de naissance sous « Vos droits » et le plan en tiendra compte. Toute somme versée au-delà de vos droits est imposée à ${a.overTax} par mois.`,
   },
 
   room: {
@@ -166,48 +171,53 @@ export const fr: PlanCopy = {
     thisYear: 'Cette année',
     atTaxTime: 'À la période des impôts',
     by: (date) => `D’ici le ${date}`,
-    putIn: (amount) => `Versez ${amount}`,
-    putMonthly: (amount) => `Versez ${amount} par mois`,
-    report: 'Déclarez votre cotisation',
-    claim: 'Demandez la déduction dans votre déclaration',
-    out: 'Retirez l’argent sans impôt',
+    // Les étapes disent ce qui se passe, sans donner d’ordre : le plan décrit, le lecteur décide (demande du 2026-12-14)
+    putIn: (amount) => `Vos ${amount} sont versés`,
+    putMonthly: (amount) => `Vos ${amount} par mois sont versés`,
+    report: 'La cotisation dans votre déclaration',
+    claim: 'La déduction dans votre déclaration',
+    out: 'L’argent sort sans impôt',
     fhsa: {
-      open: 'Ouvrez un CELIAPP',
+      open: 'Le compte : un CELIAPP',
       openText: `Ouvrir le compte est généralement gratuit dans une banque ou une application de placement, et se fait souvent en ligne en quelques minutes. Vous aurez besoin de ${PIECE}. Vos droits de participation (ce que vous pouvez y verser) commencent l’année où vous l’ouvrez, même avant d’y verser de l’argent.`,
-      putUpTo: (amount, year) => `Versez jusqu’à ${amount} pour ${year}`,
-      putWhatYouCan: (year) => `Versez ce que vous pouvez pour ${year}`,
+      putUpTo: (amount, year) => `Jusqu’à ${amount} sont versés pour ${year}`,
+      putWhatYouCan: (year) => `Vos cotisations pour ${year}`,
       onlyBy: (a) => `Seul ce qui est versé au plus tard le ${a.deadline} compte dans votre déclaration de ${a.year}. Le CELIAPP n’a pas de délai supplémentaire au début de la nouvelle année${a.monthly ? ' ; les cotisations plus tardives comptent pour l’année suivante' : ''}.`,
       calendar: 'Les cotisations comptent pour l’année civile où elles sont faites. Le CELIAPP n’a pas de délai supplémentaire au début de la nouvelle année.',
-      reportText: (quebec) => `Inscrivez-la à l’annexe 15 quand vous produisez votre déclaration, même sans revenu. Déduisez-la à la ligne 20805 une année où elle réduit votre impôt.${quebec}`,
+      reportText: (quebec) => `Vous l’inscrivez à l’annexe 15 quand vous produisez votre déclaration, même sans revenu, et vous la déduisez à la ligne 20805 une année où elle réduit votre impôt.${quebec}`,
       claimText: (arrives, quebec) => `Ligne 20805 de votre déclaration ; les logiciels d’impôt vous la demandent. ${arrives}${quebec}`,
       whenBuy: 'À l’achat',
-      outText: 'Pour votre première habitation, l’argent et tout ce qu’il a rapporté sortent sans impôt et sans rien à rembourser, si le retrait est admissible : vous êtes encore un acheteur d’une première habitation, vous avez conclu une entente écrite pour acheter ou construire au Canada une habitation dont la date d’acquisition ou de fin de construction est avant le 1er octobre de l’année qui suit le retrait, vous n’êtes pas propriétaire de cette habitation depuis plus de 30 jours, vous résidez au Canada jusqu’à l’achat et vous comptez l’habiter d’ici un an. Vous en faites la demande à votre institution avec le formulaire RC725.',
+      outText: 'Pour votre première habitation, l’argent et tout ce qu’il a rapporté sortent sans impôt et sans rien à rembourser, si le retrait est admissible.',
+      outMore: {
+        summary: 'Ce qui rend un retrait admissible',
+        text: 'Vous êtes encore un acheteur d’une première habitation. Vous avez conclu une entente écrite pour acheter ou construire au Canada une habitation dont la date d’acquisition ou de fin de construction est avant le 1er octobre de l’année qui suit le retrait. Vous n’êtes pas propriétaire de cette habitation depuis plus de 30 jours. Vous résidez au Canada jusqu’à l’achat. Vous comptez l’habiter d’ici un an. Vous en faites la demande à votre institution avec le formulaire RC725.',
+      },
     },
     rrsp: {
-      open: 'Vérifiez vos droits, puis ouvrez un REER',
-      openText: 'Votre maximum déductible figure sur votre dernier avis de cotisation et dans Mon dossier de l’ARC. Ouvrir le compte est généralement gratuit et se fait souvent en ligne en quelques minutes.',
+      open: 'Le compte : un REER, une fois vos droits connus',
+      openText: 'Votre maximum déductible figure sur votre dernier avis de cotisation (le résumé que l’ARC envoie après votre déclaration) et dans Mon dossier de l’ARC. Ouvrir un REER est généralement gratuit et se fait souvent en ligne en quelques minutes.',
       canClaim: (deadline, year) => `Les cotisations faites jusqu’au ${deadline} peuvent être déduites dans votre déclaration de ${year}.`,
       sixty: 'Les cotisations faites dans les 60 premiers jours d’une année peuvent être déduites dans la déclaration de l’année précédente.',
-      reportText: (quebec) => `Inscrivez-la à l’annexe 7 quand vous produisez votre déclaration, même sans revenu. Déduisez-la à la ligne 20800 une année où elle réduit votre impôt.${quebec}`,
+      reportText: (quebec) => `Vous l’inscrivez à l’annexe 7 quand vous produisez votre déclaration, même sans revenu, et vous la déduisez à la ligne 20800 une année où elle réduit votre impôt.${quebec}`,
       claimText: (arrives, quebec) => `Ligne 20800 de votre déclaration. ${arrives}${quebec}`,
       inRetirement: 'À la retraite',
-      out: 'Retirez l’argent comme un revenu',
+      out: 'L’argent sort comme un revenu',
       outText: 'Les retraits sont alors imposés comme un revenu, souvent à un taux plus bas que celui auquel vous épargnez aujourd’hui.',
     },
     tfsa: {
       inYear: (year) => `En ${year}`,
-      open: 'Ouvrez un CELI',
-      under18Text: `Vous pouvez en ouvrir un dès 18 ans (19 ans dans certaines provinces). C’est généralement gratuit dans une banque ou une application de placement, et vous aurez besoin de ${PIECE}.`,
+      open: 'Le compte : un CELI',
+      under18Text: `Un CELI peut s’ouvrir dès 18 ans (19 ans dans certaines provinces). C’est généralement gratuit dans une banque ou une application de placement, et vous aurez besoin de ${PIECE}.`,
       once19: 'Dès vos 19 ans',
       once18: 'Dès vos 18 ans',
-      turningText: (a) => `${a.at19 ? `${cap(PROV_IN[a.p])}, vous pouvez en ouvrir un à 19 ans ; les droits accumulés depuis vos 18 ans vous attendent.` : 'Vous pouvez en ouvrir un dès votre 18e anniversaire.'} C’est généralement gratuit dans une banque ou une application de placement, et vous aurez besoin de ${PIECE}.`,
+      turningText: (a) => `${a.at19 ? `${cap(PROV_IN[a.p])}, un CELI peut s’ouvrir à 19 ans ; les droits accumulés depuis vos 18 ans vous attendent.` : 'Un CELI peut s’ouvrir dès votre 18e anniversaire.'} C’est généralement gratuit dans une banque ou une application de placement, et vous aurez besoin de ${PIECE}.`,
       openText: `Ouvrir le compte est généralement gratuit dans une banque ou une application de placement, et se fait souvent en ligne en quelques minutes. Vous aurez besoin de ${PIECE}.`,
       from: (year) => `À partir de ${year}`,
-      addOnce: 'Versez de l’argent dès que vous avez des droits',
+      addOnce: 'L’argent est versé dès que vous avez des droits',
       addOnceText: 'Les droits arrivent le 1er janvier de l’année de vos 18 ans, et chaque année suivante ajoute son propre plafond. Il n’y a pas de date limite.',
       anyTime: 'En tout temps',
-      putUpTo: (amount) => `Versez jusqu’à ${amount} cette année`,
-      addWhen: 'Versez de l’argent quand vous le pouvez',
+      putUpTo: (amount) => `Jusqu’à ${amount} sont versés cette année`,
+      addWhen: 'L’argent est versé quand vous le pouvez',
       limitText: (a) => `Il n’y a pas de date limite. Le plafond est de ${a.newRoom} pour ${a.year}, plus vos droits inutilisés, et ${a.next === undefined ? 'de nouveaux droits s’ajoutent' : `${a.next} de plus s’ajoutent`} le ${a.jan1}.`,
       whenNeed: 'Quand vous en avez besoin',
       outText: 'Sans impôt ni pénalité. Ce que vous retirez s’ajoute de nouveau à vos droits le 1er janvier de l’année suivante.',
@@ -215,7 +225,7 @@ export const fr: PlanCopy = {
   },
   fhsaMaybe: {
     title: 'Pourriez-vous acheter votre première propriété un jour ?',
-    text: (a) => `Un CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) donne le même genre de déduction qu’un REER, et vous pouvez retirer l’argent sans impôt pour acheter votre première propriété. Ses droits de participation, ${a.annual} par année et ${a.lifetime} au total, ne commencent que l’année où vous en ouvrez un, même s’il est vide, et jusqu’à ${a.carry} de droits inutilisés peuvent être reportés. ${a.open ? `Ouvrez-en un au plus tard le ${a.deadline} et les droits de ${a.year} sont à vous.` : `Ouvrez-en un en ${a.openYear} et les droits de ${a.openYear} sont à vous.`} Si vous n’achetez jamais, vous pouvez transférer l’argent dans votre REER sans utiliser vos droits de cotisation REER, à condition de le faire dans les 15 ans suivant l’ouverture du compte et au plus tard à la fin de l’année de vos 71 ans. Le CELIAPP s’adresse aux résidents du Canada qui achètent leur première habitation, qui ont au moins 18 ans à l’ouverture (19 ans dans certaines provinces) et au plus 71 ans le 31 décembre de cette année-là : vous ne devez pas avoir habité, depuis le ${a.since}, un logement qui vous appartenait ou qui appartenait à votre conjoint. <a href="${a.href}">Voir vos droits et votre économie avec le CELIAPP</a>`,
+    text: (a) => `${FHSA} Ses droits de participation sont de ${a.annual} par année et de ${a.lifetime} au total. Ils ne commencent que l’année où le compte est ouvert, même s’il est vide, et jusqu’à ${a.carry} de droits inutilisés sont reportés à l’année suivante. ${a.open ? `Un compte ouvert au plus tard le ${a.deadline} a les droits de ${a.year}.` : `Un compte ouvert en ${a.openYear} a les droits de ${a.openYear}.`} Si vous n’achetez jamais, l’argent peut être transféré dans votre REER sans utiliser vos droits de cotisation REER, dans les 15 ans suivant l’ouverture du compte et au plus tard à la fin de l’année de vos 71 ans. Le CELIAPP s’adresse aux résidents du Canada qui achètent leur première habitation, qui ont au moins 18 ans à l’ouverture (19 ans dans certaines provinces) et au plus 71 ans le 31 décembre de cette année-là : vous ne devez pas avoir habité, depuis le ${a.since}, un logement qui vous appartenait ou qui appartenait à votre conjoint. <a href="${a.href}">Voir vos droits et votre économie avec le CELIAPP</a>`,
   },
   routeNote: 'Dans le compte, vous pouvez détenir de l’argent en espèces ou des placements. Les règles fiscales sont les mêmes dans les deux cas, et vous pouvez commencer avec des espèces et décider plus tard.',
 

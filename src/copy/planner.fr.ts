@@ -35,7 +35,7 @@ export const fr: Copy = {
     more: 'Voir le plan complet',
   },
   plan: {
-    nextSteps: 'Vos prochaines étapes',
+    nextSteps: 'Comment ce plan fonctionne',
     chooseThere: 'Le lien ouvre la page d’inscription de Wealthsimple, et c’est là que vous choisissez le compte.',
     newTab: 'Ouvre la page d’inscription de Wealthsimple dans un nouvel onglet.',
     howReferral: 'Comment fonctionne le parrainage',
@@ -49,7 +49,7 @@ export const fr: Copy = {
     howLower: 'Comment cela réduit-il mon impôt ?',
     howLowerText: 'Ce que vous versez est soustrait de votre revenu avant le calcul de l’impôt : vous êtes donc imposé comme si vous aviez gagné moins. Avec vos chiffres :',
     method: 'Notre méthode de calcul et nos sources',
-    checkRoom: 'Vérifiez vos droits',
+    checkRoom: 'Vos droits (le maximum que vous pouvez verser)',
     optional: 'facultatif',
     fhsaBefore: 'Vous avez déjà un CELIAPP ? Droits de participation qui vous restent pour',
     fhsaAfter: ', après ce que vous y avez versé cette année',

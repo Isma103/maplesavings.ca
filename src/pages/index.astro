@@ -213,7 +213,8 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .acc-fhsa .acc-name { color: var(--fhsa-ink); } .acc-rrsp .acc-name { color: var(--rrsp-ink); } .acc-tfsa .acc-name { color: var(--tfsa-ink); }
   .acc-one { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; letter-spacing: -0.025em; }
   .acc-body { padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s3); align-content: start; }
-  .acc-full { font-size: var(--fs-sm); color: var(--ink-3); font-weight: 550; }
+  /* The account in one plain sentence (src/copy/accounts.*.ts), on every screen */
+  .acc-full { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.5; }
   .acc dl { margin: 0; display: grid; }
   .acc dl div { display: grid; gap: 1px; padding: 0.7rem 0; border-top: 1px solid var(--line-soft); }
   .acc dt { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 600; }
@@ -314,7 +315,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     /* Accounts: the band, the tax break and what happens when you take it out; the limits are in the comparison */
     .acc-band { padding: var(--s4) var(--s4) var(--s3); }
     .acc-body { padding: var(--s3) var(--s4) var(--s4); }
-    .acc-full { display: none; }
     .acc dl div:nth-child(3) { display: none; }
     /* Provinces: two columns of name and figure */
     .prov-grid { grid-template-columns: 1fr 1fr; }

@@ -60,15 +60,15 @@ export const en = {
     home: 'Home',
     guides: 'Guides',
     guide: 'Guide',
-    callout: { title: 'See what this means for you', body: 'One sentence about you, and the plan that follows: which account to use first and what it does to your tax.', label: 'Build my plan' },
+    callout: { title: 'See what this means for you', body: 'One sentence about you, and the plan that follows: which account it starts with and what that does to your tax.', label: 'Build my plan' },
     /** Under the headline. `date` is already written out ("December 8, 2026"). */
     updated: (date: string) => `Updated ${date}.`,
     /** A guide's line goes on: "Figures checked against official sources." (the link goes to /methodology/). */
     checked: { before: 'Figures checked against ', link: 'official sources', after: '.' },
   },
   cta: {
-    title: 'Open the account that fits',
-    body: 'Open an RRSP or FHSA online in a few minutes, and what you put in can come off your taxable income. A TFSA gives no deduction, but what it earns is generally not taxed in Canada, even when you take it out.',
+    title: 'Where these accounts are opened',
+    body: 'An RRSP, FHSA or TFSA is opened at a bank or an investing app, often online in a few minutes. What you put in an RRSP or FHSA can come off your taxable income. A TFSA gives no deduction, but what it earns is generally not taxed in Canada, even when you take it out.',
     button: 'Open a Wealthsimple account',
     /** Read by screen readers inside every referral button (they open Wealthsimple in a new tab). */
     newTab: ' (opens in a new tab)',

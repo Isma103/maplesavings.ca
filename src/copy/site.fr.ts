@@ -10,11 +10,11 @@ type R = ReferralFigures;
 export const fr: Copy = {
   description: (year) => `Calculateurs d’impôt gratuits pour l’année d’imposition ${year} : ce qu’une cotisation REER ou CELIAPP vous fait économiser, votre salaire net, votre remboursement et votre taux marginal, dans chaque province.`,
   calculators: {
-    '/': { name: 'Votre plan d’épargne', short: 'Plan d’épargne', blurb: 'Une phrase sur vous : quel compte utiliser en premier, et ce qu’il change à votre impôt.' },
-    '/fhsa-calculator/': { name: 'Calculateur de CELIAPP', short: 'CELIAPP', blurb: 'Vos droits de participation au CELIAPP, avec le report, et l’impôt que votre cotisation vous fait économiser.' },
-    '/rrsp-calculator/': { name: 'Calculateur de REER', short: 'REER', blurb: 'Ce qu’une cotisation REER retranche de votre impôt, et vos droits de cotisation.' },
-    '/tfsa-calculator/': { name: 'Calculateur de droits CELI', short: 'CELI', blurb: 'Vos droits accumulés depuis vos 18 ans, et ce qu’un retrait vous redonne.' },
-    '/take-home-pay/': { name: 'Salaire net', short: 'Salaire net', blurb: 'Ce qui arrive dans votre compte après l’impôt, le RPC ou le RRQ, et l’assurance-emploi.' },
+    '/': { name: 'Votre plan d’épargne', short: 'Plan d’épargne', blurb: 'Une phrase sur vous : par quel compte votre plan commence, et ce qu’il change à votre impôt.' },
+    '/fhsa-calculator/': { name: 'Calculateur de CELIAPP', short: 'CELIAPP', blurb: 'Combien vous pouvez verser dans un CELIAPP, le compte pour une première habitation, et l’impôt économisé.' },
+    '/rrsp-calculator/': { name: 'Calculateur de REER', short: 'REER', blurb: 'Ce que l’argent versé dans un REER, le compte de la retraite, retranche de votre impôt.' },
+    '/tfsa-calculator/': { name: 'Calculateur de droits CELI', short: 'CELI', blurb: 'Combien vous pouvez verser dans un CELI, le compte d’épargne libre d’impôt.' },
+    '/take-home-pay/': { name: 'Salaire net', short: 'Salaire net', blurb: 'Votre paie après l’impôt, les cotisations au RPC ou au RRQ et l’assurance-emploi.' },
     '/tax-refund/': { name: 'Calculateur de retour d’impôt', short: 'Retour d’impôt', blurb: 'Si on vous rembourse ou si vous devez de l’argent, d’après vos feuillets.' },
     '/capital-gains/': { name: 'Impôt sur le gain en capital', short: 'Gain en capital', blurb: 'L’impôt sur un gain tiré d’actions, de FNB, de cryptomonnaies ou d’un immeuble.' },
     '/investment-calculator/': { name: 'Croissance d’un placement', short: 'Croissance d’un placement', blurb: 'Ce que des épargnes régulières pourraient devenir, ou ce qu’un objectif demande.' },

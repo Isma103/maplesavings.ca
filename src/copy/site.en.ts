@@ -32,11 +32,11 @@ type R = ReferralFigures;
 
 /** The calculators, keyed by their English path (the header, footer and 404 page list them in this order). */
 const calculators = {
-  '/': { name: 'Your savings plan', short: 'Savings plan', blurb: 'One sentence about you: which account to use first, and what it does to your tax.' },
-  '/fhsa-calculator/': { name: 'FHSA calculator', short: 'FHSA', blurb: 'Your FHSA room with carry-forward, and the tax your contribution saves.' },
-  '/rrsp-calculator/': { name: 'RRSP calculator', short: 'RRSP', blurb: 'What an RRSP contribution takes off your tax, and how much room you have.' },
-  '/tfsa-calculator/': { name: 'TFSA room calculator', short: 'TFSA', blurb: 'Your room since you turned 18, and what a withdrawal gives back.' },
-  '/take-home-pay/': { name: 'Take-home pay', short: 'Take-home pay', blurb: 'What lands in your account after tax, CPP or QPP, and EI.' },
+  '/': { name: 'Your savings plan', short: 'Savings plan', blurb: 'One sentence about you: which account your plan starts with, and what it does to your tax.' },
+  '/fhsa-calculator/': { name: 'FHSA calculator', short: 'FHSA', blurb: 'How much you can put in an FHSA, the first-home account, and the tax it saves.' },
+  '/rrsp-calculator/': { name: 'RRSP calculator', short: 'RRSP', blurb: 'What money put in an RRSP, the retirement account, takes off your tax.' },
+  '/tfsa-calculator/': { name: 'TFSA room calculator', short: 'TFSA', blurb: 'How much you can put in a TFSA, the tax-free savings account.' },
+  '/take-home-pay/': { name: 'Take-home pay', short: 'Take-home pay', blurb: 'Your pay after income tax, pension contributions (CPP or QPP) and employment insurance.' },
   '/tax-refund/': { name: 'Tax refund estimator', short: 'Tax refund', blurb: 'Whether you get money back or owe, from what’s on your slips.' },
   '/capital-gains/': { name: 'Capital gains tax', short: 'Capital gains', blurb: 'Tax on a gain from stocks, ETFs, crypto or property.' },
   '/investment-calculator/': { name: 'Investment growth', short: 'Investment growth', blurb: 'What regular savings could grow into, or what a goal takes.' },

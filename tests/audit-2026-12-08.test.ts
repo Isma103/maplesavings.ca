@@ -64,8 +64,8 @@ describe('wording beside the new year’s room is about the right year', () => {
     const rrsp = { goal: 'retire' as const, income: 0, province: 'ON' as const, amount: 3000, cadence: 'year' as const, entered: 3000 };
     // No income tax and a retirement goal leads with a TFSA, so ask through a known limit of nil instead
     const full = { goal: 'retire' as const, income: 90000, province: 'ON' as const, amount: 3000, cadence: 'year' as const, entered: 3000, rrspRoom: 0 };
-    expect(planView({ ...full, now: new Date('2027-02-01T10:00:00') }).why).toContain('no RRSP room left for 2026');
-    expect(planView({ ...full, now: new Date('2027-03-02T10:00:00') }).why).toContain('no RRSP room left for 2027');
+    expect(planView({ ...full, now: new Date('2027-02-01T10:00:00') }).why).toContain('no room left in an RRSP (a retirement savings account) for 2026');
+    expect(planView({ ...full, now: new Date('2027-03-02T10:00:00') }).why).toContain('no room left in an RRSP (a retirement savings account) for 2027');
     expect(planView({ ...rrsp, now: jan }).code).toBe('TFSA');
   });
   it('someone turning 18 this year is told when the account can be opened: at 18, or at 19 where that is the age to sign a contract', () => {

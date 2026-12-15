@@ -136,7 +136,7 @@ describe('plan view: what the headline promises', () => {
     for (const goal of ['retire', 'flex'] as Goal[]) {
       const q = fhsaQ({ goal });
       expect(q?.fold).toBe(true);
-      expect(q?.text).toContain('Open one by December 31, 2026 and 2026’s room is yours.');
+      expect(q?.text).toContain('An account opened by December 31, 2026 has 2026’s room.');
       expect(q?.text).toContain('$8,000 a year and $40,000 in all');
       expect(q?.text).toContain('within 15 years of opening the account and by the end of the year you turn 71');
       expect(q?.text).toContain('since January 1, 2022');
@@ -147,7 +147,7 @@ describe('plan view: what the headline promises', () => {
     expect(v.extras.at(-1)?.title).toBe('Might you buy your first home one day?');
     // After the FHSA deadline it speaks of the next year's room and look-back
     const late = fhsaQ({ goal: 'retire', now: new Date('2027-01-05T12:00:00') });
-    expect(late?.text).toContain('Open one in 2027 and 2027’s room is yours.');
+    expect(late?.text).toContain('An account opened in 2027 has 2027’s room.');
     expect(late?.text).toContain('since January 1, 2023');
     expect(late?.text).not.toContain('December 31, 2026');
     // Not for a home goal (the plan itself is about the FHSA), and not when the birth year rules it out
@@ -173,7 +173,7 @@ describe('plan view: what the headline promises', () => {
     expect(v.bigNote).toContain('claim it in a later year');
     expect(v.timing).toContain('don’t pay income tax');
     expect(v.extras[0].title).toBe('Want to keep the money flexible?');
-    expect(v.route[2].title).toBe('Report it when you file');
+    expect(v.route[2].title).toBe('The deposit on your tax return');
     expect(v.route[2].text).toContain('in a year it lowers your tax');
     const retire = view({ goal: 'retire', ownedRecently: undefined, income: 12000, amount: 600, entered: 50 });
     expect(retire.code).toBe('TFSA');
@@ -400,9 +400,12 @@ describe('home FAQ: where an RRSP starts to come first (the plan’s 25% rule, F
 
 describe('plan view: the FHSA withdrawal step names the conditions of a qualifying withdrawal (F02, CRA "Withdrawals and transfers out of your FHSAs", 2026-02-10)', () => {
   it('in English and French', () => {
-    const en = view().route.map((s) => s.text).join(' ');
+    // The plain sentence, then the conditions in the step's closed fold (`more`): the step still names every one of them
+    const all = (v: ReturnType<typeof view>) => v.route.map((s) => `${s.text} ${s.more?.text ?? ''}`).join(' ');
+    const en = all(view());
+    expect(view().route.at(-1)!.text).toBe('For your first home, the money and everything it earned come out tax-free, with nothing to repay, if the withdrawal qualifies.');
     for (const s of ['if the withdrawal qualifies', 'still a first-time buyer', 'written agreement to buy or build a home in Canada that you’ll own or finish before October 1 of the year after you take the money out', 'more than 30 days', 'Canadian resident until you buy', 'live in it within a year', 'Form RC725']) expect(en).toContain(s);
-    const fr = planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200, now: new Date('2026-12-01T12:00:00') }, 'fr').route.map((s) => s.text).join(' ');
+    const fr = all(planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200, now: new Date('2026-12-01T12:00:00') }, 'fr'));
     for (const s of ['si le retrait est admissible', 'avant le 1er octobre', 'plus de 30\u00a0jours', 'formulaire RC725']) expect(fr).toContain(s);
     expect(fr).toContain('une habitation dont la date d’acquisition ou de fin de construction est avant le 1er octobre');
   });

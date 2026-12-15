@@ -4,13 +4,16 @@
 // « compte d’épargne libre d’impôt ». Espace insécable (U+00A0) avant « : ; ? ! % $ ».
 import type { Copy } from './accounts.en';
 
-export const fr: Copy = {
-  rrsp: 'Un REER (régime enregistré d’épargne-retraite) est un compte d’épargne pour la retraite : l’argent que vous y versez réduit le revenu sur lequel vous payez de l’impôt, et il est imposé quand vous le retirez.',
-  fhsa: 'Un CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) est un compte d’épargne pour une première habitation : l’argent que vous y versez réduit le revenu sur lequel vous payez de l’impôt, et il en sort sans impôt pour cette habitation si les conditions de l’ARC sont remplies.',
-  tfsa: 'Un CELI (compte d’épargne libre d’impôt) est un compte d’épargne où ce que votre argent rapporte n’est généralement pas imposé au Canada, et d’où vous pouvez le retirer en tout temps.',
-  gloss: {
-    rrsp: 'un REER (un compte d’épargne-retraite qui réduit le revenu sur lequel vous payez de l’impôt)',
-    fhsa: 'un CELIAPP (un compte d’épargne pour une première habitation, qui réduit le revenu sur lequel vous payez de l’impôt)',
-    tfsa: 'un CELI (un compte d’épargne dont les gains ne sont généralement pas imposés au Canada)',
-  },
-};
+// Each sentence is its own constant: a copy file that only needs one imports that one, and a browser script that
+// imports a copy file for other words does not carry these along (a read such as ACCOUNTS.rrsp at the top of a
+// module is something the bundler cannot prove harmless, so it keeps the whole module: the planner's script grew
+// by the French plan that way, 2026-12-14).
+export const RRSP = 'Un REER (régime enregistré d’épargne-retraite) est un compte d’épargne pour la retraite : l’argent que vous y versez réduit le revenu sur lequel vous payez de l’impôt, et il est imposé quand vous le retirez.';
+export const FHSA = 'Un CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) est un compte d’épargne pour une première habitation : l’argent que vous y versez réduit le revenu sur lequel vous payez de l’impôt, et il en sort sans impôt pour cette habitation si les conditions de l’ARC sont remplies.';
+export const TFSA = 'Un CELI (compte d’épargne libre d’impôt) est un compte d’épargne où ce que votre argent rapporte n’est généralement pas imposé au Canada, et d’où vous pouvez le retirer en tout temps.';
+/** For a first mention in passing, inside another sentence. */
+export const RRSP_GLOSS = 'un REER (un compte d’épargne-retraite qui réduit le revenu sur lequel vous payez de l’impôt)';
+export const FHSA_GLOSS = 'un CELIAPP (un compte d’épargne pour une première habitation, qui réduit le revenu sur lequel vous payez de l’impôt)';
+export const TFSA_GLOSS = 'un CELI (un compte d’épargne dont les gains ne sont généralement pas imposés au Canada)';
+
+export const fr: Copy = { rrsp: RRSP, fhsa: FHSA, tfsa: TFSA, gloss: { rrsp: RRSP_GLOSS, fhsa: FHSA_GLOSS, tfsa: TFSA_GLOSS } };
