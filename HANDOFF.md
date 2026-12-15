@@ -4,6 +4,14 @@
 
 Last updated: 2026-12-14, about 9:15 PM ET (update this line with every push).
 
+## The owner's rules for this job (message of December 14, evening)
+
+1. Never merge into `main`, never push to `main`, never deploy to production without the owner's explicit message.
+2. No change to calculation logic, tax figures, deadlines, the Wealthsimple terms, the referral link or the disclosure before every referral button.
+3. Push this branch after every batch, and keep this file up to date.
+4. Stop rewriting at 8:00 AM ET on December 15. Then do the final checks.
+5. The final report gives: the preview link, a numbered list of what changed, pass or fail for each check, what is not done, and one clear recommendation: ship all, ship only the audit commit `6691698`, or ship nothing.
+
 ## What this branch is for
 
 The owner is on live Radio-Canada radio on December 15, 2026 at 3:50 PM ET. Two jobs, in this order:
