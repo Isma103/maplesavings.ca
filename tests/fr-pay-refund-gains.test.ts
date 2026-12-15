@@ -131,17 +131,18 @@ describe('English: the figures from params.ts print what the pages printed befor
     expect(thpEn.en.answer(thpArgs(en, 'en'))).toBe('Example: in 2026, an $80,000 salary in Ontario takes home about $60,303 a year ($2,319 every two weeks) after income tax, CPP and EI.');
     expect(thpEn.enScript.example(80000, '$80,000', 'ON', 'Ontario', 2026)).toBe('An $80,000 salary in Ontario, 2026.');
     expect(thpEn.en.title(YEAR)).toBe('Take-Home Pay Calculator Canada 2026');
-    expect(thpEn.en.out.fine(thpArgs(en, 'en'))).toBe('An estimate for one employee with no other income, from CRA and Revenu Québec 2026 rates, checked December 8, 2026. Your CRA assessment may differ. Your numbers stay on this device.');
+    expect(thpEn.en.out.fine(thpArgs(en, 'en'))).toBe('An estimate for one employee with no other income. It uses the 2026 rates of the CRA (Canada Revenue Agency) and Revenu Québec, checked December 8, 2026. Your CRA assessment may differ. Your numbers stay on this device.');
   });
 
   it('refund: the deadlines and the example', () => {
     const x = refArgs(en, 'en');
     // Each timing sentence is the CRA's or Revenu Québec's (REFUND_TIMES): the figures and the "by the due date" condition
-    expect(refEn.en.faq(x)[1].a).toBe('<p>The CRA says it processes a return filed electronically within 2 weeks, when it gets the return by the due date (within 16 weeks for non-residents and international filers). A paper return takes longer; the CRA lists the current time on its processing-times page. The refund goes into your bank account if direct deposit is set up before you file, and comes by cheque if it isn’t. The 2026 return is due April 30, 2027, or June 15, 2027 if you or your spouse are self-employed (any balance owing is still due April 30). <a href="/blog/tax-filing-deadline/">Every filing date, and what filing late costs</a>.</p>');
+    expect(refEn.en.faq(x)[1].a).toBe('<p>The CRA says it processes a return filed electronically within 2 weeks, when it gets the return by the due date (within 16 weeks for non-residents and international filers). A paper return takes longer: the CRA lists the current time on its processing-times page. The refund goes into your bank account if direct deposit is set up before you file, and comes by cheque if it isn’t. The 2026 return is due April 30, 2027, or June 15, 2027 if you or your spouse are self-employed. Any balance owing is still due April 30. <a href="/blog/tax-filing-deadline/">Every filing date, and what filing late costs</a>.</p>');
     expect(refEn.en.faq(x)[2].a).toContain('within 14 days of a return filed online and within 28 days of one sent by mail');
     expect(refEn.en.form.employmentPh(x)).toBe('For example 75,000');
     expect(refEn.en.form.withheldPh(x)).toBe('For example 14,000');
-    expect(refEn.enScript.sub.owing(x.dueDay)).toBe('More tax is owed than was taken off during the year. The balance is due by April 30.');
+    // The sentence under the figure says what the figure is: the difference, and the day it is due
+    expect(refEn.enScript.sub.owing(x.dueDay)).toBe('Less tax was taken off during the year than you owe. This is the difference, due by April 30.');
     expect(refEn.enScript.added(2)).toBe('2 added');
   });
 
@@ -159,12 +160,15 @@ describe('English: the figures from params.ts print what the pages printed befor
     expect(calculateTax({ year: YEAR, province: 'ON', employmentIncome: 48000 }).payroll.cpp2).toBe(0);
     expect(Math.round(calculateTax({ year: YEAR, province: 'ON', employmentIncome: 80000 }).payroll.cpp2)).toBe(216); // (80,000 − 74,600) × 4%
     expect(thpEn.enScript.announce(YEAR, '$55,099', '$4,592')).toBe('Take-home pay for 2026: $55,099 a year, $4,592 a month.');
-    expect(thpEn.en.out.marg).toBe('Marginal tax rate (about what each $1 of RRSP or FHSA deduction saves)');
+    expect(thpEn.en.out.marg).toBe('Marginal tax rate (about what each $1 put into an RRSP or FHSA saves in tax)');
   });
 
   it('refund: the closing band speaks of tax owed, not of a bigger refund, and the estimate line says so', () => {
     const x = refArgs(en, 'en');
-    expect(refEn.en.cta.title).toBe('Lower the tax on your next return');
+    // A statement beside the referral button, not an instruction, and its condition in the same block (plain-language pass, 2026-12-14)
+    expect(refEn.en.cta.title).toBe('What an RRSP or FHSA deposit does on a tax return');
+    expect(refEn.en.cta.title).not.toMatch(/refund/i);
+    expect(refEn.en.cta.body).toMatch(/^If you have the room, /);
     expect(refEn.en.cta.body).not.toMatch(/most common/);
     expect(refEn.en.out.fine(x)).toContain('Your CRA assessment may differ.');
     expect(refEn.en.faq(x)[5].a).toContain('low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick');
