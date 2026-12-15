@@ -7,6 +7,7 @@ import type { Copy, FhsaFigures } from './savings-calculator.en';
 import type { Province } from '../lib/tax/engine';
 import { CRA_LINKS } from './cra-links';
 import { PROVINCE_IN } from './calc-province.fr';
+import { RRSP } from './accounts.fr';
 
 /** « de l’Ontario », « du Québec », « de la Colombie-Britannique » : l’article qui va devant chaque nom. */
 const OF: Record<Province, string> = {
@@ -14,7 +15,7 @@ const OF: Record<Province, string> = {
   NU: 'du ', ON: 'de l’', PE: 'de l’', QC: 'du ', SK: 'de la ', YT: 'du ',
 };
 
-const needs = (amt: string) => `Un REER (régime enregistré d’épargne-retraite) est un compte pour la retraite : ce que vous y versez est déduit de votre revenu imposable, et c’est imposé quand vous le retirez. Vous n’avez pas entré de cotisation, alors ce calcul prend ${amt} comme exemple. Il faut ${amt} de droits de cotisation REER (votre maximum figure sur votre avis de cotisation, que l’ARC vous envoie après avoir traité votre déclaration) : un régime de retraite au travail, ou un faible revenu l’an dernier, peut vous en laisser moins.`;
+const needs = (amt: string) => `${RRSP} Vous n’avez pas entré de cotisation, alors ce calcul prend ${amt} comme exemple. Il faut ${amt} de droits de cotisation REER (votre maximum figure sur votre avis de cotisation, que l’ARC vous envoie après avoir traité votre déclaration) : un régime de retraite au travail, ou un faible revenu l’an dernier, peut vous en laisser moins.`;
 
 export const fr: Copy = {
   fields: {
@@ -37,7 +38,7 @@ export const fr: Copy = {
   },
 
   form: 'Votre situation',
-  lowerFold: 'Réduire cet impôt avec un REER ou un CELIAPP',
+  lowerFold: 'Un REER ou un CELIAPP peut réduire cet impôt',
   moreFold: 'Plus d’options',
   moreHint: {
     fhsa: 'Année d’imposition, un REER en plus, autres revenus, votre remboursement',
@@ -71,7 +72,7 @@ export const fr: Copy = {
     link: 'Notre méthode de calcul',
   },
   cta: {
-    title: 'Ouvrez le compte, puis cotisez d’ici la date limite',
+    title: 'Ce qui fait compter la déduction',
     body: 'La déduction ne compte qu’une fois l’argent dans le compte lui-même (un CELIAPP ou un REER), pas dans un compte d’épargne ordinaire.',
     button: 'Ouvrir un compte Wealthsimple',
     sameSaving: 'Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.',
@@ -80,7 +81,7 @@ export const fr: Copy = {
   },
   ladder: {
     question: 'D’où vient l’économie sur chaque dollar',
-    lede: 'Chaque barre est un palier d’imposition. Votre revenu les remplit à partir de la gauche, et une cotisation retire des dollars à droite, là où ils sont le plus imposés.',
+    lede: 'Chaque barre est un palier d’imposition : une tranche de revenu imposée à un même taux. Votre revenu les remplit à partir de la gauche, et une cotisation retire des dollars à droite, là où ils sont le plus imposés.',
     label: 'Graphique des paliers d’imposition',
     fed: 'Taux fédéral',
     prov: ['Taux ', 'provincial', ''],
@@ -145,18 +146,18 @@ export const fr: Copy = {
     insights: {
       band: {
         title: (room, cents) => `Vos prochains ${room} de déductions font encore économiser environ ${cents} ¢ par dollar`,
-        body: (cents) => `Ensuite, vous passez à un palier inférieur, et chaque dollar de plus fait économiser environ ${cents} ¢. Le reste peut attendre une année où votre revenu sera plus élevé : les déductions REER et CELIAPP inutilisées se reportent.`,
+        body: (cents) => `Ensuite, vous passez à un palier inférieur, et chaque dollar de plus fait économiser environ ${cents} ¢. Le reste peut attendre une année où votre revenu sera plus élevé : une déduction REER ou CELIAPP que vous n’utilisez pas peut être demandée une année suivante.`,
       },
-      fhsaFirst: { title: 'Remplissez le CELIAPP avant le REER', body: 'Les deux sont déductibles, mais les retraits du CELIAPP pour une première habitation sont libres d’impôt et n’ont jamais à être remboursés. Les retraits d’un REER au titre du Régime d’accession à la propriété (RAP) doivent être remboursés sur 15 ans.' },
+      fhsaFirst: { title: 'Pour une première habitation, le CELIAPP passe généralement avant le REER', body: 'Les deux sont déductibles, mais un retrait admissible du CELIAPP pour une première habitation est libre d’impôt et n’a jamais à être remboursé. Les retraits d’un REER au titre du Régime d’accession à la propriété (RAP) doivent être remboursés sur 15 ans.' },
       firstHome: {
-        title: 'Vous achetez une première habitation ? Un CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) donne la même déduction, puis des retraits libres d’impôt',
+        title: 'Vous achetez une première habitation ? Un CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) donne la même déduction, et un retrait admissible pour l’habitation est libre d’impôt',
         body: (annual, lifetime) => `Si, cette année et au cours des quatre années civiles précédentes, vous n’avez pas habité un logement dont vous ou votre époux ou conjoint de fait actuel étiez propriétaire, vous pouvez probablement ouvrir un CELIAPP : ${annual} par année, ${lifetime} au total.`,
         act: 'Voir ce qu’un CELIAPP vous ferait économiser',
       },
       later: {
         title: 'Vous pourriez obtenir plus en demandant la déduction plus tard',
         fhsa: (cents) => `À votre taux, chaque dollar fait économiser moins de ${cents} ¢. Avec un CELIAPP, vous pouvez verser l’argent maintenant et demander la déduction une année suivante, quand votre revenu sera plus élevé.`,
-        rrsp: (cents) => `À votre taux, chaque dollar fait économiser moins de ${cents} ¢. Vous pouvez cotiser maintenant et demander la déduction une année où votre revenu sera plus élevé ; un CELI pourrait mieux vous convenir cette année.`,
+        rrsp: (cents) => `À votre taux, chaque dollar fait économiser moins de ${cents} ¢. Une cotisation versée maintenant peut être déduite une année où votre revenu sera plus élevé. Le CELI est une autre option cette année.`,
       },
       limit: {
         title: 'L’économie REER dépend de votre maximum déductible',
@@ -185,18 +186,18 @@ export const fr: Copy = {
       claim: (quebec, year) => {
         const y = year ? ` de ${year}` : '';
         return quebec
-          ? `Demandez la déduction à la ligne 20800 de votre déclaration fédérale${y} et à la ligne 214 de votre déclaration du Québec`
-          : `Demandez la déduction à la ligne 20800 de votre déclaration${y}`;
+          ? `Les déclarations : ligne 20800 de votre déclaration fédérale${y} et ligne 214 de votre déclaration du Québec`
+          : `La déclaration : ligne 20800 de votre déclaration${y}`;
       },
-      claimFhsa: (year) => `Demandez la déduction à la ligne 20805 de votre déclaration de ${year}`,
-      claimFhsaLow: (year) => `Demandez la déduction à la ligne 20805 de votre déclaration de ${year}, ou une année suivante si votre revenu doit augmenter`,
-      claimFhsaPart: (year) => `À la ligne 20805 de votre déclaration de ${year}, ne déduisez que ce qui réduit votre impôt, et gardez le reste pour une année suivante`,
-      claimFhsaLater: (year) => `Inscrivez votre cotisation à l’annexe 15 de votre déclaration de ${year}, et déduisez-la à la ligne 20805 une année où elle réduit votre impôt`,
+      claimFhsa: (year) => `La déclaration : ligne 20805 de votre déclaration de ${year}`,
+      claimFhsaLow: (year) => `La déclaration : ligne 20805 de votre déclaration de ${year}, ou d’une année suivante si votre revenu doit augmenter`,
+      claimFhsaPart: (year) => `La déclaration : à la ligne 20805 de votre déclaration de ${year}, seulement ce qui réduit votre impôt ; le reste peut attendre une année suivante`,
+      claimFhsaLater: (year) => `La déclaration : l’annexe 15 de votre déclaration de ${year} maintenant, et la ligne 20805 une année où la déduction réduit votre impôt`,
       who: 'Qui peut en ouvrir un : les résidents du Canada qui ont au moins 18 ans (19 ans dans certaines provinces) et au plus 71 ans à la fin de l’année où ils l’ouvrent, et qui n’ont pas habité, cette année ou au cours des quatre années civiles précédentes, un logement dont eux-mêmes ou leur époux ou conjoint de fait actuel étaient propriétaires.',
       noRoom: {
         title: 'Plus de droits REER ? Un CELI a ses propres droits',
         body: (x, limit) => `Votre maximum déductible REER est de ${limit} : un dépôt dans un REER ne réduirait donc pas votre impôt de ${x.y}. Un CELI ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada, et ses droits de cotisation sont distincts de ceux du REER.`,
-        wait: 'Attendez de nouveaux droits REER : votre prochain avis de cotisation les indiquera',
+        wait: 'Nouveaux droits REER : votre prochain avis de cotisation les indiquera',
       },
       pastYear: {
         title: (latest, y) => `Vous planifiez d’avance ? Passez à ${y} pour voir ${latest ? 'les économies les plus récentes' : 'les économies de cette année'}`,
@@ -205,19 +206,19 @@ export const fr: Copy = {
           : ahead === 'rrsp' ? ` Pour ${x.y}, une cotisation REER compte encore jusqu’au ${x.rrspDue}.` : ''),
       },
       tfsa: {
-        title: 'À votre taux d’imposition, un CELI pourrait mieux vous servir cette année',
+        title: 'Un CELI garde vos droits REER pour une année où votre revenu sera plus élevé',
         body: (cents) => `Votre déduction REER vous fait économiser moins de ${cents} ¢ par dollar en ce moment. Ce que rapporte un CELI n’est généralement pas imposé au Canada, et en utiliser un vous permet de garder vos droits REER pour une année où votre revenu sera plus élevé, quand la déduction vaudra plus.`,
-        open: 'Ouvrez un CELI (quelques minutes en ligne)',
-        before: (limit, y, more, from) => `Cotisez jusqu’à ${limit} pour ${y}, plus vos droits inutilisés (${more} de plus à compter du ${from})`,
-        arrived: (more, on) => `Cotisez jusqu’à concurrence de vos droits (${more} de nouveaux droits se sont ajoutés le ${on})`,
-        room: 'Cotisez jusqu’à concurrence de vos droits',
-        keep: 'Gardez vos droits REER pour plus tard',
+        open: 'Le compte : un CELI (souvent quelques minutes en ligne)',
+        before: (limit, y, more, from) => `La cotisation : jusqu’à ${limit} pour ${y}, plus vos droits inutilisés (${more} de plus à compter du ${from})`,
+        arrived: (more, on) => `La cotisation : jusqu’à concurrence de vos droits (${more} de nouveaux droits se sont ajoutés le ${on})`,
+        room: 'La cotisation : jusqu’à concurrence de vos droits',
+        keep: 'Vos droits REER : gardés pour une année suivante',
       },
-      fhsaOpen: { existing: 'Ouvrez un CELIAPP, ou utilisez celui que vous avez', fresh: 'Ouvrez un CELIAPP (quelques minutes en ligne)' },
-      fhsaPutSome: (by) => `Versez ce que vous pouvez au plus tard le ${by}, ou rien pour l’instant`,
+      fhsaOpen: { existing: 'Le compte : un CELIAPP, un nouveau ou celui que vous avez', fresh: 'Le compte : un CELIAPP (souvent quelques minutes en ligne)' },
+      fhsaPutSome: (by) => `La cotisation : n’importe quel montant au plus tard le ${by}, ou rien pour l’instant`,
       fhsaPut: (amt, by, newRoom) => newRoom
-        ? `Cotisez ${amt} au plus tard le ${by} si votre CELIAPP a assez de droits (un nouveau CELIAPP en a ${newRoom})`
-        : `Cotisez ${amt} au plus tard le ${by}`,
+        ? `La cotisation : ${amt} au plus tard le ${by}, si votre CELIAPP a assez de droits (un nouveau CELIAPP en a ${newRoom})`
+        : `La cotisation : ${amt} au plus tard le ${by}`,
       fhsaNext: {
         title: (x) => `Un dépôt fait maintenant dans un CELIAPP compte pour ${x.next}`,
         body: (x, amt, save) => `La date limite pour ${x.y} était le ${x.fhsaDue}. Ouvrir le compte fait quand même démarrer vos droits, et ce que vous versez en ${x.next} est déduit de votre revenu de ${x.next}. Aux taux de ${x.y}, ${amt} ferait économiser environ ${save}.`,
@@ -225,33 +226,33 @@ export const fr: Copy = {
       },
       fhsaThis: {
         example: (x, amt, save) => `Exemple : ${amt} dans un CELIAPP d’ici le ${x.fhsaDue} réduit l’impôt de ${x.y} d’environ ${save}`,
-        contribute: (x, save) => `Cotisez au plus tard le ${x.fhsaDay} pour économiser environ ${save} d’impôt`,
-        open: (x, save) => `Ouvrez votre CELIAPP au plus tard le ${x.fhsaDay} pour économiser environ ${save} d’impôt`,
-        noTax: (x) => `Ouvrez votre CELIAPP au plus tard le ${x.fhsaDay} pour faire démarrer vos droits`,
+        contribute: (x, save) => `Versée au plus tard le ${x.fhsaDay}, cette cotisation ferait économiser environ ${save} d’impôt`,
+        open: (x, save) => `Dans un CELIAPP au plus tard le ${x.fhsaDay}, cette cotisation ferait économiser environ ${save} d’impôt`,
+        noTax: (x) => `Un CELIAPP ouvert au plus tard le ${x.fhsaDay} fait démarrer vos droits`,
         noTaxBody: (x, annual) => `À ce revenu, un dépôt ne fait économiser aucun impôt pour ${x.y}. Ouvrir votre premier CELIAPP au plus tard le ${x.fhsaDue} vous donne quand même ${annual} de droits de participation pour ${x.y}, et une déduction que vous ne demandez pas maintenant peut être demandée une année suivante, quand elle fera économiser davantage.`,
         withRrsp: (x, left, rrspSave) => `${left} pour que vos cotisations comptent pour ${x.y}, sans délai de grâce de 60 jours. C’est la part de votre économie qui vient du CELIAPP ; les ${rrspSave} restants viennent de votre REER, que vous pouvez alimenter jusqu’au ${x.rrspDue}.`,
         alone: (x, left, example, amt) => `${left} pour que vos cotisations comptent pour ${x.y}. ${example ? 'Ces' : 'Vos'} ${amt} ne réduisent ${example ? 'l’' : 'votre '}impôt de ${x.y} que s’ils sont dans le CELIAPP au plus tard le ${x.fhsaDue} : il n’y a pas de délai de grâce de 60 jours.`,
       },
-      rrspOpen: 'Ouvrez un REER (quelques minutes en ligne)',
+      rrspOpen: 'Le compte : un REER (souvent quelques minutes en ligne)',
       rrspNext: {
         title: (x) => `Un dépôt fait maintenant dans un REER compte pour ${x.next}`,
         body: (x, amt, save) => `La date limite pour ${x.y} était le ${x.rrspDue}. Ce que vous versez maintenant se déduit dans votre déclaration de ${x.next}, ou d’une année suivante si vous le choisissez. Aux taux de ${x.y}, ${amt} ferait économiser environ ${save}.`,
-        put: (amt) => `Cotisez ${amt} au moment qui vous convient`,
+        put: (amt) => `La cotisation : ${amt}, à tout moment`,
       },
       rrspThis: {
         example: (x, amt, save) => `Exemple : ${amt} dans un REER d’ici le ${x.rrspDue} réduit l’impôt de ${x.y} d’environ ${save}`,
-        title: (x, save) => `Cotisez au plus tard le ${x.rrspDue} pour économiser environ ${save} d’impôt`,
-        body: (x, left) => `${left} pour que vos cotisations comptent pour ${x.y}. Une cotisation versée dans les 60 premiers jours de ${x.next} réduit quand même votre impôt de ${x.y} ; en ouvrant le compte d’abord, vous laissez à votre virement le temps d’arriver.`,
-        put: (x, amt) => `Cotisez ${amt} au plus tard le ${x.rrspDue}`,
+        title: (x, save) => `Versée au plus tard le ${x.rrspDue}, cette cotisation ferait économiser environ ${save} d’impôt`,
+        body: (x, left) => `${left} pour que vos cotisations comptent pour ${x.y}. Une cotisation versée dans les 60 premiers jours de ${x.next} réduit quand même votre impôt de ${x.y}, et un virement a besoin de temps pour arriver.`,
+        put: (x, amt) => `La cotisation : ${amt} au plus tard le ${x.rrspDue}`,
       },
       sample: {
         tryIt: 'Essayez votre propre montant',
         thisTitle: (amt, save) => `Exemple : ${amt} dans un REER retrancherait environ ${save} de cet impôt`,
         thisBody: (x, amt) => `${needs(amt)} C’est de l’impôt que vous n’auriez plus à payer pour ${x.y}, pas un montant de remboursement.`,
-        put: (x) => `Cotisez au plus tard le ${x.rrspDue}`,
+        put: (x) => `La cotisation : au plus tard le ${x.rrspDue}`,
         nextTitle: (x, amt, save) => `Exemple : ${amt} dans un REER ferait économiser environ ${save} d’impôt, aux taux de ${x.y}`,
         nextBody: (x, amt) => `${needs(amt)} La date limite pour ${x.y} était le ${x.rrspDue} : un dépôt fait maintenant se déduit dans votre déclaration de ${x.next} ou d’une année suivante.`,
-        putLater: 'Cotisez au moment qui vous convient',
+        putLater: 'La cotisation : à tout moment',
       },
     },
     shared: { copied: 'Lien copié. Vos chiffres restent dans le lien, pas sur notre serveur.', updated: 'Lien mis à jour dans votre barre d’adresse' },

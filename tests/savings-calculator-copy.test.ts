@@ -132,14 +132,14 @@ describe('English: every sentence of the script, as the old template wrote it', 
   it('the cards under the answer', () => {
     const i = s.insights;
     expect(i.band.title($(4200), 30)).toBe(`Your next ${$(4200)} of deductions still saves about 30¢ per dollar`);
-    expect(i.band.body(20)).toBe('After that you drop into a lower bracket and each extra dollar saves about 20¢. Anything beyond can wait for a higher-income year: unused RRSP and FHSA deductions carry forward.');
-    expect(i.fhsaFirst).toEqual({ title: 'Fill the FHSA before the RRSP', body: 'Both are deductible, but FHSA withdrawals for a first home are tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP must be paid back over 15 years.' });
-    expect(i.firstHome.title).toBe('Buying a first home? An FHSA (First Home Savings Account) gives the same deduction, then tax-free withdrawals');
+    expect(i.band.body(20)).toBe('After that you drop into a lower bracket and each extra dollar saves about 20¢. Anything beyond can wait for a higher-income year: an RRSP or FHSA deduction you don’t use can be claimed in a later year.');
+    expect(i.fhsaFirst).toEqual({ title: 'For a first home, the FHSA usually comes before the RRSP', body: 'Both are deductible, but a qualifying FHSA withdrawal for a first home is tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP must be paid back over 15 years.' });
+    expect(i.firstHome.title).toBe('Buying a first home? An FHSA (First Home Savings Account) gives the same deduction, and a qualifying withdrawal for the home is tax-free');
     expect(i.firstHome.body($(FHSA_LIMITS.annual), $(FHSA_LIMITS.lifetime))).toBe('If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: $8,000 a year, $40,000 in total.');
     expect(`<button type="button" class="cta-try" data-turn-fhsa>${i.firstHome.act} <span aria-hidden="true">→</span></button>`).toBe('<button type="button" class="cta-try" data-turn-fhsa>See what an FHSA would save you <span aria-hidden="true">→</span></button>');
     expect(i.later.title).toBe('You could get more by claiming later');
     expect(i.later.fhsa(25)).toBe('At your rate each dollar saves less than 25¢. With an FHSA you can put the money in now and claim the deduction in a later year, when your income is higher.');
-    expect(i.later.rrsp(25)).toBe('At your rate each dollar saves less than 25¢. You can contribute now and claim the deduction in a year your income is higher; a TFSA may suit you better this year.');
+    expect(i.later.rrsp(25)).toBe('At your rate each dollar saves less than 25¢. A contribution made now can be claimed in a year your income is higher. A TFSA is another option this year.');
     for (const year of [2025, 2026] as const) {
       const limit = PARAMS[year].limits.rrspDollar;
       expect(i.limit.body(E.pct(0.18), $(limit), year)).toBe(`New room is 18% of last year’s earned income (mostly pay from work), up to ${$(limit)} for ${year}, plus unused room. Your exact limit is on your Notice of Assessment (the summary the CRA sends after you file) or in <a href="https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html">CRA My Account</a>. Add it to the calculator to see what you can deduct this year.`);
@@ -168,22 +168,22 @@ describe('English: every sentence of the script, as the old template wrote it', 
     expect(c.button.tfsa).toBe('Open a TFSA at Wealthsimple');
     expect(c.button.any).toBe('Open a Wealthsimple account');
     for (const qc of [true, false]) {
-      const old = (y: string) => (qc ? `Claim it on line 20800 of your ${y}federal return and line 214 of your Québec return` : `Claim it on line 20800 of your ${y}return`);
+      const old = (y: string) => (qc ? `The tax returns: line 20800 of your ${y}federal return and line 214 of your Québec return` : `The tax return: line 20800 of your ${y}return`);
       expect(c.claim(qc)).toBe(old(''));
       expect(c.claim(qc, 2026)).toBe(old('2026 '));
     }
-    expect(c.claimFhsa(2026)).toBe('Claim it on line 20805 of your 2026 return');
-    expect(c.claimFhsa(2027)).toBe('Claim it on line 20805 of your 2027 return');
-    expect(c.claimFhsaLow(2026)).toBe('Claim it on line 20805 of your 2026 return, or in a later year if your income will be higher');
-    expect(c.claimFhsaPart(2026)).toBe('On line 20805 of your 2026 return, claim only what lowers your tax, and keep the rest for a later year');
-    expect(c.claimFhsaLater(2027)).toBe('Report it on Schedule 15 of your 2027 return, and claim it on line 20805 in a year it lowers your tax');
-    expect(c.fhsaPutSome(D.fhsa)).toBe(`Put in what you can by ${D.fhsa}, or nothing yet`);
-    expect(c.fhsaThis.noTax(x)).toBe('Open your FHSA by December 31 to start your room');
+    expect(c.claimFhsa(2026)).toBe('The tax return: line 20805 of your 2026 return');
+    expect(c.claimFhsa(2027)).toBe('The tax return: line 20805 of your 2027 return');
+    expect(c.claimFhsaLow(2026)).toBe('The tax return: line 20805 of your 2026 return, or a later year’s if your income will be higher');
+    expect(c.claimFhsaPart(2026)).toBe('The tax return: on line 20805 of your 2026 return, only what lowers your tax; the rest can wait for a later year');
+    expect(c.claimFhsaLater(2027)).toBe('The tax return: Schedule 15 of your 2027 return now, and line 20805 in a year the deduction lowers your tax');
+    expect(c.fhsaPutSome(D.fhsa)).toBe(`The deposit: any amount by ${D.fhsa}, or nothing yet`);
+    expect(c.fhsaThis.noTax(x)).toBe('An FHSA opened by December 31 starts your room');
     expect(c.fhsaThis.noTaxBody(x, $(8000))).toBe(`At this income a deposit saves no tax for 2026. Opening your first FHSA by ${D.fhsa} still gives you $8,000 of room for 2026, and a deduction you don’t claim now can be claimed in a later year, when it saves more.`);
     expect(c.fhsaNext.bodyNoTax(x)).toBe(`The 2026 deadline was ${D.fhsa}. Opening the account still starts your room for 2027. At this income a deposit saves no tax at 2026 rates, and a deduction you don’t claim now can be claimed in a later year, when it saves more.`);
     expect(c.noRoom.title).toBe('No RRSP room left? A TFSA has its own');
     expect(c.noRoom.body(x, $(0))).toBe('Your RRSP deduction limit is $0, so an RRSP deposit wouldn’t lower your 2026 tax. A TFSA gives no deduction, but what it earns generally isn’t taxed in Canada, and its room is separate from your RRSP’s.');
-    expect(c.noRoom.wait).toBe('Wait for new RRSP room: your next Notice of Assessment shows it');
+    expect(c.noRoom.wait).toBe('New RRSP room: your next Notice of Assessment shows it');
     expect(c.who).toBe('Who can open one: Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it, and who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.');
     for (const latest of [true, false]) expect(c.pastYear.title(latest, 2026)).toBe(`Planning ahead? Switch to 2026 to see ${latest ? 'the latest' : 'this year’s'} savings`);
     for (const [fhsaAhead, rrspAhead] of [[true, true], [false, true], [false, false]]) {
@@ -192,24 +192,24 @@ describe('English: every sentence of the script, as the old template wrote it', 
         : rrspAhead ? ` For 2026, an RRSP deposit still counts until ${D.rrsp}.` : '');
       expect(c.pastYear.body(x, 2025, fhsaAhead ? 'both' : rrspAhead ? 'rrsp' : 'none')).toBe(old);
     }
-    expect(c.tfsa.title).toBe('At your tax rate, a TFSA may serve you better this year');
+    expect(c.tfsa.title).toBe('A TFSA keeps your RRSP room for a higher-income year');
     expect(c.tfsa.body(25)).toBe('Your RRSP deduction saves less than 25¢ per dollar right now. What a TFSA earns generally isn’t taxed in Canada, and using one keeps your RRSP room for a higher-income year, when the deduction is worth more.');
-    expect(c.tfsa.open).toBe('Open a TFSA (a few minutes online)');
-    expect(c.tfsa.before($(PARAMS[2026].limits.tfsa), 2026, $(PUBLISHED_2027.tfsa), E.longDate('2027-01-01'))).toBe(`Contribute up to $7,000 for 2026 plus unused room (${$(PUBLISHED_2027.tfsa)} more from January 1, 2027)`);
-    expect(c.tfsa.arrived($(PUBLISHED_2027.tfsa), E.longDate('2027-01-01'))).toBe(`Contribute up to your room (${$(PUBLISHED_2027.tfsa)} of new room arrived on January 1, 2027)`);
-    expect([c.tfsa.room, c.tfsa.keep]).toEqual(['Contribute up to your room', 'Keep your RRSP room for later']);
-    expect([c.fhsaOpen.existing, c.fhsaOpen.fresh, c.rrspOpen]).toEqual(['Open an FHSA, or use the one you have', 'Open an FHSA (a few minutes online)', 'Open an RRSP (a few minutes online)']);
+    expect(c.tfsa.open).toBe('The account: a TFSA (often a few minutes online)');
+    expect(c.tfsa.before($(PARAMS[2026].limits.tfsa), 2026, $(PUBLISHED_2027.tfsa), E.longDate('2027-01-01'))).toBe(`The deposit: up to $7,000 for 2026 plus unused room (${$(PUBLISHED_2027.tfsa)} more from January 1, 2027)`);
+    expect(c.tfsa.arrived($(PUBLISHED_2027.tfsa), E.longDate('2027-01-01'))).toBe(`The deposit: up to your room (${$(PUBLISHED_2027.tfsa)} of new room arrived on January 1, 2027)`);
+    expect([c.tfsa.room, c.tfsa.keep]).toEqual(['The deposit: up to your room', 'Your RRSP room: kept for a later year']);
+    expect([c.fhsaOpen.existing, c.fhsaOpen.fresh, c.rrspOpen]).toEqual(['The account: an FHSA, a new one or the one you have', 'The account: an FHSA (often a few minutes online)', 'The account: an RRSP (often a few minutes online)']);
     const newRoom = PARAMS[2026].limits.fhsaAnnual;
     for (const amt of [6000, 8000, 16000]) {
       for (const by of ['December 31, 2027', 'December 31, 2026']) {
-        const old = amt > newRoom ? `Contribute ${$(amt)} by ${by} if your FHSA has that much room (a new one has ${$(newRoom)})` : `Contribute ${$(amt)} by ${by}`;
+        const old = amt > newRoom ? `The deposit: ${$(amt)} by ${by}, if your FHSA has that much room (a new one has ${$(newRoom)})` : `The deposit: ${$(amt)} by ${by}`;
         expect(c.fhsaPut($(amt), by, amt > newRoom ? $(newRoom) : null)).toBe(old);
       }
       const save = $(Math.round(amt * 0.2965));
       expect(c.fhsaNext.body(x, $(amt), save)).toBe(`The 2026 deadline was ${D.fhsa}. Opening the account still starts your room, and what you put in during 2027 comes off your 2027 income. At 2026 rates, ${$(amt)} would save about ${save}.`);
       expect(c.fhsaThis.example(x, $(amt), save)).toBe(`Example: ${$(amt)} in an FHSA by ${D.fhsa} cuts 2026 tax by about ${save}`);
-      expect(c.fhsaThis.contribute(x, save)).toBe(`Contribute by December 31 to save about ${save} in tax`);
-      expect(c.fhsaThis.open(x, save)).toBe(`Open your FHSA by December 31 to save about ${save} in tax`);
+      expect(c.fhsaThis.contribute(x, save)).toBe(`By December 31, this deposit would save about ${save} in tax`);
+      expect(c.fhsaThis.open(x, save)).toBe(`In an FHSA by December 31, this deposit would save about ${save} in tax`);
       for (const day of ['2026-12-08', '2026-12-30', '2026-12-31']) {
         const cd = countdown(DEADLINES.fhsa.date, at(day)) ?? '';
         const left = cd.charAt(0).toUpperCase() + cd.slice(1);
@@ -217,14 +217,14 @@ describe('English: every sentence of the script, as the old template wrote it', 
         for (const ex of [true, false]) {
           expect(c.fhsaThis.alone(x, left, ex, $(amt))).toBe(`${left} to count for 2026. ${ex ? 'This' : 'Your'} ${$(amt)} only reduces ${ex ? '' : 'your '}2026 tax if it’s in the FHSA by ${D.fhsa}: there’s no 60-day grace period.`);
         }
-        expect(c.rrspThis.body(x, left)).toBe(`${left} to count for 2026. A contribution made in the first 60 days of 2027 still reduces your 2026 tax; opening the account first gives your transfer time to land.`);
+        expect(c.rrspThis.body(x, left)).toBe(`${left} to count for 2026. A contribution made in the first 60 days of 2027 still lowers your 2026 tax, and a transfer needs time to arrive.`);
       }
       expect(c.rrspNext.body(x, $(amt), save)).toBe(`The 2026 deadline was ${D.rrsp}. What you put in now is deducted on your 2027 return, or a later one if you choose. At 2026 rates, ${$(amt)} would save about ${save}.`);
-      expect(c.rrspNext.put($(amt))).toBe(`Contribute ${$(amt)} when you’re ready`);
+      expect(c.rrspNext.put($(amt))).toBe(`The deposit: ${$(amt)}, at any time`);
       expect(c.rrspThis.example(x, $(amt), save)).toBe(`Example: ${$(amt)} in an RRSP by ${D.rrsp} cuts 2026 tax by about ${save}`);
-      expect(c.rrspThis.title(x, save)).toBe(`Contribute by ${D.rrsp} to save about ${save} in tax`);
-      expect(c.rrspThis.put(x, $(amt))).toBe(`Contribute ${$(amt)} by ${D.rrsp}`);
-      const needs = `An RRSP (Registered Retirement Savings Plan) is a retirement account: what you put in comes off your taxable income, and it’s taxed when you take it out. You haven’t entered a contribution, so this uses ${$(amt)} as an example. It needs ${$(amt)} of RRSP room (your limit is on your Notice of Assessment, the summary the CRA sends after you file): a workplace pension, or low earnings last year, can leave you less.`;
+      expect(c.rrspThis.title(x, save)).toBe(`By ${D.rrsp}, this deposit would save about ${save} in tax`);
+      expect(c.rrspThis.put(x, $(amt))).toBe(`The deposit: ${$(amt)} by ${D.rrsp}`);
+      const needs = `An RRSP (Registered Retirement Savings Plan) is a retirement savings account: money you put in lowers the income you pay tax on, and it is taxed when you take it out. You haven’t entered a contribution, so this uses ${$(amt)} as an example. It needs ${$(amt)} of RRSP room (your limit is on your Notice of Assessment, the summary the CRA sends after you file): a workplace pension, or low earnings last year, can leave you less.`;
       const tryIt = '<button type="button" class="cta-try" data-try>Try your own amount <span aria-hidden="true">→</span></button>';
       expect(`${c.sample.thisBody(x, $(amt))}${`<button type="button" class="cta-try" data-try>${c.sample.tryIt} <span aria-hidden="true">→</span></button>`}`).toBe(`${needs} It’s tax you’d no longer owe for 2026, not a refund amount.${tryIt}`);
       expect(c.sample.nextBody(x, $(amt))).toBe(`${needs} The 2026 deadline was ${D.rrsp}: a deposit made now is deducted on your 2027 return or a later one.`);
@@ -233,9 +233,9 @@ describe('English: every sentence of the script, as the old template wrote it', 
     }
     expect(c.fhsaNext.title(x)).toBe('An FHSA deposit made now counts for 2027');
     expect(c.rrspNext.title(x)).toBe('An RRSP deposit made now counts for 2027');
-    expect(c.sample.put(x)).toBe(`Contribute by ${D.rrsp}`);
-    expect(c.sample.putLater).toBe('Contribute when you’re ready');
-    expect([calcEn.cta.title, calcEn.cta.body]).toEqual(['Open the account, then contribute by the deadline', 'The deduction only counts once the money is in the account itself (an FHSA or RRSP), not in a regular savings account.']);
+    expect(c.sample.put(x)).toBe(`The deposit: by ${D.rrsp}`);
+    expect(c.sample.putLater).toBe('The deposit: at any time');
+    expect([calcEn.cta.title, calcEn.cta.body]).toEqual(['What makes the deduction count', 'The deduction only counts once the money is in the account itself (an FHSA or RRSP), not in a regular savings account.']);
   });
 
   it('the room card', () => {
@@ -368,7 +368,7 @@ describe('French: the same figures and the same structure', () => {
     // The script's sentences: the same amounts, rates and dates
     const x = ctx(Fr);
     expect(calcFr.script.cta.fhsaThis.example(x, Fr.money(8000), Fr.money(1776))).toBe(`Exemple${NBSP}: 8${NBSP}000${NBSP}$ dans un CELIAPP d’ici le 31 décembre 2026 réduit l’impôt de 2026 d’environ 1${NBSP}776${NBSP}$`);
-    expect(calcFr.script.cta.rrspThis.put(x, Fr.money(5000))).toBe(`Cotisez 5${NBSP}000${NBSP}$ au plus tard le 1er mars 2027`);
+    expect(calcFr.script.cta.rrspThis.put(x, Fr.money(5000))).toBe(`La cotisation${NBSP}: 5${NBSP}000${NBSP}$ au plus tard le 1er mars 2027`);
     expect(calcFr.script.rrspWarn({ deductible: Fr.money(3000), later: Fr.money(2000), year: 2026, buffer: Fr.money(2000), penalty: Fr.pct(0.01) })).toContain(`de plus de 2${NBSP}000${NBSP}$ est imposée à 1${NBSP}% par mois`);
     expect(calcFr.fields.fhsa.warn(fhsaFigures(Fr))).toBe(`Le maximum que vous pouvez verser dans un CELIAPP en une année est de 16${NBSP}000${NBSP}$ (8${NBSP}000${NBSP}$ plus jusqu’à 8${NBSP}000${NBSP}$ de droits reportés). Nous avons utilisé 16${NBSP}000${NBSP}$.`);
   });
