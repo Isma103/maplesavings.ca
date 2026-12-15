@@ -13,8 +13,8 @@
 // imports a copy file for other words does not carry these along (a read such as ACCOUNTS.rrsp at the top of a
 // module is something the bundler cannot prove harmless, so it keeps the whole module: the planner's script grew
 // by the French plan that way, 2026-12-14).
-export const RRSP = 'An RRSP (Registered Retirement Savings Plan) is a retirement savings account: money you put in lowers the income you pay tax on, and it is taxed when you take it out.';
-export const FHSA = 'An FHSA (First Home Savings Account) is a savings account for a first home: money you put in lowers the income you pay tax on, and it comes out tax-free for that home when the CRA’s conditions are met.';
+export const RRSP = 'An RRSP (Registered Retirement Savings Plan) is a retirement savings account: money you put in, up to your limit, lowers the income you pay tax on, and it is taxed when you take it out.';
+export const FHSA = 'An FHSA (First Home Savings Account) is a savings account for a first home: money you put in, up to your limit, lowers the income you pay tax on, and it comes out tax-free for that home when the CRA’s conditions are met.';
 export const TFSA = 'A TFSA (Tax-Free Savings Account) is a savings account where what your money earns is generally not taxed in Canada, and you can take it out at any time.';
 /** For a first mention in passing, inside another sentence: "an RRSP (a retirement savings account that…)". */
 export const RRSP_GLOSS = 'an RRSP (a retirement savings account that lowers the income you pay tax on)';

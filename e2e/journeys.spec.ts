@@ -313,7 +313,7 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await type('#t-salary', '150000');
   await page.locator('[data-fold] summary', { hasText: 'More options' }).click();
   await type('#t-rrsp', '5000');
-  await expect(page.locator('[data-rrsp-note]')).toHaveText('This assumes you have $5,000 of RRSP room. Your limit is on your Notice of Assessment.');
+  await expect(page.locator('[data-rrsp-note]')).toHaveText('This assumes you have $5,000 of RRSP room (the most you can put in and deduct). Your limit is on your Notice of Assessment, the summary the CRA sends after you file.');
   await type('#t-rrsp', '50000');
   await expect(page.locator('[data-rrsp-note]')).toContainText('One year adds $33,810 at most');
   await type('#t-rrsp', '500000');

@@ -12,7 +12,7 @@ export const fr: Copy = {
   name: 'Calculateur d’impôt sur le gain en capital',
   h1: 'Calculateur d’impôt sur le gain en capital',
   // Ce que le calculateur estime et ce qu’est un gain en capital, puis la règle (passe de simplification, 2026-12-14).
-  lede: 'Ce calculateur estime l’impôt sur un gain en capital : le profit que vous faites en vendant un bien, par exemple des actions ou un immeuble, plus cher que ce que vous l’avez payé. La moitié du gain est ajoutée à votre revenu de l’année et imposée avec lui.',
+  lede: 'Ce calculateur estime l’impôt sur un gain en capital : le profit que vous faites quand vous vendez un bien, par exemple des actions ou un immeuble, plus cher que vous l’avez payé. La moitié du gain est ajoutée à votre revenu de l’année et imposée avec lui.',
   answer: (e) => `Par exemple, en ${e.year}, un gain en capital de ${e.gain} réalisé en plus d’un salaire de ${e.income} ${PROVINCE_IN[e.code]} ajoute environ ${e.tax} d’impôt : il vous reste ${e.keep} du gain.`,
   form: {
     label: 'Votre gain',
@@ -53,14 +53,14 @@ export const fr: Copy = {
       ACCOUNTS.tfsa,
       ACCOUNTS.rrsp,
       ACCOUNTS.fhsa,
-      'Un gain réalisé dans l’un de ces comptes n’est généralement pas imposé au moment où vous le réalisez, tant que ce que vous y versez respecte vos droits (le maximum que vous avez le droit de verser). Ce calculateur porte sur les gains réalisés hors de ces comptes.',
+      'Un gain réalisé dans l’un de ces comptes n’est généralement pas imposé au moment où vous le réalisez, tant que ce que vous y versez respecte vos droits (le plafond de chaque compte). Ce calculateur porte sur les gains réalisés hors de ces comptes.',
     ],
   },
   faqTitle: 'Questions sur le gain en capital',
   faq: (x: X) => [
-    { q: 'Comment le gain en capital est-il imposé au Canada ?', a: `<p>La moitié d’un gain en capital est ajoutée à votre revenu de l’année : cette part est le taux d’inclusion de ${x.inclusion}. Elle est imposée à votre taux marginal (le taux d’impôt sur vos derniers dollars de revenu). Ainsi, un gain de ${x.faq.exGain} ajoute ${x.faq.exTaxable} à votre revenu imposable. Un gain réalisé dans un CELI, un REER ou un CELIAPP n’est pas imposé au moment où il se produit.</p>` },
+    { q: 'Comment le gain en capital est-il imposé au Canada ?', a: `<p>La moitié d’un gain en capital est ajoutée à votre revenu de l’année : cette part est le taux d’inclusion de ${x.inclusion}. Elle est imposée à votre taux marginal (le taux d’imposition de vos derniers dollars de revenu). Ainsi, un gain de ${x.faq.exGain} ajoute ${x.faq.exTaxable} à votre revenu imposable. Un gain réalisé dans un CELI, un REER ou un CELIAPP n’est pas imposé au moment où il se produit.</p>` },
     { q: 'Le taux d’inclusion des gains en capital va-t-il augmenter ?', a: `<p>Non. Le gouvernement fédéral avait proposé de porter le taux d’inclusion (la part d’un gain qui est imposée) aux deux tiers pour les gains de plus de ${x.faq.threshold}. Il a reporté la mesure en ${x.faq.deferred}, puis l’a annulée le ${x.faq.cancelled}. Le taux reste de ${x.inclusion} pour les particuliers.</p>` },
-    { q: 'Une cotisation REER peut-elle réduire l’impôt sur un gain en capital ?', a: '<p>Oui, si vous avez les droits nécessaires. Ce que vous versez dans un REER ou un CELIAPP est soustrait de votre revenu, qui comprend la moitié imposable du gain. Vous économisez donc de l’impôt à votre taux marginal (le taux d’impôt sur vos derniers dollars de revenu). Le calculateur en montre l’effet.</p>' },
+    { q: 'Une cotisation REER peut-elle réduire l’impôt sur un gain en capital ?', a: '<p>Oui, si vous avez les droits nécessaires. Ce que vous versez dans un REER ou un CELIAPP est soustrait de votre revenu, qui comprend la moitié imposable du gain. Vous économisez donc de l’impôt à votre taux marginal (le taux d’imposition de vos derniers dollars de revenu). Le calculateur en montre l’effet.</p>' },
     { q: 'La vente de ma maison est-elle imposée ?', a: '<p>Habituellement, non. Grâce à l’exemption pour résidence principale, le gain sur une habitation où vous avez vécu pendant chaque année où vous en étiez propriétaire n’est généralement pas imposé. Vous devez quand même déclarer la vente dans votre déclaration de revenus.</p><p>Une exception : si vous vendez une habitation que vous avez possédée pendant moins de 365 jours consécutifs, tout le profit est généralement imposé comme un revenu d’entreprise, et l’exemption ne s’applique pas. Cette règle est écartée si la vente découle d’un événement de la vie comme un décès dans la famille, l’arrivée d’un enfant, une séparation, une maladie grave, la perte de votre emploi ou un déménagement pour le travail (<a href="https://www.canada.ca/fr/agence-revenu/programmes/a-propos-agence-revenu-canada-arc/budgets-gouvernement-federal/budget-2022-plan-faire-croitre-notre-economie-rendre-vie-plus-abordable/regle-reventes-precipitees-biens-immobiliers-residentiels.html">la règle de l’ARC sur les reventes précipitées</a>).</p>' },
   ],
   more: [

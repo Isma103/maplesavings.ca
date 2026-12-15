@@ -41,7 +41,7 @@ for (const [path, caption, group, explain] of [
       await expect(page.locator('.rrsp-sec [data-rrsp-intro]')).toContainText(path.startsWith('/fr/') ? 'pas des montants de remboursement' : 'not refund amounts');
       await expect(page.locator('.rrsp-sec [data-rrsp-intro] ~ [data-rrsp-table]')).toHaveCount(1);
       // Under the table: the room every row assumes, and a fold that works out a row and opens on a click
-      await expect(page.locator('[data-rrsp-table] + p')).toContainText(path.startsWith('/fr/') ? 'droits de cotisation REER (le maximum que vous avez le droit de verser)' : 'RRSP room (the most you are allowed to put in)');
+      await expect(page.locator('[data-rrsp-table] + p')).toContainText(path.startsWith('/fr/') ? 'droits de cotisation REER (le maximum que vous pouvez verser et déduire)' : 'RRSP room (the most you can put in and deduct)');
       const fold = page.locator('[data-rrsp-explain]');
       expect(norm(await fold.textContent())).toContain(explain);
       await expect(fold.locator('p')).toBeHidden();

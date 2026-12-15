@@ -74,7 +74,7 @@ const notes: Record<Province, NoteFn> = {
     intro: `Le taux le plus bas de la Colombie-Britannique est passé de ${n.pct(prev[0][1])} à ${n.pct(b[0][1])} pour ${year}. Son taux le plus élevé, ${n.rate(top(b)[1])}, s’applique au-delà de ${n.money(top(b)[0])}.`,
     notes: [
       `La réduction d’impôt de la Colombie-Britannique (jusqu’à ${n.money(bc.max)} pour ${year}) réduit l’impôt des personnes à revenu modeste. Elle diminue de ${n.rate(bc.rate)} du revenu net qui dépasse ${n.money(bc.threshold)}. L’argent versé dans un REER réduit le revenu net${NBSP}: tant que la réduction diminue, chaque dollar versé fait donc économiser ${n.cents(bc.rate)} de plus.`,
-      `La Colombie-Britannique compte ${MOTS[b.length]} paliers${NBSP}; parmi les provinces, seule Terre-Neuve-et-Labrador en compte plus.`,
+      `La Colombie-Britannique compte ${MOTS[b.length]} paliers${NBSP}; parmi les provinces, seule Terre-Neuve-et-Labrador en compte davantage.`,
     ],
   }),
   MB: ({ bpa, year, brackets: b, mb }, n) => ({
@@ -202,7 +202,7 @@ export const fr: Copy = {
   },
   h1: (x) => `Calculateur d’impôt ${dans(x)}`,
   // Ce que la page calcule, en une phrase, avec le taux marginal dit simplement dès sa première mention
-  lede: (x) => `Cette page estime votre impôt sur le revenu de ${x.year} ${dans(x)} et votre taux marginal (le taux d’impôt sur vos derniers dollars de revenu).`,
+  lede: (x) => `Cette page estime votre impôt sur le revenu de ${x.year} ${dans(x)} et votre taux marginal (le taux d’imposition de vos derniers dollars de revenu).`,
   answer: (x, e) => `Par exemple, pour un salaire de ${e.income}, l’impôt sur le revenu de ${e.year} ${dans(x)} est d’environ ${e.tax}, et le prochain dollar gagné est imposé à ${e.marginal}.`,
   // « à » reste avec le montant qui suit : une colonne étroite ne le laisse jamais seul sur sa ligne
   range: (from, to) => `${from} à${NBSP}${to}`,
@@ -248,7 +248,7 @@ export const fr: Copy = {
     h: 'Impôt et taux marginal selon le revenu',
     // Au-dessus du tableau : de quel impôt il s’agit, puis chaque colonne qu’on peut ne pas connaître. Le REER n’y est
     // que nommé en passant (le titre d’une colonne) : il reçoit sa glose courte ; sa section, plus bas, donne la phrase.
-    intro: (x) => `Le tableau montre l’impôt fédéral et ${palier(x)} réunis en ${x.year}, pour une personne dont le seul revenu est un salaire. Il tient compte des crédits pour les cotisations au ${regimeNomme(x)} et à l’assurance-emploi. Le taux marginal est le taux d’impôt sur les derniers dollars de revenu. La dernière colonne donne l’économie d’impôt estimée pour ${x.n.money(x.column)} versés dans ${ACCOUNTS.gloss.rrsp}.`,
+    intro: (x) => `Le tableau montre l’impôt fédéral et l’impôt ${palier(x)} réunis en ${x.year}, pour une personne dont le seul revenu est un salaire. Il tient compte des cotisations au ${regimeNomme(x)}${x.quebec ? ', à l’assurance-emploi et au RQAP (Régime québécois d’assurance parentale)' : ' et à l’assurance-emploi'}, qui réduisent l’impôt. Le taux marginal est le taux d’imposition des derniers dollars de revenu. La dernière colonne donne l’économie d’impôt estimée pour ${x.n.money(x.column)} versés dans ${ACCOUNTS.gloss.rrsp}.`,
     income: 'Revenu',
     tax: 'Impôt sur le revenu',
     marginal: 'Taux marginal',
@@ -267,7 +267,7 @@ export const fr: Copy = {
     // Au-dessus du tableau : ce qu’il montre, et que ses chiffres sont des économies estimées, jamais des remboursements
     intro: (x) => `Le tableau montre l’impôt estimé qu’une cotisation REER fait économiser à une personne ${dans(x)} dont le seul revenu est un salaire. Ce sont des économies d’impôt estimées, pas des montants de remboursement${NBSP}: votre remboursement dépend aussi de l’impôt déjà retenu sur votre paie.`,
     // Sous le tableau : les droits que chaque ligne suppose, et ce qu’est la dernière colonne. La phrase de la date limite suit.
-    after: 'Chaque ligne suppose que vous avez assez de droits de cotisation REER (le maximum que vous avez le droit de verser) pour cette cotisation. Le coût réel est la cotisation moins l’impôt qu’elle fait économiser.',
+    after: 'Chaque ligne suppose que vous avez assez de droits de cotisation REER (le maximum que vous pouvez verser et déduire) pour cette cotisation. Le coût réel est la cotisation moins l’impôt qu’elle fait économiser.',
     deadline: (r) => `Pour votre déclaration de revenus de ${r.year}, les cotisations versées au plus tard le ${r.due} comptent.`,
     caption: (x, year) => `Économie d’impôt estimée d’une cotisation REER ${dans(x)}, année d’imposition ${year}`,
     deposit: 'Cotisation REER',
@@ -277,7 +277,7 @@ export const fr: Copy = {
     // Dans un volet sous le tableau : une ligne calculée, tranche par tranche. `h` est le libellé du volet.
     explain: {
       h: (e) => `Comment se calcule la ligne de ${e.deposit} pour un salaire de ${e.salary}`,
-      text: (x, e) => `La cotisation fait passer le revenu imposable de ${e.from} (le salaire moins la déduction pour les cotisations bonifiées au ${regime(x)}) à ${e.to}.${e.shift ? ` Le Québec impose ce revenu après la déduction pour travailleur de ${e.shift}${NBSP}: chaque palier québécois commence donc ${e.shift} plus haut.` : ''} La cotisation est soustraite du haut de ce revenu. Chaque tranche retirée fait économiser l’impôt au taux combiné, fédéral et ${palier(x)}, auquel elle était imposée${NBSP}: ${tranches(e)}.${autres(x, e)} Total${NBSP}: ${e.total}. Chaque montant est arrondi au dollar pour que le compte soit juste.`,
+      text: (x, e) => `La cotisation fait passer le revenu imposable de ${e.from} (le salaire moins la déduction pour les cotisations bonifiées au ${regime(x)}) à ${e.to}.${e.shift ? ` Le Québec impose ce revenu après la déduction pour travailleur de ${e.shift}${NBSP}: chaque palier québécois commence donc ${e.shift} plus haut.` : ''} La cotisation est soustraite des derniers dollars de ce revenu. Chaque tranche retirée fait économiser l’impôt au taux combiné, fédéral et ${palier(x)}, auquel elle était imposée${NBSP}: ${tranches(e)}.${autres(x, e)} Total${NBSP}: ${e.total}. Chaque montant est arrondi au dollar pour que le compte soit juste.`,
     },
     more: (x) => [
       { href: x.L('/rrsp-calculator/'), text: 'Le calculateur de REER' },
@@ -353,7 +353,7 @@ export const fr: Copy = {
   },
   faq: (x, rows, s, h) => {
     const n = x.n;
-    const reunis = `impôt fédéral et ${palier(x)} réunis`;
+    const reunis = `impôt fédéral et impôt ${palier(x)} réunis`;
     // Une tranche : « 5 000 $ × 29,65 % = 1 483 $ » ; plusieurs : chaque tranche et son taux
     const comment = s.parts.length === 1
       ? `La cotisation est déduite d’un revenu imposé à ${s.parts[0].rate}, ${reunis} (${s.parts[0].amount} × ${s.parts[0].rate} = ${s.parts[0].saved})`
@@ -363,7 +363,7 @@ export const fr: Copy = {
     // Chaque réponse commence par la réponse. Les questions sont réglées pour la recherche : elles restent telles quelles.
     return [
       { q: `Quels sont les paliers d’imposition ${de(x)} pour ${x.year}${NBSP}?`, a: `<p>${rows.map((r, i) => `${i ? r.range.charAt(0).toLowerCase() + r.range.slice(1) : r.range}${NBSP}: ${r.rate}`).join(`${NBSP}; `)}. Chaque taux s’applique seulement au revenu imposable compris dans son palier. L’impôt fédéral s’y ajoute, à des taux de ${n.rate(x.fed.low)} à ${n.rate(x.fed.top)}.</p>` },
-      { q: `Quel est le taux marginal d’imposition à ${n.money(x.at.income)} ${dans(x)}${NBSP}?`, a: `<p><strong>${n.pct(x.at.marginal)}</strong> en ${x.year}, ${reunis}, pour une personne dont le seul revenu est un salaire de ${n.money(x.at.income)}. Le taux marginal est le taux d’impôt sur les derniers dollars de revenu. L’impôt sur tout le salaire est d’environ${NBSP}${n.money(x.at.tax)}, soit un taux moyen de ${n.pct(x.at.avg, 1)}.</p>` },
+      { q: `Quel est le taux marginal d’imposition à ${n.money(x.at.income)} ${dans(x)}${NBSP}?`, a: `<p><strong>${n.pct(x.at.marginal)}</strong> en ${x.year}, ${reunis}, pour une personne dont le seul revenu est un salaire de ${n.money(x.at.income)}. Le taux marginal est le taux d’imposition des derniers dollars de revenu. L’impôt sur tout le salaire est d’environ${NBSP}${n.money(x.at.tax)}, soit un taux moyen de ${n.pct(x.at.avg, 1)}.</p>` },
       { q: `Combien une cotisation de ${n.money(x.save.amount)} à un REER fait-elle économiser ${dans(x)}${NBSP}?`, a: `<p>Environ <strong>${n.money(x.save.saved)}</strong> d’impôt pour ${x.year}, pour une personne dont le seul revenu est un salaire de ${n.money(x.at.income)} et qui a les droits de cotisation REER nécessaires. ${comment}.${autres(x, s)} L’économie dépend de votre revenu${NBSP}: le calculateur ci-dessus la calcule pour le vôtre.</p>` },
       { q: `Quel est le taux marginal d’imposition le plus élevé ${dans(x)}${NBSP}?`, a: `<p><strong>${n.pct(x.top)}</strong> en ${x.year}, ${reunis}, sur le revenu ordinaire, comme le salaire et les intérêts. Il s’applique seulement à la tranche la plus haute d’un revenu élevé, jamais à tout le revenu.</p>` },
       { q: `Puis-je ouvrir un CELIAPP ${dans(x)}${NBSP}?`, a: `<p>Oui, si vous y êtes admissible. Le CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) est un compte fédéral, offert dans toutes les provinces et tous les territoires. Vous pouvez en ouvrir un si${NBSP}:</p><ul><li>vous êtes résident du Canada${NBSP};</li><li>vous avez au moins ${age} à l’ouverture du compte et ${x.fhsa.maxAge}${NBSP}ans ou moins au 31${NBSP}décembre de cette année-là${NBSP};</li><li>vous n’avez pas habité, cette année ou au cours des quatre années civiles précédentes, dans une habitation dont vous ou votre époux ou conjoint de fait actuel étiez propriétaire.</li></ul><p>Vous pouvez alors y verser ${n.money(x.fhsa.annual)} par année, jusqu’à ${n.money(x.fhsa.lifetime)} au total, et ce que vous y versez réduit le revenu sur lequel vous payez de l’impôt.</p>` },

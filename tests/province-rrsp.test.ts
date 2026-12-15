@@ -68,7 +68,7 @@ describe('the RRSP table on every province page', () => {
       // The section opens with the site's one sentence for an RRSP (src/copy/accounts.*.ts), and says under the table
       // what room every row assumes, with "room" said in plain words (plain-language pass, 2026-12-14)
       expect(v.rrsp.what).toBe((lang === 'en' ? accountsEn : accountsFr).rrsp);
-      expect(sp(v.rrsp.after)).toContain(lang === 'en' ? 'enough RRSP room (the most you are allowed to put in)' : 'assez de droits de cotisation REER (le maximum que vous avez le droit de verser)');
+      expect(sp(v.rrsp.after)).toContain(lang === 'en' ? 'enough RRSP room (the most you can put in and deduct)' : 'assez de droits de cotisation REER (le maximum que vous pouvez verser et déduire)');
       // The FHSA's sentence comes where the page first speaks of it, under the table of tax by income, with its limits
       const fhsa = v.byIncome.fhsa.map((p) => (typeof p === 'string' ? p : p.text)).join('');
       expect(fhsa.startsWith((lang === 'en' ? accountsEn : accountsFr).fhsa), `${code} ${lang}`).toBe(true);

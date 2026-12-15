@@ -78,7 +78,7 @@ export const en = {
       ACCOUNTS.tfsa,
       ACCOUNTS.rrsp,
       ACCOUNTS.fhsa,
-      'A gain made inside one of these accounts is generally not taxed when you make it, as long as what you put in fits your room (the most you are allowed to put in). This calculator is for gains made outside them.',
+      'A gain made inside one of these accounts is generally not taxed when you make it, as long as what you put in fits your room (each account’s limit). This calculator is for gains made outside them.',
     ],
   },
   faqTitle: 'Capital gains questions',

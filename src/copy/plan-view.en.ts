@@ -194,7 +194,7 @@ export const en = {
       outText: 'For your first home, the money and everything it earned come out tax-free, with nothing to repay, if the withdrawal qualifies.',
       outMore: {
         summary: 'What makes a withdrawal qualify',
-        text: 'You’re still a first-time buyer. You have a written agreement to buy or build a home in Canada that you’ll own or finish before October 1 of the year after you take the money out. You haven’t owned that home for more than 30 days. You stay a Canadian resident until you buy. You plan to live in it within a year. You ask your FHSA provider with Form RC725.',
+        text: 'You’re still a first-time buyer. You have a written agreement to buy or build a home in Canada that you’ll own or finish before October 1 of the year after you take the money out. You haven’t owned that home for more than 30 days. You stay a Canadian resident until you buy. You plan to live in it within a year of buying or building it. You ask your FHSA provider with Form RC725.',
       },
     },
     rrsp: {
@@ -295,7 +295,7 @@ export const en = {
   cta: {
     button: (acct: Acct) => `Open ${an(acct)} ${NAME[acct]} at Wealthsimple`,
     under18: { title: 'Nothing to open yet', lead: (since: number) => `You can open a TFSA once you’re 18 (19 in some provinces), and your room starts in ${since}. Until then a regular savings account can hold what you save.` },
-    open: { title: 'Open the account', lead: 'The button below goes to Wealthsimple. Any bank or investing app that offers these accounts follows the same tax rules.' },
+    open: { title: 'Opening the account', lead: 'The button below goes to Wealthsimple. Any bank or investing app that offers these accounts follows the same tax rules.' },
   },
   /** What a screen reader hears once the plan has changed. */
   announce: {

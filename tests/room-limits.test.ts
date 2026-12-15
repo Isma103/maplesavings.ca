@@ -393,7 +393,7 @@ describe('figures and wording checked by the tax review', () => {
       // Nothing to open yet, so the plan does not offer the account (design review P1)
       expect(v.cta).toMatchObject({ open: false, title: 'Nothing to open yet' });
     }
-    expect(view({ goal: 'flex', ownedRecently: undefined, perYear: 2400, cadence: 'month', birthYear: 1998 }).cta).toMatchObject({ open: true, title: 'Open the account' });
+    expect(view({ goal: 'flex', ownedRecently: undefined, perYear: 2400, cadence: 'month', birthYear: 1998 }).cta).toMatchObject({ open: true, title: 'Opening the account' });
     expect(view({ perYear: 2400, cadence: 'month' }).cta.open).toBe(true);
   });
   it('only next year’s limit arrives in January, so the rest is never told to wait for it whole (finding 3)', () => {

@@ -160,7 +160,7 @@ describe('English: the figures from params.ts print what the pages printed befor
     expect(calculateTax({ year: YEAR, province: 'ON', employmentIncome: 48000 }).payroll.cpp2).toBe(0);
     expect(Math.round(calculateTax({ year: YEAR, province: 'ON', employmentIncome: 80000 }).payroll.cpp2)).toBe(216); // (80,000 − 74,600) × 4%
     expect(thpEn.enScript.announce(YEAR, '$55,099', '$4,592')).toBe('Take-home pay for 2026: $55,099 a year, $4,592 a month.');
-    expect(thpEn.en.out.marg).toBe('Marginal tax rate (about what each $1 put into an RRSP or FHSA saves in tax)');
+    expect(thpEn.en.out.marg).toBe('Marginal tax rate (about what each $1 deducted for an RRSP or FHSA saves in tax)');
   });
 
   it('refund: the closing band speaks of tax owed, not of a bigger refund, and the estimate line says so', () => {

@@ -83,7 +83,7 @@ export const en = {
     avg: 'Share of your pay that is taken off',
     // The engine's marginal rate (the next $100 of income), the same figure the RRSP calculator and the
     // guides show: it is what a deduction saves per dollar, not what the next dollar of salary costs (S2-T07)
-    marg: 'Marginal tax rate (about what each $1 put into an RRSP or FHSA saves in tax)',
+    marg: 'Marginal tax rate (about what each $1 deducted for an RRSP or FHSA saves in tax)',
     fine: (x: X) => `An estimate for one employee with no other income. It uses the ${x.year} rates of the CRA (Canada Revenue Agency) and Revenu Québec, checked ${x.ratesChecked}. Your CRA assessment may differ. Your numbers stay on this device.`,
     fineLink: 'How we calculate',
   },
@@ -99,7 +99,7 @@ export const en = {
     body: () => [
       ACCOUNTS.rrsp,
       `${ACCOUNTS.fhsa} It is only for first-time home buyers.`,
-      'If you owe tax and have room (the most you are allowed to put in), a deposit lowers your income tax for the year. The saving usually shows up when you file your tax return, as a bigger refund or a smaller balance owing, not on your pay cheque.',
+      'If you owe tax and have room (the most you can put in and deduct), a deposit lowers your income tax for the year. The saving usually shows up when you file your tax return, as a bigger refund or a smaller balance owing, not on your pay cheque.',
     ],
   },
   /** The table of common salaries (search wave 2, item 11): the deductions are explained once, here. */
@@ -189,7 +189,7 @@ export const enScript = {
   /** The deposit needs more room than one year gives. */
   beyond: (put: string, max: string) => `This assumes you have ${put} of RRSP room. One year adds ${max} at most, so that much only fits with room you haven’t used from earlier years.`,
   /** The deposit fits one year's room: what "room" is, and where the visitor's own limit is written. */
-  assumes: (put: string) => `This assumes you have ${put} of RRSP room (the most you are allowed to put in). Your limit is on your Notice of Assessment, the summary the CRA sends after you file.`,
+  assumes: (put: string) => `This assumes you have ${put} of RRSP room (the most you can put in and deduct). Your limit is on your Notice of Assessment, the summary the CRA sends after you file.`,
   /** The closed fold's summary once a deposit is typed. */
   recap: (put: string) => `RRSP ${put}`,
 };

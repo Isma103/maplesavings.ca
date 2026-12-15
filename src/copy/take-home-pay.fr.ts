@@ -53,7 +53,7 @@ export const fr: Copy = {
     net: 'Salaire net',
     how: 'Le détail du calcul',
     avg: 'Part de votre paie qui est retenue',
-    marg: 'Taux marginal d’imposition (environ ce que chaque dollar versé dans un REER ou un CELIAPP fait économiser d’impôt)',
+    marg: 'Taux marginal d’imposition (environ ce que chaque dollar déduit pour un REER ou un CELIAPP fait économiser d’impôt)',
     fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Le calcul vaut pour un salarié qui n’a pas d’autre revenu. Il utilise les taux ${x.year} de l’ARC (Agence du revenu du Canada) et de Revenu Québec, vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
     fineLink: 'Notre méthode de calcul',
   },
@@ -66,8 +66,8 @@ export const fr: Copy = {
     // Une fonction, comme en anglais (./take-home-pay.en.ts, next.body).
     body: () => [
       ACCOUNTS.rrsp,
-      `${ACCOUNTS.fhsa} Il est réservé aux acheteurs d’une première habitation.`,
-      'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous avez le droit de verser), une cotisation réduit votre impôt de l’année. L’économie se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé, pas sur votre paie.',
+      `${ACCOUNTS.fhsa} Ce compte est réservé aux acheteurs d’une première habitation.`,
+      'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous pouvez verser et déduire), une cotisation réduit votre impôt de l’année. L’économie se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé, pas sur votre paie.',
     ],
   },
   common: {
@@ -100,7 +100,7 @@ export const fr: Copy = {
   },
   faqTitle: 'Questions sur le salaire net',
   faq: (x: X) => [
-    { q: 'Comment le salaire net est-il calculé ?', a: `<p>C’est votre salaire avant impôt, moins l’impôt fédéral et provincial, les cotisations au RPC ou au RRQ (y compris la deuxième cotisation, sur la paie au-delà de ${x.p.ympe}), les cotisations à l’assurance-emploi et, au Québec, les cotisations au RQAP. L’impôt est réduit par le montant personnel de base (un crédit d’impôt que tout le monde peut demander), le montant canadien pour emploi (un crédit fédéral pour les salariés, qui vaut au plus environ ${x.p.ceaCredit} pour ${x.year}) et les crédits pour vos cotisations au RPC et à l’assurance-emploi. Au Québec, les crédits pour les cotisations au RRQ, à l’assurance-emploi et au RQAP ne s’appliquent que dans la déclaration fédérale.</p>` },
+    { q: 'Comment le salaire net est-il calculé ?', a: `<p>C’est votre salaire avant impôt, moins l’impôt fédéral et provincial, les cotisations au RPC ou au RRQ (y compris la deuxième cotisation, appelée RPC2 ou RRQ2, sur la paie au-delà de ${x.p.ympe}), les cotisations à l’assurance-emploi et, au Québec, les cotisations au RQAP. L’impôt est réduit par le montant personnel de base (un crédit d’impôt que tout le monde peut demander), le montant canadien pour emploi (un crédit fédéral pour les salariés, qui vaut au plus environ ${x.p.ceaCredit} pour ${x.year}) et les crédits pour vos cotisations au RPC et à l’assurance-emploi. Au Québec, les crédits pour les cotisations au RRQ, à l’assurance-emploi et au RQAP ne s’appliquent que dans la déclaration fédérale.</p>` },
     { q: `Quel est le salaire net pour ${x.ex.salary} par année ${PROVINCE_IN[x.ex.code]} ?`, a: `<p>Environ <strong>${x.ex.net}</strong> par année en ${x.year}, soit ${x.ex.biweekly} aux deux semaines. L’impôt est d’environ ${x.ex.tax}, et ${x.ex.code === 'QC' ? 'le RRQ, la deuxième cotisation au RRQ, l’assurance-emploi et le RQAP' : 'le RPC, la deuxième cotisation au RPC et l’assurance-emploi'} totalisent ${x.ex.payroll}.</p>` },
     { q: `Quels sont les maximums du RRQ, du RQAP et de l’assurance-emploi pour ${x.year} ?`, a: `<p>Au Québec : RRQ, ${x.p.qppRate} des gains entre ${x.p.exemption} et ${x.p.ympe}, pour un maximum de ${x.p.qppMax}, plus la deuxième cotisation de ${x.p.cpp2Rate} entre ${x.p.ympe} et ${x.p.yampe} (jusqu’à ${x.p.cpp2Max}) ; RQAP, ${x.p.qpipRate} jusqu’à ${x.p.qpipInsurable} de revenus assurables, pour un maximum de ${x.p.qpipMax} ; assurance-emploi, ${x.p.eiQcRate} jusqu’à ${x.p.eiInsurable}, pour un maximum de ${x.p.eiQcMax}. Ailleurs au Canada : RPC, ${x.p.cppRate} des gains entre ${x.p.exemption} et ${x.p.ympe}, pour un maximum de ${x.p.cppMax}, plus la même deuxième cotisation ; assurance-emploi, ${x.p.eiRate} jusqu’à ${x.p.eiInsurable} de gains assurables, pour un maximum de ${x.p.eiMax}.</p>` },
     { q: 'Pourquoi ma paie est-elle différente de cette estimation ?', a: '<p>Votre employeur calcule l’impôt à retenir une période de paie à la fois, sans tenir compte des déductions ou des crédits que vous demandez dans votre déclaration de revenus. Les avantages sociaux, les cotisations à un régime de retraite, les cotisations syndicales et les primes font aussi varier votre paie. Le montant annuel affiché ici est plus proche de ce que vous devez pour toute l’année.</p>' },
@@ -136,6 +136,6 @@ export const frScript: ScriptCopy = {
   over: (used) => `C’est plus que le salaire indiqué plus haut : nous avons donc utilisé ${used}. `,
   beyond: (put, max) => `On suppose que vous avez ${put} de droits de cotisation REER. Une seule année en ajoute au plus ${max} : un tel montant n’est possible qu’avec des droits inutilisés des années précédentes.`,
   // La cotisation tient dans les droits d’une année : ce que sont ces droits, et où le maximum est écrit.
-  assumes: (put) => `On suppose que vous avez ${put} de droits de cotisation REER (le maximum que vous avez le droit de verser). Votre maximum déductible figure sur votre avis de cotisation, le résumé que l’ARC envoie après votre déclaration.`,
+  assumes: (put) => `On suppose que vous avez ${put} de droits de cotisation REER (le maximum que vous pouvez verser et déduire). Votre maximum déductible figure sur votre avis de cotisation, le résumé que l’ARC envoie après votre déclaration.`,
   recap: (put) => `REER ${put}`,
 };

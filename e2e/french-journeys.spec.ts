@@ -79,7 +79,7 @@ const CALCS: Calc[] = [
   {
     name: 'investment growth', en: '/investment-calculator/', fr: '/fr/calculateur-placement/',
     fields: [{ sel: '#i-start', fr: '12 500', en: '12500', shows: '12 500' }, { sel: '#i-contrib', fr: '350', en: '350', shows: '350' }],
-    outs: ['[data-o="value"]'], referral: '#next-step a[data-placement="result_panel"]', estimate: /^Estimations seulement\. Il s’agit d’une illustration à rendement constant\./,
+    outs: ['[data-o="value"]'], referral: '#next-step a[data-placement="result_panel"]', estimate: /^Estimations seulement\. Les vrais placements montent et descendent/,
   },
 ];
 

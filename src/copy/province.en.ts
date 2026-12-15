@@ -357,7 +357,7 @@ export const en = {
     h: 'Tax and marginal rate by income',
     /** Above the table: whose tax it is, then each column a reader may not know. The RRSP is only passed by here
      *  (a column's name), so it gets its short gloss; its own section, below, gives the sentence. */
-    intro: (x: X) => `The table shows federal and ${level(x)} income tax together in ${x.year}, for a person whose only income is a salary. It counts the credits for ${pensionNamed(x)} and EI (Employment Insurance) contributions. The marginal rate is the tax rate on the last dollars of income. The last column is the estimated tax saved by ${x.n.money(x.column)} put into ${ACCOUNTS.gloss.rrsp}.`,
+    intro: (x: X) => `The table shows federal and ${level(x)} income tax together in ${x.year}, for a person whose only income is a salary. It counts what that salary pays into ${pensionNamed(x)}${x.quebec ? ', EI (Employment Insurance) and QPIP (Quebec Parental Insurance Plan)' : ' and EI (Employment Insurance)'}, which lowers income tax. The marginal rate is the tax rate on the last dollars of income. The last column is the estimated tax saved by ${x.n.money(x.column)} put into ${ACCOUNTS.gloss.rrsp}.`,
     income: 'Income',
     tax: 'Income tax',
     marginal: 'Marginal rate',
@@ -378,7 +378,7 @@ export const en = {
     /** Above the table: what it shows, and that its figures are estimated savings, never refund amounts. */
     intro: (x: X) => `The table shows the estimated tax an RRSP deposit saves a person ${where(x)} whose only income is a salary. These are estimates of tax saved, not refund amounts: your refund also depends on how much tax was taken off your pay.`,
     /** Under the table: the room every row assumes, and what the last column is. The deadline sentence follows it. */
-    after: 'Each row assumes you have enough RRSP room (the most you are allowed to put in) for the deposit. Real cost is the deposit minus the tax it saves.',
+    after: 'Each row assumes you have enough RRSP room (the most you can put in and deduct) for the deposit. Real cost is the deposit minus the tax it saves.',
     /** The deadline sentence, shown until the deadline has passed (a dated text on the page). */
     deadline: (r: { year: number; due: string }) => `For your ${r.year} tax return, deposits made by ${r.due} count.`,
     caption: (x: X, year: number) => `Estimated tax saved by an RRSP deposit ${where(x)}, ${year} tax year`,

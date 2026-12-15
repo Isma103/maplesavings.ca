@@ -53,7 +53,7 @@ export const en = {
     employment: 'What you earned from your job',
     employmentHint: 'before tax: T4 box 14',
     employmentPh: (x: X) => `For example ${x.examplePay}`,
-    withheld: 'Income tax already taken off your pay',
+    withheld: 'Income tax already taken off during the year',
     withheldHint: 'T4 box 22, other slips; in Quebec, add RL-1 box E',
     withheldPh: (x: X) => `For example ${x.exampleWithheld}`,
     noT4: 'A T4 is the tax slip your employer gives you by the end of February. In Quebec, you also get an RL-1. No T4 yet? Your last pay stub of the year shows your pay before tax and the income tax taken off since January. These are usually close to T4 boxes 14 and 22. In Quebec, add the federal and Quebec income tax lines.',
@@ -117,7 +117,7 @@ export const en = {
     body: () => [
       ACCOUNTS.rrsp,
       `${ACCOUNTS.fhsa} It is only for first-time home buyers.`,
-      'If you owe tax and have room (the most you are allowed to put in), a deposit made by that year’s deadline lowers the tax you owe. That means a bigger refund or a smaller balance owing.',
+      'If you owe tax and have room (the most you can put in and deduct), a deposit made by that year’s deadline lowers the tax you owe. That means a bigger refund or a smaller balance owing.',
     ],
   },
   faqTitle: 'Refund questions',

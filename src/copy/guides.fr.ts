@@ -21,7 +21,7 @@ export const fr: Copy = {
     start: () => [
       { href: '/#which-account', title: 'Les trois comptes en langage clair', blurb: 'Ce que font le REER, le CELI et le CELIAPP, côte à côte, et lequel passe généralement en premier.' },
       { href: '/blog/rrsp-vs-fhsa/', title: 'REER ou CELIAPP', blurb: 'Ce que fait chaque compte, lequel passe généralement en premier quand vous épargnez pour une première habitation, et si vous pouvez utiliser les deux.' },
-      { href: '/blog/marginal-tax-rate-explained/', title: 'Le taux marginal d’imposition, expliqué', blurb: 'Le taux d’impôt sur vos derniers dollars de revenu : pourquoi un palier plus élevé n’augmente l’impôt que sur les dollars au-dessus de la limite, et ce qu’une déduction fait économiser à ce taux.' },
+      { href: '/blog/marginal-tax-rate-explained/', title: 'Le taux marginal d’imposition, expliqué', blurb: 'Le taux d’imposition de vos derniers dollars de revenu : pourquoi un palier plus élevé n’augmente l’impôt que sur les dollars au-dessus du seuil, et ce qu’une déduction fait économiser à ce taux.' },
       { href: '/blog/rrsp-tax-refund/', title: 'Combien d’impôt un REER vous fait récupérer', blurb: 'L’économie d’impôt estimée d’une cotisation REER selon votre revenu, dans chaque province, et pourquoi votre remboursement peut être différent.' },
       { href: '/blog/how-to-reduce-taxes-canada/', title: 'Comment réduire votre impôt sur le revenu au Canada', blurb: 'Les comptes, les déductions et les crédits qui font baisser votre impôt sur le revenu, qui peut s’en servir, et des exemples chiffrés.' },
     ],

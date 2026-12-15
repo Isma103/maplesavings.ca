@@ -25,7 +25,7 @@ export const fr: Copy = {
     employment: 'Ce que vous avez gagné à votre emploi',
     employmentHint: 'avant impôt : case 14 du feuillet T4',
     employmentPh: (x: X) => `Par exemple ${x.examplePay}`,
-    withheld: 'Impôt déjà retenu sur votre paie',
+    withheld: 'Impôt déjà retenu pendant l’année',
     withheldHint: 'case 22 du feuillet T4 et autres feuillets ; au Québec, ajoutez la case E du relevé 1',
     withheldPh: (x: X) => `Par exemple ${x.exampleWithheld}`,
     noT4: 'Le feuillet T4 est le document que votre employeur vous remet au plus tard à la fin de février. Au Québec, vous recevez aussi le relevé 1. Pas encore de feuillet T4 ? Votre dernier talon de paie de l’année indique votre salaire avant impôt et l’impôt retenu depuis janvier. Ces montants sont habituellement proches des cases 14 et 22 du feuillet T4. Au Québec, additionnez les lignes de l’impôt fédéral et de l’impôt du Québec.',
@@ -83,8 +83,8 @@ export const fr: Copy = {
     // Une fonction, comme en anglais (./tax-refund.en.ts, next.body).
     body: () => [
       ACCOUNTS.rrsp,
-      `${ACCOUNTS.fhsa} Il est réservé aux acheteurs d’une première habitation.`,
-      'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous avez le droit de verser), une cotisation versée au plus tard à la date limite qui s’applique à cette année réduit l’impôt que vous devez. Vous obtenez alors un remboursement plus élevé ou un solde à payer moins élevé.',
+      `${ACCOUNTS.fhsa} Ce compte est réservé aux acheteurs d’une première habitation.`,
+      'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous pouvez verser et déduire), une cotisation versée au plus tard à la date limite qui s’applique à cette année réduit l’impôt que vous devez. Vous obtenez alors un remboursement plus élevé ou un solde à payer moins élevé.',
     ],
   },
   faqTitle: 'Questions sur le remboursement',
@@ -122,7 +122,7 @@ export const frScript: ScriptCopy = {
   peek: { tax: (year) => `Impôt pour ${year}`, owing: 'Solde à payer', refund: 'Remboursement estimé' },
   // La phrase sous le montant dit ce qu’est ce montant.
   sub: {
-    tax: (quebec) => `C’est l’impôt pour toute l’année. Ajoutez l’impôt déjà retenu sur votre paie (${quebec ? 'case 22 de votre feuillet T4 et case E de votre relevé 1' : 'case 22 de votre feuillet T4'}) pour savoir si vous recevrez un remboursement.`,
+    tax: (quebec) => `C’est l’impôt pour toute l’année. Entrez l’impôt déjà retenu sur votre paie (${quebec ? 'case 22 de votre feuillet T4 et case E de votre relevé 1' : 'case 22 de votre feuillet T4'}) pour savoir si vous recevrez un remboursement.`,
     owing: (day) => `On a retenu moins d’impôt pendant l’année que ce que vous devez. Ce montant est la différence, à payer au plus tard le ${day}.`,
     refund: 'On a retenu plus d’impôt pendant l’année que ce que vous devez. Ce montant est la différence, qui vous est remboursée.',
   },

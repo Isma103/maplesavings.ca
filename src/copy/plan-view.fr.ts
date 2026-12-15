@@ -117,7 +117,7 @@ export const fr: PlanCopy = {
   },
   hbp: {
     title: 'Et le REER ?',
-    text: (max) => `Le Régime d’accession à la propriété (RAP) vous permet de retirer jusqu’à ${max} d’un REER pour une première habitation et de les rembourser sur 15 ans. Il fonctionne avec l’argent déjà dans votre REER : ce que vous y versez doit y rester au moins 90 jours avant d’être retiré dans le cadre du RAP, sinon il pourrait ne pas être déductible. Une cotisation REER fait économiser le plus d’impôt quand le revenu est plus élevé.`,
+    text: (max) => `Le Régime d’accession à la propriété (RAP) vous permet de retirer jusqu’à ${max} d’un REER pour une première habitation et de les rembourser sur 15 ans. Il fonctionne avec l’argent déjà dans votre REER : ce que vous y versez doit y rester au moins 90 jours avant d’être retiré dans le cadre du RAP, sinon il pourrait ne pas être déductible. Plus le revenu est élevé, plus une cotisation REER fait économiser d’impôt.`,
   },
   compareTitle: 'Ce plan commence par un CELI et garde vos droits REER pour plus tard',
   under18Title: 'Ce plan commence par un CELI à vos 18 ans',
@@ -129,7 +129,7 @@ export const fr: PlanCopy = {
     },
   },
   tfsaSum: { held: 'Versé dans votre CELI cette année', breakToday: 'Avantage fiscal aujourd’hui', onEarnings: 'Impôt canadien sur ce qu’il rapporte', onWithdrawal: 'Impôt au retrait', none: 'Aucun' },
-  tfsaTiming: 'Un CELI ne réduit pas votre impôt aujourd’hui. Son avantage vient plus tard : ce que vos épargnes y rapportent n’est généralement pas imposé au Canada.',
+  tfsaTiming: 'Un CELI ne réduit pas votre impôt aujourd’hui. Son avantage vient plus tard : ce que votre épargne y rapporte n’est généralement pas imposé au Canada.',
   rrspInstead: {
     title: { compare: 'Ce que ferait un REER à la place', flex: 'Un REER pourrait-il réduire mon impôt ?', other: 'Vous préférez un avantage fiscal dès aujourd’hui ?' },
     text: (a) => `${a.how === 'limit' ? `Verser ${a.amount} de cette somme dans un REER (votre maximum déductible)` : a.how === 'all' ? `Verser plutôt les ${a.amount} au complet dans un REER` : `Verser le même montant de ${a.amount} dans un REER`} retrancherait environ ${a.save} de votre impôt de cette année${a.known ? '' : ', si vous avez les droits de cotisation'}. En contrepartie, cet argent est destiné à la retraite et il est imposé quand vous le retirez.`,
@@ -190,7 +190,7 @@ export const fr: PlanCopy = {
       outText: 'Pour votre première habitation, l’argent et tout ce qu’il a rapporté sortent sans impôt et sans rien à rembourser, si le retrait est admissible.',
       outMore: {
         summary: 'Ce qui rend un retrait admissible',
-        text: 'Vous êtes encore un acheteur d’une première habitation. Vous avez conclu une entente écrite pour acheter ou construire au Canada une habitation dont la date d’acquisition ou de fin de construction est avant le 1er octobre de l’année qui suit le retrait. Vous n’êtes pas propriétaire de cette habitation depuis plus de 30 jours. Vous résidez au Canada jusqu’à l’achat. Vous comptez l’habiter d’ici un an. Vous en faites la demande à votre institution avec le formulaire RC725.',
+        text: 'Vous êtes encore un acheteur d’une première habitation. Vous avez conclu une entente écrite pour acheter ou construire au Canada une habitation dont la date d’acquisition ou de fin de construction est avant le 1er octobre de l’année qui suit le retrait. Vous n’êtes pas propriétaire de cette habitation depuis plus de 30 jours. Vous résidez au Canada jusqu’à l’achat. Vous comptez l’habiter dans l’année qui suit l’achat ou la construction. Vous en faites la demande à votre institution avec le formulaire RC725.',
       },
     },
     rrsp: {
@@ -201,7 +201,7 @@ export const fr: PlanCopy = {
       reportText: (quebec) => `Vous l’inscrivez à l’annexe 7 quand vous produisez votre déclaration, même sans revenu, et vous la déduisez à la ligne 20800 une année où elle réduit votre impôt.${quebec}`,
       claimText: (arrives, quebec) => `Ligne 20800 de votre déclaration. ${arrives}${quebec}`,
       inRetirement: 'À la retraite',
-      out: 'L’argent sort comme un revenu',
+      out: 'L’argent retiré est imposé comme un revenu',
       outText: 'Les retraits sont alors imposés comme un revenu, souvent à un taux plus bas que celui auquel vous épargnez aujourd’hui.',
     },
     tfsa: {
@@ -225,7 +225,7 @@ export const fr: PlanCopy = {
   },
   fhsaMaybe: {
     title: 'Pourriez-vous acheter votre première propriété un jour ?',
-    text: (a) => `${FHSA} Ses droits de participation sont de ${a.annual} par année et de ${a.lifetime} au total. Ils ne commencent que l’année où le compte est ouvert, même s’il est vide, et jusqu’à ${a.carry} de droits inutilisés sont reportés à l’année suivante. ${a.open ? `Un compte ouvert au plus tard le ${a.deadline} a les droits de ${a.year}.` : `Un compte ouvert en ${a.openYear} a les droits de ${a.openYear}.`} Si vous n’achetez jamais, l’argent peut être transféré dans votre REER sans utiliser vos droits de cotisation REER, dans les 15 ans suivant l’ouverture du compte et au plus tard à la fin de l’année de vos 71 ans. Le CELIAPP s’adresse aux résidents du Canada qui achètent leur première habitation, qui ont au moins 18 ans à l’ouverture (19 ans dans certaines provinces) et au plus 71 ans le 31 décembre de cette année-là : vous ne devez pas avoir habité, depuis le ${a.since}, un logement qui vous appartenait ou qui appartenait à votre conjoint. <a href="${a.href}">Voir vos droits et votre économie avec le CELIAPP</a>`,
+    text: (a) => `${FHSA} Ses droits de participation sont de ${a.annual} par année et de ${a.lifetime} au total. Ils ne commencent que l’année où le compte est ouvert, même s’il est vide, et jusqu’à ${a.carry} de droits inutilisés sont reportés à l’année suivante. ${a.open ? `Un compte ouvert au plus tard le ${a.deadline} donne les droits de ${a.year}.` : `Un compte ouvert en ${a.openYear} donne les droits de ${a.openYear}.`} Si vous n’achetez jamais, l’argent peut être transféré dans votre REER sans utiliser vos droits de cotisation REER, dans les 15 ans suivant l’ouverture du compte et au plus tard à la fin de l’année de vos 71 ans. Le CELIAPP s’adresse aux résidents du Canada qui achètent leur première habitation, qui ont au moins 18 ans à l’ouverture (19 ans dans certaines provinces) et au plus 71 ans le 31 décembre de cette année-là : vous ne devez pas avoir habité, depuis le ${a.since}, un logement qui vous appartenait ou qui appartenait à votre conjoint. <a href="${a.href}">Voir vos droits et votre économie avec le CELIAPP</a>`,
   },
   routeNote: 'Dans le compte, vous pouvez détenir de l’argent en espèces ou des placements. Les règles fiscales sont les mêmes dans les deux cas, et vous pouvez commencer avec des espèces et décider plus tard.',
 
@@ -273,7 +273,7 @@ export const fr: PlanCopy = {
   cta: {
     button: (acct) => `Ouvrir un ${NAME[acct]} chez Wealthsimple`,
     under18: { title: 'Rien à ouvrir pour l’instant', lead: (since) => `Vous pouvez ouvrir un CELI dès 18 ans (19 ans dans certaines provinces), et vos droits commencent en ${since}. D’ici là, un compte d’épargne ordinaire peut garder ce que vous épargnez.` },
-    open: { title: 'Ouvrir le compte', lead: 'Le bouton ci-dessous mène à Wealthsimple. Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.' },
+    open: { title: 'L’ouverture du compte', lead: 'Le bouton ci-dessous mène à Wealthsimple. Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.' },
   },
   announce: {
     tfsa: (title, why) => `${title}. ${why}`,

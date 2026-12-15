@@ -72,7 +72,7 @@ export const fr: Copy = {
     link: 'Notre méthode de calcul',
   },
   cta: {
-    title: 'Ce qui fait compter la déduction',
+    title: 'Pour que la déduction compte',
     body: 'La déduction ne compte qu’une fois l’argent dans le compte lui-même (un CELIAPP ou un REER), pas dans un compte d’épargne ordinaire.',
     button: 'Ouvrir un compte Wealthsimple',
     sameSaving: 'Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.',
@@ -217,7 +217,7 @@ export const fr: Copy = {
       fhsaOpen: { existing: 'Le compte : un CELIAPP, un nouveau ou celui que vous avez', fresh: 'Le compte : un CELIAPP (souvent quelques minutes en ligne)' },
       fhsaPutSome: (by) => `La cotisation : n’importe quel montant au plus tard le ${by}, ou rien pour l’instant`,
       fhsaPut: (amt, by, newRoom) => newRoom
-        ? `La cotisation : ${amt} au plus tard le ${by}, si votre CELIAPP a assez de droits (un nouveau CELIAPP en a ${newRoom})`
+        ? `La cotisation : ${amt} au plus tard le ${by}, si vous avez assez de droits de participation (un nouveau CELIAPP en donne ${newRoom})`
         : `La cotisation : ${amt} au plus tard le ${by}`,
       fhsaNext: {
         title: (x) => `Un dépôt fait maintenant dans un CELIAPP compte pour ${x.next}`,
@@ -227,7 +227,7 @@ export const fr: Copy = {
       fhsaThis: {
         example: (x, amt, save) => `Exemple : ${amt} dans un CELIAPP d’ici le ${x.fhsaDue} réduit l’impôt de ${x.y} d’environ ${save}`,
         contribute: (x, save) => `Versée au plus tard le ${x.fhsaDay}, cette cotisation ferait économiser environ ${save} d’impôt`,
-        open: (x, save) => `Dans un CELIAPP au plus tard le ${x.fhsaDay}, cette cotisation ferait économiser environ ${save} d’impôt`,
+        open: (x, save) => `Versée dans un CELIAPP au plus tard le ${x.fhsaDay}, cette cotisation ferait économiser environ ${save} d’impôt`,
         noTax: (x) => `Un CELIAPP ouvert au plus tard le ${x.fhsaDay} fait démarrer vos droits`,
         noTaxBody: (x, annual) => `À ce revenu, un dépôt ne fait économiser aucun impôt pour ${x.y}. Ouvrir votre premier CELIAPP au plus tard le ${x.fhsaDue} vous donne quand même ${annual} de droits de participation pour ${x.y}, et une déduction que vous ne demandez pas maintenant peut être demandée une année suivante, quand elle fera économiser davantage.`,
         withRrsp: (x, left, rrspSave) => `${left} pour que vos cotisations comptent pour ${x.y}, sans délai de grâce de 60 jours. C’est la part de votre économie qui vient du CELIAPP ; les ${rrspSave} restants viennent de votre REER, que vous pouvez alimenter jusqu’au ${x.rrspDue}.`,

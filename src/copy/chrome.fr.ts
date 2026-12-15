@@ -55,7 +55,7 @@ export const fr: Copy = {
   },
   cta: {
     title: 'Où s’ouvrent ces comptes',
-    body: 'Un REER, un CELIAPP ou un CELI s’ouvre dans une banque ou une application de placement, souvent en ligne en quelques minutes. Ce que vous cotisez à un REER ou à un CELIAPP peut être déduit de votre revenu imposable. Le CELI ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada, même quand vous le retirez.',
+    body: 'Un REER, un CELIAPP ou un CELI s’ouvre dans une banque ou une application de placement, souvent en ligne en quelques minutes. Ce que vous versez dans un REER ou un CELIAPP peut être déduit de votre revenu imposable. Le CELI ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada, même quand vous le retirez.',
     button: 'Ouvrir un compte Wealthsimple',
     newTab: ' (s’ouvre dans un nouvel onglet)',
     checked: (date) => `Conditions vérifiées le ${date}.`,
