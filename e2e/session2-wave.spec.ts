@@ -67,11 +67,11 @@ test.describe('zero income and zero room', () => {
       await page.locator('#c-income').fill('0');
       await expect(page.locator('[data-out="savingsLine"]')).toContainText(lang === 'en' ? 'you’d pay no income tax for 2026' : 'vous ne paieriez pas d’impôt sur le revenu pour 2026');
       const cta = page.locator('.calc-cta');
-      await expect(page.locator('[data-out="ctaTitle"]')).toContainText(lang === 'en' ? 'to start your room' : 'pour faire démarrer vos droits');
+      await expect(page.locator('[data-out="ctaTitle"]')).toContainText(lang === 'en' ? 'starts your room' : 'fait démarrer vos droits');
       const text = (await cta.innerText()) + (await page.locator('[data-insights]').innerText());
       // Never "save about $0" under a countdown, and no fixed amount to put in
       expect(text).not.toMatch(lang === 'en' ? /about \$0\b|save \$0\b/ : /environ 0 \$|0 \$ d’impôt/);
-      expect(text).not.toMatch(lang === 'en' ? /Contribute \$/ : /Cotisez \d/);
+      expect(text).not.toMatch(lang === 'en' ? /The deposit: \$/ : /La cotisation[\s\u00a0]: \d/);
       await expect(page.locator('[data-out="ctaSteps"]')).toContainText(lang === 'en' ? 'Schedule 15' : 'annexe 15');
     });
   }
@@ -79,7 +79,7 @@ test.describe('zero income and zero room', () => {
   test('/fhsa-calculator/ at $15,000: the FHSA still starts its room, reported on Schedule 15, with no saving promised', async ({ page }) => {
     await page.goto('/fhsa-calculator/');
     await page.locator('#c-income').fill('15000');
-    await expect(page.locator('[data-out="ctaTitle"]')).toContainText('to start your room');
+    await expect(page.locator('[data-out="ctaTitle"]')).toContainText('starts your room');
     await expect(page.locator('[data-out="ctaSteps"]')).toContainText('Schedule 15');
     await expect(page.locator('.calc-cta')).not.toContainText('save about $0');
   });

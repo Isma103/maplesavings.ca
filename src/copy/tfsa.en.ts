@@ -4,6 +4,8 @@
 // emphasis are HTML, rendered with set:html. What the page's script writes in the answer as the
 // visitor types (and the answer's first state, written at build time) is in ./tfsa-script.en.ts.
 
+import { TFSA } from './accounts.en';
+
 export interface TfsaArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
   L: (to: string) => string;
@@ -56,7 +58,7 @@ export const en = {
   /** After the year, which sits in its own element. */
   h1After: ', by year of birth',
   /** The answer in the first lines: the room of everyone 18 or older since the first year. */
-  lede: (x: X) => `See how much you can put in a Tax-Free Savings Account (TFSA) this year. That amount is your “room”. Born in ${x.oldestBorn} or earlier, in Canada since ${x.first} and never put money in? Your room is ${x.total} for ${x.year}${x.nextTotal ? `, and ${x.nextTotal} from January 1, ${x.next}` : ''}.`,
+  lede: (x: X) => `${TFSA} This calculator shows how much you can put in this year: your “room”. Born in ${x.oldestBorn} or earlier, in Canada since ${x.first} and never put money in? Your room is ${x.total} for ${x.year}${x.nextTotal ? `, and ${x.nextTotal} from January 1, ${x.next}` : ''}.`,
   form: {
     label: 'Your TFSA so far',
     born: 'The year you were born',
@@ -80,7 +82,7 @@ export const en = {
   },
   nextStep: {
     button: 'Open a TFSA at Wealthsimple',
-    body: 'Room does nothing until money is in the account. A TFSA takes a few minutes to open online. You can start with cash and decide about investing later.',
+    body: 'A TFSA is opened at a bank or an investing app, often online in a few minutes. It can hold cash, and investing can be decided later.',
   },
   /** Room by year of birth, from the CRA's yearly limits (src/lib/tfsa-birth.ts). */
   byBirth: {
@@ -109,7 +111,7 @@ export const en = {
     { q: 'How much TFSA room do I have if I’ve never put money in?', a: `<p>Add up the limit for every year since you turned 18, starting no earlier than ${x.first}, for the years you lived in Canada. Someone who was 18 or older in ${x.first} and has always lived in Canada has <strong>${x.total}</strong> of room for ${x.year}. <a href="#by-birth">The table by year of birth</a> gives everyone else’s.</p>` },
     { q: `How much TFSA room do I have if I was born in ${x.ex.born}?`, a: `<p>If you were born in ${x.ex.born}, have lived in Canada since you turned 18 in ${x.ex.born + 18} and have never put money in a TFSA, your room is <strong>${x.ex.room}</strong> for ${x.year}${x.ex.nextRoom ? `, and ${x.ex.nextRoom} from January 1, ${x.next}` : ''}. <a href="#by-birth">The table by year of birth</a> gives every other year, and the calculator above counts what you’ve put in and taken out.</p>` },
     { q: 'What happens to my room when I take money out?', a: '<p>You get it back, but not right away. What you withdraw is added back to your room on <strong>January 1 of the next year</strong>. If you put the money back sooner without other room available, you will be over your limit.</p>' },
-    { q: 'What if I put in too much?', a: `<p>The excess is taxed at <strong>${x.excessTax} a month</strong>, on the highest excess in each month, for as long as it stays in. Taking it out in the same month doesn’t avoid the tax: that month still counts. So take the extra out as soon as you notice, or wait for new room on January 1 to absorb it.</p><p>You also have to file a TFSA Return (Form RC243) by June 30 of the next year, even if you already took the money out. If it was an honest mistake and you fixed it quickly, you can ask the CRA in a letter to waive or cancel the tax.</p><p>It most often happens in two ways: putting back money you took out earlier in the same year, and moving a TFSA yourself instead of asking for a direct transfer between institutions. ${myAccount(x)} shows the room the CRA has on file, but early in the year it can be out of date: institutions report the past year’s deposits and withdrawals only at the end of February.</p>` },
+    { q: 'What if I put in too much?', a: `<p>The excess is taxed at <strong>${x.excessTax} a month</strong>, on the highest excess in each month, for as long as it stays in. Taking it out in the same month doesn’t avoid the tax: that month still counts. The tax stops once the extra is taken out, or once new room on January 1 absorbs it.</p><p>You also have to file a TFSA Return (Form RC243) by June 30 of the next year, even if you already took the money out. If it was an honest mistake and you fixed it quickly, you can ask the CRA in a letter to waive or cancel the tax.</p><p>It most often happens in two ways: putting back money you took out earlier in the same year, and moving a TFSA yourself instead of asking for a direct transfer between institutions. ${myAccount(x)} shows the room the CRA has on file, but early in the year it can be out of date: institutions report the past year’s deposits and withdrawals only at the end of February.</p>` },
     { q: 'Do I have to invest inside a TFSA?', a: '<p>No. Despite the name, a TFSA can hold cash, GICs, funds or stocks. You can open one, keep cash in it and decide later. Interest, dividends and gains inside it generally aren’t taxed in Canada, as long as you stay within your room. (Dividends from US shares can still lose a US withholding tax.)</p>' },
     { q: 'TFSA or RRSP: which first?', a: `<p>An RRSP lowers your tax today and is taxed when you take money out; a TFSA gives no tax break today and isn’t taxed when you take money out. An RRSP deposit saves tax at about your marginal rate (the tax on your next dollar of income), so it is worth more as your income grows. If that rate is under about ${x.tfsaFirstBelow}, or you may need the money before retirement, a TFSA usually comes first. <a href="${x.L('/#plan')}">Your plan</a> works it out from your income and your province.</p>` },
   ],
@@ -119,8 +121,8 @@ export const en = {
     { href: x.L('/#plan'), label: 'TFSA, RRSP or FHSA first? Build my plan' },
   ],
   cta: {
-    title: 'Put your room to work',
-    body: 'A TFSA takes a few minutes to open online. You can start with cash and decide about investing later, and what it earns generally isn’t taxed in Canada, as long as what you put in fits your room.',
+    title: 'Where a TFSA is opened',
+    body: 'A TFSA is opened at a bank or an investing app, often online in a few minutes. It can start with cash. What it earns is generally not taxed in Canada, as long as what you put in fits your room.',
   },
 };
 

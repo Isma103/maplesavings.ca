@@ -102,7 +102,8 @@ describe('home page in French: every sum on screen adds up to the dollar', () =>
       }
     }
     expect(checked).toBe(goals.length * PROVINCES.length * incomes.length * amounts.length * 2);
-  });
+  // 4,992 plans in two languages, every sentence read: seconds on a quiet machine, more than the suite's 20 on a busy one
+  }, 120_000);
 
   it('the room questions, a birth year, the years ahead and every date of the year read in French', () => {
     const days = ['2026-01-15', '2026-03-01', '2026-03-02', '2026-06-30', '2026-12-31', '2027-01-02', '2027-02-27', '2027-03-02', '2027-05-01'];

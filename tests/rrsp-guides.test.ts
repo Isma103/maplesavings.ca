@@ -148,7 +148,7 @@ describe('/rrsp-calculator/: the FAQ on a bigger deposit states the guide’s ow
     expect(f.a).toContain('environ 2\u00a0220\u00a0$\u00a0: c’est une économie d’impôt estimée, pas un montant de remboursement. C’est moins que le double des 1\u00a0217\u00a0$');
     // The Quebec question the critique kept (W1-C2; SEO review S10), with the abatement from params
     const q = (faq: { q: string; a: string }[], start: string) => faq.find((x) => x.q.startsWith(start))!;
-    expect(q(en.faq({ ...args('en'), abatement: '16.5%' }), 'Does this RRSP calculator work in Quebec').a).toContain('the federal one after the 16.5% Quebec abatement, and the Quebec one at Quebec’s rates');
+    expect(q(en.faq({ ...args('en'), abatement: '16.5%' }), 'Does this RRSP calculator work in Quebec').a).toContain('the federal one after the 16.5% Quebec abatement (a reduction of federal tax for Quebec residents), and the Quebec one at Quebec’s rates');
     expect(q(fr.faq({ ...args('fr'), abatement: '16,5\u00a0%' }), 'Ce calculateur REER fonctionne-t-il au Québec').a).toContain('la fédérale après l’abattement du Québec de 16,5\u00a0%');
     expect(f.a).toContain(`href="${link('fr', '/blog/rrsp-tax-refund/')}#drop"`);
   });

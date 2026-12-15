@@ -199,10 +199,10 @@ test('the phone bar on the refund page leads to the worked answer, not past it',
 
 // v10: a province page with nothing contributed shows what an example RRSP deposit would save at the visitor's income
 test('a province page shows a labelled example saving until a contribution is typed @webkit', async ({ page, request }) => {
-  // The page as crawlers get it is unchanged: same title, headline and card heading as before
+  // The page as crawlers get it: the same title and headline as before, and the card's heading (plain information since 2026-12-14)
   const html = await (await request.get('/ontario/')).text();
   expect(html).toContain('<title>Ontario Income Tax Calculator 2026 | MapleSavings</title>');
-  expect(html).toContain('Open the account, then contribute by the deadline');
+  expect(html).toContain('What makes the deduction count');
   expect(html).not.toContain('Example: $');
 
   await page.goto('/ontario/');
@@ -296,7 +296,7 @@ test('closing band, FHSA line, rates date and onward links say what is true', as
 test('province page: the RRSP is defined in the example, and the first-home card turns the FHSA on here @webkit', async ({ page }) => {
   await page.goto('/bc/');
   const cta = page.locator('[data-cta]');
-  await expect(cta).toContainText('An RRSP (Registered Retirement Savings Plan) is a retirement account');
+  await expect(cta).toContainText('An RRSP (Registered Retirement Savings Plan) is a retirement savings account');
   const card = page.locator('[data-insights] .insight', { hasText: 'Buying a first home?' });
   await expect(card.locator('h3')).toContainText('An FHSA (First Home Savings Account) gives the same deduction');
   const go = card.locator('[data-turn-fhsa]');
