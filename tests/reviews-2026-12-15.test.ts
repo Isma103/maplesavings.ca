@@ -97,7 +97,7 @@ describe('the French the review named', () => {
 
   it('none of the calques: money does not come off « le haut » of an income, an account does not « avoir des droits »', () => {
     for (const s of sources) {
-      expect(s.text, s.rel).not.toMatch(/(soustraite|retranchée|retirée|déduite) du haut de (ce|votre|son) revenu/);
+      expect(s.text, s.rel).not.toMatch(/du haut de (ce|votre|son) revenu/);
       expect(s.text, s.rel).not.toMatch(/(CELIAPP|compte) ouvert [^.]{0,40} a (des|les) droits/);
       expect(s.text, s.rel).not.toContain('Ce qui fait compter la déduction');
       expect(s.text, s.rel).not.toContain('plus cher que ce que vous l’avez payé');

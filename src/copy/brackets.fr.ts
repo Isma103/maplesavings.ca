@@ -53,13 +53,13 @@ export const fr: Copy = {
   },
   rrsp: {
     h: 'Comment les cotisations au REER et au CELIAPP utilisent les paliers',
-    p: (x, n) => `${RRSP} L’argent versé dans ${FHSA_GLOSS} se déduit de la même façon. Une déduction est un montant soustrait de votre revenu avant le calcul de l’impôt. Elle se soustrait du haut de votre revenu, là où votre taux est le plus élevé. En Ontario, une personne qui gagne ${n.money(x.income)} en ${x.year} et qui cotise ${n.money(x.amount)} à un REER économise environ <strong>${n.money(x.saved)}</strong> d’impôt, parce que ces dollars sortent des paliers fédéraux et ontariens les plus élevés qu’elle atteint. <a href="${x.plan}">Faites votre propre calcul</a>.`,
+    p: (x, n) => `${RRSP} L’argent versé dans ${FHSA_GLOSS} se déduit de la même façon. Une déduction est un montant soustrait de votre revenu avant le calcul de l’impôt. Elle se soustrait de vos derniers dollars de revenu, là où votre taux est le plus élevé. En Ontario, une personne qui gagne ${n.money(x.income)} en ${x.year} et qui cotise ${n.money(x.amount)} à un REER économise environ <strong>${n.money(x.saved)}</strong> d’impôt, parce que ces dollars sortent des paliers fédéraux et ontariens les plus élevés qu’elle atteint. <a href="${x.plan}">Faites votre propre calcul</a>.`,
   },
   next: {
     title: `Pas encore de REER ni de CELIAPP${NBSP}?`,
     button: 'Ouvrir un compte Wealthsimple',
     more: 'Voyez ce qu’une cotisation vous ferait économiser',
-    body: 'Une cotisation REER ou CELIAPP ne réduit votre impôt qu’une fois l’argent dans le compte, et seulement si votre revenu est assez élevé pour que vous payiez de l’impôt sur le revenu, et si vous avez les droits nécessaires (le maximum que vous avez le droit de verser). Le CELIAPP est réservé aux acheteurs d’une première habitation.',
+    body: 'Une cotisation REER ou CELIAPP ne réduit votre impôt qu’une fois l’argent dans le compte, et seulement si votre revenu est assez élevé pour que vous payiez de l’impôt sur le revenu, et si vous avez les droits nécessaires (le maximum que vous pouvez verser et déduire). Le CELIAPP est réservé aux acheteurs d’une première habitation.',
   },
   toNext: (year, href) => `<strong>Vous préparez votre déclaration de ${year}${NBSP}?</strong> Consultez les <a href="${href}">paliers d’imposition ${year}</a>.`,
   toPrev: (year, href) => `Vous cherchez l’année précédente${NBSP}? Consultez les <a href="${href}">paliers d’imposition ${year}</a>.`,
