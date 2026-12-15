@@ -122,7 +122,7 @@ test('the TFSA and capital gains calculators are linked from the province pages 
   await expect(page.locator('.faq-more a[href="/tfsa-calculator/"]')).toHaveText('TFSA room calculator');
   await expect(page.locator('main a[href="/capital-gains/"]')).toContainText('capital gains calculator');
   await expect(page.locator('main')).toContainText('estimates the tax on the gain in Ontario');
-  for (const [path, words] of [['/blog/how-to-reduce-taxes-canada/', 'unused room from earlier years'], ['/blog/rrsp-deadline/', 'the TFSA room calculator'], ['/blog/rrsp-tax-refund/', 'start with a TFSA']]) {
+  for (const [path, words] of [['/blog/how-to-reduce-taxes-canada/', 'unused room from earlier years'], ['/blog/rrsp-deadline/', 'the TFSA room calculator'], ['/blog/rrsp-tax-refund/', 'TFSA room calculator']]) {
     await page.goto(path);
     await expect(page.locator('main a[href="/tfsa-calculator/"]', { hasText: words }), path).toHaveCount(1);
   }
