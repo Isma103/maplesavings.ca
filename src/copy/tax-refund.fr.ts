@@ -80,7 +80,8 @@ export const fr: Copy = {
     title: 'Une cotisation à un REER ou à un CELIAPP peut réduire l’impôt que vous devez',
     button: 'Ouvrir un compte Wealthsimple',
     more: 'Voir ce qu’une cotisation vous ferait économiser',
-    body: [
+    // Une fonction, comme en anglais (./tax-refund.en.ts, next.body).
+    body: () => [
       ACCOUNTS.rrsp,
       `${ACCOUNTS.fhsa} Il est réservé aux acheteurs d’une première habitation.`,
       'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous avez le droit de verser), une cotisation versée au plus tard à la date limite qui s’applique à cette année réduit l’impôt que vous devez. Vous obtenez alors un remboursement plus élevé ou un solde à payer moins élevé.',

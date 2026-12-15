@@ -28,7 +28,7 @@ export const fr: Copy = {
     province: 'Province ou territoire',
     more: 'Plus d’options',
     // Sur le volet fermé : la première mention d’un REER dans la page, avec la glose courte du site (./accounts.fr.ts).
-    moreEmpty: `L’argent versé dans ${ACCOUNTS.gloss.rrsp}`,
+    moreEmpty: () => `L’argent versé dans ${ACCOUNTS.gloss.rrsp}`,
     rrsp: 'Ce que vous versez dans un REER cette année',
     rrspHint: 'réduit l’impôt',
   },
@@ -63,7 +63,8 @@ export const fr: Copy = {
     title: 'Une cotisation à un REER ou à un CELIAPP peut réduire votre impôt',
     button: 'Ouvrir un compte Wealthsimple',
     more: 'Voir ce qu’une cotisation vous ferait économiser',
-    body: [
+    // Une fonction, comme en anglais (./take-home-pay.en.ts, next.body).
+    body: () => [
       ACCOUNTS.rrsp,
       `${ACCOUNTS.fhsa} Il est réservé aux acheteurs d’une première habitation.`,
       'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous avez le droit de verser), une cotisation réduit votre impôt de l’année. L’économie se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé, pas sur votre paie.',

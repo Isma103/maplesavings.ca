@@ -6,7 +6,7 @@ import type { Mode } from '../lib/invest';
 
 export const en = {
   /** The question being answered, as the closed "Work backwards from a goal" fold names it. */
-  modeNames: { endamount: 'What it grows to', contributeamount: 'How much to put in', investlength: 'How long it takes', returnrate: 'The return you’d need', startingamount: 'What to start with' } as Record<Mode, string>,
+  modeNames: { endamount: 'What it could grow to', contributeamount: 'How much to put in', investlength: 'How long it takes', returnrate: 'The return you’d need', startingamount: 'What to start with' } as Record<Mode, string>,
   workingOut: (name: string) => `Working out: ${name.toLowerCase()}`,
   /** Beside "Your figures" once the visitor has changed the plan: the example line's words (./invest.en.ts,
    *  exampleLine) with their figures, already written out. */
@@ -20,7 +20,8 @@ export const en = {
   notReachableLabel: 'Not reachable with these numbers',
   outOfReach: 'Out of reach',
   tryLabel: 'Try',
-  tryValue: 'more years, a bigger amount or a higher return',
+  /** "a higher rate": the visitor's own assumption, never advice to look for a higher return. */
+  tryValue: 'more years, a bigger amount or a higher rate',
   balanceAfter: (years: number) => `Balance after ${years} years`,
   putInLabel: (monthly: boolean) => `What to put in, ${monthly ? 'a month' : 'a year'}`,
   startLabel: 'What to start with',

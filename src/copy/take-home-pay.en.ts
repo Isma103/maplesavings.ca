@@ -50,8 +50,9 @@ export const en = {
     slider: 'Salary slider',
     province: 'Province or territory',
     more: 'More options',
-    /** On the closed fold: the page's first mention of an RRSP, so it carries the site's short gloss (./accounts.en.ts). */
-    moreEmpty: `Money put into ${ACCOUNTS.gloss.rrsp}`,
+    /** On the closed fold: the page's first mention of an RRSP, so it carries the site's short gloss (./accounts.en.ts).
+     *  A function, so the script that imports `enScript` from this file does not carry the page's words (see `next.body`). */
+    moreEmpty: () => `Money put into ${ACCOUNTS.gloss.rrsp}`,
     rrsp: 'Money you put into an RRSP this year',
     rrspHint: 'lowers income tax',
   },
@@ -93,7 +94,9 @@ export const en = {
     title: 'An RRSP or FHSA deposit can lower your income tax',
     button: 'Open a Wealthsimple account',
     more: 'See what a deposit would save you',
-    body: [
+    // A function on purpose: the page's script imports `enScript` from this file, and a value read from another
+    // module at the top level (ACCOUNTS.rrsp as a plain property) would keep the whole page copy in the script.
+    body: () => [
       ACCOUNTS.rrsp,
       `${ACCOUNTS.fhsa} It is only for first-time home buyers.`,
       'If you owe tax and have room (the most you are allowed to put in), a deposit lowers your income tax for the year. The saving usually shows up when you file your tax return, as a bigger refund or a smaller balance owing, not on your pay cheque.',

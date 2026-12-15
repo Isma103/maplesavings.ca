@@ -84,7 +84,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
             <select class="select" id="t-province">{PROVINCES.map((p) => <option value={p} selected={p === EX_PROVINCE}>{provinceName(lang, p)}</option>)}</select>
           </div>
           <details class="reveal tool-more" data-fold>
-            <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty}>{t.form.moreEmpty}</span></span></summary>
+            <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty()}>{t.form.moreEmpty()}</span></span></summary>
             <div>
               <div class="field">
                 <label class="field-label" for="t-rrsp">{`${t.form.rrsp} `}<span class="field-hint">{t.form.rrspHint}</span></label>
@@ -134,7 +134,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
           <p class="slip-fine">{fine[0]}<time datetime={RATES_CHECKED_ON}>{x.ratesChecked}</time>{`${fine[1]} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
-      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/rrsp-calculator/'), label: t.next.more }}>{t.next.body.map((line) => <span class="next-line">{line}</span>)}</NextStep>
+      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/rrsp-calculator/'), label: t.next.more }}>{t.next.body().map((line) => <span class="next-line">{line}</span>)}</NextStep>
     </div>
   </section>
   <section class="section-tight thp-tables">

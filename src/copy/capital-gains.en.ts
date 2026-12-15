@@ -72,7 +72,9 @@ export const en = {
     title: 'Where a gain is made changes the tax',
     button: 'Open a TFSA at Wealthsimple',
     more: 'See how much TFSA room you have',
-    body: [
+    // A function on purpose: the page's script imports `enScript` from this file, and a value read from another
+    // module at the top level (ACCOUNTS.tfsa as a plain property) would keep the whole page copy in the script.
+    body: () => [
       ACCOUNTS.tfsa,
       ACCOUNTS.rrsp,
       ACCOUNTS.fhsa,

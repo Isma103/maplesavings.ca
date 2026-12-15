@@ -112,7 +112,9 @@ export const en = {
     title: 'An RRSP or FHSA deposit can lower the tax you owe',
     button: 'Open a Wealthsimple account',
     more: 'See what a deposit would save you',
-    body: [
+    // A function on purpose: the page's script imports `enScript` from this file, and a value read from another
+    // module at the top level (ACCOUNTS.rrsp as a plain property) would keep the whole page copy in the script.
+    body: () => [
       ACCOUNTS.rrsp,
       `${ACCOUNTS.fhsa} It is only for first-time home buyers.`,
       'If you owe tax and have room (the most you are allowed to put in), a deposit made by that year’s deadline lowers the tax you owe. That means a bigger refund or a smaller balance owing.',
