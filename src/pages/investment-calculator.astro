@@ -112,6 +112,8 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
             <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden data-nosnippet>{t.out.yours}</span></span> <span data-example-says>{t.exampleLine(exWords)}</span></p>
             <p class="slip-label" data-o="label">{s.balanceAfter(START.years)}</p>
             <p class="slip-big" data-o="value" data-value={run.solvedValue}>{F.money(run.solvedValue)}</p>
+            {/* Said right under the figure, whatever is being worked out: an illustration, not a forecast (plain-language pass, 2026-12-14) */}
+            <p class="slip-sub">{t.out.sub}</p>
             <dl class="sum" data-o="sum" set:html={sumHtml} />
             <div class="chart" data-chart aria-hidden="true" set:html={chartHtml} />
             <div class="legend small"><span><i class="key k-start"></i>{s.started}</span><span><i class="key k-contrib"></i>{s.added}</span><span><i class="key k-growth"></i>{s.growth}</span></div>
@@ -125,7 +127,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
           <div class="table-wrap" tabindex="0" role="region" aria-label={t.schedule.table}><table class="table-compact"><thead><tr><th scope="col">{t.schedule.year}</th><th scope="col" class="r">{t.schedule.added}</th><th scope="col" class="r">{t.schedule.growth}</th><th scope="col" class="r">{t.schedule.balance}</th></tr></thead><tbody data-rows set:html={rowsHtml} /></table></div>
         </details>
       </div>
-      <NextStep title={t.nextStep.title} button={t.nextStep.button} more={{ href: link(lang, '/#plan'), label: t.nextStep.more }}>{t.nextStep.body}</NextStep>
+      <NextStep title={t.nextStep.title} button={t.nextStep.button} more={{ href: link(lang, '/#plan'), label: t.nextStep.more }}>{t.nextStep.body().map((line) => <span class="next-line">{line}</span>)}</NextStep>
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(x)} /></div></section>
@@ -298,4 +300,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
   .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); color: var(--ink-2); }
   .sched { margin-top: var(--s5); border-bottom: 1px solid var(--line-soft); }
   .sched .table-wrap { max-height: 420px; overflow: auto; }
+  /* The next step's text: one short paragraph per entry of the copy, inside the card's own <p> */
+  .next-line { display: block; }
+  .next-line + .next-line { margin-top: var(--s3); }
 </style>

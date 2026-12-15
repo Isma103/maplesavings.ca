@@ -6,7 +6,7 @@ import type { Copy } from './invest-script.en';
 const ans = (n: number) => `${n} ${n < 2 ? 'an' : 'ans'}`;
 
 export const fr: Copy = {
-  modeNames: { endamount: 'Ce que votre argent devient', contributeamount: 'Combien verser', investlength: 'Combien de temps il faut', returnrate: 'Le rendement qu’il vous faudrait', startingamount: 'Avec quoi commencer' },
+  modeNames: { endamount: 'Ce que votre argent pourrait devenir', contributeamount: 'Combien verser', investlength: 'Combien de temps il faut', returnrate: 'Le rendement qu’il vous faudrait', startingamount: 'Avec quoi commencer' },
   workingOut: (name) => `À calculer : ${name.toLowerCase()}`,
   yours: (e) => `${e.start} au départ, ${e.add} ${e.perMonth ? 'par mois' : 'par année'}, ${e.rate} par année pendant ${ans(e.years)}.`,
   addedEveryYear: 'Ajouts chaque année',
@@ -16,7 +16,7 @@ export const fr: Copy = {
   notReachableLabel: 'Impossible à atteindre avec ces chiffres',
   outOfReach: 'Hors d’atteinte',
   tryLabel: 'Essayez',
-  tryValue: 'plus d’années, un montant plus élevé ou un rendement plus haut',
+  tryValue: 'plus d’années, un montant plus élevé ou un taux plus haut',
   balanceAfter: (years) => `Solde après ${ans(years)}`,
   putInLabel: (monthly) => `Ce qu’il faut verser ${monthly ? 'par mois' : 'par année'}`,
   startLabel: 'Ce qu’il faut au départ',

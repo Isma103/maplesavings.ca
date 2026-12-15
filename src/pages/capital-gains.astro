@@ -90,7 +90,7 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
           <p class="slip-fine">{fine[0]}<time datetime={RATES_CHECKED_ON}>{x.ratesChecked}</time>{`${fine[1]} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
-      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/tfsa-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>
+      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/tfsa-calculator/'), label: t.next.more }}>{t.next.body().map((line) => <span class="next-line">{line}</span>)}</NextStep>
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more.map((m) => ({ href: L(m.href), label: m.label }))} /></div></section>
@@ -191,4 +191,7 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
   .cg-out { display: grid; gap: var(--s3); }
   .cg-out .slip-big { margin: 0; }
   .cg-more { font-size: var(--fs-sm); }
+  /* The next step's text: one short paragraph per entry of the copy, inside the card's own <p> */
+  .next-line { display: block; }
+  .next-line + .next-line { margin-top: var(--s3); }
 </style>

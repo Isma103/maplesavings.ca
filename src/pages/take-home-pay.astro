@@ -84,7 +84,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
             <select class="select" id="t-province">{PROVINCES.map((p) => <option value={p} selected={p === EX_PROVINCE}>{provinceName(lang, p)}</option>)}</select>
           </div>
           <details class="reveal tool-more" data-fold>
-            <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty}>{t.form.moreEmpty}</span></span></summary>
+            <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty()}>{t.form.moreEmpty()}</span></span></summary>
             <div>
               <div class="field">
                 <label class="field-label" for="t-rrsp">{`${t.form.rrsp} `}<span class="field-hint">{t.form.rrspHint}</span></label>
@@ -102,6 +102,8 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
           <p class="res-example" data-example-line><span class="ex-chip"><span class="chip" data-example>{t.out.example}</span><span class="chip" data-yours hidden data-nosnippet>{t.out.yours}</span></span> <span data-example-says>{ts.example(EX_SALARY, F.money(EX_SALARY), EX_PROVINCE, provinceName(lang, EX_PROVINCE), YEAR)}</span></p>
           <p class="slip-label">{t.out.slipLabel(YEAR)}</p>
           <p class="slip-big" data-t="net" data-value={v.net}>{F.money(v.net)}</p>
+          {/* What the figure is, in one plain sentence; the working comes after it (plain-language pass, 2026-12-14) */}
+          <p class="slip-sub">{t.out.sub}</p>
           <dl class="pairs thp-periods">
             <div><dt>{t.out.monthly}</dt><dd data-t="monthly">{F.money(v.monthly)}</dd></div>
             <div><dt>{t.out.biweekly}</dt><dd data-t="biweekly">{F.money(v.biweekly)}</dd></div>
@@ -132,7 +134,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
           <p class="slip-fine">{fine[0]}<time datetime={RATES_CHECKED_ON}>{x.ratesChecked}</time>{`${fine[1]} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
-      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/rrsp-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>
+      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/rrsp-calculator/'), label: t.next.more }}>{t.next.body().map((line) => <span class="next-line">{line}</span>)}</NextStep>
     </div>
   </section>
   <section class="section-tight thp-tables">
@@ -284,6 +286,9 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
   .thp-periods { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   @media (max-width: 520px) { .thp-periods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .thp-rates { font-size: var(--fs-sm); padding-top: var(--s3); border-top: 1px solid var(--line); }
+  /* The next step's text: one short paragraph per entry of the copy, inside the card's own <p> */
+  .next-line { display: block; }
+  .next-line + .next-line { margin-top: var(--s3); }
   /* The tables of common salaries (search wave 2, item 11): each cell's year, and under it every two weeks */
   .thp-common .per { display: block; margin-top: 0.15rem; font-size: var(--fs-xs); color: var(--ink-3); }
   .thp-legend { margin-block: var(--s3) var(--s2); font-size: var(--fs-sm); color: var(--ink-2); }
