@@ -35,9 +35,18 @@ for (const [path, caption, group, explain] of [
         expect(saved + cost, `${deposit}`).toBe(deposit);
         expect(saved).toBeGreaterThan(0);
       }
-      // The sentence under the table works out a row, and says these are savings, not refunds (above the table)
-      expect(norm(await page.locator('[data-rrsp-explain]').textContent())).toContain(explain);
-      await expect(page.locator('.rrsp-sec h2 + p')).toContainText(path.startsWith('/fr/') ? 'pas des montants de remboursement' : 'not refund amounts');
+      // The section opens with what an RRSP is (the site's one sentence), then says, still above the table, that
+      // these are savings, not refunds (a wide table gets a hint line before it, so "above" is read from the order)
+      await expect(page.locator('.rrsp-sec h2 + p')).toContainText(path.startsWith('/fr/') ? 'Un REER (régime enregistré d’épargne-retraite) est un compte d’épargne pour la retraite' : 'An RRSP (Registered Retirement Savings Plan) is a retirement savings account');
+      await expect(page.locator('.rrsp-sec [data-rrsp-intro]')).toContainText(path.startsWith('/fr/') ? 'pas des montants de remboursement' : 'not refund amounts');
+      await expect(page.locator('.rrsp-sec [data-rrsp-intro] ~ [data-rrsp-table]')).toHaveCount(1);
+      // Under the table: the room every row assumes, and a fold that works out a row and opens on a click
+      await expect(page.locator('[data-rrsp-table] + p')).toContainText(path.startsWith('/fr/') ? 'droits de cotisation REER (le maximum que vous avez le droit de verser)' : 'RRSP room (the most you are allowed to put in)');
+      const fold = page.locator('[data-rrsp-explain]');
+      expect(norm(await fold.textContent())).toContain(explain);
+      await expect(fold.locator('p')).toBeHidden();
+      await fold.locator('summary').click();
+      await expect(fold.locator('p')).toBeVisible();
       // Three columns fit at 390 and at 320 without sliding (Chromium's metrics; WebKit's differ by a few pixels)
       if (browserName === 'chromium' && width <= 390) expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth), `${path} ${width}`).toBeLessThanOrEqual(1);
       await noPageScroll(page, `${path} ${width}px`);
@@ -45,7 +54,7 @@ for (const [path, caption, group, explain] of [
   });
 }
 
-// The deadline sentence above the RRSP table is dated: shown through the RRSP deadline, hidden the day after, so it
+// The deadline sentence under the RRSP table is dated: shown through the RRSP deadline, hidden the day after, so it
 // never outlives March 1 on a page that is only rebuilt when it changes (wave-2 code review F5)
 test('the province RRSP table’s deadline sentence goes once the RRSP deadline has passed', async ({ page }) => {
   for (const [path, words] of [['/ontario/', 'deposits made by March 1, 2027 count'], ['/fr/colombie-britannique/', 'les cotisations versées au plus tard le 1er mars 2027 comptent']] as const) {
@@ -57,8 +66,12 @@ test('the province RRSP table’s deadline sentence goes once the RRSP deadline 
     await page.clock.setFixedTime(new Date('2027-03-02T10:00:00'));
     await page.goto(path);
     await expect(line).toBeHidden();
-    // The rest of the paragraph stays: what the table shows, and that these are savings, not refunds
-    await expect(page.locator('.rrsp-sec h2 + p')).toContainText(path.startsWith('/fr/') ? 'pas des montants de remboursement' : 'not refund amounts');
+    // The rest of its paragraph stays (the room every row assumes), and so does the line above the table that says
+    // these are savings, not refunds
+    const rest = page.locator('.rrsp-sec p', { has: line });
+    await expect(rest).toBeVisible();
+    await expect(rest).toContainText(path.startsWith('/fr/') ? 'droits de cotisation REER' : 'RRSP room');
+    await expect(page.locator('.rrsp-sec [data-rrsp-intro]')).toContainText(path.startsWith('/fr/') ? 'pas des montants de remboursement' : 'not refund amounts');
   }
 });
 

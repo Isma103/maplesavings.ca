@@ -44,13 +44,14 @@ const lede = '\n    ' + v.lede + ' ';
     <div class="wrap two">
       <div>
         <h2>{v.rates.h}</h2>
-        <p class="muted small">{v.rates.source.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
+        <p class="muted small">{v.rates.intro}</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label={v.rates.h}>
           <table>
             <thead><tr><th scope="col">{v.rates.income}</th><th scope="col" class="r">{v.rates.rate}</th></tr></thead>
             <tbody>{v.rates.rows.map((r) => <tr><td>{r.range}</td><td class="r">{r.rate}</td></tr>)}</tbody>
           </table>
         </div>
+        <p class="muted small under" data-rates-source>{v.rates.source.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
       </div>
       <div>
         <h2>{v.byIncome.h}</h2>
@@ -63,7 +64,7 @@ const lede = '\n    ' + v.lede + ' ';
             ))}</tbody>
           </table>
         </div>
-        <p class="muted small fhsa-line">{v.byIncome.fhsa.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
+        <p class="muted small under" data-fhsa-line>{v.byIncome.fhsa.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
       </div>
     </div>
   </section>
@@ -71,7 +72,9 @@ const lede = '\n    ' + v.lede + ' ';
   <section class="section-tight rrsp-sec">
     <div class="wrap wrap-narrow stack">
       <h2 id="rrsp-saves">{v.rrsp.h}</h2>
-      <p><span data-dated={JSON.stringify(v.rrsp.deadline)} data-rrsp-deadline hidden={!v.rrsp.deadlineNow}>{v.rrsp.deadlineNow}</span> {v.rrsp.intro}</p>
+      {/* What an RRSP is, then what the table shows; what its rows assume and the working come after the table */}
+      <p data-rrsp-what>{v.rrsp.what}</p>
+      <p data-rrsp-intro>{v.rrsp.intro}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="rrsp-cap" data-rrsp-table>
         <table class="table-compact rrsp-table">
           <caption id="rrsp-cap" class="visually-hidden">{v.rrsp.caption}</caption>
@@ -84,8 +87,12 @@ const lede = '\n    ' + v.lede + ' ';
           ))}
         </table>
       </div>
-      <p class="small muted" data-rrsp-explain>{v.rrsp.explain}</p>
+      <p class="small muted" data-rrsp-after>{v.rrsp.after} <span data-dated={JSON.stringify(v.rrsp.deadline)} data-rrsp-deadline hidden={!v.rrsp.deadlineNow}>{v.rrsp.deadlineNow}</span></p>
       <p class="small muted">{v.rrsp.more.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
+      <details class="reveal fold" data-rrsp-explain>
+        <summary>{v.rrsp.explain.h}</summary>
+        <p class="small muted">{v.rrsp.explain.text}</p>
+      </details>
     </div>
   </section>
 
@@ -105,7 +112,11 @@ const lede = '\n    ' + v.lede + ' ';
               <tbody>{v.combined.rows.map((r) => <tr><td>{r.range}</td><td class="r">{r.fed}</td><td class="r">{r.prov}</td><td class="r"><b>{r.total}</b></td></tr>)}</tbody>
             </table>
           </div>
-          <p class="small muted">{v.combined.note.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
+          <p class="small muted">{v.combined.sources.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
+          <details class="reveal fold" data-combined-left>
+            <summary>{v.combined.left.h}</summary>
+            <ul class="left-out small muted">{v.combined.left.items.map((n) => <li>{n}</li>)}</ul>
+          </details>
         </Fragment>
       )}
       <h3 class="spec-h">{v.example.h}</h3>
@@ -141,7 +152,11 @@ const lede = '\n    ' + v.lede + ' ';
   .two { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s7); align-items: start; }
   .two h2 { margin-bottom: var(--s2); font-size: var(--fs-xl); }
   .two .table-wrap { margin-top: var(--s4); }
-  .fhsa-line { margin-top: var(--s3); }
+  /* The line under a table: its source, or what its last column also holds for */
+  .under { margin-top: var(--s3); }
+  /* A fold under a table (one row worked out, what the rates leave out): its label reads as text, not as a heading */
+  .fold > summary { font-size: var(--fs-sm); }
+  .left-out { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s2); }
   .notes { margin: 0; padding: 0; list-style: none; display: grid; }
   .notes li { padding: var(--s3) 0; border-top: 1px solid var(--line); color: var(--ink-2); }
   .spec-h { margin-top: var(--s6); font-size: var(--fs-lg); }

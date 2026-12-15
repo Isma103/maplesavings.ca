@@ -49,15 +49,20 @@ describe('the combined federal + Quebec rate table', () => {
     expect(en.intro).toContain('16.5% refundable Quebec abatement');
     expect(fr.intro).toContain(`abattement du Québec remboursable de 16,5${NBSP}%`);
     expect(en.caption).toBe(`Combined federal and Quebec marginal tax rates, ${CURRENT_YEAR}`);
-    const note = (parts: typeof en.note) => parts.map((p) => (typeof p === 'string' ? p : p.text)).join('');
-    expect(note(en.note)).toContain(`up to $${P.quebecWorkerDeductionMax.toLocaleString('en-CA')} in ${CURRENT_YEAR}`);
-    expect(note(fr.note)).toContain(`jusqu’à 1${NBSP}450${NBSP}$ en ${CURRENT_YEAR}`);
-    // Sources: the CRA's rates and Revenu Québec's, linked in both languages
-    expect(en.note.filter((p) => typeof p !== 'string').map((p) => (p as { href: string }).href)).toEqual([
+    // What the bracket rates leave out is a short list in a fold under the table (plain-language pass): three items
+    expect(en.left.items).toHaveLength(3);
+    expect(fr.left.items).toHaveLength(3);
+    expect(en.left.h).toBe('What these rates leave out');
+    expect(en.left.items.join(' ')).toContain(`up to $${P.quebecWorkerDeductionMax.toLocaleString('en-CA')} in ${CURRENT_YEAR}`);
+    expect(en.left.items.join(' ')).toContain(`So for an employee, each Quebec bracket starts up to $${P.quebecWorkerDeductionMax.toLocaleString('en-CA')} higher.`);
+    expect(fr.left.items.join(' ')).toContain(`jusqu’à 1${NBSP}450${NBSP}$ en ${CURRENT_YEAR}`);
+    expect(fr.left.items.join(' ')).toContain(`chaque palier québécois commence donc jusqu’à 1${NBSP}450${NBSP}$ plus haut`);
+    // Sources: the CRA's rates and Revenu Québec's, linked in both languages, in their own line under the table
+    expect(en.sources.filter((p) => typeof p !== 'string').map((p) => (p as { href: string }).href)).toEqual([
       'https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html',
       'https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/',
     ]);
-    expect(fr.note.filter((p) => typeof p !== 'string').map((p) => (p as { href: string }).href)).toEqual([
+    expect(fr.sources.filter((p) => typeof p !== 'string').map((p) => (p as { href: string }).href)).toEqual([
       'https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/taux-imposition-tranches-revenu/annee-en-cours.html',
       'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/taux-dimposition/',
     ]);
@@ -74,11 +79,12 @@ describe('the combined federal + Quebec rate table', () => {
     expect(row.combined).toBeCloseTo(0.49965, 8);
     expect(row.combined + bpaStep(2026)).toBeCloseTo(marginalRate({ year: 2026, province: 'QC', employmentIncome: 250000 }), 4);
     expect(marginalRate({ year: 2026, province: 'QC', employmentIncome: 250000 })).toBeCloseTo(0.502113, 5);
-    const note = (parts: typeof en.note) => parts.map((p) => (typeof p === 'string' ? p : p.text)).join('');
-    expect(note(en.note)).toContain('Between $181,440 and $258,482 the federal basic personal amount shrinks as income rises, which adds about 0.25 percentage points to the rate');
-    expect(note(en.note)).toContain('the solidarity tax credit and the work premium, are left out');
-    expect(note(fr.note)).toContain(`Entre 181${NBSP}440${NBSP}$ et 258${NBSP}482${NBSP}$, le montant personnel de base fédéral diminue`);
-    expect(note(fr.note)).toContain(`ajoute environ 0,25${NBSP}point de pourcentage au taux`);
+    expect(en.left.items[0]).toBe('Between $181,440 and $258,482, the federal basic personal amount shrinks as income rises. That adds about 0.25 percentage points to the rate. The table of tax by income on this page counts it.');
+    expect(en.left.items[1]).toBe('Benefits and credits that depend on your income are left out, such as the GST/HST credit, the Canada child benefit, the solidarity tax credit and the work premium.');
+    expect(fr.left.items[0]).toContain(`Entre 181${NBSP}440${NBSP}$ et 258${NBSP}482${NBSP}$, le montant personnel de base fédéral diminue`);
+    expect(fr.left.items[0]).toContain(`ajoute environ 0,25${NBSP}point de pourcentage au taux`);
+    expect(fr.left.items[1]).toContain('le crédit d’impôt pour solidarité et la prime au travail');
+    // The table's own first sentence is true without the fold: it says these are bracket rates on taxable income
     expect(en.intro.startsWith('The federal and Quebec bracket rates on each extra dollar of taxable income, added together.')).toBe(true);
   });
 
