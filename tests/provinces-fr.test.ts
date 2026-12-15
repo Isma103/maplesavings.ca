@@ -36,7 +36,13 @@ function numbersFr(s: string): number[] {
 function sentences(v: ReturnType<typeof provinceView>) {
   const parts = (p: typeof v.byIncome.fhsa) => p.map((x) => (typeof x === 'string' ? x : x.text)).join('');
   return {
+    lede: v.lede,
+    ratesIntro: v.rates.intro,
     source: parts(v.rates.source),
+    // The RRSP section: what the account is, what the table shows, what its rows assume, the row worked out, the links
+    rrsp: [v.rrsp.what, v.rrsp.intro, v.rrsp.after, v.rrsp.deadlineNow, v.rrsp.caption, v.rrsp.explain.h, v.rrsp.explain.text, parts(v.rrsp.more)].join(' | '),
+    // Quebec only: the combined table's words (its rows are held to the engine in tests/quebec-combined-rates.test.ts)
+    combined: v.combined ? [v.combined.intro, v.combined.caption, parts(v.combined.sources), v.combined.left.h, ...v.combined.left.items].join(' | ') : '',
     exampleH: v.example.h,
     exampleIntro: v.example.intro,
     exampleRows: v.example.rows.map((r) => `${r.label} ${r.amount}`).join(' | '),
@@ -252,12 +258,12 @@ describe('province pages: what is specific to each (audit 2026-12-08, F09, F03, 
 
   it('Manitoba: the source is its Act, and the note says why the CRA page shows other thresholds (F03, TS-02)', () => {
     const v = provinceView('en', 'MB');
-    expect(textOf(v.rates.source)).toBe('Basic personal amount: $15,780. Sources: The Income Tax Act (Manitoba) and the CRA’s 2026 payroll formulas (T4127).');
+    expect(textOf(v.rates.source)).toBe('Basic personal amount: $15,780. In effect, you generally pay no provincial tax on that much of your income. Sources: The Income Tax Act (Manitoba) and the 2026 payroll formulas (T4127) of the Canada Revenue Agency (CRA).');
     expect(v.rates.source.some((p) => typeof p !== 'string' && p.href === SOURCES.en.mbAct)).toBe(true);
     // Unchanged since 2024 in the engine's own tables, as the Act's s. 4.1(2) says
     expect(BRACKETS[2024].MB).toEqual(BRACKETS[2026].MB);
     expect(BRACKETS[2025].MB).toEqual(BRACKETS[2026].MB);
-    expect(v.specific.intro).toBe('Manitoba’s brackets ($47,000 and $100,000) and its basic personal amount ($15,780) are the same for 2026 as for 2024: Manitoba no longer indexes them to inflation.');
+    expect(v.specific.intro).toBe('Manitoba’s bracket thresholds ($47,000 and $100,000) and its basic personal amount ($15,780) are the same for 2026 as for 2024: Manitoba no longer raises them with inflation.');
     expect(v.specific.notes[1]).toBe('The CRA’s 2026 rates page lists Manitoba’s thresholds as $47,564 and $101,200. Manitoba’s Income Tax Act, the CRA’s 2026 payroll formulas (T4127) and its 2025 Manitoba tax form (MB428) use $47,000 and $100,000, and so do we.');
     // The CRA page's figures are the Act's raised 1.2%, the indexation Manitoba cancelled
     expect(MB_CRA_PAGE[2026]).toEqual([Math.round(47000 * 1.012), Math.round(100000 * 1.012)]);
@@ -266,8 +272,11 @@ describe('province pages: what is specific to each (audit 2026-12-08, F09, F03, 
   });
 
   it('each source line links the official page in the page’s language', () => {
-    expect(provinceView('en', 'ON').rates.source[1]).toEqual({ href: SOURCES.en.craYear, text: 'the CRA’s 2026 tax rates and income brackets' });
-    expect(provinceView('fr', 'ON').rates.source[1]).toEqual({ href: SOURCES.fr.craYear, text: 'taux d’imposition et tranches de revenu de 2026 de l’ARC' });
+    // The agency is named in full before its link, the first time the page speaks of it (plain-language pass)
+    expect(provinceView('en', 'ON').rates.source[0]).toMatch(/Source: the Canada Revenue Agency \(CRA\), $/);
+    expect(provinceView('en', 'ON').rates.source[1]).toEqual({ href: SOURCES.en.craYear, text: '2026 tax rates and income brackets' });
+    expect(provinceView('fr', 'ON').rates.source[0]).toMatch(new RegExp(`Source${NBSP}: Agence du revenu du Canada \\(ARC\\), $`));
+    expect(provinceView('fr', 'ON').rates.source[1]).toEqual({ href: SOURCES.fr.craYear, text: 'taux d’imposition et tranches de revenu de 2026' });
     expect(provinceView('en', 'QC').rates.source[1]).toEqual({ href: SOURCES.en.rq, text: 'Revenu Québec, income tax rates' });
     expect(provinceView('fr', 'QC').rates.source[1]).toEqual({ href: SOURCES.fr.rq, text: 'Revenu Québec, taux d’imposition' });
   });
@@ -277,7 +286,7 @@ describe('province pages: what is specific to each (audit 2026-12-08, F09, F03, 
     const f = noteFigures('PE');
     expect(f.pe).toEqual({ base: 350, threshold: 23000, rate: 0.05, end: 30000 });
     const note = provinceView('en', 'PE').specific.notes[1];
-    expect(note).toBe('The calculator includes PEI’s low-income tax reduction: up to $350 for a single person, less 5% of net income over $23,000, so it is gone at $30,000. In that range each RRSP dollar saves an extra 5¢.');
+    expect(note).toBe('The calculator counts PEI’s low-income tax reduction: up to $350 for a single person, minus 5% of net income over $23,000, so it is gone at $30,000. Money put into an RRSP lowers net income, so between those two incomes each dollar saves an extra 5¢.');
     // The extra 5¢ is the engine's: at $25,000 (net 24,785) the marginal rate is 14% + 9.5% + 5% = 28.5%
     expect(marginalRate({ year: 2026, province: 'PE', employmentIncome: 25000 })).toBeCloseTo(0.285, 6);
   });
@@ -292,7 +301,7 @@ describe('province pages: what is specific to each (audit 2026-12-08, F09, F03, 
 
   it('Quebec: two returns, and the deduction for workers counts self-employment income too (S2-T01)', () => {
     const en = provinceView('en', 'QC').specific;
-    expect(en.intro).toContain('two returns: the federal T1 with the CRA and the TP-1 with Revenu Québec');
+    expect(en.intro).toContain('two tax returns: the federal T1 with the Canada Revenue Agency (CRA) and the TP-1 with Revenu Québec');
     expect(en.notes[1]).toContain('6% of your employment income and net self-employment income, up to $1,450 for 2026');
     expect(provinceView('fr', 'QC').specific.notes[1]).toContain(`6${NBSP}% de vos revenus d’emploi et de vos revenus nets de travail autonome`);
   });

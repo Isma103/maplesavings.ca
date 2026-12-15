@@ -4,8 +4,10 @@
 import { describe, expect, it } from 'vitest';
 import { calculateTax, deductionSavings, PROVINCES, type Province } from '../src/lib/tax/engine';
 import { BRACKETS } from '../src/lib/tax/brackets';
-import { DEADLINES, SK_BPA_STEP, type Year } from '../src/lib/tax/params';
+import { DEADLINES, PARAMS, SK_BPA_STEP, type Year } from '../src/lib/tax/params';
 import { provinceView, rrspTable, savingSlices, RRSP_TABLE, num } from '../src/lib/provinces';
+import { en as accountsEn } from '../src/copy/accounts.en';
+import { fr as accountsFr } from '../src/copy/accounts.fr';
 import { pick } from '../src/lib/dated';
 import { appLd } from '../src/lib/schema';
 import { formatter } from '../src/lib/i18n/format';
@@ -61,7 +63,19 @@ describe('the RRSP table on every province page', () => {
       expect(pick(v.rrsp.deadline, new Date(`${DEADLINES.rrsp.date}T12:00:00`))).toBeDefined();
       expect(pick(v.rrsp.deadline, new Date('2027-03-02T12:00:00'))).toBeUndefined();
       expect(v.rrsp.intro).not.toContain(formatter(lang).longDate(DEADLINES.rrsp.date));
+      expect(v.rrsp.after).not.toContain(formatter(lang).longDate(DEADLINES.rrsp.date));
       expect(v.rrsp.intro).toMatch(lang === 'en' ? /not refund amounts/ : /pas des montants de remboursement/);
+      // The section opens with the site's one sentence for an RRSP (src/copy/accounts.*.ts), and says under the table
+      // what room every row assumes, with "room" said in plain words (plain-language pass, 2026-12-14)
+      expect(v.rrsp.what).toBe((lang === 'en' ? accountsEn : accountsFr).rrsp);
+      expect(sp(v.rrsp.after)).toContain(lang === 'en' ? 'enough RRSP room (the most you are allowed to put in)' : 'assez de droits de cotisation REER (le maximum que vous avez le droit de verser)');
+      // The FHSA's sentence comes where the page first speaks of it, under the table of tax by income, with its limits
+      const fhsa = v.byIncome.fhsa.map((p) => (typeof p === 'string' ? p : p.text)).join('');
+      expect(fhsa.startsWith((lang === 'en' ? accountsEn : accountsFr).fhsa), `${code} ${lang}`).toBe(true);
+      expect(fhsa).toContain(n.money(PARAMS[Y].limits.fhsaAnnual));
+      expect(fhsa).toContain(n.money(PARAMS[Y].limits.fhsaLifetime));
+      // And the column that names the RRSP before its section is explained with the short gloss
+      expect(v.byIncome.intro).toContain((lang === 'en' ? accountsEn : accountsFr).gloss.rrsp);
       expect(v.rrsp.groups).toHaveLength(RRSP_TABLE.salaries.length);
       const r = rrspTable(code);
       v.rrsp.groups.forEach((g, i) => {
@@ -99,22 +113,26 @@ describe('the sentence that works out the $10,000 row on a $60,000 salary', () =
     expect(on.slices.map((x) => [x.amount, +(x.rate * 100).toFixed(4)])).toEqual([[912, 29.65], [4632, 23.15], [4456, 19.05]]);
     expect(on.extras).toEqual([{ key: 'reduction', amount: 28 }]);
     for (const code of PROVINCES.filter((c) => c !== 'ON')) expect(savingSlices(code, Y, 60000, 10000).extras, code).toEqual([]);
+    // The row is worked out in a fold under the table (plain-language pass): the fold's label, then the working
     const v = provinceView('en', 'ON').rrsp.explain;
-    expect(v).toContain('How the $10,000 row on a $60,000 salary adds up: the deposit lowers taxable income from $59,435 (the salary less the deduction for enhanced CPP contributions) to $49,435.');
-    expect(v).toContain('$912 at 29.65% ($271), $4,632 at 23.15% ($1,072) and $4,456 at 19.05% ($849).');
-    expect(v).toContain('$28 more comes from the Ontario tax reduction and LIFT credit. That makes $2,220');
+    expect(v.h).toBe('How the $10,000 row on a $60,000 salary adds up');
+    expect(v.text).toContain('The deposit lowers taxable income from $59,435 (the salary less the deduction for enhanced CPP contributions) to $49,435.');
+    expect(v.text).toContain('$912 at 29.65% ($271), $4,632 at 23.15% ($1,072) and $4,456 at 19.05% ($849).');
+    expect(v.text).toContain('$28 more comes from the Ontario tax reduction and LIFT credit. That makes $2,220.');
+    expect(sp(provinceView('fr', 'ON').rrsp.explain.h)).toBe('Comment se calcule la ligne de 10 000 $ pour un salaire de 60 000 $');
+    expect(sp(provinceView('fr', 'ON').rrsp.explain.text)).toContain('Total : 2 220 $.');
   });
 
   it('says on the Quebec pages why the Quebec lines sit higher, from the deduction for workers', () => {
-    expect(provinceView('en', 'QC').rrsp.explain).toContain('after the $1,450 deduction for workers, so each Quebec bracket line falls $1,450 higher');
-    expect(sp(provinceView('fr', 'QC').rrsp.explain)).toContain('après la déduction pour travailleur de 1 450 $');
-    expect(sp(provinceView('fr', 'QC').rrsp.explain)).toContain('912 $ à 36,12 % (330 $), 2 728 $ à 30,69 % (837 $) et 6 360 $ à 25,69 % (1 634 $)');
-    expect(provinceView('en', 'ON').rrsp.explain).not.toContain('deduction for workers');
+    expect(provinceView('en', 'QC').rrsp.explain.text).toContain('after the $1,450 deduction for workers, so each Quebec bracket starts $1,450 higher');
+    expect(sp(provinceView('fr', 'QC').rrsp.explain.text)).toContain('après la déduction pour travailleur de 1 450 $ : chaque palier québécois commence donc 1 450 $ plus haut');
+    expect(sp(provinceView('fr', 'QC').rrsp.explain.text)).toContain('912 $ à 36,12 % (330 $), 2 728 $ à 30,69 % (837 $) et 6 360 $ à 25,69 % (1 634 $)');
+    expect(provinceView('en', 'ON').rrsp.explain.text).not.toContain('deduction for workers');
   });
 
   it('is a different sentence on every page', () => {
     for (const lang of LANGS) {
-      const all = PROVINCES.map((c) => provinceView(lang, c).rrsp.explain.replace(provinceView(lang, c).name, ''));
+      const all = PROVINCES.map((c) => provinceView(lang, c).rrsp.explain.text.replace(provinceView(lang, c).name, ''));
       expect(new Set(all).size).toBe(PROVINCES.length);
     }
   });
@@ -123,8 +141,11 @@ describe('the sentence that works out the $10,000 row on a $60,000 salary', () =
 describe('the $5,000 question shows its arithmetic', () => {
   it('Ontario: $1,633 is 5,000 × 29.65% plus $150 of Health Premium, in both languages', () => {
     const en = provinceView('en', 'ON').faq[2].a;
-    expect(text(en)).toContain('about $1,633 : the deposit comes off income taxed at 29.65% combined ($5,000 × 29.65% = $1,483). $150 more comes from the Ontario Health Premium dropping a step.');
+    // The answer first, then its arithmetic
+    expect(text(en).trim()).toMatch(/^About \$1,633 in 2026 tax, for a person whose only income is a \$75,000 salary and who has the RRSP room for the deposit\./);
+    expect(text(en)).toContain('The deposit comes off income taxed at 29.65%, federal and provincial together ($5,000 × 29.65% = $1,483). $150 more comes from the Ontario Health Premium dropping a step.');
     const fr = provinceView('fr', 'ON').faq[2].a;
+    expect(sp(text(fr)).trim()).toMatch(/^Environ 1 633 \$ d’impôt pour 2026, pour une personne dont le seul revenu est un salaire de 75 000 \$ et qui a les droits de cotisation REER nécessaires\./);
     expect(sp(text(fr))).toContain('(5 000 $ × 29,65 % = 1 483 $). La contribution-santé de l’Ontario baisse d’une étape, ce qui fait économiser 150 $ de plus.');
   });
   it('every province: the parts of the answer add up to the answer', () => {

@@ -286,7 +286,8 @@ export function bpaStep(year: Year): number {
 const points = (lang: Lang, share: number) => { const s = (Math.round(share * 1e4 + 1e-6) / 100).toFixed(2); return lang === 'fr' ? s.replace('.', ',') : s; };
 
 /** Quebec's page: the federal and Quebec bracket rates side by side, on the published thresholds (no deduction for
- *  workers: a guide table shows the law's lines; the note says how far that deduction moves them for an employee). */
+ *  workers: a guide table shows the law's lines; `left` says how far that deduction moves them for an employee).
+ *  Under the table come its sources, then, in a fold, what bracket rates leave out (`left`). */
 function quebecCombined(lang: Lang, x: PageArgs) {
   const t = (lang === 'fr' ? provinceFr : provinceEn);
   const n = num(lang);
@@ -301,7 +302,11 @@ function quebecCombined(lang: Lang, x: PageArgs) {
       range: b.upper === Infinity ? t.over(n.money(b.lower)) : t.range(n.money(b.lower), n.money(b.upper)),
       fed: rate4(lang, b.federal), prov: rate4(lang, b.provincial), total: rate4(lang, b.combined),
     })),
-    note: t.combined.note(x, { rate: n.rate(QUEBEC_WORKER_RATE), max: n.money(P.quebecWorkerDeductionMax), from: n.money(from), to: n.money(to), extra: points(lang, bpaStep(YEAR)) }),
+    sources: t.combined.sources(x),
+    left: {
+      h: t.combined.left.h,
+      items: t.combined.left.items(x, { rate: n.rate(QUEBEC_WORKER_RATE), max: n.money(P.quebecWorkerDeductionMax), from: n.money(from), to: n.money(to), extra: points(lang, bpaStep(YEAR)) }),
+    },
   };
 }
 
@@ -419,7 +424,7 @@ export function provinceView(lang: Lang, code: Province) {
     combined: code === 'QC' ? quebecCombined(lang, x) : null,
     calcIncome: CALC_INCOME,
     crumbs: [{ href: link(lang, '/'), label: chromeCopy(lang).article.home }, { label: x.name }],
-    rates: { h: t.rates.h(x), source: t.rates.source(x), income: t.rates.income, rate: t.rates.rate, rows },
+    rates: { h: t.rates.h(x), intro: t.rates.intro, source: t.rates.source(x), income: t.rates.income, rate: t.rates.rate, rows },
     byIncome: {
       h: t.byIncome.h,
       intro: t.byIncome.intro(x),
@@ -429,14 +434,22 @@ export function provinceView(lang: Lang, code: Province) {
     },
     rrsp: {
       h: t.rrsp.h(x),
-      // The deadline sentence holds until the RRSP deadline, then the page's script hides it (src/scripts/dated.ts)
+      // Above the table: what an RRSP is (the site's one sentence), then what the table shows
+      what: t.rrsp.what,
+      intro: t.rrsp.intro(x),
+      // Under the table: the room every row assumes, then the deadline sentence, which holds until the RRSP deadline
+      // and is then hidden by the page's script (src/scripts/dated.ts)
+      after: t.rrsp.after,
       deadline: deadlineText,
       deadlineNow: pick(deadlineText)?.text ?? '',
-      intro: t.rrsp.intro(x),
       caption: t.rrsp.caption(x, rt.year),
       th: { deposit: t.rrsp.deposit, saved: t.rrsp.saved, cost: t.rrsp.cost },
       groups: rt.groups.map((g) => ({ label: t.rrsp.group(n.money(g.salary), g.salary), rows: g.rows.map((r) => ({ amount: n.money(r.amount), saved: n.money(r.saved), cost: n.money(r.cost) })) })),
-      explain: t.rrsp.explain(x, { salary: n.money(rt.explain.salary), amount: rt.explain.salary, deposit: n.money(rt.explain.amount), shift: rt.explain.shift ? n.money(rt.explain.shift) : null, ...words(rt.explain) }),
+      // One row worked out, in a fold: its label, then the working
+      explain: {
+        h: t.rrsp.explain.h({ salary: n.money(rt.explain.salary), amount: rt.explain.salary, deposit: n.money(rt.explain.amount) }),
+        text: t.rrsp.explain.text(x, { shift: rt.explain.shift ? n.money(rt.explain.shift) : null, ...words(rt.explain) }),
+      },
       more: t.rrsp.more(x),
     },
     specific: { h: t.specific.h(x), ...t.notes[code](noteFigures(code), n), more: t.specific.more(x) },
