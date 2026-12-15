@@ -50,14 +50,14 @@ export const en = {
   },
   short: {
     label: 'The short answer.',
-    before: (x: X) => `To count for ${x.Y}, an FHSA deposit has to be in the account by ${x.due}. There is no grace period (no extra days) after that. A first FHSA opened by then also gets ${x.Y}’s ${x.annual} of room, even with nothing in it.`,
+    before: (x: X) => `To count for ${x.Y}, an FHSA deposit has to be in the account by ${x.due}. There is no grace period (no extra days) after that. A first FHSA opened by then also gives you ${x.Y}’s ${x.annual} of room, even with nothing in it.`,
     after: (x: X) => `The ${x.Y} deadline has passed, so deposits made now count for ${x.next} and go on your ${x.next} return or a later one. Room you didn’t use carries forward, up to ${x.carry}, and your ${x.lifetime} lifetime limit doesn’t shrink.`,
     later: (x: X) => `An FHSA deposit counts for the calendar year it’s made in, with no grace period after ${x.dueDay}. Room you don’t use carries forward, up to ${x.carry}.`,
   },
   openNow: {
     before: (x: X) => `If you open your first FHSA by ${x.due} and put nothing in, you still get ${x.annual} of room for ${x.Y}. It carries forward, so in ${x.next} you could put in up to ${x.twoYears}.`,
     after: (x: X) => `If you open your first FHSA during ${x.next} and put nothing in, you still get ${x.annual} of room for ${x.next}, and it carries forward to the year after.`,
-    later: (x: X) => `A first FHSA opened during a year, even with nothing in it, gets ${x.annual} of room for that year, which carries forward to the next.`,
+    later: (x: X) => `A first FHSA opened during a year, even with nothing in it, gives you ${x.annual} of room for that year, which carries forward to the next.`,
   },
   faq: (x: X) => [
     { q: 'Is there a 60-day grace period for the FHSA?', a: `<p>No. An FHSA contribution counts for the calendar year it’s made in, so the last day is ${x.dueDay}. The 60-day period at the start of the year <a href="${x.L('/blog/rrsp-deadline/')}">applies to the RRSP</a>, not the FHSA.</p>` },
@@ -68,12 +68,12 @@ export const en = {
   ],
   body: {
     /** Before the short answer: the account in the site's one plain sentence (./accounts.en.ts), who it is for, and the word "room". */
-    get what() { return `${FHSA} It is only for first-time home buyers. The most you are allowed to put in is called your room; the CRA (Canada Revenue Agency) calls it your participation room.`; },
+    get what() { return `${FHSA} This account is only for first-time home buyers. How much you can put in is called your room; the CRA (Canada Revenue Agency) calls it your participation room.`; },
     deadlineH: (x: X) => `The deadline is ${x.dueDay}, with no grace period`,
     calendar: (x: X) => `An FHSA follows the calendar year. A deposit made on ${x.dueDay} counts for that year; one made on ${x.jan1} counts for the next. This is the main difference from ${RRSP_GLOSS}, where deposits made in the first 60 days of the new year can still go on last year’s return.`,
     lands: 'What matters is when the money lands in your FHSA, not when you file your taxes. Bank transfers can take a few business days to arrive, so money sent on the last day may land too late. A transfer sent a week or so before the end of December has time to arrive.',
     openH: 'Opening the account is what starts your room',
-    open: (x: X) => `Your FHSA room doesn’t build up from age 18, as it does in ${TFSA_GLOSS}. It starts the year you open your first FHSA. So a first FHSA opened by ${x.dueDay} of a year has that year’s room, even with no money in it yet.`,
+    open: (x: X) => `Your FHSA room doesn’t build up from age 18, as it does in ${TFSA_GLOSS}. It starts the year you open your first FHSA. So a first FHSA opened by ${x.dueDay} of a year gives you that year’s room, even with no money in it yet.`,
     who: (x: X) => `You can open one if you live in Canada, are at least 18 (19 in the provinces and territories where that is the age of majority) and 71 or younger on ${x.dueDay} of the year you open it, and haven’t lived in a home you or your partner owned this year or in the previous four. Opening your first FHSA also starts the 15-year limit on how long your FHSAs can stay open; a second one doesn’t restart it.`,
     nextStep: { title: 'No FHSA yet?', button: 'Open an FHSA at Wealthsimple', text: 'An FHSA is only for first-time home buyers. If you qualify, your room starts the year your first FHSA is opened, even with nothing in it.' },
     howMuchH: 'How much you can put in',
