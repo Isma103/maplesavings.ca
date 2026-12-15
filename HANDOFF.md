@@ -2,7 +2,7 @@
 
 **Preview only. Nothing here is on `main`, and nothing is in production.** Do not merge or deploy without the owner's word.
 
-Last updated: 2026-12-14, about 7:50 PM ET (update this line with every push).
+Last updated: 2026-12-14, about 9:15 PM ET (update this line with every push).
 
 ## What this branch is for
 
@@ -22,25 +22,30 @@ The preview is due by 12:00 PM ET on December 15. If time runs short, the audit 
 | home commit (see `git log`) | **Home page**, both languages: the plan's first line defines the account; the steps are named for what happens ("The account: an FHSA", "Your deposits for 2026", "The deduction on your tax return"); the long list of withdrawal conditions sits in a fold under one plain sentence; the account cards carry the plain sentences; the closing band and two answers are neutral; the French first screen at 375px no longer leaves a full stop alone on a line. | Unit tests green (697). Build and built-site checks green. Home browser specs: 344 passed; failures were one wording pin (since updated) and timeouts under load. First screen measured at 1440x900, 768x1024 and 390x844 in both languages: fits. |
 | calculator commit (see `git log`) | **The shared calculator's wording** (RRSP and FHSA calculators, all 26 province pages), both languages: numbered steps are plain facts ("The account…", "The deposit…", "The tax return…"), titles describe the estimate ("By March 1, 2027, this deposit would save about $1,483 in tax"), no "Contribute by", "Open your FHSA", "Fill the FHSA before the RRSP" or "a TFSA may serve you better". | Unit tests for this file green. **Not yet run:** full `npm run verify`, browser specs, screenshots. The browser tests still pin some old wording (`e2e/journeys.spec.ts`, `e2e/session2-wave.spec.ts`, `e2e/french-journeys.spec.ts`): update them to the new words. |
 
-## In progress on the owner's computer, not on this branch yet
+## Recovered and merged on the evening of December 14
 
-Three parallel writers, each in its own git worktree under `.claude/worktrees/` (local only until they commit and are merged here):
+The session that wrote the above died. A second session found its work on disk and put all of it on this branch:
 
-- **B, pay and tax calculators:** `/tax-refund/`, `/take-home-pay/`, `/capital-gains/`, `/investment-calculator/` and their French twins (`src/copy/tax-refund.*`, `take-home-pay.*`, `capital-gains.*`, `invest*.*`).
-- **C, province pages:** the 13 provinces and territories in both languages (`src/copy/province.{en,fr}.ts`).
-- **D, guides written as JSON:** RRSP vs FHSA, how to reduce taxes, marginal tax rate (`src/content/pages/**`), and the guides index (`src/copy/guides.*`).
+| Commit | What | Checked |
+|---|---|---|
+| `b0b34a1` | **Batch A**, the RRSP, FHSA and TFSA calculator pages, both languages: the lede starts with the account's plain sentence, hard words are glossed where they first appear, the TFSA band and card say where a TFSA is opened. The browser tests follow the shared calculator's wording. `room-calculator.*` and `tfsa-script.*` were read and left as they are: already plain. | `npm run verify` green. |
+| merges `d78c232`, `cd5cf98`, `69f1812` | **Batches D, B and C**, written by three parallel writers in local worktrees and never pushed: the three JSON guides and the guides index; the refund, take-home, capital gains and investment calculators; the 13 province pages (intro above each table, source and conditions under it, the working in a fold). Merged without conflicts. | |
+| `6511b4c` | The last four unit-test pins brought to batch B's wording. | `npm run verify` green (705 unit tests, 77 pages, 0 errors). Titles, descriptions, `h1`s, canonicals, FAQ questions and the number of referral links compared with the live site on all 76 pages: identical. Script sizes compared with the live site: planner 46.4 KB to 46.5 KB, calculator 33.7 KB to 33.8 KB. |
 
-If that computer is gone, redo these from the rules below; nothing else depends on them.
+## In progress (evening of December 14)
+
+- **Batch E** (deadline guides, limits guide, RRSP refund guide) and **batch F** (brackets guides, About, How we calculate, the legal pages only where a word is plainly hard): two writers, each in a worktree under `.claude/worktrees/`, committing as they go. Local only until merged here.
+- **Reviews of everything up to `6511b4c`:** tax accuracy and French, both read-only. Their findings are applied on this branch.
+- **Browser suite** on `6511b4c`: running, to find wording pins the writers left behind.
 
 ## Left to do
 
-1. Finish batch A: the page copy of the three account calculators (`src/copy/rrsp-calculator.*`, `fhsa-calculator.*`, `tfsa.*`, `tfsa-script.*`, `room-calculator.*`): define the account in the lede, result in plain words, neutral band and next-step card, shorter answers.
-2. Merge B, C and D when they report; read their diffs; run the gates.
-3. Batch E: the deadline guides, the limits guide and the RRSP refund guide (`src/copy/rrsp-deadline.*`, `fhsa-deadline.*`, `tax-filing-deadline.*`, `limits.*`, `rrsp-tax-refund.*`).
-4. Batch F: the brackets guides, About, How we calculate; the legal pages only where a word is plainly hard (`src/copy/brackets*.*`, `about.*`, `methodology.*`, `privacy.*`, `terms.*`, `disclosure.*`).
-5. Page dates: every page whose text changed gets the day it ships in `src/lib/updated.ts`, and guides in their JSON `updated` field. The build refuses a date later than today in UTC.
-6. Independent reviews before the owner ships: tax accuracy (every reworded tax sentence), French, QA.
-7. Docs at the end: `docs/PROGRESS.md`, `CHANGELOG.md`, `docs/DECISIONS.md`.
+1. Merge E and F when they report; read their diffs; run the gates.
+2. Apply the tax and French reviews; review E and F the same way.
+3. Browser tests: update the remaining wording pins; re-run the suite alone (`E2E_PORT=4335 npx playwright test --workers=2`).
+4. Page dates: every page whose text changed gets the day it ships in `src/lib/updated.ts`, and guides in their JSON `updated` field. The build refuses a date later than today in UTC.
+5. QA review with screenshots at 390, 768 and 1440 in both languages (the province pages and the four calculators of batch B changed their layout a little: folds, a line under the figure, a list in the next-step card).
+6. Docs at the end: `docs/PROGRESS.md`, `CHANGELOG.md`, `docs/DECISIONS.md`.
 
 ## Checks still to run on the preview (the owner's list)
 
