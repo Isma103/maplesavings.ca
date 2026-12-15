@@ -76,6 +76,8 @@ const b = t.body;
   faq={t.faq(x)}
   callout={{ ...t.callout, href: link(lang, '/#plan') }}
 >
+  <p>{b.lead}</p>
+  <ul>{b.accounts.map((a) => <li>{a}</li>)}</ul>
   <p set:html={b.intro(x)} />
 
   <div class="table-wrap" tabindex="0" role="region" aria-label={b.table.label}>
