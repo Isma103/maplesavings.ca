@@ -3,6 +3,7 @@
 // kept apart so the browser loads only the script's words. No figure is typed here: the page and the
 // script compute every amount and rate from the engine and src/lib/tax/params.ts, then format them.
 import type { Province } from '../lib/tax/engine';
+import { en as ACCOUNTS } from './accounts.en';
 import { aOrAn, inProvince } from './example-words.en';
 
 export interface ThpArgs {
@@ -38,7 +39,8 @@ export const en = {
   /** The calculator's name: breadcrumbs and structured data. */
   name: 'Take-home pay calculator',
   h1: 'Take-home pay calculator',
-  lede: 'What lands in your account after income tax, CPP or QPP (the Canada or Quebec Pension Plan), EI (Employment Insurance) and, in Quebec, QPIP (the Quebec Parental Insurance Plan).',
+  /** What the calculator works out, then what the amounts taken off a pay are called (plain-language pass, 2026-12-14). */
+  lede: 'This calculator shows what is left of your salary after income tax and the other amounts taken off your pay. Those are CPP or QPP (the Canada or Quebec Pension Plan), EI (Employment Insurance) and, in Quebec, QPIP (the Quebec Parental Insurance Plan).',
   /** The example's answer, after the lede: a figure and a year in the page's first lines (TS-01). */
   answer: (x: X) => `Example: in ${x.year}, ${aOrAn(x.ex.amount)} ${x.ex.salary} salary ${inProvince(x.ex.code, x.ex.province)} takes home about ${x.ex.net} a year (${x.ex.biweekly} every two weeks) after income tax, ${x.ex.code === 'QC' ? 'QPP, EI and QPIP' : 'CPP and EI'}.`,
   form: {
@@ -48,8 +50,9 @@ export const en = {
     slider: 'Salary slider',
     province: 'Province or territory',
     more: 'More options',
-    moreEmpty: 'An RRSP deposit',
-    rrsp: 'Going into an RRSP this year',
+    /** On the closed fold: the page's first mention of an RRSP, so it carries the site's short gloss (./accounts.en.ts). */
+    moreEmpty: `Money put into ${ACCOUNTS.gloss.rrsp}`,
+    rrsp: 'Money you put into an RRSP this year',
     rrspHint: 'lowers income tax',
   },
   out: {
@@ -58,6 +61,8 @@ export const en = {
     /** The same label once the visitor has changed a figure (the answer's first line keeps its place, QA-W2-01). */
     yours: 'Your figures',
     slipLabel: (year: number) => `Take-home pay for ${year}`,
+    /** Under the big figure: what the number is, in one sentence that stays true whatever is typed (an RRSP deposit is one of the amounts below). */
+    sub: 'What is left of your salary for the year, once the amounts below are taken off.',
     monthly: 'A month',
     biweekly: 'Every 2 weeks',
     semimonthly: 'Twice a month',
@@ -74,23 +79,30 @@ export const en = {
     rrsp: 'Into your RRSP',
     net: 'Take-home pay',
     how: 'How it’s worked out',
-    avg: 'Share of your pay that is deducted',
+    avg: 'Share of your pay that is taken off',
     // The engine's marginal rate (the next $100 of income), the same figure the RRSP calculator and the
     // guides show: it is what a deduction saves per dollar, not what the next dollar of salary costs (S2-T07)
-    marg: 'Marginal tax rate (about what each $1 of RRSP or FHSA deduction saves)',
-    fine: (x: X) => `An estimate for one employee with no other income, from CRA and Revenu Québec ${x.year} rates, checked ${x.ratesChecked}. Your CRA assessment may differ. Your numbers stay on this device.`,
+    marg: 'Marginal tax rate (about what each $1 put into an RRSP or FHSA saves in tax)',
+    fine: (x: X) => `An estimate for one employee with no other income. It uses the ${x.year} rates of the CRA (Canada Revenue Agency) and Revenu Québec, checked ${x.ratesChecked}. Your CRA assessment may differ. Your numbers stay on this device.`,
     fineLink: 'How we calculate',
   },
+  /** The card under the answer, beside the referral button: what the two accounts are and what a deposit does, as
+   *  information, never an instruction to open one. `body` is one short paragraph per entry; the accounts' sentences
+   *  are the site's own (./accounts.en.ts). */
   next: {
-    title: 'Keep more of what you earn',
+    title: 'An RRSP or FHSA deposit can lower your income tax',
     button: 'Open a Wealthsimple account',
     more: 'See what a deposit would save you',
-    body: 'Money you put into an RRSP or FHSA comes off your taxable income, so you can pay less income tax for the year, if you owe tax and have the room. An FHSA is only for first-time home buyers. The saving usually shows up when you file, as a bigger refund or a smaller balance owing, not on your pay cheque.',
+    body: [
+      ACCOUNTS.rrsp,
+      `${ACCOUNTS.fhsa} It is only for first-time home buyers.`,
+      'If you owe tax and have room (the most you are allowed to put in), a deposit lowers your income tax for the year. The saving usually shows up when you file your tax return, as a bigger refund or a smaller balance owing, not on your pay cheque.',
+    ],
   },
   /** The table of common salaries (search wave 2, item 11): the deductions are explained once, here. */
   common: {
     h: (year: number) => `Take-home pay on common salaries in ${year}`,
-    intro: 'Each figure is the salary less federal and provincial income tax, CPP or QPP contributions and EI premiums, and in Quebec QPIP premiums, for one employee with no other income or deductions. Under it is the pay every two weeks: the year’s take-home divided by 26. These are estimates. Your pay cheques also depend on how your employer withholds tax, and on benefits, pension plans and union dues.',
+    intro: 'Each figure is what is left of the salary after federal and provincial income tax, CPP or QPP contributions, EI premiums and, in Quebec, QPIP premiums. It is for one employee with no other income or deductions. Under it is the pay every two weeks: the year’s take-home pay divided by 26. These are estimates: your pay cheques also depend on how your employer takes tax off, and on benefits, pension plans and union dues.',
     /** `places`: the table's provinces, in its order, with their names in the page's language. */
     caption: (year: number, places: { code: Province; name: string }[]) => `Take-home pay in ${year} on common salaries, a year and every two weeks, in ${list(places.map((p) => p.name))}`,
     salary: 'Salary',
@@ -124,11 +136,11 @@ export const en = {
   },
   faqTitle: 'Take-home pay questions',
   faq: (x: X) => [
-    { q: 'How is take-home pay calculated?', a: `<p>Gross salary minus federal and provincial income tax, CPP or QPP contributions (including the second contribution, CPP2 or QPP2, on pay above ${x.p.ympe}), EI premiums and, in Quebec, QPIP premiums. Income tax is reduced by the basic personal amount, the Canada employment amount (a federal credit for employees, worth up to about ${x.p.ceaCredit} for ${x.year}) and credits for your CPP and EI contributions. In Quebec, the credits for QPP, EI and QPIP contributions are on the federal return only.</p>` },
+    { q: 'How is take-home pay calculated?', a: `<p>It is your salary before tax, minus federal and provincial income tax, CPP or QPP contributions (including the second contribution, CPP2 or QPP2, on pay above ${x.p.ympe}), EI premiums and, in Quebec, QPIP premiums. Income tax is lowered by the basic personal amount (a tax credit everyone can claim), the Canada employment amount (a federal credit for employees, worth up to about ${x.p.ceaCredit} for ${x.year}) and credits for your CPP and EI contributions. In Quebec, the credits for QPP, EI and QPIP contributions are on the federal return only.</p>` },
     { q: `What is the take-home pay on ${x.ex.salary} ${inProvince(x.ex.code, x.ex.province)}?`, a: `<p>About <strong>${x.ex.net}</strong> a year in ${x.year}, or ${x.ex.biweekly} every two weeks. Income tax is about ${x.ex.tax} and ${x.ex.code === 'QC' ? 'QPP, QPP2, EI and QPIP' : 'CPP, CPP2 and EI'} add up to ${x.ex.payroll}.</p>` },
     { q: `What are the ${x.year} CPP and EI maximums?`, a: `<p>CPP: ${x.p.cppRate} of earnings between ${x.p.exemption} and ${x.p.ympe}, a maximum of ${x.p.cppMax}, plus CPP2 of ${x.p.cpp2Rate} between ${x.p.ympe} and ${x.p.yampe} (up to ${x.p.cpp2Max}). EI: ${x.p.eiRate} up to ${x.p.eiInsurable} of insurable earnings, a maximum of ${x.p.eiMax}. In Quebec, QPP is ${x.p.qppRate} (up to ${x.p.qppMax}), EI is ${x.p.eiQcRate} and QPIP is ${x.p.qpipRate} up to ${x.p.qpipInsurable}.</p>` },
-    { q: 'Why is my pay cheque different from this estimate?', a: '<p>Payroll withholding is set per pay period and doesn’t know about deductions or credits you claim at tax time. Benefits, pension contributions, union dues and bonuses also change it. The annual figure here is closer to what you actually owe for the year.</p>' },
-    { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. If you have the room, it lowers your income tax for the year, which usually shows up when you file, as a bigger refund or a smaller balance owing.</p>' },
+    { q: 'Why is my pay cheque different from this estimate?', a: '<p>Your employer works out the tax to take off one pay period at a time, without the deductions or credits you claim when you file your tax return. Benefits, pension contributions, union dues and bonuses also change your pay cheque. The yearly figure here is closer to what you owe for the whole year.</p>' },
+    { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. If you have the room, it lowers your income tax for the year, which usually shows up when you file your tax return, as a bigger refund or a smaller balance owing.</p>' },
     ...x.at.map((a) => ({ q: `How much is ${a.salary} a year after tax?`, a: `<p>In ${x.year}, take-home pay on ${aOrAn(a.amount)} ${a.salary} salary is about ${perProvince(a)}, for one employee with no other income. Use the calculator above for any other province or salary.</p>` })),
   ],
   /** Where to go next, beside the questions. Keys are English paths. `year`: the year the calculator works out, whose
@@ -142,9 +154,10 @@ export const en = {
     { href: '/blog/how-to-reduce-taxes-canada/', label: 'How to reduce your income tax' },
     { href: '/investment-calculator/', label: 'See what regular savings could grow to' },
   ],
+  /** The closing band, beside the referral button: a statement with its condition, not an instruction. */
   cta: {
-    title: 'Pay less tax on what you earn',
-    body: 'Part of your pay moved into an RRSP or FHSA can come off your taxable income, if you have the room, so you pay less tax on it. Opening the account comes first.',
+    title: 'An RRSP or FHSA can lower the tax on what you earn',
+    body: 'Part of your pay put into an RRSP or FHSA can come off the income you pay tax on, if you have the room. You then pay less tax on it.',
   },
 };
 
@@ -172,7 +185,8 @@ export const enScript = {
   over: (used: string) => `That is more than the salary above, so we’ve used ${used}. `,
   /** The deposit needs more room than one year gives. */
   beyond: (put: string, max: string) => `This assumes you have ${put} of RRSP room. One year adds ${max} at most, so that much only fits with room you haven’t used from earlier years.`,
-  assumes: (put: string) => `This assumes you have ${put} of RRSP room. Your limit is on your Notice of Assessment.`,
+  /** The deposit fits one year's room: what "room" is, and where the visitor's own limit is written. */
+  assumes: (put: string) => `This assumes you have ${put} of RRSP room (the most you are allowed to put in). Your limit is on your Notice of Assessment, the summary the CRA sends after you file.`,
   /** The closed fold's summary once a deposit is typed. */
   recap: (put: string) => `RRSP ${put}`,
 };

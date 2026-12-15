@@ -3,6 +3,7 @@
 // kept apart so the browser loads only the script's words. No figure is typed here: dates, limits and
 // the example's amounts come from the page and its script, formatted in the page's language.
 import type { Province } from '../lib/tax/engine';
+import { en as ACCOUNTS } from './accounts.en';
 import { aOrAn, inProvince } from './example-words.en';
 
 /** The estimator's example (TS-01): the salary (as a number for "a" or "an", and written out), the tax taken off it,
@@ -41,7 +42,8 @@ export const en = {
   /** The estimator's name: breadcrumbs and structured data. */
   name: 'Tax refund estimator',
   h1: 'Tax refund estimator',
-  lede: 'See whether you’ll get money back or owe a balance, before you file.',
+  /** What the estimator works out, in one sentence (plain-language pass, 2026-12-14). */
+  lede: 'This calculator estimates whether you will get money back or still owe tax when you file your tax return.',
   /** After the lede: the estimator's example, worked out by it (TS-01). */
   answer: (e: RefundExample) => `Example: on ${aOrAn(e.payAmount)} ${e.pay} salary ${inProvince(e.code, e.name)} with ${e.withheld} of income tax taken off the pay in ${e.year}, ${e.kind === 'owing' ? `the estimated balance owing is about ${e.amount}` : e.kind === 'refund' ? `the estimated refund is about ${e.amount}` : `the year’s income tax is about ${e.amount}`}.`,
   form: {
@@ -49,29 +51,29 @@ export const en = {
     province: 'Province or territory',
     year: 'Tax year',
     employment: 'What you earned from your job',
-    employmentHint: 'T4 box 14',
+    employmentHint: 'before tax: T4 box 14',
     employmentPh: (x: X) => `For example ${x.examplePay}`,
-    withheld: 'Tax already taken off',
+    withheld: 'Income tax already taken off your pay',
     withheldHint: 'T4 box 22, other slips; in Quebec, add RL-1 box E',
     withheldPh: (x: X) => `For example ${x.exampleWithheld}`,
-    noT4: 'Your T4 (and, in Quebec, your RL-1) is the tax slip your employer gives you by the end of February. No T4 yet? Your last pay stub of the year shows year-to-date gross pay and income tax deducted, which are usually close to T4 boxes 14 and 22. In Quebec, add the federal and Quebec income tax lines. Use your slips when they arrive.',
+    noT4: 'A T4 is the tax slip your employer gives you by the end of February. In Quebec, you also get an RL-1. No T4 yet? Your last pay stub of the year shows your pay before tax and the income tax taken off since January. These are usually close to T4 boxes 14 and 22. In Quebec, add the federal and Quebec income tax lines.',
     // Named after what people recognise on their slips; the hint says what is inside while the fold is closed
     groups: {
       income: { title: 'Other income', hint: 'side work, pension, benefits, investments' },
-      deductions: { title: 'RRSP, FHSA and other deductions', hint: '' },
+      deductions: { title: 'RRSP, FHSA and other deductions', hint: 'money put into these two accounts, union dues, child care, moving' },
       credits: { title: 'Tuition, medical and donations', hint: 'and 65 or older, disability' },
     },
     fields: {
-      selfEmployment: { label: 'Self-employment income (net)', hint: 'after business expenses' },
-      pension: { label: 'Pension income', hint: 'workplace pension, RRIF, annuity' },
-      governmentBenefits: { label: 'CPP/QPP, OAS and EI benefits', hint: '' },
-      rrspWithdrawals: { label: 'RRSP withdrawals', hint: '' },
+      selfEmployment: { label: 'Self-employment income', hint: 'after business expenses' },
+      pension: { label: 'Pension income', hint: 'workplace pension, annuity, RRIF (retirement income fund)' },
+      governmentBenefits: { label: 'CPP or QPP, OAS and EI benefits', hint: 'Canada or Quebec Pension Plan, Old Age Security, Employment Insurance' },
+      rrspWithdrawals: { label: 'Money taken out of an RRSP', hint: '' },
       interestOther: { label: 'Interest and other income', hint: '' },
-      rental: { label: 'Net rental income', hint: '' },
+      rental: { label: 'Rental income', hint: 'after expenses' },
       eligibleDividends: { label: 'Eligible Canadian dividends', hint: 'actual amount, T5 box 24' },
-      capitalGains: { label: 'Capital gains', hint: 'the full gain; half is taxed' },
-      rrsp: { label: 'RRSP contributions', hint: 'up to your deduction limit' },
-      fhsa: { label: 'FHSA contributions', hint: 'deposits you made, not transfers from an RRSP' },
+      capitalGains: { label: 'Capital gains', hint: 'the full profit on a sale; half is taxed' },
+      rrsp: { label: 'RRSP contributions', hint: 'money you put in, up to the deduction limit on your Notice of Assessment (the summary the CRA sends after you file)' },
+      fhsa: { label: 'FHSA contributions', hint: 'money you put in yourself, not transfers from an RRSP' },
       otherDeductions: { label: 'Union dues, child care and moving expenses', hint: '' },
       tuition: { label: 'Tuition fees', hint: 'T2202, the tuition slip your school gives you by the end of February' },
       medical: { label: 'Medical expenses', hint: 'for you and your family' },
@@ -87,7 +89,8 @@ export const en = {
     yours: 'Your figures',
     /** The headline label shown before the script runs (the example has the tax taken off, so a refund). */
     slipLabel: 'Estimated refund',
-    owed: 'Owed for the year',
+    /** Income tax, plus CPP or QPP on self-employment income: "what you owe", not "tax" alone. */
+    owed: 'What you owe for the year',
     withheld: 'Already taken off',
     result: 'Refund',
     how: 'How it’s worked out',
@@ -96,27 +99,34 @@ export const en = {
     fed: 'Federal income tax',
     /** The provincial row: words before the province's name, the name shown until the script runs, words after it. */
     prov: { before: '', name: 'Provincial', after: ' income tax' },
-    se: 'CPP/QPP on self-employment',
+    se: 'CPP or QPP on self-employment income',
     avg: 'Share of your income that goes to income tax',
     marg: 'Tax on your next dollar (marginal rate)',
-    fine: (x: X) => `An estimate for one person, with no spouse or dependants taken into account, from CRA and Revenu Québec rates checked ${x.ratesChecked}. Your CRA assessment may differ. Your numbers stay on this device.`,
+    fine: (x: X) => `An estimate for one person: no spouse or dependants are taken into account. It uses the rates of the CRA (Canada Revenue Agency) and Revenu Québec, checked ${x.ratesChecked}. Your CRA assessment may differ. Your numbers stay on this device.`,
     fineLink: 'What’s included, and what isn’t',
   },
+  /** The card under the answer, beside the referral button: what the two accounts are and what a deposit does, as
+   *  information, never an instruction to open one. `body` is one short paragraph per entry; the accounts' sentences
+   *  are the site's own (./accounts.en.ts), said here because this is the first text of the page that explains them. */
   next: {
-    title: 'A deposit can lower your tax',
+    title: 'An RRSP or FHSA deposit can lower the tax you owe',
     button: 'Open a Wealthsimple account',
     more: 'See what a deposit would save you',
-    body: 'RRSP and FHSA deposits are deductions: they can lower the tax you owe, which raises a refund or shrinks a balance, if you owe tax, have the room and deposit before that year’s deadline. An FHSA is only for first-time home buyers. The account has to be open before you can put money in.',
+    body: [
+      ACCOUNTS.rrsp,
+      `${ACCOUNTS.fhsa} It is only for first-time home buyers.`,
+      'If you owe tax and have room (the most you are allowed to put in), a deposit made by that year’s deadline lowers the tax you owe. That means a bigger refund or a smaller balance owing.',
+    ],
   },
   faqTitle: 'Refund questions',
   faq: (x: X) => [
-    { q: 'How is my tax refund calculated?', a: '<p>Your refund is the income tax already deducted from your pay or pension (box 22 of your T4 and similar boxes) minus the tax you actually owe for the year. If more was withheld than you owe, you get the difference back; if less, you have a balance owing. Self-employed people owe CPP or QPP on their earnings as well.</p>' },
+    { q: 'How is my tax refund calculated?', a: '<p>Your refund is the income tax already taken off your pay or pension (box 22 of your T4 and similar boxes), minus the tax you owe for the year. If more was taken off than you owe, you get the difference back. If less was taken off, you owe the difference: that is a balance owing. Self-employed people also owe CPP or QPP contributions on what they earn.</p>' },
     // Each sentence about timing is the CRA's or Revenu Québec's own (REFUND_TIMES in params.ts, with the quotes)
-    { q: `When will I get my ${x.year} tax refund?`, a: `<p>The CRA says it processes a return filed electronically within ${x.times.craOnlineWeeks} weeks, when it gets the return by the due date (within ${x.times.craNonResidentWeeks} weeks for non-residents and international filers). A paper return takes longer; the CRA lists the current time on its processing-times page. The refund goes into your bank account if direct deposit is set up before you file, and comes by cheque if it isn’t. The ${x.year} return is due ${x.due}, or ${x.dueSelfEmployed} if you or your spouse are self-employed (any balance owing is still due ${x.dueDay}). <a href="${x.L('/blog/tax-filing-deadline/')}">Every filing date, and what filing late costs</a>.</p>` },
-    { q: 'When will I get my Quebec tax refund?', a: `<p>Revenu Québec aims to pay a refund within ${x.times.rqOnlineDays} days of a return filed online and within ${x.times.rqMailDays} days of one sent by mail. It starts processing returns at the beginning of March, so it asks you to wait until the beginning of April before contacting it, even about a return filed in January, and ${x.times.rqLateWaitWeeks} weeks for a return filed after March 31. Your federal refund comes separately, from the CRA.</p>` },
-    { q: 'Why is my tax refund taking longer?', a: '<p>The CRA says a refund can take longer when your return is selected for a more detailed review, when you file several returns at once, a bankruptcy return or a return for a person who has died, or when it has asked you or your representative for more information or documents. If it hasn’t come within the processing time, you can check its status in My Account.</p>' },
-    { q: 'Why is my refund smaller than my RRSP saving?', a: `<p>The RRSP lowers the tax you owe. Your refund also depends on how much your employer withheld. If too little was withheld during the year, part of the RRSP saving goes toward covering that shortfall. <a href="${x.L('/blog/rrsp-tax-refund/')}">How much an RRSP deposit saves, by income</a>.</p>` },
-    { q: 'What does this estimator leave out?', a: '<p>Spousal and dependant credits, the GST/HST credit, the Canada workers benefit (which adds to a refund for workers with a low income) and other benefits, the repayment of Old Age Security or EI benefits at higher incomes, most provincial-only credits, foreign tax credits, non-eligible dividends, the alternative minimum tax and, in Quebec, QPIP premiums on self-employment income and the Health Services Fund contribution on income other than employment income (up to ' + x.healthFundMax + '). It also leaves out the low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick. Provincial age, pension, disability and medical credits are estimated using the federal amounts. Use it as a close estimate, then confirm with your return.</p>' },
+    { q: `When will I get my ${x.year} tax refund?`, a: `<p>The CRA says it processes a return filed electronically within ${x.times.craOnlineWeeks} weeks, when it gets the return by the due date (within ${x.times.craNonResidentWeeks} weeks for non-residents and international filers). A paper return takes longer: the CRA lists the current time on its processing-times page. The refund goes into your bank account if direct deposit is set up before you file, and comes by cheque if it isn’t. The ${x.year} return is due ${x.due}, or ${x.dueSelfEmployed} if you or your spouse are self-employed. Any balance owing is still due ${x.dueDay}. <a href="${x.L('/blog/tax-filing-deadline/')}">Every filing date, and what filing late costs</a>.</p>` },
+    { q: 'When will I get my Quebec tax refund?', a: `<p>Revenu Québec aims to pay a refund within ${x.times.rqOnlineDays} days of a return filed online and within ${x.times.rqMailDays} days of one sent by mail. It starts processing returns at the beginning of March. So it asks you to wait until the beginning of April before contacting it, even about a return filed in January, and ${x.times.rqLateWaitWeeks} weeks for a return filed after March 31. Your federal refund comes separately, from the CRA.</p>` },
+    { q: 'Why is my tax refund taking longer?', a: '<p>The CRA says a refund can take longer when:</p><ul><li>your return is selected for a more detailed review;</li><li>you file several returns at once, a bankruptcy return or a return for a person who has died;</li><li>the CRA has asked you or your representative for more information or documents.</li></ul><p>If it hasn’t come within the processing time, you can check its status in My Account, the CRA’s online service.</p>' },
+    { q: 'Why is my refund smaller than my RRSP saving?', a: `<p>The RRSP lowers the tax you owe. Your refund also depends on how much tax your employer took off your pay. If too little was taken off during the year, part of the RRSP saving first covers that gap. <a href="${x.L('/blog/rrsp-tax-refund/')}">How much an RRSP deposit saves, by income</a>.</p>` },
+    { q: 'What does this estimator leave out?', a: '<p>It leaves out:</p><ul><li>credits for a spouse and for dependants;</li><li>the GST/HST credit, the Canada workers benefit (which adds to a refund for workers with a low income) and other benefits;</li><li>the repayment of Old Age Security or EI benefits at higher incomes;</li><li>most credits offered only by a province, and foreign tax credits;</li><li>non-eligible dividends and the alternative minimum tax;</li><li>in Quebec, QPIP premiums on self-employment income and the Health Services Fund contribution on income other than employment income (up to ' + x.healthFundMax + ');</li><li>the low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick.</li></ul><p>Provincial age, pension, disability and medical credits are estimated using the federal amounts. So the result is a close estimate: your tax return gives the exact figures.</p>' },
   ],
   /** Where to go next, beside the questions. Keys are English paths. */
   more: [
@@ -127,9 +137,10 @@ export const en = {
     { href: '/blog/rrsp-tfsa-fhsa-limits/', label: 'RRSP, TFSA and FHSA limits and deadlines' },
     { href: '/blog/tax-filing-deadline/', label: 'The tax filing deadline' },
   ],
+  /** The closing band, beside the referral button: what a deposit does on a return, stated, with its condition. */
   cta: {
-    title: 'Lower the tax on your next return',
-    body: 'RRSP and FHSA deposits are deductions: if you have the room, they lower the tax you owe for the year, which shows up as a bigger refund or a smaller balance owing. Opening the account comes first.',
+    title: 'What an RRSP or FHSA deposit does on a tax return',
+    body: 'If you have the room, the deposit is subtracted from your income before tax is worked out. You then owe less tax for the year, which shows up as a bigger refund or a smaller balance owing.',
   },
 };
 
@@ -145,20 +156,20 @@ export const enScript = {
   rrsp: (amount: string, max: string) => `This assumes your deduction limit covers ${amount}. One year adds ${max} at most, so that much only fits with room you haven’t used from earlier years.`,
   /** Under the FHSA field: more than anyone can have put into FHSAs by the end of the year, so the figure was cut. */
   fhsaCut: (firstYear: number, most: string, year: number) => `FHSAs began in ${firstYear}, so no one can have put more than ${most} into one by the end of ${year}. That is the most that can be deducted for ${year}, so we’ve used ${most}.`,
-  /** Under the FHSA field: more than one year's room. */
-  fhsaCarry: (annual: string, most: string) => `More than ${annual} needs unused FHSA room carried forward from an earlier year (up to ${most} in one year), or deposits from earlier years that you haven’t claimed yet.`,
+  /** Under the FHSA field: more than one year's room. `most`: a year's room plus the most that can be left over from earlier years. */
+  fhsaCarry: (annual: string, most: string) => `More than ${annual} only fits with FHSA room you didn’t use in an earlier year (${most} in one year at most), or with deposits from earlier years that you haven’t claimed yet.`,
   /** A closed fold's summary: how many of its lines are filled in. */
   added: (n: number) => `${n} added`,
   /** The headline: no tax taken off typed yet, a balance owing, a refund. */
   label: { tax: (year: number) => `Income tax for ${year}`, owing: 'Estimated balance owing', refund: 'Estimated refund' },
   /** The phone results bar's label. */
   peek: { tax: (year: number) => `Tax for ${year}`, owing: 'Balance owing', refund: 'Estimated refund' },
-  /** The sentence under the headline; `day` is when a balance is due. */
+  /** The sentence under the headline says what the figure is; `day` is when a balance is due. */
   sub: {
     /** `quebec`: a Quebec employee's Quebec tax is on the RL-1 slip, so the line names both slips there (audit 2026-12-14). */
     tax: (quebec: boolean) => `This is the tax for the whole year. Add the tax already taken off your pay (${quebec ? 'box 22 of your T4 plus box E of your RL-1' : 'box 22 of your T4'}) to see whether you get a refund.`,
-    owing: (day: string) => `More tax is owed than was taken off during the year. The balance is due by ${day}.`,
-    refund: 'More tax was taken off during the year than you owe, so the difference comes back.',
+    owing: (day: string) => `Less tax was taken off during the year than you owe. This is the difference, due by ${day}.`,
+    refund: 'More tax was taken off during the year than you owe. This is the difference, which comes back to you.',
   },
   result: { owing: 'Balance owing', refund: 'Refund' },
   /** The provincial row's name: `name` is the province's English name. */

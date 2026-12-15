@@ -1,14 +1,15 @@
 // Version française de ./take-home-pay.en.ts (voir docs/FRENCH.md). Les montants et les taux arrivent
-// déjà écrits à la française (« 60 000 $ », « 5,95 % ») : aucun chiffre n’est tapé ici.
-//   : espace insécable avant « : ; ? ! % $ ».
+// déjà écrits à la française (« 60 000 $ », « 5,95 % ») : aucun chiffre n’est tapé ici.
+//  : espace insécable avant « : ; ? ! % $ ».
 import type { Copy, ScriptCopy, ThpArgs } from './take-home-pay.en';
+import { fr as ACCOUNTS } from './accounts.fr';
 import { PROVINCE_IN, PROVINCE_OF } from './calc-province.fr';
 type X = ThpArgs;
 const NBSP = ' ';
 
-/** « a, b, c et d ». */
+/** « a, b, c et d ». */
 const liste = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}`);
-/** « 45 123 $ au Québec (1 736 $ aux deux semaines) », pour chaque province d’un salaire courant. */
+/** « 45 123 $ au Québec (1 736 $ aux deux semaines) », pour chaque province d’un salaire courant. */
 const parProvince = (a: X['at'][number]) => liste(a.cells.map((c) => `<strong>${c.net}</strong> ${PROVINCE_IN[c.code]} (${c.biweekly} aux deux semaines)`));
 
 export const fr: Copy = {
@@ -16,7 +17,8 @@ export const fr: Copy = {
   description: (year) => `Du salaire brut au salaire net ${year}, au Québec ou ailleurs au Canada : impôt, RRQ ou RPC, assurance-emploi et RQAP retenus, par année, par mois et par paie.`,
   name: 'Calculateur de salaire net',
   h1: 'Calculateur de salaire net',
-  lede: 'Ce qui arrive dans votre compte après l’impôt, le RRQ ou le RPC (Régime de rentes du Québec ou Régime de pensions du Canada), l’assurance-emploi et, au Québec, le RQAP (Régime québécois d’assurance parentale).',
+  // Ce que le calculateur montre, puis le nom des retenues (passe de simplification, 2026-12-14).
+  lede: 'Ce calculateur montre ce qu’il reste de votre salaire après l’impôt et les autres retenues sur votre paie. Ces retenues sont le RRQ ou le RPC (Régime de rentes du Québec ou Régime de pensions du Canada), l’assurance-emploi et, au Québec, le RQAP (Régime québécois d’assurance parentale).',
   answer: (x) => `Par exemple, en ${x.year}, un salaire de ${x.ex.salary} ${PROVINCE_IN[x.ex.code]} donne un salaire net d’environ ${x.ex.net} par année (${x.ex.biweekly} aux deux semaines), après l’impôt, ${x.ex.code === 'QC' ? 'le RRQ, l’assurance-emploi et le RQAP' : 'le RPC et l’assurance-emploi'}.`,
   form: {
     label: 'Votre salaire',
@@ -25,8 +27,9 @@ export const fr: Copy = {
     slider: 'Curseur du salaire',
     province: 'Province ou territoire',
     more: 'Plus d’options',
-    moreEmpty: 'Une cotisation REER',
-    rrsp: 'Cotisation à un REER cette année',
+    // Sur le volet fermé : la première mention d’un REER dans la page, avec la glose courte du site (./accounts.fr.ts).
+    moreEmpty: `L’argent versé dans ${ACCOUNTS.gloss.rrsp}`,
+    rrsp: 'Ce que vous versez dans un REER cette année',
     rrspHint: 'réduit l’impôt',
   },
   out: {
@@ -34,6 +37,8 @@ export const fr: Copy = {
     example: 'Exemple',
     yours: 'Vos chiffres',
     slipLabel: (year) => `Salaire net pour ${year}`,
+    // Sous le montant : ce qu’est ce montant, en une phrase qui reste vraie quoi qu’on entre (une cotisation REER fait partie des montants ci-dessous).
+    sub: 'Ce qu’il reste de votre salaire pour l’année, une fois soustraits les montants ci-dessous.',
     monthly: 'Par mois',
     biweekly: 'Aux deux semaines',
     semimonthly: 'Deux fois par mois',
@@ -48,19 +53,25 @@ export const fr: Copy = {
     net: 'Salaire net',
     how: 'Le détail du calcul',
     avg: 'Part de votre paie qui est retenue',
-    marg: 'Taux marginal d’imposition (environ ce que chaque dollar déduit au REER ou au CELIAPP fait économiser)',
-    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Calcul fait pour un salarié qui n’a pas d’autre revenu, avec les taux ${x.year} de l’ARC et de Revenu Québec, vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
+    marg: 'Taux marginal d’imposition (environ ce que chaque dollar versé dans un REER ou un CELIAPP fait économiser d’impôt)',
+    fine: (x: X) => `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Le calcul vaut pour un salarié qui n’a pas d’autre revenu. Il utilise les taux ${x.year} de l’ARC (Agence du revenu du Canada) et de Revenu Québec, vérifiés le ${x.ratesChecked}. Vos chiffres restent sur cet appareil.`,
     fineLink: 'Notre méthode de calcul',
   },
+  // La carte sous la réponse, à côté du bouton de parrainage : ce que sont les deux comptes et l’effet d’une cotisation,
+  // dits comme une information, jamais comme une consigne d’ouvrir un compte. Un court paragraphe par entrée.
   next: {
-    title: 'Gardez une plus grande part de ce que vous gagnez',
+    title: 'Une cotisation à un REER ou à un CELIAPP peut réduire votre impôt',
     button: 'Ouvrir un compte Wealthsimple',
     more: 'Voir ce qu’une cotisation vous ferait économiser',
-    body: 'L’argent que vous versez dans un REER ou un CELIAPP est déduit de votre revenu imposable : vous pouvez donc payer moins d’impôt pour l’année, si vous avez de l’impôt à payer et les droits nécessaires. Le CELIAPP est réservé aux personnes qui achètent une première habitation. L’économie se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé, pas sur votre paie.',
+    body: [
+      ACCOUNTS.rrsp,
+      `${ACCOUNTS.fhsa} Il est réservé aux acheteurs d’une première habitation.`,
+      'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous avez le droit de verser), une cotisation réduit votre impôt de l’année. L’économie se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé, pas sur votre paie.',
+    ],
   },
   common: {
     h: (year) => `Salaire net en ${year} selon le salaire brut`,
-    intro: 'Chaque montant est le salaire moins l’impôt fédéral et provincial, les cotisations au RRQ ou au RPC et à l’assurance-emploi et, au Québec, les cotisations au RQAP, pour un salarié qui n’a pas d’autre revenu ni de déduction. En dessous figure la paie aux deux semaines, soit le salaire net de l’année divisé par 26. Ce sont des estimations. Vos paies dépendent aussi de la façon dont votre employeur retient l’impôt, ainsi que des avantages sociaux, des régimes de retraite et des cotisations syndicales.',
+    intro: 'Chaque montant est ce qu’il reste du salaire après l’impôt fédéral et provincial, les cotisations au RRQ ou au RPC et à l’assurance-emploi et, au Québec, les cotisations au RQAP. Il vaut pour un salarié qui n’a pas d’autre revenu ni de déduction. En dessous figure la paie aux deux semaines, soit le salaire net de l’année divisé par 26. Ce sont des estimations : vos paies dépendent aussi de la façon dont votre employeur retient l’impôt, ainsi que des avantages sociaux, des régimes de retraite et des cotisations syndicales.',
     caption: (year, places) => `Salaire net en ${year} selon le salaire, par année et aux deux semaines, ${liste(places.map((p) => PROVINCE_IN[p.code]))}`,
     salary: 'Salaire',
     short: { BC: 'C.-B.' },
@@ -88,10 +99,10 @@ export const fr: Copy = {
   },
   faqTitle: 'Questions sur le salaire net',
   faq: (x: X) => [
-    { q: 'Comment le salaire net est-il calculé ?', a: `<p>C’est le salaire brut moins l’impôt fédéral et provincial, les cotisations au RPC ou au RRQ (y compris la deuxième cotisation, sur la paie au-delà de ${x.p.ympe}), les cotisations à l’assurance-emploi et, au Québec, les cotisations au RQAP. L’impôt est réduit par le montant personnel de base, le montant canadien pour emploi (un crédit fédéral pour les salariés, qui vaut au plus environ ${x.p.ceaCredit} pour ${x.year}) et les crédits pour vos cotisations au RPC et à l’assurance-emploi. Au Québec, les crédits pour les cotisations au RRQ, à l’assurance-emploi et au RQAP ne s’appliquent que dans la déclaration fédérale.</p>` },
+    { q: 'Comment le salaire net est-il calculé ?', a: `<p>C’est votre salaire avant impôt, moins l’impôt fédéral et provincial, les cotisations au RPC ou au RRQ (y compris la deuxième cotisation, sur la paie au-delà de ${x.p.ympe}), les cotisations à l’assurance-emploi et, au Québec, les cotisations au RQAP. L’impôt est réduit par le montant personnel de base (un crédit d’impôt que tout le monde peut demander), le montant canadien pour emploi (un crédit fédéral pour les salariés, qui vaut au plus environ ${x.p.ceaCredit} pour ${x.year}) et les crédits pour vos cotisations au RPC et à l’assurance-emploi. Au Québec, les crédits pour les cotisations au RRQ, à l’assurance-emploi et au RQAP ne s’appliquent que dans la déclaration fédérale.</p>` },
     { q: `Quel est le salaire net pour ${x.ex.salary} par année ${PROVINCE_IN[x.ex.code]} ?`, a: `<p>Environ <strong>${x.ex.net}</strong> par année en ${x.year}, soit ${x.ex.biweekly} aux deux semaines. L’impôt est d’environ ${x.ex.tax}, et ${x.ex.code === 'QC' ? 'le RRQ, la deuxième cotisation au RRQ, l’assurance-emploi et le RQAP' : 'le RPC, la deuxième cotisation au RPC et l’assurance-emploi'} totalisent ${x.ex.payroll}.</p>` },
     { q: `Quels sont les maximums du RRQ, du RQAP et de l’assurance-emploi pour ${x.year} ?`, a: `<p>Au Québec : RRQ, ${x.p.qppRate} des gains entre ${x.p.exemption} et ${x.p.ympe}, pour un maximum de ${x.p.qppMax}, plus la deuxième cotisation de ${x.p.cpp2Rate} entre ${x.p.ympe} et ${x.p.yampe} (jusqu’à ${x.p.cpp2Max}) ; RQAP, ${x.p.qpipRate} jusqu’à ${x.p.qpipInsurable} de revenus assurables, pour un maximum de ${x.p.qpipMax} ; assurance-emploi, ${x.p.eiQcRate} jusqu’à ${x.p.eiInsurable}, pour un maximum de ${x.p.eiQcMax}. Ailleurs au Canada : RPC, ${x.p.cppRate} des gains entre ${x.p.exemption} et ${x.p.ympe}, pour un maximum de ${x.p.cppMax}, plus la même deuxième cotisation ; assurance-emploi, ${x.p.eiRate} jusqu’à ${x.p.eiInsurable} de gains assurables, pour un maximum de ${x.p.eiMax}.</p>` },
-    { q: 'Pourquoi ma paie est-elle différente de cette estimation ?', a: '<p>Les retenues à la source sont calculées pour chaque période de paie et ne tiennent pas compte des déductions ou des crédits que vous demandez dans votre déclaration de revenus. Les avantages sociaux, les cotisations à un régime de retraite, les cotisations syndicales et les primes les font aussi varier. Le montant annuel affiché ici est plus proche de ce que vous devez vraiment pour l’année.</p>' },
+    { q: 'Pourquoi ma paie est-elle différente de cette estimation ?', a: '<p>Votre employeur calcule l’impôt à retenir une période de paie à la fois, sans tenir compte des déductions ou des crédits que vous demandez dans votre déclaration de revenus. Les avantages sociaux, les cotisations à un régime de retraite, les cotisations syndicales et les primes font aussi varier votre paie. Le montant annuel affiché ici est plus proche de ce que vous devez pour toute l’année.</p>' },
     { q: 'Une cotisation REER augmente-t-elle mon salaire net ?', a: '<p>Pas sur votre paie, sauf si votre employeur offre un REER collectif par retenue sur le salaire. Si vous avez les droits nécessaires, elle réduit votre impôt de l’année, ce qui se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé.</p>' },
     ...x.at.map((a) => ({ q: `Combien reste-t-il d’un salaire de ${a.salary} par année après impôt${NBSP}?`, a: `<p>En ${x.year}, sur un salaire de ${a.salary}, il reste après impôt et cotisations environ ${parProvince(a)}, pour un salarié qui n’a pas d’autre revenu. Utilisez le calculateur ci-dessus pour une autre province ou un autre salaire.</p>` })),
   ],
@@ -103,9 +114,10 @@ export const fr: Copy = {
     { href: '/blog/how-to-reduce-taxes-canada/', label: 'Comment réduire votre impôt' },
     { href: '/investment-calculator/', label: 'Ce que des épargnes régulières pourraient devenir' },
   ],
+  // La bande de fin, à côté du bouton de parrainage : un fait et sa condition, pas une consigne.
   cta: {
-    title: 'Payez moins d’impôt sur ce que vous gagnez',
-    body: 'La partie de votre paie que vous versez dans un REER ou un CELIAPP peut être déduite de votre revenu imposable, si vous avez les droits nécessaires : vous payez alors moins d’impôt sur cette somme. La première étape : ouvrir le compte.',
+    title: 'Un REER ou un CELIAPP peut réduire l’impôt sur ce que vous gagnez',
+    body: 'La partie de votre paie que vous versez dans un REER ou un CELIAPP peut être soustraite du revenu sur lequel vous payez de l’impôt, si vous avez les droits nécessaires. Vous payez alors moins d’impôt sur cette somme.',
   },
 };
 
@@ -122,6 +134,7 @@ export const frScript: ScriptCopy = {
   lowIncome: (code) => `Si votre revenu est faible, la réduction d’impôt pour les personnes à faible revenu ${PROVINCE_OF[code]} peut diminuer encore votre impôt provincial, parfois jusqu’à zéro. Cette estimation n’en tient pas compte.`,
   over: (used) => `C’est plus que le salaire indiqué plus haut : nous avons donc utilisé ${used}. `,
   beyond: (put, max) => `On suppose que vous avez ${put} de droits de cotisation REER. Une seule année en ajoute au plus ${max} : un tel montant n’est possible qu’avec des droits inutilisés des années précédentes.`,
-  assumes: (put) => `On suppose que vous avez ${put} de droits de cotisation REER. Votre maximum déductible figure sur votre avis de cotisation.`,
+  // La cotisation tient dans les droits d’une année : ce que sont ces droits, et où le maximum est écrit.
+  assumes: (put) => `On suppose que vous avez ${put} de droits de cotisation REER (le maximum que vous avez le droit de verser). Votre maximum déductible figure sur votre avis de cotisation, le résumé que l’ARC envoie après votre déclaration.`,
   recap: (put) => `REER ${put}`,
 };
