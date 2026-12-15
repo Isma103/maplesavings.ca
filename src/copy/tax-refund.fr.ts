@@ -4,7 +4,7 @@
 // relevé 1 (case E : impôt du Québec retenu), feuillet T5 (case 24), formulaire T2202.
 //  : espace insécable avant « : ; ? ! % $ ».
 import type { Copy, ScriptCopy, RefundArgs } from './tax-refund.en';
-import { fr as ACCOUNTS } from './accounts.fr';
+import { RRSP, FHSA } from './accounts.fr';
 import { PROVINCE_IN, PROVINCE_OF } from './calc-province.fr';
 type X = RefundArgs;
 
@@ -82,8 +82,8 @@ export const fr: Copy = {
     more: 'Voir ce qu’une cotisation vous ferait économiser',
     // Une fonction, comme en anglais (./tax-refund.en.ts, next.body).
     body: () => [
-      ACCOUNTS.rrsp,
-      `${ACCOUNTS.fhsa} Ce compte est réservé aux acheteurs d’une première habitation.`,
+      RRSP,
+      `${FHSA} Ce compte est réservé aux acheteurs d’une première habitation.`,
       'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous pouvez verser et déduire), une cotisation versée au plus tard à la date limite qui s’applique à cette année réduit l’impôt que vous devez. Vous obtenez alors un remboursement plus élevé ou un solde à payer moins élevé.',
     ],
   },

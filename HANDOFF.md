@@ -2,7 +2,7 @@
 
 **Preview only. Nothing here is on `main`, and nothing is in production.** Do not merge or deploy without the owner's word.
 
-Last updated: 2026-12-14, about 9:50 PM ET, at the push of `deed97c` and the handoff commit after it (update this line with every push).
+Last updated: 2026-12-14, about 10:35 PM ET, at the push of the second review round (update this line with every push).
 
 ## The owner's rules for this job (message of December 14, evening)
 
@@ -49,6 +49,7 @@ The session that wrote the above died. A second session found its work on disk a
 | `1a35f81` | **First mentions.** The owner's check "every page defines each account it mentions at its first mention", read over the built pages: 170 of 220 page-and-account pairs named an account in running text before saying what it is, from eight shared places. Each now says it, in both languages: the shared calculator's RRSP and FHSA fields carry the account's sentence under the label; "What is Wealthsimple?" gives the three full names; the band at the foot of pages says what each account is for; the home page's dated sentence glosses the two accounts it names; fine print points to "the three main ones, described below"; the take-home marginal-rate label names only the RRSP. | Unit pins in `tests/reviews-2026-12-15.test.ts`. Screenshots read at 390, 768, 1024, 1280 and 1440. |
 | `58643ab` | **A width that does not depend on the font.** The intro under a headline was limited in `ch`, which is 5.6% narrower in the fallback font than in Inter; the longer RRSP calculator intro took one more line until the web font arrived, then the calculator jumped up (layout shift 0.0103 with a late font, limit 0.01; the browser test caught it under load). Those widths are now in `em`, at the size one `ch` has in Inter. | With Inter loaded the boxes measure exactly what they did; with the fallback they now match. The layout-shift test passes under the same load. |
 | merge `4f230a9` | **Batch E**: the RRSP, FHSA and filing deadline guides, the limits guide, the RRSP refund guide, both languages. Each opens by saying what its account is, explains its tax words where they appear, and states rules as facts. The filing guide's short answer is untouched (pinned word for word). | Diff read sentence by sentence. Titles, descriptions, `h1`s, FAQ questions and every figure compared before and after by the writer: identical. |
+| the commit after `2ee7f16` (see `git log`) | **The second tax review and the second French review**, of everything after `6511b4c`, applied in both languages. Tax (PASS WITH NOTES, no must-fix): the limits guide's sidebar says "Your room tells you how much you can put in" (it said "Limits tell you the most", which the new intro turns into the yearly figure); the RRSP refund guide says a deposit of the first 60 days goes on Schedule 7 of the year before (checked on the CRA's page and on the form itself tonight); four smaller precisions (the basic personal amount is for "every resident of Canada", a marginal rate is a "tax rate", "a person with no spouse or partner" for "single filer", the federal amount "shrinks above … down to"). French (ready once two sentences were fixed): the FHSA guide read as the opposite of the English (« comme c’est le cas dans un CELI » after a negation), and the RRSP refund guide named a « déclaration ontarienne » that does not exist; ten calques or unclear sentences and twenty polish items. **Page dates**: every page shows December 15, 2026. **Scripts**: three calculators' copy files read the account sentences by name, so the French pages' shared chunk went from 1,733 to 1,262 bytes. | `tests/reviews-2026-12-15.test.ts` pins both rounds. Unit tests: 737 of 737. Build: 77 pages, `check:dist` 0 errors and 0 warnings, `check:mentions` 0 of 220. Compared with the live site on this build: frozen search fields 76 of 76 identical; 122 referral links on 64 pages, nothing between the sentence and the button; no figure added (only the page dates); 1,296 calculator figures in 144 cases, 0 differences. Sources read are in `docs/TAX-SOURCES.md` ("Verified 2026-12-14"). |
 | `deed97c` | **The first-mention check, kept in the repo**: `npm run check:mentions` (`scripts/check-first-mention.mjs`), with `tests/first-mention.test.ts` proving the rule. The limits guide's opening line no longer names the accounts before the list that explains them. | 0 of 220 pairs fail. 12 pairs sit under three listed exceptions (below). Unit tests: 731 of 731. |
 
 ## The first-mention check and its three exceptions
@@ -65,36 +66,41 @@ The script is not part of `npm run verify` yet, so the deploy gate is unchanged.
 
 ## In progress (night of December 14)
 
-- **Second review round** (tax and French, read-only) of everything after `6511b4c`: batch E, batch F, the first-mention wording (the pair sentence, the band, the home page's dated sentence), and the FHSA condition "You plan to live in it within a year of buying or building it".
-- **Browser suite**: the run on `4be896b` gave 783 passed, 26 skipped, 3 failed (one wording pin in two projects, since updated, and the layout shift fixed in `58643ab`). To re-run alone on the final build.
+- **Rewriting is finished.** Both review rounds are applied. What follows is checking and writing down.
+- **Browser suite**: the run on `2ee7f16` gave 784 passed, 26 skipped, 2 failed: one wording pin in two projects (the closing band's TFSA sentence), since updated. To re-run alone on the final build.
 
 ## Left to do
 
-1. Apply the second review round's findings, in both languages.
-2. Page dates: every page whose text changed gets the day it ships in `src/lib/updated.ts`, and guides in their JSON `updated` field. The build refuses a date later than today in UTC.
-3. Browser tests: re-run the suite alone on the final build (`E2E_PORT=4335 npx playwright test --workers=2`).
-4. QA review with screenshots at 390, 768 and 1440 in both languages (the province pages and the four calculators of batch B changed their layout a little: folds, a line under the figure, a list in the next-step card; the guides of batch E open with one more paragraph).
-5. Docs at the end: `docs/PROGRESS.md`, `CHANGELOG.md`, `docs/DECISIONS.md`, `docs/METRICS.md` (the late-font layout-shift measurements of December 14).
+1. Browser tests: re-run the suite alone on the final build (`E2E_PORT=4335 npx playwright test --workers=3`; about 17 minutes).
+2. QA review with screenshots at 390, 768 and 1440 in both languages (the province pages and the four calculators of batch B changed their layout a little: folds, a line under the figure, a list in the next-step card; the guides of batch E open with one more paragraph).
+3. On the Vercel preview: every page loads, old addresses redirect, a missing page returns 404.
+4. Docs at the end: `docs/PROGRESS.md`, `CHANGELOG.md`, `docs/DECISIONS.md`, `docs/METRICS.md`.
+
+## From the second reviews, not done (the owner's or a later session's call)
+
+- **The T1-OVP due date in 2028.** `src/pages/blog/rrsp-deadline.astro` writes it as March 31 of the next year. The CRA's rule is 90 days after the end of the year: March 31, 2027, which the page shows today, but March 30, 2028. It only matters when the page moves to the 2027 tax year (March 2027). Not touched: rule 2 (no change to a deadline). It is in PROGRESS for the March rollover.
+- **Form T1213 covers federal tax only.** The RRSP refund guide explains it in both languages, as the live site does. A Quebec employee also needs Revenu Québec's own request for the Quebec tax taken off pay (the French reviewer names form TP-1016; not checked, Revenu Québec refuses automated reads). A sentence to add after the owner or a tax review has read Revenu Québec's page.
+- **Older French wording the reviewer would leave for now:** « première propriété » on seven older lines (the account's official name says it; the newer lines say « première habitation »), four different glosses of « revenu gagné » across the site, « Le CELI sert à tout projet » in the band (a little stiff, acceptable).
 
 ## Seen on the way, not changed
 
-- **Layout shift when the web fonts arrive late** is on the live site too, and is older than this branch. With the fonts delayed 350 ms, 26 of the 76 live pages shift more than 0.005 at 1440 wide (worst 0.15, the filing deadline guide) and 16 at 390 wide; this branch before `58643ab` measured 23 and 12. The cause on guides is the headline font: its fallback is wider or narrower, and headline and column widths are in `ch`. Only the intro paragraphs were fixed here. The rest is a next action with its own measurements.
+- **Layout shift when the web fonts arrive late** is on the live site too, and is older than this branch. Measured without timing (each page laid out once with the web fonts and once with them blocked, then compared): on the live site the first screen moves 4px or more on 13 of 76 pages at 1440 wide and 10 at 390; on this branch, 11 and 10. The pages differ: here /manitoba/, /quebec/, /yukon/, /fr/ile-du-prince-edouard/ and /blog/ move at 1440 and seven calculator pages that move on the live site do not. The cause is a line of the intro that is nearly full in one font and wraps in the other, and on guides the headline font. `58643ab` removed the part that came from the width of the box; what is left depends on each sentence. The fonts are preloaded, so a visitor sees it only on a slow first load. (An earlier measurement in this file delayed the fonts by 350 ms and counted shifts; the browser reuses a font between pages, so its before-and-after counts were not like for like. These replace it.) A next action, with these measurements in METRICS.
 - **The wrong-year rule does not read one French sentence**: `scripts/dated-rules.mjs` looks for « maintenant … comptent pour », and the home page says « comptent maintenant pour ». The English twin is read, and both take the year from the same value, so nothing is wrong on the page; the rule just does not cover that French wording.
 
 ## Checks still to run on the preview (the owner's list)
 
 Those marked "passed on `6511b4c`" were run against a local build of that commit and the live site; all of them are to be run again on the final build.
 
-- [ ] $60,000 income with a $5,000 contribution gives $1,516 in Quebec and $1,217 in Ontario, on the RRSP and FHSA calculators in both languages and on the home page plan. *Passed on `6511b4c`.*
-- [ ] The nine test incomes from $20,000 to $400,000 give the same results as the live site, in both provinces. *Passed on `6511b4c`: 1,296 figures in 144 cases, 0 differences. The owner's list did not name the nine incomes; the session chose 20,000, 40,000, 60,000, 80,000, 100,000, 150,000, 200,000, 300,000 and 400,000.*
-- [ ] Deadlines read December 31, 2026 (FHSA) and Monday, March 1, 2027 (RRSP) everywhere. *On `6511b4c`, no figure, date or form number was added to or removed from any page compared with the live site, apart from the page dates and the audit's change on the province pages.*
+- [x] $60,000 income with a $5,000 contribution gives $1,516 in Quebec and $1,217 in Ontario, on the RRSP and FHSA calculators in both languages and on the home page plan. *Passed on the build of the second review round: 16 places.*
+- [x] The nine test incomes from $20,000 to $400,000 give the same results as the live site, in both provinces. *Passed on the build of the second review round: 1,296 figures in 144 cases, 0 differences. The owner's list did not name the nine incomes; the session chose 20,000, 40,000, 60,000, 80,000, 100,000, 150,000, 200,000, 300,000 and 400,000.*
+- [x] Deadlines read December 31, 2026 (FHSA) and Monday, March 1, 2027 (RRSP) everywhere. *On the build of the second review round, no figure, date or form number was added to any page compared with the live site apart from the page dates (December 15, 2026); what was removed is the old page dates and the audit's change on the province pages.*
 - [ ] All 76 pages load, with no broken links or anchors; old addresses redirect; a missing page returns 404.
-- [ ] Every calculator works with a keyboard and on a phone, including empty, zero and very large inputs.
-- [ ] No English on French pages and no French on English pages.
-- [ ] The referral disclosure sits right before every referral button, word for word, on all 64 pages that have one; the link is unchanged. *Passed on `6511b4c`: 122 referral links on 64 pages, as on the live site, nothing between the sentence and the button.*
-- [ ] Every page defines each account it mentions at its first mention. *Passed on `deed97c`: `npm run check:mentions`, 0 of 220 pairs, with the three exceptions above.*
-- [ ] Script sizes have not grown (see "Traps" below). *Passed on `6511b4c`.*
-- [ ] Titles, descriptions, `h1`s, canonicals and FAQ questions are identical to the live site on all 76 pages. *Passed on `6511b4c`.*
+- [x] Every calculator works with a keyboard and on a phone, including empty, zero and very large inputs. *Passed on the build of the second tax review: 18 calculator pages in both languages, at 390 wide with touch and 1440 wide with a keyboard, every field empty, zero, 999,999,999,999, negative and letters: 2,082 checks, no script error, no "NaN" or "undefined" on a page, no sideways scroll. Tab reaches every control of the home pages and of four calculators.*
+- [x] No English on French pages and no French on English pages. *Passed on the build of the second review round, by a scan written apart from the gate: every sentence of the 76 pages (text, labels read aloud, descriptions, FAQ markup) read for the other language's everyday words, none found. The one page with both languages is the 404 page, which is bilingual on purpose.*
+- [x] The referral disclosure sits right before every referral button, word for word, on all 64 pages that have one; the link is unchanged. *Passed on the build of the second review round: 122 referral links on 64 pages, as on the live site, nothing between the sentence and the button.*
+- [x] Every page defines each account it mentions at its first mention. *Passed on the build of the second review round: `npm run check:mentions`, 0 of 220 pairs, with the three exceptions above.*
+- [ ] Script sizes have not grown (see "Traps" below). *Not met as written, by under 1%: measured page by page against the live site (the script a page loads before anything is typed), 34 pages are unchanged and 42 grew, by 722 bytes at most (80,601 to 81,323 on a province page, +0.9%; 706 on the home pages). The growth is the three account sentences, which the plan and the calculator now show and so carry in their scripts (a new 603-byte file), and nothing else: no copy file was pulled into a script. French visitors also load a 1,262-byte file with the French sentences.*
+- [x] Titles, descriptions, `h1`s, canonicals and FAQ questions are identical to the live site on all 76 pages. *Passed on the build of the second review round.*
 - [ ] The owner clicks the nine source links that refuse automated reads (five on revenuquebec.ca, four on laws-lois.justice.gc.ca).
 
 ## Rules of the pass (for whoever continues)

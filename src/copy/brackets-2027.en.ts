@@ -42,7 +42,7 @@ export const en = {
   },
   short: {
     label: 'Short answer:',
-    text: (x: X) => `For ${x.year}, federal income tax is ${bands(x.fedBands)}. The thresholds (the incomes where each rate starts) rose ${x.fedIndex} from ${x.prev}${x.fedRatesSame ? ' and the rates did not change' : ''}. The federal basic personal amount (a tax credit everyone can claim) is ${x.bpa}. The CRA has also published ${x.year} figures for ${x.count} provinces and territories. Quebec has not published its ${x.year} brackets yet (checked ${x.checked}).`,
+    text: (x: X) => `For ${x.year}, federal income tax is ${bands(x.fedBands)}. The thresholds (the incomes where each rate starts) rose ${x.fedIndex} from ${x.prev}${x.fedRatesSame ? ' and the rates did not change' : ''}. The federal basic personal amount (a tax credit every resident of Canada can claim) is ${x.bpa}. The CRA has also published ${x.year} figures for ${x.count} provinces and territories. Quebec has not published its ${x.year} brackets yet (checked ${x.checked}).`,
   },
   table: {
     income: 'Taxable income',
@@ -115,7 +115,7 @@ export const en = {
   toPrev: (x: X) => `Looking for the brackets of your ${x.prev} return? See the <a href="${x.links.guide2026}">${x.prev} tax brackets</a>.`,
   faq: (x: X) => [
     { q: `What are the federal tax brackets for ${x.year}?`, a: `<p>Federal income tax is ${bands(x.fedBands)}. The thresholds are ${x.fedIndex} higher than in ${x.prev}${x.fedRatesSame ? ', and the rates are the same' : ''}.</p>` },
-    { q: `What is the basic personal amount for ${x.year}?`, a: `<p>${x.bpa} federally, up from ${x.bpaBefore} in ${x.prev}. It is a tax credit everyone can claim. It shrinks above ${x.bpaFrom} of net income, down to ${x.bpaMin} from ${x.bpaTo}. Each province and territory has its own: ${x.bpaOf.ON} in Ontario, ${x.bpaOf.AB} in Alberta and ${x.bpaOf.BC} in British Columbia, for example.</p>` },
+    { q: `What is the basic personal amount for ${x.year}?`, a: `<p>${x.bpa} federally, up from ${x.bpaBefore} in ${x.prev}. It is a tax credit every resident of Canada can claim. It shrinks above ${x.bpaFrom} of net income, down to ${x.bpaMin} from ${x.bpaTo}. Each province and territory has its own: ${x.bpaOf.ON} in Ontario, ${x.bpaOf.AB} in Alberta and ${x.bpaOf.BC} in British Columbia, for example.</p>` },
     { q: `What are Ontario’s tax brackets for ${x.year}?`, a: `<p>Ontario’s rates are ${bands(x.bandsOf.ON)}, with a basic personal amount of ${x.bpaOf.ON}. Ontario also adds a surtax of ${x.onSurtax[0].rate} of its basic tax above ${x.onSurtax[0].from} and ${x.onSurtax[1].rate} more above ${x.onSurtax[1].from}.</p>` },
     { q: `What are Quebec’s tax brackets for ${x.year}?`, a: `<p>They are not published yet: on ${x.checked}, Revenu Québec showed ${x.prev} and earlier only. A Quebec resident’s federal tax uses the federal brackets, less the ${x.abatement} Quebec abatement. The combined federal and Quebec rate for ${x.year} can only be worked out once they are published.</p>` },
     { q: `How do the ${x.year} brackets compare with ${x.prev}?`, a: `<p>${x.allRatesSame ? 'The rates are the same. ' : ''}The federal thresholds rose ${x.fedIndex}, and each province’s moved by its own indexation; ${list(x.unmoved.map((u) => u.name))} did not move. The tables above show the change in every threshold.</p>` },

@@ -3,7 +3,7 @@
 // kept apart so the browser loads only the script's words. No figure is typed here: dates, limits and
 // the example's amounts come from the page and its script, formatted in the page's language.
 import type { Province } from '../lib/tax/engine';
-import { en as ACCOUNTS } from './accounts.en';
+import { RRSP, FHSA } from './accounts.en';
 import { aOrAn, inProvince } from './example-words.en';
 
 /** The estimator's example (TS-01): the salary (as a number for "a" or "an", and written out), the tax taken off it,
@@ -113,10 +113,10 @@ export const en = {
     button: 'Open a Wealthsimple account',
     more: 'See what a deposit would save you',
     // A function on purpose: the page's script imports `enScript` from this file, and a value read from another
-    // module at the top level (ACCOUNTS.rrsp as a plain property) would keep the whole page copy in the script.
+    // module at the top level (RRSP as a plain property) would keep the whole page copy in the script.
     body: () => [
-      ACCOUNTS.rrsp,
-      `${ACCOUNTS.fhsa} It is only for first-time home buyers.`,
+      RRSP,
+      `${FHSA} It is only for first-time home buyers.`,
       'If you owe tax and have room (the most you can put in and deduct), a deposit made by that year’s deadline lowers the tax you owe. That means a bigger refund or a smaller balance owing.',
     ],
   },

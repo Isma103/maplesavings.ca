@@ -247,7 +247,7 @@ describe('wiring: routes, dates, links in, sources', () => {
   it('the pair is a guide route, dated, and in the guides index and the footer in both languages', () => {
     expect(GUIDE_SLUGS['tax-filing-deadline']).toBe('date-limite-impot');
     expect(ROUTES['/blog/tax-filing-deadline/']).toBe('/fr/guides/date-limite-impot/');
-    expect(UPDATED['/blog/tax-filing-deadline/']).toBe('2026-12-14');
+    expect(UPDATED['/blog/tax-filing-deadline/']).toBe('2026-12-15');
     const args = { year: 2026, rrspDue: 'March 1', fhsaDue: 'December 31' };
     expect(guidesEn.index.guides(args).map((g) => g.href)).toContain('/blog/tax-filing-deadline/');
     expect(guidesFr.index.guides(args).map((g) => g.href)).toContain('/blog/tax-filing-deadline/');

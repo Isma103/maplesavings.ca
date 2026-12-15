@@ -47,7 +47,7 @@ export const en = {
     h: (year: number) => `${year} federal tax brackets`,
     income: 'Taxable income',
     rate: 'Federal rate',
-    bpa: (x: { year: number; max: number; min: number; from: number; to: number; low: number }, n: Num) => `The federal basic personal amount for ${x.year} is <strong>${n.money(x.max)}</strong>. It gives a credit (an amount taken off your tax) worth ${n.rate(x.low)} of that amount, so in effect the first ${n.money(x.max)} of income is not taxed federally. It shrinks to ${n.money(x.min)} for net income between ${n.money(x.from)} and ${n.money(x.to)}.`,
+    bpa: (x: { year: number; max: number; min: number; from: number; to: number; low: number }, n: Num) => `The federal basic personal amount for ${x.year} is <strong>${n.money(x.max)}</strong>. It gives a credit (an amount taken off your tax) worth ${n.rate(x.low)} of that amount, so in effect the first ${n.money(x.max)} of income is not taxed federally. It shrinks above ${n.money(x.from)} of net income, down to ${n.money(x.min)} from ${n.money(x.to)}.`,
   },
   example: {
     h: (income: string) => `How the brackets work: ${income} of taxable income`,

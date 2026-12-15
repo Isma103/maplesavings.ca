@@ -2,7 +2,7 @@
 // déjà écrits à la française (« 60 000 $ », « 5,95 % ») : aucun chiffre n’est tapé ici.
 //  : espace insécable avant « : ; ? ! % $ ».
 import type { Copy, ScriptCopy, ThpArgs } from './take-home-pay.en';
-import { fr as ACCOUNTS } from './accounts.fr';
+import { RRSP, FHSA, RRSP_GLOSS } from './accounts.fr';
 import { PROVINCE_IN, PROVINCE_OF } from './calc-province.fr';
 type X = ThpArgs;
 const NBSP = ' ';
@@ -28,7 +28,7 @@ export const fr: Copy = {
     province: 'Province ou territoire',
     more: 'Plus d’options',
     // Sur le volet fermé : la première mention d’un REER dans la page, avec la glose courte du site (./accounts.fr.ts).
-    moreEmpty: () => `L’argent versé dans ${ACCOUNTS.gloss.rrsp}`,
+    moreEmpty: () => `L’argent versé dans ${RRSP_GLOSS}`,
     rrsp: 'Ce que vous versez dans un REER cette année',
     rrspHint: 'réduit l’impôt',
   },
@@ -65,8 +65,8 @@ export const fr: Copy = {
     more: 'Voir ce qu’une cotisation vous ferait économiser',
     // Une fonction, comme en anglais (./take-home-pay.en.ts, next.body).
     body: () => [
-      ACCOUNTS.rrsp,
-      `${ACCOUNTS.fhsa} Ce compte est réservé aux acheteurs d’une première habitation.`,
+      RRSP,
+      `${FHSA} Ce compte est réservé aux acheteurs d’une première habitation.`,
       'Si vous avez de l’impôt à payer et les droits nécessaires (le maximum que vous pouvez verser et déduire), une cotisation réduit votre impôt de l’année. L’économie se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé, pas sur votre paie.',
     ],
   },
@@ -100,7 +100,7 @@ export const fr: Copy = {
   },
   faqTitle: 'Questions sur le salaire net',
   faq: (x: X) => [
-    { q: 'Comment le salaire net est-il calculé ?', a: `<p>C’est votre salaire avant impôt, moins l’impôt fédéral et provincial, les cotisations au RPC ou au RRQ (y compris la deuxième cotisation, appelée RPC2 ou RRQ2, sur la paie au-delà de ${x.p.ympe}), les cotisations à l’assurance-emploi et, au Québec, les cotisations au RQAP. L’impôt est réduit par le montant personnel de base (un crédit d’impôt que tout le monde peut demander), le montant canadien pour emploi (un crédit fédéral pour les salariés, qui vaut au plus environ ${x.p.ceaCredit} pour ${x.year}) et les crédits pour vos cotisations au RPC et à l’assurance-emploi. Au Québec, les crédits pour les cotisations au RRQ, à l’assurance-emploi et au RQAP ne s’appliquent que dans la déclaration fédérale.</p>` },
+    { q: 'Comment le salaire net est-il calculé ?', a: `<p>C’est votre salaire avant impôt, moins l’impôt fédéral et provincial, les cotisations au RPC ou au RRQ (y compris la deuxième cotisation, appelée RPC2 ou RRQ2, sur la paie au-delà de ${x.p.ympe}), les cotisations à l’assurance-emploi et, au Québec, les cotisations au RQAP. L’impôt est réduit par le montant personnel de base (un crédit d’impôt que tout résident du Canada peut demander), le montant canadien pour emploi (un crédit fédéral pour les salariés, qui vaut au plus environ ${x.p.ceaCredit} pour ${x.year}) et les crédits pour vos cotisations au RPC et à l’assurance-emploi. Au Québec, les crédits pour les cotisations au RRQ, à l’assurance-emploi et au RQAP ne s’appliquent que dans la déclaration fédérale.</p>` },
     { q: `Quel est le salaire net pour ${x.ex.salary} par année ${PROVINCE_IN[x.ex.code]} ?`, a: `<p>Environ <strong>${x.ex.net}</strong> par année en ${x.year}, soit ${x.ex.biweekly} aux deux semaines. L’impôt est d’environ ${x.ex.tax}, et ${x.ex.code === 'QC' ? 'le RRQ, la deuxième cotisation au RRQ, l’assurance-emploi et le RQAP' : 'le RPC, la deuxième cotisation au RPC et l’assurance-emploi'} totalisent ${x.ex.payroll}.</p>` },
     { q: `Quels sont les maximums du RRQ, du RQAP et de l’assurance-emploi pour ${x.year} ?`, a: `<p>Au Québec : RRQ, ${x.p.qppRate} des gains entre ${x.p.exemption} et ${x.p.ympe}, pour un maximum de ${x.p.qppMax}, plus la deuxième cotisation de ${x.p.cpp2Rate} entre ${x.p.ympe} et ${x.p.yampe} (jusqu’à ${x.p.cpp2Max}) ; RQAP, ${x.p.qpipRate} jusqu’à ${x.p.qpipInsurable} de revenus assurables, pour un maximum de ${x.p.qpipMax} ; assurance-emploi, ${x.p.eiQcRate} jusqu’à ${x.p.eiInsurable}, pour un maximum de ${x.p.eiQcMax}. Ailleurs au Canada : RPC, ${x.p.cppRate} des gains entre ${x.p.exemption} et ${x.p.ympe}, pour un maximum de ${x.p.cppMax}, plus la même deuxième cotisation ; assurance-emploi, ${x.p.eiRate} jusqu’à ${x.p.eiInsurable} de gains assurables, pour un maximum de ${x.p.eiMax}.</p>` },
     { q: 'Pourquoi ma paie est-elle différente de cette estimation ?', a: '<p>Votre employeur calcule l’impôt à retenir une période de paie à la fois, sans tenir compte des déductions ou des crédits que vous demandez dans votre déclaration de revenus. Les avantages sociaux, les cotisations à un régime de retraite, les cotisations syndicales et les primes font aussi varier votre paie. Le montant annuel affiché ici est plus proche de ce que vous devez pour toute l’année.</p>' },

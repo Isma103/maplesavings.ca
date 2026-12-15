@@ -81,7 +81,7 @@ const notes: Record<Province, NoteFn> = {
     intro: `Les seuils des paliers du Manitoba (${n.money(b[1][0])} et ${n.money(b[2][0])}) et son montant personnel de base (${n.money(bpa)}) sont les mêmes pour ${year} que pour ${mb.since}${NBSP}: le Manitoba ne les augmente plus selon l’inflation.`,
     notes: [
       `Depuis 2025, le montant personnel de base du Manitoba (${n.money(bpa)}) diminue à mesure que le revenu net passe de ${n.money(mb.phaseOut[0])} à ${n.money(mb.phaseOut[1])}. Le taux marginal est donc plus élevé dans cette tranche.`,
-      `La page des taux de ${year} de l’ARC indique ${n.money(mb.craPage[0])} et ${n.money(mb.craPage[1])} comme seuils du Manitoba. La Loi de l’impôt sur le revenu du Manitoba, les formules de calcul des retenues sur la paie de l’ARC pour ${year} (T4127) et le formulaire MB428 de l’ARC pour ${mb.formYear} utilisent ${n.money(b[1][0])} et ${n.money(b[2][0])}, comme nous.`,
+      `La page des taux de ${year} de l’ARC indique ${n.money(mb.craPage[0])} et ${n.money(mb.craPage[1])} comme seuils du Manitoba. La Loi de l’impôt sur le revenu du Manitoba, les formules de l’ARC pour le calcul des retenues sur la paie de ${year} (T4127) et le formulaire MB428 de l’ARC pour ${mb.formYear} utilisent ${n.money(b[1][0])} et ${n.money(b[2][0])}, comme nous.`,
     ],
   }),
   NB: ({ bpa, year, brackets: b }, n) => ({
@@ -217,7 +217,7 @@ export const fr: Copy = {
     source: (x) => {
       const mpb = `Montant personnel de base${NBSP}: ${x.n.money(x.bpa)}. En pratique, vous ne payez généralement pas d’impôt ${palier(x)} sur cette part de votre revenu. `;
       if (x.quebec) return [`${mpb}Source${NBSP}: `, { href: x.src.rq, text: 'Revenu Québec, taux d’imposition' }, `, ${x.year}.`];
-      if (x.code === 'MB') return [`${mpb}Sources${NBSP}: `, { href: x.src.mbAct, text: 'Loi de l’impôt sur le revenu du Manitoba' }, ` et formules de calcul des retenues sur la paie de l’Agence du revenu du Canada (ARC) pour ${x.year} (T4127).`];
+      if (x.code === 'MB') return [`${mpb}Sources${NBSP}: `, { href: x.src.mbAct, text: 'Loi de l’impôt sur le revenu du Manitoba' }, ` et formules de l’Agence du revenu du Canada (ARC) pour le calcul des retenues sur la paie de ${x.year} (T4127).`];
       return [`${mpb}Source${NBSP}: Agence du revenu du Canada (ARC), `, { href: x.src.craYear, text: `taux d’imposition et tranches de revenu de ${x.year}` }, '.'];
     },
     income: 'Revenu imposable',

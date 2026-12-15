@@ -15,7 +15,7 @@ export const fr: Copy = {
     h: (year) => `Paliers d’imposition fédéraux ${year}`,
     income: 'Revenu imposable',
     rate: 'Taux fédéral',
-    bpa: (x, n) => `Le montant personnel de base fédéral pour ${x.year} est de <strong>${n.money(x.max)}</strong>. Il donne droit à un crédit (un montant soustrait de votre impôt) égal à ${n.rate(x.low)} de ce montant${NBSP}: en pratique, les premiers ${n.money(x.max)} de revenu ne sont donc pas imposés au fédéral. Il diminue jusqu’à ${n.money(x.min)} lorsque le revenu net se situe entre ${n.money(x.from)} et ${n.money(x.to)}.`,
+    bpa: (x, n) => `Le montant personnel de base fédéral pour ${x.year} est de <strong>${n.money(x.max)}</strong>. Il donne droit à un crédit (un montant soustrait de votre impôt) égal à ${n.rate(x.low)} du montant personnel de base${NBSP}: en pratique, les premiers ${n.money(x.max)} de revenu ne sont donc pas imposés au fédéral. Il diminue au-delà d’un revenu net de ${n.money(x.from)}, jusqu’à ${n.money(x.min)} à partir de ${n.money(x.to)}.`,
   },
   example: {
     h: (income) => `Comment fonctionnent les paliers${NBSP}: ${income} de revenu imposable`,
@@ -48,12 +48,12 @@ export const fr: Copy = {
       { href: x.src.rq, text: 'taux d’imposition de Revenu Québec' },
       ` pour le Québec. Le Manitoba fait exception${NBSP}: `,
       { href: x.src.mbAct, text: 'sa Loi de l’impôt sur le revenu' },
-      ` maintient ses seuils à ${n.money(x.mb[0])} et à ${n.money(x.mb[1])} depuis ${x.since}, comme les formules de calcul des retenues sur la paie de l’ARC pour ${x.payrollYear} (T4127) et le formulaire MB428 (Manitoba) de l’ARC pour ${x.formYear}.${x.cra ? ` La page des taux de ${x.year} de l’ARC indique ${n.money(x.cra[0])} et ${n.money(x.cra[1])}.` : ''}`,
+      ` maintient ses seuils à ${n.money(x.mb[0])} et à ${n.money(x.mb[1])} depuis ${x.since}, comme les formules de l’ARC pour le calcul des retenues sur la paie de ${x.payrollYear} (T4127) et le formulaire MB428 (Manitoba) de l’ARC pour ${x.formYear}.${x.cra ? ` La page des taux de ${x.year} de l’ARC indique ${n.money(x.cra[0])} et ${n.money(x.cra[1])}.` : ''}`,
     ],
   },
   rrsp: {
     h: 'Comment les cotisations au REER et au CELIAPP utilisent les paliers',
-    p: (x, n) => `${RRSP} L’argent versé dans ${FHSA_GLOSS} se déduit de la même façon. Une déduction est un montant soustrait de votre revenu avant le calcul de l’impôt. Elle se soustrait de vos derniers dollars de revenu, là où votre taux est le plus élevé. En Ontario, une personne qui gagne ${n.money(x.income)} en ${x.year} et qui cotise ${n.money(x.amount)} à un REER économise environ <strong>${n.money(x.saved)}</strong> d’impôt, parce que ces dollars sortent des paliers fédéraux et ontariens les plus élevés qu’elle atteint. <a href="${x.plan}">Faites votre propre calcul</a>.`,
+    p: (x, n) => `${RRSP} L’argent versé dans ${FHSA_GLOSS} se déduit de la même façon. Une déduction est un montant soustrait de votre revenu avant le calcul de l’impôt. Elle est retranchée de vos derniers dollars de revenu, là où votre taux est le plus élevé. En Ontario, une personne qui gagne ${n.money(x.income)} en ${x.year} et qui cotise ${n.money(x.amount)} à un REER économise environ <strong>${n.money(x.saved)}</strong> d’impôt, parce que ces dollars sortent des paliers fédéraux et ontariens les plus élevés qu’elle atteint. <a href="${x.plan}">Faites votre propre calcul</a>.`,
   },
   next: {
     title: `Pas encore de REER ni de CELIAPP${NBSP}?`,

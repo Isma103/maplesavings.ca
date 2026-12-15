@@ -7,31 +7,31 @@
 // Dates were set on 2026-12-02 from the last commit that changed each page's source.
 
 /** Every province and territory page is one template fed by the tax engine. */
-export const PROVINCE_PAGES_UPDATED = '2026-12-14';
+export const PROVINCE_PAGES_UPDATED = '2026-12-15';
 
 export const UPDATED: Record<string, string> = {
-  '/': '2026-12-14',
-  '/fhsa-calculator/': '2026-12-14',
-  '/rrsp-calculator/': '2026-12-14',
-  '/tfsa-calculator/': '2026-12-14',
-  '/take-home-pay/': '2026-12-09',
-  '/tax-refund/': '2026-12-14',
-  '/capital-gains/': '2026-12-09',
-  '/investment-calculator/': '2026-12-09',
-  '/blog/': '2026-12-09',
-  '/blog/fhsa-deadline/': '2026-12-09',
-  '/blog/rrsp-deadline/': '2026-12-09',
-  '/blog/tax-filing-deadline/': '2026-12-14',
-  '/blog/rrsp-tax-refund/': '2026-12-14',
-  '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-14',
-  '/blog/tax-brackets-canada-2025/': '2026-12-09',
-  '/blog/tax-brackets-canada-2026/': '2026-12-09',
-  '/blog/tax-brackets-canada-2027/': '2026-12-09',
-  '/about/': '2026-12-09',
-  '/methodology/': '2026-12-09',
-  '/disclosure/': '2026-12-09',
-  '/privacy/': '2026-12-09',
-  '/terms/': '2026-12-09',
+  '/': '2026-12-15',
+  '/fhsa-calculator/': '2026-12-15',
+  '/rrsp-calculator/': '2026-12-15',
+  '/tfsa-calculator/': '2026-12-15',
+  '/take-home-pay/': '2026-12-15',
+  '/tax-refund/': '2026-12-15',
+  '/capital-gains/': '2026-12-15',
+  '/investment-calculator/': '2026-12-15',
+  '/blog/': '2026-12-15',
+  '/blog/fhsa-deadline/': '2026-12-15',
+  '/blog/rrsp-deadline/': '2026-12-15',
+  '/blog/tax-filing-deadline/': '2026-12-15',
+  '/blog/rrsp-tax-refund/': '2026-12-15',
+  '/blog/rrsp-tfsa-fhsa-limits/': '2026-12-15',
+  '/blog/tax-brackets-canada-2025/': '2026-12-15',
+  '/blog/tax-brackets-canada-2026/': '2026-12-15',
+  '/blog/tax-brackets-canada-2027/': '2026-12-15',
+  '/about/': '2026-12-15',
+  '/methodology/': '2026-12-15',
+  '/disclosure/': '2026-12-15',
+  '/privacy/': '2026-12-15',
+  '/terms/': '2026-12-15',
 };
 
 /** The day the French pages went up. A French page's date is its English page's, but never earlier than this:

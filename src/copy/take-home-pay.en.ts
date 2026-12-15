@@ -3,7 +3,7 @@
 // kept apart so the browser loads only the script's words. No figure is typed here: the page and the
 // script compute every amount and rate from the engine and src/lib/tax/params.ts, then format them.
 import type { Province } from '../lib/tax/engine';
-import { en as ACCOUNTS } from './accounts.en';
+import { RRSP, FHSA, RRSP_GLOSS } from './accounts.en';
 import { aOrAn, inProvince } from './example-words.en';
 
 export interface ThpArgs {
@@ -52,7 +52,7 @@ export const en = {
     more: 'More options',
     /** On the closed fold: the page's first mention of an RRSP, so it carries the site's short gloss (./accounts.en.ts).
      *  A function, so the script that imports `enScript` from this file does not carry the page's words (see `next.body`). */
-    moreEmpty: () => `Money put into ${ACCOUNTS.gloss.rrsp}`,
+    moreEmpty: () => `Money put into ${RRSP_GLOSS}`,
     rrsp: 'Money you put into an RRSP this year',
     rrspHint: 'lowers income tax',
   },
@@ -95,10 +95,10 @@ export const en = {
     button: 'Open a Wealthsimple account',
     more: 'See what a deposit would save you',
     // A function on purpose: the page's script imports `enScript` from this file, and a value read from another
-    // module at the top level (ACCOUNTS.rrsp as a plain property) would keep the whole page copy in the script.
+    // module at the top level (RRSP as a plain property) would keep the whole page copy in the script.
     body: () => [
-      ACCOUNTS.rrsp,
-      `${ACCOUNTS.fhsa} It is only for first-time home buyers.`,
+      RRSP,
+      `${FHSA} It is only for first-time home buyers.`,
       'If you owe tax and have room (the most you can put in and deduct), a deposit lowers your income tax for the year. The saving usually shows up when you file your tax return, as a bigger refund or a smaller balance owing, not on your pay cheque.',
     ],
   },
@@ -139,7 +139,7 @@ export const en = {
   },
   faqTitle: 'Take-home pay questions',
   faq: (x: X) => [
-    { q: 'How is take-home pay calculated?', a: `<p>It is your salary before tax, minus federal and provincial income tax, CPP or QPP contributions (including the second contribution, CPP2 or QPP2, on pay above ${x.p.ympe}), EI premiums and, in Quebec, QPIP premiums. Income tax is lowered by the basic personal amount (a tax credit everyone can claim), the Canada employment amount (a federal credit for employees, worth up to about ${x.p.ceaCredit} for ${x.year}) and credits for your CPP and EI contributions. In Quebec, the credits for QPP, EI and QPIP contributions are on the federal return only.</p>` },
+    { q: 'How is take-home pay calculated?', a: `<p>It is your salary before tax, minus federal and provincial income tax, CPP or QPP contributions (including the second contribution, CPP2 or QPP2, on pay above ${x.p.ympe}), EI premiums and, in Quebec, QPIP premiums. Income tax is lowered by the basic personal amount (a tax credit every resident of Canada can claim), the Canada employment amount (a federal credit for employees, worth up to about ${x.p.ceaCredit} for ${x.year}) and credits for your CPP and EI contributions. In Quebec, the credits for QPP, EI and QPIP contributions are on the federal return only.</p>` },
     { q: `What is the take-home pay on ${x.ex.salary} ${inProvince(x.ex.code, x.ex.province)}?`, a: `<p>About <strong>${x.ex.net}</strong> a year in ${x.year}, or ${x.ex.biweekly} every two weeks. Income tax is about ${x.ex.tax} and ${x.ex.code === 'QC' ? 'QPP, QPP2, EI and QPIP' : 'CPP, CPP2 and EI'} add up to ${x.ex.payroll}.</p>` },
     { q: `What are the ${x.year} CPP and EI maximums?`, a: `<p>CPP: ${x.p.cppRate} of earnings between ${x.p.exemption} and ${x.p.ympe}, a maximum of ${x.p.cppMax}, plus CPP2 of ${x.p.cpp2Rate} between ${x.p.ympe} and ${x.p.yampe} (up to ${x.p.cpp2Max}). EI: ${x.p.eiRate} up to ${x.p.eiInsurable} of insurable earnings, a maximum of ${x.p.eiMax}. In Quebec, QPP is ${x.p.qppRate} (up to ${x.p.qppMax}), EI is ${x.p.eiQcRate} and QPIP is ${x.p.qpipRate} up to ${x.p.qpipInsurable}.</p>` },
     { q: 'Why is my pay cheque different from this estimate?', a: '<p>Your employer works out the tax to take off one pay period at a time, without the deductions or credits you claim when you file your tax return. Benefits, pension contributions, union dues and bonuses also change your pay cheque. The yearly figure here is closer to what you owe for the whole year.</p>' },

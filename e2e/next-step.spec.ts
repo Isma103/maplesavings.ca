@@ -277,7 +277,7 @@ test('the two account guides state the FHSA rule, not a date still to come', asy
 test('closing band, FHSA line, rates date and onward links say what is true', async ({ request }) => {
   const get = async (p: string) => (await request.get(p)).text();
   const on = await get('/ontario/');
-  expect(on).toContain('A TFSA gives no deduction, but what it earns is generally not taxed in Canada');
+  expect(on).toContain('A TFSA is for anything: it gives no deduction, but what it earns is generally not taxed in Canada');
   expect(on).not.toContain('Open an RRSP, FHSA or TFSA online');
   expect(on).toContain('$1,000 put into an FHSA and claimed on your 2026 tax return saves the same tax as the “$1,000 RRSP saves” column shows');
   expect(on).toContain('up to $8,000 a year and $40,000 in total');

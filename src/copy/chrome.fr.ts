@@ -55,7 +55,7 @@ export const fr: Copy = {
   },
   cta: {
     title: 'Où s’ouvrent ces comptes',
-    body: 'Une banque ou une application de placement ouvre ces comptes, souvent en ligne en quelques minutes. Le REER sert à la retraite et le CELIAPP, à l’achat d’une première habitation : ce que vous versez dans l’un ou l’autre peut être déduit de votre revenu imposable. Le CELI sert à tout projet : il ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada, même quand vous le retirez.',
+    body: 'Ces comptes s’ouvrent dans une banque ou dans une application de placement, souvent en ligne, en quelques minutes. Le REER sert à la retraite et le CELIAPP, à l’achat d’une première habitation : ce que vous versez dans l’un ou l’autre peut être déduit de votre revenu imposable. Le CELI sert à tout projet : il ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada, même quand vous le retirez.',
     button: 'Ouvrir un compte Wealthsimple',
     newTab: ' (s’ouvre dans un nouvel onglet)',
     checked: (date) => `Conditions vérifiées le ${date}.`,

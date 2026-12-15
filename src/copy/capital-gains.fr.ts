@@ -2,7 +2,7 @@
 // et les dates arrivent déjà écrits à la française : aucun chiffre n’est tapé ici.
 //  : espace insécable avant « : ; ? ! % $ ¢ ».
 import type { Copy, ScriptCopy, CgArgs } from './capital-gains.en';
-import { fr as ACCOUNTS } from './accounts.fr';
+import { RRSP, FHSA, TFSA, PAIR } from './accounts.fr';
 import { PROVINCE_IN } from './calc-province.fr';
 type X = CgArgs;
 
@@ -25,7 +25,7 @@ export const fr: Copy = {
     moreEmpty: 'Une cotisation REER ou CELIAPP',
     rrsp: 'Ce que vous versez dans un REER ou un CELIAPP cette année',
     rrspHint: 'réduit l’impôt',
-    get rrspAbout() { return ACCOUNTS.pair; },
+    get rrspAbout() { return PAIR; },
     rrspNote: (x: X) => `On suppose que vous avez les droits nécessaires. Un CELIAPP accepte ${x.fhsa.annual} par année (jusqu’à ${x.fhsa.withCarry} avec des droits de participation inutilisés des années précédentes). Votre maximum déductible au titre des REER figure sur votre avis de cotisation, le résumé que l’ARC envoie après votre déclaration.`,
   },
   out: {
@@ -51,10 +51,10 @@ export const fr: Copy = {
     more: 'Voir vos droits de cotisation CELI',
     // Une fonction, comme en anglais (./capital-gains.en.ts, next.body).
     body: () => [
-      ACCOUNTS.tfsa,
-      ACCOUNTS.rrsp,
-      ACCOUNTS.fhsa,
-      'Un gain réalisé dans l’un de ces comptes n’est généralement pas imposé au moment où vous le réalisez, tant que ce que vous y versez respecte vos droits (le plafond de chaque compte). Ce calculateur porte sur les gains réalisés hors de ces comptes.',
+      TFSA,
+      RRSP,
+      FHSA,
+      'Un gain réalisé dans l’un de ces comptes n’est généralement pas imposé au moment où vous le réalisez, tant que vous n’y versez pas plus que vos droits de cotisation (le plafond de chaque compte). Ce calculateur porte sur les gains réalisés hors de ces comptes.',
     ],
   },
   faqTitle: 'Questions sur le gain en capital',

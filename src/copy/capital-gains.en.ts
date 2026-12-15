@@ -3,7 +3,7 @@
 // kept apart so the browser loads only the script's words. No figure is typed here: the page passes the
 // inclusion rate, the limits and the dates, formatted in the page's language.
 import type { Province } from '../lib/tax/engine';
-import { en as ACCOUNTS } from './accounts.en';
+import { RRSP, FHSA, TFSA, PAIR } from './accounts.en';
 import { aOrAn, inProvince } from './example-words.en';
 
 /** The calculator's example (TS-01): the gain and the salary (as numbers for "a" or "an", and written out), the tax
@@ -48,7 +48,7 @@ export const en = {
     rrsp: 'Money you put into an RRSP or FHSA this year',
     rrspHint: 'lowers the tax',
     /** What the two accounts are, under the field that first names them. A getter, so the page's script does not carry the sentence (./accounts.en.ts). */
-    get rrspAbout() { return ACCOUNTS.pair; },
+    get rrspAbout() { return PAIR; },
     rrspNote: (x: X) => `This assumes you have room for it. An FHSA takes ${x.fhsa.annual} a year (up to ${x.fhsa.withCarry} with unused room from earlier years). Your RRSP limit is on your Notice of Assessment, the summary the CRA sends after you file.`,
   },
   out: {
@@ -75,11 +75,11 @@ export const en = {
     button: 'Open a TFSA at Wealthsimple',
     more: 'See how much TFSA room you have',
     // A function on purpose: the page's script imports `enScript` from this file, and a value read from another
-    // module at the top level (ACCOUNTS.tfsa as a plain property) would keep the whole page copy in the script.
+    // module at the top level (TFSA as a plain property) would keep the whole page copy in the script.
     body: () => [
-      ACCOUNTS.tfsa,
-      ACCOUNTS.rrsp,
-      ACCOUNTS.fhsa,
+      TFSA,
+      RRSP,
+      FHSA,
       'A gain made inside one of these accounts is generally not taxed when you make it, as long as what you put in fits your room (each account’s limit). This calculator is for gains made outside them.',
     ],
   },

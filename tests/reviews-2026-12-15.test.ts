@@ -118,6 +118,51 @@ describe('an account is said in words where a page first names it', () => {
   });
 });
 
+// The second tax review (evening of 2026-12-14): PASS WITH NOTES, no figure wrong. Two sentences told a beginner the
+// wrong thing about how much they can put in or where a deposit is reported; four more were true but loose.
+describe('the second tax review: what the simpler words must still say', () => {
+  const src = (name: string) => sources.find((s) => s.rel.endsWith(`/${name}`))!.text;
+
+  it('the limits guide points to your room, not to the yearly limit, for how much you can put in', () => {
+    // the guide's intro defines "limit" as the yearly cap on new room; with unused room a person can put in more
+    expect(src('limits.en.ts')).toContain('Your room tells you how much you can put in.');
+    expect(src('limits.fr.ts')).toContain('Vos droits de cotisation vous disent combien vous pouvez verser.');
+    for (const s of sources) {
+      expect(s.text, s.rel).not.toContain('Limits tell you the most');
+      expect(s.text, s.rel).not.toContain('Les plafonds vous disent le maximum');
+    }
+  });
+
+  it('a deposit of the first 60 days is listed on Schedule 7 of the year before, in the refund guide as in the deadline guide', () => {
+    // CRA, "What to do with unused RRSP, PRPP or SPP contributions" (read 2026-12-14): Schedule 7 of the 2026 return
+    // takes the deposits made from March 3, 2026 to March 1, 2027
+    expect(src('rrsp-tax-refund.en.ts')).toContain('for the year you made it, or for the year before if you made it in the first 60 days of the year. Otherwise, the CRA may refuse the deduction later.');
+    expect(src('rrsp-tax-refund.fr.ts')).toContain('pour l’année où vous l’avez faite, ou pour l’année précédente si vous l’avez faite dans les 60 premiers jours de l’année. Sinon, l’ARC pourrait refuser la déduction plus tard.');
+    expect(src('rrsp-deadline.en.ts')).toContain('has to be listed on your ${x.Y} return, on <strong>Schedule 7</strong>');
+    expect(src('rrsp-deadline.fr.ts')).toContain('doit être inscrite dans votre déclaration de ${x.Y}, à l’<strong>annexe 7</strong>');
+  });
+
+  it('the basic personal amount is a credit for residents of Canada, a marginal rate is a rate, and “single” is said as what it means', () => {
+    for (const s of sources) {
+      expect(s.text, s.rel).not.toContain('a tax credit everyone can claim');
+      expect(s.text, s.rel).not.toContain('un crédit d’impôt que tout le monde peut demander');
+      expect(s.text, s.rel).not.toContain('the tax on your next dollar of income');
+      expect(s.text, s.rel).not.toContain('l’impôt sur votre prochain dollar de revenu');
+    }
+    expect(src('brackets-2027.en.ts')).toContain('(a tax credit every resident of Canada can claim)');
+    expect(src('brackets-2027.fr.ts')).toContain('(un crédit d’impôt que tout résident du Canada peut demander)');
+    expect(src('rrsp-tax-refund.en.ts')).toContain('is the tax rate on your next dollar of income.');
+    expect(src('rrsp-tax-refund.fr.ts')).toContain('est le taux d’imposition de votre prochain dollar de revenu.');
+    expect(src('methodology.en.ts')).toContain('the Low-income Individuals and Families Tax credit (for a person with no spouse or partner).');
+    expect(src('methodology.fr.ts')).toContain('ou CIPFR (pour une personne sans conjoint).');
+  });
+
+  it('the federal basic personal amount shrinks across a range of income, down to its floor', () => {
+    expect(src('brackets.en.ts')).toContain('It shrinks above ${n.money(x.from)} of net income, down to ${n.money(x.min)} from ${n.money(x.to)}.');
+    expect(src('brackets.fr.ts')).toContain('Il diminue au-delà d’un revenu net de ${n.money(x.from)}, jusqu’à ${n.money(x.min)} à partir de ${n.money(x.to)}.');
+  });
+});
+
 describe('the two figures the owner checks by hand', () => {
   it('$60,000 with a $5,000 deduction: $1,217 in Ontario, $1,516 in Quebec', () => {
     const saved = (province: 'ON' | 'QC') => Math.round(deductionSavings({ year: DEADLINES.taxYear, province, employmentIncome: 60000 }, 5000));
@@ -140,6 +185,24 @@ describe('the French the review named', () => {
       expect(s.text, s.rel).not.toContain('plus cher que ce que vous l’avez payé');
       expect(s.text, s.rel).not.toContain('le compte en lequel');
       expect(s.text, s.rel).not.toContain('en franchise d’impôt');
+    }
+  });
+
+  // Second round (evening of 2026-12-14): ready for a Quebec audience once two sentences were fixed.
+  it('FHSA room starts when the first FHSA opens, unlike TFSA room (the sentence read as the opposite of the English)', () => {
+    const fhsa = sources.find((s) => s.rel.endsWith('/fhsa-deadline.fr.ts'))!.text;
+    expect(fhsa).toContain('Vos droits de participation au CELIAPP commencent l’année où vous ouvrez votre premier CELIAPP. Ils ne s’accumulent pas à partir de 18 ans, contrairement aux droits de cotisation à ${TFSA_GLOSS}.');
+    expect(fhsa).not.toContain('comme c’est le cas dans');
+  });
+
+  it('there is no « déclaration ontarienne », and the second round’s calques stay out', () => {
+    const refund = sources.find((s) => s.rel.endsWith('/rrsp-tax-refund.fr.ts'))!.text;
+    expect(refund).toContain('(un montant que les résidents de l’Ontario paient en même temps que leur impôt, et qui augmente par échelons avec le revenu)');
+    expect(refund).toContain('Le REER fait économiser le plus d’impôt quand votre taux d’imposition est plus bas au moment du retrait');
+    for (const s of sources) {
+      for (const calque of ['déclaration ontarienne', 'respecte vos droits', 'descendre d’un palier au suivant', 'application de placement ouvre ces comptes', 'la paie de l’ARC', 'produit sa déclaration seule']) {
+        expect(s.text, `${s.rel}: ${calque}`).not.toContain(calque);
+      }
     }
   });
 });
