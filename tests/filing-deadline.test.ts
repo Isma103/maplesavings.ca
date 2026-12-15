@@ -192,7 +192,7 @@ describe('the guide, in both languages', () => {
     const b = en.t.body;
     expect(b.late(en.x)).toBe('If you owe tax and file after the due date, the CRA adds a late-filing penalty: 5% of the balance owing, plus 1% of it for each complete month the return is late, up to 12 months. If you were charged that penalty in any of the three years before and the CRA had sent you a demand to file, it is 10%, plus 2% a month for up to 20 months.');
     // Dated in the past tense, so it stays true once the CRA publishes the April 2027 rate (wave-2 code review F3)
-    expect(b.interest(en.x)).toBe('Interest is separate. The CRA charges it on any balance unpaid after April 30, 2027, compounded daily from May 1, 2027, at a rate it can change every three months. When we checked on December 9, 2026, the latest rate it had published was 7%, for January 1, 2027 to March 31, 2027.');
+    expect(b.interest(en.x)).toBe('Interest is separate. The CRA charges it on any balance unpaid after April 30, 2027, compounded daily from May 1, 2027 (each day’s interest is added to what you owe), at a rate it can change every three months. When we checked on December 9, 2026, the latest rate it had published was 7%, for January 1, 2027 to March 31, 2027.');
     expect(sp(fr.t.body.interest(fr.x))).toContain('Quand nous avons vérifié, le 9 décembre 2026, le dernier taux publié était de 7 %, du 1er janvier 2027 au 31 mars 2027.');
     expect(b.example(en.x)).toContain('because the rate after March 31, 2027 had not been published when we checked.');
     expect(b.quebec(en.x)).toContain('Revenu Québec’s deadline is also April 30, or June 15 if you or your spouse operated a business');

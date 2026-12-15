@@ -4,6 +4,7 @@
 // HTML, rendered with set:html. The short answer is built for each stretch of the year (`past` says which deadlines
 // are behind the reader), so it never asks for something by a day that has gone by (DECISIONS, "Wording tied to a date").
 import type { DueKind } from '../lib/deadlines';
+import { RRSP_GLOSS, FHSA_GLOSS } from './accounts.en';
 
 export interface FilingDeadlineArgs {
   /** link(lang, englishPath) */
@@ -105,7 +106,7 @@ export const en = {
   },
   body: {
     datesH: (x: X) => `Every date for your ${x.Y} return`,
-    datesIntro: (x: X) => `The deadlines for your ${x.Y} return and the deposits that count on it, and the instalments due in ${x.next}. Revenu Québec’s TP-1 is due on the same days as the federal return.`,
+    datesIntro: (x: X) => `The table lists every deadline tied to your ${x.Y} tax return, which goes to the CRA (Canada Revenue Agency): the return itself, any balance owing (tax you still have to pay), the deposits that count on it, and the instalments due in ${x.next} (tax that some people have to pay ahead of time, during the year). The deposits are those made to ${RRSP_GLOSS} or to ${FHSA_GLOSS}. In Quebec, the provincial return (the TP-1, which goes to Revenu Québec) is due on the same days as the federal one.`,
     caption: (x: X) => `Tax deadlines for the ${x.Y} tax year`,
     dateCol: 'Date',
     whatCol: 'What is due',
@@ -124,7 +125,7 @@ export const en = {
 
     businessH: (x: X) => `Self-employed: ${x.selfEmployedDay} to file, ${x.filingDay} to pay`,
     business: (x: X) => `If you, or your spouse or common-law partner, carried on a business in ${x.Y}, your ${x.Y} return is due ${x.selfEmployed} instead of ${x.filing}. It has to be a business you carried on yourself, alone or as a partner: a corporation’s business doesn’t count, even if you own the corporation, so your own return stays due ${x.filing} unless you or your spouse also carried on a business personally. The one exception in section 150 of the Income Tax Act is a business whose expenses were mainly tax-shelter investments, which keeps ${x.filingDay}. Any balance owing is still due ${x.filing}, and the CRA charges interest on what is unpaid from ${x.interestFrom}.`,
-    businessTool: (x: X) => `<a href="${x.L('/tax-refund/')}">The refund estimator</a> counts the CPP or QPP owed on self-employment income, so you can see roughly what you owe before ${x.filingDay}.`,
+    businessTool: (x: X) => `<a href="${x.L('/tax-refund/')}">The refund estimator</a> counts the contributions to the Canada Pension Plan (CPP) or the Quebec Pension Plan (QPP) owed on self-employment income, so you can see roughly what you owe before ${x.filingDay}.`,
 
     quebecH: 'In Quebec: two returns, the same dates',
     quebec: (x: X) => `You file two returns: the federal one with the CRA and the TP-1 with Revenu Québec. Revenu Québec’s deadline is also ${x.filingDay}, or ${x.selfEmployedDay} if you or your spouse operated a business or earned income as a person responsible for a family-type or intermediate resource. Any balance due on the TP-1 must be paid by ${x.filingDay}, and a Quebec deadline on a Saturday or Sunday moves to the next business day.`,
@@ -139,7 +140,7 @@ export const en = {
 
     lateH: 'What if I file late?',
     late: (x: X) => `If you owe tax and file after the due date, the CRA adds a late-filing penalty: ${x.rate} of the balance owing, plus ${x.perMonth} of it for each complete month the return is late, up to ${x.months} months. If you were charged that penalty in any of the three years before and the CRA had sent you a demand to file, it is ${x.repeatRate}, plus ${x.repeatPerMonth} a month for up to ${x.repeatMonths} months.`,
-    interest: (x: X) => `Interest is separate. The CRA charges it on any balance unpaid after ${x.filing}, compounded daily from ${x.interestFrom}, at a rate it can change every three months. When we checked on ${x.rateChecked}, the latest rate it had published was ${x.interest}, for ${x.interestStart} to ${x.interestEnd}.`,
+    interest: (x: X) => `Interest is separate. The CRA charges it on any balance unpaid after ${x.filing}, compounded daily from ${x.interestFrom} (each day’s interest is added to what you owe), at a rate it can change every three months. When we checked on ${x.rateChecked}, the latest rate it had published was ${x.interest}, for ${x.interestStart} to ${x.interestEnd}.`,
     exampleH: 'An example',
     example: (x: X) => `You owe ${x.ex.balance} on your ${x.Y} return and file it on ${x.ex.filed}, ${x.ex.months} complete months late, with no late-filing penalty in the three years before. The penalty is ${x.rate} of ${x.ex.balance} (${x.ex.base}) plus ${x.ex.months} × ${x.perMonth} of it (${x.ex.monthly}): ${x.ex.penalty}. Interest on the ${x.ex.balance} from ${x.interestFrom} comes on top. We don’t estimate it, because the rate after ${x.interestEnd} had not been published when we checked.`,
     refund: (x: X) => `If you’re owed a refund, there is no balance for the penalty to be a share of, so it comes to ${x.zero}, but the refund waits until you file. If you can’t pay what you owe, the CRA’s advice is to file on time anyway: the penalty is for filing late, not for paying late.`,
