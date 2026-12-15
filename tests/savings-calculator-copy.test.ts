@@ -131,13 +131,13 @@ describe('English: every sentence of the script, as the old template wrote it', 
 
   it('the cards under the answer', () => {
     const i = s.insights;
-    expect(i.band.title($(4200), 30)).toBe(`Your next ${$(4200)} of deductions still saves about 30¢ per dollar`);
-    expect(i.band.body(20)).toBe('After that you drop into a lower bracket and each extra dollar saves about 20¢. Anything beyond can wait for a higher-income year: an RRSP or FHSA deduction you don’t use can be claimed in a later year.');
+    expect(i.band.title($(4200), 30)).toBe(`Your next ${$(4200)} of deductions saves about 30¢ per dollar`);
+    expect(i.band.body(20)).toBe('After that you drop into a lower bracket and each extra dollar saves about 20¢. An RRSP or FHSA contribution you don’t deduct this year can be deducted in a later year.');
     expect(i.fhsaFirst).toEqual({ title: 'For a first home, the FHSA usually comes before the RRSP', body: 'Both are deductible, but a qualifying FHSA withdrawal for a first home is tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP must be paid back over 15 years.' });
     expect(i.firstHome.title).toBe('Buying a first home? An FHSA (First Home Savings Account) gives the same deduction, and a qualifying withdrawal for the home is tax-free');
     expect(i.firstHome.body($(FHSA_LIMITS.annual), $(FHSA_LIMITS.lifetime))).toBe('If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: $8,000 a year, $40,000 in total.');
     expect(`<button type="button" class="cta-try" data-turn-fhsa>${i.firstHome.act} <span aria-hidden="true">→</span></button>`).toBe('<button type="button" class="cta-try" data-turn-fhsa>See what an FHSA would save you <span aria-hidden="true">→</span></button>');
-    expect(i.later.title).toBe('You could get more by claiming later');
+    expect(i.later.title).toBe('The deduction can be claimed in a later year');
     expect(i.later.fhsa(25)).toBe('With these figures, your next dollar of income would be taxed at less than 25%. A deduction saves more when that rate is higher. An FHSA lets you put the money in now and claim the deduction in a later year, when your income is higher.');
     expect(i.later.rrsp(25)).toBe('With these figures, your next dollar of income would be taxed at less than 25%. A deduction saves more when that rate is higher. A contribution made now can be claimed in a year your income is higher. A TFSA is another option this year.');
     for (const year of [2025, 2026] as const) {

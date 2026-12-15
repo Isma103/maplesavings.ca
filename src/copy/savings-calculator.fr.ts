@@ -145,8 +145,8 @@ export const fr: Copy = {
     chartLabel: (taxable, rate, cut) => `Graphique des paliers d’imposition : un revenu imposable de ${taxable} atteint un taux combiné de ${rate} ; les cotisations retirent les ${cut} du haut.`,
     insights: {
       band: {
-        title: (room, cents) => `Vos prochains ${room} de déductions font encore économiser environ ${cents} ¢ par dollar`,
-        body: (cents) => `Ensuite, vous passez à un palier inférieur, et chaque dollar de plus fait économiser environ ${cents} ¢. Le reste peut attendre une année où votre revenu sera plus élevé : une déduction REER ou CELIAPP que vous n’utilisez pas peut être demandée une année suivante.`,
+        title: (room, cents) => `Vos prochains ${room} de déductions font économiser environ ${cents} ¢ par dollar`,
+        body: (cents) => `Ensuite, vous passez à un palier inférieur, et chaque dollar de plus fait économiser environ ${cents} ¢. Une cotisation REER ou CELIAPP que vous ne déduisez pas cette année peut être déduite une année suivante.`,
       },
       fhsaFirst: { title: 'Pour une première habitation, le CELIAPP passe généralement avant le REER', body: 'Les deux sont déductibles, mais un retrait admissible du CELIAPP pour une première habitation est libre d’impôt et n’a jamais à être remboursé. Les retraits d’un REER au titre du Régime d’accession à la propriété (RAP) doivent être remboursés sur 15 ans.' },
       firstHome: {
@@ -155,7 +155,7 @@ export const fr: Copy = {
         act: 'Voir ce qu’un CELIAPP vous ferait économiser',
       },
       later: {
-        title: 'Vous pourriez obtenir plus en demandant la déduction plus tard',
+        title: 'La déduction peut être demandée une année suivante',
         fhsa: (pct) => `Avec ces chiffres, votre prochain dollar de revenu serait imposé à moins de ${pct} %. Une déduction fait économiser plus quand ce taux est plus élevé. Un CELIAPP vous permet de verser l’argent maintenant et de demander la déduction une année suivante, quand votre revenu sera plus élevé.`,
         rrsp: (pct) => `Avec ces chiffres, votre prochain dollar de revenu serait imposé à moins de ${pct} %. Une déduction fait économiser plus quand ce taux est plus élevé. Une cotisation versée maintenant peut être déduite une année où votre revenu sera plus élevé. Le CELI est une autre option cette année.`,
       },

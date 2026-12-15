@@ -671,7 +671,7 @@ test('the savings calculators show the few fields that matter and keep the rest 
   await expect(page.locator('[data-out="taxBefore"]')).toBeHidden(); // the breakdown is folded under the answer
   await page.locator('[data-more] summary').click();
   await expect(page.locator('input[name="fhsaOn"]')).toBeVisible();
-  // A province page asks for income only: contributions wait under "An RRSP or FHSA can lower it",
+  // A province page asks for income only: contributions wait under "An RRSP or FHSA can lower tax",
   // the picker under More options, and the tax leads
   await page.goto('/ontario/');
   await expect(page.locator('#c-province')).toBeHidden();

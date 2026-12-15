@@ -61,7 +61,7 @@ export const en = {
 
   // ── src/components/SavingsCalculator.astro ──
   form: 'Your situation',
-  lowerFold: 'An RRSP or FHSA can lower it',
+  lowerFold: 'An RRSP or FHSA can lower tax',
   moreFold: 'More options',
   /** What the "More options" fold holds, by page: the FHSA calculator, a province page, the RRSP calculator. */
   moreHint: {
@@ -192,8 +192,8 @@ export const en = {
     chartLabel: (taxable: string, rate: string, cut: string) => `Bracket chart: taxable income ${taxable} reaches a combined rate of ${rate}; contributions remove the top ${cut}.`,
     insights: {
       band: {
-        title: (room: string, cents: number) => `Your next ${room} of deductions still saves about ${cents}¢ per dollar`,
-        body: (cents: number) => `After that you drop into a lower bracket and each extra dollar saves about ${cents}¢. Anything beyond can wait for a higher-income year: an RRSP or FHSA deduction you don’t use can be claimed in a later year.`,
+        title: (room: string, cents: number) => `Your next ${room} of deductions saves about ${cents}¢ per dollar`,
+        body: (cents: number) => `After that you drop into a lower bracket and each extra dollar saves about ${cents}¢. An RRSP or FHSA contribution you don’t deduct this year can be deducted in a later year.`,
       },
       fhsaFirst: { title: 'For a first home, the FHSA usually comes before the RRSP', body: 'Both are deductible, but a qualifying FHSA withdrawal for a first home is tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP must be paid back over 15 years.' },
       firstHome: {
@@ -202,7 +202,7 @@ export const en = {
         act: 'See what an FHSA would save you',
       },
       later: {
-        title: 'You could get more by claiming later',
+        title: 'The deduction can be claimed in a later year',
         fhsa: (pct: number) => `With these figures, your next dollar of income would be taxed at less than ${pct}%. A deduction saves more when that rate is higher. An FHSA lets you put the money in now and claim the deduction in a later year, when your income is higher.`,
         rrsp: (pct: number) => `With these figures, your next dollar of income would be taxed at less than ${pct}%. A deduction saves more when that rate is higher. A contribution made now can be claimed in a year your income is higher. A TFSA is another option this year.`,
       },

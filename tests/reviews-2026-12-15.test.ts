@@ -328,4 +328,22 @@ describe('what a first-time reader stumbled on in the text the scripts draw', ()
     expect(file('plan-view.fr.ts')).toContain('et le taux d’imposition à la retraite est souvent plus bas.');
     expect(file('plan-view.fr.ts')).toContain('souvent à un taux plus bas que votre taux d’imposition d’aujourd’hui.');
   });
+  it('the notes under the answer state a rule, with no "still", no "can wait" and no "you could get more" (read as an error, as advice and as a promise)', () => {
+    const en = file('savings-calculator.en.ts'), fr = file('savings-calculator.fr.ts');
+    expect(en).toContain('`Your next ${room} of deductions saves about ${cents}¢ per dollar`');
+    expect(en).toContain('An RRSP or FHSA contribution you don’t deduct this year can be deducted in a later year.`');
+    expect(en).toContain("title: 'The deduction can be claimed in a later year',");
+    expect(fr).toContain('`Vos prochains ${room} de déductions font économiser environ ${cents} ¢ par dollar`');
+    expect(fr).toContain('Une cotisation REER ou CELIAPP que vous ne déduisez pas cette année peut être déduite une année suivante.`');
+    expect(fr).toContain("title: 'La déduction peut être demandée une année suivante',");
+    for (const gone of ['still saves', 'Anything beyond can wait', 'You could get more', 'font encore économiser', 'Le reste peut attendre', 'Vous pourriez obtenir plus']) {
+      expect(en).not.toContain(gone);
+      expect(fr).not.toContain(gone);
+    }
+  });
+
+  it('the fold under the income field of a province page says what an RRSP or FHSA can lower: the tax, not "it"', () => {
+    expect(file('savings-calculator.en.ts')).toContain("lowerFold: 'An RRSP or FHSA can lower tax',");
+    expect(file('savings-calculator.fr.ts')).toContain("lowerFold: 'Un REER ou un CELIAPP peut réduire cet impôt',");
+  });
 });

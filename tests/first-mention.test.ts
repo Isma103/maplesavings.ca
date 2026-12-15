@@ -53,7 +53,7 @@ describe('every form the site’s account copy takes is recognised, in both lang
 
 describe('what counts as a first mention', () => {
   it('headings, fold titles, labels, buttons, table headers and bare links cannot hold a definition, so they do not count', () => {
-    const before = '<h1>RRSP deadline</h1><h2>RRSP room</h2><details><summary>An RRSP or FHSA can lower it</summary></details><label for="a">Into your RRSP</label><button>Open an RRSP</button><table><tr><th>RRSP limit</th></tr></table><ul><li><a href="/rrsp-calculator/">RRSP calculator</a></li></ul>';
+    const before = '<h1>RRSP deadline</h1><h2>RRSP room</h2><details><summary>An RRSP or FHSA can lower tax</summary></details><label for="a">Into your RRSP</label><button>Open an RRSP</button><table><tr><th>RRSP limit</th></tr></table><ul><li><a href="/rrsp-calculator/">RRSP calculator</a></li></ul>';
     expect(read('/x/', 'en', `${before}<p>${accountsEn.rrsp} ${accountsEn.gloss.fhsa}.</p><p>An RRSP again.</p>`)).toEqual({ RRSP: 'ok', FHSA: 'ok' });
     // … but the paragraph after them does
     expect(read('/x/', 'en', `${before}<p>An RRSP deposit lowers your tax.</p><p>${accountsEn.rrsp}</p>`).RRSP).toBe('FAIL');
