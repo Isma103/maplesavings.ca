@@ -146,7 +146,7 @@ describe('the 2027 guide, as written', () => {
     const plain = (s: string) => s.replace(/<[^>]+>/g, '');
     const words = plain(en.t.short.text(en.x)).split(/\s+/);
     expect(words.length).toBeLessThanOrEqual(100);
-    expect(plain(en.t.short.text(en.x))).toBe('For 2027, federal income tax is 14% on the first $60,044 of taxable income, 20.5% up to $120,088, 26% up to $186,157, 29% up to $265,203 and 33% above that. The thresholds rose 2.6% from 2026 and the rates did not change. The federal basic personal amount is $16,879. The CRA has also published 2027 figures for 12 provinces and territories. Quebec has not published its 2027 brackets yet (checked December 9, 2026).');
+    expect(plain(en.t.short.text(en.x))).toBe('For 2027, federal income tax is 14% on the first $60,044 of taxable income, 20.5% up to $120,088, 26% up to $186,157, 29% up to $265,203 and 33% above that. The thresholds (the incomes where each rate starts) rose 2.6% from 2026 and the rates did not change. The federal basic personal amount (a tax credit everyone can claim) is $16,879. The CRA has also published 2027 figures for 12 provinces and territories. Quebec has not published its 2027 brackets yet (checked December 9, 2026).');
     expect(plain(fr.t.short.text(fr.x)).replace(/[  ]/g, ' ')).toContain('Le Québec n’a pas encore publié ses paliers de 2027 (vérifié le 9 décembre 2026)');
   });
   it('every sentence, caption and answer is whole in both languages, with French typography', () => {
