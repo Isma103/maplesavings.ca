@@ -152,10 +152,10 @@ describe('guides: each account in its one plain sentence, where the guide first 
 describe('referral line', () => {
   it('every amount in the terms shown beside a referral button has its dollar sign', () => {
     for (const line of [REFERRAL_FINE_PRINT, REFERRAL_LEAD]) {
-      expect(line).toContain(`$${REFERRAL.bonus}`);
+      for (const n of REFERRAL.bonusUsual) expect(line).toContain(`$${n}`);
       expect(line).toContain(`$${REFERRAL.minDeposit}`);
       // No bare amount: every number that is one of the two money figures is preceded by "$"
-      for (const n of [REFERRAL.bonus, REFERRAL.minDeposit]) expect(line).not.toMatch(new RegExp(`(^|[^$\\d])${n}(?!\\d| days)`));
+      for (const n of [...REFERRAL.bonusUsual, REFERRAL.minDeposit]) expect(line).not.toMatch(new RegExp(`(^|[^$\\d])${n}(?!\\d| days)`));
     }
   });
 });

@@ -20,6 +20,7 @@ const x = { ...REFERRAL, L: (to: string) => link(lang, to), F: formatter(lang), 
   <p set:html={t.offer.transfer(x)} />
   <p set:html={t.offer.fees(x)} />
   <p set:html={t.offer.person(x)} />
+  <p>{t.offer.permitted}</p>
   <p>{t.offer.tax}</p>
   <p set:html={t.offer.change(x)} />
   <h2>{t.unchanged.h}</h2>

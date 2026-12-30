@@ -139,3 +139,20 @@ describe('the gate knows the disclosure sentence word for word (audit CODE-01)',
     expect(gate).toContain(`'fr-CA': '${referralCopy('fr').before}'`);
   });
 });
+
+describe('the bonus itself (terms of December 17, 2026: the flat $25 closed on December 16)', () => {
+  it('is said as a random amount that can be withheld, never as a promise, and the old figure is gone', () => {
+    expect([REFERRAL.bonusMin, REFERRAL.bonusMax, ...REFERRAL.bonusUsual, REFERRAL.bonusUsualShare, REFERRAL.claimDays]).toEqual([10, 5000, 10, 15, 0.89, 90]);
+    for (const lang of ['en', 'fr'] as const) {
+      const t = referralCopy(lang);
+      expect(t.termsUrl).toContain('59924120241307');
+      expect(all(lang), lang).not.toMatch(lang === 'en' ? /\$25(?![,\d])/ : /(?<!\d)25[  ]\$/);
+      // The largest bonus is one in 100,000: it is never in the line beside a button
+      expect(t.lead, lang).not.toMatch(/5[,  ]?000/);
+      expect(t.lead, lang).toMatch(/can each get|pouvez chacun recevoir/);
+      expect(t.conditions.join(' '), lang).toMatch(/friends and family|aux amis et à la famille/);
+      expect(t.lead, lang).toMatch(/Don’t count on it|N’y comptez pas/);
+      expect(t.conditions.join(' '), lang).toMatch(/withhold or take back|refuser ou reprendre/);
+    }
+  });
+});

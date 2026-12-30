@@ -90,12 +90,12 @@ describe('Wealthsimple answers and eligibility wording (tax review 2026-12-02)',
 
 describe('referral fine print', () => {
   it('shows dollar amounts with dollar signs', () => {
-    expect(REFERRAL_FINE_PRINT).toContain('$25');
+    expect(REFERRAL_FINE_PRINT).toContain('from $10 to $5,000, and about 89% are $10 or $15');
     expect(REFERRAL_FINE_PRINT).toContain('$100');
   });
   it('the short line shown beside every referral button also has them, and says where the deposit must come from', () => {
     expect(REFERRAL_LEAD).toContain('deposit $100 or more from outside Wealthsimple within 30 days');
-    expect(REFERRAL_LEAD).toContain('each get $25');
-    expect(REFERRAL_CONDITIONS.join(' ')).toContain('The $25 is paid into a Wealthsimple chequing account');
+    expect(REFERRAL_LEAD).toContain('can each get a cash bonus. The amount is random, usually $10 or $15.');
+    expect(REFERRAL_CONDITIONS.join(' ')).toContain('You have 90 days after the bonus is issued to reveal it in the Wealthsimple app and have a Wealthsimple chequing account');
   });
 });

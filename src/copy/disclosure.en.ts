@@ -7,10 +7,15 @@ export interface DisclosureArgs {
   /** link(lang, englishPath). */
   L: (to: string) => string;
   F: Formatter;
-  bonus: number;
+  /** The bonus is drawn at random between these (dollars); most are one of `bonusUsual`, `bonusUsualShare` of them. */
+  bonusMin: number;
+  bonusMax: number;
+  bonusUsual: readonly [number, number];
+  bonusUsualShare: number;
   minDeposit: number;
   fundingDays: number;
-  chequingDays: number;
+  /** Days from the bonus being issued to reveal it and have a chequing account. */
+  claimDays: number;
   holdDays: number;
   codeDays: number;
   code: string;
@@ -41,14 +46,14 @@ export const en = {
   description: 'How MapleSavings earns money: a Wealthsimple referral link. What it pays, the conditions, and why it never affects our calculations.',
   h1: 'Referral disclosure',
   eyebrow: 'Disclosure',
-  quote: 'Some links on MapleSavings are Wealthsimple referral links. If you open and fund an account through one and meet Wealthsimple’s conditions, Wealthsimple pays a bonus to the person who runs MapleSavings (see below) and pays you one too. That is how this free site is funded.',
+  quote: 'Some links on MapleSavings are Wealthsimple referral links. If you open and fund an account through one and meet Wealthsimple’s conditions, Wealthsimple can pay a bonus to the person who runs MapleSavings (see below) and one to you. That is how this free site is funded.',
   offer: {
     h: 'The current offer',
-    lead: (x: X) => `Under Wealthsimple’s referral promotion terms (checked ${x.checked}), the referrer and the new client each receive a <strong>${x.F.money(x.bonus)} cash bonus</strong> when the new client:`,
+    lead: (x: X) => `Under Wealthsimple’s referral promotion terms (checked ${x.checked}), the referrer and the new client can each receive a <strong>cash bonus of a random amount, from ${x.F.money(x.bonusMin)} to ${x.F.money(x.bonusMax)}</strong>. About ${x.F.pct(x.bonusUsualShare)} of bonuses are ${x.F.money(x.bonusUsual[0])} or ${x.F.money(x.bonusUsual[1])}. To qualify, the new client:`,
     conditions: (x: X) => [
       `is new to Wealthsimple, signs up through the referral link (or enters our referral code, <strong>${x.code}</strong>, in the Wealthsimple app before their first deposit or within ${x.codeDays} days after it), and is a Canadian resident of the age of majority,`,
       `deposits or transfers at least ${x.F.money(x.minDeposit)} from outside Wealthsimple into a self-directed (Wealthsimple Trade), managed investing, crypto or chequing account within ${x.fundingDays} days, net of anything they take back out in that time, and`,
-      `has a Wealthsimple chequing account to receive the bonus, or opens one within ${x.chequingDays} days of Wealthsimple’s notice (after that the bonus is forfeited). The bonus must stay at Wealthsimple for ${x.holdDays} days.`,
+      `reveals the bonus in the Wealthsimple app and has a Wealthsimple chequing account to receive it within ${x.claimDays} days after it is issued (after that it expires). The bonus must stay at Wealthsimple for ${x.holdDays} days.`,
     ],
     // Terms: a "Promotional Account" is Wealthsimple Trade, Crypto, Managed Investing or Chequing. Wealthsimple has not said
     // the Registered Savings Account is excluded, only left it off the list: say no more than that (as src/copy/site.en.ts).
@@ -57,7 +62,9 @@ export const en = {
     fees: (x: X) => `Opening an account is free. Managed portfolios charge a yearly management fee of ${x.F.pct(x.managedFeeMin)} to ${x.F.pct(x.managedFeeMax)} of the balance, depending on your Wealthsimple client status, plus the funds’ own costs (see ${out(x.feesUrl, 'Wealthsimple’s fee schedule')}, checked ${x.F.longDate(x.feesCheckedOn)}). In a self-directed account, buying US-listed shares from a Canadian-dollar account costs a ${x.F.pct(x.usTradeFxFee)} currency conversion fee (see ${out(x.tradeFeesUrl, 'Wealthsimple’s self-directed fee schedule')}, checked ${x.F.longDate(x.tradeFeesCheckedOn)}).`,
     person: (x: X) => `Under those terms the referrer is a person, not a company. MapleSavings is run by one person, Ismail (see <a href="${x.L('/about/')}">About</a>), who receives the referrer’s bonus. Wealthsimple shows a new client the name of the person who referred them and, in the same way, shows the referrer the first name of each person who signs up through the link or code (see the <a href="${x.L('/privacy/')}">privacy policy</a>).`,
     tax: 'Wealthsimple’s terms also say that a bonus like this has tax implications in most cases and that Wealthsimple issues no tax slip for a bonus paid to a non-registered account, so any reporting is up to you.',
-    change: (x: X) => `Wealthsimple can change or end the offer at any time. Its own terms always apply: ${out(x.termsUrl, 'Wealthsimple Referral Bonus Promotion terms')}.`,
+    /** The rule new in the terms of December 17, 2026, said plainly: a reader should not count on the bonus. */
+    permitted: 'Wealthsimple’s terms say referrals are for friends and family the referrer knows personally, and that it may disqualify a referrer who doesn’t follow its rules and withhold or take back the reward. This link is public, so don’t count on a bonus when you decide whether to open an account.',
+    change: (x: X) => `Wealthsimple can change or end the offer at any time. Its own terms always apply: ${out(x.termsUrl, 'Wealthsimple Variable Referral Rewards Promotion terms')}.`,
   },
   unchanged: {
     h: 'What the referral does not change',

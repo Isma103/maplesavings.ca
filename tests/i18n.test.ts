@@ -224,11 +224,11 @@ describe('shared data in two languages', () => {
     const t = referralCopy('fr');
     const all = [t.before, t.finePrint, t.lead, ...t.conditions, t.disclosureShort, ...t.faq.flatMap((f) => [f.q, f.a])].join(' ');
     expect(t.before).toBe(`Ceci est notre lien de parrainage${NBSP}: MapleSavings reçoit une prime si vous ouvrez et approvisionnez un compte par ce lien.`);
-    for (const s of [fr.money(REFERRAL.bonus), fr.money(REFERRAL.minDeposit), `${REFERRAL.fundingDays}${NBSP}jours`, `${REFERRAL.chequingDays}${NBSP}jours`, `${REFERRAL.holdDays}${NBSP}jours`, `${REFERRAL.codeDays}${NBSP}jours`, `${REFERRAL.supportDays}${NBSP}jours`, REFERRAL_CODE, fr.money(CDIC_LIMIT)]) {
+    for (const s of [fr.money(REFERRAL.bonusMin), fr.money(REFERRAL.bonusMax), ...REFERRAL.bonusUsual.map((n) => fr.money(n)), fr.pct(REFERRAL.bonusUsualShare), fr.money(REFERRAL.minDeposit), `${REFERRAL.fundingDays}${NBSP}jours`, `${REFERRAL.claimDays}${NBSP}jours`, `${REFERRAL.holdDays}${NBSP}jours`, `${REFERRAL.codeDays}${NBSP}jours`, `${REFERRAL.supportDays}${NBSP}jours`, REFERRAL_CODE, fr.money(CDIC_LIMIT)]) {
       expect(all, s).toContain(s);
     }
     const conditions = t.conditions.join(' ');
-    for (const s of ['nouveau client', 'résider au Canada', 'âge de la majorité', 'compte chèques', 'perdez la prime', 'incidences fiscales', 'feuillet fiscal', 'non enregistré']) {
+    for (const s of ['nouveau client', 'résider au Canada', 'âge de la majorité', 'compte chèques', 'elle expire', 'incidences fiscales', 'feuillet fiscal', 'non enregistré']) {
       expect(conditions, s).toContain(s);
     }
     for (const s of [t.lead, t.finePrint]) expect(s).toContain('provenant de l’extérieur de Wealthsimple');

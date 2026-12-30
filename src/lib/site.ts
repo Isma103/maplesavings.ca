@@ -35,18 +35,24 @@ export const siteDescription = (lang: Lang) => copy(lang).description(CURRENT_YE
 /** The account a page or a plan is about. It sets the accent colour only (see `[data-world]` in src/styles/global.css). */
 export type World = 'sun' | 'pine' | 'lake' | 'maple' | 'paper';
 
-const TERMS_CHECKED_ON = '2026-12-08';
+const TERMS_CHECKED_ON = '2026-12-30';
 
 /** The owner's verified Wealthsimple referral link. Keep rel="sponsored". */
 export const REFERRAL = {
   href: 'https://www.wealthsimple.com/invite/E7IMSP',
   rel: 'sponsored noopener noreferrer',
-  bonus: 25,
+  /** Since December 17, 2026 each bonus (the new client's and the referrer's, drawn separately) is a random amount in this
+   *  range (terms, "Determination of Bonus Amount"). The flat $25 promotion closed on December 16, 2026. */
+  bonusMin: 10,
+  bonusMax: 5_000,
+  /** What most bonuses are, and their share: "Approximately 89% of Bonuses will be $10 or $15". */
+  bonusUsual: [10, 15] as const,
+  bonusUsualShare: 0.89,
   minDeposit: 100,
   fundingDays: 30,
   holdDays: 180,
-  /** A client without a Wealthsimple chequing account has this long, from Wealthsimple's first notice, to open one, or the bonus is forfeited (terms, "Application of Bonus"). */
-  chequingDays: 90,
+  /** From the day a bonus is issued, the client has this long to reveal it in the app and have a Wealthsimple chequing account, or it expires (terms, "Reveal" and "Application of Bonus"). */
+  claimDays: 90,
   /** The code can be entered in the app before the first deposit or up to this many days after it (terms, "Establishment of Referral Relationship"). */
   codeDays: 7,
   /** After that, Wealthsimple's support may add the referral, but can't promise it once this many days have passed since the first deposit ("Confirm your referral"). */
@@ -71,9 +77,9 @@ export const REFERRAL = {
   tradeFeesUrlFr: 'https://www.wealthsimple.com/fr-ca/legal/fees/trade',
   /** The day the self-directed fee schedules were last read, as YYYY-MM-DD. */
   tradeFeesCheckedOn: '2026-12-09',
-  termsUrl: 'https://help.wealthsimple.com/hc/en-ca/articles/19646567019035-Wealthsimple-Referral-Bonus-Promotion-2026',
+  termsUrl: 'https://help.wealthsimple.com/hc/en-ca/articles/59924120241307-Wealthsimple-Variable-Referral-Rewards-Promotion',
   /** The same article in Wealthsimple's French help centre. */
-  termsUrlFr: 'https://help.wealthsimple.com/hc/fr-ca/articles/19646567019035',
+  termsUrlFr: 'https://help.wealthsimple.com/hc/fr-ca/articles/59924120241307',
   /** The day the terms were last read, as YYYY-MM-DD; `termsChecked` is that day in English words. */
   termsCheckedOn: TERMS_CHECKED_ON,
   termsChecked: formatter('en').longDate(TERMS_CHECKED_ON),
