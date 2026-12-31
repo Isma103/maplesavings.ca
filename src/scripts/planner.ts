@@ -340,7 +340,9 @@ function start(root: HTMLElement, lang: Lang, words: PlanCopy) {
   // "See the full plan": glide down to it, and hand the keyboard and screen readers the plan's heading.
   $('.pb-more').addEventListener('click', (e) => {
     e.preventDefault();
-    planEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    // One column (phone, small tablet): straight to the first step, so the button to open the account is on the screen it lands on
+    const to = window.matchMedia('(max-width: 900px)').matches ? planEl.querySelector<HTMLElement>('.route-first')! : planEl;
+    to.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     slot('planTitle').focus({ preventScroll: true });
   });
 

@@ -3,7 +3,6 @@
 // kept apart so the browser loads only the script's words. No figure is typed here: dates, limits and
 // the example's amounts come from the page and its script, formatted in the page's language.
 import type { Province } from '../lib/tax/engine';
-import { RRSP, FHSA } from './accounts.en';
 import { aOrAn, inProvince } from './example-words.en';
 
 /** The estimator's example (TS-01): the salary (as a number for "a" or "an", and written out), the tax taken off it,
@@ -115,8 +114,7 @@ export const en = {
     // A function on purpose: the page's script imports `enScript` from this file, and a value read from another
     // module at the top level (RRSP as a plain property) would keep the whole page copy in the script.
     body: () => [
-      RRSP,
-      `${FHSA} This account is only for first-time home buyers.`,
+      'An RRSP is a retirement savings account; the money is taxed when you take it out. An FHSA is a savings account for a first home, and only first-time home buyers can open one.',
       'If your income is high enough to pay income tax and you have room (the most you can put in and deduct), a deposit made by that year’s deadline lowers your tax for that year. That means a bigger refund or a smaller balance owing (tax you still have to pay).',
     ],
   },

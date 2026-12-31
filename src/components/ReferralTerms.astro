@@ -8,6 +8,8 @@ import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
 const lang = langOf(Astro.url.pathname);
 const ref = referralCopy(lang);
 const t = chromeCopy(lang).referralTerms;
+// Every condition appears once: a new one without a heading stops the build
+if (t.groups.flatMap(([, at]) => at).sort((a, b) => a - b).join() !== ref.conditions.map((_, i) => i).join()) throw new Error('referralTerms.groups does not cover every condition');
 ---
 <div class="ref-after">
   <p class="small ref-terms">{ref.lead} <a href={link(lang, '/disclosure/')}>{t.disclosure}</a></p>
@@ -16,7 +18,7 @@ const t = chromeCopy(lang).referralTerms;
       <summary>{t.how}</summary>
       <div class="ref-how-in">
         <ReferralCode />
-        <ul class="small terms">{ref.conditions.map((x) => <li>{x}</li>)}</ul>
+        {t.groups.map(([h, at]) => <div class="terms"><p class="small terms-h"><b>{h}</b></p><ul class="small">{at.map((i) => <li>{ref.conditions[i]}</li>)}</ul></div>)}
         <p class="small">{t.checked(ref.termsChecked)} <a href={ref.termsUrl} rel="noopener noreferrer" target="_blank">{t.readTerms}</a>.</p>
       </div>
     </details>
@@ -29,5 +31,6 @@ const t = chromeCopy(lang).referralTerms;
   .ref-after a { display: inline-block; padding-block: 0.25rem; }
   .ref-how { font-size: var(--fs-sm); }
   .ref-how-in { display: grid; gap: var(--s3); }
+  .ref-how .terms-h { color: var(--ink); margin-bottom: var(--s1); }
   .ref-how ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s2); color: var(--ink-2); }
 </style>

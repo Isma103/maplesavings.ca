@@ -136,7 +136,7 @@ export const en = {
     provOf: (_code: Province, name: string) => name,
     rrspNote: {
       /** More than one year of room: it needs room left from earlier years. */
-      over: (amt: string, limit: string) => `This assumes you have ${amt} of RRSP room. One year adds ${limit} at most, so that much only fits with room you haven’t used from earlier years.`,
+      over: (amt: string, limit: string) => `This assumes you have ${amt} of RRSP room. One year adds ${limit} at most, so that much only fits with room you haven’t used from earlier years. Your limit is on your latest Notice of Assessment, which the CRA sends after you file.`,
       within: (amt: string) => `Assumes ${amt} of RRSP room (the amount you’re allowed to put in and deduct). Your limit is on your latest Notice of Assessment, which the CRA sends after you file. No earnings last year means no new room.`,
     },
     /** Over the limit the visitor gave: `deductible` is null when none of it can be deducted this year. */

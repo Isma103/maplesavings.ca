@@ -2,7 +2,7 @@
 // déjà écrits à la française (« 60 000 $ », « 5,95 % ») : aucun chiffre n’est tapé ici.
 //  : espace insécable avant « : ; ? ! % $ ».
 import type { Copy, ScriptCopy, ThpArgs } from './take-home-pay.en';
-import { RRSP, FHSA, RRSP_GLOSS } from './accounts.fr';
+import { RRSP_GLOSS, FHSA_GLOSS } from './accounts.fr';
 import { PROVINCE_IN, PROVINCE_OF } from './calc-province.fr';
 type X = ThpArgs;
 const NBSP = ' ';
@@ -65,9 +65,8 @@ export const fr: Copy = {
     more: 'Voir ce qu’une cotisation vous ferait économiser',
     // Une fonction, comme en anglais (./take-home-pay.en.ts, next.body).
     body: () => [
-      RRSP,
-      `${FHSA} Ce compte est réservé aux acheteurs d’une première habitation.`,
-      'Si vous avez les droits nécessaires (le maximum que vous pouvez verser et déduire) et un revenu assez élevé pour payer de l’impôt, une cotisation réduit votre impôt de l’année. L’économie se voit généralement quand vous produisez votre déclaration de revenus, sous forme d’un remboursement plus élevé ou d’un solde à payer moins élevé, pas sur votre paie.',
+      `Si vous avez les droits nécessaires (le maximum que vous pouvez verser et déduire) et un revenu assez élevé pour payer de l’impôt, une cotisation à ${RRSP_GLOSS} ou à ${FHSA_GLOSS} peut réduire votre impôt.`,
+      'L’économie se voit généralement quand vous produisez votre déclaration de revenus, pas sur votre paie. Seuls les acheteurs d’une première habitation peuvent ouvrir un CELIAPP, et l’argent retiré d’un REER est imposé.',
     ],
   },
   common: {

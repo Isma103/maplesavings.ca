@@ -50,7 +50,6 @@ const bandBody = [
   { from: dayAfter(due.date), until: nextEnd, text: t.band.body.next(a) },
   { from: dayAfter(nextEnd), text: t.band.body.later(a) },
 ];
-const basics = t.basics(a);
 const faq = t.faq(a);
 // One FAQPage builder for the whole site: paragraphs keep a space between them, and the language is said (TS-07)
 const faqSchema = faqLd(faq, lang);
@@ -68,24 +67,10 @@ const answer = { amount: EX.income, income: F.money(EX.income), depositAmount: E
     {`\n    ${t.lede} `}<span data-answer>{t.answer(answer)}</span>{'\n  '}
   </Masthead>
   <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="fhsa" province={EX.province} income={EX.income} rrsp={0} fhsa={EX.fhsa} /></div></section>
-  <section class="section-tight basics-sec" aria-labelledby="basics-h">
-    <div class="wrap">
-      <h2 id="basics-h">{t.basicsTitle}</h2>
-      <dl class="basics">
-        {basics.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-      </dl>
-    </div>
-  </section>
   <section class="section sunk"><div class="wrap"><RoomCalculator kind="fhsa" /></div></section>
   <section class="section"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(a)} /></div></section>
   <CtaBand title={bandTitle} body={bandBody} />
 </Base>
 <style>
   .tool-sec { padding-bottom: clamp(2rem, 1.5rem + 2.5vw, 3.5rem); }
-  .basics-sec h2 { font-size: var(--fs-xl); margin-bottom: var(--s4); }
-  .basics { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s6); }
-  .basics div { padding-top: var(--s4); border-top: 2px solid var(--ink); display: grid; gap: var(--s2); align-content: start; }
-  .basics dt { font-weight: 700; }
-  .basics dd { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); }
-  @media (max-width: 760px) { .basics { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -22,7 +22,7 @@ export const fr: Copy = {
   nav: { accounts: 'Les trois comptes', guides: 'Guides', method: 'Notre méthode' },
   referral: {
     before: 'Ceci est notre lien de parrainage : MapleSavings reçoit une prime si vous ouvrez et approvisionnez un compte par ce lien.',
-    lead: (r: R, F: Formatter) => `Nouveau client de Wealthsimple ? Si vous déposez ${F.money(r.minDeposit)} ou plus provenant de l’extérieur de Wealthsimple dans un compte admissible en ${r.fundingDays} jours, vous et MapleSavings pouvez chacun recevoir une prime en argent, le plus souvent de ${F.money(r.bonusUsual[0])} ou de ${F.money(r.bonusUsual[1])}. N’y comptez pas : Wealthsimple peut refuser ou reprendre une prime.`,
+    lead: (r: R, F: Formatter) => `Nouveau client de Wealthsimple ? Si, dans les ${r.fundingDays} jours, vous déposez ${F.money(r.minDeposit)} ou plus provenant de l’extérieur de Wealthsimple dans un compte admissible, vous et MapleSavings pouvez chacun recevoir une prime en argent, le plus souvent de ${F.money(r.bonusUsual[0])} ou de ${F.money(r.bonusUsual[1])}. N’y comptez pas : Wealthsimple peut refuser ou reprendre une prime.`,
     conditions: (r: R, F: Formatter) => [
       'Vous devez être nouveau client de Wealthsimple, résider au Canada et avoir atteint l’âge de la majorité dans votre province.',
       `Les ${r.fundingDays} jours commencent quand vous vous inscrivez par le lien, ou quand vous entrez le code dans l’application (les dépôts faits dans les ${r.codeDays} jours avant que vous l’entriez comptent aussi). L’argent que vous retirez pendant cette période est soustrait des ${F.money(r.minDeposit)}.`,

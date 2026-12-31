@@ -126,73 +126,74 @@ const W = t.card.widths;
               <label for="p-try">{t.plan.tryAnother}</label>
               <input class="range" id="p-try" type="range" min="0" max="1500" step="25" value="200" aria-valuetext={c.each(f.money(200), true)} style="--pct:13.33%" />
             </div>
-            <details class="reveal plan-work" data-work hidden={v.work.length === 0}>
-              <summary>{t.plan.howLower}</summary>
-              <p class="small">{t.plan.howLowerText}</p>
-              <dl class="sum" data-s="work" set:html={rowsHtml(v.work)} />
-              <p class="small" data-s="workNote">{v.workNote}</p>
-              <p class="small"><a href={L('/methodology/')}>{t.plan.method}</a></p>
-            </details>
           </section>
-
-          <div class="plan-extras" data-s="extras" set:html={extrasHtml(v.extras)} />
-
-          <details class="plan-card plan-fold" data-room-fold>
-            <summary><h3 id="room-h">{t.plan.checkRoom}</h3></summary>
-            <p data-s="roomText">{v.room.text}</p>
-            <p class="note room-switch" data-s="roomSwitch" hidden></p>
-            <div class="plan-room" data-room="fhsa" hidden={v.room.kind !== 'fhsa'}>
-              <div class="field">
-                <label class="field-label" for="r-fhsa"><span>{t.plan.fhsaBefore} <span data-room-year>{v.plan.roomYear}</span>{t.plan.fhsaAfter}</span> <span class="field-hint">{t.plan.optional}</span></label>
-                <div class="money-input"><input class="input" id="r-fhsa" inputmode="numeric" autocomplete="off" placeholder={t.plan.fhsaPlaceholder} /></div>
-              </div>
-              <p class="xsmall muted">{t.plan.fhsaNote} <a href={L('/fhsa-calculator/#room')}>{t.plan.fhsaLink}</a></p>
-            </div>
-            <div class="plan-room" data-room="rrsp" hidden={v.room.kind !== 'rrsp'}>
-              <div class="field">
-                <label class="field-label" for="r-rrsp">{t.plan.rrspLabel} <span class="field-hint">{t.plan.optional}</span></label>
-                <div class="money-input"><input class="input" id="r-rrsp" inputmode="numeric" autocomplete="off" placeholder={t.plan.rrspPlaceholder} /></div>
-              </div>
-              <p class="xsmall muted">{t.plan.rrspNote(f.pct(0.18))} <a href={L('/rrsp-calculator/#room')}>{t.plan.rrspLink}</a></p>
-            </div>
-            <div class="plan-room" data-room="tfsa" hidden={v.room.kind !== 'tfsa'}>
-              <div class="field">
-                <label class="field-label" for="r-born">{t.plan.bornLabel} <span class="field-hint">{t.plan.optional}</span></label>
-                <input class="input" id="r-born" inputmode="numeric" autocomplete="off" maxlength="4" placeholder={t.plan.bornPlaceholder} />
-              </div>
-              <p class="note" data-s="tfsaRoom" hidden></p>
-              <p class="xsmall muted">{t.plan.tfsaNote} <a href={L('/tfsa-calculator/')}>{t.plan.tfsaLink}</a></p>
-            </div>
-          </details>
-
-          <details class="plan-card plan-fold plan-grow">
-            <summary><h3 id="grow-h" data-s="growTitle">{v.growth.title}</h3></summary>
-            <div class="grow-head">
-              <div class="segmented" role="group" aria-label={t.plan.yearsAhead} data-horizons>
-                {v.growth.horizons.map((h) => <button type="button" data-h={h} aria-pressed={h === v.growth.horizon ? 'true' : 'false'}>{c.script.years(h)}</button>)}
-              </div>
-            </div>
-            <p class="grow-lead" data-s="growLead">{v.growth.lead}</p>
-            <p class="grow-why" data-s="growWhy" hidden={!v.growth.why}>{v.growth.why}</p>
-            <figure class="grow">
-              <div class="grow-plot">
-                <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={t.plan.chart} data-chart>
-                  <path class="g-band" data-g="band" d={g.band} />
-                  <path class="g-deposits" data-g="deposits" d={g.deposits} />
-                  <path class="g-mid" data-g="mid" d={g.mid} />
-                </svg>
-              </div>
-              <figcaption class="grow-key">
-                <span><i class="k k-deposits"></i>{t.plan.legend.put} <b class="num" data-s="gDeposits">{f.money(v.growth.projection.deposits)}</b></span>
-                <span><i class="k k-mid"></i>{t.plan.legend.mid(f.pct(GROWTH_RATES.mid))} <b class="num" data-s="gMid">{f.money(v.growth.projection.mid)}</b></span>
-                <span><i class="k k-band"></i>{t.plan.legend.band(f.pct(GROWTH_RATES.low), f.pct(GROWTH_RATES.high))} <b class="num" data-s="gRange">{c.script.range(f.money(v.growth.projection.low), f.money(v.growth.projection.high))}</b></span>
-              </figcaption>
-            </figure>
-            <p class="xsmall muted" data-s="growCaveat">{v.growth.caveat}</p>
-          </details>
         </div>
+      </div>
 
+      <div class="plan-more">
+        <div class="plan-extras" data-s="extras" set:html={extrasHtml(v.extras)} />
 
+        <details class="plan-card plan-fold plan-work" data-work hidden={v.work.length === 0}>
+          <summary><h3>{t.plan.howLower}</h3></summary>
+          <p class="small">{t.plan.howLowerText}</p>
+          <dl class="sum" data-s="work" set:html={rowsHtml(v.work)} />
+          <p class="small" data-s="workNote">{v.workNote}</p>
+          <p class="small"><a href={L('/methodology/')}>{t.plan.method}</a></p>
+        </details>
+
+        <details class="plan-card plan-fold" data-room-fold>
+          <summary><h3 id="room-h">{t.plan.checkRoom}</h3></summary>
+          <p data-s="roomText">{v.room.text}</p>
+          <p class="note room-switch" data-s="roomSwitch" hidden></p>
+          <div class="plan-room" data-room="fhsa" hidden={v.room.kind !== 'fhsa'}>
+            <div class="field">
+              <label class="field-label" for="r-fhsa"><span>{t.plan.fhsaBefore} <span data-room-year>{v.plan.roomYear}</span>{t.plan.fhsaAfter}</span> <span class="field-hint">{t.plan.optional}</span></label>
+              <div class="money-input"><input class="input" id="r-fhsa" inputmode="numeric" autocomplete="off" placeholder={t.plan.fhsaPlaceholder} /></div>
+            </div>
+            <p class="xsmall muted">{t.plan.fhsaNote} <a href={L('/fhsa-calculator/#room')}>{t.plan.fhsaLink}</a></p>
+          </div>
+          <div class="plan-room" data-room="rrsp" hidden={v.room.kind !== 'rrsp'}>
+            <div class="field">
+              <label class="field-label" for="r-rrsp">{t.plan.rrspLabel} <span class="field-hint">{t.plan.optional}</span></label>
+              <div class="money-input"><input class="input" id="r-rrsp" inputmode="numeric" autocomplete="off" placeholder={t.plan.rrspPlaceholder} /></div>
+            </div>
+            <p class="xsmall muted">{t.plan.rrspNote(f.pct(0.18))} <a href={L('/rrsp-calculator/#room')}>{t.plan.rrspLink}</a></p>
+          </div>
+          <div class="plan-room" data-room="tfsa" hidden={v.room.kind !== 'tfsa'}>
+            <div class="field">
+              <label class="field-label" for="r-born">{t.plan.bornLabel} <span class="field-hint">{t.plan.optional}</span></label>
+              <input class="input" id="r-born" inputmode="numeric" autocomplete="off" maxlength="4" placeholder={t.plan.bornPlaceholder} />
+            </div>
+            <p class="note" data-s="tfsaRoom" hidden></p>
+            <p class="xsmall muted">{t.plan.tfsaNote} <a href={L('/tfsa-calculator/')}>{t.plan.tfsaLink}</a></p>
+          </div>
+        </details>
+
+        <details class="plan-card plan-fold plan-grow">
+          <summary><h3 id="grow-h" data-s="growTitle">{v.growth.title}</h3></summary>
+          <div class="grow-head">
+            <div class="segmented" role="group" aria-label={t.plan.yearsAhead} data-horizons>
+              {v.growth.horizons.map((h) => <button type="button" data-h={h} aria-pressed={h === v.growth.horizon ? 'true' : 'false'}>{c.script.years(h)}</button>)}
+            </div>
+          </div>
+          <p class="grow-lead" data-s="growLead">{v.growth.lead}</p>
+          <p class="grow-why" data-s="growWhy" hidden={!v.growth.why}>{v.growth.why}</p>
+          <figure class="grow">
+            <div class="grow-plot">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={t.plan.chart} data-chart>
+                <path class="g-band" data-g="band" d={g.band} />
+                <path class="g-deposits" data-g="deposits" d={g.deposits} />
+                <path class="g-mid" data-g="mid" d={g.mid} />
+              </svg>
+            </div>
+            <figcaption class="grow-key">
+              <span><i class="k k-deposits"></i>{t.plan.legend.put} <b class="num" data-s="gDeposits">{f.money(v.growth.projection.deposits)}</b></span>
+              <span><i class="k k-mid"></i>{t.plan.legend.mid(f.pct(GROWTH_RATES.mid))} <b class="num" data-s="gMid">{f.money(v.growth.projection.mid)}</b></span>
+              <span><i class="k k-band"></i>{t.plan.legend.band(f.pct(GROWTH_RATES.low), f.pct(GROWTH_RATES.high))} <b class="num" data-s="gRange">{c.script.range(f.money(v.growth.projection.low), f.money(v.growth.projection.high))}</b></span>
+            </figcaption>
+          </figure>
+          <p class="xsmall muted" data-s="growCaveat">{v.growth.caveat}</p>
+        </details>
       </div>
     </div>
   </section>
@@ -267,8 +268,12 @@ const W = t.card.widths;
   .plan .sec-head h2:focus { outline: none; }
   .plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
   .plan-col { display: grid; gap: var(--s4); min-width: 0; align-content: start; }
-  /* The shorter column follows the page beside the steps; with a fold open it can be taller than the screen, so it stays put */
-  @media (min-width: 901px) and (min-height: 760px) { .plan-col:not(:has(details[open])) { position: sticky; top: 92px; } }
+  /* The sum follows the page beside the steps. It is alone in its column, so opening a fold never moves what was clicked */
+  @media (min-width: 901px) and (min-height: 760px) { .plan-col { position: sticky; top: 92px; } }
+  /* What a first reading can skip, under both columns, and outside their grid: a sticky grid item is held by the whole grid, so the sum would slide over these */
+  .plan-more { margin-top: var(--s4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
+  .plan-fold > :not(summary) { max-width: 46rem; }
+  .plan-fold[hidden] { display: none; }
   .plan-card { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: clamp(1.25rem, 0.9rem + 1.6vw, 2rem); display: grid; gap: var(--s3); align-content: start; min-width: 0; }
   .plan-card > *, .plan-cost > * { min-width: 0; }
   .plan-card h3, .plan-cost h3 { font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem); }
@@ -287,7 +292,8 @@ const W = t.card.widths;
   .plan-timing { color: var(--ink-2); font-size: var(--fs-sm); }
   .plan-try { display: grid; margin-top: var(--s1); }
   .plan-try label { font-size: var(--fs-sm); font-weight: 650; }
-  .plan-work { font-size: var(--fs-sm); margin-bottom: calc(var(--s3) * -1); }
+  /* The phone button "See how to start" lands on the first step, under the sticky header */
+  .route-first { scroll-margin-top: 92px; }
   .plan-work > .sum { margin-bottom: var(--s3); font-size: var(--fs-sm); }
   .plan-work p + p { margin-top: var(--s2); }
   .plan-work p { color: var(--ink-2); }

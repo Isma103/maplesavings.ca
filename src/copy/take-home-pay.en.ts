@@ -3,7 +3,7 @@
 // kept apart so the browser loads only the script's words. No figure is typed here: the page and the
 // script compute every amount and rate from the engine and src/lib/tax/params.ts, then format them.
 import type { Province } from '../lib/tax/engine';
-import { RRSP, FHSA, RRSP_GLOSS } from './accounts.en';
+import { RRSP_GLOSS, FHSA_GLOSS } from './accounts.en';
 import { aOrAn, inProvince } from './example-words.en';
 
 export interface ThpArgs {
@@ -97,9 +97,8 @@ export const en = {
     // A function on purpose: the page's script imports `enScript` from this file, and a value read from another
     // module at the top level (RRSP as a plain property) would keep the whole page copy in the script.
     body: () => [
-      RRSP,
-      `${FHSA} This account is only for first-time home buyers.`,
-      'If your income is high enough to pay income tax and you have room (the most you can put in and deduct), a deposit lowers your income tax for the year. The saving usually shows up when you file your tax return, as a bigger refund or a smaller balance owing (tax you still have to pay), not on your pay cheque.',
+      `If your income is high enough to pay income tax and you have room (the most you can put in and deduct), a deposit into ${RRSP_GLOSS} or ${FHSA_GLOSS} can lower your income tax.`,
+      'You usually see the saving when you file your tax return, not on your pay cheque. Only first-time home buyers can open an FHSA, and RRSP money is taxed when you take it out.',
     ],
   },
   /** The table of common salaries (search wave 2, item 11): the deductions are explained once, here. */
@@ -143,7 +142,7 @@ export const en = {
     { q: `What is the take-home pay on ${x.ex.salary} ${inProvince(x.ex.code, x.ex.province)}?`, a: `<p>About <strong>${x.ex.net}</strong> a year in ${x.year}, or ${x.ex.biweekly} every two weeks. Income tax is about ${x.ex.tax} and ${x.ex.code === 'QC' ? 'QPP, QPP2, EI and QPIP' : 'CPP, CPP2 and EI'} add up to ${x.ex.payroll}.</p>` },
     { q: `What are the ${x.year} CPP and EI maximums?`, a: `<p>CPP: ${x.p.cppRate} of earnings between ${x.p.exemption} and ${x.p.ympe}, a maximum of ${x.p.cppMax}, plus CPP2 of ${x.p.cpp2Rate} between ${x.p.ympe} and ${x.p.yampe} (up to ${x.p.cpp2Max}). EI: ${x.p.eiRate} up to ${x.p.eiInsurable} of insurable earnings, a maximum of ${x.p.eiMax}. In Quebec, QPP is ${x.p.qppRate} (up to ${x.p.qppMax}), EI is ${x.p.eiQcRate} and QPIP is ${x.p.qpipRate} up to ${x.p.qpipInsurable}.</p>` },
     { q: 'Why is my pay cheque different from this estimate?', a: '<p>Your employer works out the tax to take off one pay period at a time, without the deductions or credits you claim when you file your tax return. Benefits, pension contributions, union dues and bonuses also change your pay cheque. The yearly figure here is closer to what you owe for the whole year.</p>' },
-    { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. If you have the room, it lowers your income tax for the year, which usually shows up when you file your tax return, as a bigger refund or a smaller balance owing.</p>' },
+    { q: 'Does an RRSP contribution increase my take-home pay?', a: '<p>Not your pay cheque, unless your employer runs a group RRSP through payroll. If you have the room, it lowers your income tax for the year, which usually shows up when you file your tax return, as a bigger refund or a smaller balance owing (tax you still have to pay).</p>' },
     ...x.at.map((a) => ({ q: `How much is ${a.salary} a year after tax?`, a: `<p>In ${x.year}, take-home pay on ${aOrAn(a.amount)} ${a.salary} salary is about ${perProvince(a)}, for one employee with no other income. Use the calculator above for any other province or salary.</p>` })),
   ],
   /** Where to go next, beside the questions. Keys are English paths. `year`: the year the calculator works out, whose

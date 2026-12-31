@@ -31,7 +31,8 @@ describe('which accounts the $100 has to go into (C1)', () => {
 
   it('French: Wealthsimple’s own names for the accounts (Courtage, Placements gérés, Crypto, chèques)', () => {
     const t = referralCopy('fr');
-    expect(t.lead).toContain(`dans un compte admissible en 30${NBSP}jours`);
+    expect(t.lead).toContain(`Si, dans les 30${NBSP}jours, vous déposez`);
+    expect(t.lead).toContain('dans un compte admissible');
     expect(t.conditions.join(' ')).toContain('Wealthsimple Courtage (placement autogéré), Placements gérés, Crypto ou compte chèques');
     expect(t.conditions.join(' ')).toContain('ne figure pas sur cette liste');
     expect(all('fr')).not.toMatch(/exclu/i);

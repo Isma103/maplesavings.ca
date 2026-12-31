@@ -100,7 +100,7 @@ export const fr: Copy = {
     },
     provOf: (code, name) => `${OF[code]}${name}`,
     rrspNote: {
-      over: (amt, limit) => `Ce calcul suppose que vous avez ${amt} de droits de cotisation REER. Une année en ajoute au plus ${limit} : un tel montant n’est donc possible qu’avec des droits inutilisés des années précédentes.`,
+      over: (amt, limit) => `Ce calcul suppose que vous avez ${amt} de droits de cotisation REER. Une année en ajoute au plus ${limit} : un tel montant n’est donc possible qu’avec des droits inutilisés des années précédentes. Votre maximum figure sur le dernier avis de cotisation de l’ARC, reçu après votre déclaration.`,
       within: (amt) => `Ce calcul suppose que vous avez ${amt} de droits de cotisation REER (le montant que vous pouvez y verser et déduire). Votre maximum figure sur le dernier avis de cotisation de l’ARC, reçu après votre déclaration. Si vous n’avez rien gagné l’an dernier, vous n’avez pas de nouveaux droits.`,
     },
     rrspWarn: (w) =>

@@ -33,7 +33,7 @@ export const en = {
     /** The qualifiers of the first-home line (tests/plan.test.ts checks them). */
     fine: 'Co-owned counts; renting or a parent’s home doesn’t. Any main home, even abroad. Partner: current spouse or common-law.',
     fineH: 'What counts as owning?',
-    hint: 'Example: change any underlined word.',
+    hint: 'Example: change any highlighted word.',
     hintYours: 'Kept on this device until you close this tab.',
     reset: 'Start over',
     stamp: 'Example',

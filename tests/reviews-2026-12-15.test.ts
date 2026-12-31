@@ -267,7 +267,7 @@ describe('what a first-time reader stumbled on', () => {
 
   it('"balance owing" and the Home Buyers’ Plan are said in plain words where a page first uses them', () => {
     expect(file('tax-refund.en.ts')).toContain('That means a bigger refund or a smaller balance owing (tax you still have to pay).');
-    expect(file('take-home-pay.en.ts')).toContain('as a bigger refund or a smaller balance owing (tax you still have to pay), not on your pay cheque.');
+    expect(file('take-home-pay.en.ts')).toContain('as a bigger refund or a smaller balance owing (tax you still have to pay).');
     expect(file('blog__rrsp-vs-fhsa.json')).toContain("must be repaid under the Home Buyers' Plan (a federal program for taking money out of an RRSP to buy a home).");
     expect(sources.find((s) => s.rel.endsWith('/fr/blog__rrsp-vs-fhsa.json'))!.text).toContain('doit être remboursé dans le cadre du Régime d’accession à la propriété (un programme fédéral qui permet de retirer de l’argent d’un REER pour acheter une habitation).');
   });

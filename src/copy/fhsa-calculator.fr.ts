@@ -30,12 +30,6 @@ export const fr: Copy = {
       later: (a) => `Le CELIAPP est réservé aux acheteurs d’une première habitation. Si vous y êtes admissible, vos droits de participation commencent l’année où le compte est ouvert, même s’il est vide : ${a.annual} de droits pour cette année-là. Les droits inutilisés sont reportés à l’année suivante, jusqu’à ${a.carry}.`,
     },
   },
-  basicsTitle: 'Le CELIAPP en trois lignes',
-  basics: (a) => [
-    ['Qui peut en ouvrir un', 'Les résidents du Canada qui ont au moins 18 ans (19 ans dans certaines provinces) et au plus 71 ans à la fin de l’année où ils l’ouvrent, et qui n’ont pas habité, cette année ou au cours des quatre années civiles précédentes, un logement dont eux-mêmes ou leur époux ou conjoint de fait actuel étaient propriétaires.'],
-    ['Ce que vous obtenez maintenant', `Ce que vous y versez réduit le revenu sur lequel vous payez de l’impôt, comme pour un REER (un compte d’épargne-retraite). Jusqu’à ${a.annual} par année, ${a.lifetime} au total.`],
-    ['Ce que vous obtenez plus tard', 'Pour votre première habitation, l’argent et tout ce qu’il a rapporté sortent sans impôt et sans rien à rembourser, si le retrait est admissible. Les questions ci-dessous donnent les conditions de l’ARC.'],
-  ],
   faqTitle: 'Questions sur le CELIAPP',
   faq: (a) => [
     { q: `Combien puis-je cotiser à un CELIAPP en ${a.y} ?`, a: `<p>${a.annual} pour ${a.y}, plus jusqu’à ${a.carry} de droits inutilisés reportés des années précédentes, donc au plus ${a.max}. Le plafond à vie est de ${a.lifetime}. Les droits ne commencent que l’année où votre premier CELIAPP est ouvert, même avec ${a.zero} dedans.</p>` },

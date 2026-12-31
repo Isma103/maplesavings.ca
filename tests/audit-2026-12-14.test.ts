@@ -74,8 +74,8 @@ describe('the home plan describes itself; it does not tell the reader what to do
   });
   it('the line above the referral disclosure says where the button goes and recommends nothing', () => {
     const en = planView(base).cta.lead, fr = planView(base, 'fr').cta.lead;
-    expect(en).toBe('Any bank or investing app that offers these accounts follows the same tax rules. This button goes to Wealthsimple.');
-    expect(sp(fr)).toBe('Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales. Ce bouton mène à Wealthsimple.');
+    expect(en).toBe('Any bank or investing app that offers these accounts follows the same tax rules. This button opens Wealthsimple’s sign-up page, where you choose the account.');
+    expect(sp(fr)).toBe('Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales. Ce bouton ouvre la page d’inscription de Wealthsimple, où vous choisissez le compte.');
   });
   it('a screen reader hears the title once, not "Your plan: This plan…"', () => {
     for (const lang of ['en', 'fr'] as const) {

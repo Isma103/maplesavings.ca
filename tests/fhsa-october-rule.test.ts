@@ -22,7 +22,7 @@ describe('the FHSA October 1 rule dates the home, not the agreement (TC-01)', ()
         expect(m[0], f).toMatch(/you’ll own or finish before October 1|you’ll own, or that will be finished, before October 1/);
       }
     }
-    // The calculator's basics and FAQ, the home plan, and two guides
+    // The calculator's FAQ, the home plan, and two guides
     expect(new Set(found).size).toBeGreaterThanOrEqual(4);
   });
 

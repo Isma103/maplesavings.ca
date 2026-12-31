@@ -76,7 +76,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
 
   it('field notes, warnings and the line under the saving', () => {
     for (const a of amounts) for (const b of amounts) {
-      expect(s.rrspNote.over($(a), $(b))).toBe(`This assumes you have ${$(a)} of RRSP room. One year adds ${$(b)} at most, so that much only fits with room you haven’t used from earlier years.`);
+      expect(s.rrspNote.over($(a), $(b))).toBe(`This assumes you have ${$(a)} of RRSP room. One year adds ${$(b)} at most, so that much only fits with room you haven’t used from earlier years. Your limit is on your latest Notice of Assessment, which the CRA sends after you file.`);
       expect(s.rrspNote.within($(a))).toBe(`Assumes ${$(a)} of RRSP room (the amount you’re allowed to put in and deduct). Your limit is on your latest Notice of Assessment, which the CRA sends after you file. No earnings last year means no new room.`);
       for (const year of [2025, 2026]) {
         const old = `${a > 0 ? `Only ${$(a)} can be deducted for ${year}. You can deduct the other ${$(b)}` : `None of this can be deducted for ${year}. You can deduct it`} in a later year once you have room, but more than $2,000 over your limit is taxed at 1% a month.`;
@@ -333,7 +333,7 @@ function strings(lang: Lang): string[] {
   for (const pa of [true, false]) walk(room.rrsp.detail({ fresh: $(10800), share: F.pct(0.18), earned: $(60000), max: $(33810), pa, unused: $(5000) }));
   // The pages
   const a = fhsaPage(lang);
-  walk([fp.title(a), fp.description(a), fp.chip.before(a), fp.chip.after(a), fp.band.title.before(a), fp.band.body.before(a), fp.band.body.next(a), fp.band.body.later(a), fp.basics(a), fp.faq(a), fp.more(a).map((m) => m.label)]);
+  walk([fp.title(a), fp.description(a), fp.chip.before(a), fp.chip.after(a), fp.band.title.before(a), fp.band.body.before(a), fp.band.body.next(a), fp.band.body.later(a), fp.faq(a), fp.more(a).map((m) => m.label)]);
   const b = rrspPage(lang);
   walk([rp.title(b), rp.description(b), rp.chip.before(b), rp.chip.after(b), rp.band.title.before(b), rp.band.body.before(b), rp.band.body.next(b), rp.faq(b), rp.more(b).map((m) => m.label)]);
   return out.filter(Boolean);
@@ -343,7 +343,6 @@ describe('French: the same figures and the same structure', () => {
   it('the pages ask the same questions, give the same lines and links, and link to French pages only', () => {
     const ae = fhsaPage('en'), af = fhsaPage('fr');
     expect(fhsaFr.faq(af).length).toBe(fhsaEn.faq(ae).length);
-    expect(fhsaFr.basics(af).length).toBe(fhsaEn.basics(ae).length);
     expect(fhsaFr.more(af).map((m) => m.href)).toEqual(fhsaEn.more(ae).map((m) => link('fr', m.href)));
     const be = rrspPage('en'), bf = rrspPage('fr');
     expect(rrspFr.faq(bf).length).toBe(rrspEn.faq(be).length);

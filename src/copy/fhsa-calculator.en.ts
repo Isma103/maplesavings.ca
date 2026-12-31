@@ -60,14 +60,6 @@ export const en = {
       later: (a: A) => `An FHSA is for first-time home buyers. If you qualify, your room starts the year the account is opened, even with nothing in it: ${a.annual} of room for that year. Room you don’t use carries forward to the next year, up to ${a.carry}.`,
     },
   },
-  basicsTitle: 'The FHSA in three lines',
-  basics: (a: A): [string, string][] => [
-    ['Who can open one', 'Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it, and who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.'],
-    ['What you get now', `What you put in lowers the income you pay tax on, as with an RRSP (a retirement savings account). Up to ${a.annual} a year, ${a.lifetime} in total.`],
-    // The plain sentence here; the CRA's six conditions for a qualifying withdrawal are in the question "What makes an
-    // FHSA withdrawal tax-free?" below (audit F02: the line still says the withdrawal has to qualify, and says where the list is)
-    ['What you get later', 'For your first home, the money and everything it earned come out tax-free, with nothing to repay, if the withdrawal qualifies. The questions below list the CRA’s conditions.'],
-  ],
   faqTitle: 'FHSA questions',
   /** Answers are HTML. */
   faq: (a: A) => [

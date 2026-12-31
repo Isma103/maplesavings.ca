@@ -226,8 +226,8 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
   .cta-who { margin-top: var(--s3); color: var(--ink-2); max-width: 60ch; }
   /* A written-out deadline in the heading stays on one line (set by the script) */
   .calc-cta :global(.nw) { white-space: nowrap; }
-  .calc-cta :global(.cta-try) { display: flex; align-items: center; gap: 0.35em; min-height: 44px; margin-top: var(--s3); padding: 0.55rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 600 var(--fs-sm) var(--font-sans); cursor: pointer; }
-  .calc-cta :global(.cta-try:hover) { background: var(--card); }
+  .calc-cta :global(.cta-try) { display: flex; align-items: center; gap: 0.35em; min-height: 44px; margin-top: var(--s3); padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-sm) var(--font-sans); text-decoration: underline; text-underline-offset: 0.22em; cursor: pointer; }
+  .calc-cta :global(.cta-try:hover) { color: var(--maple-ink); }
   .cta-steps :global(li) { counter-increment: s; display: flex; gap: var(--s3); align-items: baseline; font-weight: 600; font-size: var(--fs-sm); }
   .cta-steps :global(li)::before { content: counter(s); display: inline-grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
 

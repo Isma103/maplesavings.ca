@@ -182,7 +182,7 @@ export const en = {
     out: 'The money comes out tax-free',
     fhsa: {
       open: 'The account: an FHSA',
-      openText: 'Usually free to open, often online in a few minutes, with your Social Insurance Number and a photo ID. Your room (what you’re allowed to put in) starts the year you open it, even before you put money in.',
+      openText: 'For Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it. Usually free to open, often online in a few minutes, with your Social Insurance Number and a photo ID. Your room (what you’re allowed to put in) starts the year you open it, even with nothing in it.',
       putUpTo: (amount: string, year: number) => `Up to ${amount} goes in for ${year}`,
       putWhatYouCan: (year: number) => `Your deposits for ${year}`,
       onlyBy: (a: { deadline: string; year: number; monthly: boolean }) => `Only what’s in by ${a.deadline} counts on your ${a.year} return. The FHSA has no extra time in the new year${a.monthly ? '; later deposits count for the year after' : ''}.`,
@@ -215,7 +215,7 @@ export const en = {
       once19: 'Once you’re 19',
       once18: 'Once you’re 18',
       turningText: (a: { at19: boolean; p: Province }) => `${a.at19 ? `In ${prov(a.p)} a TFSA can be opened at 19; the room from 18 waits for you.` : 'A TFSA can be opened from your 18th birthday.'} It’s usually free to open at a bank or investing app, and you’ll need your Social Insurance Number and a photo ID.`,
-      openText: 'Usually free to open, often online in a few minutes, with your Social Insurance Number and a photo ID.',
+      openText: 'For Canadian residents who are at least 18 (19 in some provinces). Usually free to open, often online in a few minutes, with your Social Insurance Number and a photo ID.',
       from: (year: number) => `From ${year}`,
       addOnce: 'Money goes in once you have room',
       addOnceText: 'Room arrives on January 1 of the year you turn 18, and every year after adds its own limit. There’s no deadline.',
@@ -295,7 +295,7 @@ export const en = {
   cta: {
     button: (acct: Acct) => `Open ${an(acct)} ${NAME[acct]} at Wealthsimple`,
     under18: { title: 'Nothing to open yet', lead: (since: number) => `You can open a TFSA once you’re 18 (19 in some provinces), and your room starts in ${since}. Until then a regular savings account can hold what you save.` },
-    open: { title: 'Opening the account', lead: 'Any bank or investing app that offers these accounts follows the same tax rules. This button goes to Wealthsimple.' },
+    open: { title: 'Opening the account', lead: 'Any bank or investing app that offers these accounts follows the same tax rules. This button opens Wealthsimple’s sign-up page, where you choose the account.' },
   },
   /** What a screen reader hears once the plan has changed. */
   announce: {

@@ -77,6 +77,8 @@ export const en = {
   referralTerms: {
     disclosure: 'Full disclosure',
     how: 'How the bonus works',
+    /** The conditions (site.en.ts, `conditions`) by their place in that list, under three headings. */
+    groups: [['To get it', [0, 1, 2]], ['What you get', [3, 4, 5, 8]], ['Fees and tax', [6, 7, 9]]] as [string, number[]][],
     /** `date`: the day the terms were checked, in words. A link to the terms follows. */
     checked: (date: string) => `Checked against Wealthsimple’s published terms on ${date}. They can change:`,
     readTerms: 'read Wealthsimple’s terms',
