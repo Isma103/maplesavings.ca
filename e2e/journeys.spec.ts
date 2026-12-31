@@ -249,6 +249,32 @@ test('the first desktop screen keeps the landscape: the hills, the sentence and 
   await expect(page.locator('#plan-h')).toHaveText('Your FHSA plan, step by step');
 });
 
+test('on a phone, "See how to start" lands with the button to open the account on the screen, in both languages @webkit', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/', '/fr/']) {
+    await page.goto(path);
+    await page.locator('.pb-more').click();
+    await expect.poll(async () => { const b = (await page.locator('[data-r-cta]').boundingBox())!; return b.y > 0 && b.y + b.height <= 844; }, { message: path }).toBe(true);
+  }
+});
+
+test('opening a fold under the plan never moves it, and the sum never covers it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop layout');
+  await page.goto('/');
+  for (const sel of ['.plan-work', '[data-room-fold]', '.plan-grow']) {
+    const head = page.locator(`${sel} > summary`);
+    await head.scrollIntoViewIfNeeded();
+    const before = (await head.boundingBox())!.y;
+    await head.click();
+    await expect(page.locator(sel)).toHaveAttribute('open', '');
+    expect(Math.abs((await head.boundingBox())!.y - before), sel).toBeLessThan(2);
+    const sum = (await page.locator('.plan-cost').boundingBox())!;
+    expect(sum.y + sum.height, sel).toBeLessThanOrEqual((await page.locator('.plan-more').boundingBox())!.y);
+  }
+});
+
 test('the longest province name fits the card on a phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
   for (const width of [390, 320]) {
