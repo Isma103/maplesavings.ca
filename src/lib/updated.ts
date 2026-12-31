@@ -29,7 +29,7 @@ export const UPDATED: Record<string, string> = {
   '/blog/tax-brackets-canada-2027/': '2026-12-15',
   '/about/': '2026-12-15',
   '/methodology/': '2026-12-15',
-  '/disclosure/': '2026-12-15',
+  '/disclosure/': '2026-12-30',
   '/privacy/': '2026-12-15',
   '/terms/': '2026-12-15',
 };
