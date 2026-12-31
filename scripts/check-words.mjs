@@ -13,7 +13,7 @@ const LIST = process.argv.includes('--list');
 /** No visible paragraph, list item or definition may be longer, in words. French says the same in about a quarter more. */
 const MAX_BLOCK = { en: 25, fr: 32 };
 /** The same inside a fold, once opened. */
-const MAX_OPEN = { en: 60, fr: 75 };
+const MAX_OPEN = { en: 40, fr: 50 };
 /** Visible words a page, by kind; French gets a quarter more. */
 const MAX_PAGE = { home: 700, calculator: 460, province: 520, guide: 600, other: 350 };
 const FR_MORE = 1.25;
@@ -75,7 +75,8 @@ for (const f of files) {
   const clip = (b) => `"${b.text.replace(/\s+/g, ' ').trim().slice(0, 90)}…"`;
   if (visible > limit) bad.push(`${path} (${kind}): ${visible} visible words, limit ${limit}`);
   for (const b of seen) if (b.n > MAX_BLOCK[lang]) bad.push(`${path}: a ${b.tag} of ${b.n} words, limit ${MAX_BLOCK[lang]}: ${clip(b)}`);
-  for (const b of folded) if (b.n > MAX_OPEN[lang]) bad.push(`${path}: a folded ${b.tag} of ${b.n} words, limit ${MAX_OPEN[lang]}: ${clip(b)}`);
+  // The terms' legal clauses keep their exact wording
+  for (const b of folded) if (b.n > MAX_OPEN[lang] && !/^\/(terms|fr\/conditions)\/$/.test(path)) bad.push(`${path}: a folded ${b.tag} of ${b.n} words, limit ${MAX_OPEN[lang]}: ${clip(b)}`);
 }
 if (LIST) for (const r of rows.sort((a, b) => b.visible - a.visible)) console.log(`${String(r.visible).padStart(5)} /${String(r.limit).padStart(4)}  p ${String(r.longest).padStart(3)}  fold ${String(r.opened).padStart(3)}  ${r.kind.padEnd(10)} ${r.path}`);
 if (bad.length) { console.error(bad.slice(0, 400).join('\n')); console.error(`check:words: ${bad.length} to fix on ${rows.length} pages`); process.exit(1); }

@@ -9,6 +9,7 @@
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
 import Fold from '../../components/Fold.astro';
+import GuideRows from '../../components/GuideRows.astro';
 import { DEADLINES, ONTARIO_LIFT, PARAMS } from '../../lib/tax/params';
 import { calculateTax, deductionSavings, marginalRate, omitsLowIncomeReduction, savingsBreakdown, LOW_INCOME_REDUCTION_LEFT_OUT, PROVINCES, type Province } from '../../lib/tax/engine';
 import { estimateRefund, type RefundInput } from '../../lib/tax/refund';
@@ -140,7 +141,7 @@ const b = t.body;
 
   <h2>{b.byIncomeH(x)}</h2>
   <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.byIncomeLabel(x)}>
-    <table class="table-compact">
+    <table class="table-compact tight">
       <thead><tr><th scope="col">{b.salary}</th>{cols.map((c) => <th scope="col" class="r"><abbr title={c.label}>{c.p}</abbr></th>)}</tr></thead>
       <tbody>{rows.map((r) => <tr><td>{money(r.income)}</td>{r.cells.map((c) => <td class="r">{money(c)}</td>)}</tr>)}</tbody>
     </table>
@@ -153,22 +154,23 @@ const b = t.body;
 
   <Fold h={b.everyH(x)} id="provinces">
     <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.everyLabel(x)}>
-      <table class="table-compact">
-        <thead><tr><th scope="col">{b.province}</th><th scope="col" class="r">{b.marginal}</th><th scope="col" class="r">{b.savedOn(x)}</th><th scope="col" class="r">{b.savedOn10(x)}</th></tr></thead>
-        <tbody>{all.map((r) => <tr><td><NoBreak text={r.name} /></td><td class="r">{pct2(r.rate)}</td><td class="r">{money(r.saved)}</td><td class="r">{money(r.saved10)}</td></tr>)}</tbody>
+      <table class="table-compact tight">
+        <thead><tr><th scope="col">{b.province}</th><th scope="col" class="r">{b.savedOn(x)}</th><th scope="col" class="r">{b.savedOn10(x)}</th></tr></thead>
+        <tbody>{all.map((r) => <tr><td><NoBreak text={r.name} /><span class="cell-note">{b.marginal(pct2(r.rate))}</span></td><td class="r">{money(r.saved)}</td><td class="r">{money(r.saved10)}</td></tr>)}</tbody>
       </table>
     </div>
     <p class="small muted" set:html={[b.same, ...lowLeft.map((r) => b.lowLeftOut(r.p, r.name, money(LOW_INCOME_REDUCTION_LEFT_OUT[r.p]!)))].join(' ')} />
   </Fold>
 
-  <Fold h={b.ruleH} id="rule"><ul>{b.rule(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.ruleH} id="rule"><GuideRows rows={b.rule(x)} /></Fold>
 
   <Fold h={b.whyH} id="why">
-    <ul>{[b.bracket(x), b.low(x) + (on30noOntarioTax ? b.low30(x) : ''), b.premium(x), b.benefits, b.quebec(x)].map((s) => <li set:html={s} />)}</ul>
+    <GuideRows rows={b.why(x, on30noOntarioTax)} />
   </Fold>
 
   <Fold h={b.dropH(x)} id="drop">
-    <ul>{b.drop(x).map((s) => <li set:html={s} />)}</ul>
+    <p>{b.dropIntro(x)}</p>
+    <GuideRows rows={b.drop(x)} />
     <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.dropLabel(x)} data-drop>
       <table class="table-compact">
         <thead><tr><th scope="col">{b.dropSlice}</th><th scope="col" class="r">{b.dropDollars}</th><th scope="col" class="r">{b.dropRate}</th><th scope="col" class="r">{b.dropSaved}</th></tr></thead>
@@ -195,10 +197,16 @@ const b = t.body;
         </tbody>
       </table>
     </div>
-    <ul>{b.gap(x).map((s) => <li set:html={s} />)}</ul>
+    <GuideRows rows={b.gap(x)} />
+    <p set:html={b.gapLink(x)} />
   </Fold>
 
-  <Fold h={b.laterH} id="later"><ul>{b.later(x).map((s) => <li set:html={s} />)}</ul></Fold>
-  <Fold h={b.outH} id="withdrawals"><ul>{b.out(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.laterH} id="later"><GuideRows rows={b.later(x)} /></Fold>
+  <Fold h={b.outH} id="withdrawals"><GuideRows rows={b.out(x)} /></Fold>
   <GuideSources ids={['rates', 'mbAct', 'rqRates', 'line20800', 'rq214', 'withdrawalRates', 't4040', 't1213']} />
 </Article>
+
+<style>
+  /* The marginal rate sits under the province's name, so the table fits a phone with the long French names whole */
+  .cell-note { display: block; margin-top: 0.15rem; font-size: var(--fs-xs); color: var(--ink-3); }
+</style>

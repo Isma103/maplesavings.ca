@@ -60,11 +60,11 @@ export const en = {
     later: (x: X) => `A first FHSA opened during a year, even with nothing in it, gives you ${x.annual} of room for that year, which carries forward to the next.`,
   },
   faq: (x: X) => [
-    { q: 'Is there a 60-day grace period for the FHSA?', a: `<p>No. An FHSA contribution counts for the calendar year it’s made in, so the last day is ${x.dueDay}. The 60-day period at the start of the year <a href="${x.L('/blog/rrsp-deadline/')}">applies to the RRSP</a>, not the FHSA.</p>` },
-    { q: 'Does opening an FHSA with no money in it give me room?', a: `<p>Yes. Your room starts the year you open your first FHSA, whether or not you deposit anything. Unused room carries forward, up to ${x.carry}, so the following year you could put in up to ${x.twoYears}.</p>` },
-    { q: 'What happens if I miss the FHSA deadline?', a: `<p>Nothing is lost for good. Room you didn’t use carries forward to the next year, up to ${x.carry}. Anything beyond that doesn’t carry forward, but the ${x.lifetime} lifetime limit stays the same; it just takes longer to reach.</p>` },
-    { q: 'Do I have to claim the FHSA deduction in the year I contribute?', a: '<p>No. You can carry the deduction forward and claim it in any later year. That helps if your income is low now and will be higher later, because the same deduction saves more tax at a higher rate.</p>' },
-    { q: `Can I put more than ${x.annual} into my FHSA in one year?`, a: `<p>Only with carried-forward room: at most ${x.twoYears} in a year. Putting in more than your room is taxed at ${x.penalty} a month on the highest excess in the month, until you withdraw it or new room on ${x.jan1} absorbs it (which leaves you with less room that year).</p>` },
+    { q: 'Is there a 60-day grace period for the FHSA?', a: `<p>No. An FHSA contribution counts for the calendar year it’s made in, so the last day is ${x.dueDay}. The 60-day period <a href="${x.L('/blog/rrsp-deadline/')}">applies to the RRSP</a>.</p>` },
+    { q: 'Does opening an FHSA with no money in it give me room?', a: `<p>Yes. Your room starts the year you open your first FHSA, whether or not you deposit anything.</p>` },
+    { q: 'What happens if I miss the FHSA deadline?', a: `<p>Nothing is lost for good. Room you didn’t use carries forward to the next year, but only up to ${x.carry}. Your ${x.lifetime} lifetime limit doesn’t shrink: it just takes longer to reach.</p>` },
+    { q: 'Do I have to claim the FHSA deduction in the year I contribute?', a: '<p>No. You can claim it in any later year. That helps if your income is low now and will be higher later: the same deduction saves more tax at a higher rate.</p>' },
+    { q: `Can I put more than ${x.annual} into my FHSA in one year?`, a: `<p>Only with carried-forward room: at most ${x.twoYears} in a year.</p><p>Putting in more than your room is taxed at ${x.penalty} a month on the highest excess in the month, until you withdraw it or new room on ${x.jan1} absorbs it.</p>` },
   ],
   body: {
     /** The account, in one line, before the short answer. */
@@ -83,30 +83,23 @@ export const en = {
     over: (x: X) => `What you can put in is called your room. Going over it costs ${x.penalty} of the excess a month.`,
     nextStep: { title: 'No FHSA yet?', button: 'Open an FHSA at Wealthsimple', text: 'Your room starts the year your first FHSA is opened, even with nothing in it.' },
     deadlineH: (x: X) => `The deadline is ${x.dueDay}, with no grace period`,
-    calendar: (x: X) => [
-      `A deposit made on ${x.dueDay} counts for that year. One made on ${x.jan1} counts for the next.`,
-      `This is the main difference from ${RRSP_GLOSS}, where deposits made in the first 60 days of the new year can still go on last year’s return.`,
-      'What matters is when the money lands in your FHSA, not when you file your taxes. Bank transfers can take a few business days, so money sent on the last day may land too late.',
-      'A transfer sent a week or so before the end of December usually has time to arrive.',
+    calendar: (x: X): [string, string][] => [
+      [`Made on ${x.dueDay}`, 'Counts for that year.'],
+      [`Made on ${x.jan1}`, 'Counts for the next year.'],
+      ['The RRSP is different', `In ${RRSP_GLOSS}, deposits made in the first 60 days of the new year can still go on last year’s return.`],
+      ['What counts', 'When the money lands in your FHSA, not when you file your taxes.'],
+      ['A bank transfer', 'Can take a few business days. Sent a week or so before the end of December, it usually has time to arrive.'],
     ],
     openH: 'Opening the account is what starts your room',
-    open: `Your FHSA room starts the year you open your first FHSA. It doesn’t build up from age 18, as it does in ${TFSA_GLOSS}.`,
-    who: (x: X) => [
-      `<strong>Who can open one.</strong> You live in Canada and are at least 18 (19 in the provinces and territories where that is the age of majority) and 71 or younger on ${x.dueDay} of the year you open it.`,
-      '<strong>First-time home buyers only.</strong> You haven’t lived in a home you or your partner owned this year or in the previous four.',
-      'Opening your first FHSA also starts the 15-year limit on how long your FHSAs can stay open. A second one doesn’t restart it.',
-      'Money moved from an RRSP into your FHSA uses room too.',
-    ],
-    missH: 'If you miss it',
-    miss: (x: X) => [
-      `Room you didn’t use carries forward to the next year, but only up to ${x.carry}.`,
-      `Skip two years in a row and only ${x.carry} of the ${x.twoYears} you didn’t use carries over.`,
-      `Your ${x.lifetime} lifetime limit doesn’t shrink: it just takes longer to reach.`,
-    ],
-    laterH: 'You don’t have to use the deduction this year',
-    later: [
-      'A deposit comes off the income your tax is worked out on. That is called a deduction, and you choose the year you claim it.',
-      'If you’re a student or your income is low this year, you can deposit now and claim it in a year when you earn more: the same deduction saves more at a higher tax rate.',
+    /** The first row, then the dated one (openNow) under `openNowH`, then these. */
+    starts: `The year you open your first FHSA. It doesn’t build up from age 18, as it does in ${TFSA_GLOSS}.`,
+    startsH: 'When room starts',
+    openNowH: 'Opened empty',
+    who: (x: X): [string, string][] => [
+      ['Who can open one', `You live in Canada and are at least 18 (19 in the provinces and territories where that is the age of majority) and 71 or younger on ${x.dueDay} of the year you open it.`],
+      ['First-time home buyers only', 'You haven’t lived in a home you or your partner owned this year or in the previous four.'],
+      ['How long it lasts', 'Up to 15 years from opening your first one; less if you turn 71 or buy a home first. A second one doesn’t restart it.'],
+      ['From an RRSP', 'Money moved from an RRSP into your FHSA uses room too.'],
     ],
     savesH: 'What it saves you',
     /** Dated (plain text): until the deadline a deposit still lowers this year's tax; after it, a deposit
@@ -117,11 +110,15 @@ export const en = {
     },
     savesRest: 'An estimate of tax saved, not your refund: the refund also depends on how much tax was taken off your pay.',
     afterH: 'After the deadline',
-    after: (x: X) => [
-      'When you file, claim the deduction on your tax return or keep it for a later year.',
-      'For the year you open your first FHSA, Schedule 15 (the FHSA form of the tax return) has to be filed with your return even if you put nothing in.',
-      `The RRSP’s deadline for ${x.Y} is ${x.rrspDue}: see <a href="${x.L('/blog/rrsp-deadline/')}">the RRSP deadline</a>.`,
-      `<a href="${x.L('/blog/rrsp-vs-fhsa/')}">RRSP vs FHSA</a> · <a href="${x.L('/blog/rrsp-tfsa-fhsa-limits/')}">The limits by year</a> · <a href="${x.L('/#plan')}">Which account comes first</a>`,
+    after: (x: X): [string, string][] => [
+      ['When you file', 'Claim the deduction on your tax return, or keep it for a later year.'],
+      ['Schedule 15', 'The FHSA form of the tax return. File it for the year you open your first FHSA, even if you put nothing in.'],
+      ['The RRSP is later', `Its deadline for ${x.Y} is ${x.rrspDue}: <a href="${x.L('/blog/rrsp-deadline/')}">the RRSP deadline</a>.`],
+    ],
+    more: (x: X) => [
+      { href: x.L('/blog/rrsp-vs-fhsa/'), label: 'RRSP vs FHSA' },
+      { href: x.L('/blog/rrsp-tfsa-fhsa-limits/'), label: 'RRSP, TFSA and FHSA limits' },
+      { href: x.L('/#plan'), label: 'Which account comes first' },
     ],
   },
 };

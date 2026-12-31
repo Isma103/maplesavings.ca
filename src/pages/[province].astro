@@ -69,8 +69,7 @@ const appSchema = appLd(v.h1, `/${PROVINCE_SLUGS[code]}/`, v.description, lang);
   <section class="section-tight rrsp-sec">
     <div class="wrap wrap-narrow stack">
       <h2 id="rrsp-saves">{v.rrsp.h}</h2>
-      {/* What an RRSP is, then what the table shows; what its rows assume and the working come after the table */}
-      <p data-rrsp-what>{v.rrsp.what}</p>
+      {/* What the table shows; what its rows assume and the working come after it. The card above says what an RRSP is. */}
       <p data-rrsp-intro>{v.rrsp.intro}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="rrsp-cap" data-rrsp-table>
         <table class="table-compact rrsp-table">
@@ -88,7 +87,8 @@ const appSchema = appLd(v.h1, `/${PROVINCE_SLUGS[code]}/`, v.description, lang);
       <p class="small muted" data-dated={JSON.stringify(v.rrsp.deadline)} data-rrsp-deadline hidden={!v.rrsp.deadlineNow}>{v.rrsp.deadlineNow}</p>
       <details class="reveal fold" data-rrsp-explain>
         <summary>{v.rrsp.explain.h}</summary>
-        <p class="small muted">{v.rrsp.explain.text}</p>
+        <dl class="sum" data-rrsp-sum>{v.rrsp.explain.rows.map((r) => <div class={`sum-row${r.total ? ' is-total' : ''}`}><dt>{r.label}</dt><dd>{r.amount}</dd></div>)}</dl>
+        <p class="small muted">{v.rrsp.explain.note}</p>
       </details>
     </div>
   </section>
@@ -118,7 +118,8 @@ const appSchema = appLd(v.h1, `/${PROVINCE_SLUGS[code]}/`, v.description, lang);
       <summary><h2>{v.specific.h}</h2></summary>
       <div class="stack">
       <p>{v.specific.intro}</p>
-      <ul class="notes">{v.specific.notes.map((n) => <li>{n}</li>)}</ul>
+      {v.specific.rules && <dl class="rules" data-rules>{v.specific.rules.map((r) => <div><dt>{r.name}</dt><dd><span>{v.specific.amount}</span>{r.amount}</dd><dd><span>{v.specific.who}</span>{r.who}</dd></div>)}</dl>}
+      {v.specific.notes.length > 0 && <ul class="notes">{v.specific.notes.map((n) => <li>{n}</li>)}</ul>}
       <h3 class="spec-h">{v.example.h}</h3>
       <p class="small muted">{v.example.intro}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label={v.example.h}>
@@ -163,6 +164,13 @@ const appSchema = appLd(v.h1, `/${PROVINCE_SLUGS[code]}/`, v.description, lang);
   .left-out { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s2); }
   .notes { margin: 0; padding: 0; list-style: none; display: grid; }
   .notes li { padding: var(--s3) 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+  /* A rule: its name, how much, who. One under the other on a phone, side by side from a tablet up */
+  .rules { margin: var(--s5) 0 0; display: grid; }
+  .rules > div { display: grid; gap: var(--s2); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+  .rules dt { font-weight: 700; color: var(--ink); }
+  .rules dd { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); }
+  .rules dd span { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-3); }
+  @media (min-width: 700px) { .rules > div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); } }
   .combined-h { font-size: var(--fs-xl); }
   .combined-block { margin-bottom: var(--s5); }
   .spec-h { margin-top: var(--s6); font-size: var(--fs-lg); }

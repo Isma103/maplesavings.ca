@@ -312,6 +312,9 @@ h1 em, h2 em { font-style: normal; color: var(--maple); }
 @keyframes enter-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 /* Not on a phone: there the first words would stay invisible for up to a second after they arrive */
 @media (min-width: 901px) { [data-enter] > * { animation: enter-up 700ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms + 60ms); } }
+/* The headline only rises: it can be read from the first frame */
+@keyframes enter-rise { from { transform: translateY(18px); } to { transform: none; } }
+@media (min-width: 901px) { [data-enter] > h1 { animation-name: enter-rise; } }
 [data-enter] > :nth-child(2) { --i: 1; } [data-enter] > :nth-child(3) { --i: 2; } [data-enter] > :nth-child(4) { --i: 3; } [data-enter] > :nth-child(5) { --i: 4; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -355,10 +358,9 @@ h1 em, h2 em { font-style: normal; color: var(--maple); }
 .table-wrap tr.row-total > :is(th, td) { background: var(--paper); }
 /* Words kept whole on their line: a hyphenated name, a date (src/components/NoBreak.astro; QA-W2-02, 04, 05) */
 .nobr { white-space: nowrap; }
-/* The filing guide's dates (QA-W2-02): the weekday on its own line, above a date that never breaks */
+/* The filing guide's dates (QA-W2-02): room for a date that never breaks */
 .prose [data-dates-table] td:first-child { min-width: 9.5rem; }
 @media (min-width: 768px) { .prose [data-dates-table] td:first-child { min-width: 12rem; } }
-[data-dates-table] .dt-day { display: block; }
 
 /* Mobile results bar (see src/scripts/peek.ts) */
 .peek-bar { display: none; }
@@ -606,6 +608,16 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .kv > div + div { border-top: 1px solid var(--line); }
 .kv dt { color: var(--ink-2); }
 .kv dd { margin: 0; text-align: right; font-weight: 600; color: var(--ink); }
+/* The same rows when the second part is a short phrase, not a figure (GuideRows.astro) */
+.kv-text > div { gap: var(--s3); }
+.kv-text dt { flex: 0 0 36%; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.kv-text dd { flex: 1; min-width: 0; text-align: left; font-weight: 400; color: var(--ink-2); }
+/* A table that has to fit a phone: narrower cells keep its last column on screen at 390px */
+@media (max-width: 600px) {
+  .prose .table-wrap.fit table.table-compact.tight :is(th, td) { padding-inline: 0.25rem; letter-spacing: 0; }
+  .prose .table-wrap.fit table.table-compact.tight :is(th, td):first-child { padding-left: 0.5rem; }
+  .prose .table-wrap.fit table.table-compact.tight :is(th, td):last-child { padding-right: 0.5rem; }
+}
 
 /* Page-to-page: a short cross-fade instead of a white flash */
 @view-transition { navigation: auto; }

@@ -22,13 +22,19 @@ export const en = {
   tryLabel: 'Try',
   /** "a higher rate": the visitor's own assumption, never advice to look for a higher return. */
   tryValue: 'more years, a bigger amount or a higher rate',
-  balanceAfter: (years: number) => `Balance after ${years} years`,
+  balanceAfter: (years: number) => `Balance after ${years} ${years === 1 ? 'year' : 'years'}`,
   putInLabel: (monthly: boolean) => `What to put in, ${monthly ? 'a month' : 'a year'}`,
   startLabel: 'What to start with',
   returnLabel: 'Yearly return you’d need',
   noneNeeded: 'None needed',
   timeLabel: 'Time to reach your goal',
   alreadyThere: 'Already there',
+  /** The phone results bar's label, by question: short, beside its button. */
+  peek: {
+    after: (years: number) => `After ${years} ${years === 1 ? 'year' : 'years'}`,
+    putIn: (monthly: boolean): string => (monthly ? 'To add each month' : 'To add each year'),
+    start: 'To start with', rate: 'Return needed', time: 'Time needed', none: 'These numbers',
+  },
   /** The last line of the sum, by question. */
   total: { balance: 'Balance', noGrowth: 'What you’d have with no growth', today: 'What you have today', reached: 'Your goal, reached' },
   /** The lines of the sum, and the chart's legend. */

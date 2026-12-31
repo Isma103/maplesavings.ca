@@ -108,7 +108,7 @@ export const en = {
     blocked: (since: string) => `An FHSA (for first-time home buyers) isn’t open to you right now: you’ve lived in a home that you or your partner owned since ${since}.`,
     fhsaFull: (a: { year: number; lifetime: string; annual: string; nextJan1: string }) => `Your FHSA (for a first home) has no room left for ${a.year}. ${a.annual} more arrives on ${a.nextJan1}, unless you’ve reached the ${a.lifetime} lifetime limit.`,
     noTax: (a: { income: string; p: Province; year: number }) => `At ${a.income} in ${prov(a.p)} you pay no income tax for ${a.year}, so an RRSP (a retirement account) has nothing to lower.`,
-    rrspFull: (a: { year: number; rate: string }) => `You have no RRSP (retirement account) room left for ${a.year}. New room is ${a.rate} of what you earn this year, up to the yearly maximum.`,
+    rrspFull: (a: { year: number; rate: string }) => `You have no RRSP (retirement account) room left for ${a.year}. Next year’s new room is ${a.rate} of what you earn this year, up to the yearly maximum.`,
     compare: (cents: string) => `At your income, an RRSP (a retirement account) would save about ${cents} per dollar. Its unused room waits for a year when the saving may be higher.`,
   },
   hbp: {
@@ -191,7 +191,7 @@ export const en = {
       claimText: (arrives: string, quebec: string) => `${arrives} Line 20805 of your return.${quebec}`,
       whenBuy: 'When you buy',
       // The plain sentence, then the CRA's conditions in a closed fold (F02: the step still names every one of them)
-      outText: 'For a first home that qualifies: no tax, and nothing to repay.',
+      outText: 'For a first home, if the withdrawal qualifies: no tax, nothing to repay.',
       outMore: {
         summary: 'What makes a withdrawal qualify',
         text: '<ul><li>You’re still a first-time buyer.</li><li>You have a written agreement to buy or build a home in Canada, yours or finished before October 1 of the year after you take the money out.</li><li>You haven’t owned that home for more than 30 days.</li><li>You stay a Canadian resident until you buy.</li><li>You plan to live in it within a year of buying or building it.</li><li>You give your FHSA provider Form RC725.</li></ul>',

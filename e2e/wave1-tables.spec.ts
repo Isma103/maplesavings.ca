@@ -69,7 +69,7 @@ for (const [path, total] of [['/blog/rrsp-tax-refund/', '$2,220'], ['/fr/guides/
       const rates = await body.evaluateAll((trs) => trs.filter((tr) => tr.children.length === 4).map((tr) => tr.children[2].textContent!.trim()));
       expect(rates.map(pct)).toEqual([29.65, 23.15, 19.05]);
       // The province table gains the $10,000 column, Ontario's equal to this total
-      const ontario = page.locator('table tr', { hasText: /^\s*Ontario\s*\d/ }).first();
+      const ontario = page.locator('table tr', { hasText: /^\s*Ontario\s*(Marginal|Taux)/ }).first();
       await expect(ontario.locator('td').last()).toHaveText(total);
       await fitsAt390(page, '[data-drop]', width, browserName);
       await noPageScroll(page, `${path} ${width}px`);

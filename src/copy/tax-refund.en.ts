@@ -50,12 +50,14 @@ export const en = {
     province: 'Province or territory',
     year: 'Tax year',
     employment: 'What you earned from your job',
+    /** Above the first money field: the slip its box number is on. */
+    t4: 'T4: your employer’s tax slip (+ RL-1 in Quebec)',
     employmentHint: 'before tax: T4 box 14',
     employmentPh: (x: X) => `For example ${x.examplePay}`,
     withheld: 'Income tax already taken off during the year',
     withheldHint: 'T4 box 22, other slips; in Quebec, add RL-1 box E',
     withheldPh: (x: X) => `For example ${x.exampleWithheld}`,
-    noT4: 'The T4 is your employer’s tax slip, due by the end of February (in Quebec, also the RL-1). None yet? Use your last pay stub.',
+    noT4: 'Slips come by the end of February. None yet? Use your last pay stub.',
     // Named after what people recognise on their slips; the hint says what is inside while the fold is closed
     groups: {
       income: { title: 'Other income', hint: 'side work, pension, benefits, investments' },
@@ -88,8 +90,6 @@ export const en = {
     yours: 'Your figures',
     /** The headline label shown before the script runs (the example has the tax taken off, so a refund). */
     slipLabel: 'Estimated refund',
-    /** Income tax, plus CPP or QPP on self-employment income: "what you owe", not "tax" alone. */
-    owed: 'What you owe for the year',
     withheld: 'Already taken off',
     result: 'Refund',
     how: 'How it’s worked out',
@@ -120,7 +120,7 @@ export const en = {
     { q: 'When will I get my Quebec tax refund?', a: `<ul><li><strong>Filed online:</strong> Revenu Québec aims to pay within ${x.times.rqOnlineDays} days.</li><li><strong>Sent by mail:</strong> within ${x.times.rqMailDays} days.</li><li><strong>Filed early:</strong> processing starts at the beginning of March. It asks you to wait until the beginning of April before contacting it.</li><li><strong>Filed after March 31:</strong> it asks you to wait ${x.times.rqLateWaitWeeks} weeks.</li></ul><p>Your federal refund comes separately, from the CRA.</p>` },
     { q: 'Why is my tax refund taking longer?', a: '<p>The CRA says a refund can take longer when:</p><ul><li>your return is selected for a more detailed review;</li><li>you file several returns at once, a bankruptcy return or a return for a person who has died;</li><li>the CRA has asked for more information or documents.</li></ul><p>Past the processing time, check its status in My Account, the CRA’s online service.</p>' },
     { q: 'Why is my refund smaller than my RRSP saving?', a: `<p>The RRSP lowers the tax you owe. If too little tax was taken off your pay during the year, part of the RRSP saving first covers that gap. <a href="${x.L('/blog/rrsp-tax-refund/')}">How much an RRSP deposit saves, by income</a>.</p>` },
-    { q: 'What does this estimator leave out?', a: '<ul><li>Credits for a spouse and for dependants.</li><li>The GST/HST credit, the Canada workers benefit and other benefits.</li><li>The repayment of Old Age Security or EI benefits at higher incomes.</li><li>Most credits offered only by a province, and foreign tax credits.</li><li>Non-eligible dividends and the alternative minimum tax.</li><li>In Quebec, QPIP premiums on self-employment income and the Health Services Fund contribution (up to ' + x.healthFundMax + ') on income other than employment income.</li><li>The low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick.</li></ul><p>Provincial age, pension, disability and medical credits use the federal amounts, so they are approximate.</p>' },
+    { q: 'What does this estimator leave out?', a: '<ul><li>Credits for a spouse and for dependants.</li><li>The Canada Groceries and Essentials Benefit (formerly the GST/HST credit), the Canada workers benefit and other benefits.</li><li>The repayment of Old Age Security or EI benefits at higher incomes.</li><li>Most credits offered only by a province, and foreign tax credits.</li><li>Non-eligible dividends and the alternative minimum tax.</li><li>In Quebec, QPIP premiums on self-employment income and the Health Services Fund contribution (up to ' + x.healthFundMax + ') on income other than employment income.</li><li>The low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick.</li></ul><p>Provincial age, pension, disability and medical credits use the federal amounts, so they are approximate.</p>' },
   ],
   /** Where to go next, beside the questions. Keys are English paths. */
   more: [
@@ -159,6 +159,8 @@ export const enScript = {
     refund: 'More tax was taken off during the year than you owe. This is the difference, which comes back to you.',
   },
   result: { owing: 'Balance owing', refund: 'Refund' },
+  /** The year's income tax, and the contributions a self-employed person owes with it: named when there are any. */
+  owed: (contributions: boolean, quebec: boolean) => (contributions ? `Your tax and ${quebec ? 'QPP' : 'CPP'} for the year` : 'Your tax for the year'),
   /** The provincial row's name: `name` is the province's English name. */
   provName: (_code: Province, name: string) => name,
   /** Said once by screen readers, a moment after the last change: the headline label, then the amount. */

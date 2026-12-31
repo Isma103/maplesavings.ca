@@ -356,18 +356,18 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await page.goto('/tax-refund/');
   await page.locator('summary', { hasText: 'RRSP, FHSA and other deductions' }).click();
   await type('[data-f="fhsa"]', '12000');
-  await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 only fits with FHSA room you didn’t use in an earlier year ($16,000 in one year at most)');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 needs unused FHSA room from an earlier year ($16,000 in one year at most)');
   // FHSAs began in 2023, so $32,000 is the most anyone can have put in by the end of 2026
   await type('[data-f="fhsa"]', '32000');
-  await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 only fits');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('More than $8,000 needs unused FHSA room');
   const capped = await page.locator('[data-o="owed"]').first().textContent();
   await type('[data-f="fhsa"]', '90000');
-  await expect(page.locator('[data-n="fhsa"]')).toContainText('no one can have put more than $32,000 into one by the end of 2026');
-  await expect(page.locator('[data-n="fhsa"]')).toContainText('so we’ve used $32,000.'); // the field still shows what was typed, so the note names the figure used
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('no one can have put in more by the end of 2026');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('We’ve used $32,000'); // the field still shows what was typed, so the note names the figure used
   await expect(page.locator('[data-n="fhsa"]')).toHaveClass(/field-warn/); // red: we changed the number that was typed
   await expect(page.locator('[data-o="owed"]').first()).toHaveText(capped!);
   await page.locator('#f-year').selectOption('2025');
-  await expect(page.locator('[data-n="fhsa"]')).toContainText('more than $24,000 into one by the end of 2025');
+  await expect(page.locator('[data-n="fhsa"]')).toContainText('no one can have put in more by the end of 2025');
   await page.locator('#f-year').selectOption('2026');
   await type('[data-f="rrsp"]', '40000');
   await expect(page.locator('[data-n="rrsp"]')).toContainText('One year adds $33,810 at most');
@@ -380,7 +380,7 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await expect(page.locator('[data-rrsp-note]')).toContainText('Assumes you have the room');
   // The growth calculator says it does not check room
   await page.goto('/investment-calculator/');
-  await expect(page.locator('.inv-out .slip-fine')).toContainText('It doesn’t check how much you can put into a registered account');
+  await expect(page.locator('.inv-out .slip-fine')).toContainText('account limits');
 });
 
 // v5 simplification: one next step, under the first stop of the route and before the growth picture
@@ -565,7 +565,7 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('.masthead .chip')).toHaveText(/2026 deposits due by December 31/);
     await expect(page.locator('.art-body blockquote')).toContainText('has to be in the account by December 31, 2026');
     await page.goto('/blog/rrsp-tfsa-fhsa-limits/');
-    await expect(page.locator('.art-body > .prose')).toContainText('can go on your 2026 return, up to your deduction limit. Bank transfers');
+    await expect(page.locator('.art-body > .prose')).toContainText('March 1, 2027');
     await expect(page.locator('.art-body > .prose')).toContainText('only if it’s in the account by December 31, 2026');
     // January: the FHSA wording moves on, the RRSP deadline is still ahead
     await page.clock.setFixedTime(new Date('2027-01-05T10:00:00'));
@@ -575,11 +575,9 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('.art-body > .prose')).not.toContainText('has to be in the account by December 31, 2026');
     await page.goto('/blog/rrsp-tfsa-fhsa-limits/');
     await expect(page.locator('.art-body > .prose')).toContainText('The 2026 FHSA deadline has passed');
-    await expect(page.locator('.art-body > .prose')).toContainText('can go on your 2026 return');
     // After March 1 nothing asks for an RRSP deposit for 2026
     await page.clock.setFixedTime(new Date('2027-03-15T10:00:00'));
     await page.goto('/blog/rrsp-tfsa-fhsa-limits/');
-    await expect(page.locator('.art-body > .prose')).toContainText('The deadline for the 2026 tax year has passed');
     await expect(page.locator('.art-body > .prose')).not.toContainText('sent on the last day may arrive too late');
     // A year on, no year is promised at all
     await page.clock.setFixedTime(new Date('2028-03-05T10:00:00'));
@@ -761,7 +759,7 @@ test('TFSA room: limits since 18, withdrawals added back, contributions taken of
   // At 18 some provinces don't let you sign the contract yet: the step says so
   await page.locator('#x-in').fill('0');
   await page.locator('#x-born').fill('2008');
-  await expect(page.locator('[data-o="next"]')).toContainText('once you can sign a contract (18 or 19, depending on your province)');
+  await expect(page.locator('[data-o="next"]')).toContainText('once you can sign a contract (at 18 or 19, by province)');
   // Under 18 there is no room yet, and no step that opens an account
   await page.locator('#x-born').fill('2010');
   await expect(page.locator('[data-o="sub"]')).toContainText('Your first room arrives in 2028');
@@ -976,6 +974,7 @@ for (const path of PAGES) {
 }
 
 test('the planner passes the accessibility checks in every colour world', async ({ page }) => {
+  test.setTimeout(90_000); // three full checks of the longest page
   await page.goto('/');
   for (const goal of ['home', 'retire', 'flex']) {
     await page.locator('#s-goal').selectOption(goal);

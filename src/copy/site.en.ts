@@ -56,7 +56,7 @@ export const en = {
     /** Said before every referral button, in the same block (Ad Standards' disclosure guidelines: before the link). */
     before: 'Referral link: MapleSavings earns a bonus if you open and fund an account.',
     /** The sentence right after a button; the conditions follow it. */
-    lead: (r: R, F: Formatter) => `New clients: deposit ${F.money(r.minDeposit)}+ within ${r.fundingDays} days and we can each get a cash bonus, usually ${F.money(r.bonusUsual[0])} or ${F.money(r.bonusUsual[1])}. Don’t count on it.`,
+    lead: (r: R, F: Formatter) => `New clients: ${F.money(r.minDeposit)}+ in an eligible account within ${r.fundingDays} days can earn us each a cash bonus, usually ${F.money(r.bonusUsual[0])} or ${F.money(r.bonusUsual[1])}. Don’t count on it.`,
     conditions: (r: R, F: Formatter) => [
       'New to Wealthsimple, a Canadian resident, and the age of majority in your province.',
       `The ${r.fundingDays} days start when you sign up with the link or enter the code (deposits in the ${r.codeDays} days before that count too). Money you take out in that time is subtracted.`,
@@ -64,16 +64,17 @@ export const en = {
       // not said the Registered Savings Account is excluded, only left it off the list: say no more than that.
       `The ${F.money(r.minDeposit)} comes from outside Wealthsimple and goes into a self-directed, managed, crypto or chequing account. Wealthsimple’s terms don’t list its cash-only Registered Savings Account.`,
       `Each bonus is a random amount from ${F.money(r.bonusMin)} to ${F.money(r.bonusMax)}. About ${F.pct(r.bonusUsualShare)} are ${F.money(r.bonusUsual[0])} or ${F.money(r.bonusUsual[1])}, and yours can differ from ours.`,
-      `Reveal it in the app within ${r.claimDays} days, with a Wealthsimple chequing account to receive it, or it expires. It then has to stay at Wealthsimple for ${r.holdDays} days.`,
+      `Reveal it in the app within ${r.claimDays} days after it’s issued, with a Wealthsimple chequing account to receive it, or it expires. It then has to stay at Wealthsimple for ${r.holdDays} days.`,
       'Wealthsimple’s terms say referrals are for friends and family the referrer knows personally. This link is public, so Wealthsimple can withhold or take back a bonus. Don’t count on one.',
       'Wealthsimple’s terms say a bonus like this has tax implications in most cases. It issues no tax slip for one paid to a non-registered account.',
     ],
     disclosureShort: 'We earn a referral bonus if you open and fund a Wealthsimple account through our link. It never changes a calculation.',
-    /** Plain answers about Wealthsimple for someone about to open their first account. */
+    /** Plain answers about Wealthsimple for someone about to open their first account. An answer of several lines is
+     *  drawn as rows, "Label: text" (WealthsimpleQuestions.astro). */
     faq: (r: R, F: Formatter): { q: string; a: string }[] => [
       { q: 'What is Wealthsimple?', a: 'A Canadian online investing company, with an app and a website. It offers RRSPs (retirement), FHSAs (first home) and TFSAs (tax-free savings), with no branch to visit.' },
-      { q: 'Is my money protected?', a: `Investment accounts are protected by the Canadian Investor Protection Fund (CIPF), within its limits, if the firm fails. Cash in Registered Savings Accounts is covered by CDIC, up to ${F.money(r.cdicLimit)} in total, through CDIC member institutions (Wealthsimple isn’t one). Neither covers investment losses, and crypto isn’t covered.` },
-      { q: 'What does it cost?', a: `Opening an account is free. A managed portfolio costs ${F.pct(r.managedFeeMin)} to ${F.pct(r.managedFeeMax)} a year, plus the funds’ own costs. Buying US-listed shares from a Canadian-dollar account costs ${F.pct(r.usTradeFxFee)} in currency conversion. If you move an existing account, the other institution may charge a fee. Wealthsimple reimburses it only for a single transfer of ${F.money(r.transferFeeRefundMin)} or more.` },
+      { q: 'Is my money protected?', a: `Investments: protected by the Canadian Investor Protection Fund (CIPF), within its limits, if the firm fails.\nCash: in Registered Savings Accounts, covered by CDIC, up to ${F.money(r.cdicLimit)} in total, through CDIC member institutions (Wealthsimple isn’t one).\nNot covered: investment losses and crypto.` },
+      { q: 'What does it cost?', a: `Opening: free.\nManaged for you: ${F.pct(r.managedFeeMin)} to ${F.pct(r.managedFeeMax)} a year, plus the funds’ own costs.\nUS shares: Buying US-listed shares from a Canadian-dollar account costs ${F.pct(r.usTradeFxFee)} in currency conversion.\nMoving in: the other institution may charge a fee. Wealthsimple reimburses it only for a single transfer of ${F.money(r.transferFeeRefundMin)} or more.` },
       { q: 'Do I need a lot of money or investing experience?', a: 'No. You choose how much to add. You can hold cash while you learn, or have a portfolio managed for you for a yearly fee.' },
       { q: 'Do I have to use Wealthsimple?', a: 'No. Most banks and investing apps offer RRSPs, FHSAs and TFSAs, and the tax rules are the same everywhere.' },
     ],

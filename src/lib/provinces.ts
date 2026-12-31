@@ -101,7 +101,8 @@ const ENGINE = {
   manitobaPhaseOut: [200_000, 400_000] as const,
   /** calculateTax(): the Ontario surtax rates, on basic Ontario tax over PARAMS.ontario.surtax. */
   ontarioSurtaxRates: [0.2, 0.36] as const,
-  /** ontarioHealthPremium(): its top step. */
+  /** ontarioHealthPremium(): the taxable income above which it starts, and its top step. */
+  ontarioHealthPremiumFrom: 20_000,
   ontarioHealthPremiumMax: 900,
   /** calculateTax(): Quebec's deduction for workers, as a share of employment and net self-employment income
    *  (capped by PARAMS): the engine's own constant. */
@@ -132,6 +133,7 @@ export function noteFigures(code: Province): NoteFigures {
       surtax: p.ontario.surtax,
       surtaxRates: ENGINE.ontarioSurtaxRates,
       topWithSurtax: on[on.length - 1][1] * (1 + s1 + s2),
+      healthPremiumFrom: ENGINE.ontarioHealthPremiumFrom,
       healthPremiumMax: ENGINE.ontarioHealthPremiumMax,
       lift: { max: ONTARIO_LIFT.max, threshold: ONTARIO_LIFT.threshold, reduction: ONTARIO_LIFT.reduction, end: ONTARIO_LIFT.threshold + ONTARIO_LIFT.max / ONTARIO_LIFT.reduction },
     },
@@ -150,8 +152,11 @@ export function provinceNotes(lang: Lang, code: Province): Note {
 
 /** The example incomes of the table "Tax and marginal rate by income". */
 const INCOMES = [30000, 50000, 75000, 100000, 150000, 250000];
-/** The example of the questions: an income, and an RRSP contribution at that income. */
+/** The examples of the questions: the income of the marginal rate (its question is worded with it), and an RRSP
+ *  contribution, worked out at the salary the page's calculator opens on (CALC_INCOME). */
 const EXAMPLE = { income: 75000, rrsp: 5000 };
+/** The salary the calculator on a province page opens with, and answers in the page's HTML (TS-01). */
+export const CALC_INCOME = 60000;
 /** The deposit the table's last column is about. */
 const COLUMN = 1000;
 /** An FHSA can be opened up to the year you turn 71 (you must be 71 or younger on December 31). */
@@ -258,7 +263,7 @@ export function pageFigures(code: Province) {
     rows,
     byIncome,
     at: { income: at.inc, tax: at.tax, avg: at.avg, marginal: at.marginal },
-    save: { amount: EXAMPLE.rrsp, saved: deductionSavings({ year: YEAR, province: code, employmentIncome: EXAMPLE.income }, EXAMPLE.rrsp) },
+    save: { amount: EXAMPLE.rrsp, income: CALC_INCOME, saved: deductionSavings({ year: YEAR, province: code, employmentIncome: CALC_INCOME }, EXAMPLE.rrsp) },
     column: COLUMN,
     top: marginalRate({ year: YEAR, province: code, employmentIncome: 0, otherIncome: 2000000 }),
     fed: { low: fed[0][1], top: fed[fed.length - 1][1] },
@@ -309,9 +314,6 @@ function quebecCombined(lang: Lang, x: PageArgs) {
     },
   };
 }
-
-/** The salary the calculator on a province page opens with, and answers in the page's HTML (TS-01). */
-export const CALC_INCOME = 60000;
 
 /** The calculator's example on a province page: the figures its answer panel opens with (src/lib/savings-view.ts). */
 export function calcExample(code: Province) {
@@ -432,8 +434,6 @@ export function provinceView(lang: Lang, code: Province) {
     },
     rrsp: {
       h: t.rrsp.h(x),
-      // Above the table: what an RRSP is (the site's one sentence), then what the table shows
-      what: t.rrsp.what,
       intro: t.rrsp.intro,
       // Under the table: the room every row assumes, then the deadline sentence, which holds until the RRSP deadline
       // and is then hidden by the page's script (src/scripts/dated.ts)
@@ -443,13 +443,18 @@ export function provinceView(lang: Lang, code: Province) {
       caption: t.rrsp.caption(x, rt.year),
       th: { deposit: t.rrsp.deposit, saved: t.rrsp.saved, cost: t.rrsp.cost },
       groups: rt.groups.map((g) => ({ label: t.rrsp.group(n.money(g.salary), g.salary), rows: g.rows.map((r) => ({ amount: n.money(r.amount), saved: n.money(r.saved), cost: n.money(r.cost) })) })),
-      // One row worked out, in a fold: its label, then the working
+      // One row worked out, in a fold: its label, then the working as a sum whose rounded lines add up to the row's saving
       explain: {
         h: t.rrsp.explain.h({ salary: n.money(rt.explain.salary), amount: rt.explain.salary, deposit: n.money(rt.explain.amount) }),
-        text: t.rrsp.explain.text(x, { shift: rt.explain.shift ? n.money(rt.explain.shift) : null, ...words(rt.explain) }),
+        note: t.rrsp.explain.note(x, { shift: rt.explain.shift ? n.money(rt.explain.shift) : null, ...words(rt.explain) }),
+        rows: [
+          ...words(rt.explain).parts.map((p) => ({ label: t.rrsp.explain.slice(p.amount, p.rate), amount: p.saved, total: false })),
+          ...words(rt.explain).extras.map((p) => ({ label: t.rrsp.explain.extra(x, p.key), amount: p.amount, total: false })),
+          { label: t.rrsp.saved, amount: n.money(rt.explain.total), total: true },
+        ],
       },
     },
-    specific: { h: t.specific.h, ...t.notes[code](noteFigures(code), n), more: t.specific.more(x) },
+    specific: { h: t.specific.h, amount: t.specific.amount, who: t.specific.who, ...t.notes[code](noteFigures(code), n), more: t.specific.more(x) },
     example: {
       h: t.example.h(x),
       intro: t.example.intro(x),
@@ -457,7 +462,7 @@ export function provinceView(lang: Lang, code: Province) {
       credits: t.example.credits(x),
     },
     compare: { h: t.compare.h(x), items: t.compare.items(x) },
-    faq: t.faq(x, rows, words(savingSlices(code, YEAR, EXAMPLE.income, EXAMPLE.rrsp)), homeWords(takeHome(YEAR, code, CALC_INCOME))),
+    faq: t.faq(x, rows, words(savingSlices(code, YEAR, CALC_INCOME, EXAMPLE.rrsp)), homeWords(takeHome(YEAR, code, CALC_INCOME))),
     faqTitle: t.faqTitle,
     faqMore: t.faqMore(x),
     others: { h: t.others, links: others },

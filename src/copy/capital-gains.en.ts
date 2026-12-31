@@ -78,7 +78,7 @@ export const en = {
     { q: 'Is the capital gains inclusion rate going up?', a: `<p>No. It stays at ${x.inclusion} for individuals. The federal government proposed two-thirds on gains above ${x.faq.threshold}, deferred it in ${x.faq.deferred}, then cancelled it on ${x.faq.cancelled}.</p>` },
     { q: 'Can an RRSP contribution reduce tax on a capital gain?', a: '<p>Yes, if you have the room. Money put into an RRSP or FHSA comes off your income, which includes the taxable half of the gain, so it lowers the tax at your marginal rate. The calculator shows the effect.</p>' },
     // The flipping rule: CRA, "Residential Property Flipping Rule" (page date 2024-10-21, read 2026-12-08), for sales from January 1, 2023
-    { q: 'Is the sale of my home taxed?', a: '<p>Usually not. The gain on a home you lived in for every year you owned it is generally not taxed (the principal residence exemption). You still report the sale.</p><p>If you owned it for less than 365 days in a row, the whole profit is generally taxed as business income, unless a life event caused the sale, such as a death, a new child, a separation, a serious illness, a lost job or a move for work (<a href="https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/federal-government-budgets/residential-property-flipping-rule.html">the CRA’s property flipping rule</a>).</p>' },
+    { q: 'Is the sale of my home taxed?', a: '<p>Usually not. The gain on a home you lived in for every year you owned it is generally not taxed (the principal residence exemption). You still report the sale.</p><p>If you owned it for less than 365 days in a row, the whole profit is generally taxed as business income (<a href="https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/federal-government-budgets/residential-property-flipping-rule.html">the CRA’s property flipping rule</a>).</p><p>Not if a life event caused the sale, such as a death, a new child, a separation, a serious illness, a lost job or a move for work.</p>' },
   ],
   /** Where to go next, beside the questions. Keys are English paths. */
   more: [
@@ -100,6 +100,8 @@ export const enScript = {
   /** Under the answer for a gain: what the figure is, then `cents` of each dollar of gain that go to tax. */
   gain: (cents: number) => `The income tax this gain adds for the year: about ${cents}¢ of every dollar of gain.`,
   empty: 'Enter a gain to see the tax.',
+  /** The phone results bar's label. */
+  peek: 'Tax on your gain',
   /** Said once by screen readers, a moment after the last change: the tax on the gain and what is left. */
   announce: (tax: string, keep: string) => `Tax on your gain: ${tax}. You keep ${keep}.`,
   /** The closed fold's summary once a deposit is typed. */

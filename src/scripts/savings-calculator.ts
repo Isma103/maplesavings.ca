@@ -233,7 +233,11 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
 
     for (const k of ['year', 'year3', 'dataYear']) setText(k, String(year));
     setText('taxBefore', fmt$(taxBefore));
-    setText('taxAfter', fmt$(taxBefore - total));
+    setText('taxAfter', fmt$(v.taxAfter));
+    setText('fedTax', fmt$(v.fedTax));
+    setText('provTax', fmt$(v.provTax));
+    setText('taxAfterLabel', c.detail.taxAfter[contrib > 0 ? 1 : 0]);
+    $('[data-cut-key]').hidden = contrib <= 0;
     tweenMoney(out('savings')[0], total);
     setText('savingsNeg', `−${fmt$(total)}`);
     const peek = out('peek')[0];
@@ -264,7 +268,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     setText('rrspSave', fmt$(rrspSave));
     setText('fedSave', fmt$(fedSave));
     setText('provSave', fmt$(total - fedSave));
-    for (const k of ['provName', 'provName2', 'provName3']) setText(k, s.provOf(province, provName));
+    for (const k of ['provName', 'provName2', 'provName3', 'provName4']) setText(k, s.provOf(province, provName));
     row('fhsa').hidden = !fhsaOn;
     row('rrsp').hidden = rrspIn <= 0;
     // Nothing put in, nothing saved: no "$0" lines (TS-01; a province page opens that way)

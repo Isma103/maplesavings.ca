@@ -115,8 +115,8 @@ describe('RRSP refund guide: why $10,000 does not save twice $5,000 (savingsBrea
     const f = args(formatter('fr'), (to) => link('fr', to));
     expect(refundFr.body.dropAfter(f)).toContain(`10\u00a0000\u00a0$ font économiser 2\u00a0220\u00a0$ plutôt que 2\u00a0434\u00a0$`);
     // How much of the deposit reaches each bracket line (wave-1 SEO review S1): 59,435 − 58,523 = 912; 58,523 − 53,891 = 4,632
-    expect(refundEn.body.drop(e).join(' ')).toContain('The first $912 of a deposit brings it down to the federal bracket line at $58,523, and $5,544 in total reaches Ontario’s line at $53,891. A $10,000 deposit brings it down to $49,435, across both lines');
-    expect(refundFr.body.drop(f).join(' ')).toContain('Les premiers 912\u00a0$ d’une cotisation le ramènent à la limite du palier fédéral, à 58\u00a0523\u00a0$, et 5\u00a0544\u00a0$ au total, à la limite ontarienne de 53\u00a0891\u00a0$.');
+    expect(refundEn.body.drop(e).slice(1)).toEqual([['$912 in', 'Brings it down to the federal bracket line at $58,523.'], ['$5,544 in', 'Brings it down to Ontario’s line at $53,891.'], ['$10,000 in', 'Brings it down to $49,435, across both lines.']]);
+    expect(refundFr.body.drop(f).slice(1)).toEqual([['912\u00a0$ versés', 'Le ramènent à la limite du palier fédéral, à 58\u00a0523\u00a0$.'], ['5\u00a0544\u00a0$ versés', 'Le ramènent à la limite ontarienne de 53\u00a0891\u00a0$.'], ['10\u00a0000\u00a0$ versés', 'Le ramènent à 49\u00a0435\u00a0$, en franchissant les deux limites.']]);
     expect(refundEn.body.dropH(e)).toBe('How much a $10,000 RRSP deposit saves, and when it drops you to a lower tax bracket');
     // The CRA's French name for Ontario's LIFT credit (form 5006-A, ON428-A), not the English acronym (wave-1 reviews)
     expect(refundFr.body.dropOther(f)).toBe('Crédit d’impôt de l’Ontario pour les personnes et les familles à faible revenu (CIPFR), qui commence sous 50\u00a0000\u00a0$ de revenu net');

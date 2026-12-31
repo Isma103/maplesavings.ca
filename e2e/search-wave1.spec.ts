@@ -34,6 +34,9 @@ test.describe('the footer: a Guides column', () => {
   ] as const) {
     test(`${path}: the eight guides, in the page’s language, and the footer still fits a phone @webkit`, async ({ page }) => {
       await page.goto(path);
+      // On a phone each footer column is a fold
+      const fold = page.locator('footer details > summary', { hasText: name });
+      if (await fold.isVisible() && !(await fold.evaluate((s) => (s.parentElement as HTMLDetailsElement).open))) await fold.click();
       const col = page.locator('footer').getByRole('navigation', { name, exact: true });
       const links = col.getByRole('link');
       await expect(links).toHaveCount(8);

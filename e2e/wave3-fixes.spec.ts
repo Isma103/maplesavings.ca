@@ -92,16 +92,13 @@ test('QA-W2-01: an RRSP calculator line never says "$0 into an RRSP"; the growth
 const oneLine = (page: Page, sel: string) => page.locator(sel).evaluateAll((els) => els.filter((e) => e.getClientRects().length !== 1 || e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.5).map((e) => e.textContent));
 
 for (const path of ['/blog/tax-filing-deadline/', '/fr/guides/date-limite-impot/']) {
-  test(`QA-W2-02 ${path}: each date reads as a weekday above a date that never breaks @webkit`, async ({ page }) => {
+  test(`QA-W2-02 ${path}: each date stays on one line @webkit`, async ({ page }) => {
     await page.goto(path);
     const table = page.locator('[data-dates-table]');
-    await expect(table.locator('.dt-day')).toHaveCount(9);
     expect(await oneLine(page, '[data-dates-table] td .nobr')).toEqual([]);
-    const { day, date, width } = await table.locator('tbody tr').first().evaluate((tr) => {
-      const td = tr.querySelector('td')!; const r = (s: string) => td.querySelector(s)!.getBoundingClientRect();
-      return { day: r('.dt-day'), date: r('.nobr'), width: td.getBoundingClientRect().width };
+    const width = await table.locator('tbody tr').first().evaluate((tr) => {
+      return tr.querySelector('td')!.getBoundingClientRect().width;
     });
-    expect(date.top, 'the date sits under its weekday').toBeGreaterThanOrEqual(day.bottom - 1);
     expect(width).toBeGreaterThanOrEqual((page.viewportSize()!.width >= 768 ? 12 : 9.5) * 16 - 1);
   });
 }
@@ -138,6 +135,7 @@ test('QA-W2-05: a total row is one band, and « Assurance-emploi » heads its co
     expect(bg[0], `${path}: the total's figure sits on its row's colour`).toBe(bg[1]);
   }
   await page.goto('/fr/salaire-net/');
+  await page.locator('[data-breakdown-fold] > summary').click();
   await expect(page.locator('[data-breakdown-table] th .nobr', { hasText: 'Assurance-emploi' })).toHaveCount(1);
   expect(await oneLine(page, '[data-breakdown-table] th .nobr')).toEqual([]);
 });

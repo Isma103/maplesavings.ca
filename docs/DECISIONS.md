@@ -2,6 +2,15 @@
 
 Format: context → decision → why → revisit when. Older v1 decisions: `../maplesavings-site-audit/notes/DECISIONS.md` (archived; D5 light theme and D9 `/fr/` subfolder still hold).
 
+## 2026-12-31 (v16): the most information in the least text, held by a limit
+**The owner's words:** "There is still too much text paragraph. The goal is to make a site that gives as much information with as little text as possible." Folding text (v15) was not enough.
+1. **A limit in the gate.** `npm run check:words` fails a build when a block of text in view passes 25 words (32 in French), a block inside a closed fold passes its own limit, or a page passes the limit for its kind. `e2e/less-text.spec.ts` holds the text the scripts write to the same limit, which the build never sees. Why a limit: every earlier pass was undone a sentence at a time. If a true condition does not fit, make it a row or its own line; raise a limit only with a reason written here. Province pages went from 500 to 520 words so that the links to the RRSP deadline and the TFSA calculator could stay.
+2. **Rows before sentences.** Rules, limits, deadlines and steps are rows ("Money in", "Money out", "Limit", "Deadline"). A sentence stays where it is the answer.
+3. **Shortening may not drop a condition.** The tax review of the first version found five that had gone, three of them blocking (self-employed people pay by April 30; an FHSA is tax-free when the *withdrawal* qualifies, not the home; an FHSA does not stay open "until you buy"). `tests/shortened-conditions.test.ts` pins them. Any further cut needs the same review.
+4. **The answer sentence under a calculator's headline is optional (check TS-01).** The example is answered in the result panel, which stays required, and an amount and a year still have to come in the first 150 words of the page, menus not counted (it was 120, before menus were left out of the count).
+5. **Not done, on purpose:** the design reviewer suggested that the closing band of the deadline and bracket guides lead with "Build my plan" and make the account button secondary. The button stays first: opening an account is what the owner asked these pages to make easier, and the plan is one line under it.
+**Revisit when:** Search Console shows a guide losing impressions after this cut (compare from 2027-02-01, with titles, descriptions, headlines and questions unchanged).
+
 ## 2026-12-30: v15.1: on a phone, show at once
 The owner asked for "the best experience possible and fluidity" on a phone.
 - **No entrance animation at 900px and under.** The home page's sentence had arrived but was kept invisible by its fade, and the hills repainted the scene on every frame while the page was loading. The Maple Hills look is unchanged; wider screens keep the motion.

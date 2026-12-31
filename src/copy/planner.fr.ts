@@ -39,7 +39,7 @@ export const fr: Copy = {
     nextSteps: 'Comment ce plan fonctionne',
     newTab: 'Ouvre la page d’inscription de Wealthsimple dans un nouvel onglet.',
     print: 'Imprimer ou enregistrer',
-    estimate: 'Estimations seulement, pas un conseil. Vos résultats peuvent différer de votre avis de cotisation.',
+    estimate: 'Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Pas un conseil.',
     tryAnother: 'Essayez un autre montant',
     howLower: 'Comment cela réduit-il mon impôt ?',
     howLowerText: 'Ce que vous versez est retranché de votre revenu avant l’impôt, comme si vous aviez gagné moins. Avec vos chiffres :',

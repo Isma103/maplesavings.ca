@@ -56,6 +56,8 @@ export interface NoteFigures {
     surtaxRates: readonly [number, number];
     /** Ontario's top rate with both surtaxes on it. */
     topWithSurtax: number;
+    /** The taxable income above which the health premium starts, and its top step. */
+    healthPremiumFrom: number;
     healthPremiumMax: number;
     /** LIFT credit: up to `max`, less `reduction` of net income over `threshold`; gone at `end`. */
     lift: { max: number; threshold: number; reduction: number; end: number };
@@ -107,7 +109,10 @@ export interface SlicesWords {
   total: string;
 }
 
-export interface Note { intro: string; notes: string[] }
+/** A rule that moves the tax besides the brackets, in three parts the page sets side by side: its name, how much, and
+ *  whose tax it touches. */
+export interface Rule { name: string; amount: string; who: string }
+export interface Note { intro: string; rules?: Rule[]; notes: string[] }
 export type NoteFn = (a: NoteFigures, n: Num) => Note;
 
 /** What the page states about one province, all from the engine (src/lib/provinces.ts, pageFigures). */
@@ -125,8 +130,8 @@ export interface PageArgs {
   bpa: number;
   /** The example income of the questions and its figures. */
   at: { income: number; tax: number; avg: number; marginal: number };
-  /** The example RRSP contribution, at the example income, and the tax it saves. */
-  save: { amount: number; saved: number };
+  /** The example RRSP contribution, at the salary the page's calculator opens on, and the tax it saves. */
+  save: { amount: number; income: number; saved: number };
   /** The deposit the last column of the table is about. */
   column: number;
   /** The top combined marginal rate. */
@@ -186,8 +191,11 @@ const notes: Record<Province, NoteFn> = {
   }),
   BC: ({ year, brackets: b, prev, bc }, n) => ({
     intro: `British Columbia’s lowest rate rose from ${n.pct(prev[0][1])} to ${n.pct(b[0][1])} for ${year}. Its top rate, ${n.rate(top(b)[1])}, applies above ${n.money(top(b)[0])}.`,
+    rules: [{
+      name: 'BC tax reduction', amount: `Up to ${n.money(bc.max)} for ${year}, less ${n.rate(bc.rate)} of net income over ${n.money(bc.threshold)}`,
+      who: `Modest incomes. While it shrinks, each dollar put into an RRSP saves an extra ${n.cents(bc.rate)}.`,
+    }],
     notes: [
-      `The BC tax reduction (up to ${n.money(bc.max)} for ${year}) lowers tax on modest incomes. It shrinks by ${n.rate(bc.rate)} of net income over ${n.money(bc.threshold)}. Money put into an RRSP lowers net income, so while it shrinks, each dollar saves an extra ${n.cents(bc.rate)}.`,
       `BC has ${WORDS[b.length]} brackets, the most of any province after Newfoundland and Labrador.`,
     ],
   }),
@@ -200,23 +208,23 @@ const notes: Record<Province, NoteFn> = {
   }),
   NB: ({ bpa, year, brackets: b }, n) => ({
     intro: `New Brunswick taxes income in ${WORDS[b.length]} brackets, from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])} for ${year}, with a basic personal amount of ${n.money(bpa)}.`,
+    rules: [lowIncome('New Brunswick')],
     notes: [
       `New Brunswick works out its credits at ${n.rate(b[0][1])}, its lowest rate.`,
-      lowIncome('New Brunswick'),
     ],
   }),
   NL: ({ bpa, year, brackets: b }, n) => ({
     intro: `Newfoundland and Labrador has ${WORDS[b.length]} brackets, from ${n.rate(b[0][1])} up to ${n.rate(top(b)[1])} on income above ${n.money(top(b)[0])}.`,
+    rules: [lowIncome('Newfoundland and Labrador')],
     notes: [
       `The basic personal amount is ${n.money(bpa)} for ${year}.`,
-      lowIncome('Newfoundland and Labrador'),
     ],
   }),
   NS: ({ year, brackets: b }, n) => ({
     intro: `Nova Scotia began raising its brackets and its basic personal amount with inflation in 2025. For ${year} the first bracket ends at ${n.money(b[1][0])}, and the top rate, ${n.rate(top(b)[1])}, applies above ${n.money(top(b)[0])}.`,
+    rules: [lowIncome('Nova Scotia')],
     notes: [
       `Nova Scotia’s second rate, ${n.rate(b[1][1])}, starts at a lower income than in most provinces. Middle incomes reach a high marginal rate sooner there.`,
-      lowIncome('Nova Scotia'),
     ],
   }),
   NT: ({ bpa, year, prevYear, brackets: b, prev, index }, n) => ({
@@ -231,24 +239,29 @@ const notes: Record<Province, NoteFn> = {
     intro: `Nunavut has the lowest territorial rates in Canada for ${year}: ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}, with a basic personal amount of ${n.money(bpa)}.`,
     notes: [
       'Nunavut’s rates are low, so most of the tax an RRSP or FHSA deposit saves in Nunavut is federal tax.',
-      `Nunavut raised its brackets and its basic personal amount by ${n.rate(index)} for ${year}. The ${n.rate(b[1][1])} bracket now starts at ${n.money(b[1][0])} (${n.money(prev[1][0])} for ${prevYear}), the ${n.rate(b[2][1])} bracket at ${n.money(b[2][0])} and the top bracket, ${n.rate(top(b)[1])}, above ${n.money(top(b)[0])}.`,
+      `Nunavut raised its brackets and its basic personal amount by ${n.rate(index)} for ${year}. The ${n.rate(b[1][1])} bracket now starts at ${n.money(b[1][0])} (${n.money(prev[1][0])} for ${prevYear}) and the top bracket, ${n.rate(top(b)[1])}, above ${n.money(top(b)[0])}.`,
       northern('Nunavut'),
     ],
   }),
   ON: ({ year, brackets: b, on }, n) => ({
     intro: `Ontario’s rates run from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}. Three other rules change the tax on each extra dollar:`,
+    rules: [
+      { name: 'Ontario surtax (a tax on tax)', amount: `${n.rate(on.surtaxRates[0])} of basic Ontario tax over ${n.money(on.surtax[0])}, plus ${n.rate(on.surtaxRates[1])} of it over ${n.money(on.surtax[1])} (${year})`, who: `Higher incomes. With both, the top rate of ${n.rate(top(b)[1])} becomes ${n.pct(on.topWithSurtax)}.` },
+      { name: 'Ontario Health Premium', amount: `Up to ${n.money(on.healthPremiumMax)}, rising in steps with taxable income`, who: `Taxable income over ${n.money(on.healthPremiumFrom)}. A deposit that lowers it by a step saves part of the premium.` },
+      { name: 'LIFT credit (Low-income Individuals and Families Tax credit)', amount: `Up to ${n.money(on.lift.max)}, less ${n.rate(on.lift.reduction)} of net income over ${n.money(on.lift.threshold)}`, who: `Net income under about ${n.money(on.lift.end)}. From ${n.money(on.lift.threshold)}, each dollar put into an RRSP saves an extra ${n.cents(on.lift.reduction)}.` },
+    ],
     notes: [
-      `Ontario surtax, a tax on tax: for ${year}, ${n.rate(on.surtaxRates[0])} of basic Ontario tax over ${n.money(on.surtax[0])}, plus ${n.rate(on.surtaxRates[1])} of basic Ontario tax over ${n.money(on.surtax[1])}. With both, the top rate of ${n.rate(top(b)[1])} becomes ${n.pct(on.topWithSurtax)}.`,
-      `Ontario Health Premium: up to ${n.money(on.healthPremiumMax)}, rising in steps with taxable income. A deposit that lowers your taxable income by a step also saves part of the premium.`,
-      `LIFT credit (Low-income Individuals and Families Tax credit): up to ${n.money(on.lift.max)}, less ${n.rate(on.lift.reduction)} of net income over ${n.money(on.lift.threshold)}. Money put into an RRSP lowers net income, so between about ${n.money(on.lift.threshold)} and ${n.money(on.lift.end)} each dollar saves an extra ${n.cents(on.lift.reduction)}.`,
     ],
   }),
   PE: ({ bpa, year, brackets: b, pe }, n) => ({
     intro: `Prince Edward Island taxes income in ${WORDS[b.length]} brackets, from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])} for ${year}, with a basic personal amount of ${n.money(bpa)}.`,
+    rules: [{
+      name: 'PEI low-income tax reduction', amount: `Up to ${n.money(pe.base)} for a single person, less ${n.rate(pe.rate)} of net income over ${n.money(pe.threshold)}`,
+      who: `Net income under ${n.money(pe.end)}. From ${n.money(pe.threshold)}, each dollar put into an RRSP saves an extra ${n.cents(pe.rate)}.`,
+    }],
     notes: [
       // The bracket below the top one, then the top one
       `PEI’s ${n.rate(b[b.length - 2][1])} bracket starts at ${n.money(b[b.length - 2][0])}, and its top bracket, ${n.rate(top(b)[1])}, above ${n.money(top(b)[0])}.`,
-      `PEI’s low-income tax reduction is counted: up to ${n.money(pe.base)} for a single person, less ${n.rate(pe.rate)} of net income over ${n.money(pe.threshold)}, so none is left at ${n.money(pe.end)}. Money put into an RRSP lowers net income, so between those two incomes each dollar saves an extra ${n.cents(pe.rate)}.`,
     ],
   }),
   QC: ({ year, brackets: b, qc }, n) => ({
@@ -281,13 +294,13 @@ const notes: Record<Province, NoteFn> = {
 /** The northern residents deductions, which the engine leaves out: every place in the three territories is in the
  *  CRA's prescribed northern zone (CRA, "Line 25500 – Northern residents deductions", read 2026-12-09). */
 function northern(where: string) {
-  return `Every place in ${where} is in a prescribed northern zone. If you lived there for at least six months in a row, you can claim the northern residents deductions (line 25500), which lower your taxable income. They are left out here, so your tax can be lower than shown.`;
+  return `Lived in ${where} permanently for at least six months in a row? You can claim the northern residents deductions (line 25500). They are left out here, so your tax can be lower than shown.`;
 }
 
 /** A low-income tax reduction the engine leaves out (New Brunswick, Newfoundland and Labrador, Nova Scotia; audit
  *  S2-T08): the reduction only ever lowers provincial tax, so the tax shown can only be too high. */
-function lowIncome(province: string) {
-  return `Left out here: the ${province} low-income tax reduction. At lower incomes it can cut provincial tax further, sometimes to zero, so your tax can be lower than shown.`;
+function lowIncome(province: string): Rule {
+  return { name: `${province} low-income tax reduction (left out here)`, amount: 'Cuts provincial tax further, sometimes to zero', who: 'Lower incomes: your tax can be lower than shown.' };
 }
 
 /** "$912 at 29.65% ($270), $4,632 at 23.15% ($1,072) and $4,456 at 19.05% ($849)". */
@@ -307,7 +320,7 @@ export const en = {
   /** The headline; the page puts the year after it. */
   h1: (x: X) => `${x.name} income tax calculator`,
   /** What the page works out, in one sentence, with the marginal rate said in plain words the first time. */
-  lede: (x: X) => `Your ${x.year} income tax, and your marginal rate: the tax rate on your last dollars of income.`,
+  lede: (x: X) => `See your ${x.year} income tax, and how much of your next dollar goes to it.`,
   /** A bracket's range in the tables and the first question: "$0 to $54,345", "Over $132,245". */
   range: (from: string, to: string) => `${from} to ${to}`,
   over: (from: string) => `Over ${from}`,
@@ -345,7 +358,7 @@ export const en = {
       h: 'What these rates leave out',
       items: (x: X, w: { rate: string; max: string; from: string; to: string; extra: string }) => [
         `Between ${w.from} and ${w.to}, the federal basic personal amount shrinks as income rises, which adds about ${w.extra} percentage points. The table of tax by income counts it.`,
-        'Benefits and credits that depend on your income, such as the GST/HST credit, the Canada child benefit, the solidarity tax credit and the work premium.',
+        'Benefits and credits that depend on your income, such as the Canada Groceries and Essentials Benefit (formerly the GST/HST credit), the Canada child benefit, the solidarity tax credit and the work premium.',
         `Quebec’s deduction for workers (${w.rate} of work income, up to ${w.max} in ${x.year}): for an employee, each Quebec bracket starts up to ${w.max} higher.`,
       ],
     },
@@ -353,14 +366,14 @@ export const en = {
   byIncome: {
     h: 'Tax and marginal rate by income',
     /** Above the table: whose tax it is, and the column a reader may not know. */
-    intro: (x: X) => `Federal and ${level(x)} income tax together, salary income only.`,
+    intro: (x: X) => `Federal and ${level(x)} income tax together, salary income only. Marginal rate: the tax on your next dollar.`,
     income: 'Income',
     tax: 'Income tax',
     marginal: 'Marginal rate',
     saves: column,
-    /** Under the table: what its last column is, with each account's short gloss (the page's first words about them). */
+    /** Under the table: what its last column is. The card above says what an RRSP is; the FHSA gets its short gloss here. */
     fhsa: (x: X): Part[] => [
-      `Last column: estimated tax saved by ${x.n.money(x.column)} put into ${ACCOUNTS.gloss.rrsp} or ${ACCOUNTS.gloss.fhsa}. `,
+      `Last column: estimated tax saved by ${x.n.money(x.column)} put into an RRSP or ${ACCOUNTS.gloss.fhsa}. `,
       { href: x.L('/fhsa-calculator/'), text: 'FHSA calculator' },
     ],
   },
@@ -368,8 +381,6 @@ export const en = {
    *  the tax year the RRSP deadline belongs to and `r.due` that deadline, written out. */
   rrsp: {
     h: (x: X) => `RRSP tax savings ${where(x)}`,
-    /** The section's first words: what an RRSP is, in the site's one sentence. */
-    what: ACCOUNTS.rrsp,
     /** Above the table: what it shows, and that its figures are estimated savings, never refund amounts. */
     intro: 'Estimated tax saved, not refund amounts, salary income only.',
     /** Under the table: the room every row assumes, and what the last column is. The deadline sentence follows it. */
@@ -382,15 +393,21 @@ export const en = {
     cost: 'Real cost',
     /** The row that heads each salary's deposits. */
     group: (salary: string, amount: number) => `On ${aOrAn(amount)} ${salary} salary`,
-    /** In a fold under the table: one row worked out, slice by slice. `h` is the fold's label.
+    /** In a fold under the table: one row worked out as a sum, a line per slice (`slice`) and per other part of the tax
+     *  that moves (`extra`), down to the saving (`saved`). `h` is the fold's label, `note` where the slices come from.
      *  `shift`: Quebec's deduction for workers at that salary, which moves each Quebec bracket up (else null). */
     explain: {
       h: (e: { salary: string; amount: number; deposit: string }) => `How ${e.deposit} on ${aOrAn(e.amount)} ${e.salary} salary adds up`,
-      text: (x: X, e: SlicesWords & { shift: string | null }) => `Taxable income goes from ${e.from}, the salary less the deduction for enhanced ${pensionNamed(x)} contributions, to ${e.to}.${e.shift ? ` Quebec’s deduction for workers makes each Quebec bracket start ${e.shift} higher.` : ''} Each slice saves its combined federal and ${level(x)} rate: ${sliceList(e)}.${extraWords(x, e)} Total: ${e.total}, each part rounded to the dollar.`,
+      note: (x: X, e: SlicesWords & { shift: string | null }) => `The deposit takes taxable income from ${e.from} (salary less the deduction for enhanced ${pensionNamed(x)} contributions) to ${e.to}. Rates are federal and ${level(x)} together; lines are rounded to add up.${e.shift ? ` Quebec’s worker deduction starts each bracket ${e.shift} higher.` : ''}`,
+      slice: (amount: string, rate: string) => `${amount} at ${rate}`,
+      extra: (x: X, key: SlicesWords['extras'][number]['key']) => (key === 'healthPremium' ? 'Ontario Health Premium, a step lower' : REDUCTION[x.code] ?? 'Low-income tax reduction'),
     },
   },
   specific: {
     h: 'Rules and example',
+    /** Beside each rule's two parts. */
+    amount: 'How much',
+    who: 'Who',
     /** The other calculators. */
     more: (x: X): Part[] => [
       'Also: ',
@@ -467,9 +484,9 @@ export const en = {
     const age = `${x.fhsa.minAge}${x.fhsa.minAge === 19 ? ` (the age of majority ${where(x)})` : ''}`;
     // Each answer starts with the answer. The questions are tuned for search: they stay as they are.
     return [
-      { q: `What are the ${x.name} tax brackets for ${x.year}?`, a: `<ul>${rows.map((r) => `<li>${r.range}: ${r.rate}</li>`).join('')}</ul><p>Each rate applies only to the taxable income inside its bracket. Federal tax is added on top, from ${n.rate(x.fed.low)} to ${n.rate(x.fed.top)}.</p>` },
+      { q: `What are the ${x.name} tax brackets for ${x.year}?`, a: `<p>${WORDS[rows.length][0].toUpperCase()}${WORDS[rows.length].slice(1)} brackets: from <strong>${rows[0].rate}</strong> (${rows[0].range}) to <strong>${rows[rows.length - 1].rate}</strong> (${rows[rows.length - 1].range.toLowerCase()} of taxable income). The table above lists them all. Federal tax is added on top, from ${n.rate(x.fed.low)} to ${n.rate(x.fed.top)}.</p>` },
       { q: `What is the marginal tax rate at ${n.money(x.at.income)} ${where(x)}?`, a: `<p><strong>${n.pct(x.at.marginal)}</strong> in ${x.year}, ${together}, for a person whose only income is a ${n.money(x.at.income)} salary. That is the tax rate on the last dollars. On the whole salary, income tax is about ${n.money(x.at.tax)}, an average rate of ${n.pct(x.at.avg, 1)}.</p>` },
-      { q: `How much does a ${n.money(x.save.amount)} RRSP contribution save ${where(x)}?`, a: `<p>About <strong>${n.money(x.save.saved)}</strong> in ${x.year} tax, for a person whose only income is a ${n.money(x.at.income)} salary and who has the RRSP room. ${how}.${extraWords(x, s)} The calculator above works it out for your income.</p>` },
+      { q: `How much does a ${n.money(x.save.amount)} RRSP contribution save ${where(x)}?`, a: `<p>About <strong>${n.money(x.save.saved)}</strong> in ${x.year} tax, for a person whose only income is a ${n.money(x.save.income)} salary and who has the RRSP room.</p><p>${how}.${extraWords(x, s)}</p>` },
       { q: `What is the top marginal tax rate ${where(x)}?`, a: `<p><strong>${n.pct(x.top)}</strong> in ${x.year}, ${together}, on ordinary income such as salary and interest. It applies only to the top slice of a high income.</p>` },
       { q: `Can I open an FHSA ${where(x)}?`, a: `<p>Yes, if you qualify. The FHSA (First Home Savings Account) is a federal account, offered in every province and territory. You can open one if:</p><ul><li>you are a Canadian resident;</li><li>you are at least ${age} when you open it and ${x.fhsa.maxAge} or younger on December 31 of that year;</li><li>you have not lived, this year or in the previous four calendar years, in a home owned by you or your current spouse or common-law partner.</li></ul><p>You can put in ${n.money(x.fhsa.annual)} a year, up to ${n.money(x.fhsa.lifetime)} in total, and deduct it from your income.</p>` },
       { q: `How much is ${h.salary} a year after tax ${where(x)}?`, a: `<p>About <strong>${h.net}</strong> in ${x.year}, or ${h.biweekly} every two weeks, for one employee with no other income. That is after income tax and ${x.quebec ? 'QPP contributions and EI and QPIP premiums' : 'CPP contributions and EI premiums'}. <a href="${x.L('/take-home-pay/')}">Take-home pay for any salary</a>.</p>` },

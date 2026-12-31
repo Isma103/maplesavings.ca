@@ -13,8 +13,8 @@ async function noPageScroll(page: Page, label: string) {
 }
 
 for (const [path, caption, group, explain] of [
-  ['/ontario/', 'Estimated tax saved by an RRSP deposit in Ontario, 2026 tax year', 'On a $60,000 salary', 'That makes $2,220'],
-  ['/nunavut/', 'Estimated tax saved by an RRSP deposit in Nunavut, 2026 tax year', 'On an $80,000 salary', 'That makes $1,968'],
+  ['/ontario/', 'Estimated tax saved by an RRSP deposit in Ontario, 2026 tax year', 'On a $60,000 salary', '$2,220'],
+  ['/nunavut/', 'Estimated tax saved by an RRSP deposit in Nunavut, 2026 tax year', 'On an $80,000 salary', '$1,968'],
   ['/fr/quebec/', 'Économie d’impôt estimée d’une cotisation REER au Québec, année d’imposition 2026', 'Salaire de 60 000 $', '2 801 $'],
   ['/fr/colombie-britannique/', 'Économie d’impôt estimée d’une cotisation REER en Colombie-Britannique, année d’imposition 2026', 'Salaire de 80 000 $', '2 210 $'],
 ] as const) {
@@ -35,18 +35,18 @@ for (const [path, caption, group, explain] of [
         expect(saved + cost, `${deposit}`).toBe(deposit);
         expect(saved).toBeGreaterThan(0);
       }
-      // The section opens with what an RRSP is (the site's one sentence), then says, still above the table, that
+      // The card above says what an RRSP is; the section says, above the table, that
       // these are savings, not refunds (a wide table gets a hint line before it, so "above" is read from the order)
-      await expect(page.locator('.rrsp-sec h2 + p')).toContainText(path.startsWith('/fr/') ? 'Un REER (régime enregistré d’épargne-retraite) est un compte pour la retraite' : 'An RRSP (Registered Retirement Savings Plan) is a retirement account');
+      
       await expect(page.locator('.rrsp-sec [data-rrsp-intro]')).toContainText(path.startsWith('/fr/') ? 'pas des montants de remboursement' : 'not refund amounts');
       await expect(page.locator('.rrsp-sec [data-rrsp-intro] ~ [data-rrsp-table]')).toHaveCount(1);
       // Under the table: the room every row assumes, and a fold that works out a row and opens on a click
       await expect(page.locator('[data-rrsp-table] + p')).toContainText(path.startsWith('/fr/') ? 'droits de cotisation REER (le maximum que vous pouvez verser et déduire)' : 'RRSP room (the most you can put in and deduct)');
       const fold = page.locator('[data-rrsp-explain]');
       expect(norm(await fold.textContent())).toContain(explain);
-      await expect(fold.locator('p')).toBeHidden();
+      await expect(fold.locator('dl, p').first()).toBeHidden();
       await fold.locator('summary').click();
-      await expect(fold.locator('p')).toBeVisible();
+      await expect(fold.locator('dl, p').first()).toBeVisible();
       // Three columns fit at 390 and at 320 without sliding (Chromium's metrics; WebKit's differ by a few pixels)
       if (browserName === 'chromium' && width <= 390) expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth), `${path} ${width}`).toBeLessThanOrEqual(1);
       await noPageScroll(page, `${path} ${width}px`);
@@ -66,9 +66,9 @@ test('the province RRSP table’s deadline sentence goes once the RRSP deadline 
     await page.clock.setFixedTime(new Date('2027-03-02T10:00:00'));
     await page.goto(path);
     await expect(line).toBeHidden();
-    // The rest of its paragraph stays (the room every row assumes), and so does the line above the table that says
+    // The line above it stays (the room every row assumes), and so does the line above the table that says
     // these are savings, not refunds
-    const rest = page.locator('.rrsp-sec p', { has: line });
+    const rest = page.locator('[data-rrsp-table] + p');
     await expect(rest).toBeVisible();
     await expect(rest).toContainText(path.startsWith('/fr/') ? 'droits de cotisation REER' : 'RRSP room');
     await expect(page.locator('.rrsp-sec [data-rrsp-intro]')).toContainText(path.startsWith('/fr/') ? 'pas des montants de remboursement' : 'not refund amounts');
@@ -104,6 +104,7 @@ for (const [path, first, lineCols] of [['/take-home-pay/', 'Ontario', 6], ['/fr/
       const cells = await common.locator('tbody td.r').evaluateAll((tds) => tds.map((td) => [td.querySelector('b')!.textContent!, td.querySelector('.per')!.textContent!]));
       expect(cells.length).toBe(36);
       for (const [y, w] of cells) expect(Math.abs(money(w) - money(y) / 26)).toBeLessThanOrEqual(0.5);
+      await page.locator('[data-breakdown-fold] > summary').click();
       const lines = page.locator('[data-breakdown-table]');
       await expect(lines.locator('thead th')).toHaveCount(lineCols);
       for (const texts of await lines.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent ?? '')))) {
@@ -143,24 +144,28 @@ test('every province page answers take-home pay on $60,000 and links to the take
 // phone (or says it slides), and the dated wording moves on with the calendar. Figures: tests/filing-deadline.test.ts.
 const words = (s: string) => norm(s).split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w));
 for (const [path, needs, later, chipLater] of [
-  ['/blog/tax-filing-deadline/', ['April 30, 2027', 'June 15, 2027', 'March 1, 2027', 'December 31, 2026', 'TP-1', 'September 15', 'weekend', 'NETFILE', 'not announced as of December 9, 2026'], 'was due Friday, April 30, 2027', 'Self-employed: due June 15'],
-  ['/fr/guides/date-limite-impot/', ['30 avril 2027', '15 juin 2027', '1er mars 2027', '31 décembre 2026', 'TP-1', '15 septembre', 'fin de semaine', 'IMPÔTNET', 'pas encore annoncée le 9 décembre 2026'], 'était le vendredi 30 avril 2027', 'Travailleurs autonomes : le 15 juin'],
+  ['/blog/tax-filing-deadline/', ['April 30, 2027', 'June 15, 2027'], 'were due April 30, 2027', 'Self-employed: due June 15'],
+  ['/fr/guides/date-limite-impot/', ['30 avril 2027', '15 juin 2027'], 'était le 30 avril 2027', 'Travailleurs autonomes : le 15 juin'],
 ] as const) {
   test(`${path}: the short answer names every date in its first 100 words, and the dates table fits a phone @webkit`, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-09T10:00:00'));
     for (const width of [390, 320, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
-      const first100 = words((await page.locator('article .prose').first().innerText())).slice(0, 100).join(' ');
+            const article = page.locator('article .prose').first();
+      const first100 = words(await article.innerText()).slice(0, 100).join(' ');
+      // Every other date and rule is in the table under it, or one tap away
+      const all = norm(await article.textContent());
+      for (const n of path.startsWith('/fr/') ? ['1er mars 2027', '31 décembre 2026', 'TP-1', '15 septembre', 'fin de semaine', 'IMPÔTNET'] : ['March 1, 2027', 'December 31, 2026', 'TP-1', 'September 15', 'weekend', 'NETFILE']) expect(all, `${path}: ${n}`).toContain(n);
       for (const n of needs) expect(first100, `${path} ${width}px: ${n}`).toContain(n);
       // The NETFILE sentence links the CRA's page
-      await expect(page.locator('[data-short-answer] a[href^="https://www.canada.ca/"]')).toHaveCount(1);
+      await expect(article.locator('a[href^="https://www.canada.ca/"]').first()).toBeAttached();
       const box = page.locator('[data-dates-table]');
       // Named by its caption, which says the tax year, like the wave's other tables (SEO review SEO-W2-04)
       expect(await box.getAttribute('aria-labelledby')).toBe('dates-cap');
       expect(norm(await box.locator('caption').textContent())).toMatch(path.startsWith('/fr/') ? /^Dates limites fiscales de l’année d’imposition 2026$/ : /^Tax deadlines for the 2026 tax year$/);
       const times = box.locator('tbody time[datetime]');
-      await expect(times).toHaveCount(9);
+      await expect(times).toHaveCount(4);
       for (const d of await times.evaluateAll((els) => els.map((e) => e.getAttribute('datetime') ?? ''))) expect(d).toMatch(/^\d{4}-\d{2}(-\d{2})?$/);
       const over = await box.evaluate((el) => el.scrollWidth - el.clientWidth > 1);
       const hint = box.locator('xpath=preceding-sibling::*[1][contains(@class, "table-hint")]');
@@ -179,7 +184,6 @@ for (const [path, needs, later, chipLater] of [
     await page.goto(path);
     const text = norm(await page.locator('[data-short-answer]').innerText());
     expect(text).not.toMatch(/20\d\d/);
-    await expect(page.locator('[data-short-answer] a')).toBeHidden();
   });
 }
 

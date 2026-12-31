@@ -36,7 +36,7 @@ export interface RrspRoomWords {
 export const en = {
   fhsa: {
     h: 'How much room does your FHSA have?',
-    lede: (annual: string, carry: string) => `Room is how much you can put in: ${annual} a year once your first FHSA is open, plus up to ${carry} unused.`,
+    lede: (annual: string, carry: string) => `Room is how much you can put in: ${annual} a year once it’s open, plus up to ${carry} unused.`,
     form: 'Your FHSA so far',
     opened: 'Year you opened your first FHSA',
     notYet: (y: number) => `${y} (or not opened yet)`,

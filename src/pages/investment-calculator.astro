@@ -139,6 +139,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
   import { fmt$, fmtPct, parseMoney, groupDigits, setWords, oncePerFrame, tweenMoney } from '../scripts/format';
   import { exampleChip, recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
+  import { mountPeek, peekWordsFr } from '../scripts/peek';
   import { startWithWords } from '../scripts/lazy-words';
   import { en, type Copy } from '../copy/invest-script.en';
   import { en as durationEn, type Copy as DurationWords } from '../copy/invest-duration.en';
@@ -146,11 +147,12 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
   // The words, in the page's language (<html lang>); the figures go through fmt$ / fmtPct in the same language.
   // English comes with the script, a French page fetches its own (src/scripts/lazy-words.ts).
   void startWithWords(root, { w: en, d: durationEn },
-    () => Promise.all([import('../copy/invest-script.fr'), import('../copy/invest-duration.fr')]).then(([a, b]) => ({ w: a.fr, d: b.fr })),
+    () => Promise.all([import('../copy/invest-script.fr'), import('../copy/invest-duration.fr'), peekWordsFr()]).then(([a, b]) => ({ w: a.fr, d: b.fr })),
     ({ w, d }) => init(w, d));
   function init(w: Copy, duration: DurationWords) {
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   let mode: Mode = 'endamount';
+  const peek = mountPeek(q('.tool-in'), q('.inv-out'));
   const chip = exampleChip(q('.tool-in'), q('[data-example]'));
   const goalFold = q<HTMLDetailsElement>('[data-fold="goal"]'), moreFold = q<HTMLDetailsElement>('[data-fold="more"]');
   const MODE_NAMES: Record<Mode, string> = w.modeNames;
@@ -236,6 +238,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
       label.textContent = w.notReachableLabel;
       setWords(value, w.outOfReach);
       value.classList.add('text');
+      peek(w.peek.none, w.outOfReach);
       sum.innerHTML = rowHtml(w.tryLabel, w.tryValue);
       q('[data-chart]').innerHTML = ''; q('[data-rows]').innerHTML = '';
       say(w.say(w.notReachableLabel, w.outOfReach, `${w.tryLabel} ${w.tryValue}.`));
@@ -257,6 +260,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
     sum.innerHTML = rowHtml(w.started, fmt$(start)) + rowHtml(w.added, fmt$(added)) + rowHtml(w.growth, fmt$(end - start - added), 'is-mark') + rowHtml(totalLabel, fmt$(end), 'is-total');
     // The answer as it ends (a money answer is still counting up at this point), then the balance it reaches
     const answer = mode === 'returnrate' || mode === 'investlength' ? value.textContent ?? '' : fmt$(r.solvedValue);
+    peek(mode === 'endamount' ? w.peek.after(years) : mode === 'contributeamount' ? w.peek.putIn(monthly) : mode === 'startingamount' ? w.peek.start : mode === 'returnrate' ? w.peek.rate : w.peek.time, answer);
     say(w.say(label.textContent ?? '', answer, mode === 'endamount' ? '' : w.say(totalLabel, fmt$(end), '')));
     // Stacked bars per year
     const ys = r.yearly; const max = Math.max(...ys.map((y) => y.balance), 1);
@@ -300,6 +304,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
   .chart :global(.bar span:first-child) { border-radius: 2px 2px 0 0; }
   .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); color: var(--ink-2); }
   .sched { margin-top: var(--s5); border-bottom: 1px solid var(--line-soft); }
-  .sched .table-wrap { max-height: 420px; overflow: auto; }
+  /* Four columns fit a 390px phone in both languages; the table is whole once its fold is open (no box to scroll) */
+  @media (max-width: 480px) { .sched .table-wrap :is(th, td) { padding-inline: 0.45rem; } .sched th { letter-spacing: 0.01em; } }
   /* The next step's text: one short paragraph per entry of the copy, inside the card's own <p> */
 </style>

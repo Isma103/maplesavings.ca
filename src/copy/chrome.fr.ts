@@ -49,7 +49,7 @@ export const fr: Copy = {
     home: 'Accueil',
     guides: 'Guides',
     guide: 'Guide',
-    callout: { title: 'Ce que ça change pour vous', body: 'Une phrase sur vous, un plan.', label: 'Faire mon plan' },
+    callout: { title: 'Quel compte en premier ?', body: 'Répondez à quelques questions, obtenez un plan.', label: 'Faire mon plan' },
     updated: (date) => `Mis à jour le ${date}.`,
     checked: { before: 'Chiffres vérifiés auprès de ', link: 'sources officielles', after: '.' },
   },
@@ -62,7 +62,7 @@ export const fr: Copy = {
   referralTerms: {
     disclosure: 'Toute la divulgation du parrainage',
     how: 'Comment fonctionne la prime',
-    groups: [['Le hic', [5]], ['Qui', [0]], ['Dépôt', [2, 1]], ['Montant', [3]], ['La recevoir', [4]], ['Impôt', [6]]],
+    groups: [['Le hic', [5]], ['Qui', [0]], ['Dépôt', [2]], ['Délai', [1]], ['Montant', [3]], ['La recevoir', [4]], ['Impôt', [6]]],
     checked: (date) => `Conditions vérifiées le ${date}. Elles peuvent changer :`,
     readTerms: 'lisez les conditions de Wealthsimple',
   },

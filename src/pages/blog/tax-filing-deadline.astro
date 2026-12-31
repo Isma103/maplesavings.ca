@@ -10,8 +10,10 @@
 import Article from '../../layouts/Article.astro';
 import GuideSources from '../../components/GuideSources.astro';
 import Fold from '../../components/Fold.astro';
-import { filingDeadlineView } from '../../lib/deadlines';
-import { pick } from '../../lib/dated';
+import GuideRows from '../../components/GuideRows.astro';
+import { filingDeadlineView, dueDates, type DueKind } from '../../lib/deadlines';
+import { INSTALMENTS } from '../../lib/tax/params';
+import { dayAfter, pick, type DatedText } from '../../lib/dated';
 import { langOf, link } from '../../lib/chrome';
 
 const lang = langOf(Astro.url.pathname);
@@ -19,6 +21,21 @@ const lang = langOf(Astro.url.pathname);
 const { t, x, shortAnswer, chip, rows } = filingDeadlineView(lang);
 const sa = pick(shortAnswer);
 const b = t.body;
+// In view: the three dates most people need, and the FHSA's while it is ahead. The slips and the instalments, and the
+// FHSA's once it has passed, are in the fold "Other dates". A weekday is given only where a date was moved off a weekend.
+const kinds = dueDates().map((d) => d.kind);
+const of = (kind: DueKind) => rows[kinds.indexOf(kind)];
+const main = (['rrsp', 'filing', 'selfEmployed'] as const).map(of);
+const fhsa = of('fhsa');
+const fhsaAhead: DatedText[] = [{ until: fhsa.datetime, text: fhsa.what }];
+const movedDay = (kind: DueKind, iso: string) => (kind === 't4' ? x.t4Moved : !INSTALMENTS.days.some((d) => iso.endsWith(d)));
+const other: [string, string | DatedText[]][] = [
+  [fhsa.date, [{ from: dayAfter(fhsa.datetime), text: fhsa.what }]],
+  ...(['lastInstalment', 't4', 'instalment1', 'instalment3', 'instalment4'] as const).map((k): [string, string] => {
+    const r = of(k);
+    return [`<time datetime="${r.datetime}">${movedDay(k, r.datetime) ? `${r.day} ` : ''}${r.date}</time>`, r.what];
+  }),
+];
 ---
 <Article
   title={t.title(x)}
@@ -30,32 +47,35 @@ const b = t.body;
   faq={t.faq(x)}
   when={chip}
   callout={{ ...t.callout(x), href: link(lang, '/tax-refund/') }}
+  more={b.more(x)}
 >
   <blockquote data-short-answer><strong>{t.shortAnswer.label}</strong> <span data-dated={JSON.stringify(shortAnswer)}>{sa?.text}</span></blockquote>
 
   <h2 id="dates">{b.datesH(x)}</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dates-cap" data-dates-table>
+  <div class="table-wrap fit" tabindex="0" role="region" aria-labelledby="dates-cap" data-dates-table>
     <table>
       <caption id="dates-cap" class="visually-hidden">{b.caption(x)}</caption>
       <thead><tr><th scope="col">{b.dateCol}</th><th scope="col">{b.whatCol}</th></tr></thead>
-      <tbody>{rows.map((r) => <tr><td><time datetime={r.datetime}><span class="dt-day">{r.day}</span> <span class="nobr">{r.date}</span></time></td><td>{r.what}{r.link && <> <a href={r.link.href}>{r.link.label}</a></>}</td></tr>)}</tbody>
+      <tbody>
+        <tr data-dated-group hidden={!pick(fhsaAhead)}><td><time datetime={fhsa.datetime}>{fhsa.date}</time></td><td><span data-dated={JSON.stringify(fhsaAhead)}>{pick(fhsaAhead)?.text}</span>{fhsa.link && <> <a href={fhsa.link.href}>{fhsa.link.label}</a></>}</td></tr>
+        {main.map((r) => <tr><td><time datetime={r.datetime}>{r.date}</time></td><td>{r.what}{r.link && <> <a href={r.link.href}>{r.link.label}</a></>}</td></tr>)}
+      </tbody>
     </table>
   </div>
 
-  <Fold h={b.businessH(x)} id="self-employed"><ul>{[...b.business(x), b.businessTool(x)].map((s) => <li set:html={s} />)}</ul></Fold>
-  <Fold h={b.quebecH} id="quebec"><ul>{b.quebec(x).map((s) => <li>{s}</li>)}</ul></Fold>
-  <Fold h={b.weekendH} id="weekend"><ul>{b.weekend(x).map((s) => <li>{s}</li>)}</ul></Fold>
-  <Fold h={b.netfileH} id="netfile"><ul>{b.netfile(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.otherH} id="other-dates"><GuideRows rows={other} /></Fold>
+  <Fold h={b.businessH(x)} id="self-employed"><GuideRows rows={b.business(x)} /><p set:html={b.businessTool(x)} /></Fold>
+  <Fold h={b.quebecH} id="quebec"><GuideRows rows={b.quebec(x)} /></Fold>
+  <Fold h={b.weekendH} id="weekend"><GuideRows rows={b.weekend(x)} /></Fold>
 
   <Fold h={b.lateH} id="late">
-    <ul>{b.late(x).map((s) => <li set:html={s} />)}</ul>
+    <GuideRows rows={b.late(x)} />
     <h3>{b.exampleH}</h3>
     <p>{b.example(x)}</p>
     <dl class="kv" data-late-example>{b.exampleRows(x).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <p>{b.exampleAfter(x)}</p>
   </Fold>
 
-  <Fold h={b.howH} id="how-we-know"><ul>{b.how(x).map((s) => <li>{s}</li>)}</ul></Fold>
+  <Fold h={b.howH} id="how-we-know"><GuideRows rows={b.how(x)} /></Fold>
   <GuideSources ids={['dueDates', 'deadlines2027', 'infoReturns', 'ita150', 'rrspDates', 'rqDeadline', 'instalments', 'instalmentsWho', 'netfile', 'lateFiling', 'ita162', 'prescribed']} />
-  <p set:html={b.more(x)} />
 </Article>

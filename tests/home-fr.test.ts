@@ -188,7 +188,7 @@ describe('home page in French: the words around the plan', () => {
     expect(homeFr.description.length).toBeLessThanOrEqual(158);
   });
   it('the plan keeps the estimate note a calculator page must show', () => {
-    expect(plannerFr.plan.estimate.startsWith('Estimations seulement, pas un conseil. Vos résultats peuvent différer de votre avis de cotisation.')).toBe(true);
+    expect(plannerFr.plan.estimate.startsWith('Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation.')).toBe(true);
   });
 });
 

@@ -44,7 +44,7 @@ export const en = {
     /** Read by screen readers with the button (aria-describedby): it opens a new tab. */
     newTab: 'Opens Wealthsimple’s sign-up page in a new tab.',
     print: 'Print or save it',
-    estimate: 'Estimates only, not advice. Results may differ from your official CRA assessment.',
+    estimate: 'Estimates only. Results may differ from your official CRA assessment. Not advice.',
     tryAnother: 'Try another amount',
     howLower: 'How does this lower my tax?',
     howLowerText: 'It comes off your income before tax, as if you earned less. With your numbers:',

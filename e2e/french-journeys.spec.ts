@@ -223,7 +223,7 @@ test('the French take-home page names the province and Quebec’s plans', async 
   await expect(page.locator('[data-t="provName"]')).toHaveText('de l’Ontario');
   await page.locator('#t-province').selectOption('QC');
   await expect(page.locator('[data-t="provName"]')).toHaveText('du Québec');
-  await expect(page.locator('[data-t="pensionName"]')).toHaveText('RRQ');
+  await expect(page.locator('[data-t="pensionName"]')).toHaveText(/^RRQ\b/);
   await expect(page.locator('[data-qpip]')).toBeVisible();
   await page.locator('[data-fold] summary').first().click();
   await say(page, '#t-rrsp', '40 000');
@@ -322,7 +322,7 @@ test.describe('French wording that depends on the date', () => {
     await expect(page.locator('label[for="x-out-now"]')).not.toContainText('2026');
     await page.goto('/fr/');
     await expect(page.locator('.fact')).toContainText('1er mars');
-    await expect(page.locator('.fact')).toContainText('Les cotisations au CELIAPP (épargne pour une première habitation) comptent maintenant pour 2027');
+    await expect(page.locator('.fact')).toContainText('Les cotisations au CELIAPP (première habitation) comptent maintenant pour 2027');
     await expect(page.locator('[data-s="route"]')).not.toContainText('31 déc. 2026');
     await expect(page.locator('[data-s="route"]')).not.toContainText('31 décembre 2026');
     // A TFSA plan counts 2027's room, not 2026's

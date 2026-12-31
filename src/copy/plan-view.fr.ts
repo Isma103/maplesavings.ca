@@ -111,7 +111,7 @@ export const fr: PlanCopy = {
     blocked: (since) => `Le CELIAPP (pour une première habitation) ne vous est pas accessible pour le moment : vous avez habité, depuis le ${since}, un logement qui vous appartenait ou qui appartenait à votre conjoint.`,
     fhsaFull: (a) => `Votre CELIAPP (pour une première habitation) n’a plus de droits de participation pour ${a.year}. ${a.annual} de plus s’ajoutent le ${a.nextJan1}, sauf si vous avez atteint le plafond à vie de ${a.lifetime}.`,
     noTax: (a) => `À ${a.income} par année ${PROV_IN[a.p]}, vous ne payez pas d’impôt sur le revenu pour ${a.year} : un REER (un compte pour la retraite) n’aurait rien à réduire.`,
-    rrspFull: (a) => `Vous n’avez plus de droits REER (le compte pour la retraite) pour ${a.year}. Les nouveaux droits sont de ${a.rate} de ce que vous gagnez cette année, jusqu’au maximum annuel.`,
+    rrspFull: (a) => `Vous n’avez plus de droits REER (le compte pour la retraite) pour ${a.year}. Les droits de l’an prochain seront de ${a.rate} de ce que vous gagnez cette année, jusqu’au maximum annuel.`,
     compare: (cents) => `À votre revenu, un REER (un compte pour la retraite) ferait économiser environ ${cents} par dollar. Ses droits inutilisés attendent une année où l’économie pourrait être plus élevée.`,
   },
   hbp: {
@@ -187,7 +187,7 @@ export const fr: PlanCopy = {
       reportText: (quebec) => `La cotisation s’inscrit à l’annexe 15, même sans revenu, et la déduction se demande à la ligne 20805 une année où elle réduit votre impôt.${quebec}`,
       claimText: (arrives, quebec) => `${arrives} Ligne 20805 de votre déclaration.${quebec}`,
       whenBuy: 'À l’achat',
-      outText: 'Pour une première habitation admissible : aucun impôt, et rien à rembourser.',
+      outText: 'Pour une première habitation, si le retrait est admissible : aucun impôt, rien à rembourser.',
       outMore: {
         summary: 'Ce qui rend un retrait admissible',
         text: '<ul><li>Vous êtes encore un acheteur d’une première habitation.</li><li>Vous avez une entente écrite pour acheter ou construire au Canada une habitation, acquise ou terminée avant le 1er octobre de l’année qui suit le retrait.</li><li>Vous n’en êtes pas propriétaire depuis plus de 30 jours.</li><li>Vous résidez au Canada jusqu’à l’achat.</li><li>Vous comptez l’habiter dans l’année qui suit l’achat ou la construction.</li><li>Vous remettez le formulaire RC725 à l’institution qui détient votre CELIAPP.</li></ul>',

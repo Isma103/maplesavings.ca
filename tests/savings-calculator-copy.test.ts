@@ -135,7 +135,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
     expect(i.band.body(20)).toBe('After that you drop into a lower bracket and each extra dollar saves about 20¢. An RRSP or FHSA contribution you don’t deduct this year can be deducted in a later year.');
     expect(i.fhsaFirst).toEqual({ title: 'For a first home, the FHSA usually comes before the RRSP', body: 'Both are deductible, but a qualifying FHSA withdrawal is tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP are repaid over 15 years.' });
     expect(i.firstHome.title).toBe('Buying a first home? An FHSA (First Home Savings Account) gives the same deduction');
-    expect(i.firstHome.body($(FHSA_LIMITS.annual), $(FHSA_LIMITS.lifetime))).toBe('A qualifying withdrawal for the home is tax-free. $8,000 a year, $40,000 in total, if you haven’t lived in a home that you or your current spouse or common-law partner owned this year or in the previous four calendar years.');
+    expect(i.firstHome.body($(FHSA_LIMITS.annual), $(FHSA_LIMITS.lifetime))).toBe('A qualifying withdrawal is tax-free. $8,000 a year, $40,000 in total. You can likely open one if you haven’t lived in a home you or your partner owned this year or the previous four.');
     expect(`<button type="button" class="cta-try" data-turn-fhsa>${i.firstHome.act} <span aria-hidden="true">→</span></button>`).toBe('<button type="button" class="cta-try" data-turn-fhsa>See what an FHSA would save you <span aria-hidden="true">→</span></button>');
     expect(i.later.title).toBe('The deduction can be claimed in a later year');
     expect(i.later.fhsa(25)).toBe('Your next dollar would be taxed at less than 25%. With an FHSA you can put the money in now and claim the deduction in a year your income is higher, when it saves more.');
@@ -193,7 +193,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
       expect(c.pastYear.body(x, 2025, fhsaAhead ? 'both' : rrspAhead ? 'rrsp' : 'none')).toBe(old);
     }
     expect(c.tfsa.title).toBe('An RRSP may save you more in a higher-income year');
-    expect(c.tfsa.body(25)).toBe('Your next dollar of income is taxed at less than 25%. A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns is generally not taxed in Canada.');
+    expect(c.tfsa.body(25)).toBe('Your next dollar of income is taxed under 25%. A TFSA (Tax-Free Savings Account) gives no deduction, but growth is generally not taxed in Canada.');
     expect(c.tfsa.open).toBe('The account: a TFSA (often a few minutes online)');
     expect(c.tfsa.before($(PARAMS[2026].limits.tfsa), 2026, $(PUBLISHED_2027.tfsa), E.longDate('2027-01-01'))).toBe(`The deposit: up to $7,000 for 2026 plus unused room (${$(PUBLISHED_2027.tfsa)} more from January 1, 2027)`);
     expect(c.tfsa.arrived($(PUBLISHED_2027.tfsa), E.longDate('2027-01-01'))).toBe(`The deposit: up to your room (${$(PUBLISHED_2027.tfsa)} of new room arrived on January 1, 2027)`);

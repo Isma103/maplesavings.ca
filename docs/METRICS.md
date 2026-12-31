@@ -481,3 +481,24 @@ Independent design review of v4 (2026-12-01, before its eight findings were fixe
 
 ## Performance (2026-12-01, local build)
 32 pages, 1.6 MB dist. Largest JS chunk is 69.6 KB (Motion). taste-skill perf: CLS 0, 126 KB transfer on the homepage (from the 2.0 launch notes).
+
+## v16: words in view, before and after (2026-12-31)
+Source: words in the built page's visible text (closed folds, menus and footer not counted), the live site at `c167c04` against the v16 build; phone screens are page height over 844px at 390px wide.
+
+| Page | Before (English) | After (English) | Before (French) | After (French) |
+|---|---|---|---|---|
+| Home | 1,036 | 690 | 1,191 | 750 |
+| RRSP calculator | 835 | 435 | | |
+| FHSA calculator | 797 | 460 | | |
+| Take-home pay | 1,140 | 392 | | |
+| Tax refund | 707 | 381 | | |
+| Capital gains | 665 | 309 | | |
+| Investment | 606 | 320 | | |
+| TFSA | 650 | 311 | | |
+| Provinces and territories | 1,160 to 1,290 | about 480 to 520 | 1,460 to 1,650 | about 570 to 600 |
+| Deadline, refund, account guides | 1,048 to 2,461 | 231 to 359 | 1,214 to 2,877 | 272 to 408 |
+| Bracket guides | 521 to 1,401 | 185 to 280 | | 207 to 314 |
+| Privacy | 1,603 | 95 | | |
+| Methodology | 1,168 | 79 | | |
+
+On a phone the guides went from 7.4 to 19.5 screens down to 4 to 6, and province pages from about 10.3 to 8.3. These are sizes, not results: nothing here says yet whether more people finish or open an account. The visit log and Search Console will (compare from 2027-02-01).

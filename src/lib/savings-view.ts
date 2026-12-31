@@ -41,6 +41,9 @@ export interface Savings {
   provSave: number;
   taxBefore: number;
   taxAfter: number;
+  /** The income tax after the deposits in its two parts; the second is derived, so the lines add up. */
+  fedTax: number;
+  provTax: number;
   /** What goes in (FHSA + RRSP deposit), what is deducted this year, and what it costs after the saving. */
   contrib: number;
   deducted: number;
@@ -69,10 +72,13 @@ export function savings(i: SavingsInput): Savings {
   const before = calculateTax(base);
   // FHSA first (it's the better account for buyers), then the RRSP on top of it
   const fhsaSave = Math.round(deductionSavings(base, fhsaAmt));
-  const rrspSave = Math.round(deductionSavings({ ...base, deductions: fhsaAmt }, rrspAmt));
+  // Each saving is rounded on its own, so the two together could pass the rounded tax by a dollar: never more than the tax
+  const rrspSave = Math.min(Math.round(deductionSavings({ ...base, deductions: fhsaAmt }, rrspAmt)), Math.max(0, Math.round(before.incomeTax) - fhsaSave));
   const after = calculateTax({ ...base, deductions: fhsaAmt + rrspAmt });
   const total = fhsaSave + rrspSave;
   const fedSave = Math.round(before.federal.net - after.federal.net);
+  const taxAfter = Math.round(before.incomeTax) - total;
+  const fedTax = Math.min(Math.round(after.federal.net), taxAfter);
   const deducted = fhsaAmt + rrspAmt;
   const contrib = fhsaAmt + rrspIn;
   const taxBefore = Math.round(before.incomeTax);
@@ -94,8 +100,8 @@ export function savings(i: SavingsInput): Savings {
   const share = (v: number) => (contrib > 0 ? (Math.max(0, v) / contrib) * 100 : 0);
   return {
     base, before, after, rrspAmt, rrspLater, fhsaSave, rrspSave, total, fedSave, provSave: total - fedSave,
-    taxBefore, taxAfter: taxBefore - total, contrib, deducted, netCost: contrib - total, mBefore, mAfter,
-    avgAfter: hasIncome ? (taxBefore - total) / (inc + oth) : 0,
+    taxBefore, taxAfter, fedTax, provTax: taxAfter - fedTax, contrib, deducted, netCost: contrib - total, mBefore, mAfter,
+    avgAfter: hasIncome ? taxAfter / (inc + oth) : 0,
     avgNow: hasIncome ? taxBefore / (inc + oth) : 0,
     qcDed, hasIncome, line,
     ladder: { kind: cents <= 0 ? 'nothing' : byNext ? 'next' : 'each', cents },

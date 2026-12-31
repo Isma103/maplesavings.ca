@@ -39,8 +39,8 @@ function sentences(v: ReturnType<typeof provinceView>) {
     lede: v.lede,
     ratesIntro: v.rates.intro,
     source: parts(v.rates.source),
-    // The RRSP section: what the account is, what the table shows, what its rows assume, the row worked out, the links
-    rrsp: [v.rrsp.what, v.rrsp.intro, v.rrsp.after, v.rrsp.deadlineNow, v.rrsp.caption, v.rrsp.explain.h, v.rrsp.explain.text].join(' | '),
+    // The RRSP section: what the table shows, what its rows assume, the row worked out, the links
+    rrsp: [v.rrsp.intro, v.rrsp.after, v.rrsp.deadlineNow, v.rrsp.caption, v.rrsp.explain.h, ...v.rrsp.explain.rows.map((r) => `${r.label} ${r.amount}`), v.rrsp.explain.note].join(' | '),
     // Quebec only: the combined table's words (its rows are held to the engine in tests/quebec-combined-rates.test.ts)
     combined: v.combined ? [v.combined.intro, v.combined.caption, parts(v.combined.sources), v.combined.left.h, ...v.combined.left.items].join(' | ') : '',
     exampleH: v.example.h,
@@ -53,7 +53,7 @@ function sentences(v: ReturnType<typeof provinceView>) {
     byIncome: v.byIncome.rows.map((r) => `${r.inc} ${r.tax} ${r.marginal} ${r.saves}`).join(' | '),
     column: v.byIncome.th.saves,
     fhsa: parts(v.byIncome.fhsa),
-    notes: [v.specific.intro, ...v.specific.notes].join(' | '),
+    notes: [v.specific.intro, ...(v.specific.rules ?? []).flatMap((r) => [r.name, r.amount, r.who]), ...v.specific.notes].join(' | '),
     more: parts(v.specific.more),
     ...Object.fromEntries(v.faq.flatMap((f, i) => [[`q${i}`, f.q], [`a${i}`, f.a]])),
     h1: v.h1,
@@ -285,16 +285,17 @@ describe('province pages: what is specific to each (audit 2026-12-08, F09, F03, 
     // 350 less 5% of net income over 23,000: gone at 23,000 + 350 / 5% = 30,000
     const f = noteFigures('PE');
     expect(f.pe).toEqual({ base: 350, threshold: 23000, rate: 0.05, end: 30000 });
-    const note = provinceView('en', 'PE').specific.notes[1];
-    expect(note).toBe('PEI’s low-income tax reduction is counted: up to $350 for a single person, less 5% of net income over $23,000, so none is left at $30,000. Money put into an RRSP lowers net income, so between those two incomes each dollar saves an extra 5¢.');
+    const rule = provinceView('en', 'PE').specific.rules![0];
+    expect(rule).toEqual({ name: 'PEI low-income tax reduction', amount: 'Up to $350 for a single person, less 5% of net income over $23,000', who: 'Net income under $30,000. From $23,000, each dollar put into an RRSP saves an extra 5¢.' });
     // The extra 5¢ is the engine's: at $25,000 (net 24,785) the marginal rate is 14% + 9.5% + 5% = 28.5%
     expect(marginalRate({ year: 2026, province: 'PE', employmentIncome: 25000 })).toBeCloseTo(0.285, 6);
   });
 
   it('NL, NS and NB say their low-income reduction is left out; the NWT note names its own lowest rate (S2-T08, G11)', () => {
     for (const code of ['NL', 'NS', 'NB'] as const) {
-      expect(provinceView('en', code).specific.notes.join(' '), code).toMatch(/Left out here: the .+ low-income tax reduction\. At lower incomes it can cut provincial tax further, sometimes to zero, so your tax can be lower than shown\./);
-      expect(provinceView('fr', code).specific.notes.join(' '), code).toMatch(/Non comptée ici.+pour les personnes à faible revenu\. Pour les revenus plus bas, elle peut réduire davantage l’impôt provincial, parfois jusqu’à zéro/);
+      const says = (lang: 'en' | 'fr') => { const r = provinceView(lang, code).specific.rules![0]; return `${r.name}. ${r.amount}. ${r.who}`; };
+      expect(says('en'), code).toMatch(/low-income tax reduction \(left out here\)\. Cuts provincial tax further, sometimes to zero\. Lower incomes: your tax can be lower than shown\./);
+      expect(says('fr'), code).toMatch(/pour les personnes à faible revenu \(non comptée ici\)\. Réduit davantage l’impôt provincial, parfois jusqu’à zéro/);
     }
     expect(provinceView('en', 'NT').specific.notes[0]).toBe('Credits are calculated at 5.9%, the territory’s lowest rate.');
   });
@@ -360,7 +361,7 @@ describe('bracket guides', () => {
         intro: t.intro(year, { low: n.rate(fed[0][1]), lowTo: n.money(fed[1][0]), top: n.rate(fed.at(-1)![1]), topFrom: n.money(fed.at(-1)![0]) }),
         sources: guideSources(lang, year).map((p) => (typeof p === 'string' ? p : p.text)).join(''),
         fed: t.fed.h(year),
-        bpa: t.fed.bpa({ year, max: fp.bpaMax, min: fp.bpaMin, from: fp.bpaPhaseOut[0], to: fp.bpaPhaseOut[1], low: fed[0][1] }, n),
+        bpa: t.fed.bpa({ year, max: fp.bpaMax, min: fp.bpaMin, from: fp.bpaPhaseOut[0], to: fp.bpaPhaseOut[1], low: fed[0][1] }, n).flat().join(' '),
         range: t.range(n.money(0), n.money(fed[1][0])),
         over: t.over(n.money(fed.at(-1)![0])),
         exampleH: t.example.h(n.money(100000)),
@@ -370,10 +371,10 @@ describe('bracket guides', () => {
         after: t.example.after(n.money(fed[1][0]), n.rate(fed[1][1])),
         changed: t.changed.h(2025, year),
         starts: t.changed.starts(3),
-        note: t.changed.note2026({ year, prev: 2025, low: fed[0][1], prevLow: BRACKETS[2025].federal.brackets[0][1], cut: F.longDate('2025-07-01'), indexed: 0.02 }, n),
+        note: t.changed.note2026({ year, prev: 2025, low: fed[0][1], prevLow: BRACKETS[2025].federal.brackets[0][1], cut: F.longDate('2025-07-01'), indexed: 0.02 }, n).flat().join(' '),
         prov: t.prov.h(year),
-        provIntro: t.prov.intro(n.rate(fed.at(-1)![1]), n.rate(fp.quebecAbatement)),
-        rrsp: t.rrsp.p({ year, income: 120000, amount: 10000, saved: 3689 }, n).join(' '),
+        provIntro: t.prov.intro(n.rate(fed.at(-1)![1]), n.rate(fp.quebecAbatement)).flat().join(' '),
+        rrsp: t.rrsp.p({ year, income: 120000, amount: 10000, saved: 3689 }, n).flat().join(' '),
         toNext: t.toNext(2026, '/'),
         toPrev: t.toPrev(2025, '/'),
       };
@@ -382,7 +383,7 @@ describe('bracket guides', () => {
     const f = say('fr');
     for (const k of Object.keys(e) as (keyof typeof e)[]) expect(numbersFr(f[k]), `${k}: ${f[k]}`).toEqual(numbersEn(e[k]));
     for (const s of [...Object.values(f), ...strings(fr)].filter((s) => typeof s === 'string')) expectFrench(s as string);
-    expect(e.note).toBe('The lowest federal rate fell to 14% on July 1, 2025, so 2025 used 14.5% for the whole year, a blend of the old rate and the new one. 2026 is the first full year at 14%. The thresholds (the incomes where each bracket starts) rose 2% with inflation.');
+    expect(e.note).toBe('Lowest rate Fell to 14% on July 1, 2025. For 2025, one blended rate of 14.5% covers the whole year. 2026 is the first full year at 14%. Thresholds The incomes where each bracket starts rose 2% with inflation.');
     expect(f.note).toContain('1er juillet 2025');
   });
 
@@ -399,7 +400,7 @@ describe('bracket guides', () => {
     const links = en.filter((p): p is { href: string; text: string } => typeof p !== 'string').map((p) => p.href);
     expect(links).toEqual([SOURCES.en.craAll, SOURCES.en.rq, SOURCES.en.mbAct]);
     expect(guideSources('fr', 2026).filter((p) => typeof p !== 'string').map((p) => (p as { href: string }).href)).toEqual([SOURCES.fr.craAll, SOURCES.fr.rq, SOURCES.fr.mbAct]);
-    expect(en.at(-1)).toBe(' has kept its thresholds at $47,000 and $100,000 since 2024, as the CRA’s 2026 payroll formulas (T4127) and its 2025 Manitoba form (MB428) do. The CRA’s 2026 rates page lists $47,564 and $101,200.');
+    expect(en.slice(-2)).toEqual([' has kept its thresholds at $47,000 and $100,000 since 2024, as the CRA’s 2026 payroll formulas (T4127) and its 2025 Manitoba form (MB428) do.', ' The CRA’s 2026 rates page lists $47,564 and $101,200.']);
     for (const year of [2025, 2026] as const) {
       const n = { en: guideSources('en', year), fr: guideSources('fr', year) };
       const join = (p: typeof n.en) => p.map((x) => (typeof x === 'string' ? x : x.text)).join('');

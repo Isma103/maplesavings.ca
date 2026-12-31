@@ -9,6 +9,7 @@ export const fr: Copy = {
   recapOut: (amount) => `${amount} retirés`,
   label: (year) => `Vos droits de cotisation au CELI pour ${year}`,
   overLabel: (year) => `Vous dépassez vos droits de cotisation au CELI pour ${year}`,
+  peek: { room: 'Droits CELI', over: 'Dépassement du CELI' },
   ask: 'Inscrivez votre année de naissance',
   subAsk: (first, total, year) => `Vos droits sont ce que vous pouvez verser. Ils commencent l’année de vos 18 ans. Les plafonds depuis ${first} totalisent ${total} pour ${year}.`,
   subYoung: (start) => `Les droits commencent l’année de vos 18 ans. Vos premiers droits arrivent en ${start}.`,

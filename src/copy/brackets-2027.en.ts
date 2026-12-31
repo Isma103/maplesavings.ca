@@ -48,7 +48,8 @@ export const en = {
   table: {
     income: 'Taxable income',
     rate: 'Rate',
-    change: (x: X) => `Change from ${x.prev}`,
+    /** How much more income each rate starts at than the year before (the captions name the year). */
+    change: 'Starts higher by',
     first: (to: string) => `Up to ${to}`,
     range: (from: string, to: string) => `${from} to ${to}`,
     over: (from: string) => `Over ${from}`,
@@ -62,18 +63,19 @@ export const en = {
     how: 'Taxable income is your income after deductions. Each rate applies only to the part of it inside its bracket.',
     moved: (x: X) => `From ${x.prev}, the thresholds (the incomes where each rate starts) rose ${x.fedIndex}${x.fedRatesSame ? ' and the rates did not change' : ''}.`,
     moreH: 'Basic personal amount and marginal rate',
-    more: (x: X) => [
-      `The federal basic personal amount (a tax credit every resident of Canada can claim) is ${x.bpa} for ${x.year}, ${x.bpaChange} more than in ${x.prev}.`,
-      `It takes an amount off your tax at the lowest rate, so in effect your first ${x.bpa} of income pays no federal tax. Above ${x.bpaFrom} of net income it shrinks, down to ${x.bpaMin} from ${x.bpaTo}.`,
-      `Moving into a higher bracket raises the tax on the dollars above the line, not on all your income. The rate on your last dollars of income is your marginal rate: <a href="${x.links.marginal}">how it works</a>.`,
+    more: (x: X): [string, string][] => [
+      ['Basic personal amount', `The federal basic personal amount (a tax credit every resident of Canada can claim) is ${x.bpa} for ${x.year}, ${x.bpaChange} more than in ${x.prev}.`],
+      ['What it does', `It takes an amount off your tax at the lowest rate, so in effect your first ${x.bpa} of income pays no federal tax.`],
+      ['High incomes', `Above ${x.bpaFrom} of net income it shrinks, down to ${x.bpaMin} from ${x.bpaTo}.`],
+      ['Marginal rate', `The rate on your last dollars of income. A higher bracket raises the tax on the dollars above the line, not on all your income: <a href="${x.links.marginal}">how it works</a>.`],
     ],
   },
   glance: {
     h: (x: X) => `Basic personal amounts for ${x.year}, by province and territory`,
-    intro: (x: X) => [
-      'Each province and territory adds its own tax to the federal tax, with its own brackets and its own basic personal amount.',
-      `These figures are in the payroll formulas of the CRA (Canada Revenue Agency) for ${x.jan1}: the rules employers use to work out the tax taken off pay. The formulas include some recently announced changes the CRA applies if enacted as proposed.`,
-      `${x.allRatesSame ? `Every rate is the same as in ${x.prev}. Only thresholds and amounts moved, each by its own indexation (the yearly adjustment for inflation)` : 'Thresholds and amounts moved by each one’s indexation (the yearly adjustment for inflation)'}, and ${list(x.unmoved.map((u) => u.name))} did not move at all.`,
+    intro: (x: X): [string, string][] => [
+      ['What a province adds', 'Its own tax on top of the federal tax, with its own brackets and its own basic personal amount.'],
+      ['Where these come from', `The payroll formulas of the CRA (Canada Revenue Agency) for ${x.jan1}, which employers use to take tax off pay. The formulas include some recently announced changes the CRA applies if enacted as proposed.`],
+      ['What moved', `${x.allRatesSame ? `Every rate is the same as in ${x.prev}. Thresholds and amounts` : 'Thresholds and amounts'} moved by their own indexation (the yearly adjustment for inflation). ${list(x.unmoved.map((u) => u.name))} did not move at all.`],
     ],
     caption: (x: X) => `Indexation and basic personal amount for ${x.year} in each province and territory, and the change from ${x.prev}`,
     place: 'Province or territory',
@@ -101,8 +103,8 @@ export const en = {
     note: (code: Jurisdiction2027, x: X): string | undefined => ({
       AB: `Alberta raises its amounts by inflation or ${x.indexOf.AB}, whichever is lower.`,
       // Enacted: the Budget Measures Implementation Act, 2026, S.B.C. 2026, c. 5 (tax review of wave 3, #4; NOTES_2027.bcPause)
-      BC: `British Columbia paused the indexation of its brackets and non-refundable tax credits for ${x.bcFrom} to ${x.bcTo} (announced on ${x.bcAnnounced}, and enacted in its ${x.bcAct}), so its ${x.year} figures are its ${x.prev} ones, as in the CRA’s payroll formulas.`,
-      MB: `Manitoba’s thresholds are set in its Income Tax Act at ${x.mb[0]} and ${x.mb[1]} for ${x.mbSince} and every year after, so they do not move. (The CRA’s own page of ${x.prev} rates shows indexed figures that neither the Act nor the CRA’s payroll formulas use.) Its basic personal amount of ${x.bpaOf.MB} also shrinks between ${x.mbPhase[0]} and ${x.mbPhase[1]} of net income, to nothing from ${x.mbPhase[1]}.`,
+      BC: `British Columbia paused the indexation of its brackets and non-refundable tax credits for ${x.bcFrom} to ${x.bcTo}, so its ${x.year} figures are its ${x.prev} ones. The pause was announced on ${x.bcAnnounced} and enacted in its ${x.bcAct}.`,
+      MB: `Manitoba’s thresholds are set in its Income Tax Act at ${x.mb[0]} and ${x.mb[1]} for ${x.mbSince} and every year after, so they do not move. The CRA’s own page of ${x.prev} rates shows indexed figures that neither the Act nor the CRA’s payroll formulas use. Its basic personal amount of ${x.bpaOf.MB} also shrinks between ${x.mbPhase[0]} and ${x.mbPhase[1]} of net income, to nothing from ${x.mbPhase[1]}.`,
       NL: `Newfoundland and Labrador announced a basic personal amount of ${x.nlBase} plus indexation for ${x.year}. The CRA’s payroll formulas, which apply it if enacted as proposed, put it at ${x.bpaOf.NL}.`,
       ON: `Ontario also adds a surtax: ${x.onSurtax[0].rate} of its basic tax above ${x.onSurtax[0].from}, and another ${x.onSurtax[1].rate} above ${x.onSurtax[1].from}.`,
       PE: `Prince Edward Island did not index its brackets or its basic personal amount for ${x.year}.`,
@@ -112,37 +114,36 @@ export const en = {
   },
   quebec: {
     h: (x: X) => `Quebec: ${x.year} brackets not published yet`,
-    p: (x: X) => [
-      `Revenu Québec and Finances Québec have not published Quebec’s ${x.year} brackets, rates or basic personal amount yet. This guide adds Quebec once they are published.`,
-      `On ${x.checked}, Revenu Québec’s <a href="${x.links.rqRates}">income tax rates</a> page showed ${x.prev} and ${x.prev - 1} only, and its page of <a href="${x.links.rqChanges}">principal changes for ${x.year}</a> said the content would be available soon.`,
-      `The federal part is known: a Quebec resident pays federal tax on the federal brackets above, less the Quebec abatement, a reduction of ${x.abatement} of basic federal tax.`,
-      `Quebec’s ${x.prev} brackets are in the <a href="${x.links.guide2026}">${x.prev} guide</a> and on the <a href="${x.links.quebec}">Quebec page</a>.`,
-    ],
-  },
-  which: {
-    h: 'Which year’s brackets your return uses',
-    p: (x: X) => [
-      `The return you file by ${x.filingDue} is for ${x.taxYear}, so it uses the <a href="${x.links.guide2026}">${x.taxYear} brackets</a>, not these.`,
-      `The ${x.year} brackets apply to income earned from ${x.jan1}. Employers use them for the tax they take off pay from January, and they are the ones on the return you file in ${x.returnYear}.`,
-      `Every calculator on this site works out ${x.calcYear}. The <a href="${x.links.deadline}">filing deadline guide</a> has every date of the coming season.`,
+    p: (x: X): [string, string][] => [
+      ['Not out yet', `Revenu Québec and Finances Québec have not published Quebec’s ${x.year} brackets, rates or basic personal amount yet. This guide adds Quebec once they are published.`],
+      [`Checked ${x.checked}`, `Revenu Québec’s <a href="${x.links.rqRates}">income tax rates</a> page showed ${x.prev} and ${x.prev - 1} only. Its page of <a href="${x.links.rqChanges}">principal changes for ${x.year}</a> said the content would be available soon.`],
+      ['The federal part', `Known: the federal brackets above, less the Quebec abatement, a reduction of ${x.abatement} of basic federal tax.`],
+      [`Quebec in ${x.prev}`, `In the <a href="${x.links.guide2026}">${x.prev} guide</a> and on the <a href="${x.links.quebec}">Quebec page</a>.`],
     ],
   },
   final: {
     h: 'How final these figures are',
-    p: (x: X) => [
-      `The federal figures are final: the CRA’s indexation page, updated ${x.fedPage}, gives them, raised ${x.fedIndex} as the Income Tax Act requires each year.`,
-      `The provincial and territorial figures are the ones in the CRA’s payroll formulas effective ${x.jan1} (updated ${x.payrollPage}), which include some recently announced changes the CRA applies if enacted as proposed; Manitoba’s thresholds are set in its Income Tax Act.`,
-      `On ${x.checked}, the CRA’s page of tax rates and income brackets did not have ${x.year} yet.`,
+    p: (x: X): [string, string][] => [
+      ['Federal', `Final. The CRA’s indexation page, updated ${x.fedPage}, gives the figures, raised ${x.fedIndex} as the Income Tax Act requires each year.`],
+      ['Provinces and territories', `From the CRA’s payroll formulas effective ${x.jan1} (updated ${x.payrollPage}), which include some recently announced changes the CRA applies if enacted as proposed.`],
+      ['Manitoba', 'Its thresholds are set in its Income Tax Act.'],
+      ['The CRA’s rates page', `Did not have ${x.year} yet on ${x.checked}.`],
     ],
   },
   toPrev: (x: X) => `Filing your ${x.prev} return? See the <a href="${x.links.guide2026}">${x.prev} tax brackets</a>.`,
+  /** Where to go next, after the questions. */
+  more: (x: X) => [
+    { href: x.links.guide2026, label: `${x.prev} tax brackets` },
+    { href: x.links.deadline, label: `Tax filing deadline` },
+    { href: x.links.marginal, label: 'Marginal tax rate, explained' },
+  ],
   faq: (x: X) => [
-    { q: `What are the federal tax brackets for ${x.year}?`, a: `<p>Federal income tax is ${bands(x.fedBands)}. The thresholds are ${x.fedIndex} higher than in ${x.prev}${x.fedRatesSame ? ', and the rates are the same' : ''}.</p>` },
-    { q: `What is the basic personal amount for ${x.year}?`, a: `<p>${x.bpa} federally, up from ${x.bpaBefore} in ${x.prev}. It is a tax credit every resident of Canada can claim. It shrinks above ${x.bpaFrom} of net income, down to ${x.bpaMin} from ${x.bpaTo}. Each province and territory has its own: ${x.bpaOf.ON} in Ontario, ${x.bpaOf.AB} in Alberta and ${x.bpaOf.BC} in British Columbia, for example.</p>` },
-    { q: `What are Ontario’s tax brackets for ${x.year}?`, a: `<p>Ontario’s rates are ${bands(x.bandsOf.ON)}, with a basic personal amount of ${x.bpaOf.ON}. Ontario also adds a surtax of ${x.onSurtax[0].rate} of its basic tax above ${x.onSurtax[0].from} and ${x.onSurtax[1].rate} more above ${x.onSurtax[1].from}.</p>` },
-    { q: `What are Quebec’s tax brackets for ${x.year}?`, a: `<p>They are not published yet: on ${x.checked}, Revenu Québec showed ${x.prev} and earlier only. A Quebec resident’s federal tax uses the federal brackets, less the ${x.abatement} Quebec abatement. The combined federal and Quebec rate for ${x.year} can only be worked out once they are published.</p>` },
+    { q: `What are the federal tax brackets for ${x.year}?`, a: `<p>Federal income tax is ${bands(x.fedBands)}.</p><p>The thresholds are ${x.fedIndex} higher than in ${x.prev}${x.fedRatesSame ? ', and the rates are the same' : ''}.</p>` },
+    { q: `What is the basic personal amount for ${x.year}?`, a: `<p>${x.bpa} federally, up from ${x.bpaBefore} in ${x.prev}. It is a tax credit every resident of Canada can claim.</p><p>Each province and territory has its own: ${x.bpaOf.ON} in Ontario, ${x.bpaOf.AB} in Alberta and ${x.bpaOf.BC} in British Columbia, for example.</p>` },
+    { q: `What are Ontario’s tax brackets for ${x.year}?`, a: `<p>Ontario’s rates are ${bands(x.bandsOf.ON)}, with a basic personal amount of ${x.bpaOf.ON}.</p><p>Ontario also adds a surtax of ${x.onSurtax[0].rate} of its basic tax above ${x.onSurtax[0].from} and ${x.onSurtax[1].rate} more above ${x.onSurtax[1].from}.</p>` },
+    { q: `What are Quebec’s tax brackets for ${x.year}?`, a: `<p>They are not published yet: on ${x.checked}, Revenu Québec showed ${x.prev} and earlier only. The combined federal and Quebec rate for ${x.year} can only be worked out once they are published.</p>` },
     { q: `How do the ${x.year} brackets compare with ${x.prev}?`, a: `<p>${x.allRatesSame ? 'The rates are the same. ' : ''}The federal thresholds rose ${x.fedIndex}, and each province’s moved by its own indexation; ${list(x.unmoved.map((u) => u.name))} did not move. The tables above show the change in every threshold.</p>` },
-    { q: `Do I use the ${x.year} brackets on my ${x.taxYear} tax return?`, a: `<p>No. The return for ${x.taxYear}, due ${x.filingDue}, uses the ${x.taxYear} brackets. The ${x.year} brackets apply to income earned in ${x.year}, which you report in ${x.returnYear}.</p>` },
+    { q: `Do I use the ${x.year} brackets on my ${x.taxYear} tax return?`, a: `<p>No. The return for ${x.taxYear}, due ${x.filingDue}, uses the ${x.taxYear} brackets.</p><p>The ${x.year} brackets apply to income earned in ${x.year}. Employers use them for the tax they take off pay from January, and you report that income in ${x.returnYear}.</p>` },
   ],
 };
 export type Copy = typeof en;

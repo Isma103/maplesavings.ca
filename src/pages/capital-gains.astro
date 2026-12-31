@@ -107,6 +107,7 @@ const ex = { gainAmount: EX.gain, gain: F.money(EX.gain), incomeAmount: EX.incom
   import { filledNote, noteWordsFr } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
+  import { mountPeek, peekWordsFr } from '../scripts/peek';
   import { startWithWords } from '../scripts/lazy-words';
   import { enScript, type ScriptCopy } from '../copy/capital-gains.en';
   /** How many earlier years a net capital loss can be applied to (CRA). */
@@ -115,10 +116,11 @@ const ex = { gainAmount: EX.gain, gain: F.money(EX.gain), incomeAmount: EX.incom
   // The words this script writes, in the page's language (<html lang>): English comes with the script, a French
   // page fetches its own (src/scripts/lazy-words.ts)
   void startWithWords(root, enScript,
-    () => Promise.all([import('../copy/capital-gains.fr'), noteWordsFr()]).then(([{ frScript }]) => frScript), init);
+    () => Promise.all([import('../copy/capital-gains.fr'), peekWordsFr(), noteWordsFr()]).then(([{ frScript }]) => frScript), init);
   function init(t: ScriptCopy) {
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const set = (k: string, v: string) => (q(`[data-o="${k}"]`).textContent = v);
+  const peek = mountPeek(q('.tool-in'), q('.cg-out'));
   const chip = exampleChip(q('.tool-in'), q('[data-example]'));
   const fold = q<HTMLDetailsElement>('[data-fold]');
   // The likely province from the time zone (never sent anywhere); the picker is on screen. The page's language
@@ -155,6 +157,7 @@ const ex = { gainAmount: EX.gain, gain: F.money(EX.gain), incomeAmount: EX.incom
     document.querySelector<HTMLElement>('[data-next-step]')!.hidden = gain + income <= 0;
     const tax = v.tax;
     tweenMoney(q('[data-o="tax"]'), tax);
+    peek(t.peek, gain > 0 ? fmt$(tax) : ''); // a loss or an empty field has no figure: no bar
     // The example's sentence, then the visitor's own figures in the same words beside "Your figures" (QA-W2-01)
     if (exampleSays) exampleSays.textContent = t.example({ gainAmount: gain, gain: fmt$(gain), incomeAmount: income, income: fmt$(income), code: province, name: provinceName(lang, province), year: CURRENT_YEAR });
     set('gain', fmt$(gain));

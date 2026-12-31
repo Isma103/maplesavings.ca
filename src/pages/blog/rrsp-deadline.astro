@@ -9,6 +9,7 @@
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
 import Fold from '../../components/Fold.astro';
+import GuideRows from '../../components/GuideRows.astro';
 import { DEADLINES, PARAMS } from '../../lib/tax/params';
 import { deductionSavings } from '../../lib/tax/engine';
 import { dayAfter, pick, sixtiethDay, type DatedText } from '../../lib/dated';
@@ -82,23 +83,12 @@ const shortAnswer: DatedText[] = [
   { from: dayAfter(due.date), until: nextEnd, text: t.shortAnswer.after(x) },
   { from: dayAfter(nextEnd), text: t.shortAnswer.later },
 ];
-const onTime: DatedText[] = [
-  { until: due.date, text: t.onTime(x) },
-];
-const missed: DatedText[] = [
-  { until: due.date, text: t.missed.before(x) },
-  { from: dayAfter(due.date), until: nextEnd, text: t.missed.after(x) },
-  { from: dayAfter(nextEnd), text: t.missed.later },
-];
 const age71: DatedText[] = [
   { until: `${Y}-12-31`, text: t.age71.before(x) },
   { from: `${next}-01-01`, until: nextEnd, text: t.age71.after(x) },
   { from: dayAfter(nextEnd), text: t.age71.later(x) },
 ];
 const sa = pick(shortAnswer);
-const a71 = pick(age71);
-const ot = pick(onTime);
-const mi = pick(missed);
 
 const dt = t.dates;
 const dates = [
@@ -120,6 +110,7 @@ const b = t.body;
   faq={t.faq(x)}
   when={chip}
   callout={{ ...t.callout(x), href: link(lang, '/rrsp-calculator/') }}
+  more={b.more(x)}
 >
   <p>{b.what}</p>
   <blockquote data-dated-group hidden={!sa}><strong>{t.shortAnswer.label}</strong> <span data-dated={JSON.stringify(shortAnswer)}>{sa?.text}</span></blockquote>
@@ -134,16 +125,10 @@ const b = t.body;
 
   <NextStep guide title={b.nextStep.title} button={b.nextStep.button}>{b.nextStep.text}</NextStep>
 
-  <Fold h={b.deadlineH(x)} id="deadline">
-    <ul>
-      {b.sixtieth(x).map((s) => <li set:html={s} />)}
-      {prevMoved && <li set:html={b.moved(x)} />}
-      <li data-dated-group hidden={!a71}><span data-dated={JSON.stringify(age71)}>{a71?.text}</span></li>
-    </ul>
-  </Fold>
+  <Fold h={b.deadlineH(x)} id="deadline"><GuideRows rows={[...b.sixtieth(x), [b.age71H, age71]]} /></Fold>
 
-  <Fold h={b.whichH} id="which-year"><ul>{b.which(x).map((s) => <li set:html={s} />)}</ul></Fold>
-  <Fold h={b.howMuchH} id="how-much"><ul>{b.limit(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.whichH} id="which-year"><GuideRows rows={b.which(x)} /></Fold>
+  <Fold h={b.howMuchH} id="how-much"><GuideRows rows={b.limit(x)} /><p set:html={b.limitLink(x)} /></Fold>
 
   <Fold h={b.savesH(x)} id="saves">
     <p>{b.savesIntro(x)}</p>
@@ -155,20 +140,8 @@ const b = t.body;
     <p set:html={b.work(x)} />
   </Fold>
 
-  <Fold h={b.onTimeH} id="on-time">
-    <ul>
-      <li data-dated-group hidden={!ot}><span data-dated={JSON.stringify(onTime)}>{ot?.text}</span></li>
-      {b.open.map((s) => <li>{s}</li>)}
-    </ul>
-  </Fold>
+  <Fold h={b.onTimeH} id="on-time"><GuideRows rows={b.open} /></Fold>
 
-  <Fold h={b.missH} id="missed">
-    <ul>
-      <li data-dated-group hidden={!mi}><span data-dated={JSON.stringify(missed)}>{mi?.text}</span></li>
-      {b.miss.map((s) => <li>{s}</li>)}
-    </ul>
-  </Fold>
-
-  <Fold h={b.rightH} id="compare"><ul>{b.right(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.rightH} id="compare"><GuideRows rows={b.right(x)} /></Fold>
   <GuideSources ids={['rrspDates', 'rrspLimit', 'rrspWhere', 'rrspUnused', 'rrspOver', 'rrspClaim', 't4040', 'rq214', 'login']} />
 </Article>

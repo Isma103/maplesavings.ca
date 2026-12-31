@@ -21,8 +21,8 @@ export const RRSP_IS = 'An RRSP (Registered Retirement Savings Plan) is a retire
 export const RRSP_TAX = 'Money in can lower your tax, up to your limit. Money out is taxed.';
 export const RRSP = 'An RRSP (Registered Retirement Savings Plan) is a retirement account. Money in can lower your tax, up to your limit. Money out is taxed.';
 export const FHSA_IS = 'An FHSA (First Home Savings Account) is an account for a first home.';
-export const FHSA_TAX = 'Money in can lower your tax, up to your limit. Money out is tax-free for a first home that qualifies.';
-export const FHSA = 'An FHSA (First Home Savings Account) is an account for a first home. Money in can lower your tax, up to your limit. Money out is tax-free for a first home that qualifies.';
+export const FHSA_TAX = 'Money in can lower your tax, up to your limit. Money out is tax-free for a first home if the withdrawal qualifies.';
+export const FHSA = 'An FHSA (First Home Savings Account) is an account for a first home. Money in can lower your tax, up to your limit. Money out is tax-free for a first home if the withdrawal qualifies.';
 // A TFSA has no deduction: its first sentence already says what it does to your tax (said alone, "A TFSA is a
 // savings account." told the reader nothing; French review of 2026-12-15). The TFSA calculator's intro says it alone.
 export const TFSA_IS = 'A TFSA (Tax-Free Savings Account) is for any goal: what it earns is generally not taxed in Canada.';

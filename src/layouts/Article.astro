@@ -25,10 +25,12 @@ interface Props {
   when?: string | DatedText[];
   /** The side box: which tool this page hands the reader to. Defaults to the home planner. */
   callout?: { title: string; body: string; href: string; label: string };
+  /** Where to go next, as rows after the questions (Faq.astro, "Keep going"). */
+  more?: { href: string; label: string }[];
 }
 const lang = langOf(Astro.url.pathname);
 const t = chromeCopy(lang).article;
-const { title, description, h1, eyebrow = t.guide, faq = [], cta = true, when } = Astro.props;
+const { title, description, h1, eyebrow = t.guide, faq = [], cta = true, when, more } = Astro.props;
 const path = Astro.props.path;
 // This page's own address: the English path, or its French twin under /fr/
 const here = link(lang, path);
@@ -68,7 +70,7 @@ const crumbs = [{ href: link(lang, '/'), label: t.home }, ...(guide ? [{ href: l
       </aside>
     </div>
   </article>
-  {faq.length > 0 && <section class="section sunk"><div class="wrap"><Faq items={faq} /></div></section>}
+  {faq.length > 0 && <section class="section sunk"><div class="wrap"><Faq items={faq} more={more} /></div></section>}
   {cta && <CtaBand />}
 </Base>
 <style>

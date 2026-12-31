@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 2026-12-31: v16: the most information in the least text (both languages)
+The owner's request: "as much information with as little text as possible", simple for someone who has never heard about finances, and good on a phone.
+- **Every page is shorter:** guides show 185 to 360 words in English instead of 520 to 2,460, province pages about half, and each legal page opens with a few rows. No paragraph in view is over 25 words (32 in French).
+- **Rows instead of paragraphs:** each account is "Money in / Money out / Limit / Deadline"; rules, dates and steps are short rows; the detail is one tap away, in rows too.
+- **Calculators:** the refund estimator reads "already taken off, minus your tax, equals your refund"; a province page splits the tax into its federal and provincial parts; the TFSA, capital gains and investment calculators keep their answer in view on a phone.
+- **Tables fit a phone:** at 390px no guide table slides sideways any more.
+- **Clearer:** "Which account first?" leads to the plan; the bonus line says the deposit goes in an eligible account.
+- **Fixed:** at a few low incomes with a large deposit, the tax left could read as minus $1; the balance-owing headline had too little contrast on the dark panel.
+- Held by `npm run check:words` (in `npm run verify`, with `check:mentions`), `e2e/less-text.spec.ts`, `tests/shortened-conditions.test.ts` and `tests/tax-parts.test.ts`.
+
 ## 2026-12-30: v15.1: faster and smoother on a phone (both languages; live 2026-12-31, `622c9c0`)
 The owner's request: the best possible experience on a phone. No text or figure changed.
 - **The first words show at once:** on phones and small tablets the entrance fade and the rising hills no longer play; the hills are drawn in place.

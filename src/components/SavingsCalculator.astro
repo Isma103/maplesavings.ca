@@ -117,7 +117,9 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
         <div class="sum-row" data-row="rrsp" hidden={rrsp <= 0}><dt>{t.detail.rrsp}</dt><dd data-out="rrspSave">{shown(rrsp > 0, F.money(v.rrspSave))}</dd></div>
         <div class="sum-row" data-row="fedSave" hidden={!put}><dt>{t.detail.fed}</dt><dd data-out="fedSave">{shown(put, F.money(v.fedSave))}</dd></div>
         <div class="sum-row" data-row="provSave" hidden={!put}><dt>{t.detail.prov[0]}<span data-out="provName">{provOf}</span>{t.detail.prov[2]}</dt><dd data-out="provSave">{shown(put, F.money(v.provSave))}</dd></div>
-        <div class="sum-row is-gap"><dt>{t.detail.taxAfter}</dt><dd data-out="taxAfter">{F.money(v.taxAfter)}</dd></div>
+                <div class="sum-row is-gap"><dt>{t.detail.fedTax}</dt><dd data-out="fedTax">{F.money(v.fedTax)}</dd></div>
+        <div class="sum-row"><dt>{t.detail.provTax[0]}<span data-out="provName4">{provOf}</span>{t.detail.provTax[2]}</dt><dd data-out="provTax">{F.money(v.provTax)}</dd></div>
+        <div class="sum-row is-total"><dt data-out="taxAfterLabel">{t.detail.taxAfter[put ? 1 : 0]}</dt><dd data-out="taxAfter">{F.money(v.taxAfter)}</dd></div>
         {!taxPage && <div class="sum-row"><dt>{t.detail.avgRate}</dt><dd data-out="avgRate">{pct(v.avgAfter)}</dd></div>}
         <div class="sum-row"><dt>{t.detail.marginal}</dt><dd><span data-out="mBefore">{pct(v.mBefore)}</span><span class="marg-arrow" aria-hidden="true" hidden={same}> → </span><span class="visually-hidden">{t.detail.fallsTo}</span><span data-out="mAfter">{same ? '' : pct(v.mAfter)}</span></dd></div>
         <div class="sum-row is-total" data-row="refund" hidden><dt data-out="refundLabel">{t.detail.refund}</dt><dd data-out="refund"></dd></div>
@@ -152,7 +154,7 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
       <div class="ladder" data-ladder role="img" aria-label={t.ladder.label}></div>
       <p class="lad-note small" data-out="ladNote" hidden></p>
       <div class="legend small">
-        <span><i class="key key-fed"></i>{t.ladder.fed}</span><span><i class="key key-prov"></i>{t.ladder.prov[0]}<span data-out="provName2">{t.ladder.prov[1]}</span>{t.ladder.prov[2]}</span><span><i class="key key-cut"></i>{t.ladder.cut}</span><span><i class="key key-empty"></i>{t.ladder.empty}</span>
+        <span><i class="key key-fed"></i>{t.ladder.fed}</span><span><i class="key key-prov"></i>{t.ladder.prov[0]}<span data-out="provName2">{t.ladder.prov[1]}</span>{t.ladder.prov[2]}</span><span data-cut-key hidden={!put}><i class="key key-cut"></i>{t.ladder.cut}</span><span><i class="key key-empty"></i>{t.ladder.empty}</span>
       </div>
     </div>
   </details>
@@ -214,7 +216,7 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
   .calc-insights :global(.cta-try) { justify-self: start; display: flex; align-items: center; gap: 0.35em; min-height: 44px; margin-top: var(--s1); padding: 0.55rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 600 var(--fs-sm) var(--font-sans); cursor: pointer; }
   .calc-insights :global(.cta-try:hover) { background: var(--card); }
 
-  .calc-cta { padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem); display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s6); align-items: center; background: var(--paper-2); border-radius: var(--r-3); }
+  .calc-cta { padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem); display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s6); align-items: start; background: var(--paper-2); border-radius: var(--r-3); }
   .calc-cta h2 { font-size: var(--fs-xl); margin-bottom: var(--s2); }
   .cta-side { display: grid; gap: var(--s3); justify-items: start; }
   .cta-side p { color: var(--ink-2); }

@@ -7,7 +7,7 @@ export interface FactsCopy { labels: Facts; of: (a: FactArgs) => Record<'fhsa' |
 export const FACTS: FactsCopy = {
   labels: { in: 'Money in', out: 'Money out', room: 'Limit', due: 'Deadline' },
   of: (a) => ({
-    fhsa: { in: 'Can lower your tax', out: 'Tax-free for a first home that qualifies', room: `${a.fhsaAnnual} a year, ${a.fhsaLifetime} total`, due: 'December 31, to count for that year' },
+    fhsa: { in: 'Can lower your tax', out: 'Tax-free for a first home, if the withdrawal qualifies', room: `${a.fhsaAnnual} a year, ${a.fhsaLifetime} total`, due: 'December 31, to count for that year' },
     rrsp: { in: 'Can lower your tax', out: 'Taxed as income', room: `${a.rate} of what you earned last year, up to ${a.rrspMax}, plus unused room`, due: '60 days after the year ends' },
     tfsa: { in: 'Doesn’t lower your tax', out: 'Any time, generally tax-free', room: `${a.tfsa} for ${a.tfsaYear}, plus unused room`, due: 'None' },
   }),

@@ -11,6 +11,8 @@ export const en = {
   recapOut: (amount: string) => `${amount} out`,
   label: (year: number) => `Your TFSA room for ${year}`,
   overLabel: (year: number) => `You’re over your TFSA limit for ${year}`,
+  /** The phone results bar's label: the room, or how far over it. */
+  peek: { room: 'TFSA room', over: 'Over your TFSA limit' },
   /** Until the birth year is known, in place of a figure. */
   ask: 'Add your birth year',
   subAsk: (first: number, total: string, year: number) => `Room is what you can put in. It starts the year you turn 18. The limits since ${first} add up to ${total} for ${year}.`,

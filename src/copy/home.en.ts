@@ -50,8 +50,8 @@ export const en = {
     { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>It comes off your income before tax, as if you earned less. At ${a.income} a year in ${PROVINCE_NAMES[a.p]}, putting in ${a.amount} lowers your ${a.year} tax by about ${a.save}.</p>` },
     { q: 'Is the tax saving the same as a tax refund?', a: '<p>No. The saving is how much less tax you owe. A refund is the tax already taken off your pay, minus what you owe. For most employees, an RRSP or FHSA deposit makes the refund bigger.</p>' },
     { q: `What are the deadlines for the ${a.year} tax year?`, a: `<ul><li>FHSA: <strong>${a.fhsaDue}</strong></li><li><a href="${a.rrspGuide}">RRSP</a>: <strong>${a.rrspDue}</strong></li><li>Your ${a.year} return: <strong>${a.filingDue}</strong></li><li>TFSA: no deadline</li></ul>` },
-    { q: 'Do I need to open an account with you?', a: '<p>No. The calculators are free and need no account, and any bank or investing app can open an RRSP, FHSA or TFSA. Our referral link goes to Wealthsimple, and we earn a bonus if you open and fund an account through it.</p>' },
-    { q: 'Does MapleSavings see my income?', a: `<p>No. Everything runs on your device, and your numbers are gone when you close the tab. We run no ads or ad trackers and set no cookies of our own. Cloudflare, which serves the site, may set one security cookie only if it asks your browser to pass a check: see the <a href="${a.privacy}">privacy policy</a>.</p>` },
+    { q: 'Do I need to open an account with you?', a: '<p>No. The calculators are free and need no account, and any bank or investing app can open an RRSP, FHSA or TFSA.</p><p>Our referral link goes to Wealthsimple, and we earn a bonus if you open and fund an account through it.</p>' },
+    { q: 'Does MapleSavings see my income?', a: `<p>No. Everything runs on your device, and your numbers are gone when you close the tab. We run no ads or ad trackers and set no cookies of our own.</p><p>Cloudflare, which serves the site, may set one security cookie only if it asks your browser to pass a check: see the <a href="${a.privacy}">privacy policy</a>.</p>` },
   ],
 };
 

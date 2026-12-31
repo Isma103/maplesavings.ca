@@ -46,7 +46,13 @@ export const fr: Copy = {
   sources: {
     h: 'Sources et auteur',
     read: (date) => `Les pages officielles sur lesquelles s’appuie ce guide, consultées le ${date} :`,
-    note: (x) => `Rédigé par ${x.name}, étudiant en comptabilité au Québec, ni conseiller financier ni fiscaliste. Les chiffres viennent du même moteur de calcul que nos calculateurs : <a href="${x.method}">notre méthode de calcul</a>. Information générale, pas un conseil adapté à votre situation.`,
-    noteAhead: (x) => `Rédigé par ${x.name}, étudiant en comptabilité au Québec, ni conseiller financier ni fiscaliste. Les chiffres de ${x.year} viennent des pages ci-dessus ; nos calculateurs restent sur ${x.calcYear} tant que le Québec n’a pas publié ses chiffres de ${x.year} : <a href="${x.method}">notre méthode de calcul</a>. Information générale, pas un conseil adapté à votre situation.`,
+    note: (x) => [
+      `Rédigé par ${x.name}, étudiant en comptabilité au Québec, ni conseiller financier ni fiscaliste. Information générale, pas un conseil adapté à votre situation.`,
+      `Les chiffres viennent du même moteur de calcul que nos calculateurs : <a href="${x.method}">notre méthode de calcul</a>.`,
+    ],
+    noteAhead: (x) => [
+      `Rédigé par ${x.name}, étudiant en comptabilité au Québec, ni conseiller financier ni fiscaliste. Information générale, pas un conseil adapté à votre situation.`,
+      `Les chiffres de ${x.year} viennent des pages ci-dessus ; nos calculateurs restent sur ${x.calcYear} tant que le Québec n’a pas publié ses chiffres de ${x.year} : <a href="${x.method}">notre méthode de calcul</a>.`,
+    ],
   },
 };

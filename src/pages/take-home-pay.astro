@@ -154,7 +154,10 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
           ))}</tbody>
         </table>
       </div>
-      <h3 id="breakdown">{t.breakdown.h(EX_PROVINCE, exName)}</h3>
+      {/* The same salaries line by line: a second table of seven columns, for the reader who wants it (design review, 2026-12-31) */}
+      <details class="sec-fold thp-lines" data-breakdown-fold>
+      <summary><h2 id="breakdown">{t.breakdown.h(EX_PROVINCE, exName)}</h2></summary>
+      <div class="stack">
       <p>{t.breakdown.intro(EX_PROVINCE, exName, F.pct(P.federal.quebecAbatement, 1), F.money(P.cpp.ympe))}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="breakdown-cap" data-breakdown-table>
         <table class="table-compact thp-breakdown">
@@ -173,6 +176,8 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
           ))}</tbody>
         </table>
       </div>
+      </div>
+      </details>
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(YEAR, GUIDE_2027).map((m) => ({ href: L(m.href), label: m.label }))} /></div></section>
@@ -296,6 +301,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
   /* The words read after each figure are positioned out of sight: the box that scrolls must hold them, or they
      widen the page on a phone */
   .thp-tables .table-wrap { position: relative; }
+  .thp-tables .thp-lines { margin-top: 48px; }
   .thp-breakdown thead th { white-space: normal; vertical-align: bottom; }
   table.thp-breakdown :is(th, td) { padding-inline: 0.6rem; }
   /* Four provinces fit a 390px phone in a slightly smaller type; at 320 the table slides, and says so */

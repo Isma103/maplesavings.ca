@@ -47,7 +47,10 @@ export const en = {
     h: (year: number) => `${year} federal tax brackets`,
     income: 'Taxable income',
     rate: 'Federal rate',
-    bpa: (x: { year: number; max: number; min: number; from: number; to: number; low: number }, n: Num) => `The federal basic personal amount for ${x.year} is <strong>${n.money(x.max)}</strong>. It gives a credit (an amount taken off your tax) worth ${n.rate(x.low)} of it, so in effect the first ${n.money(x.max)} of income is not taxed federally. It shrinks above ${n.money(x.from)} of net income, down to ${n.money(x.min)} from ${n.money(x.to)}.`,
+    bpa: (x: { year: number; max: number; min: number; from: number; to: number; low: number }, n: Num): [string, string][] => [
+      ['Basic personal amount', `<strong>${n.money(x.max)}</strong> for ${x.year}. It gives a credit (an amount taken off your tax) worth ${n.rate(x.low)} of it, so in effect the first ${n.money(x.max)} of income is not taxed federally.`],
+      ['High incomes', `It shrinks above ${n.money(x.from)} of net income, down to ${n.money(x.min)} from ${n.money(x.to)}.`],
+    ],
   },
   example: {
     h: (income: string) => `How the brackets work: ${income} of taxable income`,
@@ -64,15 +67,22 @@ export const en = {
     starts: (bracket: number) => `Bracket ${bracket} starts at`,
     bpa: 'Basic personal amount',
     /** 2026 only: the cut of the lowest rate on `cut` (a date in words), and how much the thresholds rose. */
-    note2026: (x: { year: number; prev: number; low: number; prevLow: number; cut: string; indexed: number }, n: Num) => `The lowest federal rate fell to ${n.rate(x.low)} on ${x.cut}, so ${x.prev} used ${n.rate(x.prevLow)} for the whole year, a blend of the old rate and the new one. ${x.year} is the first full year at ${n.rate(x.low)}. The thresholds (the incomes where each bracket starts) rose ${n.rate(x.indexed)} with inflation.`,
+    note2026: (x: { year: number; prev: number; low: number; prevLow: number; cut: string; indexed: number }, n: Num): [string, string][] => [
+      ['Lowest rate', `Fell to ${n.rate(x.low)} on ${x.cut}. For ${x.prev}, one blended rate of ${n.rate(x.prevLow)} covers the whole year. ${x.year} is the first full year at ${n.rate(x.low)}.`],
+      ['Thresholds', `The incomes where each bracket starts rose ${n.rate(x.indexed)} with inflation.`],
+    ],
   },
   prov: {
     h: (year: number) => `Provincial and territorial rates for ${year}`,
-    intro: (fedTop: string, abatement: string) => `“Top combined” is the rate on the last dollars of the highest incomes: the top federal rate (${fedTop}) plus the province’s own. It includes Ontario’s surtax (a tax on tax) and the ${abatement} Quebec abatement (a reduction of federal tax for Quebec residents).`,
+    intro: (fedTop: string, abatement: string): [string, string][] => [
+      ['Top combined', `The rate on the last dollars of the highest incomes: the top federal rate (${fedTop}) plus the province’s own.`],
+      ['It includes', `Ontario’s surtax (a tax on tax) and the ${abatement} Quebec abatement (a reduction of federal tax for Quebec residents).`],
+    ],
     name: 'Province or territory',
     low: 'Lowest rate',
     top: 'Top rate',
-    topFrom: 'Top rate starts',
+    /** Under the top rate: the income it starts at. */
+    topFrom: (from: string) => `from ${from}`,
     combined: 'Top combined',
     /** Linked; Manitoba's thresholds come from its Act, not from the CRA page (audit 2026-12-08, F03, TS-02). */
     sources: (x: GuideSources, n: Num): Part[] => [
@@ -81,18 +91,19 @@ export const en = {
       ' for federal, provincial and territorial rates, and ',
       { href: x.src.rq, text: 'Revenu Québec’s income tax rates' },
       ' for Quebec.',
-      ' Manitoba is the exception: ',
+      ' Manitoba: ',
       { href: x.src.mbAct, text: 'its Income Tax Act' },
-      ` has kept its thresholds at ${n.money(x.mb[0])} and ${n.money(x.mb[1])} since ${x.since}, as the CRA’s ${x.payrollYear} payroll formulas (T4127) and its ${x.formYear} Manitoba form (MB428) do.${x.cra ? ` The CRA’s ${x.year} rates page lists ${n.money(x.cra[0])} and ${n.money(x.cra[1])}.` : ''}`,
+      ` has kept its thresholds at ${n.money(x.mb[0])} and ${n.money(x.mb[1])} since ${x.since}, as the CRA’s ${x.payrollYear} payroll formulas (T4127) and its ${x.formYear} Manitoba form (MB428) do.`,
+      ...(x.cra ? [` The CRA’s ${x.year} rates page lists ${n.money(x.cra[0])} and ${n.money(x.cra[1])}.`] : []),
     ],
   },
   rrsp: {
     h: 'How RRSP and FHSA contributions use the brackets',
-    p: (x: { year: number; income: number; amount: number; saved: number }, n: Num) => [
-      `${RRSP_IS} Money put into one, or into ${FHSA_GLOSS}, is deducted: subtracted from your income before tax is worked out.`,
-      'It comes off the top of your income, where your rate is highest.',
-      `Example, Ontario, ${x.year}: someone earning ${n.money(x.income)} who puts ${n.money(x.amount)} into an RRSP saves about <strong>${n.money(x.saved)}</strong> in tax.`,
-      'Your income has to be high enough to pay income tax, and you need the room (the most you can put in and deduct).',
+    what: `${RRSP_IS} Money put into one, or into ${FHSA_GLOSS}, is deducted: subtracted from your income before tax is worked out.`,
+    p: (x: { year: number; income: number; amount: number; saved: number }, n: Num): [string, string][] => [
+      ['Which dollars', 'It comes off the top of your income, where your rate is highest.'],
+      [`Example, Ontario, ${x.year}`, `Someone earning ${n.money(x.income)} who puts ${n.money(x.amount)} into an RRSP saves about <strong>${n.money(x.saved)}</strong> in tax.`],
+      ['What it takes', 'Your income has to be high enough to pay income tax, and you need the room (the most you can put in and deduct).'],
     ],
   },
   next: {
@@ -117,9 +128,9 @@ export const en = {
     h1: (year: number) => `Canada tax brackets ${year}: federal and provincial rates`,
     faq: (g: GuideFigures, n: Num) => [
       { q: `What are the federal tax brackets for ${g.year}?`, a: `<p>See the table above: ${WORDS[g.count]} federal brackets from ${n.rate(g.low)} to ${n.rate(g.top)}. Each rate applies only to the income inside its bracket.</p>` },
-      { q: 'Is the basic personal amount a deduction?', a: `<p>No. A deduction is subtracted from your income. The basic personal amount is a non-refundable credit: the amount, multiplied by the lowest federal rate, is subtracted from your tax. It can bring your tax down to zero, but no lower. For ${g.year} the federal amount is ${n.money(g.bpa)}.</p>` },
-      { q: 'Do provincial taxes apply on top of federal tax?', a: `<p>Yes. Your province or territory has its own brackets and credits, calculated on the same taxable income and added to your federal tax. Quebec residents file a separate provincial return and get a ${n.rate(g.abatement)} reduction of federal tax.</p>` },
-      { q: 'Does moving into a higher bracket mean I take home less?', a: '<p>No. A higher rate only applies to the dollars above the threshold, so earning more leaves you with more after income tax. (Benefits based on income, such as the Canada child benefit, can shrink as income rises; that is a separate effect.)</p>' },
+      { q: 'Is the basic personal amount a deduction?', a: `<p>No. A deduction is subtracted from your income. The basic personal amount is a non-refundable credit: the amount, multiplied by the lowest federal rate, is subtracted from your tax.</p><p>It can bring your tax down to zero, but no lower. For ${g.year} the federal amount is ${n.money(g.bpa)}.</p>` },
+      { q: 'Do provincial taxes apply on top of federal tax?', a: `<p>Yes. Your province or territory has its own brackets and credits, calculated on the same taxable income and added to your federal tax.</p><p>Quebec residents file a separate provincial return and get a ${n.rate(g.abatement)} reduction of federal tax.</p>` },
+      { q: 'Does moving into a higher bracket mean I take home less?', a: '<p>No. A higher rate only applies to the dollars above the threshold, so earning more leaves you with more after income tax.</p><p>Benefits based on income, such as the Canada child benefit, can shrink as income rises. That is a separate effect.</p>' },
     ],
   },
 };

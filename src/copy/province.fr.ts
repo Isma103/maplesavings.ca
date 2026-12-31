@@ -12,7 +12,7 @@
 // recherche et restent tels quels jusqu’au 1er février 2027.
 import type { Province } from '../lib/tax/engine';
 import { fr as ACCOUNTS } from './accounts.fr';
-import type { Copy, PageArgs, NoteFn, Bracket, Rank, ExampleLine, SlicesWords } from './province.en';
+import type { Copy, PageArgs, NoteFn, Bracket, Rank, ExampleLine, SlicesWords, Rule } from './province.en';
 
 /** « Au Québec », « en Ontario » : où l’on est. */
 export const PROVINCE_IN: Record<Province, string> = {
@@ -70,8 +70,11 @@ const notes: Record<Province, NoteFn> = {
   }),
   BC: ({ year, brackets: b, prev, bc }, n) => ({
     intro: `Le taux le plus bas de la Colombie-Britannique est passé de ${n.pct(prev[0][1])} à ${n.pct(b[0][1])} pour ${year}. Son taux le plus élevé, ${n.rate(top(b)[1])}, s’applique au-delà de ${n.money(top(b)[0])}.`,
+    rules: [{
+      name: 'Réduction d’impôt de la Colombie-Britannique', amount: `Jusqu’à ${n.money(bc.max)} pour ${year}, moins ${n.rate(bc.rate)} du revenu net au-delà de ${n.money(bc.threshold)}`,
+      who: `Revenus modestes. Tant qu’elle diminue, chaque dollar versé dans un REER fait économiser ${n.cents(bc.rate)} de plus.`,
+    }],
     notes: [
-      `La réduction d’impôt de la Colombie-Britannique (jusqu’à ${n.money(bc.max)} pour ${year}) réduit l’impôt des revenus modestes. Elle diminue de ${n.rate(bc.rate)} du revenu net qui dépasse ${n.money(bc.threshold)}. L’argent versé dans un REER réduit le revenu net${NBSP}: tant qu’elle diminue, chaque dollar fait donc économiser ${n.cents(bc.rate)} de plus.`,
       `La Colombie-Britannique compte ${MOTS[b.length]} paliers${NBSP}; parmi les provinces, seule Terre-Neuve-et-Labrador en compte davantage.`,
     ],
   }),
@@ -79,28 +82,28 @@ const notes: Record<Province, NoteFn> = {
     intro: `Les seuils des paliers du Manitoba (${n.money(b[1][0])} et ${n.money(b[2][0])}) et son montant personnel de base (${n.money(bpa)}) sont les mêmes pour ${year} que pour ${mb.since}${NBSP}: le Manitoba ne les augmente plus selon l’inflation.`,
     notes: [
       `Depuis 2025, le montant personnel de base du Manitoba (${n.money(bpa)}) diminue à mesure que le revenu net passe de ${n.money(mb.phaseOut[0])} à ${n.money(mb.phaseOut[1])}. Le taux marginal est donc plus élevé dans cette tranche.`,
-      `La page des taux de ${year} de l’ARC indique d’autres seuils${NBSP}: ${n.money(mb.craPage[0])} et ${n.money(mb.craPage[1])}. La Loi de l’impôt sur le revenu du Manitoba, les formules de l’ARC pour les retenues sur la paie de ${year} (T4127) et son formulaire MB428 de ${mb.formYear} utilisent ${n.money(b[1][0])} et ${n.money(b[2][0])}, comme nous.`,
+      `La page des taux de ${year} de l’ARC indique d’autres seuils${NBSP}: ${n.money(mb.craPage[0])} et ${n.money(mb.craPage[1])}. La loi du Manitoba, les formules de paie de l’ARC (T4127, ${year}) et le formulaire MB428 de ${mb.formYear} utilisent ${n.money(b[1][0])} et ${n.money(b[2][0])}, comme nous.`,
     ],
   }),
   NB: ({ bpa, year, brackets: b }, n) => ({
     intro: `Le Nouveau-Brunswick impose le revenu selon ${MOTS[b.length]} paliers, de ${n.rate(b[0][1])} à ${n.rate(top(b)[1])} pour ${year}, avec un montant personnel de base de ${n.money(bpa)}.`,
+    rules: [faibleRevenu('du Nouveau-Brunswick')],
     notes: [
       `Le Nouveau-Brunswick calcule ses crédits à ${n.rate(b[0][1])}, son taux le plus bas.`,
-      faibleRevenu('du Nouveau-Brunswick'),
     ],
   }),
   NL: ({ bpa, year, brackets: b }, n) => ({
     intro: `Terre-Neuve-et-Labrador compte ${MOTS[b.length]} paliers, de ${n.rate(b[0][1])} jusqu’à ${n.rate(top(b)[1])} sur le revenu au-delà de ${n.money(top(b)[0])}.`,
+    rules: [faibleRevenu('de Terre-Neuve-et-Labrador')],
     notes: [
       `Le montant personnel de base est de ${n.money(bpa)} pour ${year}.`,
-      faibleRevenu('de Terre-Neuve-et-Labrador'),
     ],
   }),
   NS: ({ year, brackets: b }, n) => ({
     intro: `La Nouvelle-Écosse a commencé en 2025 à augmenter ses paliers et son montant personnel de base selon l’inflation. Pour ${year}, le premier palier se termine à ${n.money(b[1][0])}, et le taux le plus élevé, ${n.rate(top(b)[1])}, s’applique au-delà de ${n.money(top(b)[0])}.`,
+    rules: [faibleRevenu('de la Nouvelle-Écosse')],
     notes: [
       `Le deuxième taux de la Nouvelle-Écosse, ${n.rate(b[1][1])}, commence à un revenu plus bas que dans la plupart des provinces. Les revenus moyens y atteignent donc plus tôt un taux marginal élevé.`,
-      faibleRevenu('de la Nouvelle-Écosse'),
     ],
   }),
   NT: ({ bpa, year, prevYear, brackets: b, prev, index }, n) => ({
@@ -108,31 +111,36 @@ const notes: Record<Province, NoteFn> = {
     notes: [
       `Les crédits sont calculés à ${n.rate(b[0][1])}, le taux le plus bas des Territoires du Nord-Ouest.`,
       `Pour ${year}, le territoire a relevé de ${n.rate(index)} les seuils de ses paliers et son montant personnel de base. Le premier palier se termine maintenant à ${n.money(b[1][0])} (${n.money(prev[1][0])} pour ${prevYear}), et le taux le plus élevé, ${n.rate(top(b)[1])}, s’applique au-delà de ${n.money(top(b)[0])}.`,
-      nordique('des Territoires du Nord-Ouest'),
+      nordique(),
     ],
   }),
   NU: ({ bpa, year, prevYear, brackets: b, prev, index }, n) => ({
     intro: `Le Nunavut a les taux territoriaux les plus bas au Canada pour ${year}${NBSP}: de ${n.rate(b[0][1])} à ${n.rate(top(b)[1])}, avec un montant personnel de base de ${n.money(bpa)}.`,
     notes: [
       `Les taux du Nunavut sont bas${NBSP}: la plus grande partie de l’impôt qu’une cotisation à un REER ou à un CELIAPP fait économiser au Nunavut est donc de l’impôt fédéral.`,
-      `Pour ${year}, le Nunavut a relevé de ${n.rate(index)} les seuils de ses paliers et son montant personnel de base. Le palier à ${n.rate(b[1][1])} commence maintenant à ${n.money(b[1][0])} (${n.money(prev[1][0])} pour ${prevYear}), celui à ${n.rate(b[2][1])} à ${n.money(b[2][0])}, et le palier le plus élevé, à ${n.rate(top(b)[1])}, au-delà de ${n.money(top(b)[0])}.`,
-      nordique('du Nunavut'),
+      `Pour ${year}, le Nunavut a relevé de ${n.rate(index)} les seuils de ses paliers et son montant personnel de base. Le palier à ${n.rate(b[1][1])} commence à ${n.money(b[1][0])} (${n.money(prev[1][0])} pour ${prevYear}), et le plus élevé, à ${n.rate(top(b)[1])}, au-delà de ${n.money(top(b)[0])}.`,
+      nordique(),
     ],
   }),
   ON: ({ year, brackets: b, on }, n) => ({
     intro: `Les taux de l’Ontario vont de ${n.rate(b[0][1])} à ${n.rate(top(b)[1])}. Trois autres règles changent l’impôt sur chaque dollar de plus${NBSP}:`,
+    rules: [
+      { name: 'Surtaxe de l’Ontario (un impôt sur l’impôt)', amount: `${n.rate(on.surtaxRates[0])} de l’impôt de base de l’Ontario au-delà de ${n.money(on.surtax[0])}, plus ${n.rate(on.surtaxRates[1])} de cet impôt au-delà de ${n.money(on.surtax[1])} (${year})`, who: `Revenus élevés. Avec les deux, le taux le plus élevé, ${n.rate(top(b)[1])}, passe à ${n.pct(on.topWithSurtax)}.` },
+      { name: 'Contribution-santé de l’Ontario', amount: `Jusqu’à ${n.money(on.healthPremiumMax)}, par étapes selon le revenu imposable`, who: `Revenu imposable de plus de ${n.money(on.healthPremiumFrom)}. Une cotisation qui le fait baisser d’une étape économise une partie de la contribution.` },
+      { name: 'CIPFR (crédit d’impôt pour les personnes et les familles à faible revenu)', amount: `Jusqu’à ${n.money(on.lift.max)}, moins ${n.rate(on.lift.reduction)} du revenu net au-delà de ${n.money(on.lift.threshold)}`, who: `Revenu net de moins d’environ ${n.money(on.lift.end)}. À partir de ${n.money(on.lift.threshold)}, chaque dollar versé dans un REER fait économiser ${n.cents(on.lift.reduction)} de plus.` },
+    ],
     notes: [
-      `Surtaxe de l’Ontario, un impôt sur l’impôt${NBSP}: pour ${year}, ${n.rate(on.surtaxRates[0])} de l’impôt de base de l’Ontario au-delà de ${n.money(on.surtax[0])}, plus ${n.rate(on.surtaxRates[1])} de cet impôt au-delà de ${n.money(on.surtax[1])}. Avec les deux, le taux le plus élevé, ${n.rate(top(b)[1])}, passe à ${n.pct(on.topWithSurtax)}.`,
-      `Contribution-santé de l’Ontario${NBSP}: jusqu’à ${n.money(on.healthPremiumMax)}, par étapes selon le revenu imposable. Une cotisation qui fait baisser votre revenu imposable d’une étape fait aussi économiser une partie de la contribution.`,
-      `Crédit d’impôt pour les personnes et les familles à faible revenu (CIPFR)${NBSP}: jusqu’à${NBSP}${n.money(on.lift.max)}, moins ${n.rate(on.lift.reduction)} du revenu net au-delà de ${n.money(on.lift.threshold)}. L’argent versé dans un REER réduit le revenu net${NBSP}: entre environ ${n.money(on.lift.threshold)} et ${n.money(on.lift.end)}, chaque dollar fait donc économiser ${n.cents(on.lift.reduction)} de plus.`,
     ],
   }),
   PE: ({ bpa, year, brackets: b, pe }, n) => ({
     intro: `L’Île-du-Prince-Édouard impose le revenu selon ${MOTS[b.length]} paliers, de ${n.rate(b[0][1])} à ${n.rate(top(b)[1])} pour ${year}, avec un montant personnel de base de ${n.money(bpa)}.`,
+    rules: [{
+      name: 'Réduction d’impôt de l’Île-du-Prince-Édouard pour les personnes à faible revenu', amount: `Jusqu’à ${n.money(pe.base)} pour une personne seule, moins ${n.rate(pe.rate)} du revenu net au-delà de ${n.money(pe.threshold)}`,
+      who: `Revenu net de moins de ${n.money(pe.end)}. À partir de ${n.money(pe.threshold)}, chaque dollar versé dans un REER fait économiser ${n.cents(pe.rate)} de plus.`,
+    }],
     notes: [
       // L’avant-dernier palier, puis le dernier
       `À l’Î.-P.-É., le palier à ${n.rate(b[b.length - 2][1])} commence à ${n.money(b[b.length - 2][0])}, et le palier le plus élevé, à ${n.rate(top(b)[1])}, au-delà de ${n.money(top(b)[0])}.`,
-      `La réduction d’impôt de l’Île-du-Prince-Édouard pour les personnes à faible revenu est comptée${NBSP}: jusqu’à ${n.money(pe.base)} pour une personne seule, moins ${n.rate(pe.rate)} du revenu net au-delà de ${n.money(pe.threshold)}, donc rien à partir de ${n.money(pe.end)}. L’argent versé dans un REER réduit le revenu net${NBSP}: entre ces deux revenus, chaque dollar fait donc économiser ${n.cents(pe.rate)} de plus.`,
     ],
   }),
   QC: ({ year, brackets: b, qc }, n) => ({
@@ -157,7 +165,7 @@ const notes: Record<Province, NoteFn> = {
       `Le Yukon accorde aussi un crédit pour le montant canadien pour emploi, calculé à ${n.rate(b[0][1])}.`,
       // L’avant-dernier palier, puis le dernier
       `Au Yukon, le revenu entre ${n.money(b[b.length - 2][0])} et ${n.money(top(b)[0])} est imposé à ${n.rate(b[b.length - 2][1])}, et le revenu au-delà de ${n.money(top(b)[0])}, à ${n.rate(top(b)[1])}.`,
-      nordique('du Yukon'),
+      nordique(),
     ],
   }),
 };
@@ -165,15 +173,15 @@ const notes: Record<Province, NoteFn> = {
 /** Les déductions pour les habitants de régions éloignées, que le moteur ne compte pas : tous les lieux des trois
  *  territoires sont dans la zone nordique visée par règlement (ARC, « Ligne 25500 – Déductions pour les habitants de
  *  régions éloignées », lue le 2026-12-09). `de` : « du Yukon », « des Territoires du Nord-Ouest ». */
-function nordique(de: string) {
-  return `L’ensemble ${de} se trouve dans une zone nordique visée par règlement. Si vous y avez habité au moins six mois de suite, vous pouvez demander les déductions pour les habitants de régions éloignées (ligne 25500), qui réduisent votre revenu imposable. Elles ne sont pas comptées ici${NBSP}: votre impôt peut être plus bas que celui indiqué.`;
+function nordique() {
+  return `Si vous avez habité ce territoire de façon permanente au moins six mois de suite, vous pouvez demander les déductions pour les habitants de régions éloignées (ligne 25500). Elles ne sont pas comptées ici${NBSP}: votre impôt peut être plus bas que celui indiqué.`;
 }
 
 /** Une réduction d’impôt pour faible revenu que le moteur ne compte pas (Nouveau-Brunswick, Terre-Neuve-et-Labrador,
  *  Nouvelle-Écosse ; audit S2-T08) : elle ne fait que réduire l’impôt provincial, donc l’impôt indiqué ne peut être
  *  que trop élevé. `de` : « du Nouveau-Brunswick », « de la Nouvelle-Écosse ». */
-function faibleRevenu(de: string) {
-  return `Non comptée ici${NBSP}: la réduction d’impôt ${de} pour les personnes à faible revenu. Pour les revenus plus bas, elle peut réduire davantage l’impôt provincial, parfois jusqu’à zéro${NBSP}: votre impôt peut donc être plus bas que celui indiqué.`;
+function faibleRevenu(de: string): Rule {
+  return { name: `Réduction d’impôt ${de} pour les personnes à faible revenu (non comptée ici)`, amount: 'Réduit davantage l’impôt provincial, parfois jusqu’à zéro', who: `Revenus plus bas${NBSP}: votre impôt peut être plus bas que celui indiqué.` };
 }
 
 /** « 912 $ à 29,65 % (270 $), 4 632 $ à 23,15 % (1 072 $) et 4 456 $ à 19,05 % (849 $) ». */
@@ -201,7 +209,7 @@ export const fr: Copy = {
   },
   h1: (x) => `Calculateur d’impôt ${dans(x)}`,
   // Ce que la page calcule, en une phrase, avec le taux marginal dit simplement dès sa première mention
-  lede: (x) => `Votre impôt sur le revenu de ${x.year}, et votre taux marginal${NBSP}: le taux d’imposition de vos derniers dollars de revenu.`,
+    lede: (x) => `Voyez votre impôt sur le revenu de ${x.year}, et la part de votre prochain dollar qui va à cet impôt.`,
   // « à » reste avec le montant qui suit : une colonne étroite ne le laisse jamais seul sur sa ligne
   range: (from, to) => `${from} à${NBSP}${to}`,
   over: (from) => `Plus de ${from}`,
@@ -237,7 +245,7 @@ export const fr: Copy = {
       h: 'Ce que ces taux ne comptent pas',
       items: (x, w) => [
         `Entre ${w.from} et ${w.to}, le montant personnel de base fédéral diminue à mesure que le revenu augmente, ce qui ajoute environ ${w.extra}${NBSP}point de pourcentage. Le tableau de l’impôt selon le revenu en tient compte.`,
-        'Les prestations et les crédits qui dépendent de votre revenu, comme le crédit pour la TPS/TVH, l’Allocation canadienne pour enfants, le crédit d’impôt pour solidarité et la prime au travail.',
+        'Les prestations et les crédits qui dépendent de votre revenu, comme l’Allocation canadienne pour l’épicerie et les besoins essentiels (l’ancien crédit pour la TPS/TVH), l’Allocation canadienne pour enfants, le crédit d’impôt pour solidarité et la prime au travail.',
         `La déduction pour travailleur du Québec (${w.rate} du revenu de travail, jusqu’à ${w.max} en ${x.year})${NBSP}: pour un salarié, chaque palier québécois commence jusqu’à ${w.max} plus haut.`,
       ],
     },
@@ -245,21 +253,19 @@ export const fr: Copy = {
   byIncome: {
     h: 'Impôt et taux marginal selon le revenu',
     // Au-dessus du tableau : de quel impôt il s’agit, et la colonne qu’on peut ne pas connaître
-    intro: (x) => `Impôt fédéral et ${palier(x)} réunis, pour un revenu de salaire seulement.`,
+    intro: (x) => `Impôt fédéral et ${palier(x)} réunis, pour un revenu de salaire seulement. Taux marginal${NBSP}: l’impôt sur votre prochain dollar.`,
     income: 'Revenu',
     tax: 'Impôt sur le revenu',
     marginal: 'Taux marginal',
     saves: colonne,
-    // Sous le tableau : ce qu’est sa dernière colonne, avec la glose de chaque compte (les premiers mots de la page sur eux)
+    // Sous le tableau : ce qu’est sa dernière colonne. La carte plus haut dit ce qu’est un REER ; le CELIAPP a sa glose ici.
     fhsa: (x) => [
-      `Dernière colonne${NBSP}: impôt économisé (estimation) avec ${x.n.money(x.column)} versés dans ${ACCOUNTS.gloss.rrsp} ou ${ACCOUNTS.gloss.fhsa}. `,
+      `Dernière colonne${NBSP}: impôt économisé (estimation) avec ${x.n.money(x.column)} versés dans un REER ou ${ACCOUNTS.gloss.fhsa}. `,
       { href: x.L('/fhsa-calculator/'), text: 'Calculateur de CELIAPP' },
     ],
   },
   rrsp: {
     h: (x) => `Ce qu’une cotisation REER fait économiser ${dans(x)}`,
-    // Les premiers mots de la section : ce qu’est un REER, dans la phrase du site
-    what: ACCOUNTS.rrsp,
     // Au-dessus du tableau : ce qu’il montre, et que ses chiffres sont des économies estimées, jamais des remboursements
     intro: 'Impôt économisé (estimation), pas des montants de remboursement, pour un revenu de salaire seulement.',
     // Sous le tableau : les droits que chaque ligne suppose, et ce qu’est la dernière colonne. La phrase de la date limite suit.
@@ -270,14 +276,18 @@ export const fr: Copy = {
     saved: 'Impôt économisé',
     cost: 'Coût réel',
     group: (salary) => `Salaire de ${salary}`,
-    // Dans un volet sous le tableau : une ligne calculée, tranche par tranche. `h` est le libellé du volet.
+    // Dans un volet sous le tableau : une ligne calculée comme une somme, tranche par tranche. `h` est le libellé du volet.
     explain: {
       h: (e) => `Comment se calcule l’économie de ${e.deposit} versés, pour un salaire de ${e.salary}`,
-      text: (x, e) => `Le revenu imposable passe de ${e.from} (le salaire moins la déduction des cotisations bonifiées au ${x.quebec ? 'RRQ, le Régime de rentes du Québec' : 'RPC, le Régime de pensions du Canada'}) à ${e.to}.${e.shift ? ` La déduction pour travailleur relève chaque palier québécois de ${e.shift}.` : ''} Impôt économisé par tranche${NBSP}: ${tranches(e)}.${autres(x, e)} Total${NBSP}: ${e.total}, montants arrondis au dollar.`,
+      note: (x, e) => `La cotisation fait passer le revenu imposable de ${e.from} (le salaire moins la déduction des cotisations bonifiées au ${x.quebec ? 'RRQ, le Régime de rentes du Québec' : 'RPC, le Régime de pensions du Canada'}) à ${e.to}. Taux fédéral et ${palier(x)} réunis ; lignes arrondies.${e.shift ? ` La déduction pour travailleur relève chaque palier québécois de ${e.shift}.` : ''}`,
+      slice: (amount, rate) => `${amount} à ${rate}`,
+      extra: (x, key) => (key === 'healthPremium' ? 'Contribution-santé de l’Ontario, une étape plus bas' : REDUCTION[x.code] ?? 'Réduction d’impôt pour les personnes à faible revenu'),
     },
   },
   specific: {
     h: 'Règles et exemple',
+    amount: 'Combien',
+    who: 'Pour qui',
     // Les autres calculateurs
     more: (x) => [
       `Voir aussi${NBSP}: `,
@@ -350,9 +360,9 @@ export const fr: Copy = {
     const age = `${x.fhsa.minAge}${NBSP}ans${x.fhsa.minAge === 19 ? ` (l’âge de la majorité ${dans(x)})` : ''}`;
     // Chaque réponse commence par la réponse. Les questions sont réglées pour la recherche : elles restent telles quelles.
     return [
-      { q: `Quels sont les paliers d’imposition ${de(x)} pour ${x.year}${NBSP}?`, a: `<ul>${rows.map((r) => `<li>${r.range}${NBSP}: ${r.rate}</li>`).join('')}</ul><p>Chaque taux s’applique seulement au revenu imposable compris dans son palier. L’impôt fédéral s’y ajoute, de ${n.rate(x.fed.low)} à ${n.rate(x.fed.top)}.</p>` },
+      { q: `Quels sont les paliers d’imposition ${de(x)} pour ${x.year}${NBSP}?`, a: `<p>${MOTS[rows.length][0].toUpperCase()}${MOTS[rows.length].slice(1)} paliers${NBSP}: de <strong>${rows[0].rate}</strong> (${rows[0].range}) à <strong>${rows[rows.length - 1].rate}</strong> (${rows[rows.length - 1].range.toLowerCase()} de revenu imposable). Le tableau ci-dessus les donne tous. L’impôt fédéral s’y ajoute, de ${n.rate(x.fed.low)} à ${n.rate(x.fed.top)}.</p>` },
       { q: `Quel est le taux marginal d’imposition à ${n.money(x.at.income)} ${dans(x)}${NBSP}?`, a: `<p><strong>${n.pct(x.at.marginal)}</strong> en ${x.year}, ${reunis}, pour une personne dont le seul revenu est un salaire de ${n.money(x.at.income)}. C’est le taux d’imposition des derniers dollars. Sur tout le salaire, l’impôt est d’environ${NBSP}${n.money(x.at.tax)}, soit un taux moyen de ${n.pct(x.at.avg, 1)}.</p>` },
-      { q: `Combien une cotisation de ${n.money(x.save.amount)} à un REER fait-elle économiser ${dans(x)}${NBSP}?`, a: `<p>Environ <strong>${n.money(x.save.saved)}</strong> d’impôt pour ${x.year}, pour une personne dont le seul revenu est un salaire de ${n.money(x.at.income)} et qui a les droits de cotisation REER nécessaires. ${comment}.${autres(x, s)} Le calculateur ci-dessus fait le calcul pour votre revenu.</p>` },
+      { q: `Combien une cotisation de ${n.money(x.save.amount)} à un REER fait-elle économiser ${dans(x)}${NBSP}?`, a: `<p>Environ <strong>${n.money(x.save.saved)}</strong> d’impôt pour ${x.year}, pour une personne dont le seul revenu est un salaire de ${n.money(x.save.income)} et qui a les droits de cotisation REER nécessaires.</p><p>${comment}.${autres(x, s)}</p>` },
       { q: `Quel est le taux marginal d’imposition le plus élevé ${dans(x)}${NBSP}?`, a: `<p><strong>${n.pct(x.top)}</strong> en ${x.year}, ${reunis}, sur le revenu ordinaire, comme le salaire et les intérêts. Il s’applique seulement à la tranche la plus haute d’un revenu élevé.</p>` },
       { q: `Puis-je ouvrir un CELIAPP ${dans(x)}${NBSP}?`, a: `<p>Oui, si vous y êtes admissible. Le CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) est un compte fédéral, offert dans toutes les provinces et tous les territoires. Vous pouvez en ouvrir un si${NBSP}:</p><ul><li>vous êtes résident du Canada${NBSP};</li><li>vous avez au moins ${age} à l’ouverture du compte et ${x.fhsa.maxAge}${NBSP}ans ou moins au 31${NBSP}décembre de cette année-là${NBSP};</li><li>vous n’avez pas habité, cette année ou au cours des quatre années civiles précédentes, dans une habitation dont vous ou votre époux ou conjoint de fait actuel étiez propriétaire.</li></ul><p>Vous pouvez y verser ${n.money(x.fhsa.annual)} par année, jusqu’à ${n.money(x.fhsa.lifetime)} au total, et le déduire de votre revenu.</p>` },
       { q: `Quel est le salaire net pour ${h.salary} par année ${dans(x)}${NBSP}?`, a: `<p>Environ <strong>${h.net}</strong> en ${x.year}, soit ${h.biweekly} aux deux semaines, pour un salarié qui n’a pas d’autre revenu. C’est après l’impôt et les cotisations ${x.quebec ? 'au RRQ, à l’assurance-emploi et au RQAP' : 'au RPC et à l’assurance-emploi'}. <a href="${x.L('/take-home-pay/')}">Le salaire net pour n’importe quel salaire</a>.</p>` },

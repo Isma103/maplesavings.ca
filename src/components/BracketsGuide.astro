@@ -8,6 +8,7 @@ import { PARAMS, type Year } from '../lib/tax/params';
 import { PROVINCE_SLUGS, provinceName, langOf, link, formatter } from '../lib/chrome';
 import NextStep from './NextStep.astro';
 import Fold from './Fold.astro';
+import GuideRows from './GuideRows.astro';
 import { CURRENT_YEAR } from '../lib/tax/params';
 import { num, bracketsCopy, guideSources, guideExample } from '../lib/provinces';
 interface Props { year: Year }
@@ -41,7 +42,7 @@ const onSave = deductionSavings({ year, province: 'ON', employmentIncome: ON_EXA
 /** The lowest federal rate fell on this day (2025), so 2025 used a blended rate. */
 const RATE_CUT = '2025-07-01';
 const fp = PARAMS[year].federal;
-// Where the rates come from, then what Manitoba's Act keeps (src/copy/brackets.*.ts, prov.sources)
+// Where the rates come from, then what Manitoba's Act keeps, then what the CRA's page prints for it (src/copy/brackets.*.ts, prov.sources)
 const sources = guideSources(lang, year);
 ---
 <blockquote>{t.intro(year, { low: pct(fed.brackets[0][1]), lowTo: money(fed.brackets[1][0]), top: pct(fed.brackets[fed.brackets.length - 1][1]), topFrom: money(fed.brackets[fed.brackets.length - 1][0]) })}</blockquote>
@@ -66,10 +67,8 @@ const sources = guideSources(lang, year);
       <tr class="row-total"><th scope="row">{t.example.total}</th><td class="r"><strong>{money(exTotal)}</strong></td></tr>
     </tbody>
   </table></div>
-  <ul>
-    <li>{t.example.after(money(t1), pct(fed.brackets[1][1]))}</li>
-    <li set:html={t.fed.bpa({ year, max: fp.bpaMax, min: fp.bpaMin, from: fp.bpaPhaseOut[0], to: fp.bpaPhaseOut[1], low: fed.brackets[0][1] }, n)} />
-  </ul>
+  <p>{t.example.after(money(t1), pct(fed.brackets[1][1]))}</p>
+  <GuideRows rows={t.fed.bpa({ year, max: fp.bpaMax, min: fp.bpaMin, from: fp.bpaPhaseOut[0], to: fp.bpaPhaseOut[1], low: fed.brackets[0][1] }, n)} />
 </Fold>
 
 {fedPrev && (
@@ -82,25 +81,28 @@ const sources = guideSources(lang, year);
         <tr><td>{t.changed.bpa}</td><td class="r">{money(PARAMS[prev].federal.bpaMax)}</td><td class="r">{money(fp.bpaMax)}</td></tr>
       </tbody>
     </table></div>
-    {year === 2026 && <p>{t.changed.note2026({ year, prev, low: fed.brackets[0][1], prevLow: fedPrev.brackets[0][1], cut: formatter(lang).longDate(RATE_CUT), indexed: t1 / fedPrev.brackets[1][0] - 1 }, n)}</p>}
+    {year === 2026 && <GuideRows rows={t.changed.note2026({ year, prev, low: fed.brackets[0][1], prevLow: fedPrev.brackets[0][1], cut: formatter(lang).longDate(RATE_CUT), indexed: t1 / fedPrev.brackets[1][0] - 1 }, n)} />}
   </Fold>
 )}
 
 <Fold h={t.prov.h(year)} id="provinces">
-  <div class="table-wrap" tabindex="0" role="region" aria-label={t.prov.h(year)}><table class="table-compact prov-table">
-    <thead><tr><th scope="col">{t.prov.name}</th><th scope="col" class="r">{t.prov.low}</th><th scope="col" class="r">{t.prov.top}</th><th scope="col" class="r">{t.prov.topFrom}</th><th scope="col" class="r">{t.prov.combined}</th></tr></thead>
+  <div class="table-wrap fit" tabindex="0" role="region" aria-label={t.prov.h(year)}><table class="table-compact prov-table tight">
+    <thead><tr><th scope="col">{t.prov.name}</th><th scope="col" class="r">{t.prov.low}</th><th scope="col" class="r">{t.prov.top}</th><th scope="col" class="r">{t.prov.combined}</th></tr></thead>
     <tbody>{provRows.map((r) => (
-      <tr><td><a href={link(lang, `/${PROVINCE_SLUGS[r.p]}/`)}>{r.name}</a></td><td class="r">{pct(r.low)}</td><td class="r">{pct(r.top)}</td><td class="r">{money(r.topFrom)}</td><td class="r"><strong>{pct(r.combinedTop)}</strong></td></tr>
+      <tr><td><a href={link(lang, `/${PROVINCE_SLUGS[r.p]}/`)}>{r.name}</a></td><td class="r">{pct(r.low)}</td><td class="r">{pct(r.top)}<span class="cell-note">{t.prov.topFrom(money(r.topFrom))}</span></td><td class="r"><strong>{pct(r.combinedTop)}</strong></td></tr>
     ))}</tbody>
   </table></div>
-  <p>{t.prov.intro(pct(fed.brackets[fed.brackets.length - 1][1]), pct(fp.quebecAbatement))}</p>
-  {[sources.slice(0, 5), sources.slice(5)].map((s) => <p class="small muted">{s.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>)}
+  <GuideRows rows={t.prov.intro(pct(fed.brackets[fed.brackets.length - 1][1]), pct(fp.quebecAbatement))} />
+  {[sources.slice(0, 5), sources.slice(5, 8), sources.slice(8)].filter((s) => s.length).map((s) => <p class="small muted">{s.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>)}
 </Fold>
 
 <Fold h={t.rrsp.h} id="deposits">
-  <ul>{t.rrsp.p({ year, income: ON_EXAMPLE.income, amount: ON_EXAMPLE.amount, saved: onSave }, n).map((s) => <li set:html={s} />)}</ul>
+  <p>{t.rrsp.what}</p>
+  <GuideRows rows={t.rrsp.p({ year, income: ON_EXAMPLE.income, amount: ON_EXAMPLE.amount, saved: onSave }, n)} />
 </Fold>
 <style>
-  /* The province names and headers wrap, so the five columns fit a phone (audit 2026-12-08, design F1) */
+  /* The province names and headers wrap, and the income the top rate starts at sits under it, so the table fits a
+     phone (audit 2026-12-08, design F1; design review 2026-12-31) */
   .prov-table th, .prov-table td:first-child { white-space: normal; }
+  .cell-note { display: block; margin-top: 0.15rem; font-size: var(--fs-xs); font-weight: 400; color: var(--ink-3); }
 </style>

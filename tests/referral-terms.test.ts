@@ -21,7 +21,7 @@ describe('which accounts the $100 has to go into (C1)', () => {
   it('English: the four account types of the terms, and the Registered Savings Account is only "not on the list"', () => {
     const t = referralCopy('en');
     // The line beside the button says only some accounts count; the fold right under it names them
-    expect(t.lead).toContain('deposit $100+ within 30 days');
+    expect(t.lead).toContain('$100+ in an eligible account within 30 days');
     expect(t.conditions.join(' ')).toContain('Money you take out in that time is subtracted.');
     expect(t.conditions.join(' ')).toContain('comes from outside Wealthsimple and goes into a self-directed, managed, crypto or chequing account');
     expect(t.conditions.join(' ')).toContain('terms don’t list its cash-only Registered Savings Account');
@@ -32,7 +32,7 @@ describe('which accounts the $100 has to go into (C1)', () => {
 
   it('French: the same four account types', () => {
     const t = referralCopy('fr');
-    expect(t.lead).toContain(`dans les 30${NBSP}jours`);
+    expect(t.lead).toContain(`dans un compte admissible en 30${NBSP}jours`);
     expect(t.conditions.join(' ')).toContain('viennent de l’extérieur de Wealthsimple et vont dans un compte autogéré, géré, Crypto ou chèques');
     expect(t.conditions.join(' ')).toContain('ne nomment pas son compte d’épargne enregistré');
     expect(all('fr')).not.toMatch(/exclu/i);
@@ -137,7 +137,7 @@ describe('the bonus itself (terms of December 17, 2026: the flat $25 closed on D
       expect(all(lang), lang).not.toMatch(lang === 'en' ? /\$25(?![,\d])/ : /(?<!\d)25[  ]\$/);
       // The largest bonus is one in 100,000: it is never in the line beside a button
       expect(t.lead, lang).not.toMatch(/5[,  ]?000/);
-      expect(t.lead, lang).toMatch(/can each get|pouvons chacun recevoir/);
+      expect(t.lead, lang).toMatch(/can earn us each|pouvons chacun recevoir/);
       expect(t.conditions.join(' '), lang).toMatch(/friends and family|aux amis et à la famille/);
       expect(t.lead, lang).toMatch(/Don’t count on it|N’y comptez pas/);
       expect(t.conditions.join(' '), lang).toMatch(/withhold or take back|refuser ou reprendre/);

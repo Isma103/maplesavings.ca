@@ -60,7 +60,7 @@ export const en = {
     home: 'Home',
     guides: 'Guides',
     guide: 'Guide',
-    callout: { title: 'What it means for you', body: 'One sentence about you, one plan.', label: 'Build my plan' },
+    callout: { title: 'Which account first?', body: 'Answer a few questions, get a plan.', label: 'Build my plan' },
     /** Under the headline. `date` is already written out ("December 8, 2026"). */
     updated: (date: string) => `Updated ${date}.`,
     /** A guide's line goes on: "Figures checked against official sources." (the link goes to /methodology/). */
@@ -78,7 +78,7 @@ export const en = {
     disclosure: 'Full referral disclosure',
     how: 'How the bonus works',
     /** The conditions (site.en.ts, `conditions`) by their place in that list, one row each, the catch first. */
-    groups: [['The catch', [5]], ['Who', [0]], ['Deposit', [2, 1]], ['Amount', [3]], ['Claim it', [4]], ['Tax', [6]]] as [string, number[]][],
+    groups: [['The catch', [5]], ['Who', [0]], ['Deposit', [2]], ['Timing', [1]], ['Amount', [3]], ['Claim it', [4]], ['Tax', [6]]] as [string, number[]][],
     /** `date`: the day the terms were checked, in words. A link to the terms follows. */
     checked: (date: string) => `Terms checked ${date}. They can change:`,
     readTerms: 'read Wealthsimple’s terms',

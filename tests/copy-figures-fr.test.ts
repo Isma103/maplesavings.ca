@@ -45,16 +45,15 @@ describe('French guide: REER ou CELIAPP', () => {
     const fhsa = 8000, rrsp = 16000;
     expect(rrsp).toBeLessThanOrEqual(0.18 * 90000);
     expect(fhsa).toBeLessThanOrEqual(L.fhsaAnnual);
-    expect(text).toContain(`une personne salariée en Ontario qui gagne ${money(90000)} et qui verse ${money(fhsa)} dans un CELIAPP et ${money(rrsp)} dans un REER pour 2026 réduit son revenu imposable de ${money(fhsa + rrsp)}.`);
-    expect(text).toContain(`Elle économise ainsi environ ${money(deductionSavings(emp('ON', 90000), fhsa + rrsp))} d’impôt sur le revenu.`);
-    expect(text).toContain(`Un salaire de ${money(90000)} l’année précédente en crée ${money(0.18 * 90000)}.`);
+    expect(text).toContain(`${money(90000)} ${money(fhsa)} dans un CELIAPP et ${money(rrsp)} dans un REER environ ${money(deductionSavings(emp('ON', 90000), fhsa + rrsp))}`);
+    expect(text).toContain(`Un salaire de ${money(90000)} l’année précédente crée ${money(0.18 * 90000)} de droits de cotisation REER.`);
   });
   it('quotes the limits the engine uses', () => {
     expect(text).toContain(`jusqu’à ${money(L.rrspDollar)}`);
     expect(text).toContain(`${money(L.fhsaAnnual)} par année`);
     expect(text).toContain(`${money(L.fhsaLifetime)}`);
     expect(text).toContain(`jusqu’à ${money(L.fhsaAnnual + L.fhsaCarryForwardMax)} en une année`);
-    expect(text).toContain(`un plafond de ${money(L.tfsa)} pour 2026`);
+    expect(text).toContain(`Plafond du CELI ${money(L.tfsa)} pour 2026`);
   });
 });
 
@@ -62,19 +61,19 @@ describe('French guide: taux marginal d’imposition', () => {
   const text = guide(marginalGuide as Guide);
   it('the 85 000 $ examples are the engine’s figures and fit one year of room', () => {
     expect(15000).toBeLessThanOrEqual(0.18 * 85000);
-    expect(text).toContain(`Cotisation REER de ${money(15000)} en Ontario${NBSP}: environ ${money(deductionSavings(emp('ON', 85000), 15000))} d’économie`);
-    expect(text).toContain(`Cotisation REER de ${money(15000)} au Québec${NBSP}: environ ${money(deductionSavings(emp('QC', 85000), 15000))} d’économie`);
-    expect(text).toContain(`Cotisation CELIAPP de ${money(8000)} en Ontario${NBSP}: environ ${money(deductionSavings(emp('ON', 85000), 8000))} d’économie`);
-    expect(text).toContain(`Sans régime de retraite d’employeur, un salaire de ${money(85000)} ajoute ${money(0.18 * 85000)} de droits de cotisation REER`);
-    expect(text).toContain(`Une cotisation REER de ${money(10000)} à un taux marginal de ${rate2(marginalRate(emp('ON', 85000)))} fait économiser environ ${money(deductionSavings(emp('ON', 85000), 10000))}`);
+    expect(text).toContain(`${money(15000)} dans un REER, Ontario environ ${money(deductionSavings(emp('ON', 85000), 15000))}`);
+    expect(text).toContain(`${money(15000)} dans un REER, Québec environ ${money(deductionSavings(emp('QC', 85000), 15000))}`);
+    expect(text).toContain(`${money(8000)} dans un CELIAPP, Ontario environ ${money(deductionSavings(emp('ON', 85000), 8000))}`);
+    expect(text).toContain(`Les droits que ${money(85000)} créent ${money(0.18 * 85000)} de droits de cotisation REER pour l’année suivante (18${NBSP}%), sans régime de retraite d’employeur.`);
+    expect(text).toContain(`Une personne salariée en Ontario qui gagne ${money(85000)} économise environ ${money(deductionSavings(emp('ON', 85000), 10000))} avec une cotisation de ${money(10000)} en 2026 (${money(10000)} × ${rate2(marginalRate(emp('ON', 85000)))}).`);
     expect(deductionSavings(emp('ON', 85000), 15000)).toBeGreaterThan(0.2965 * 15000);
   });
   it('the table of marginal rates at 85 000 $ matches the engine', () => {
     const rows: [string, Province][] = [['Colombie-Britannique', 'BC'], ['Ontario', 'ON'], ['Alberta', 'AB'], ['Saskatchewan', 'SK'], ['Manitoba', 'MB'], ['Québec', 'QC']];
     for (const [name, code] of rows) expect(text).toContain(`${name} environ ${rate2(marginalRate(emp(code, 85000)))}`);
     const on = calculateTax(emp('ON', 85000));
-    expect(text).toContain(`Taux effectif (moyen) d’impôt sur le revenu${NBSP}: environ ${Math.round((on.incomeTax / 85000) * 100)}${NBSP}%`);
-    expect(text).toContain(`environ ${rate2(marginalRate(emp('ON', 40000)))}`);
+    expect(text).toContain(`environ ${Math.round((on.incomeTax / 85000) * 100)}${NBSP}% de taux effectif`);
+    expect(text).toContain(`Salaire de ${money(40000)} Environ ${rate2(marginalRate(emp('ON', 40000)))}`);
     expect(rate2(marginalRate(emp('ON', 40000)))).toBe(`24,05${NBSP}%`);
   });
   it('the federal brackets and the basic personal amount are the engine’s', () => {
@@ -86,7 +85,7 @@ describe('French guide: taux marginal d’imposition', () => {
     expect(text).toContain(`Plus de ${money(b[b.length - 1][0])} ${pts(b[b.length - 1][1])}`);
     expect(text).toContain(money(fed.bpaMax));
     expect(text).toContain(`environ ${money(fed.bpaMax * 0.14)}`);
-    expect(text).toContain(`Pour un revenu net entre ${money(fed.bpaPhaseOut[0])} et ${money(fed.bpaPhaseOut[1])}, ce montant diminue graduellement jusqu’à ${money(fed.bpaMin)}`);
+    expect(text).toContain(`De ${money(fed.bpaPhaseOut[0])} à ${money(fed.bpaPhaseOut[1])} de revenu net, ce montant diminue jusqu’à ${money(fed.bpaMin)}`);
   });
 });
 
@@ -96,23 +95,23 @@ describe('French guide: réduire son impôt', () => {
     expect(5000).toBeLessThanOrEqual(0.18 * 75000);
     expect(10000).toBeLessThanOrEqual(0.18 * 85000);
     expect(deductionSavings(emp('ON', 75000), 5000)).toBeCloseTo(1632.5, 2);
-    expect(text).toContain(`qui cotise ${money(5000)} à un REER économise environ ${money(1632.5)} d’impôt pour 2026`);
-    expect(text).toContain(`économise environ ${money(deductionSavings(emp('ON', 85000), 10000))} d’impôt pour 2026 avec une cotisation REER de ${money(10000)}`);
+    expect(text).toContain(`salaire de ${money(75000)}, cotisation de ${money(5000)}${NBSP}: environ ${money(1632.5)}`);
+    expect(text).toContain(`salaire de ${money(85000)}, cotisation de ${money(10000)}${NBSP}: environ ${money(deductionSavings(emp('ON', 85000), 10000))}`);
   });
   it('quotes the limits and the basic personal amount the engine uses', () => {
     const fed = PARAMS[2026].federal;
     expect(text).toContain(`jusqu’à un maximum de ${money(L.rrspDollar)}`);
-    expect(text).toContain(`Plafond de cotisation 2026${NBSP}: ${money(L.tfsa)}`);
+    expect(text).toContain(`Plafond de cotisation 2026 ${money(L.tfsa)}`);
     expect(text).toContain(money(fed.bpaMax));
     expect(text).toContain(`environ ${money(fed.bpaMax * 0.14)}`);
     expect(text).toContain(`jusqu’à ${money(fed.bpaMin)} pour un revenu net entre ${money(fed.bpaPhaseOut[0])} et ${money(fed.bpaPhaseOut[1])}`);
-    expect(text).toContain(`${money(L.fhsaAnnual)} par année, avec un maximum à vie de ${money(L.fhsaLifetime)}`);
+    expect(text).toContain(`${money(L.fhsaAnnual)} par année, ${money(L.fhsaLifetime)} à vie`);
   });
 });
 
 describe('French guides: rules stated the way the CRA states them', () => {
   it('an FHSA closes on the earliest of three dates, not two', () => {
-    expect(guide(rrspVsFhsa as Guide)).toContain(`Combien de temps il reste ouvert${NBSP}: jusqu’à la fin de l’année qui suit votre premier retrait pour une habitation, de la 15e année suivant l’ouverture de votre premier CELIAPP ou de l’année de vos 71 ans, selon la première de ces dates. Ouvrir un deuxième CELIAPP ne remet pas le compteur à zéro`);
+    expect(guide(rrspVsFhsa as Guide)).toContain(`Combien de temps il reste ouvert Jusqu’à la fin de la première de ces années${NBSP}: celle qui suit votre premier retrait pour une habitation, la 15e année suivant l’ouverture de votre premier CELIAPP, celle de vos 71 ans. Un deuxième CELIAPP Ne remet pas le compteur à zéro.`);
   });
   it('RRSP contributions need room, not current earned income, and stop at 71', () => {
     expect(guide(reduceGuide as Guide)).toContain('Vous pouvez continuer à cotiser tant que vous avez des droits, jusqu’à la fin de l’année de vos 71 ans.');
@@ -128,11 +127,10 @@ describe('French guides: the smaller worked examples (audit 2026-12-08, F08/F14)
   it('3 000 $ at 45 000 $ in Ontario saves about 722 $, in all three guides', () => {
     // 3 000 x 24,05 % (14 % fédéral + 5,05 % Ontario + 5 % de récupération du CIPFR) = 721,50
     expect(deductionSavings(emp('ON', 45000), 3000)).toBeCloseTo(721.5, 2);
-    expect(reduce).toContain(`Avec un salaire de ${money(45000)}, une cotisation de ${money(3000)} fait économiser environ ${money(721.5)}.`);
-    expect(reduce).toContain(`Avec un salaire de ${money(45000)} en Ontario, une cotisation de ${money(3000)} fait économiser environ ${money(721.5)}.`);
-    expect(guide(rrspVsFhsa as Guide)).toContain(`à ${money(45000)} en Ontario, ${money(3000)} versés dans un CELIAPP réduisent votre impôt de 2026 d’environ ${money(721.5)}, autant que ${money(3000)} versés dans un REER`);
+    expect(reduce).toContain(`En Ontario, pour 2026${NBSP}: salaire de ${money(45000)}, cotisation de ${money(3000)}${NBSP}: environ ${money(721.5)}`);
+    expect(guide(rrspVsFhsa as Guide)).toContain(`${money(45000)} ${money(3000)} dans un CELIAPP ou un REER environ ${money(721.5)}`);
     expect(marginalRate(emp('ON', 45000))).toBeCloseTo(marginalRate(emp('ON', 40000)), 4);
-    expect(guide(marginalGuide as Guide)).toContain(`À ${money(45000)}, le taux est le même${NBSP}: une cotisation REER ou CELIAPP de ${money(3000)} fait donc économiser environ ${money(721.5)}.`);
+    expect(guide(marginalGuide as Guide)).toContain(`Salaire de ${money(45000)} Le même taux${NBSP}: ${money(3000)} dans un REER ou un CELIAPP font économiser environ ${money(721.5)}.`);
   });
   it('the deductions and credits section uses the engine and the federal rate', () => {
     // 600 x 24,05 % = 144,30; 6 000 x 14 % = 840; 1 501 x 14 % = 210,14
@@ -145,17 +143,18 @@ describe('French guides: the smaller worked examples (audit 2026-12-08, F08/F14)
   it('states the rules the CRA states (G2, G3, G5, G10)', () => {
     for (const text of [reduce, guide(rrspVsFhsa as Guide)]) {
       expect(text).toContain(`vous ne pouvez pas déduire ces ${money(2000)} tant que de nouveaux droits ne les couvrent pas`);
-      expect(text).toContain('la règle des 89 jours de l’ARC');
       expect(text).toContain('n’est généralement pas imposé au Canada, même quand vous le retirez');
       expect(text).not.toMatch(/la croissance et les retraits sont libres d’impôt/);
     }
-    expect(guide(rrspVsFhsa as Guide)).toContain('de la 15e année suivant l’ouverture de votre premier CELIAPP');
+    expect(guide(rrspVsFhsa as Guide)).toContain('la 15e année suivant l’ouverture de votre premier CELIAPP');
+    expect(guide(rrspVsFhsa as Guide)).toContain('la règle des 89 jours de l’ARC');
+    expect((reduceGuide as Guide).faq.map((f) => f.a).join(' ')).toContain('/fr/guides/reer-ou-celiapp/#rap');
   });
 });
 
 describe('French guides: each account in its one plain sentence, where the guide first names it (plain-language pass, 2026-12-14)', () => {
   /** The paragraphs, list items, quotes and table cells of a guide's body, in order, as plain text. Headings aside. */
-  const blocks = (body: string) => body.replace(/<h[23]\b[^>]*>[\s\S]*?<\/h[23]>/g, '\n').split(/<\/?(?:p|li|ul|ol|blockquote|td|th|tr|table|thead|tbody|div)\b[^>]*>/)
+  const blocks = (body: string) => body.replace(/<h[23]\b[^>]*>[\s\S]*?<\/h[23]>/g, '\n').split(/<\/?(?:p|li|ul|ol|dl|dt|dd|blockquote|td|th|tr|table|thead|tbody|div)\b[^>]*>/)
     .map((b) => b.replace(/<[^>]+>/g, ' ').replace(/[ \t\r\n]+/g, ' ').trim()).filter(Boolean);
   const first = (body: string, name: RegExp) => blocks(body).find((b) => name.test(b)) ?? '';
   const cases: [string, Guide, ('rrsp' | 'fhsa' | 'tfsa')[]][] = [
@@ -214,6 +213,8 @@ describe('French guides: written the French way', () => {
           expect(href).not.toMatch(/\/en\//);
           continue;
         }
+        // A link inside the page: the place it names is in the page
+        if (href.startsWith('#')) { expect(fr.body).toContain(`id="${href.slice(1)}"`); continue; }
         expect(FRENCH_PATHS.has(href.replace(/#.*$/, ''))).toBe(true);
       }
     });

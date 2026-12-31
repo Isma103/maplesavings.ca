@@ -72,6 +72,7 @@ function FRENCH_COPY(): [string, string][] {
   const investPage: Record<string, unknown[][]> = { 'faq': [[ix]], 'more': [[ix]], 'exampleLine': [[gx]] };
   const investScript: Record<string, unknown[][]> = {
     workingOut: Object.values(investScriptFr.modeNames).map((n) => [n]), compounding: Object.values(investFr.form.compOptions).map((o) => [o]),
+    'peek.after': [[1], [25]], 'peek.putIn': [[true], [false]],
     balanceAfter: [[1], [25]], putInLabel: [[true], [false]], bar: [[3, FF.money(12345)]],
     rateValue: [[FF.pct(0.0625, 2)]], yearsValue: [[1], [25]],
     yours: [[{ ...gx, perMonth: true }], [{ ...gx, perMonth: false, years: 1, rate: FF.pct(0.0625, 2) }]],

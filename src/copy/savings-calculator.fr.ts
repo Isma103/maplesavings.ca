@@ -37,7 +37,7 @@ export const fr: Copy = {
   },
 
   form: 'Votre situation',
-  lowerFold: 'Un REER ou un CELIAPP peut réduire cet impôt',
+  lowerFold: 'Ajouter une cotisation REER ou CELIAPP',
   moreFold: 'Plus d’options',
   moreHint: {
     fhsa: 'Année d’imposition, un REER en plus, autres revenus, votre remboursement',
@@ -58,7 +58,9 @@ export const fr: Copy = {
     rrsp: 'Économisé grâce au REER',
     fed: 'Économie sur l’impôt fédéral',
     prov: ['Économie sur l’impôt ', 'provincial', ''],
-    taxAfter: 'Impôt sur le revenu après vos cotisations',
+        fedTax: 'Impôt fédéral',
+    provTax: ['Impôt ', 'provincial', ''],
+    taxAfter: ['Impôt sur le revenu de l’année', 'Impôt sur le revenu après vos cotisations'],
     avgRate: 'Part de votre revenu qui va à l’impôt sur le revenu',
     marginal: 'Impôt sur votre prochain dollar (taux marginal)',
     fallsTo: ' passe à ',
@@ -150,7 +152,7 @@ export const fr: Copy = {
       fhsaFirst: { title: 'Pour une première habitation, le CELIAPP passe généralement avant le REER', body: 'Les deux sont déductibles, mais un retrait admissible du CELIAPP est libre d’impôt et n’a jamais à être remboursé. Les retraits d’un REER au titre du Régime d’accession à la propriété (RAP) sont remboursés sur 15 ans.' },
       firstHome: {
         title: 'Vous achetez une première habitation ? Un CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) donne la même déduction',
-        body: (annual, lifetime) => `Un retrait admissible pour l’habitation est libre d’impôt. ${annual} par année, ${lifetime} au total, si vous n’avez pas habité, cette année ou au cours des quatre années civiles précédentes, un logement dont vous ou votre époux ou conjoint de fait actuel étiez propriétaire.`,
+        body: (annual, lifetime) => `Un retrait admissible pour l’habitation est libre d’impôt. ${annual} par année, ${lifetime} au total. Vous pouvez probablement en ouvrir un si vous n’avez pas habité, cette année ou les quatre précédentes, un logement appartenant à vous ou à votre conjoint.`,
         act: 'Voir ce qu’un CELIAPP vous ferait économiser',
       },
       later: {
@@ -247,10 +249,10 @@ export const fr: Copy = {
       sample: {
         tryIt: 'Essayez votre propre montant',
         thisTitle: (amt, save) => `Exemple : ${amt} dans un REER retrancherait environ ${save} de cet impôt`,
-                thisBody: (_x, amt) => `${needs(amt)} C’est de l’impôt en moins, pas un remboursement.`,
+        thisBody: (_x, amt) => `${needs(amt)} C’est de l’impôt en moins, pas un remboursement.`,
         put: (x) => `La cotisation : au plus tard le ${x.rrspDue}`,
         nextTitle: (x, amt, save) => `Exemple : ${amt} dans un REER ferait économiser environ ${save} d’impôt, aux taux de ${x.y}`,
-                nextBody: (x, amt) => `${needs(amt)} Cette somme compte pour ${x.next} ou une année suivante.`,
+        nextBody: (x, amt) => `${needs(amt)} Cette somme compte pour ${x.next} ou une année suivante.`,
         putLater: 'La cotisation : à tout moment',
       },
     },

@@ -299,6 +299,7 @@ test.describe('visits, clicks and exits', () => {
   test('a link to another site is an outbound click, with long numbers removed from its path', async ({ page }) => {
     const c = await capture(page);
     await page.goto('/disclosure/');
+    await page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('main details').forEach((d) => { d.open = true; }));
     const link = page.locator('main a[href*="help.wealthsimple.com"]').first();
     await link.scrollIntoViewIfNeeded();
     await link.click();

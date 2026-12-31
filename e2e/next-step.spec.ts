@@ -213,8 +213,8 @@ test('a province page shows a labelled example saving until a contribution is ty
   const cta = page.locator('[data-cta]');
   const title = cta.locator('h2');
   await expect(title).toHaveText(/^Example: \$5,000 into an RRSP would (take about \$[\d,]+ off this tax|save about \$[\d,]+ in tax, at 2026 rates)$/);
-  await expect(cta).toContainText('As an example, this uses $5,000.');
-  await expect(cta).toContainText('You need that much RRSP room');
+  await expect(cta).toContainText('It’s tax saved, not a refund.');
+  await expect(cta).toContainText('The $5,000 must fit the limit on your Notice of Assessment.');
   await expect(cta).toContainText('line 20800');
   await expect(cta).not.toContainText('line 214');
   expect((await cta.locator('[data-try]').boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -261,14 +261,14 @@ test('the example on a province page follows the province and the income', async
 test('the two account guides state the FHSA rule, not a date still to come', async ({ page }) => {
   await page.goto('/blog/rrsp-vs-fhsa/');
   const a = page.locator('main');
-  await expect(a).toContainText('can be deducted that year or later, never the year before');
-  await expect(a).toContainText('19 in the provinces and territories where that is the age of majority');
-  await expect(a).toContainText('any yearly repayment you miss is added to your income');
+  await expect(a).toContainText('counts for the year it is made in or a later one');
+  await expect(a).toContainText('19 in some provinces and territories');
+  await expect(a).toContainText('A yearly repayment you miss is added to your income');
   await expect(a).not.toContainText('open to everyone');
   await expect(a).not.toContainText('must be made by December 31, 2026');
   // The same answer reaches search engines
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
-  expect(ld).toContain('can be deducted only for the year it is made in or a later year');
+  expect(ld).toContain('counts for the year it is made in or a later one');
   expect(ld).not.toContain('must be made by December 31, 2026');
   await page.goto('/blog/how-to-reduce-taxes-canada/');
   await expect(a).toContainText('a deposit made after December 31 counts toward the next year');
@@ -282,16 +282,14 @@ test('closing band, FHSA line, rates date and onward links say what is true', as
   const get = async (p: string) => (await request.get(p)).text();
   const on = await get('/ontario/');
   expect(on).not.toContain('Open an RRSP, FHSA or TFSA online');
-  expect(on).toContain('$1,000 put into an FHSA and claimed on your 2026 tax return saves the same tax as the “$1,000 RRSP saves” column shows');
-  expect(on).toContain('up to $8,000 a year and $40,000 in total');
-  expect(on).toContain('Saving for a first home? FHSA calculator');
-  expect(on).toContain('href="/blog/marginal-tax-rate-explained/"');
+  expect(on).toContain('Last column: estimated tax saved by $1,000 put into an RRSP');
+  expect(on).toContain('up to $40,000 in total');
+  expect(on).toContain('FHSA calculator</a>');
   for (const p of ['/take-home-pay/', '/tax-refund/', '/capital-gains/', '/rrsp-calculator/']) {
     expect(await get(p), p).toMatch(new RegExp(`checked <time[^>]*>${RATES_CHECKED}</time>`));
   }
   expect(await get('/investment-calculator/')).toContain('Capital gains tax outside a TFSA or RRSP');
-  expect(await get('/take-home-pay/')).toContain('See what regular savings could grow to');
-  expect(await get('/fhsa-calculator/')).toContain('Not sure the FHSA comes first? Build my plan');
+  expect(await get('/fhsa-calculator/')).toContain('Not sure which one? Build my plan');
 });
 
 // v10, from the first-time-visitor walk: say what each account is where a page first names it, give the

@@ -7,6 +7,7 @@
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
 import Fold from '../../components/Fold.astro';
+import GuideRows from '../../components/GuideRows.astro';
 import { DEADLINES, PARAMS, PUBLISHED_2027, type Year } from '../../lib/tax/params';
 import { BRACKETS } from '../../lib/tax/brackets';
 import { TFSA_LIMITS, TFSA_FIRST_YEAR, sumLimits } from '../../lib/tfsa';
@@ -55,16 +56,10 @@ const x = {
   rrspFrom: money(Math.round(BRACKETS[Y].federal.brackets[1][0] / 500) * 500), rrspRate: F.pct(RRSP_FIRST_RATE),
 };
 
-const rrspNow: DatedText[] = [
-  { until: D.rrsp.date, text: t.rrspNow.before(x) },
-  { from: dayAfter(D.rrsp.date), text: t.rrspNow.after(x) },
-];
 const fhsaNow: DatedText[] = [
   { until: D.fhsa.date, text: t.fhsaNow.before(x) },
   { from: dayAfter(D.fhsa.date), text: t.fhsaNow.after(x) },
 ];
-const r = pick(rrspNow);
-const f = pick(fhsaNow);
 const b = t.body;
 ---
 <Article
@@ -76,6 +71,7 @@ const b = t.body;
   eyebrow={t.eyebrow}
   faq={t.faq(x)}
   callout={{ ...t.callout, href: link(lang, '/#plan') }}
+  more={b.more(x)}
 >
   <blockquote set:html={b.short(x)} />
 
@@ -94,21 +90,13 @@ const b = t.body;
 
   <NextStep guide title={b.nextStep.title} button={b.nextStep.button} more={{ href: link(lang, '/rrsp-calculator/'), label: b.nextStep.more }}>{b.nextStep.text}</NextStep>
 
-  <Fold h={b.rrspH(x)} id="rrsp"><ul>{b.rrsp(x).map((s) => <li set:html={s} />)}</ul></Fold>
-  <Fold h={b.rrspDeadlineH(x)} id="rrsp-deadline">
-    <ul>
-      <li data-dated-group hidden={!r}><span data-dated={JSON.stringify(rrspNow)}>{r?.text}</span></li>
-      <li set:html={b.sixty(x)} />
-    </ul>
-  </Fold>
-  <Fold h={b.tfsaH(x)} id="tfsa"><ul>{b.tfsa(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.rrspH(x)} id="rrsp"><p>{b.rrspIs}</p><GuideRows rows={b.rrsp(x)} /><p set:html={b.rrspLink(x)} /></Fold>
+  <Fold h={b.tfsaH(x)} id="tfsa"><p>{b.tfsaIs}</p><GuideRows rows={b.tfsa(x)} /><p set:html={b.tfsaLink(x)} /></Fold>
   <Fold h={b.fhsaH(x)} id="fhsa">
-    <ul>
-      <li>{b.fhsaIs}</li>
-      <li data-dated-group hidden={!f}><span data-dated={JSON.stringify(fhsaNow)}>{f?.text}</span></li>
-      {b.fhsa(x).map((s) => <li set:html={s} />)}
-    </ul>
+    <p>{b.fhsaIs}</p>
+    <GuideRows rows={[[b.fhsaDueH, fhsaNow], ...b.fhsa(x)]} />
+    <p set:html={b.fhsaLink(x)} />
   </Fold>
-  <Fold h={b.whichH} id="which"><ul>{b.which(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.whichH} id="which"><GuideRows rows={b.which(x)} /></Fold>
   <GuideSources ids={['limits', 'tfsaContrib', 'fhsa', 'fhsaContrib', 'rrspLimit', 'login']} />
 </Article>

@@ -137,17 +137,20 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
         <p class="small muted" set:html={t.byBirth.note(x)} />
       </div>
     </div>
-    <div class="wrap limits limits-next">
-      <div class="sec-head">
-        <h2 id="limits-h">{t.limits.h}</h2>
-        <p class="lede">{t.limits.lede}</p>
-      </div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label={t.limits.table}>
-        <table class="table-compact">
-          <thead><tr><th scope="col">{t.limits.year}</th><th scope="col" class="r">{t.limits.added}</th></tr></thead>
-          <tbody>{years.map((y) => <tr><td>{y}</td><td class="r">{F.money(TFSA_LIMITS[y])}</td></tr>)}</tbody>
-        </table>
-      </div>
+    {/* The second table is for the few who add the years up themselves: folded (design review, 2026-12-31) */}
+    <div class="wrap limits-next">
+      <details class="sec-fold" data-limits-fold>
+        <summary><h2 id="limits-h">{t.limits.h}</h2></summary>
+        <div class="limits-year">
+          <p>{t.limits.lede}</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label={t.limits.table}>
+            <table class="table-compact">
+              <thead><tr><th scope="col">{t.limits.year}</th><th scope="col" class="r">{t.limits.added}</th></tr></thead>
+              <tbody>{years.map((y) => <tr><td>{y}</td><td class="r">{F.money(TFSA_LIMITS[y])}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
   <section class="section"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(x)} /></div></section>
@@ -161,12 +164,13 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
   import { readProfile, writeProfile } from '../lib/profile';
   import { recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
+  import { mountPeek, peekWordsFr } from '../scripts/peek';
   import { startWithWords } from '../scripts/lazy-words';
   import { en, type Copy } from '../copy/tfsa-script.en';
   const root = document.querySelector<HTMLElement>('[data-tfsa]')!;
   // The words, in the page's language (<html lang>); the figures go through fmt$ in the same language.
   // English comes with the script, a French page fetches its own (src/scripts/lazy-words.ts).
-  void startWithWords(root, en, () => import('../copy/tfsa-script.fr').then((m) => m.fr), init);
+  void startWithWords(root, en, () => Promise.all([import('../copy/tfsa-script.fr'), peekWordsFr()]).then(([m]) => m.fr), init);
   function init(t: Copy) {
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const out = (k: string) => q(`[data-o="${k}"]`);
@@ -182,6 +186,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
     q<HTMLSelectElement>('#x-since').add(new Option(t.sinceYear(Y), String(Y)), 1);
   }
   const born = q<HTMLInputElement>('#x-born');
+  const peek = mountPeek(q('.tool-in'), q('.tfsa-out'));
   const fold = q<HTMLDetailsElement>('[data-fold]');
   const you = readProfile();
   if (you.birthYear !== undefined) born.value = String(you.birthYear);
@@ -211,6 +216,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
     // Until the birth year is known there is no honest number to show: a 21-year-old isn't greeted by
     // the room of someone who turned 18 in 2009.
     if (!known) {
+      peek('', ''); // no figure yet: no bar
       out('label').textContent = t.label(Y);
       setWords(out('room'), t.ask);
       out('sub').textContent = t.subAsk(TFSA_FIRST_YEAR, fmt$(sumLimits(TFSA_FIRST_YEAR, Y)), Y);
@@ -220,6 +226,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
       return;
     }
     if (!r.eligible) {
+      peek(t.peek.room, fmt$(0));
       out('label').textContent = t.label(Y);
       setMoney(out('room'), 0);
       out('sub').textContent = t.subYoung(r.startYear);
@@ -231,6 +238,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
     const entered = put > 0 || outBefore > 0 || outNow > 0;
     out('label').textContent = r.excess > 0 ? t.overLabel(Y) : t.label(Y);
     tweenMoney(out('room'), r.excess > 0 ? r.excess : r.room);
+    peek(r.excess > 0 ? t.peek.over : t.peek.room, fmt$(r.excess > 0 ? r.excess : r.room));
     out('sub').textContent = r.excess > 0 ? t.subOver(fmtPct(TFSA_EXCESS_TAX, 0)) : t.subRoom(r.startYear);
     const n = Y - r.startYear + 1;
     const january = r.nextYearRoom !== null ? row(t.january(Y + 1, outNow > 0 ? fmt$(outNow) : ''), r.nextYearRoom >= 0 ? fmt$(r.nextYearRoom) : t.overBy(fmt$(-r.nextYearRoom)), 'is-gap') : '';
@@ -274,7 +282,8 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
   .tfsa-next { font-weight: 650; }
   .limits { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 1rem + 3vw, 4.5rem); align-items: start; }
   .limits .sec-head { margin-bottom: 0; position: sticky; top: 96px; }
-  .limits-next { margin-top: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .limits-next { margin-top: var(--s7); }
+  .limits-year { display: grid; gap: var(--s4); max-width: 40rem; }
   .limits-table { display: grid; gap: var(--s3); }
   /* Year of birth reads as the row's name, in the body's type rather than the small capitals of a column head */
   .by-birth tbody th { text-transform: none; letter-spacing: normal; font-size: inherit; font-weight: 600; color: var(--ink); background: var(--card); } /* opaque: the column stays put while the rest slides under it */

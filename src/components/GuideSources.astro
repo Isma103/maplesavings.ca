@@ -23,5 +23,5 @@ if (!items.length) throw new Error(`${Astro.url.pathname}: a guide lists no offi
 <Fold h={s.h} id="sources">
   <p>{s.read(formatter(lang).longDate(readOn(items)))}</p>
   <ul>{items.map((i) => <li>{i.org}{lang === 'fr' ? '\u00a0: ' : ': '}<a href={i.href}>{i.label}</a></li>)}</ul>
-  <p class="small muted" set:html={Astro.props.ahead ? s.noteAhead({ name: AUTHOR.name, method: link(lang, '/methodology/'), ...Astro.props.ahead }) : s.note({ name: AUTHOR.name, method: link(lang, '/methodology/') })} />
+  {(Astro.props.ahead ? s.noteAhead({ name: AUTHOR.name, method: link(lang, '/methodology/'), ...Astro.props.ahead }) : s.note({ name: AUTHOR.name, method: link(lang, '/methodology/') })).map((n) => <p class="small muted" set:html={n} />)}
 </Fold>

@@ -7,6 +7,7 @@
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
 import Fold from '../../components/Fold.astro';
+import GuideRows from '../../components/GuideRows.astro';
 import { DEADLINES, PARAMS, type Year } from '../../lib/tax/params';
 import { deductionSavings } from '../../lib/tax/engine';
 import { dayAfter, pick, type DatedText } from '../../lib/dated';
@@ -70,7 +71,6 @@ const meta = pick([
 const after = meta?.text === 'after';
 const s = pick(short);
 const sv = pick(saves);
-const o = pick(openNow);
 const b = t.body;
 ---
 <Article
@@ -83,6 +83,7 @@ const b = t.body;
   faq={t.faq(x)}
   when={chip}
   callout={{ ...t.callout, href: link(lang, '/fhsa-calculator/') }}
+  more={b.more(x)}
 >
   <p>{b.what}</p>
   <blockquote data-dated-group hidden={!s}><strong>{t.short.label}</strong> <span data-dated={JSON.stringify(short)}>{s?.text}</span></blockquote>
@@ -103,24 +104,15 @@ const b = t.body;
 
   <NextStep guide title={b.nextStep.title} button={b.nextStep.button}>{b.nextStep.text}</NextStep>
 
-  <Fold h={b.deadlineH(x)} id="deadline"><ul>{b.calendar(x).map((i) => <li>{i}</li>)}</ul></Fold>
+  <Fold h={b.deadlineH(x)} id="deadline"><GuideRows rows={b.calendar(x)} /></Fold>
 
-  <Fold h={b.openH} id="room">
-    <ul>
-      <li>{b.open}</li>
-      <li data-dated-group hidden={!o}><span data-dated={JSON.stringify(openNow)}>{o?.text}</span></li>
-      {b.who(x).map((i) => <li set:html={i} />)}
-    </ul>
-  </Fold>
-
-  <Fold h={b.missH} id="missed"><ul>{b.miss(x).map((i) => <li>{i}</li>)}</ul></Fold>
-  <Fold h={b.laterH} id="later"><ul>{b.later.map((i) => <li>{i}</li>)}</ul></Fold>
+  <Fold h={b.openH} id="room"><GuideRows rows={[[b.startsH, b.starts], [b.openNowH, openNow], ...b.who(x)]} /></Fold>
 
   <Fold h={b.savesH} id="saves">
     <p><span data-dated={JSON.stringify(saves)}>{sv?.text}</span></p>
     <p>{b.savesRest}</p>
   </Fold>
 
-  <Fold h={b.afterH} id="after"><ul>{b.after(x).map((i) => <li set:html={i} />)}</ul></Fold>
+  <Fold h={b.afterH} id="after"><GuideRows rows={b.after(x)} /></Fold>
   <GuideSources ids={['fhsaDeduct', 'fhsaContrib', 'fhsaOpen', 'fhsaClose', 'fhsa']} />
 </Article>

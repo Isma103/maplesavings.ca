@@ -41,8 +41,8 @@ describe('the one sentence per account (tax review B3, French review)', () => {
   it('keeps what makes each sentence true: withdrawals taxed, the CRA’s conditions, "generally … in Canada"', () => {
     expect(accountsEn.rrsp).toContain('Money out is taxed.');
     expect(accountsFr.rrsp).toContain('L’argent retiré est imposé.');
-    expect(accountsEn.fhsa).toContain('for a first home that qualifies');
-    expect(accountsFr.fhsa).toContain('pour une première habitation admissible');
+    expect(accountsEn.fhsa).toContain('for a first home if the withdrawal qualifies');
+    expect(accountsFr.fhsa).toContain('pour une première habitation, s’il est admissible');
     for (const s of [accountsEn.tfsa, accountsEn.gloss.tfsa]) expect(s).toMatch(/generally not taxed/);
     for (const s of [accountsFr.tfsa, accountsFr.gloss.tfsa]) expect(sp(s)).toMatch(/généralement pas imposés?/);
   });
@@ -126,10 +126,10 @@ describe('the second tax review: what the simpler words must still say', () => {
   it('a deposit of the first 60 days is listed on Schedule 7 of the year before, in the refund guide as in the deadline guide', () => {
     // CRA, "What to do with unused RRSP, PRPP or SPP contributions" (read 2026-12-14): Schedule 7 of the 2026 return
     // takes the deposits made from March 3, 2026 to March 1, 2027
-    expect(src('rrsp-tax-refund.en.ts')).toContain('for the year you made it, or for the year before if you made it in the first 60 days of the year. Otherwise, the CRA may refuse the deduction later.');
-    expect(src('rrsp-tax-refund.fr.ts')).toContain('pour l’année où vous l’avez faite, ou pour l’année précédente si vous l’avez faite dans les 60 premiers jours de l’année. Sinon, l’ARC pourrait refuser la déduction plus tard.');
-    expect(src('rrsp-deadline.en.ts')).toContain('has to be listed on your ${x.Y} return, on <strong>Schedule 7</strong>');
-    expect(src('rrsp-deadline.fr.ts')).toContain('doit être inscrite dans votre déclaration de ${x.Y}, à l’<strong>annexe 7</strong>');
+    expect(src('rrsp-tax-refund.en.ts')).toContain('for the year you made it, or the year before if you made it in the first 60 days. Otherwise the CRA may refuse the deduction later.');
+    expect(src('rrsp-tax-refund.fr.ts')).toContain('pour l’année où vous l’avez faite, ou pour l’année précédente si vous l’avez faite dans les 60 premiers jours. Sinon, l’ARC pourrait refuser la déduction plus tard.');
+    expect(src('rrsp-deadline.en.ts')).toContain("['Schedule 7', `List every deposit from ${x.windowStart} to ${x.due} on this RRSP form of your ${x.Y} return");
+    expect(src('rrsp-deadline.fr.ts')).toContain("['Annexe 7', `Inscrivez chaque cotisation faite du ${x.windowStart} au ${x.due} sur ce formulaire des REER de votre déclaration de ${x.Y}");
   });
 
   it('the basic personal amount is a credit for residents of Canada, a marginal rate is a rate, and “single” is said as what it means', () => {
@@ -141,8 +141,8 @@ describe('the second tax review: what the simpler words must still say', () => {
     }
     expect(src('brackets-2027.en.ts')).toContain('(a tax credit every resident of Canada can claim)');
     expect(src('brackets-2027.fr.ts')).toContain('(un crédit d’impôt que tout résident du Canada peut demander)');
-    expect(src('rrsp-tax-refund.en.ts')).toContain('is the tax rate on your next dollar of income.');
-    expect(src('rrsp-tax-refund.fr.ts')).toContain('est le taux d’imposition de votre prochain dollar de revenu.');
+    expect(src('rrsp-tax-refund.en.ts')).toContain('The tax rate on your next dollar of income:');
+    expect(src('rrsp-tax-refund.fr.ts')).toContain('Le taux d’imposition de votre prochain dollar de revenu :');
     expect(src('methodology.en.ts')).toContain('the Low-income Individuals and Families Tax credit (for a person with no spouse or partner).');
     expect(src('methodology.fr.ts')).toContain('ou CIPFR (pour une personne sans conjoint).');
   });
@@ -181,14 +181,14 @@ describe('the French the review named', () => {
   // Second round (evening of 2026-12-14): ready for a Quebec audience once two sentences were fixed.
   it('FHSA room starts when the first FHSA opens, unlike TFSA room (the sentence read as the opposite of the English)', () => {
     const fhsa = sources.find((s) => s.rel.endsWith('/fhsa-deadline.fr.ts'))!.text;
-    expect(fhsa).toContain('Vos droits de participation au CELIAPP commencent l’année où vous ouvrez votre premier CELIAPP. Ils ne s’accumulent pas à partir de 18 ans, contrairement aux droits de cotisation à ${TFSA_GLOSS}.');
+    expect(fhsa).toContain('L’année où vous ouvrez votre premier CELIAPP. Ils ne s’accumulent pas à partir de 18 ans, contrairement aux droits de cotisation à ${TFSA_GLOSS}.');
     expect(fhsa).not.toContain('comme c’est le cas dans');
   });
 
   it('there is no « déclaration ontarienne », and the second round’s calques stay out', () => {
     const refund = sources.find((s) => s.rel.endsWith('/rrsp-tax-refund.fr.ts'))!.text;
-    expect(refund).toContain('La contribution-santé est un montant que les résidents de l’Ontario paient en même temps que leur impôt, et qui augmente par échelons avec le revenu.');
-    expect(refund).toContain('Le REER fait économiser le plus d’impôt quand votre taux d’imposition est plus bas au moment du retrait');
+    expect(refund).toContain('un échelon de la contribution-santé (un montant qui augmente avec le revenu)');
+    expect(refund).toContain("['Quand il fait économiser le plus', 'Quand votre taux d’imposition est plus bas au moment du retrait");
     for (const s of sources) {
       for (const calque of ['déclaration ontarienne', 'respecte vos droits', 'descendre d’un palier au suivant', 'application de placement ouvre ces comptes', 'la paie de l’ARC', 'produit sa déclaration seule']) {
         expect(s.text, `${s.rel}: ${calque}`).not.toContain(calque);
@@ -245,10 +245,10 @@ describe('what a first-time reader stumbled on', () => {
   it('an estimate is called one above the home page’s table of provinces, and a transfer "usually" has time to arrive', () => {
     expect(file('home.en.ts')).toContain('`Estimated ${a.year} tax saved with');
     expect(file('home.fr.ts')).toContain('économisé, selon notre estimation, avec');
-    expect(file('rrsp-deadline.en.ts')).toContain('A transfer sent a week ahead usually has time to arrive.');
-    expect(file('rrsp-deadline.fr.ts')).toContain('Un virement envoyé une semaine d’avance a généralement le temps d’arriver.');
-    expect(file('fhsa-deadline.en.ts')).toContain('A transfer sent a week or so before the end of December usually has time to arrive.');
-    expect(file('fhsa-deadline.fr.ts')).toContain('Un virement envoyé environ une semaine avant la fin de décembre a généralement le temps d’arriver.');
+    expect(file('rrsp-deadline.en.ts')).toContain('Sent a week ahead, it usually has time to arrive.');
+    expect(file('rrsp-deadline.fr.ts')).toContain('Envoyé une semaine d’avance, il a généralement le temps d’arriver.');
+    expect(file('fhsa-deadline.en.ts')).toContain('Sent a week or so before the end of December, it usually has time to arrive.');
+    expect(file('fhsa-deadline.fr.ts')).toContain('Envoyé environ une semaine avant la fin de décembre, il a généralement le temps d’arriver.');
   });
 
   it('the chips name what they count: the year’s NEW room on the TFSA calculator, "Deposits" on the RRSP calculator', () => {
@@ -260,8 +260,11 @@ describe('what a first-time reader stumbled on', () => {
   it('"balance owing" and the Home Buyers’ Plan are said in plain words where a page first uses them', () => {
     expect(file('tax-refund.en.ts')).toContain('That is a balance owing (tax you still have to pay).');
     expect(file('take-home-pay.en.ts')).toContain('when you file, a bigger refund or a smaller balance owing (tax you still have to pay).');
-    expect(file('blog__rrsp-vs-fhsa.json')).toContain("must be repaid under the Home Buyers' Plan (a federal program for taking money out of an RRSP to buy a home).");
-    expect(sources.find((s) => s.rel.endsWith('/fr/blog__rrsp-vs-fhsa.json'))!.text).toContain('doit être remboursé dans le cadre du Régime d’accession à la propriété (un programme fédéral qui permet de retirer de l’argent d’un REER pour acheter une habitation).');
+    expect(file('blog__rrsp-vs-fhsa.json')).toContain(`RRSP money is taxed, or repaid under the <a href=\\"#home-buyers-plan\\">Home Buyers' Plan</a>.`);
+    expect(sources.find((s) => s.rel.endsWith('/fr/blog__rrsp-vs-fhsa.json'))!.text).toContain('Celui du REER est imposé, ou remboursé dans le cadre du <a href=\\"#rap\\">Régime d’accession à la propriété</a>.');
+    // The link opens the section that says what the plan is
+    expect(file('blog__rrsp-vs-fhsa.json')).toContain('A federal program: up to $60,000 out of your RRSP to buy or build a qualifying home');
+    expect(sources.find((s) => s.rel.endsWith('/fr/blog__rrsp-vs-fhsa.json'))!.text).toContain('Un programme fédéral, le RAP : jusqu’à 60 000 $ retirés de votre REER pour acheter ou construire une habitation admissible');
   });
 
   it('the French refund calculator’s intro keeps the live site’s nine lines on a phone (its income box had slipped under the first screen)', () => {
@@ -280,7 +283,7 @@ describe('what a first-time reader stumbled on in the text the scripts draw', ()
   it('where the calculator brings up a TFSA, it names the account in full and says it takes nothing off this year’s tax', () => {
     const en = file('savings-calculator.en.ts');
     const fr = file('savings-calculator.fr.ts');
-    expect(en).toContain('A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns is generally not taxed in Canada');
+    expect(en).toContain('A TFSA (Tax-Free Savings Account) gives no deduction, but growth is generally not taxed in Canada');
     expect(en).toContain('A TFSA (Tax-Free Savings Account) has separate room: no deduction, but what it earns is generally not taxed in Canada');
     expect(fr).toContain('Un CELI (compte d’épargne libre d’impôt) ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada');
     expect(fr).toContain('Un CELI (compte d’épargne libre d’impôt) a ses propres droits : aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada');
@@ -294,7 +297,7 @@ describe('what a first-time reader stumbled on in the text the scripts draw', ()
     const en = file('savings-calculator.en.ts');
     const fr = file('savings-calculator.fr.ts');
     // …never as a figure for the next dollar deposited
-    expect(en.split(/Your next dollar (?:of income is|would be) taxed at less than \$\{pct\}%\./).length - 1).toBe(3);
+    expect(en.split(/Your next dollar (?:of income is|would be) taxed (?:at less than|under) \$\{pct\}%\./).length - 1).toBe(3);
     expect(fr.split(/Votre prochain dollar (?:de revenu est|serait) imposé à moins de \$\{pct\} %\./).length - 1).toBe(3);
     for (const gone of ['saves less than', 'save less than', 'At your rate each dollar']) expect(en, gone).not.toContain(gone);
     for (const gone of ['économiser moins de', 'À votre taux, chaque dollar']) expect(fr, gone).not.toContain(gone);
@@ -332,7 +335,7 @@ describe('what a first-time reader stumbled on in the text the scripts draw', ()
   });
 
   it('the fold under the income field of a province page says what an RRSP or FHSA can lower: the tax, not "it"', () => {
-    expect(file('savings-calculator.en.ts')).toContain("lowerFold: 'An RRSP or FHSA can lower tax',");
-    expect(file('savings-calculator.fr.ts')).toContain("lowerFold: 'Un REER ou un CELIAPP peut réduire cet impôt',");
+    expect(file('savings-calculator.en.ts')).toContain("lowerFold: 'Add an RRSP or FHSA deposit',");
+    expect(file('savings-calculator.fr.ts')).toContain("lowerFold: 'Ajouter une cotisation REER ou CELIAPP',");
   });
 });

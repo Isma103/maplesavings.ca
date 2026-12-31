@@ -403,10 +403,10 @@ describe('plan view: the FHSA withdrawal step names the conditions of a qualifyi
     // The plain sentence, then the conditions in the step's closed fold (`more`): the step still names every one of them
     const all = (v: ReturnType<typeof view>) => v.route.map((s) => `${s.text} ${s.more?.text ?? ''}`).join(' ');
     const en = all(view());
-    expect(view().route.at(-1)!.text).toBe('For a first home that qualifies: no tax, and nothing to repay.');
-    for (const s of ['For a first home that qualifies', 'still a first-time buyer', 'written agreement to buy or build a home in Canada, yours or finished before October 1 of the year after you take the money out', 'more than 30 days', 'Canadian resident until you buy', 'live in it within a year', 'Form RC725']) expect(en).toContain(s);
+    expect(view().route.at(-1)!.text).toBe('For a first home, if the withdrawal qualifies: no tax, nothing to repay.');
+    for (const s of ['For a first home, if the withdrawal qualifies', 'still a first-time buyer', 'written agreement to buy or build a home in Canada, yours or finished before October 1 of the year after you take the money out', 'more than 30 days', 'Canadian resident until you buy', 'live in it within a year', 'Form RC725']) expect(en).toContain(s);
     const fr = all(planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200, now: new Date('2026-12-01T12:00:00') }, 'fr'));
-    for (const s of ['Pour une première habitation admissible', 'avant le 1er octobre', 'plus de 30\u00a0jours', 'formulaire RC725']) expect(fr).toContain(s);
+    for (const s of ['Pour une première habitation, si le retrait est admissible', 'avant le 1er octobre', 'plus de 30\u00a0jours', 'formulaire RC725']) expect(fr).toContain(s);
     expect(fr).toContain('une habitation, acquise ou terminée avant le 1er octobre');
   });
 });

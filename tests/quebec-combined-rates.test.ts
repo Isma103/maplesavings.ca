@@ -80,7 +80,7 @@ describe('the combined federal + Quebec rate table', () => {
     expect(row.combined + bpaStep(2026)).toBeCloseTo(marginalRate({ year: 2026, province: 'QC', employmentIncome: 250000 }), 4);
     expect(marginalRate({ year: 2026, province: 'QC', employmentIncome: 250000 })).toBeCloseTo(0.502113, 5);
     expect(en.left.items[0]).toBe('Between $181,440 and $258,482, the federal basic personal amount shrinks as income rises, which adds about 0.25 percentage points. The table of tax by income counts it.');
-    expect(en.left.items[1]).toBe('Benefits and credits that depend on your income, such as the GST/HST credit, the Canada child benefit, the solidarity tax credit and the work premium.');
+    expect(en.left.items[1]).toBe('Benefits and credits that depend on your income, such as the Canada Groceries and Essentials Benefit (formerly the GST/HST credit), the Canada child benefit, the solidarity tax credit and the work premium.');
     expect(fr.left.items[0]).toContain(`Entre 181${NBSP}440${NBSP}$ et 258${NBSP}482${NBSP}$, le montant personnel de base fédéral diminue`);
     expect(fr.left.items[0]).toContain(`ajoute environ 0,25${NBSP}point de pourcentage`);
     expect(fr.left.items[1]).toContain('le crédit d’impôt pour solidarité et la prime au travail');

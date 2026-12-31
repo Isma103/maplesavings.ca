@@ -23,6 +23,11 @@ export const fr: Copy = {
   returnLabel: 'Rendement annuel nécessaire',
   noneNeeded: 'Aucun',
   timeLabel: 'Temps pour atteindre votre objectif',
+  peek: {
+    after: (years) => `Après ${ans(years)}`,
+    putIn: (monthly) => (monthly ? 'À verser par mois' : 'À verser par année'),
+    start: 'Au départ', rate: 'Rendement requis', time: 'Temps requis', none: 'Avec ces chiffres',
+  },
   alreadyThere: 'Déjà atteint',
   total: { balance: 'Solde', noGrowth: 'Ce que vous auriez sans croissance', today: 'Ce que vous avez aujourd’hui', reached: 'Votre objectif, atteint' },
   started: 'Ce que vous aviez au départ',

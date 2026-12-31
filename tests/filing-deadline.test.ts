@@ -123,28 +123,40 @@ describe('the guide, in both languages', () => {
   // under it has every other date, and each rule has its own section.
   it('answers in 30 words, and the table and sections give the other dates, Quebec’s TP-1, instalments, the weekend rule and NETFILE', () => {
     for (const [v, label, needs, rest] of [
-      [en, 'The short answer.', ['Friday, April 30, 2027', 'June 15, 2027', 'tax owing'], ['Quebec’s TP-1', 'instalment', 'Saturday, a Sunday or a public holiday', 'NETFILE', 'on December 9, 2026, the CRA had not announced when it opens for 2026 returns']],
-      [fr, 'En bref.', ['vendredi 30 avril 2027', '15 juin 2027', 'solde dû'], ['la TP-1 du Québec', 'acompte', 'un samedi, un dimanche ou un jour férié', 'IMPÔTNET', 'le 9 décembre 2026, l’ARC n’avait pas annoncé son ouverture pour les déclarations de 2026']],
+      [en, 'The short answer.', ['April 30, 2027', 'June 15, 2027', 'tax owing', 'pay by April 30'], ['Quebec’s TP-1', 'instalment', 'Saturday, a Sunday or a public holiday', 'NETFILE', 'on December 9, 2026, the CRA had not announced the date. For 2025 returns it opened on February 23, 2026.']],
+      [fr, 'En bref.', ['30 avril 2027', '15 juin 2027', 'solde dû', 'payer d’ici le 30 avril'], ['la TP-1 du Québec', 'acompte', 'Un samedi, un dimanche ou un jour férié', 'IMPÔTNET', 'le 9 décembre 2026, l’ARC n’avait pas annoncé la date. Pour les déclarations de 2025, le service avait ouvert le 23 février 2026.']],
     ] as const) {
       const text = sp(`${label} ${pick(v.shortAnswer, at('2026-12-09'))!.text}`);
       for (const n of needs) expect(text).toContain(n);
       expect(words(text).length).toBeLessThanOrEqual(30);
       const b = v.t.body;
-      const page = sp(strip([...v.rows.map((r) => `${r.label} ${r.what}`), ...b.weekend(v.x), ...b.netfile(v.x)].join(' ')));
+      const page = sp(strip([...v.rows.map((r) => `${r.label} ${r.what}`), ...b.weekend(v.x).flat(), ...v.t.faq(v.x).map((f) => f.a)].join(' ')));
       for (const n of rest) expect(page).toContain(n);
-      expect(b.netfile(v.x).join(' ')).toContain(`href="${GUIDE_SOURCES[v === en ? 'en' : 'fr'].netfile.href}"`);
+      expect(v.t.faq(v.x)[3].a).toContain(`href="${GUIDE_SOURCES[v === en ? 'en' : 'fr'].netfile.href}"`);
     }
-    expect(pick(en.shortAnswer, at('2026-12-09'))!.text).toBe('Your 2026 return is due Friday, April 30, 2027, as is any tax owing. Self-employed: file by June 15, 2027.');
+    expect(pick(en.shortAnswer, at('2026-12-09'))!.text).toBe('Your 2026 return and any tax owing: due April 30, 2027. Self-employed: file by June 15, 2027, but pay by April 30.');
+    expect(sp(pick(fr.shortAnswer, at('2026-12-09'))!.text)).toBe('Votre déclaration de 2026 et tout solde dû : d’ici le 30 avril 2027. Travailleur autonome : produire d’ici le 15 juin 2027, mais payer d’ici le 30 avril.');
+  });
+
+  // Tax review of 2026-12-31, blocker 1: "file by June 15" alone reads as if the tax were also due June 15
+  it('every version that gives the self-employed June 15 says the tax is due April 30', () => {
+    for (const [v, june, april] of [[en, 'June 15', /(pay by|the tax was due) April 30\.$/], [fr, '15 juin', /(payer d’ici le|l’impôt était dû le) 30 avril\.$/]] as const) {
+      const naming = v.shortAnswer.filter((d) => sp(d.text).includes(june));
+      expect(naming.length).toBe(v.shortAnswer.length);
+      for (const d of naming) expect(sp(d.text), d.text).toMatch(april);
+    }
+    expect(en.rows.find((r) => r.datetime === '2027-06-15')!.what).toContain('The tax itself is due April 30.');
+    expect(sp(fr.rows.find((r) => r.datetime === '2027-06-15')!.what)).toContain('L’impôt, lui, est dû le 30 avril.');
   });
 
   it('never asks for something by a day that has passed, and says nothing about years after the last version', () => {
     const day = (iso: string) => pick(en.shortAnswer, at(iso))!.text;
-    expect(day('2027-04-30')).toContain('is due Friday, April 30, 2027');
-    expect(day('2027-05-01')).toContain('was due Friday, April 30, 2027');
-    expect(day('2027-05-01')).toContain('as was any tax owing. Self-employed: file by June 15, 2027.');
-    expect(day('2027-06-16')).toContain('it was due June 15, 2027');
+    expect(day('2027-04-30')).toContain('any tax owing: due April 30, 2027');
+    expect(day('2027-05-01')).toContain('any tax owing were due April 30, 2027');
+    expect(day('2027-05-01')).toContain('Self-employed: file by June 15, 2027; the tax was due April 30.');
+    expect(day('2027-06-16')).toContain('it was due June 15, 2027; the tax was due April 30.');
     // Once a deadline has passed, no version asks for it
-    for (const iso of ['2027-05-01', '2027-06-16']) expect(day(iso)).not.toMatch(/is due Friday, April 30|as is any/);
+    for (const iso of ['2027-05-01', '2027-06-16']) expect(day(iso)).not.toMatch(/owing: due|pay by/);
     expect(day('2027-06-16')).not.toContain('file by');
     // An account's or an instalment's day is the table's to give, never the answer's: nothing there can go stale
     for (const v of [...en.shortAnswer, ...fr.shortAnswer]) expect(v.text).not.toMatch(/RRSP|FHSA|REER|CELIAPP|nstalment|compte/);
@@ -152,7 +164,7 @@ describe('the guide, in both languages', () => {
     expect(pick(en.netfileUntil, at('2027-12-31'))).toBeDefined();
     expect(pick(en.netfileUntil, at('2028-01-01'))).toBeUndefined();
     // The French versions change on the same days
-    expect(sp(pick(fr.shortAnswer, at('2027-05-01'))!.text)).toContain('était le vendredi 30 avril 2027');
+    expect(sp(pick(fr.shortAnswer, at('2027-05-01'))!.text)).toContain('c’était le 30 avril 2027');
     expect(sp(pick(fr.shortAnswer, at('2028-01-01'))!.text)).not.toMatch(/20\d\d/);
     // The chip: maple only in April, gone after June 15
     expect(pick(en.chip, at('2027-03-31'))).toMatchObject({ text: '2026 returns due April 30' });
@@ -178,34 +190,31 @@ describe('the guide, in both languages', () => {
 
   it('the late-filing, interest, Quebec and “where these dates come from” paragraphs', () => {
     const b = en.t.body;
-    const all = (s: string[]) => strip(s.join(' '));
-    expect(all(b.late(en.x))).toContain('Penalty, if you owe tax: 5% of the balance owing, plus 1% of it for each complete month the return is late, up to 12 months. A repeat costs more: 10%, plus 2% a month for up to 20 months, if you were charged that penalty in any of the three years before and the CRA had sent you a demand to file.');
+    const all = (s: string[][]) => strip(s.flat().join(' '));
+    expect(all(b.late(en.x))).toContain('Penalty, if you owe tax 5% of the balance owing, plus 1% of it for each complete month the return is late, up to 12 months. A repeat costs more 10%, plus 2% a month for up to 20 months, if you were charged that penalty in any of the three years before and the CRA had sent you a demand to file.');
     // Dated in the past tense, so it stays true once the CRA publishes the April 2027 rate (wave-2 code review F3)
-    expect(all(b.late(en.x))).toContain('Interest is separate. The CRA charges it on any balance unpaid after April 30, 2027, compounded daily from May 1, 2027. The rate can change every three months. When we checked on December 9, 2026, the latest rate it had published was 7%, for January 1, 2027 to March 31, 2027.');
+    expect(all(b.late(en.x))).toContain('Interest is separate Charged on any balance unpaid after April 30, 2027, compounded daily from May 1, 2027. The interest rate Can change every three months. When we checked on December 9, 2026, the latest rate published was 7%, for January 1, 2027 to March 31, 2027.');
     expect(sp(all(fr.t.body.late(fr.x)))).toContain('Quand nous avons vérifié, le 9 décembre 2026, le dernier taux publié était de 7 %, du 1er janvier 2027 au 31 mars 2027.');
-    expect(all(b.quebec(en.x))).toContain('Revenu Québec’s deadline is also April 30, or June 15 if you or your spouse operated a business');
+    expect(all(b.quebec(en.x))).toContain('Filing the TP-1 Also April 30, or June 15 if you or your spouse operated a business');
     // The weekend paragraph: the two return dates stay, and the T4 slips' last day of February moves (tax review T1)
     expect(en.x.t4Moved).toBe(true);
     expect(all(b.weekend(en.x))).toContain('April 30, 2027 is a Friday and June 15, 2027 a Tuesday, so neither return date moves.');
-    expect(all(b.weekend(en.x))).toContain('February 28, 2027 is a Sunday, so for T4 and T4A slips the table gives the next business day.');
     expect(all(b.weekend(en.x))).not.toMatch(/None of the dates|already moved/);
     expect(sp(all(fr.t.body.weekend(fr.x)))).toContain('Le 30 avril 2027 est un vendredi et le 15 juin 2027, un mardi : aucune des deux dates de production n’est reportée.');
-    expect(sp(all(fr.t.body.weekend(fr.x)))).toContain('Le 28 février 2027 est un dimanche : pour les feuillets T4 et T4A, le tableau donne donc le jour ouvrable suivant.');
     expect(b.what(en.x).t4).toBe("T4 slips from employers, T4A slips from other payers (February 28, 2027 is a Sunday, so the next business day).");
     expect(sp(fr.t.body.what(fr.x).t4)).toBe('Feuillets T4 des employeurs et T4A des payeurs : le dernier jour de février, reporté au jour ouvrable suivant parce que le 28 février 2027 est un dimanche.');
     // Section 150(1)(d)'s test, in the statute's words, and the CRA's page in the past tense (tax review T2, code review F4)
-    expect(b.how(en.x).join(' ')).toBe('The rule is in section 150(1)(d) of the Income Tax Act: April 30 of the next year, or June 15 if you or your spouse or common-law partner carried on a business. When we checked on December 9, 2026, the CRA’s due-dates page for individuals still showed 2025 returns, but its page of 2027 deadlines for businesses and the self-employed already listed April 30, 2027 and June 15, 2027.');
+    expect(all(b.how(en.x))).toBe('The law Section 150(1)(d) of the Income Tax Act: April 30 of the next year, or June 15 if you or your spouse or common-law partner carried on a business. The CRA’s pages Checked December 9, 2026: the page for individuals still showed 2025 returns, but the page of 2027 deadlines for businesses and the self-employed already listed April 30, 2027 and June 15, 2027.');
     expect(sp(all(fr.t.body.how(fr.x)))).toContain('ou le 15 juin si vous ou votre époux ou conjoint de fait avez exploité une entreprise.');
     // The self-employed section: its heading names both dates, and a corporation's business doesn't count (code review F2)
     expect(b.businessH(en.x)).toBe('Self-employed: June 15 to file, April 30 to pay');
     expect(sp(fr.t.body.businessH(fr.x))).toBe('Travailleurs autonomes : le 15 juin pour produire, le 30 avril pour payer');
-    expect(all(b.business(en.x))).toContain('A corporation’s business doesn’t count, even if you own the corporation, so your own return stays due April 30, 2027 unless you or your spouse also carried on a business personally.');
+    expect(all(b.business(en.x))).toContain('A business you carried on yourself, alone or in a partnership. A corporation’s business doesn’t count, even if you own the corporation.');
     expect(sp(all(fr.t.body.business(fr.x)))).toContain('L’entreprise d’une société par actions ne compte pas');
-    expect(all(b.netfile(en.x))).toContain('the CRA had not announced when it opens for 2026 returns. For 2025 returns it opened on February 23, 2026.');
     expect(all(b.late(en.x))).toContain('so it comes to $0');
     // Links out to the calculators, in the page's language
-    for (const href of ['/tax-refund/', '/rrsp-calculator/', '/fhsa-calculator/', '/take-home-pay/']) expect(b.more(en.x) + b.businessTool(en.x)).toContain(`href="${href}"`);
-    for (const href of ['/fr/remboursement-impot/', '/fr/calculateur-reer/', '/fr/calculateur-celiapp/', '/fr/salaire-net/']) expect(fr.t.body.more(fr.x) + fr.t.body.businessTool(fr.x)).toContain(`href="${href}"`);
+    for (const href of ['/tax-refund/', '/rrsp-calculator/', '/fhsa-calculator/', '/take-home-pay/']) expect([...b.more(en.x).map((m) => m.href), b.businessTool(en.x)].join(' ')).toContain(href);
+    for (const href of ['/fr/remboursement-impot/', '/fr/calculateur-reer/', '/fr/calculateur-celiapp/', '/fr/salaire-net/']) expect([...fr.t.body.more(fr.x).map((m) => m.href), fr.t.body.businessTool(fr.x)].join(' ')).toContain(href);
   });
 
   it('title, description and FAQ', () => {
@@ -220,13 +229,13 @@ describe('the guide, in both languages', () => {
     }
     const faq = en.t.faq(en.x);
     expect(faq.map((f) => f.q)).toEqual(['When is the tax deadline in 2027?', 'Do the self-employed have until June 15 to pay?', 'What happens if I file my taxes late?', 'When can I file my 2026 taxes online?', 'Is the Quebec tax deadline different?', 'Who has to pay tax by instalments?', 'Is the RRSP deadline the same as the tax deadline?']);
-    expect(faq[0].a).toBe('<p>Friday, April 30, 2027, for your 2026 return and any balance owing. If you or your spouse ran a business in 2026, the return is due Tuesday, June 15, 2027, but a balance owing is still due April 30, 2027. Quebec’s TP-1 has the same dates.</p>');
-    expect(faq[2].a).toContain('$2,000 owing, filed 3 complete months late, costs a $160 penalty plus interest.');
-    expect(faq[5].a).toBe('<p>You do for 2027 if your net tax owing is more than $3,000 ($1,800 if you live in Quebec) for 2027, and was also more than that for 2026 or 2025. The 2027 due dates are March 15, June 15, September 15 and December 15.</p>');
+    expect(faq[0].a).toBe('<p>Friday, April 30, 2027, for your 2026 return and any balance owing. Quebec’s TP-1 has the same dates.</p><p>If you or your spouse ran a business in 2026, the return is due Tuesday, June 15, 2027, but a balance owing is still due April 30, 2027.</p>');
+    expect(faq[2].a).toContain('the CRA adds 5% of the balance owing plus 1% for each complete month late, up to 12 months, and interest.');
+    expect(faq[5].a).toBe('<p>You do for 2027 if your net tax owing is more than $3,000 ($1,800 if you live in Quebec) for 2027, and was also more than that for 2026 or 2025.</p><p>The 2027 due dates are March 15, June 15, September 15 and December 15.</p>');
     expect(fr.t.faq(fr.x)).toHaveLength(faq.length);
     const faqFr = fr.t.faq(fr.x);
     expect(sp(faqFr[0].q)).toBe('Quelle est la date limite pour faire ses impôts en 2027 ?');
-    expect(sp(faqFr[2].a)).toContain('Avec un solde de 2 000 $ et une déclaration produite avec 3 mois complets de retard, la pénalité est de 160 $, plus les intérêts.');
+    expect(sp(faqFr[2].a)).toContain('l’ARC ajoute 5 % du solde plus 1 % par mois complet de retard, jusqu’à 12 mois, et des intérêts.');
     expect(sp(faqFr[5].a)).toContain('Les dates limites de 2027 sont les 15 mars, 15 juin, 15 septembre et 15 décembre.');
   });
 });

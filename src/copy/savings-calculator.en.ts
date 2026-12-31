@@ -60,7 +60,7 @@ export const en = {
 
   // ── src/components/SavingsCalculator.astro ──
   form: 'Your situation',
-  lowerFold: 'An RRSP or FHSA can lower tax',
+  lowerFold: 'Add an RRSP or FHSA deposit',
   moreFold: 'More options',
   /** What the "More options" fold holds, by page: the FHSA calculator, a province page, the RRSP calculator. */
   moreHint: {
@@ -86,7 +86,10 @@ export const en = {
     rrsp: 'Saved by the RRSP',
     fed: 'Federal part of the saving',
     prov: ['', 'Provincial', ' part of the saving'] as [string, string, string],
-    taxAfter: 'Income tax after your contributions',
+        fedTax: 'Federal income tax',
+    provTax: ['', 'Provincial', ' income tax'] as [string, string, string],
+    /** With no deposit typed, and with one. */
+    taxAfter: ['Income tax for the year', 'Income tax after your deposits'] as [string, string],
     avgRate: 'Share of your income that goes to income tax',
     marginal: 'Tax on your next dollar (marginal rate)',
     /** Read by screen readers between the two rates, in place of the arrow. */
@@ -105,7 +108,7 @@ export const en = {
     /** Says what "the account" is without the jargon "registered account" (audit F05). */
     body: 'It counts only if the money is in the account itself (an FHSA or RRSP), not in a regular savings account.',
     button: 'Open a Wealthsimple account',
-    whoH: 'Only for first-time home buyers: who qualifies',
+    whoH: 'For first-time home buyers: who qualifies',
     /** Read by screen readers with the button (aria-describedby): the link opens in a new tab. */
     newTab: 'Opens in a new tab.',
   },
@@ -197,7 +200,7 @@ export const en = {
       fhsaFirst: { title: 'For a first home, the FHSA usually comes before the RRSP', body: 'Both are deductible, but a qualifying FHSA withdrawal is tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP are repaid over 15 years.' },
       firstHome: {
         title: 'Buying a first home? An FHSA (First Home Savings Account) gives the same deduction',
-        body: (annual: string, lifetime: string) => `A qualifying withdrawal for the home is tax-free. ${annual} a year, ${lifetime} in total, if you haven’t lived in a home that you or your current spouse or common-law partner owned this year or in the previous four calendar years.`,
+        body: (annual: string, lifetime: string) => `A qualifying withdrawal is tax-free. ${annual} a year, ${lifetime} in total. You can likely open one if you haven’t lived in a home you or your partner owned this year or the previous four.`,
         act: 'See what an FHSA would save you',
       },
       later: {
@@ -261,7 +264,7 @@ export const en = {
       },
       tfsa: {
         title: 'An RRSP may save you more in a higher-income year',
-        body: (pct: number) => `Your next dollar of income is taxed at less than ${pct}%. A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns is generally not taxed in Canada.`,
+        body: (pct: number) => `Your next dollar of income is taxed under ${pct}%. A TFSA (Tax-Free Savings Account) gives no deduction, but growth is generally not taxed in Canada.`,
         // The steps are named for what happens, not as orders (owner's brief, 2026-12-14): the account, the deposit, the return
         open: 'The account: a TFSA (often a few minutes online)',
         /** Before the new year's room arrives, after it, and once that is no longer news. */
@@ -310,10 +313,10 @@ export const en = {
       sample: {
         tryIt: 'Try your own amount',
         thisTitle: (amt: string, save: string) => `Example: ${amt} into an RRSP would take about ${save} off this tax`,
-                thisBody: (_x: X, amt: string) => `${needs(amt)} It’s tax saved, not a refund.`,
+        thisBody: (_x: X, amt: string) => `${needs(amt)} It’s tax saved, not a refund.`,
         put: (x: X) => `The deposit: by ${x.rrspDue}`,
         nextTitle: (x: X, amt: string, save: string) => `Example: ${amt} into an RRSP would save about ${save} in tax, at ${x.y} rates`,
-                nextBody: (x: X, amt: string) => `${needs(amt)} It counts for ${x.next} or later.`,
+        nextBody: (x: X, amt: string) => `${needs(amt)} It counts for ${x.next} or later.`,
         putLater: 'The deposit: at any time',
       },
     },

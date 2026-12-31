@@ -4,13 +4,14 @@ const lang = langOf(Astro.url.pathname);
 const t = chromeCopy(lang).wsQuestions;
 /** "Questions about Wealthsimple" beside a next-step button: the plan's answers (what it is, protection,
  *  no minimum, the bonus, other providers), so "is it safe?" is answered at the click and not only in the plan.
+ *  An answer of several lines is a set of short rows, "Label: text".
  *  No data-fold: several calculator scripts select every [data-fold] inside their block. */
 ---
 <details class="reveal ws-q">
   <summary>{t.summary}</summary>
   <dl>
     <div><dt>{t.which.q}</dt><dd>{t.which.a}</dd></div>
-    {wealthsimpleFaq(lang).map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
+    {wealthsimpleFaq(lang).map((f) => <div><dt>{f.q}</dt>{f.a.split('\n').map((l, _, all) => { const at = l.indexOf(':'); return <dd>{all.length > 1 ? <Fragment><strong>{l.slice(0, at + 1)}</strong>{l.slice(at + 1)}</Fragment> : l}</dd>; })}</div>)}
   </dl>
 </details>
 <style>

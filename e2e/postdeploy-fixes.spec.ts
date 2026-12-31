@@ -81,7 +81,9 @@ test.describe('on a phone @webkit', () => {
 
   test('a table wider than the screen says it scrolls, keeps its first column and fades its edge (F3)', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'phone widths');
-    for (const path of ['/', '/fr/', '/blog/tax-brackets-canada-2026/', '/fr/guides/paliers-imposition-canada-2026/']) {
+    // Since v16 most tables fit at 390px, and the home page has none: whichever still slides has to say so
+    let slides = 0;
+    for (const path of ['/', '/fr/', '/blog/tax-brackets-canada-2026/', '/fr/guides/paliers-imposition-canada-2026/', '/blog/rrsp-tax-refund/', '/fr/guides/remboursement-impot-reer/', '/ontario/', '/fr/quebec/']) {
       for (const w of [320, 390]) {
         await page.setViewportSize({ width: w, height: 844 });
         await page.goto(path);
@@ -89,16 +91,16 @@ test.describe('on a phone @webkit', () => {
         await openFolds(page);
         const wraps = page.locator('main .table-wrap');
         const n = await wraps.count();
-        let wide = 0;
         for (let i = 0; i < n; i++) {
           const wrap = wraps.nth(i);
           if (!(await wrap.isVisible())) continue;
           const over = await wrap.evaluate((e) => e.scrollWidth > e.clientWidth + 1);
           if (!over) continue;
-          wide++;
+          slides++;
           const at = `${path} at ${w}px, table ${i + 1}`;
           await expect(wrap, at).toHaveAttribute('tabindex', '0');
-          await expect(wrap, at).toHaveAttribute('aria-label', /\S/);
+          // Named by a label or by its caption
+          expect(await wrap.evaluate((el) => el.getAttribute('aria-label') || document.getElementById(el.getAttribute('aria-labelledby') ?? '')?.textContent || ''), at).toMatch(/\S/);
           await expect(wrap, at).toHaveAttribute('data-overflow', /right/);
           const hint = wrap.locator('xpath=preceding-sibling::*[1][contains(@class, "table-hint")]');
           await expect(hint, at).toBeVisible();
@@ -108,10 +110,10 @@ test.describe('on a phone @webkit', () => {
           await wrap.evaluate((e) => { e.scrollLeft = e.scrollWidth; });
           await expect(wrap, at).toHaveAttribute('data-overflow', 'left');
         }
-        expect(wide, `${path} at ${w}px: a wide table to check`).toBeGreaterThan(0);
         expect(await noSidewaysScroll(page), `${path} at ${w}px`).toBe(true);
       }
     }
+    expect(slides, 'a table that slides').toBeGreaterThan(0);
   });
 
   test('the RRSP or FHSA guide’s table fits a 390px screen in both languages, so it needs no hint (F4)', async ({ page, isMobile }) => {

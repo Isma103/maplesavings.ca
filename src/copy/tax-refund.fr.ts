@@ -22,12 +22,14 @@ export const fr: Copy = {
     province: 'Province ou territoire',
     year: 'Année d’imposition',
     employment: 'Ce que vous avez gagné à votre emploi',
+    // Au-dessus du premier champ d’argent : le feuillet qui porte le numéro de la case
+    t4: 'T4 : le feuillet d’impôt de votre employeur (au Québec, aussi le relevé 1).',
     employmentHint: 'avant impôt : case 14 du feuillet T4',
     employmentPh: (x: X) => `Par exemple ${x.examplePay}`,
     withheld: 'Impôt déjà retenu pendant l’année',
     withheldHint: 'case 22 du feuillet T4 et autres feuillets ; au Québec, ajoutez la case E du relevé 1',
     withheldPh: (x: X) => `Par exemple ${x.exampleWithheld}`,
-    noT4: 'Le T4 est le feuillet de votre employeur (au Québec, aussi le relevé 1), remis d’ici la fin de février. Pas encore reçu ? Utilisez votre dernier talon de paie.',
+    noT4: 'Les feuillets arrivent d’ici la fin de février. Pas encore reçus ? Utilisez votre dernier talon de paie.',
     groups: {
       income: { title: 'Autres revenus', hint: 'travail autonome, pension, prestations, placements' },
       deductions: { title: 'REER, CELIAPP et autres déductions', hint: 'cotisations à ces comptes, cotisations syndicales, frais de garde, déménagement' },
@@ -57,8 +59,6 @@ export const fr: Copy = {
     example: 'Exemple',
     yours: 'Vos chiffres',
     slipLabel: 'Remboursement estimé',
-    // L’impôt, plus le RPC ou le RRQ sur le revenu de travail autonome : « ce que vous devez », pas seulement « l’impôt ».
-    owed: 'Ce que vous devez pour l’année',
     withheld: 'Déjà retenu',
     result: 'Remboursement',
     how: 'Le détail du calcul',
@@ -88,7 +88,7 @@ export const fr: Copy = {
     { q: `Quand vais-je recevoir mon retour d’impôt du Québec ?`, a: `<ul><li><strong>Déclaration en ligne :</strong> Revenu Québec vise à payer dans les ${x.times.rqOnlineDays} jours.</li><li><strong>Par la poste :</strong> dans les ${x.times.rqMailDays} jours.</li><li><strong>Produite tôt :</strong> le traitement commence au début de mars. Revenu Québec vous demande d’attendre le début d’avril avant de communiquer avec lui.</li><li><strong>Produite après le 31 mars :</strong> il vous demande d’attendre ${x.times.rqLateWaitWeeks} semaines.</li></ul><p>Votre remboursement fédéral est versé séparément, par l’ARC.</p>` },
     { q: `Pourquoi mon remboursement d’impôt prend-il plus de temps ?`, a: '<p>Selon l’ARC, c’est plus long si :</p><ul><li>votre déclaration est sélectionnée pour un examen plus détaillé ;</li><li>vous produisez plusieurs déclarations, une déclaration de faillite ou celle d’une personne décédée ;</li><li>l’ARC a demandé plus de renseignements ou de documents.</li></ul><p>Passé le délai de traitement, vérifiez l’état dans Mon dossier, le service en ligne de l’ARC.</p>' },
     { q: 'Pourquoi mon remboursement est-il plus petit que l’économie d’impôt de mon REER ?', a: `<p>Le REER réduit l’impôt que vous devez. Si on a retenu trop peu d’impôt sur votre paie pendant l’année, une partie de l’économie sert d’abord à combler ce manque. <a href="${x.L('/blog/rrsp-tax-refund/')}">Ce qu’une cotisation REER fait économiser, selon le revenu</a>.</p>` },
-    { q: 'Qu’est-ce que cet estimateur ne prend pas en compte ?', a: '<ul><li>Les crédits pour conjoint et pour personnes à charge.</li><li>Le crédit pour la TPS/TVH, l’Allocation canadienne pour les travailleurs et d’autres prestations.</li><li>Le remboursement de la Sécurité de la vieillesse ou de l’assurance-emploi exigé aux revenus plus élevés.</li><li>La plupart des crédits propres à une province et les crédits pour impôt étranger.</li><li>Les dividendes non déterminés et l’impôt minimum de remplacement.</li><li>Au Québec, les cotisations au RQAP sur le revenu de travail autonome et la cotisation au Fonds des services de santé (jusqu’à ' + x.healthFundMax + ') sur les revenus autres que d’emploi.</li><li>Les réductions d’impôt pour les personnes à faible revenu de Terre-Neuve-et-Labrador, de la Nouvelle-Écosse et du Nouveau-Brunswick.</li></ul><p>Les crédits provinciaux pour âge, pension, handicap et frais médicaux utilisent les montants fédéraux : ils sont approximatifs.</p>' },
+    { q: 'Qu’est-ce que cet estimateur ne prend pas en compte ?', a: '<ul><li>Les crédits pour conjoint et pour personnes à charge.</li><li>L’Allocation canadienne pour l’épicerie et les besoins essentiels (l’ancien crédit pour la TPS/TVH), l’Allocation canadienne pour les travailleurs et d’autres prestations.</li><li>Le remboursement de la Sécurité de la vieillesse ou de l’assurance-emploi exigé aux revenus plus élevés.</li><li>La plupart des crédits propres à une province et les crédits pour impôt étranger.</li><li>Les dividendes non déterminés et l’impôt minimum de remplacement.</li><li>Au Québec, les cotisations au RQAP sur le revenu de travail autonome et la cotisation au Fonds des services de santé (jusqu’à ' + x.healthFundMax + ') sur les revenus autres que d’emploi.</li><li>Les réductions d’impôt pour les personnes à faible revenu de Terre-Neuve-et-Labrador, de la Nouvelle-Écosse et du Nouveau-Brunswick.</li></ul><p>Les crédits provinciaux pour âge, pension, handicap et frais médicaux utilisent les montants fédéraux : ils sont approximatifs.</p>' },
   ],
   more: [
     { href: '/rrsp-calculator/', label: 'Calculateur de REER' },
@@ -114,6 +114,8 @@ export const frScript: ScriptCopy = {
     refund: 'On a retenu plus d’impôt pendant l’année que ce que vous devez. Voici la différence, qui vous est remboursée.',
   },
   result: { owing: 'Solde à payer', refund: 'Remboursement' },
+  // L’impôt de l’année, et les cotisations dues avec lui sur un revenu de travail autonome, nommées quand il y en a
+  owed: (contributions, quebec) => (contributions ? `Votre impôt et vos cotisations au ${quebec ? 'RRQ' : 'RPC'} pour l’année` : 'Votre impôt pour l’année'),
   provName: (code) => PROVINCE_OF[code],
   announce: (label, amount) => `${label} : ${amount}.`,
   lowIncome: (code) => `Non comptée : la réduction d’impôt ${PROVINCE_OF[code]} pour les personnes à faible revenu. Si votre revenu est faible, votre impôt provincial peut être plus bas, parfois nul.`,
