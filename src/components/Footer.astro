@@ -18,20 +18,20 @@ const L = (to: string) => link(lang, to);
         <p>{t.about(CURRENT_YEAR)}</p>
         <p class="xsmall">{t.contact} <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
       </div>
-      <nav aria-label={t.calculators}>
-        <p class="col-title">{t.calculators}</p>
+      <nav aria-label={t.calculators}><details data-foot>
+        <summary class="col-title">{t.calculators}</summary>
         <ul>{calculators(lang).map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul>
-      </nav>
-      <nav aria-label={t.guidesTitle}>
-        <p class="col-title">{t.guidesTitle}</p>
+      </details></nav>
+      <nav aria-label={t.guidesTitle}><details data-foot>
+        <summary class="col-title">{t.guidesTitle}</summary>
         <ul>{t.guides(CURRENT_YEAR).map((g) => <li><a href={L(g.to)}>{g.label}</a></li>)}</ul>
-      </nav>
-      <nav aria-label={t.provinces}>
-        <p class="col-title">{t.provincesTitle}</p>
+      </details></nav>
+      <nav aria-label={t.provinces}><details data-foot>
+        <summary class="col-title">{t.provincesTitle}</summary>
         <ul class="two">{provinceLinks(lang).map((p) => <li><a href={p.href}><NoBreak text={p.name} /></a></li>)}</ul>
-      </nav>
-      <nav aria-label={t.company}>
-        <p class="col-title">MapleSavings</p>
+      </details></nav>
+      <nav aria-label={t.company}><details data-foot>
+        <summary class="col-title">MapleSavings</summary>
         <ul>
           <li><a href={L('/blog/')}>{t.links.guides}</a></li>
           <li><a href={L('/methodology/')}>{t.links.method}</a></li>
@@ -40,7 +40,7 @@ const L = (to: string) => link(lang, to);
           <li><a href={L('/privacy/')}>{t.links.privacy}</a></li>
           <li><a href={L('/terms/')}>{t.links.terms}</a></li>
         </ul>
-      </nav>
+      </details></nav>
     </div>
     <div class="legal">
       <p>{referralCopy(lang).disclosureShort} <a href={L('/disclosure/')}>{t.howReferral}</a>.</p>
@@ -49,12 +49,23 @@ const L = (to: string) => link(lang, to);
   </div>
 </footer>
 
+<script>
+  // The link lists are folded on a phone, where they ran for two screens, and always open in columns
+  // on a wider screen (there the heading is only a heading).
+  const wide = matchMedia('(min-width: 521px)');
+  const lists = document.querySelectorAll<HTMLDetailsElement>('[data-foot]');
+  const fit = () => lists.forEach((d) => { d.open = wide.matches; d.querySelector('summary')!.tabIndex = wide.matches ? -1 : 0; });
+  lists.forEach((d) => d.querySelector('summary')!.addEventListener('click', (e) => { if (wide.matches) e.preventDefault(); }));
+  wide.addEventListener('change', fit);
+  fit();
+</script>
 <style>
   .site-footer { background: var(--night); color: var(--night-ink-2); padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem) var(--s6); font-size: var(--fs-sm); border-radius: var(--r-xl) var(--r-xl) 0 0; }
   /* Five columns on a wide screen: the site, calculators, guides, provinces (two narrow columns of their own), the company */
   .top { display: grid; grid-template-columns: 1fr 0.9fr 1fr 1.7fr 0.85fr; gap: var(--s5); }
   .about { display: grid; gap: var(--s4); align-content: start; max-width: 34ch; }
-  .col-title { color: var(--night-ink); font-weight: 650; margin-bottom: var(--s3); }
+  .col-title { color: var(--night-ink); font-weight: 650; margin-bottom: var(--s3); list-style: none; }
+  .col-title::-webkit-details-marker { display: none; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
   ul.two { grid-template-columns: 1fr 1fr; column-gap: var(--s4); }
   /* French province names are kept whole (NoBreak, QA-W2-04): under 390px two columns can't hold
@@ -66,5 +77,14 @@ const L = (to: string) => link(lang, to);
   .legal a { display: inline; min-height: 0; text-decoration: underline; }
   @media (max-width: 1100px) { .top { grid-template-columns: 1fr 1fr 1fr; } .about { grid-column: 1 / -1; max-width: none; } }
   @media (max-width: 900px) { .top { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 520px) { .top { grid-template-columns: 1fr; } a { min-height: 44px; } }
+  @media (max-width: 520px) {
+    .top { grid-template-columns: 1fr; gap: 0; }
+    .about { margin-bottom: var(--s5); }
+    a { min-height: 44px; }
+    nav { border-top: 1px solid var(--night-line); }
+    .col-title { display: flex; justify-content: space-between; align-items: center; min-height: 52px; margin: 0; cursor: pointer; }
+    .col-title::after { content: ''; width: 0.55rem; height: 0.55rem; margin-right: 0.3rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform 200ms var(--ease-out); }
+    details[open] > .col-title::after { transform: rotate(-135deg) translate(-2px, -2px); }
+    ul { padding-bottom: var(--s3); }
+  }
 </style>

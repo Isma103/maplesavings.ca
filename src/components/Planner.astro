@@ -95,6 +95,7 @@ const W = t.card.widths;
       <div class="sec-head">
         <h2 id="plan-h" data-s="planTitle" tabindex="-1">{v.planTitle}</h2>
         <p class="lede" data-s="why">{v.why}</p>
+        <p class="plan-why" data-s="whyMore" hidden={!v.whyMore}>{v.whyMore}</p>
       </div>
 
       <div class="plan-grid">
@@ -327,6 +328,9 @@ const W = t.card.widths;
   .stop-more summary::-webkit-details-marker { display: none; }
   .stop-more summary::after { content: ''; flex: none; width: 0.5em; height: 0.5em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform 200ms var(--ease-out); }
   .stop-more[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+  .plan-why { margin-top: var(--s2); color: var(--ink-2); max-width: 62ch; }
+  .stop-more ul { margin: 0; padding-left: 1.1em; display: grid; gap: 0.35rem; }
+  .stop-more > div { color: var(--ink-2); font-size: var(--fs-sm); padding-bottom: var(--s2); }
   .stop-more p { padding-bottom: var(--s2); }
 
   /* Growth picture */

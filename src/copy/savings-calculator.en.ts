@@ -97,16 +97,15 @@ export const en = {
   share: 'Copy a link to this scenario',
   /** The line under the answer: "An estimate from CRA and Revenu Québec <year> rates, checked <date>. ..." */
   fine: {
-    before: 'An estimate from CRA and Revenu Québec ',
-    after: (checked: string) => ` rates, checked ${checked}. Your numbers stay on this device. `,
+    before: 'Estimates only; your CRA assessment may differ. ',
+    after: (checked: string) => ` rates, checked ${checked}. `,
     link: 'How we calculate',
   },
   cta: {
     title: 'What makes the deduction count',
     /** Says what "the account" is without the jargon "registered account" (audit F05). */
-    body: 'The deduction is the amount subtracted from your income before tax is worked out. It counts only if the money is in the account itself (an FHSA or RRSP), not in a regular savings account.',
+    body: 'It counts only if the money is in the account itself (an FHSA or RRSP), not in a regular savings account.',
     button: 'Open a Wealthsimple account',
-    sameSaving: 'Any bank or investing app that offers these accounts follows the same tax rules.',
     whoH: 'Only for first-time home buyers: who qualifies',
     /** Read by screen readers with the button (aria-describedby): the link opens in a new tab. */
     newTab: 'Opens in a new tab.',
@@ -114,7 +113,7 @@ export const en = {
   insightsH: 'More about your numbers',
   ladder: {
     question: 'Why each dollar saves what it does',
-    lede: 'Each bar is a tax bracket: a slice of income taxed at one rate. Your income fills them from the left, and a contribution removes dollars from the right, where they’re taxed the most.',
+    lede: 'Each bar is a slice of income taxed at one rate. A deposit takes dollars off the right, where they’re taxed the most.',
     label: 'Bracket chart',
     fed: 'Federal rate',
     prov: ['', 'Provincial', ' rate'] as [string, string, string],
@@ -136,8 +135,8 @@ export const en = {
     provOf: (_code: Province, name: string) => name,
     rrspNote: {
       /** More than one year of room: it needs room left from earlier years. */
-      over: (amt: string, limit: string) => `This assumes you have ${amt} of RRSP room. One year adds ${limit} at most, so that much only fits with room you haven’t used from earlier years. Your limit is on your latest Notice of Assessment, which the CRA sends after you file.`,
-      within: (amt: string) => `Assumes ${amt} of RRSP room (the amount you’re allowed to put in and deduct). Your limit is on your latest Notice of Assessment, which the CRA sends after you file. No earnings last year means no new room.`,
+      over: (amt: string, limit: string) => `Assumes ${amt} of RRSP room. One year adds ${limit} at most, so that takes unused room from earlier years. Your limit is on your latest Notice of Assessment from the CRA.`,
+      within: (amt: string) => `Assumes ${amt} of RRSP room (what you’re allowed to put in and deduct). Your limit is on your latest Notice of Assessment from the CRA.`,
     },
     /** Over the limit the visitor gave: `deductible` is null when none of it can be deducted this year. */
     rrspWarn: (w: { deductible: string | null; later: string; year: number; buffer: string; penalty: string }) =>
@@ -146,15 +145,15 @@ export const en = {
     savingsLine: {
       empty: 'Enter your income to see your savings.',
       /** An income of 0 typed in. `zero`: "$0". */
-      zero: (zero: string, year: number) => `At ${zero} of income you’d pay no income tax for ${year}, so a deposit has nothing to lower yet. An FHSA or RRSP deduction you don’t claim now can be claimed in a later year.`,
+      zero: (zero: string, year: number) => `At ${zero} of income there’s no ${year} income tax to lower. A deduction you don’t claim now can be claimed in a later year.`,
       none: (fhsaOn: boolean) => `Add an amount for your ${fhsaOn ? 'FHSA or RRSP' : 'RRSP'} to see what it takes off your tax.`,
       /** Some income, but no income tax to lower. */
-      noTax: (year: number) => `At this income you’d pay no income tax for ${year}, so this deposit has nothing to lower this year. A deduction you don’t claim now can be claimed in a later year, when it saves more.`,
+      noTax: (year: number) => `At this income there’s no ${year} income tax to lower. A deduction you don’t claim now can be claimed in a later year, when it saves more.`,
       /** An RRSP deposit with an RRSP limit of 0 given. */
       noRoom: (w: { amt: string; year: number; buffer: string; penalty: string }) => `With no RRSP room left, none of this ${w.amt} can be deducted for ${w.year}, and more than ${w.buffer} over your limit is taxed at ${w.penalty} a month.`,
-      over: 'You’re putting in more than you earn, so part of the deduction has nothing to reduce. You can claim the unused part in a later year.',
+      over: 'You’re putting in more than you earn. The part of the deduction you can’t use can be claimed in a later year.',
       /** HTML. */
-      back: (cents: number, ifRoom: boolean) => `About <b>${cents}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room' : ''}. When you file, that usually means a bigger refund or a smaller bill. It is an estimated tax saving, not a refund amount.`,
+      back: (cents: number, ifRoom: boolean) => `About <b>${cents}¢</b> back for each dollar${ifRoom ? ', if you have that much RRSP room' : ''}. An estimated tax saving, not a refund amount.`,
     },
     ladderQuestion: {
       nothing: 'Why a deduction saves nothing at this income',
@@ -196,23 +195,23 @@ export const en = {
         title: (room: string, cents: number) => `Your next ${room} of deductions saves about ${cents}¢ per dollar`,
         body: (cents: number) => `After that you drop into a lower bracket and each extra dollar saves about ${cents}¢. An RRSP or FHSA contribution you don’t deduct this year can be deducted in a later year.`,
       },
-      fhsaFirst: { title: 'For a first home, the FHSA usually comes before the RRSP', body: 'Both are deductible, but a qualifying FHSA withdrawal for a first home is tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP must be paid back over 15 years.' },
+      fhsaFirst: { title: 'For a first home, the FHSA usually comes before the RRSP', body: 'Both are deductible, but a qualifying FHSA withdrawal is tax-free and never repaid. Home Buyers’ Plan withdrawals from an RRSP are repaid over 15 years.' },
       firstHome: {
-        title: 'Buying a first home? An FHSA (First Home Savings Account) gives the same deduction, and a qualifying withdrawal for the home is tax-free',
-        body: (annual: string, lifetime: string) => `If, this year and in the previous four calendar years, you haven’t lived in a home owned by you or your current spouse or common-law partner, you can likely open an FHSA: ${annual} a year, ${lifetime} in total.`,
+        title: 'Buying a first home? An FHSA (First Home Savings Account) gives the same deduction',
+        body: (annual: string, lifetime: string) => `A qualifying withdrawal for the home is tax-free. ${annual} a year, ${lifetime} in total, if you haven’t lived in a home that you or your current spouse or common-law partner owned this year or in the previous four calendar years.`,
         act: 'See what an FHSA would save you',
       },
       later: {
         title: 'The deduction can be claimed in a later year',
-        fhsa: (pct: number) => `With these figures, your next dollar of income would be taxed at less than ${pct}%. A deduction saves more when that rate is higher. An FHSA lets you put the money in now and claim the deduction in a later year, when your income is higher.`,
-        rrsp: (pct: number) => `With these figures, your next dollar of income would be taxed at less than ${pct}%. A deduction saves more when that rate is higher. A contribution made now can be claimed in a year your income is higher. A TFSA is another option this year.`,
+        fhsa: (pct: number) => `Your next dollar would be taxed at less than ${pct}%. With an FHSA you can put the money in now and claim the deduction in a year your income is higher, when it saves more.`,
+        rrsp: (pct: number) => `Your next dollar would be taxed at less than ${pct}%. A deposit made now can be claimed in a year your income is higher, when it saves more. A TFSA is another option this year.`,
       },
       limit: {
         title: 'The RRSP saving depends on your deduction limit',
         /** HTML. */
-        body: (share: string, limit: string, year: number) => `New room is ${share} of last year’s earned income (mostly pay from work), up to ${limit} for ${year}, plus unused room. Your exact limit is on your Notice of Assessment (the summary the CRA sends after you file) or in <a href="${CRA_LINKS.en.login}">CRA My Account</a>. Add it to the calculator to see what you can deduct this year.`,
+        body: (share: string, limit: string, year: number) => `New room is ${share} of last year’s earned income (mostly pay from work), up to ${limit} for ${year}, plus unused room. Your exact limit is on your Notice of Assessment or in <a href="${CRA_LINKS.en.login}">CRA My Account</a>.`,
       },
-      stillRates: (x: X) => `The figures here are still ${x.y} rates: they show what a ${x.y} deposit saved, and roughly what the same deposit would save for ${x.next}.`,
+      stillRates: (x: X) => `The figures here still use ${x.y} rates; the saving for ${x.next} should be close.`,
       /** `left`: countdown() in the page's language ("29 days left"). */
       fhsaThis: {
         title: (x: X, left: string) => `FHSA: ${left} to count for ${x.y}`,
@@ -251,7 +250,7 @@ export const en = {
       /** An RRSP deposit with no RRSP room: the TFSA has its own (audit CRO-02). `limit`: the limit given, written out. */
       noRoom: {
         title: 'No RRSP room left? A TFSA has its own',
-        body: (x: X, limit: string) => `Your RRSP deduction limit is ${limit}, so an RRSP deposit wouldn’t lower your ${x.y} tax. A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns generally isn’t taxed in Canada, and its room is separate from your RRSP’s.`,
+        body: (x: X, limit: string) => `Your RRSP limit is ${limit}, so a deposit wouldn’t lower your ${x.y} tax. A TFSA (Tax-Free Savings Account) has separate room: no deduction, but what it earns is generally not taxed in Canada.`,
         wait: 'New RRSP room: your next Notice of Assessment shows it',
       },
       /** A past tax year is selected. `ahead`: which of this year's deadlines are still to come. */
@@ -263,7 +262,7 @@ export const en = {
       },
       tfsa: {
         title: 'A TFSA keeps your RRSP room for a higher-income year',
-        body: (pct: number) => `With these figures, your next dollar of income would be taxed at less than ${pct}%. A deduction saves more when that rate is higher. A TFSA (Tax-Free Savings Account) gives no deduction, so a deposit takes nothing off this year’s tax. What it earns generally isn’t taxed in Canada, and using one keeps your RRSP room for a higher-income year, when the deduction is worth more.`,
+        body: (pct: number) => `Your next dollar would be taxed at less than ${pct}%: a deduction saves more in a higher-income year. A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns is generally not taxed in Canada.`,
         // The steps are named for what happens, not as orders (owner's brief, 2026-12-14): the account, the deposit, the return
         open: 'The account: a TFSA (often a few minutes online)',
         /** Before the new year's room arrives, after it, and once that is no longer news. */
@@ -281,9 +280,9 @@ export const en = {
       fhsaPutSome: (by: string) => `The deposit: any amount by ${by}, or nothing yet`,
       fhsaNext: {
         title: (x: X) => `An FHSA deposit made now counts for ${x.next}`,
-        body: (x: X, amt: string, save: string) => `The ${x.y} deadline was ${x.fhsaDue}. Opening the account still starts your room, and what you put in during ${x.next} comes off your ${x.next} income. At ${x.y} rates, ${amt} would save about ${save}.`,
+        body: (x: X, amt: string, save: string) => `The ${x.y} deadline was ${x.fhsaDue}. A deposit made in ${x.next} comes off your ${x.next} income. At ${x.y} rates, ${amt} would save about ${save}.`,
         /** The same, at an income with no tax to lower. */
-        bodyNoTax: (x: X) => `The ${x.y} deadline was ${x.fhsaDue}. Opening the account still starts your room for ${x.next}. At this income a deposit saves no tax at ${x.y} rates, and a deduction you don’t claim now can be claimed in a later year, when it saves more.`,
+        bodyNoTax: (x: X) => `The ${x.y} deadline was ${x.fhsaDue}. Opening the account starts your room for ${x.next}. At this income a deposit saves no tax yet; the deduction can be claimed in a later year.`,
       },
       fhsaThis: {
         example: (x: X, amt: string, save: string) => `Example: ${amt} in an FHSA by ${x.fhsaDue} cuts ${x.y} tax by about ${save}`,
@@ -291,31 +290,31 @@ export const en = {
         open: (x: X, save: string) => `In an FHSA by ${x.fhsaDay}, this deposit would save about ${save} in tax`,
         /** At an income with no income tax: never "save about $0" (audit CRO-01). `annual`: a new FHSA's room. */
         noTax: (x: X) => `An FHSA opened by ${x.fhsaDay} starts your room`,
-        noTaxBody: (x: X, annual: string) => `At this income a deposit saves no tax for ${x.y}. Opening your first FHSA by ${x.fhsaDue} still gives you ${annual} of room for ${x.y}, and a deduction you don’t claim now can be claimed in a later year, when it saves more.`,
+        noTaxBody: (x: X, annual: string) => `At this income a deposit saves no tax for ${x.y}. Opening your first FHSA by ${x.fhsaDue} still gives you ${annual} of room, and the deduction can be claimed in a later year.`,
         /** `left`: countdown() with a capital ("29 days left"). */
-        withRrsp: (x: X, left: string, rrspSave: string) => `${left} to count for ${x.y}, with no 60-day grace period. That’s the FHSA part of your saving; the other ${rrspSave} comes from your RRSP, which you can fund until ${x.rrspDue}.`,
-        alone: (x: X, left: string, example: boolean, amt: string) => `${left} to count for ${x.y}. ${example ? 'This' : 'Your'} ${amt} only reduces ${example ? '' : 'your '}${x.y} tax if it’s in the FHSA by ${x.fhsaDue}: there’s no 60-day grace period.`,
+        withRrsp: (x: X, left: string, rrspSave: string) => `${left} to count for ${x.y}. That’s the FHSA part of your saving; the other ${rrspSave} comes from your RRSP, which counts until ${x.rrspDue}.`,
+        alone: (x: X, left: string, example: boolean, amt: string) => `${left} to count for ${x.y}. ${example ? 'This' : 'Your'} ${amt} counts only if it’s in the FHSA by ${x.fhsaDue}: there’s no grace period.`,
       },
       rrspOpen: 'The account: an RRSP (often a few minutes online)',
       rrspNext: {
         title: (x: X) => `An RRSP deposit made now counts for ${x.next}`,
-        body: (x: X, amt: string, save: string) => `The ${x.y} deadline was ${x.rrspDue}. What you put in now is deducted on your ${x.next} return, or a later one if you choose. At ${x.y} rates, ${amt} would save about ${save}.`,
+        body: (x: X, amt: string, save: string) => `The ${x.y} deadline was ${x.rrspDue}. A deposit made now goes on your ${x.next} return, or a later one. At ${x.y} rates, ${amt} would save about ${save}.`,
         put: (amt: string) => `The deposit: ${amt}, at any time`,
       },
       rrspThis: {
         example: (x: X, amt: string, save: string) => `Example: ${amt} in an RRSP by ${x.rrspDue} cuts ${x.y} tax by about ${save}`,
         title: (x: X, save: string) => `By ${x.rrspDue}, this deposit would save about ${save} in tax`,
-        body: (x: X, left: string) => `${left} to count for ${x.y}. A contribution made in the first 60 days of ${x.next} still lowers your ${x.y} tax, and a transfer needs time to arrive.`,
+        body: (x: X, left: string) => `${left} to count for ${x.y}. Allow time for the transfer to arrive.`,
         put: (x: X, amt: string) => `The deposit: ${amt} by ${x.rrspDue}`,
       },
       /** A province page before any contribution is typed: an example deposit at the visitor's income. */
       sample: {
         tryIt: 'Try your own amount',
         thisTitle: (amt: string, save: string) => `Example: ${amt} into an RRSP would take about ${save} off this tax`,
-        thisBody: (x: X, amt: string) => `${needs(amt)} It’s tax you’d no longer owe for ${x.y}, not a refund amount.`,
+        thisBody: (x: X, amt: string) => `${needs(amt)} Tax you’d no longer owe for ${x.y}, not a refund amount.`,
         put: (x: X) => `The deposit: by ${x.rrspDue}`,
         nextTitle: (x: X, amt: string, save: string) => `Example: ${amt} into an RRSP would save about ${save} in tax, at ${x.y} rates`,
-        nextBody: (x: X, amt: string) => `${needs(amt)} The ${x.y} deadline was ${x.rrspDue}: a deposit made now is deducted on your ${x.next} return or a later one.`,
+        nextBody: (x: X, amt: string) => `${needs(amt)} The ${x.y} deadline was ${x.rrspDue}: a deposit made now goes on your ${x.next} return or a later one.`,
         putLater: 'The deposit: at any time',
       },
     },

@@ -516,6 +516,16 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .slip-light a { color: var(--ink); }
 
 /* A worked sum: label, dotted leader, figure; a ruled total */
+/* An account in three rows: money in, money out, limit (factsHtml in src/lib/plan-view.ts) */
+.facts { margin: 0; display: grid; font-size: var(--fs-sm); }
+.facts > div { display: grid; grid-template-columns: 1.25rem 5.25rem minmax(0, 1fr); gap: 0 var(--s2); align-items: start; padding: 0.55rem 0; border-top: 1px solid var(--line-soft); }
+.facts > div:first-child { border-top: 0; }
+.facts dt { display: contents; color: var(--ink-2); }
+.facts dt::before { content: ''; width: 1.1rem; height: 1.1rem; margin-top: 0.15em; background: var(--ink-2); mask: var(--fact) center / contain no-repeat; -webkit-mask: var(--fact) center / contain no-repeat; }
+.facts dd { margin: 0; font-weight: 650; color: var(--ink); }
+.fact-in { --fact: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2.5v9M6 8l4 4 4-4M3 13v4h14v-4'/%3E%3C/svg%3E"); }
+.fact-out { --fact: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 12V3M6 6.5l4-4 4 4M3 13v4h14v-4'/%3E%3C/svg%3E"); }
+.fact-room { --fact: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 4h14M10 17V8M6.5 11L10 7.5l3.5 3.5'/%3E%3C/svg%3E"); }
 .sum { margin: 0; padding: 0; list-style: none; display: grid; }
 .sum-row { display: grid; grid-template-columns: minmax(0, max-content) minmax(1.25rem, 1fr) auto; align-items: baseline; padding: 0.42rem 0; }
 .sum-row::after { content: ''; grid-column: 2; grid-row: 1; align-self: end; margin: 0 0.55rem 0.36em; border-bottom: 2px dotted var(--line); }

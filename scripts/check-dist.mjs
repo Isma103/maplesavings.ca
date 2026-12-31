@@ -47,8 +47,8 @@ const ENGLISH_TELLTALES = ['Skip to content', 'Calculators', 'Keep going', 'Ques
 // word: tests/referral-terms.test.ts fails when the copy and this list differ. Each referral button must have it
 // before it, inside the element that holds the button (Ad Standards: the disclosure comes before the link).
 const DISCLOSURE_BEFORE = {
-  'en-CA': 'This is our referral link: MapleSavings earns a bonus if you open and fund an account through it.',
-  'fr-CA': 'Ceci est notre lien de parrainage\u00a0: MapleSavings reçoit une prime si vous ouvrez et approvisionnez un compte par ce lien.',
+  'en-CA': 'Referral link: MapleSavings earns a bonus if you open and fund an account.',
+  'fr-CA': 'Lien de parrainage\u00a0: MapleSavings reçoit une prime si vous ouvrez et approvisionnez un compte.',
 };
 // English on a French page: these words are never French, so more than one of them in a French page's visible text
 // is English left behind (a string not translated, or hard-coded in a component).

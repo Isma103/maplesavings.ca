@@ -1,5 +1,5 @@
 // Version française de ./site.en.ts (voir docs/FRENCH.md). Les montants, les délais et le code viennent
-// de REFERRAL (src/lib/site.ts) et sont écrits par `F` (formatter('fr')) : « 10 $ », « 100 $ ».
+// de REFERRAL (src/lib/site.ts) et sont écrits par `F` (formatter('fr')) : « 10 $ », « 100 $ ».
 // Le vocabulaire de la prime suit les pages françaises de Wealthsimple (wealthsimple.com/fr-ca/referrals :
 // « approvisionner son compte », « compte chèques Wealthsimple », « code d’invitation », « conditions »).
 //   : espace insécable avant « : ; ? ! % $ » (docs/FRENCH.md).
@@ -21,8 +21,8 @@ export const fr: Copy = {
   },
   nav: { accounts: 'Les trois comptes', guides: 'Guides', method: 'Notre méthode' },
   referral: {
-    before: 'Ceci est notre lien de parrainage : MapleSavings reçoit une prime si vous ouvrez et approvisionnez un compte par ce lien.',
-    lead: (r: R, F: Formatter) => `Nouveau client de Wealthsimple ? Si, dans les ${r.fundingDays} jours, vous déposez ${F.money(r.minDeposit)} ou plus provenant de l’extérieur de Wealthsimple dans un compte admissible, vous et MapleSavings pouvez chacun recevoir une prime en argent, le plus souvent de ${F.money(r.bonusUsual[0])} ou de ${F.money(r.bonusUsual[1])}. N’y comptez pas : Wealthsimple peut refuser ou reprendre une prime.`,
+    before: 'Lien de parrainage : MapleSavings reçoit une prime si vous ouvrez et approvisionnez un compte.',
+    lead: (r: R, F: Formatter) => `Nouveaux clients : déposez ${F.money(r.minDeposit)} ou plus dans les ${r.fundingDays} jours, et nous pouvons chacun recevoir une prime, souvent de ${F.money(r.bonusUsual[0])} ou ${F.money(r.bonusUsual[1])}. Non garantie.`,
     conditions: (r: R, F: Formatter) => [
       'Vous devez être nouveau client de Wealthsimple, résider au Canada et avoir atteint l’âge de la majorité dans votre province.',
       `Les ${r.fundingDays} jours commencent quand vous vous inscrivez par le lien, ou quand vous entrez le code dans l’application (les dépôts faits dans les ${r.codeDays} jours avant que vous l’entriez comptent aussi). L’argent que vous retirez pendant cette période est soustrait des ${F.money(r.minDeposit)}.`,
@@ -37,7 +37,7 @@ export const fr: Copy = {
       'La prime ne change pas votre économie d’impôt, qui est la même dans n’importe quelle banque ou application de placement.',
       'Selon les conditions de Wealthsimple, une prime comme celle-ci a des incidences fiscales dans la plupart des cas, et Wealthsimple n’émet aucun feuillet fiscal pour une prime versée dans un compte non enregistré : il vous revient donc de la déclarer, s’il y a lieu.',
     ],
-    disclosureShort: 'MapleSavings reçoit une prime de parrainage si vous ouvrez et approvisionnez un compte Wealthsimple par notre lien. Cela ne vous coûte rien et ne change jamais un calcul.',
+    disclosureShort: 'Nous recevons une prime si vous ouvrez et approvisionnez un compte Wealthsimple par notre lien. Cela ne change jamais un calcul.',
     faq: (r: R, F: Formatter) => [
       { q: 'Qu’est-ce que Wealthsimple ?', a: 'Une entreprise canadienne de placement en ligne, avec une application et un site Web. Vous pouvez y ouvrir un REER (régime enregistré d’épargne-retraite), un CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) ou un CELI (compte d’épargne libre d’impôt) sans vous rendre en succursale.' },
       { q: 'Mon argent est-il protégé ?', a: `Les comptes de placement sont détenus par Wealthsimple Investments Inc., membre de l’Organisme canadien de réglementation des investissements (OCRI), et sont protégés par le Fonds canadien de protection des investisseurs (FCPI), dans certaines limites, si la société fait faillite. L’argent d’un compte d’épargne enregistré de Wealthsimple est plutôt couvert par la SADC : jusqu’à ${F.money(r.cdicLimit)} au total pour l’ensemble de vos comptes d’épargne enregistrés, dont l’argent est détenu en fiducie auprès d’institutions membres de la SADC (Wealthsimple n’est ni une banque ni membre de la SADC). Ni l’un ni l’autre ne couvre les pertes de placement, et la cryptomonnaie n’est pas couverte.` },

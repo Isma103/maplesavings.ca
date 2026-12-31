@@ -29,8 +29,8 @@ export const en = {
     switchTo: { code: 'FR', name: 'Français' },
   },
   footer: {
-    about: (year: number) => `Independent tax calculators for Canadians. Built on official federal, Quebec and provincial tax data for the ${year} tax year, run entirely in your browser.`,
-    contact: 'Questions or a number that looks off?',
+    about: (year: number) => `Free, independent tax calculators for Canadians. ${year} official tax data. Nothing you type leaves your device.`,
+    contact: 'Questions?',
     calculators: 'Calculators',
     /** The provinces column: its name for screen readers, and its title. */
     provinces: 'Provinces and territories',
@@ -52,7 +52,7 @@ export const en = {
     ],
     links: { guides: 'All guides', method: 'How we calculate', about: 'About', disclosure: 'Referral disclosure', privacy: 'Privacy', terms: 'Terms' },
     howReferral: 'How the referral works',
-    legal: (from: number, to: number) => `Estimates and general information only, not tax, legal or investment advice. MapleSavings is not a registered dealer or adviser, and its opinions are its own, not Wealthsimple’s. Tax data: CRA, Revenu Québec and provincial law, ${from}–${to} tax years. © 2026 MapleSavings.`,
+    legal: (from: number, to: number) => `Estimates only, not tax, legal or investment advice. Not a registered dealer or adviser. Opinions are ours, not Wealthsimple’s. Tax data: CRA, Revenu Québec and provincial law, ${from}–${to}. © 2026 MapleSavings.`,
   },
   masthead: { crumbs: 'Breadcrumb' },
   faq: { title: 'Questions people ask', more: 'Keep going' },
@@ -60,22 +60,20 @@ export const en = {
     home: 'Home',
     guides: 'Guides',
     guide: 'Guide',
-    callout: { title: 'See what this means for you', body: 'One sentence about you, and the plan that follows: which account it starts with and what that does to your tax.', label: 'Build my plan' },
+    callout: { title: 'What it means for you', body: 'One sentence about you, one plan.', label: 'Build my plan' },
     /** Under the headline. `date` is already written out ("December 8, 2026"). */
     updated: (date: string) => `Updated ${date}.`,
     /** A guide's line goes on: "Figures checked against official sources." (the link goes to /methodology/). */
     checked: { before: 'Figures checked against ', link: 'official sources', after: '.' },
   },
   cta: {
-    title: 'Where these accounts are opened',
-    body: 'A bank or an investing app opens these accounts, often online in a few minutes. An RRSP is for retirement and an FHSA is for a first home: what you put in either one can come off your taxable income. A TFSA is for anything: it gives no deduction, but what it earns is generally not taxed in Canada, even when you take it out.',
+    title: 'The next step: an account',
     button: 'Open a Wealthsimple account',
     /** Read by screen readers inside every referral button (they open Wealthsimple in a new tab). */
     newTab: ' (opens in a new tab)',
   },
-  nextStep: { sameRules: 'Any bank or investing app that offers these accounts follows the same tax rules.' },
   referralTerms: {
-    disclosure: 'Full disclosure',
+    disclosure: 'Details',
     how: 'How the bonus works',
     /** The conditions (site.en.ts, `conditions`) by their place in that list, under three headings. */
     groups: [['To get it and keep it', [0, 1, 2, 4, 5]], ['What you get', [3, 8]], ['Fees and tax', [6, 7, 9]]] as [string, number[]][],
@@ -85,10 +83,10 @@ export const en = {
   },
   /** The app sign-up line: the words before the code, and after it. */
   referralCode: {
-    before: 'Using the Wealthsimple app instead of our link? Enter our referral code, ',
+    before: 'Signing up in the app? Enter our code, ',
     after: (days: number) => ` (gift icon, Invite friends, Enter referral code), before your first deposit or within ${days} days after it.`,
   },
-  wsQuestions: { summary: 'Questions about Wealthsimple', which: { q: 'Which account do I get?', a: 'Wealthsimple’s sign-up page opens in a new tab, so this page stays open with your numbers, and you choose the account there. An account with a tax advantage (a “registered” account) needs your Social Insurance Number.' } },
+  wsQuestions: { summary: 'Questions about Wealthsimple', which: { q: 'Which account do I get?', a: 'The one you choose on Wealthsimple’s sign-up page, which opens in a new tab. An RRSP, FHSA or TFSA needs your Social Insurance Number.' } },
   notFound: {
     title: 'Page not found',
     description: 'This page doesn\'t exist. Try one of our tax calculators.',

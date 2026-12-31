@@ -1,14 +1,15 @@
 ---
-import { REFERRAL, referralCopy, langOf, chromeCopy } from '../lib/chrome';
-import ReferralTerms from './ReferralTerms.astro';
+import { REFERRAL, referralCopy, langOf, link, chromeCopy } from '../lib/chrome';
 import { pick, type DatedText } from '../lib/dated';
 /** A list for `title` or `body` is wording that depends on the day (a deadline, then what follows it). */
 /** `gated`: on the home page the planner hides the band when no account can be opened yet (under 18). */
+/** `body`: at most one short line; the band says what the next step is, not how the accounts work. */
 interface Props { title?: string | DatedText[]; body?: string | DatedText[]; gated?: boolean }
 const lang = langOf(Astro.url.pathname);
-const t = chromeCopy(lang).cta;
+const words = chromeCopy(lang);
+const t = words.cta;
 const ref = referralCopy(lang);
-const { title = t.title, body = t.body, gated = false } = Astro.props;
+const { title = t.title, body, gated = false } = Astro.props;
 const now = (v: string | DatedText[]) => (Array.isArray(v) ? pick(v)?.text ?? v[v.length - 1].text : v);
 const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) : undefined);
 ---
@@ -21,12 +22,12 @@ const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) :
       </svg>
       <div class="copy">
         <h2 data-dated={all(title)}>{now(title)}</h2>
-        <p data-dated={all(body)}>{now(body)}</p>
+        {body && <p data-dated={all(body)}>{now(body)}</p>}
       </div>
       <div class="side">
         <p class="xsmall">{ref.before}</p>
         <a class="btn btn-light btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement="closing_band">{t.button}<span class="visually-hidden">{t.newTab}</span></a>
-        <ReferralTerms />
+        <p class="xsmall"><a href={link(lang, '/disclosure/')}>{words.footer.howReferral}</a></p>
       </div>
     </div>
   </div>
@@ -39,11 +40,7 @@ const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) :
   .copy p { max-width: 50ch; font-size: var(--fs-base); }
   .side { display: grid; gap: var(--s4); justify-items: start; }
   .side p { color: var(--night-ink-2); max-width: 52ch; }
-  /* The shared terms on the dark band: the same words, in the band's own inks */
-  .side :global(.ref-after) { --ink: #fff; --ink-2: var(--night-ink-2); --line-soft: rgba(255, 255, 255, 0.22); color: var(--night-ink-2); }
-  .side :global(.ref-after summary) { color: #fff; }
-  .side :global(.ref-after a) { color: #fff; }
-  .side a:not(.btn) { color: #fff; }
+  .side a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; color: #fff; }
   @media (max-width: 860px) { .inner { grid-template-columns: 1fr; gap: var(--s5); } .btn { width: 100%; } }
   /* One line from 360px up; at 320 two balanced lines (measured, audit 2026-12-08). No nowrap: it spills at 320. */
   @media (max-width: 480px) { .btn-lg { padding-inline: 1.25rem; text-wrap: balance; } }

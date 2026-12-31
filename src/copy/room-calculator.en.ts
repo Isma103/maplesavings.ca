@@ -36,16 +36,16 @@ export interface RrspRoomWords {
 export const en = {
   fhsa: {
     h: 'How much room does your FHSA have?',
-    lede: (annual: string, carry: string) => `Room (how much you’re allowed to put in) starts the year you open your first FHSA: ${annual} a year, and unused room carries forward, but only up to ${carry}.`,
+    lede: (annual: string, carry: string) => `Room is how much you can put in: ${annual} a year once your first FHSA is open, plus up to ${carry} unused.`,
     form: 'Your FHSA so far',
     opened: 'Year you opened your first FHSA',
     notYet: (y: number) => `${y} (or not opened yet)`,
-    yearsHint: 'For each year, add up what you contributed plus anything you transferred in from an RRSP.',
+    yearsHint: 'For each year: what you put in, plus any transfer from an RRSP.',
     putIn: (y: number) => `Put in during ${y}`,
     /** The year the card answers for: what is in already counts against its room. */
     putInSoFar: (y: number) => `Put in so far in ${y}`,
     /** HTML. */
-    shortcut: `Shortcut: <a href="${CRA_LINKS.en.login}">CRA My Account</a>, the CRA’s online account, shows your exact FHSA room (the CRA calls it “participation room”).`,
+    shortcut: `Your exact room is in <a href="${CRA_LINKS.en.login}">CRA My Account</a>, the CRA’s online account.`,
     out: (y: number) => `Your ${y} FHSA room`,
     /** Once something was put in during the year. */
     outLeft: (y: number) => `Room left for ${y}`,
@@ -58,7 +58,7 @@ export const en = {
   },
   rrsp: {
     h: 'What is your RRSP deduction limit?',
-    lede: 'It’s the most you can deduct from your income for RRSP deposits this year. It comes from what you earned last year, so this year’s salary can’t tell you. Your Notice of Assessment (the summary the CRA sends after you file) has the exact figure; this is the estimate.',
+    lede: 'The most you can deduct for RRSP deposits this year. It comes from what you earned last year.',
     form: 'Last year’s income',
     earned: (y: number) => `What you earned in ${y}`,
     earnedHint: 'salary, self-employment, rental',
@@ -66,14 +66,14 @@ export const en = {
     /** Not the deduction limit itself, which already counts last year's earnings (audit S2-T10). */
     unused: (y: number) => `Unused room at the end of ${y}`,
     unusedHint: (y: number) => `a line on your ${y} Notice of Assessment`,
-    unusedNote: (next: number) => `Already have your ${next} RRSP deduction limit from that notice? That figure is your answer.`,
+    unusedNote: (next: number) => `Notice already shows your ${next} deduction limit? That’s your answer.`,
     pa: (y: number) => `${y} pension adjustment`,
     paHint: 'box 52 of your T4, if you have a workplace pension',
     out: (y: number) => `Your estimated ${y} RRSP limit`,
     empty: 'Add last year’s income',
     use: 'Use this limit in the calculator',
-    emptyDetail: (share: string, max: string) => `New room is ${share} of what you earned last year, up to ${max}, plus room you haven’t used.`,
-    detail: (w: RrspRoomWords) => `${w.fresh} of new room (${w.share} of ${w.earned}, up to ${w.max}${w.pa ? ', minus your pension adjustment' : ''}) plus ${w.unused} carried forward. Your Notice of Assessment has the exact figure.`,
+    emptyDetail: (share: string, max: string) => `${share} of what you earned last year, up to ${max}, plus unused room.`,
+    detail: (w: RrspRoomWords) => `${w.fresh} of new room (${w.share} of ${w.earned}, up to ${w.max}${w.pa ? ', minus your pension adjustment' : ''}) plus ${w.unused} carried forward. The exact figure is on your Notice of Assessment, which the CRA sends after you file.`,
   },
   /** The one sentence screen readers hear once the visitor stops typing: the card's label and its figure. */
   live: (label: string, amount: string) => `${label}: ${amount}.`,

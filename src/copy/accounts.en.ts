@@ -17,25 +17,25 @@
 // imports a copy file for other words does not carry these along (a read such as ACCOUNTS.rrsp at the top of a
 // module is something the bundler cannot prove harmless, so it keeps the whole module: the planner's script grew
 // by the French plan that way, 2026-12-14).
-export const RRSP_IS = 'An RRSP (Registered Retirement Savings Plan) is a retirement savings account.';
-export const RRSP_TAX = 'Money you put in, up to your limit, lowers the income you pay tax on. The money is taxed when you take it out.';
-export const RRSP = 'An RRSP (Registered Retirement Savings Plan) is a retirement savings account. Money you put in, up to your limit, lowers the income you pay tax on. The money is taxed when you take it out.';
-export const FHSA_IS = 'An FHSA (First Home Savings Account) is a savings account for a first home.';
-export const FHSA_TAX = 'Money you put in, up to your limit, lowers the income you pay tax on. The money comes out tax-free for a first home when the CRA’s conditions are met.';
-export const FHSA = 'An FHSA (First Home Savings Account) is a savings account for a first home. Money you put in, up to your limit, lowers the income you pay tax on. The money comes out tax-free for a first home when the CRA’s conditions are met.';
+export const RRSP_IS = 'An RRSP (Registered Retirement Savings Plan) is a retirement account.';
+export const RRSP_TAX = 'Money in can lower your tax, up to your limit. Money out is taxed.';
+export const RRSP = 'An RRSP (Registered Retirement Savings Plan) is a retirement account. Money in can lower your tax, up to your limit. Money out is taxed.';
+export const FHSA_IS = 'An FHSA (First Home Savings Account) is an account for a first home.';
+export const FHSA_TAX = 'Money in can lower your tax, up to your limit. Money out is tax-free for a first home that qualifies.';
+export const FHSA = 'An FHSA (First Home Savings Account) is an account for a first home. Money in can lower your tax, up to your limit. Money out is tax-free for a first home that qualifies.';
 // A TFSA has no deduction: its first sentence already says what it does to your tax (said alone, "A TFSA is a
 // savings account." told the reader nothing; French review of 2026-12-15). The TFSA calculator's intro says it alone.
-export const TFSA_IS = 'A TFSA (Tax-Free Savings Account) is a savings account whose earnings are generally not taxed in Canada.';
-export const TFSA_OUT = 'You can take your money out at any time.';
-export const TFSA = 'A TFSA (Tax-Free Savings Account) is a savings account whose earnings are generally not taxed in Canada. You can take your money out at any time.';
+export const TFSA_IS = 'A TFSA (Tax-Free Savings Account) is for any goal: what it earns is generally not taxed in Canada.';
+export const TFSA_OUT = 'Money can come out any time.';
+export const TFSA = 'A TFSA (Tax-Free Savings Account) is for any goal: what it earns is generally not taxed in Canada. Money can come out any time.';
 /** For a first mention in passing, inside another sentence. Kept to what the account is, so the sentence around it
  *  stays short: the RRSP and FHSA forms said "… that lowers the income you pay tax on" until 2026-12-15, which put
  *  12 more words, twice, into sentences that were about something else. */
-export const RRSP_GLOSS = 'an RRSP (a retirement savings account)';
-export const FHSA_GLOSS = 'an FHSA (a savings account for a first home)';
-export const TFSA_GLOSS = 'a TFSA (a savings account whose earnings are generally not taxed in Canada)';
+export const RRSP_GLOSS = 'an RRSP (a retirement account)';
+export const FHSA_GLOSS = 'an FHSA (an account for a first home)';
+export const TFSA_GLOSS = 'a TFSA (an account whose earnings are generally not taxed)';
 /** The two accounts that give a deduction, in two short sentences: for a field or a note that names both at once. */
-export const PAIR = 'An RRSP is a retirement savings account and an FHSA is a savings account for a first home. Money you put into either one, up to your limit, lowers the income you pay tax on.';
+export const PAIR = 'An RRSP is a retirement account and an FHSA is an account for a first home. Money in either one, up to your limit, can lower your tax.';
 /** The three accounts by their full names: for a sentence that only names them ("You can open … there"). */
 export const NAMED = 'an RRSP (Registered Retirement Savings Plan), an FHSA (First Home Savings Account) or a TFSA (Tax-Free Savings Account)';
 

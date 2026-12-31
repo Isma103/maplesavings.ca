@@ -271,6 +271,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     row('fedSave').hidden = contrib <= 0;
     row('provSave').hidden = contrib <= 0;
     $('[data-split]').hidden = contrib <= 0;
+    $('[data-sum]').hidden = contrib <= 0;
     $<HTMLElement>('[data-bar="you"]').style.width = `${v.bar.you}%`;
     $<HTMLElement>('[data-bar="back"]').style.width = `${v.bar.back}%`;
     setText('youLabel', s.youLabel(fmt$(contrib - total)));

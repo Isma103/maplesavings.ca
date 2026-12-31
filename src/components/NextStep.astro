@@ -8,7 +8,6 @@ import ReferralTerms from './ReferralTerms.astro';
 interface Props { title: string; button: string; more?: { href: string; label: string }; startHidden?: boolean; guide?: boolean }
 const { title, button, more, startHidden = false, guide = false } = Astro.props;
 const lang = langOf(Astro.url.pathname);
-const t = chromeCopy(lang).nextStep;
 /** Said by screen readers inside the button: it opens Wealthsimple in a new tab. */
 const newTab = chromeCopy(lang).cta.newTab;
 const ref = referralCopy(lang);
@@ -17,7 +16,6 @@ const ref = referralCopy(lang);
   <div>
     <h2 id="next-step-title" data-next-title>{title}</h2>
     <p class="muted"><slot /></p>
-    <p class="muted next-note">{t.sameRules}</p>
     <p class="muted next-note" data-next-note hidden></p>
     {more && <p class="next-more"><a href={more.href}>{more.label} <span aria-hidden="true">→</span></a></p>}
   </div>

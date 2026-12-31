@@ -11,6 +11,7 @@ import { link, type Lang } from './i18n';
 import { formatter } from './i18n/format';
 import { en as copyEn, type PlanCopy } from '../copy/plan-view.en';
 import { fr as copyFr } from '../copy/plan-view.fr';
+import type { FactArgs, FactsCopy } from '../copy/account-facts.en';
 
 export { tfsaRoomFromBirthYear, GROWTH_RATES } from './plan';
 
@@ -42,6 +43,8 @@ export interface PlanView {
   /** Heading of the plan section under the hero. */
   planTitle: string;
   why: string;
+  /** Why this account and not another, when there is something to say; may be empty. */
+  whyMore: string;
   bigLabel: string;
   big: string;
   /** The headline as a number for the page to count to, or null when it is a year rather than money. */
@@ -160,7 +163,8 @@ export function planViewIn(input: ViewInput, lang: Lang, t: PlanCopy): PlanView 
   const extras: Extra[] = [];
 
   let title = t.startWith(lead);
-  let why = '';
+  const why = t.why.is[lead];
+  let whyMore = '';
   let bigLabel = '';
   let big = '';
   let bigValue: number | null = 0;
@@ -179,7 +183,7 @@ export function planViewIn(input: ViewInput, lang: Lang, t: PlanCopy): PlanView 
     const known = lead === 'fhsa' || plan.rrspRoomKnown;
     const open = lead === 'fhsa' ? fhsaOpen : rrspOpen;
     const deadline = f.longDate(lead === 'fhsa' ? DEADLINES.fhsa.date : DEADLINES.rrsp.date);
-    why = lead === 'fhsa' ? (plan.noTax ? t.why.fhsaNoTax : t.why.fhsa) : t.why.rrsp(f.cents(plan.leadPerDollar));
+    whyMore = lead === 'fhsa' ? (plan.noTax ? t.why.fhsaNoTax : '') : t.why.rrsp(f.cents(plan.leadPerDollar));
     // "for 2026" is only said while a deposit can still count for 2026.
     bigLabel = monthly ? t.bigLabel.monthly : open ? t.bigLabel.forYear(Y) : t.bigLabel.inAYear;
     if (plan.noTax && leadAmt > 0) bigLabel = t.bigLabel.keep;
@@ -243,27 +247,25 @@ export function planViewIn(input: ViewInput, lang: Lang, t: PlanCopy): PlanView 
       extras.push({ title: t.other.title(M(plan.restAmt)), text: t.other.rrsp(M(leadAmt), tfsaRoomToo(plan.restAmt)) });
     }
     if (plan.noTax && leadAmt > 0) {
-      extras.push({ title: t.flexible.title, text: t.flexible.text });
+      extras.push({ fold: true, title: t.flexible.title, text: t.flexible.text });
     } else if (plan.leadUnused) {
-      extras.push({ title: t.unused.title, text: t.unused.text(lead) });
+      extras.push({ fold: true, title: t.unused.title, text: t.unused.text(lead) });
     }
   } else {
     // A TFSA: no deduction, so the figures are about what is never taxed.
     const rrspPer = plan.rrspAmt > 0 ? plan.rrspSave / plan.rrspAmt : 0;
     if (plan.fhsaBlocked) {
-      why = t.tfsaWhy.blocked(jan1(lookback));
+      whyMore = t.tfsaWhy.blocked(jan1(lookback));
     } else if (plan.fhsaFull) {
-      why = t.tfsaWhy.fhsaFull({ year: R, lifetime: M(L.fhsaLifetime), annual: M(L.fhsaAnnual), nextJan1: jan1(R + 1) });
-      extras.push({ title: t.hbp.title, text: t.hbp.text(M(HBP_MAX)) });
+      whyMore = t.tfsaWhy.fhsaFull({ year: R, lifetime: M(L.fhsaLifetime), annual: M(L.fhsaAnnual), nextJan1: jan1(R + 1) });
+      extras.push({ fold: true, title: t.hbp.title, text: t.hbp.text(M(HBP_MAX)) });
     } else if (plan.noTax) {
-      why = t.tfsaWhy.noTax({ income: M(income), p, year: Y });
+      whyMore = t.tfsaWhy.noTax({ income: M(income), p, year: Y });
     } else if (plan.rrspFull) {
-      why = t.tfsaWhy.rrspFull({ year: rrspOpen ? Y : Y + 1, rate: f.pct(RRSP_RATE) });
+      whyMore = t.tfsaWhy.rrspFull({ year: rrspOpen ? Y : Y + 1, rate: f.pct(RRSP_RATE) });
     } else if (plan.kind === 'compare') {
       title = t.compareTitle;
-      why = t.tfsaWhy.compare(f.cents(rrspPer));
-    } else {
-      why = t.tfsaWhy.flex;
+      whyMore = t.tfsaWhy.compare(f.cents(rrspPer));
     }
     bigLabel = under18 ? t.tfsaBig.label.under18 : held ? t.tfsaBig.label.held : monthly ? t.tfsaBig.label.monthly : t.tfsaBig.label.plain;
     bigValue = under18 ? null : leadAmt;
@@ -279,7 +281,7 @@ export function planViewIn(input: ViewInput, lang: Lang, t: PlanCopy): PlanView 
     timing = t.tfsaTiming;
     if (!plan.noTax && !plan.rrspFull && plan.rrspSave > 0) {
       extras.push({
-        fold: plan.kind !== 'compare' && input.goal === 'flex',
+        fold: true,
         title: plan.kind === 'compare' ? t.rrspInstead.title.compare : input.goal === 'flex' ? t.rrspInstead.title.flex : t.rrspInstead.title.other,
         text: t.rrspInstead.text({ how: plan.rrspAmt < A ? 'limit' : held ? 'all' : 'same', amount: M(plan.rrspAmt), save: M(plan.rrspSave), known: plan.rrspRoomKnown }),
       });
@@ -329,7 +331,7 @@ export function planViewIn(input: ViewInput, lang: Lang, t: PlanCopy): PlanView 
   let route: Stop[];
   if (lead === 'fhsa') {
     route = [
-      { kind: 'now', when: T.first, title: T.fhsa.open, text: T.fhsa.openText },
+      { kind: 'now', when: T.first, title: T.fhsa.open, text: T.fhsa.openText, more: T.fhsa.openMore },
       fhsaOpen
         ? { kind: 'date', when: T.by(f.shortDate(DEADLINES.fhsa.date)), title: !monthly ? T.putIn(M(leadAmt)) : held ? T.fhsa.putUpTo(M(leadAmt), Y) : T.fhsa.putWhatYouCan(Y), text: T.fhsa.onlyBy({ deadline: f.longDate(DEADLINES.fhsa.date), year: Y, monthly }) }
         : { kind: 'date', when: T.thisYear, title: monthly && !held ? T.putMonthly(M(entered)) : T.putIn(M(leadAmt)), text: T.fhsa.calendar },
@@ -407,14 +409,14 @@ export function planViewIn(input: ViewInput, lang: Lang, t: PlanCopy): PlanView 
     : { href: link(lang, `${lead === 'fhsa' ? '/fhsa-calculator/' : '/rrsp-calculator/'}#${hash}`), label: t.detail.full };
 
   return {
-    plan, world, code, full, title, planTitle: t.planTitle(lead), why, bigLabel, big, bigValue, bigNote, split,
+    plan, world, code, full, title, planTitle: t.planTitle(lead), why, whyMore, bigLabel, big, bigValue, bigNote, split,
     sumTitle: lead === 'tfsa' ? t.sumTitle.tfsa : t.sumTitle.other, sum, timing, work, workNote, extras, room, route, routeNote, growth,
     cta: under18
       ? { open: false, title: t.cta.under18.title, button: t.cta.button(lead), lead: t.cta.under18.lead(plan.tfsaSince as number) }
       : { open: true, title: t.cta.open.title, button: t.cta.button(lead), lead: t.cta.open.lead },
     detail,
     announce: lead === 'tfsa'
-      ? t.announce.tfsa(title, why)
+      ? t.announce.tfsa(title, [why, whyMore].filter(Boolean).join(' '))
       : plan.noTax
         ? t.announce.noTax(title)
         : t.announce.saving({ title, save: M(leadSave), ifRoom: lead === 'rrsp' && !plan.rrspRoomKnown }),
@@ -526,6 +528,12 @@ function shortDate(iso: string): string {
   return `${month} ${d}, ${y}`;
 }
 
+/** An account in three rows (a <dl class="facts">): money in, money out, limit. The home page's cards. */
+export function factsHtml(copy: FactsCopy, figures: FactArgs, acct: 'fhsa' | 'rrsp' | 'tfsa'): string {
+  const v = copy.of(figures)[acct];
+  return (['in', 'out', 'room'] as const).map((k) => `<div class="fact-${k}"><dt>${copy.labels[k]}</dt><dd>${v[k]}</dd></div>`).join('');
+}
+
 /** Row list as HTML (a <dl class="sum">), shared by the build-time page and the browser. Values are our own strings. */
 export function rowsHtml(rows: Row[]): string {
   return rows.map((r) => r.tone === 'head'
@@ -534,7 +542,7 @@ export function rowsHtml(rows: Row[]): string {
 }
 
 export function routeHtml(stops: Stop[]): string {
-  return stops.map((s) => `<li class="stop stop-${s.kind}"><span class="stop-when">${s.when}</span><div><h4>${s.title}</h4><p>${s.text}</p>${s.more ? `<details class="stop-more"><summary>${s.more.summary}</summary><p>${s.more.text}</p></details>` : ''}</div></li>`).join('');
+  return stops.map((s) => `<li class="stop stop-${s.kind}"><span class="stop-when">${s.when}</span><div><h4>${s.title}</h4><p>${s.text}</p>${s.more ? `<details class="stop-more"><summary>${s.more.summary}</summary><div>${s.more.text}</div></details>` : ''}</div></li>`).join('');
 }
 
 export function extrasHtml(extras: Extra[]): string {

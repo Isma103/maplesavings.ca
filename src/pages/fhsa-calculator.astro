@@ -58,13 +58,11 @@ const crumbs = calcCrumbs(t.name, lang);
 // The calculator's example, answered in the HTML under the headline and in the panel (TS-01): Ontario in English,
 // Quebec in French, the province each page opens on in Eastern time (src/lib/profile.ts, guessProvince).
 const EX: { province: Province; income: number; fhsa: number } = lang === 'fr' ? { province: 'QC', income: 70000, fhsa: room.fhsaAnnual } : { province: 'ON', income: 60000, fhsa: room.fhsaAnnual };
-const exV = savings({ year: CURRENT_YEAR, province: EX.province, income: EX.income, other: 0, rrspIn: 0, roomLimit: null, fhsaAmt: EX.fhsa, incomeTyped: true });
-const answer = { amount: EX.income, income: F.money(EX.income), depositAmount: EX.fhsa, deposit: F.money(EX.fhsa), saved: F.money(exV.total), code: EX.province, name: provinceName(lang, EX.province), year: CURRENT_YEAR };
 ---
 <Base title={t.title(a)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/fhsa-calculator/', APP_DESC, lang)]} crumbs={crumbs} world="sun">
   <Masthead crumbs={crumbs} when={chip}>
     <Fragment slot="title">{`${t.h1} `}<span class="yr">{CURRENT_YEAR}</span></Fragment>
-    {`\n    ${t.lede} `}<span data-answer>{t.answer(answer)}</span>{'\n  '}
+    {t.lede}
   </Masthead>
   <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator focus="fhsa" province={EX.province} income={EX.income} rrsp={0} fhsa={EX.fhsa} /></div></section>
   <section class="section sunk"><div class="wrap"><RoomCalculator kind="fhsa" /></div></section>

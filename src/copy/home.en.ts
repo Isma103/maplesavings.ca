@@ -2,10 +2,7 @@
 // ./planner.en.ts and ./plan-view.en.ts. French twin: ./home.fr.ts.
 // Figures, dates and links come in as arguments, already written in the page's language.
 import { PROVINCE_NAMES, type Province } from '../lib/tax/engine';
-import { RRSP, FHSA, TFSA } from './accounts.en';
 
-/** What the account cards quote. */
-export interface CardArgs { year: number; fhsaAnnual: string; fhsaLifetime: string; rate: string; rrspMax: string; tfsa: string }
 /** What the questions quote. */
 export interface FaqArgs {
   year: number; small: string; big: string; income: string; amount: string; p: Province; save: string;
@@ -21,44 +18,42 @@ export const en = {
   description: 'Not sure whether to start with an FHSA, RRSP or TFSA? Change a few words in one sentence to see which account fits you and what it could save you in tax.',
   /** The structured data's name for the planner. */
   appName: 'MapleSavings tax savings calculator',
-  trust: ['Free', 'No sign-up', 'Private: it runs on your device'],
+  trust: ['Free', 'No sign-up', 'Private: stays on your device'],
   h1: 'Your first money plan, in plain English.',
-  lede: 'See which savings account your plan could start with, and how much less tax you could pay.',
+  lede: 'See which account your plan could start with, and the tax it could save.',
   /** The dated fact beside the card: these follow the big date (Dec 31, Mar 1, Apr 30). */
   fact: {
-    fhsa: (a: { year: number; rrspDue: string }) => `is the last day an FHSA (first-home savings) deposit counts for ${a.year}. For an RRSP (retirement savings), it’s ${a.rrspDue}.`,
-    rrsp: (a: { year: number; next: number }) => `is the last day an RRSP (retirement savings) deposit counts for ${a.year}. FHSA (first-home savings) deposits now count for ${a.next}.`,
-    filing: (year: number) => `is the day most ${year} tax returns are due, along with any tax owing.`,
+    fhsa: (a: { year: number; rrspDue: string }) => `is the last day for ${a.year} FHSA (first home) deposits. RRSP (retirement): ${a.rrspDue}.`,
+    rrsp: (a: { year: number; next: number }) => `is the last day for ${a.year} RRSP (retirement) deposits. FHSA (first home) deposits now count for ${a.next}.`,
+    filing: (year: number) => `is the day most ${year} tax returns, and any tax owing, are due.`,
   },
   accounts: {
     eyebrow: 'The three accounts',
     h2: 'Three accounts, in plain English',
-    lede: 'Each is a savings account with a tax advantage. Each can hold cash or investments, and banks and investing apps offer all three.',
     compare: 'Compare them side by side',
-    cards: (a: CardArgs): { id: 'fhsa' | 'rrsp' | 'tfsa'; name: string; full: string; one: string; link: string }[] => [
-      { id: 'fhsa', name: 'FHSA', full: FHSA, one: 'For your first home', link: 'FHSA calculator' },
-      { id: 'rrsp', name: 'RRSP', full: RRSP, one: 'For retirement', link: 'RRSP calculator' },
-      { id: 'tfsa', name: 'TFSA', full: TFSA, one: 'For anything', link: 'TFSA room calculator' },
+    cards: (): { id: 'fhsa' | 'rrsp' | 'tfsa'; name: string; full: string; one: string; link: string }[] => [
+      { id: 'fhsa', name: 'FHSA', full: 'First Home Savings Account', one: 'For your first home', link: 'FHSA calculator' },
+      { id: 'rrsp', name: 'RRSP', full: 'Registered Retirement Savings Plan', one: 'For retirement', link: 'RRSP calculator' },
+      { id: 'tfsa', name: 'TFSA', full: 'Tax-Free Savings Account', one: 'For anything', link: 'TFSA room calculator' },
     ],
   },
   tools: { eyebrow: 'Calculators', h2: 'More calculators' },
   provinces: {
     h2: (amount: string) => `What ${amount} saves where you live`,
-    text: (a: { year: number; amount: string; income: string }) => `Estimated tax saved in ${a.year} by putting ${a.amount} in an RRSP or FHSA on a ${a.income} salary. Pick your province for its full calculator.`,
+    text: (a: { year: number; amount: string; income: string }) => `Estimated ${a.year} tax saved with ${a.amount} in an RRSP or FHSA, on a ${a.income} salary.`,
   },
   faqLabel: 'Frequently asked questions',
   faqTitle: 'Good questions to ask',
   more: { fhsa: 'The FHSA deadline, explained', rrsp: 'The RRSP deadline, explained', limits: 'RRSP, TFSA and FHSA limits and deadlines', refund: 'How much tax an RRSP gets you back', vsFhsa: 'RRSP or FHSA: which to fill first', all: 'All guides' },
   faq: (a: FaqArgs) => [
-    { q: 'I’ve never invested. Where do I start?', a: `<p>It depends on what the money is for. For a first home, an FHSA usually comes first. For retirement, an RRSP usually comes first once each extra dollar you earn is taxed at ${a.rrspRate} or more, federal and provincial together. That starts around ${a.rrspFrom} of taxable income in Ontario, Alberta, British Columbia and the territories, and lower in Quebec, the Atlantic provinces, Manitoba and Saskatchewan. Below that, a TFSA usually comes first, and RRSP room you don’t use waits for a later year. The plan at the top of this page checks your province. Nothing has to be invested right away: an account can hold cash while you learn.</p>` },
-    { q: 'Do I need a lot of money to start?', a: `<p>No. An account can be opened first and money added later, even a small amount. The tax rules are the same whether you put in ${a.small} or ${a.big}.</p>` },
-    { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>The amount you put in is subtracted from your income before tax is calculated, so you’re taxed as if you earned less. The saving depends on the tax rate on your last dollars of income. For example, at ${a.income} a year in ${PROVINCE_NAMES[a.p]}, putting in ${a.amount} lowers your ${a.year} tax by about ${a.save}.</p>` },
-    { q: 'Is the tax saving the same as a tax refund?', a: '<p>Not exactly. The saving is how much lower your tax bill is. Your refund is the difference between the tax already taken off your pay and what you owe. For most employees, an RRSP or FHSA contribution shows up as a bigger refund when they file.</p>' },
-    { q: `What are the deadlines for the ${a.year} tax year?`, a: `<p>FHSA: <strong>${a.fhsaDue}</strong>. <a href="${a.rrspGuide}">RRSP</a>: <strong>${a.rrspDue}</strong>. Your ${a.year} return is due ${a.filingDue}. A TFSA has no deadline.</p>` },
-    { q: 'Do I need to open an account with you?', a: '<p>No. MapleSavings is a free set of calculators; you never need an account to use them. You can open an RRSP, FHSA or TFSA at any bank or investing app. Our referral link goes to Wealthsimple, and we earn a referral bonus if you open and fund an account through it.</p>' },
-    { q: 'Does MapleSavings see my income?', a: `<p>No. Every calculation runs on your device and nothing you type is sent anywhere. To save you retyping, your numbers are kept in this browser tab during your visit and are gone when you close it. We run no ads or ad trackers and set no cookies of our own. In normal use, Cloudflare, the network the site is served through, sets none either; it may set one security cookie only if its security systems ask your browser to pass a check, as the <a href="${a.privacy}">privacy policy</a> explains.</p>` },
+    { q: 'I’ve never invested. Where do I start?', a: `<p>It depends on your goal:</p><ul><li><strong>First home:</strong> usually an FHSA.</li><li><strong>Retirement:</strong> usually an RRSP once your next dollar is taxed at ${a.rrspRate} or more. That starts around ${a.rrspFrom} of taxable income in Ontario, Alberta, British Columbia and the territories, and lower elsewhere. Below that, usually a TFSA.</li><li><strong>Anything else:</strong> a TFSA.</li></ul><p>Nothing has to be invested right away: an account can hold cash.</p>` },
+    { q: 'Do I need a lot of money to start?', a: `<p>No. An account can be opened first and money added later. The tax rules are the same for ${a.small} or ${a.big}.</p>` },
+    { q: 'How does putting money in an RRSP or FHSA lower my tax?', a: `<p>It comes off your income before tax, as if you earned less. At ${a.income} a year in ${PROVINCE_NAMES[a.p]}, putting in ${a.amount} lowers your ${a.year} tax by about ${a.save}.</p>` },
+    { q: 'Is the tax saving the same as a tax refund?', a: '<p>No. The saving is how much less tax you owe. A refund is the tax already taken off your pay, minus what you owe. For most employees, an RRSP or FHSA deposit makes the refund bigger.</p>' },
+    { q: `What are the deadlines for the ${a.year} tax year?`, a: `<ul><li>FHSA: <strong>${a.fhsaDue}</strong></li><li><a href="${a.rrspGuide}">RRSP</a>: <strong>${a.rrspDue}</strong></li><li>Your ${a.year} return: <strong>${a.filingDue}</strong></li><li>TFSA: no deadline</li></ul>` },
+    { q: 'Do I need to open an account with you?', a: '<p>No. The calculators are free and need no account, and any bank or investing app can open an RRSP, FHSA or TFSA. Our referral link goes to Wealthsimple, and we earn a bonus if you open and fund an account through it.</p>' },
+    { q: 'Does MapleSavings see my income?', a: `<p>No. Everything runs on your device, and your numbers are gone when you close the tab. We run no ads or ad trackers and set no cookies of our own. Cloudflare, which serves the site, may set one security cookie only if it asks your browser to pass a check: see the <a href="${a.privacy}">privacy policy</a>.</p>` },
   ],
-  cta: { title: 'Where these accounts are opened', body: 'An FHSA, RRSP or TFSA is opened at a bank or an investing app, often online. What you put in an FHSA or RRSP can come off your taxable income when you file. A TFSA gives no deduction, but what it earns is generally not taxed in Canada.' },
 };
 
 export type Copy = typeof en;

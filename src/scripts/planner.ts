@@ -146,6 +146,8 @@ function start(root: HTMLElement, lang: Lang, words: PlanCopy) {
     text('title', v.title);
     text('planTitle', v.planTitle);
     text('why', v.why);
+    text('whyMore', v.whyMore);
+    slot('whyMore').hidden = !v.whyMore;
     text('bigLabel', v.bigLabel);
     const big = slot('big');
     if (v.bigValue === null) setWords(big, v.big);

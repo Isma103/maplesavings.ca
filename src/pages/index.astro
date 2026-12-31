@@ -14,7 +14,8 @@ import { dayAfter, localDay, pick, shortDay } from '../lib/dated';
 const lang = langOf(Astro.url.pathname);
 // A dynamic import, because a static one would move this page's CSS (src/lib/chrome.ts).
 const t = lang === 'fr' ? (await import('../copy/home.fr')).fr : (await import('../copy/home.en')).en;
-const { rrspFirstFrom, RRSP_FIRST_RATE } = await import('../lib/plan-view');
+const { rrspFirstFrom, RRSP_FIRST_RATE, factsHtml } = await import('../lib/plan-view');
+const FACTS = lang === 'fr' ? (await import('../copy/account-facts.fr')).FACTS : (await import('../copy/account-facts.en')).FACTS;
 const F = formatter(lang);
 const to = (path: string) => link(lang, path);
 const L = PARAMS[CURRENT_YEAR].limits;
@@ -44,8 +45,9 @@ const factText = [
 ];
 
 const calcHref = { fhsa: '/fhsa-calculator/', rrsp: '/rrsp-calculator/', tfsa: '/tfsa-calculator/' } as const;
-const accounts = t.accounts.cards({ year: CURRENT_YEAR, fhsaAnnual: money(L.fhsaAnnual), fhsaLifetime: money(L.fhsaLifetime), rate: F.pct(0.18), rrspMax: money(L.rrspDollar), tfsa: money(L.tfsa) })
-  .map((a) => ({ ...a, href: to(calcHref[a.id]) }));
+const figures = { year: CURRENT_YEAR, fhsaAnnual: money(L.fhsaAnnual), fhsaLifetime: money(L.fhsaLifetime), rate: F.pct(0.18), rrspMax: money(L.rrspDollar), tfsa: money(L.tfsa), tfsaYear: CURRENT_YEAR };
+const accounts = t.accounts.cards()
+  .map((a) => ({ ...a, href: to(calcHref[a.id]), facts: factsHtml(FACTS, figures, a.id) }));
 // The other calculators: the plan is on this page, and each account's calculator is linked from its card above
 const onCards = ['/', ...Object.values(calcHref)].map(to);
 const tools = calculators(lang).filter((c) => !onCards.includes(c.href));
@@ -97,14 +99,13 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     <div class="wrap">
       <div class="sec-head">
         <h2 id="accounts-h">{t.accounts.h2}</h2>
-        <p class="lede">{t.accounts.lede}</p>
       </div>
       <ul class="acc-grid">
         {accounts.map((a) => (
           <li class={`acc acc-${a.id}`}>
-            <div class="acc-band"><span class="acc-name">{a.name}</span><span class="acc-one">{a.one}</span></div>
+            <div class="acc-band"><span class="acc-name">{a.name}</span><span class="acc-one">{a.one}</span><span class="acc-full">{a.full}</span></div>
             <div class="acc-body">
-              <p class="acc-full">{a.full}</p>
+              <dl class="facts" set:html={a.facts} />
               <a class="link-arrow" href={a.href}>{a.link}</a>
             </div>
           </li>
@@ -159,7 +160,7 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     <div class="wrap"><Faq items={faq} title={t.faqTitle} more={[deadlineGuides[0], { href: to('/blog/rrsp-tax-refund/'), label: t.more.refund }, { href: to('/blog/'), label: t.more.all }]} /></div>
   </section>
 
-  <CtaBand gated title={t.cta.title} body={t.cta.body} />
+  <CtaBand gated />
 </Base>
 
 <style>
@@ -198,8 +199,8 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .acc-fhsa .acc-name { color: var(--fhsa-ink); } .acc-rrsp .acc-name { color: var(--rrsp-ink); } .acc-tfsa .acc-name { color: var(--tfsa-ink); }
   .acc-one { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; letter-spacing: -0.025em; }
   .acc-body { padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s3); align-content: start; }
-  /* The account in one plain sentence (src/copy/accounts.*.ts), on every screen */
-  .acc-full { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.5; }
+  /* The account's full name, small, under what it is for */
+  .acc-full { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.4; }
   .compare-more { margin-top: var(--s5); }
   .compare-more summary { cursor: pointer; font-weight: 650; min-height: 48px; display: inline-flex; gap: var(--s2); align-items: center; padding: 0 1.25rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); transition: border-color 140ms var(--ease); list-style: none; }
   .compare-more summary::-webkit-details-marker { display: none; }
