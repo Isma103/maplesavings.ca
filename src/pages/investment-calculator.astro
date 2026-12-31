@@ -136,7 +136,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
 
 <script>
   import { solve, yearsMonths, DEFAULT_COMPOUND, type Mode, type Compound } from '../lib/invest';
-  import { fmt$, fmtPct, parseMoney, groupDigits, setWords, tweenMoney } from '../scripts/format';
+  import { fmt$, fmtPct, parseMoney, groupDigits, setWords, oncePerFrame, tweenMoney } from '../scripts/format';
   import { exampleChip, recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
   import { startWithWords } from '../scripts/lazy-words';
@@ -269,8 +269,9 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
     }).join('');
     q('[data-rows]').innerHTML = ys.map((y) => `<tr><td>${y.year}</td><td class="r">${fmt$(y.deposit)}</td><td class="r">${fmt$(y.interest)}</td><td class="r"><b>${fmt$(y.balance)}</b></td></tr>`).join('');
   }
+  const redraw = oncePerFrame(() => render());
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
-    el.addEventListener('input', () => requestAnimationFrame(render));
+    el.addEventListener('input', redraw);
     el.addEventListener('change', render);
     if (el instanceof HTMLInputElement && el.inputMode === 'numeric') el.addEventListener('blur', () => { el.value = groupDigits(Math.min(parseMoney(el.value), el.id === 'i-contrib' ? MAX_ADD : Infinity)) || '0'; });
   });

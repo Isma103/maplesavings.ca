@@ -19,6 +19,15 @@ export const parseMoney = (s: string) => parseIn(s, pageLang());
 /** parseMoney in whole dollars. */
 export const parseAmount = (s: string) => Math.round(parseMoney(s));
 export const groupDigits = (n: number) => F().digits(n);
+/** Redraw at most once per screen refresh, however many events a dragged slider sends in between. */
+export function oncePerFrame(draw: () => void): () => void {
+  let queued = false;
+  return () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; draw(); });
+  };
+}
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**

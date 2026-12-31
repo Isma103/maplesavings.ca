@@ -77,6 +77,35 @@ The July 2026 detail: mobile CTR 14% (10/70), desktop 0.9% (2/212). Top impressi
 - On an iPhone 13 profile (WebKit, 390x664), after the phone bar's "Next step" jump on /rrsp-calculator/: the button sits at 571 to 627px of 664 (production, 5179ab6). With the full terms above the button it sat at 749 to 805, off the screen (local build, the first version of the change).
 - Cookies on production after the owner switched Bot Fight Mode off (dashboard read at about 20:15): `cf_clearance` in Chromium and WebKit at about 20:00; at about 20:50, none in a nine-page Chromium visit, `cf_clearance` in a WebKit iPhone-profile visit; Cloudflare's script found by curl in the home page's HTML only.
 
+## v15, 2026-12-30: a simpler site (before: production at `085663a`; after: branch `simple-v15-ui`)
+**What it started from** (the site's visit log, Cloudflare D1, Canadian visits without hosting networks, about December 8 to 30; small numbers, a direction and not a proof): `/` 64 views, 47 with input, 15 saw a referral button, 1 click, typical scroll 39%, 28 s; `/fr/` 22 views, 19 with input, 7 saw the button, 0 clicks, 23%, 27 s; `/fr/calculateur-celiapp/` 11 views, 2 saw it, 0 clicks; other pages 1 to 5 views, 0 clicks. Visits: 61 desktop, 48 phone, 6 tablet. **So the first thing to read after this ship is the share of home views that see the referral button (23% on `/`, 32% on `/fr/` before).**
+Page height in pixels and words a visitor sees with the folds closed (Chromium):
+| Page | 390 wide: before | after | 1440 wide: before | after |
+|---|---|---|---|---|
+| / | 13,088 px, 1,461 words | 9,886, 1,051 | 7,528, 1,609 | 6,580, 1,138 |
+| /fr/ | 14,808, 1,849 | 10,891, 1,212 | 8,619, 2,021 | 7,109, 1,307 |
+| /rrsp-calculator/ | 9,216, 1,011 | 8,705, 835 | 5,669, 1,068 | 5,059, 835 |
+| /fhsa-calculator/ | 9,598, 1,091 | 8,574, 795 | 6,039, 1,148 | 5,173, 795 |
+| /take-home-pay/ | 9,760, 1,349 | 9,116, 1,140 | 6,284, 1,343 | 6,009, 1,134 |
+| /tax-refund/ | 7,762, 900 | 7,172, 707 | 4,193, 900 | 3,945, 707 |
+| /ontario/ | 13,505, 1,723 | 10,813, 1,162 | 8,902, 1,780 | 6,791, 1,162 |
+
+After "See how to start" on a 390x664 screen (an iPhone with Safari's bars), the account button ends at 540 px in English and 620 px in French.
+
+### v15.1: speed on a phone
+Source: Chromium at 390x844, processor slowed 4 times, 1.6 Mbps with 150 ms delay, both builds served from this computer with the same compression, runs alternated, medians. The computer was busy, so read the differences and not the absolute times; these are lab figures, not visitors' phones. Two rounds, not to be chained: the runs were made at different moments.
+
+| Round | Page | Largest text on screen | Slider, ms per frame |
+|---|---|---|---|
+| 1: live (`6778785`) to no entrance animation, one redraw per frame (5 runs) | / | 5,140 ms to 2,324 | 193 to 122 |
+| | /fr/ | 3,552 to 1,640 | 166 to 85 |
+| | /rrsp-calculator/ | 2,120 to 2,260 (no gain) | 162 to 108 |
+| | /take-home-pay/ | 2,236 to 2,024 | 66 to 59 |
+| 2: a trial, not shipped (DECISIONS v15.1): sections drawn when near (7 runs) | / | 2,168 to 1,364 | 111 to 75 |
+| | /rrsp-calculator/ | 2,208 to 1,696 | 90 to 94 (no gain) |
+
+Layout shift: 0.003 at most. At 320, 360, 390, 430 and 844x390, on nine pages with every fold open: no sideways scroll, no field under 16px, no text under 12px.
+
 ## v14.4, 2026-12-15: every page in plain words (before: production on 2026-12-14, 76 pages saved that evening; after: branch `simplify-dec15` at the batch K commit, local build; live on 2026-12-15 at `bc13f4e`, whose build is byte for byte the batch K build)
 "86e277c" is the branch before batch G, with each account said in one sentence; "G" is the build of the batch G commit (`881882d`); "H" is the build of the batch H commit (`b30714f`), which only cuts long sentences; "I" is the build of the batch I commit, which changes eleven places that two first-time readers and the second QA review pointed at; "J" is the build of the batch J commit, which changes seven places in the text the scripts draw once a visitor types; "K" is the build of the batch K commit, which changes four phrases of the shared calculator. Sentence and first-screen figures come from session scripts that are not in the repo (HANDOFF "Traps"); what they measured is held from now on by `tests/short-sentences.test.ts` and `e2e/calculator-first-screen.spec.ts`.
 | Measure | Before | After | Source |

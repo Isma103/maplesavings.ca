@@ -103,7 +103,7 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
   import { CURRENT_YEAR } from '../lib/tax/params';
   import { provinceName } from '../lib/province-name';
   import type { Lang } from '../lib/i18n';
-  import { fmt$, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
+  import { fmt$, parseMoney, groupDigits, oncePerFrame, tweenMoney } from '../scripts/format';
   import { guessProvince, readProfile } from '../lib/profile';
   import { filledNote, noteWordsFr } from '../scripts/you-note';
   import { exampleChip, recapFold } from '../scripts/folds';
@@ -176,8 +176,9 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
     if (ready) announceTimer = window.setTimeout(() => (q('[data-announce]').textContent = said), 700);
     resultShown(gain > 0 || loss); // with no gain the answer is only "Enter a gain to see the tax"
   }
+  const redraw = oncePerFrame(() => render());
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
-    el.addEventListener('input', () => requestAnimationFrame(render));
+    el.addEventListener('input', redraw);
     el.addEventListener('change', render);
     if (el instanceof HTMLInputElement) el.addEventListener('blur', () => { el.value = (el.id === 'g-gain' && isLoss(el.value) ? '-' : '') + groupDigits(parseMoney(el.value)); });
   });

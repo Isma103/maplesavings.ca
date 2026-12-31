@@ -1095,3 +1095,55 @@ test.describe('funnel events (MapleGrowth event dictionary v1): once per page lo
     expect(await events(page)).toEqual([{ name: 'referral_clicked', props: { tool: 'guide', placement: 'closing_band' } }]);
   });
 });
+
+// The owner's request of 2026-12-30: the best possible experience on a phone (DECISIONS v15.1)
+test.describe('a phone: ready at once, no zoom, no stutter', () => {
+  test.use({ viewport: { width: 390, height: 664 } });
+  for (const path of ['/', '/fr/', '/rrsp-calculator/', '/fr/calculateur-reer/']) {
+    test(`${path}: the first words are not held back, and no field makes an iPhone zoom in @webkit`, async ({ page }) => {
+      await page.goto(path);
+      const held = await page.locator('[data-enter] > *').evaluateAll((els) => els.filter((e) => getComputedStyle(e).animationName !== 'none').length);
+      expect(held).toBe(0);
+      // Every field, the ones in closed folds too: under 16px Safari zooms the page when a field is tapped
+      const small = await page.locator('main input:not([type=range]):not([type=checkbox]):not([type=radio]), main select').evaluateAll((els) => els.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16 && !(e as HTMLElement).style.fontSize).map((e) => e.id));
+      expect(small).toEqual([]);
+    });
+  }
+
+  for (const path of ['/', '/fr/']) {
+    test(`${path}: a tap anywhere on a highlighted word opens that word, not the one on the next line @webkit`, async ({ page }) => {
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 664 });
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(150);
+        const lost = await page.locator('.say .tok').evaluateAll((words) => words.flatMap((word) => {
+          word.scrollIntoView({ block: 'center' });
+          const r = word.getBoundingClientRect();
+          const id = word.querySelector('input, select')!.id;
+          const wrong: string[] = [];
+          for (let y = 2; y < r.height - 1; y++) for (const x of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+            const hit = document.elementFromPoint(r.left + r.width * x, r.top + y)?.closest('.tok');
+            if (hit && hit !== word) wrong.push(`${id} at ${y}px opens ${hit.querySelector('input, select')!.id}`);
+          }
+          return wrong;
+        }));
+        expect(lost, `${width}px wide`).toEqual([]);
+        const short = await page.locator('.say .tok :is(input, select)').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 44).map((e) => `${e.id} ${e.getBoundingClientRect().height}`));
+        expect(short, `${width}px wide`).toEqual([]);
+      }
+    });
+  }
+
+  test('the address bar sliding away does not make the plan measure itself again', async ({ page }) => {
+    await page.goto('/');
+    const income = page.locator('#s-income');
+    await expect(income).toHaveAttribute('style', /width/);
+    await income.evaluate((e) => { (e as HTMLElement).style.width = '123px'; });
+    await page.setViewportSize({ width: 390, height: 744 });
+    await page.waitForTimeout(150);
+    expect(await income.evaluate((e) => (e as HTMLElement).style.width)).toBe('123px');
+    await page.setViewportSize({ width: 430, height: 744 });
+    await expect.poll(() => income.evaluate((e) => (e as HTMLElement).style.width)).not.toBe('123px');
+  });
+});

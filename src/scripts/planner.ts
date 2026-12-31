@@ -13,7 +13,7 @@ import { CURRENT_YEAR } from '../lib/tax/params';
 import { roomYear } from '../lib/plan';
 import type { Cadence, Goal } from '../lib/plan';
 import { clearProfile, guessProvince, readProfile, writeProfile } from '../lib/profile';
-import { groupDigits, parseAmount, prefersReducedMotion, setMoney, setWords, tweenMoney } from './format';
+import { groupDigits, oncePerFrame, parseAmount, prefersReducedMotion, setMoney, setWords, tweenMoney } from './format';
 import { resultShown } from './funnel';
 
 interface State {
@@ -290,12 +290,12 @@ function start(root: HTMLElement, lang: Lang, words: PlanCopy) {
     fit(cadenceEl); fit(amountEl);
     update();
   });
+  const redrawTry = oncePerFrame(() => { fit(amountEl); update(); });
   tryEl.addEventListener('input', () => {
     touch();
     s.entered = Number(tryEl.value);
     amountEl.value = groupDigits(s.entered) || '0';
-    fit(amountEl);
-    update();
+    redrawTry();
   });
 
   // Room: blank (or anything that isn't a number) means "not known"; any figure, including 0, means known.
@@ -385,7 +385,11 @@ function start(root: HTMLElement, lang: Lang, words: PlanCopy) {
   writeControls();
   update();
   document.fonts?.ready.then(fitAll);
-  addEventListener('resize', fitAll, { passive: true });
+  // On a slow phone a font can still arrive after that: measure the words again in the type they end up in
+  document.fonts?.addEventListener('loadingdone', fitAll);
+  // Only when the width changes: a phone fires this each time its address bar slides away, in the middle of a scroll
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; fitAll(); } }, { passive: true });
 }
 
 function clampNum(n: number, max: number) {

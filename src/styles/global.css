@@ -310,7 +310,8 @@ h1 em, h2 em { font-style: normal; color: var(--maple); }
 
 /* Hero entrance: every page header enters once on load (CSS only, no scroll trigger). */
 @keyframes enter-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-[data-enter] > * { animation: enter-up 700ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms + 60ms); }
+/* Not on a phone: there the first words would stay invisible for up to a second after they arrive */
+@media (min-width: 901px) { [data-enter] > * { animation: enter-up 700ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms + 60ms); } }
 [data-enter] > :nth-child(2) { --i: 1; } [data-enter] > :nth-child(3) { --i: 2; } [data-enter] > :nth-child(4) { --i: 3; } [data-enter] > :nth-child(5) { --i: 4; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -328,14 +329,13 @@ h1 em, h2 em { font-style: normal; color: var(--maple); }
 .lad-cut { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--maple) 0 4px, rgba(255, 236, 228, 0.95) 4px 8px); box-shadow: inset 0 0 0 2px var(--maple-ink); transition: left 420ms var(--ease), width 420ms var(--ease); }
 .lad-rate { position: relative; z-index: 3; align-self: center; padding-inline: 3px; border-radius: 4px; background: var(--paper); font-size: 0.75rem; font-weight: 700; color: var(--ink-3); text-align: center; margin-bottom: 0.35rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lad-band.on .lad-rate { color: var(--ink); }
-.lad-tick { position: absolute; z-index: 2; top: calc(100% + 0.45rem); left: -3px; padding: 0 3px; background: var(--paper); font-size: 0.72rem; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lad-tick { position: absolute; z-index: 2; top: calc(100% + 0.45rem); left: -3px; padding: 0 3px; background: var(--paper); font-size: 0.75rem; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lad-marker { position: absolute; top: 0; bottom: 1.25rem; width: 0; border-left: 2px dashed var(--ink); transition: left 420ms var(--ease); pointer-events: none; }
 .lad-marker.end span { transform: translateX(-100%); left: 2px; }
 .lad-marker.start span { transform: none; left: -2px; }
 .lad-marker span { position: absolute; bottom: -1.6rem; transform: translateX(-50%); white-space: nowrap; font-size: 0.75rem; font-weight: 700; background: var(--ink); color: #fff; padding: 0.15rem 0.5rem; border-radius: 6px; }
 @media (max-width: 640px) {
   .lad-bars { height: 150px; gap: 2px; }
-  .lad-rate { font-size: 0.66rem; }
   .lad-band.narrow .lad-rate { visibility: hidden; }
   .lad-band.narrow .lad-tick { display: none; }
 }
@@ -549,7 +549,7 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .split-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem var(--s3); font-size: var(--fs-xs); font-weight: 650; color: var(--ink-2); }
 .split-key span { white-space: nowrap; }
 .split-key span:last-child { margin-left: auto; text-align: right; color: var(--night-good); }
-@media (max-width: 420px) { .split-key { font-size: 0.72rem; column-gap: var(--s2); } }
+@media (max-width: 420px) { .split-key { font-size: 0.75rem; column-gap: var(--s2); } }
 .share-bar { display: flex; gap: 3px; height: 12px; }
 .share-bar > * { display: block; height: 100%; min-width: 0; border-radius: 99px; transition: width 450ms var(--ease-out); }
 .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.55rem; vertical-align: -1px; }

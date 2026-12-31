@@ -1,10 +1,20 @@
 # CHANGELOG
 
+## 2026-12-30: v15.1: faster and smoother on a phone (both languages)
+The owner's request: the best possible experience on a phone. No text or figure changed.
+- **The first words show at once:** on phones and small tablets the entrance fade and the rising hills no longer play; the hills are drawn in place.
+- **Smoother sliders and scrolling:** a calculator redraws at most once per screen refresh, numbers are formatted by one kept formatter, and the plan no longer measures itself again each time the phone's address bar slides away.
+- **No zoom on an iPhone** when the "have / have not" word is tapped (it was set at 15.5px; Safari zooms under 16px).
+- **Every highlighted word keeps its own taps:** a tap near the bottom of a word could open the word on the next line (up to 16% of some words before this change). The targets now grow down, where the next word is drawn over them, and are at least 44px tall.
+- **Easier to read and tap:** the smallest chart labels go from 10.6px to 12px, and a long word in the French sentence keeps a full-size target at 320px.
+- **Words sized right when a font is slow:** the plan measures its words again if a font arrives late.
+- Tests: "a phone: ready at once, no zoom, no stutter" in `e2e/journeys.spec.ts`.
+
 ## 2026-12-30: v15: one answer, one next step, the rest folded (both languages)
 The owner's request: "really simple with no extra text", the theme kept, and an easier way to open a Wealthsimple account.
 - **Home page:** the hint to change the sentence stands above it at every width; the card's button says "See how to start" and, on a phone, lands on the first step with the account button; the room question, the growth picture and "How does this lower my tax?" are closed folds under the plan; the calculator row under the hero, the facts on the account cards and four repeated calculator cards are gone; the provinces are in a fold.
 - **Every referral button** keeps its disclosure before it and is followed by the same short line, then two folds: "How the bonus works" (the app code and every condition, under three headings) and "Questions about Wealthsimple" (`src/components/ReferralTerms.astro`).
-- **RRSP and FHSA calculators, province pages:** who can open an FHSA and the notes about your numbers are in folds; the line under the answer is shorter, and where to find your limit is said beside the deposit field; "What's specific to" a province is a fold. The FHSA page's three-line summary is gone (its questions say the same).
+- **RRSP and FHSA calculators, province pages:** who can open an FHSA and the notes about your numbers are in folds; the line under the answer is shorter, and where to find your limit is said beside the deposit field; "What's specific to" a province is a fold; Quebec's table of combined rates stays in view. The FHSA page's three-line summary is gone (its questions say the same).
 - **Take-home pay and refund:** the text before the button is two short paragraphs instead of three long ones.
 
 ## 2026-12-30: v15.0: Wealthsimple's current referral terms (both languages)

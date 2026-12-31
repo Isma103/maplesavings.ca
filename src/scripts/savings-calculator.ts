@@ -3,7 +3,7 @@ import { savings, savingsLineText, ladderQuestionText } from '../lib/savings-vie
 import { lowIncomeLeftOut } from '../lib/low-income-note';
 import { CURRENT_YEAR, DEADLINES, PARAMS, RRSP_FIRST_RATE, type Year } from '../lib/tax/params';
 import { TFSA_LIMITS } from '../lib/tfsa';
-import { bindMoney, fmt$, fmtK, fmtPct, parseMoney, tweenMoney } from './format';
+import { bindMoney, fmt$, fmtK, fmtPct, oncePerFrame, parseMoney, tweenMoney } from './format';
 import { FHSA_LIMITS } from '../lib/fhsa';
 import { guessProvince, readProfile, writeProfile } from '../lib/profile';
 import { countdown, daysLeft, inWindow, phase, sixtiethDay } from '../lib/dated';
@@ -84,7 +84,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     new ResizeObserver(() => spaceLabels(chart)).observe(chart);
   }
   const range = (id: string) => root.querySelector<HTMLInputElement>(`input[type=range][data-for="${id}"]`);
-  const schedule = () => requestAnimationFrame(render);
+  const schedule = oncePerFrame(() => render());
   // What the visitor types here follows them to the other calculators for the rest of the visit.
   const remember = () => {
     if (!ready) return;

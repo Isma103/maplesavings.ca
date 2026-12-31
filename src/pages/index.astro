@@ -173,6 +173,8 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .h2 { fill: var(--hill-2); animation-delay: 160ms !important; }
   .h3 { fill: var(--hill-3); animation-delay: 240ms !important; }
   .h4 { fill: var(--hill-4); animation-delay: 320ms !important; }
+  /* A phone draws the hills at once: the rise repaints the whole scene on every frame while the page is still loading */
+  @media (max-width: 900px) { .hills path, .sun { animation: none; } }
   @keyframes hill-rise { from { transform: translateY(40%); } to { transform: none; } }
   @keyframes sun-rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 0.7; } }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: clamp(1.5rem, 1rem + 3vw, 4.5rem); align-items: start; }

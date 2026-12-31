@@ -157,7 +157,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
 <script>
   import { tfsaRoom, sumLimits, TFSA_FIRST_YEAR, TFSA_LIMITS, TFSA_EXCESS_TAX } from '../lib/tfsa';
   import { CURRENT_YEAR } from '../lib/tax/params';
-  import { fmt$, fmtPct, groupDigits, parseMoney, setMoney, setWords, tweenMoney } from '../scripts/format';
+  import { fmt$, fmtPct, groupDigits, parseMoney, setMoney, setWords, oncePerFrame, tweenMoney } from '../scripts/format';
   import { readProfile, writeProfile } from '../lib/profile';
   import { recapFold } from '../scripts/folds';
   import { resultShown } from '../scripts/funnel';
@@ -257,8 +257,9 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
     say(t.say(r.excess > 0 ? t.overLabel(Y) : t.label(Y), fmt$(r.excess > 0 ? r.excess : r.room), r.excess > 0 ? t.subOver(fmtPct(TFSA_EXCESS_TAX, 0)) : warn.hidden ? '' : t.warn(fmt$(outNow))));
     if (known) writeProfile({ birthYear });
   }
+  const redraw = oncePerFrame(() => render());
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
-    el.addEventListener('input', () => requestAnimationFrame(render));
+    el.addEventListener('input', redraw);
     el.addEventListener('change', render);
     if (el instanceof HTMLInputElement && el.id !== 'x-born') el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
   });

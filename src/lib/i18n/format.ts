@@ -31,7 +31,9 @@ function decimal(n: number, digits: number, lang: Lang): string {
   return lang === 'fr' ? s.replace('.', ',') : s;
 }
 
+// Both kept: toLocaleString looks its formatter up again for every figure, and a page prints hundreds
 let enMoney: Intl.NumberFormat | undefined;
+let enNumber: Intl.NumberFormat | undefined;
 
 export interface Formatter {
   lang: Lang;
@@ -63,7 +65,7 @@ const dayFr = (d: number) => (d === 1 ? '1er' : String(d));
 
 export function formatter(lang: Lang): Formatter {
   const fr = lang === 'fr';
-  const grouped = (n: number) => (fr ? groupedFr(n) : Math.round(n).toLocaleString('en-CA'));
+  const grouped = (n: number) => (fr ? groupedFr(n) : (enNumber ??= new Intl.NumberFormat('en-CA')).format(Math.round(n)));
   const money = (n: number) => {
     const r = Math.round(n);
     if (!fr) return (enMoney ??= new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 })).format(r).replace('CA', '');

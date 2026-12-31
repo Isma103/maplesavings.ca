@@ -147,7 +147,7 @@ const provRow = ts.provName(EXAMPLE.province, PROVINCE_NAMES[EXAMPLE.province]);
   import { provinceName } from '../lib/province-name';
   import { PARAMS, FILING, type Year } from '../lib/tax/params';
   import { FHSA_LIMITS } from '../lib/fhsa';
-  import { fmt$, fmtPct, parseMoney, groupDigits, tweenMoney } from '../scripts/format';
+  import { fmt$, fmtPct, parseMoney, groupDigits, oncePerFrame, tweenMoney } from '../scripts/format';
   import { mountPeek, peekWordsFr } from '../scripts/peek';
   import { guessProvince, readProfile, writeProfile } from '../lib/profile';
   import { filledNote, noteWordsFr } from '../scripts/you-note';
@@ -272,8 +272,9 @@ const provRow = ts.provName(EXAMPLE.province, PROVINCE_NAMES[EXAMPLE.province]);
     if (ready) { writeProfile({ income: input.employment, province }); youNote.hidden = true; }
     resultShown(); // without the tax taken off, the year's tax is still a real answer
   }
+  const redraw = oncePerFrame(() => render());
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((el) => {
-    el.addEventListener('input', () => requestAnimationFrame(render));
+    el.addEventListener('input', redraw);
     el.addEventListener('change', render);
     if (el instanceof HTMLInputElement && el.inputMode === 'numeric') el.addEventListener('blur', () => { el.value = groupDigits(parseMoney(el.value)); });
   });
