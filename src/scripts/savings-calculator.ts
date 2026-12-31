@@ -78,7 +78,6 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
   const label = exampleLabel($('.tool-in'), exampleChip);
   const showExample = (on: boolean, hold = true) => (on ? label.show() : label.hide(hold));
   const folds = [...root.querySelectorAll<HTMLDetailsElement>('[data-fold]')];
-  const ladderFold = $<HTMLDetailsElement>('[data-ladder-fold]');
   // The chart's labels are spaced for its width: again when that changes, or when its fold opens
   if ('ResizeObserver' in window) {
     const chart = $('[data-ladder]');
@@ -319,7 +318,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     const named = renderCta({ fhsaAmt, rrspIn, rrspAmt, roomLimit, fhsaSave, rrspSave, mRate: mAfter, taxLeft: taxBefore - total }, sample);
     // Who can open an FHSA, under the steps that ask the visitor to open one (audit CRO-09)
     const who = root.querySelector<HTMLElement>('[data-out="ctaWho"]');
-    if (who) { who.hidden = named !== 'fhsa'; who.textContent = s.cta.who; }
+    if (who) { root.querySelector<HTMLElement>('[data-who]')!.hidden = named !== 'fhsa'; who.textContent = s.cta.who; }
     renderInsights({ province, inc, fhsaOn, fhsaAmt, rrspAmt, base, contrib: deducted, mAfter, named, qcDed });
     recap({ fhsaOn, fhsaAmt, rrspIn, roomLimit, oth, wh });
     resultShown();
@@ -449,6 +448,7 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
     // heading points to a TFSA, which has no deadline (audit CRO-06).
     if (year === CURRENT_YEAR && dueCard && s.named !== 'tfsa' && s.named !== (s.fhsaOn ? 'fhsa' : 'rrsp')) cards.splice(Math.min(1, cards.length), 0, dueCard);
     box.innerHTML = cards.slice(0, 3).map((c) => `<article class="insight"><h3>${c.title}</h3><p>${c.body}</p>${c.act ?? ''}</article>`).join('');
+    root.querySelector<HTMLElement>('[data-insights-fold]')!.hidden = cards.length === 0;
   }
 
   // Returns the account the heading names, so the deadline card isn't shown twice (or at all, for a TFSA)
@@ -615,7 +615,5 @@ function start(root: HTMLElement, lang: Lang, c: Copy) {
   // A fold that already holds a changed setting (a shared link, the room estimate, earlier in the visit)
   // opens, so nothing that changes the answer is hidden while closed.
   for (const [fold, n] of opened) if (n > 0) fold.open = true;
-  // The bracket chart sits below the fold on a wide screen, so opening it there shifts nothing in view
-  if (window.matchMedia('(min-width: 901px)').matches) ladderFold.open = true;
   ready = true;
 }

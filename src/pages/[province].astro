@@ -97,8 +97,10 @@ const lede = '\n    ' + v.lede + ' ';
   </section>
 
   <section class="section-tight">
-    <div class="wrap wrap-narrow stack">
-      <h2>{v.specific.h}</h2>
+    <div class="wrap wrap-narrow">
+      <details class="sec-fold">
+      <summary><h2>{v.specific.h}</h2></summary>
+      <div class="stack">
       <p>{v.specific.intro}</p>
       <ul class="notes">{v.specific.notes.map((n) => <li>{n}</li>)}</ul>
       {v.combined && (
@@ -132,6 +134,8 @@ const lede = '\n    ' + v.lede + ' ';
       <h3 class="spec-h">{v.compare.h}</h3>
       <ul class="notes">{v.compare.items.map((n) => <li>{n}</li>)}</ul>
       <p class="small muted">{v.specific.more.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
+      </div>
+      </details>
     </div>
   </section>
 

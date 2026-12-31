@@ -15,7 +15,6 @@ export interface FaqArgs {
   /** The bracket rate from which the plan puts an RRSP first, and the taxable income where Ontario reaches it, rounded (plan-view.ts, rrspFirstFrom). */
   rrspRate: string; rrspFrom: string;
 }
-type Facts = [string, string][];
 
 export const en = {
   title: 'FHSA, RRSP or TFSA? Which to Open First',
@@ -24,7 +23,7 @@ export const en = {
   appName: 'MapleSavings tax savings calculator',
   trust: ['Free', 'No sign-up', 'Private: it runs on your device'],
   h1: 'Your first money plan, in plain English.',
-  lede: 'Free calculators for Canadians who have never invested. Change the words in one sentence to see which savings account your plan could start with, and how much less tax you could pay.',
+  lede: 'Change the sentence to see which savings account your plan could start with, and how much less tax you could pay.',
   /** The dated fact beside the card: these follow the big date (Dec 31, Mar 1, Apr 30). */
   fact: {
     fhsa: (a: { year: number; rrspDue: string }) => `is the last day an FHSA (first-home savings) deposit counts for ${a.year}. For an RRSP (retirement savings), it’s ${a.rrspDue}.`,
@@ -36,15 +35,13 @@ export const en = {
     h2: 'Three accounts, in plain English',
     lede: 'Each is a savings account with a tax advantage. Each can hold cash or investments, and banks and investing apps offer all three.',
     compare: 'Compare them side by side',
-    cards: (a: CardArgs): { id: 'fhsa' | 'rrsp' | 'tfsa'; name: string; full: string; one: string; facts: Facts; link: string }[] => [
-      { id: 'fhsa', name: 'FHSA', full: FHSA, one: 'For your first home', facts: [['Tax break today', 'Yes'], ['Taking it out', 'Tax-free for a first home'], [`${a.year} limit`, `${a.fhsaAnnual} a year, ${a.fhsaLifetime} in total`]], link: 'FHSA calculator' },
-      { id: 'rrsp', name: 'RRSP', full: RRSP, one: 'For retirement', facts: [['Tax break today', 'Yes'], ['Taking it out', 'Taxed as income, often at a lower rate in retirement'], [`${a.year} limit`, `${a.rate} of last year’s earned income, up to ${a.rrspMax}`]], link: 'RRSP calculator' },
-      { id: 'tfsa', name: 'TFSA', full: TFSA, one: 'For anything', facts: [['Tax break today', 'No'], ['Taking it out', 'Tax-free, any time, for anything'], [`${a.year} limit`, `${a.tfsa}, plus unused room`]], link: 'TFSA room calculator' },
+    cards: (a: CardArgs): { id: 'fhsa' | 'rrsp' | 'tfsa'; name: string; full: string; one: string; link: string }[] => [
+      { id: 'fhsa', name: 'FHSA', full: FHSA, one: 'For your first home', link: 'FHSA calculator' },
+      { id: 'rrsp', name: 'RRSP', full: RRSP, one: 'For retirement', link: 'RRSP calculator' },
+      { id: 'tfsa', name: 'TFSA', full: TFSA, one: 'For anything', link: 'TFSA room calculator' },
     ],
   },
-  tools: { eyebrow: 'Calculators', h2: 'A calculator for each money question' },
-  /** The plain row of calculator links under the first screen (its name for screen readers, and its label). */
-  calcRow: 'All calculators',
+  tools: { eyebrow: 'Calculators', h2: 'More calculators' },
   provinces: {
     h2: (amount: string) => `What ${amount} saves where you live`,
     text: (a: { year: number; amount: string; income: string }) => `Estimated tax saved in ${a.year} by putting ${a.amount} in an RRSP or FHSA on a ${a.income} salary. Pick your province for its full calculator.`,

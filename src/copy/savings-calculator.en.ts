@@ -35,7 +35,7 @@ export interface ExampleArgs { amount: number; income: string; fhsa: string; rrs
 export interface FhsaFigures { annual: string; carry: string; max: string }
 
 /** What the explainer on a province page says about the example deposit (renderCta, `sample`). */
-const needs = (amt: string) => `${RRSP} You haven’t entered a contribution, so this uses ${amt} as an example. It needs ${amt} of RRSP room (your limit is on your Notice of Assessment, the summary the CRA sends after you file): a workplace pension, or low earnings last year, can leave you less.`;
+const needs = (amt: string) => `${RRSP} As an example, this uses ${amt}. You need that much RRSP room: your limit is on your Notice of Assessment, the summary the CRA sends after you file.`;
 
 export const en = {
   // ── src/components/SavingsField.astro ──
@@ -107,10 +107,11 @@ export const en = {
     body: 'The deduction is the amount subtracted from your income before tax is worked out. It counts only if the money is in the account itself (an FHSA or RRSP), not in a regular savings account.',
     button: 'Open a Wealthsimple account',
     sameSaving: 'Any bank or investing app that offers these accounts follows the same tax rules.',
-    howReferral: 'How the referral works',
+    whoH: 'Who can open an FHSA?',
     /** Read by screen readers with the button (aria-describedby): the link opens in a new tab. */
     newTab: 'Opens in a new tab.',
   },
+  insightsH: 'More about your numbers',
   ladder: {
     question: 'Why each dollar saves what it does',
     lede: 'Each bar is a tax bracket: a slice of income taxed at one rate. Your income fills them from the left, and a contribution removes dollars from the right, where they’re taxed the most.',
@@ -136,7 +137,7 @@ export const en = {
     rrspNote: {
       /** More than one year of room: it needs room left from earlier years. */
       over: (amt: string, limit: string) => `This assumes you have ${amt} of RRSP room. One year adds ${limit} at most, so that much only fits with room you haven’t used from earlier years.`,
-      within: (amt: string) => `Assumes ${amt} of RRSP room (the amount you’re allowed to put in and deduct). No earnings last year means no new room.`,
+      within: (amt: string) => `Assumes ${amt} of RRSP room (the amount you’re allowed to put in and deduct). Your limit is on your latest Notice of Assessment, which the CRA sends after you file. No earnings last year means no new room.`,
     },
     /** Over the limit the visitor gave: `deductible` is null when none of it can be deducted this year. */
     rrspWarn: (w: { deductible: string | null; later: string; year: number; buffer: string; penalty: string }) =>
@@ -153,7 +154,7 @@ export const en = {
       noRoom: (w: { amt: string; year: number; buffer: string; penalty: string }) => `With no RRSP room left, none of this ${w.amt} can be deducted for ${w.year}, and more than ${w.buffer} over your limit is taxed at ${w.penalty} a month.`,
       over: 'You’re putting in more than you earn, so part of the deduction has nothing to reduce. You can claim the unused part in a later year.',
       /** HTML. */
-      back: (cents: number, ifRoom: boolean, contrib: string) => `About <b>${cents}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your latest Notice of Assessment, which the CRA sends after you file)' : ''}. You still put in the full ${contrib}. When you file, the saving usually means a bigger refund or a smaller bill. It is an estimated tax saving, not a refund amount.`,
+      back: (cents: number, ifRoom: boolean) => `About <b>${cents}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room' : ''}. When you file, that usually means a bigger refund or a smaller bill. It is an estimated tax saving, not a refund amount.`,
     },
     ladderQuestion: {
       nothing: 'Why a deduction saves nothing at this income',
@@ -246,7 +247,7 @@ export const en = {
       /** No tax to lower: report the deposit now, claim it when it saves something. */
       claimFhsaLater: (year: number) => `The tax return: Schedule 15 of your ${year} return now, and line 20805 in a year the deduction lowers your tax`,
       /** Under the FHSA steps: who can open one (the FHSA calculator's own wording, audit CRO-09). */
-      who: 'Who can open one: Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it, and who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.',
+      who: 'Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it, and who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.',
       /** An RRSP deposit with no RRSP room: the TFSA has its own (audit CRO-02). `limit`: the limit given, written out. */
       noRoom: {
         title: 'No RRSP room left? A TFSA has its own',

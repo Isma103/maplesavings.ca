@@ -117,7 +117,7 @@ export function savingsLineText(s: Words, line: SavingsLine, a: Fmt & { fhsaOn: 
     case 'over': return s.savingsLine.over;
     case 'noTax': return s.savingsLine.noTax(a.year);
     case 'noRoom': return s.savingsLine.noRoom({ amt: a.fmt$(a.rrspIn), year: a.year, buffer: a.fmt$(2000), penalty: a.fmtPct(0.01) });
-    case 'back': return s.savingsLine.back(line.cents, line.ifRoom, a.fmt$(a.contrib));
+    case 'back': return s.savingsLine.back(line.cents, line.ifRoom);
   }
 }
 

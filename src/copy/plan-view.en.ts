@@ -182,7 +182,7 @@ export const en = {
     out: 'The money comes out tax-free',
     fhsa: {
       open: 'The account: an FHSA',
-      openText: 'Usually free to open at a bank or investing app, and often done online in a few minutes. You’ll need your Social Insurance Number and a photo ID. Your room (what you’re allowed to put in) starts the year you open it, even before you put money in.',
+      openText: 'Usually free to open, often online in a few minutes, with your Social Insurance Number and a photo ID. Your room (what you’re allowed to put in) starts the year you open it, even before you put money in.',
       putUpTo: (amount: string, year: number) => `Up to ${amount} goes in for ${year}`,
       putWhatYouCan: (year: number) => `Your deposits for ${year}`,
       onlyBy: (a: { deadline: string; year: number; monthly: boolean }) => `Only what’s in by ${a.deadline} counts on your ${a.year} return. The FHSA has no extra time in the new year${a.monthly ? '; later deposits count for the year after' : ''}.`,
@@ -215,7 +215,7 @@ export const en = {
       once19: 'Once you’re 19',
       once18: 'Once you’re 18',
       turningText: (a: { at19: boolean; p: Province }) => `${a.at19 ? `In ${prov(a.p)} a TFSA can be opened at 19; the room from 18 waits for you.` : 'A TFSA can be opened from your 18th birthday.'} It’s usually free to open at a bank or investing app, and you’ll need your Social Insurance Number and a photo ID.`,
-      openText: 'Usually free to open at a bank or investing app, and often done online in a few minutes. You’ll need your Social Insurance Number and a photo ID.',
+      openText: 'Usually free to open, often online in a few minutes, with your Social Insurance Number and a photo ID.',
       from: (year: number) => `From ${year}`,
       addOnce: 'Money goes in once you have room',
       addOnceText: 'Room arrives on January 1 of the year you turn 18, and every year after adds its own limit. There’s no deadline.',
@@ -233,7 +233,7 @@ export const en = {
     title: 'Might you buy your first home one day?',
     text: (a: { annual: string; lifetime: string; carry: string; open: boolean; deadline: string; year: number; openYear: number; since: string; href: string }) => `${FHSA} FHSA room is ${a.annual} a year and ${a.lifetime} in all. It only starts the year the account is opened, even with nothing in it, and up to ${a.carry} of unused room moves to the next year. ${a.open ? `An account opened by ${a.deadline} has ${a.year}’s room.` : `An account opened in ${a.openYear} has ${a.openYear}’s room.`} If you never buy, the money can move into your RRSP without using RRSP room, within 15 years of opening the account and by the end of the year you turn 71. It’s for Canadian residents buying their first home who are 18 or older when they open it (19 in some provinces) and 71 or younger on December 31 of that year: you can’t have lived in a home you or your partner owned since ${a.since}. <a href="${a.href}">See your FHSA room and saving</a>`,
   },
-  routeNote: 'Inside the account you can hold cash or investments. The tax rules are the same either way, and you can start with cash and decide later.',
+  routeNote: 'Inside the account you can hold cash or investments, and you can start with cash and decide later.',
 
   // Growth: what regular saving could become, as a range and never as a promise
   growth: {
@@ -295,7 +295,7 @@ export const en = {
   cta: {
     button: (acct: Acct) => `Open ${an(acct)} ${NAME[acct]} at Wealthsimple`,
     under18: { title: 'Nothing to open yet', lead: (since: number) => `You can open a TFSA once you’re 18 (19 in some provinces), and your room starts in ${since}. Until then a regular savings account can hold what you save.` },
-    open: { title: 'Opening the account', lead: 'The button below goes to Wealthsimple. Any bank or investing app that offers these accounts follows the same tax rules.' },
+    open: { title: 'Opening the account', lead: 'Any bank or investing app that offers these accounts follows the same tax rules. This button goes to Wealthsimple.' },
   },
   /** What a screen reader hears once the plan has changed. */
   announce: {

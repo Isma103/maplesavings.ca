@@ -2,8 +2,7 @@
 import { type Province } from '../lib/tax/engine';
 import { REFERRAL, referralCopy, langOf, link, pickLang, formatter, provinceName } from '../lib/chrome';
 import SavingsField from './SavingsField.astro';
-import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
-import ReferralCode from './ReferralCode.astro';
+import ReferralTerms from './ReferralTerms.astro';
 import { CURRENT_YEAR, RATES_CHECKED_ON } from '../lib/tax/params';
 // The words come by dynamic import: a static one would move this component's CSS on every page (src/lib/chrome.ts).
 const { en } = await import('../copy/savings-calculator.en');
@@ -136,15 +135,14 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
       <h2 data-out="ctaTitle">{t.cta.title}</h2>
       <p class="muted" data-out="ctaBody">{t.cta.body}</p>
       <ol class="cta-steps" data-out="ctaSteps"></ol>
-      <p class="small cta-who" data-out="ctaWho" hidden></p>
+      <p class="muted cta-same">{t.cta.sameSaving}</p>
+      <details class="reveal cta-who" data-who hidden><summary>{t.cta.whoH}</summary><p class="small" data-out="ctaWho"></p></details>
     </div>
     <div class="cta-side">
       <p class="small">{ref.before}</p>
       <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-out="ctaBtn" data-placement="result_panel" aria-describedby="cta-newtab">{t.cta.button}</a>
       <span id="cta-newtab" class="visually-hidden">{t.cta.newTab}</span>
-      <p class="small">{ref.lead} {t.cta.sameSaving} <a href={link(lang, '/disclosure/')}>{t.cta.howReferral}</a></p>
-      <ReferralCode />
-      <WealthsimpleQuestions />
+      <ReferralTerms />
     </div>
   </aside>
 
@@ -160,7 +158,10 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
     </div>
   </details>
 
-  <div class="calc-insights" data-insights></div>
+  <details class="reveal calc-insights" data-insights-fold hidden>
+    <summary>{t.insightsH}</summary>
+    <div class="insights-in" data-insights></div>
+  </details>
 
   <button type="button" class="peek-bar mobile-peek" data-peek><span class="peek-fig"><span data-out="peekLabel">{put ? s.peek.saving : s.peek.tax}</span><b class="money" data-out="peek" data-value={put ? v.total : v.taxBefore}>{F.money(put ? v.total : v.taxBefore)}</b></span><span class="peek-go"><span data-peek-go>{t.peek.go}</span><span aria-hidden="true"> ↓</span></span></button>
 </div>
@@ -207,8 +208,8 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
   .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); color: var(--ink-2); }
   .lad-note { color: var(--ink-2); max-width: 70ch; }
 
-  .calc-insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--s5) var(--s6); }
-  .calc-insights:empty { display: none; }
+  .calc-insights > summary { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 650; letter-spacing: -0.01em; }
+  .insights-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--s5) var(--s6); }
   .calc-insights :global(.insight) { padding-top: var(--s4); border-top: 2px solid var(--ink); display: grid; gap: var(--s2); align-content: start; }
   .calc-insights :global(.insight h3) { font-family: var(--font-sans); font-weight: 700; font-size: 1.1rem; letter-spacing: -0.005em; line-height: 1.3; }
   .calc-insights :global(.insight p) { color: var(--ink-2); font-size: var(--fs-sm); }
@@ -221,6 +222,7 @@ const field = (name: Field) => ({ name, province, fixed: focus === 'fhsa', fhsaO
   .cta-side p { color: var(--ink-2); }
   .cta-steps { margin: var(--s4) 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: var(--s2); }
   .cta-steps:empty { display: none; }
+  .cta-same { margin-top: var(--s2); }
   .cta-who { margin-top: var(--s3); color: var(--ink-2); max-width: 60ch; }
   /* A written-out deadline in the heading stays on one line (set by the script) */
   .calc-cta :global(.nw) { white-space: nowrap; }

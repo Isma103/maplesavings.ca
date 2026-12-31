@@ -1,5 +1,6 @@
 ---
-import { REFERRAL, referralCopy, langOf, link, chromeCopy } from '../lib/chrome';
+import { REFERRAL, referralCopy, langOf, chromeCopy } from '../lib/chrome';
+import ReferralTerms from './ReferralTerms.astro';
 import { pick, type DatedText } from '../lib/dated';
 /** A list for `title` or `body` is wording that depends on the day (a deadline, then what follows it). */
 /** `gated`: on the home page the planner hides the band when no account can be opened yet (under 18). */
@@ -10,9 +11,6 @@ const ref = referralCopy(lang);
 const { title = t.title, body = t.body, gated = false } = Astro.props;
 const now = (v: string | DatedText[]) => (Array.isArray(v) ? pick(v)?.text ?? v[v.length - 1].text : v);
 const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) : undefined);
-// The terms, word for word, one sentence a line instead of one dense paragraph under the button (post-deploy F10).
-// A sentence ends at a full stop followed by a capital letter; the terms themselves are untouched.
-const terms = ref.finePrint.split(/(?<=\.)\s+(?=\p{Lu})/u);
 ---
 <section class="cta-band" id="open-account" data-act-open={gated ? '' : undefined}>
   <div class="wrap">
@@ -28,8 +26,7 @@ const terms = ref.finePrint.split(/(?<=\.)\s+(?=\p{Lu})/u);
       <div class="side">
         <p class="xsmall">{ref.before}</p>
         <a class="btn btn-light btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement="closing_band">{t.button}<span class="visually-hidden">{t.newTab}</span></a>
-        <ul class="xsmall terms">{terms.map((s) => <li>{s}</li>)}</ul>
-        <p class="xsmall">{t.checked(ref.termsChecked)} <a href={link(lang, '/disclosure/')}>{t.disclosure}</a></p>
+        <ReferralTerms />
       </div>
     </div>
   </div>
@@ -42,8 +39,10 @@ const terms = ref.finePrint.split(/(?<=\.)\s+(?=\p{Lu})/u);
   .copy p { max-width: 50ch; font-size: var(--fs-base); }
   .side { display: grid; gap: var(--s4); justify-items: start; }
   .side p { color: var(--night-ink-2); max-width: 52ch; }
-  .terms { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s2); max-width: 52ch; color: var(--night-ink-2); line-height: 1.5; }
-  .terms li::marker { color: var(--night-accent); }
+  /* The shared terms on the dark band: the same words, in the band's own inks */
+  .side :global(.ref-after) { --ink: #fff; --ink-2: var(--night-ink-2); --line-soft: rgba(255, 255, 255, 0.22); color: var(--night-ink-2); }
+  .side :global(.ref-after summary) { color: #fff; }
+  .side :global(.ref-after a) { color: #fff; }
   .side a:not(.btn) { color: #fff; }
   @media (max-width: 860px) { .inner { grid-template-columns: 1fr; gap: var(--s5); } .btn { width: 100%; } }
   /* One line from 360px up; at 320 two balanced lines (measured, audit 2026-12-08). No nowrap: it spills at 320. */

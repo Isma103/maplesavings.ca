@@ -77,14 +77,14 @@ describe('English: every sentence of the script, as the old template wrote it', 
   it('field notes, warnings and the line under the saving', () => {
     for (const a of amounts) for (const b of amounts) {
       expect(s.rrspNote.over($(a), $(b))).toBe(`This assumes you have ${$(a)} of RRSP room. One year adds ${$(b)} at most, so that much only fits with room you haven’t used from earlier years.`);
-      expect(s.rrspNote.within($(a))).toBe(`Assumes ${$(a)} of RRSP room (the amount you’re allowed to put in and deduct). No earnings last year means no new room.`);
+      expect(s.rrspNote.within($(a))).toBe(`Assumes ${$(a)} of RRSP room (the amount you’re allowed to put in and deduct). Your limit is on your latest Notice of Assessment, which the CRA sends after you file. No earnings last year means no new room.`);
       for (const year of [2025, 2026]) {
         const old = `${a > 0 ? `Only ${$(a)} can be deducted for ${year}. You can deduct the other ${$(b)}` : `None of this can be deducted for ${year}. You can deduct it`} in a later year once you have room, but more than $2,000 over your limit is taxed at 1% a month.`;
         expect(s.rrspWarn({ deductible: a > 0 ? $(a) : null, later: $(b), year, buffer: E.money(2000), penalty: E.pct(0.01) })).toBe(old);
       }
       for (const fhsaOn of [true, false]) expect(s.savingsLine.none(fhsaOn)).toBe(`Add an amount for your ${fhsaOn ? 'FHSA or RRSP' : 'RRSP'} to see what it takes off your tax.`);
       for (const ifRoom of [true, false]) {
-        expect(s.savingsLine.back(a % 100, ifRoom, $(b))).toBe(`About <b>${a % 100}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room (your limit is on your latest Notice of Assessment, which the CRA sends after you file)' : ''}. You still put in the full ${$(b)}. When you file, the saving usually means a bigger refund or a smaller bill. It is an estimated tax saving, not a refund amount.`);
+        expect(s.savingsLine.back(a % 100, ifRoom)).toBe(`About <b>${a % 100}¢</b> comes back for each dollar you put in${ifRoom ? ', if you have that much RRSP room' : ''}. When you file, that usually means a bigger refund or a smaller bill. It is an estimated tax saving, not a refund amount.`);
       }
       expect(s.youLabel($(a))).toBe(`${$(a)} from you`);
       // An estimated saving, never a refund (audit CRO-05)
@@ -184,7 +184,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
     expect(c.noRoom.title).toBe('No RRSP room left? A TFSA has its own');
     expect(c.noRoom.body(x, $(0))).toBe('Your RRSP deduction limit is $0, so an RRSP deposit wouldn’t lower your 2026 tax. A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns generally isn’t taxed in Canada, and its room is separate from your RRSP’s.');
     expect(c.noRoom.wait).toBe('New RRSP room: your next Notice of Assessment shows it');
-    expect(c.who).toBe('Who can open one: Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it, and who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.');
+    expect(c.who).toBe('Canadian residents who are at least 18 (19 in some provinces) and no older than 71 at the end of the year they open it, and who haven’t lived, this year or in the past four calendar years, in a home owned by them or their current spouse or common-law partner.');
     for (const latest of [true, false]) expect(c.pastYear.title(latest, 2026)).toBe(`Planning ahead? Switch to 2026 to see ${latest ? 'the latest' : 'this year’s'} savings`);
     for (const [fhsaAhead, rrspAhead] of [[true, true], [false, true], [false, false]]) {
       const old = `The 2025 contribution deadlines have passed.` + (fhsaAhead
@@ -224,7 +224,7 @@ describe('English: every sentence of the script, as the old template wrote it', 
       expect(c.rrspThis.example(x, $(amt), save)).toBe(`Example: ${$(amt)} in an RRSP by ${D.rrsp} cuts 2026 tax by about ${save}`);
       expect(c.rrspThis.title(x, save)).toBe(`By ${D.rrsp}, this deposit would save about ${save} in tax`);
       expect(c.rrspThis.put(x, $(amt))).toBe(`The deposit: ${$(amt)} by ${D.rrsp}`);
-      const needs = `An RRSP (Registered Retirement Savings Plan) is a retirement savings account. Money you put in, up to your limit, lowers the income you pay tax on. The money is taxed when you take it out. You haven’t entered a contribution, so this uses ${$(amt)} as an example. It needs ${$(amt)} of RRSP room (your limit is on your Notice of Assessment, the summary the CRA sends after you file): a workplace pension, or low earnings last year, can leave you less.`;
+      const needs = `An RRSP (Registered Retirement Savings Plan) is a retirement savings account. Money you put in, up to your limit, lowers the income you pay tax on. The money is taxed when you take it out. As an example, this uses ${$(amt)}. You need that much RRSP room: your limit is on your Notice of Assessment, the summary the CRA sends after you file.`;
       const tryIt = '<button type="button" class="cta-try" data-try>Try your own amount <span aria-hidden="true">→</span></button>';
       expect(`${c.sample.thisBody(x, $(amt))}${`<button type="button" class="cta-try" data-try>${c.sample.tryIt} <span aria-hidden="true">→</span></button>`}`).toBe(`${needs} It’s tax you’d no longer owe for 2026, not a refund amount.${tryIt}`);
       expect(c.sample.nextBody(x, $(amt))).toBe(`${needs} The 2026 deadline was ${D.rrsp}: a deposit made now is deducted on your 2027 return or a later one.`);
@@ -302,7 +302,7 @@ function strings(lang: Lang): string[] {
   for (const p of PROVINCES) walk(s.provOf(p, provinceName(lang, p)));
   walk([s.rrspNote.over($(40000), $(33810)), s.rrspNote.within($(5000))]);
   for (const deductible of [$(3000), null]) walk(s.rrspWarn({ deductible, later: $(2000), year: 2026, buffer: $(2000), penalty: F.pct(0.01) }));
-  walk([s.savingsLine.none(true), s.savingsLine.none(false), s.savingsLine.back(30, true, $(5000)), s.savingsLine.back(30, false, $(5000))]);
+  walk([s.savingsLine.none(true), s.savingsLine.none(false), s.savingsLine.back(30, true), s.savingsLine.back(30, false)]);
   walk([s.savingsLine.zero($(0), 2026), s.savingsLine.noTax(2026), s.savingsLine.noRoom({ amt: $(5000), year: 2026, buffer: $(2000), penalty: F.pct(0.01) })]);
   for (const p of ['NL', 'NS', 'NB'] as const) walk(s.lowIncome(s.provOf(p, provinceName(lang, p))));
   walk([s.ladderQuestion.each(30), s.ladderQuestion.next(30), s.youLabel($(3500)), s.backLabel($(1500)), s.announce.saving(2026, $(1500)), s.announce.tax(2026, $(9000))]);

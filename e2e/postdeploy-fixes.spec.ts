@@ -61,6 +61,7 @@ test.describe('on a phone @webkit', () => {
       for (const w of PHONES) {
         await page.setViewportSize({ width: w, height: 844 });
         await page.goto(path);
+        await page.locator('.provinces .sec-fold > summary').click();
         const cells = await page.locator('.prov-grid a').evaluateAll((as) => {
           const grid = as[0].parentElement!.closest('.prov-grid')!.getBoundingClientRect();
           return as.map((a) => {

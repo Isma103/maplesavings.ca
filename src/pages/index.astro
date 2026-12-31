@@ -46,10 +46,9 @@ const factText = [
 const calcHref = { fhsa: '/fhsa-calculator/', rrsp: '/rrsp-calculator/', tfsa: '/tfsa-calculator/' } as const;
 const accounts = t.accounts.cards({ year: CURRENT_YEAR, fhsaAnnual: money(L.fhsaAnnual), fhsaLifetime: money(L.fhsaLifetime), rate: F.pct(0.18), rrspMax: money(L.rrspDollar), tfsa: money(L.tfsa) })
   .map((a) => ({ ...a, href: to(calcHref[a.id]) }));
-// Every calculator, and the plan last (it is on this page: the card links to it), so the grid fills 4 x 2 and 2 x 4
-const tools = [...calculators(lang).filter((c) => c.href !== to('/')), ...calculators(lang).filter((c) => c.href === to('/')).map((c) => ({ ...c, href: `${to('/')}#plan` }))];
-// The row under the hero: the calculators on other pages, the RRSP calculator first
-const rowTools = [...tools.filter((c) => c.href === to('/rrsp-calculator/')), ...tools.filter((c) => c.href !== to('/rrsp-calculator/') && !c.href.startsWith(`${to('/')}#`))];
+// The other calculators: the plan is on this page, and each account's calculator is linked from its card above
+const onCards = ['/', ...Object.values(calcHref)].map(to);
+const tools = calculators(lang).filter((c) => !onCards.includes(c.href));
 
 const faq = t.faq({
   year: CURRENT_YEAR, small: money(50), big: money(5000), income: money(60000), amount: money(5000), p: 'ON', save: money(ex),
@@ -92,16 +91,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     </div>
   </section>
 
-  {/* Every calculator, one plain row just after the first screen's answer, so its links come near the top of the
-      page (the RRSP calculator first: the queries the v1 home page held are its own; PLAN-CRITIQUE 6.2). Outside the
-      hero, so the landscape, the sentence card and the answer stay as they are. */}
-  <nav class="calc-row" aria-label={t.calcRow}>
-    <div class="wrap">
-      <p class="calc-row-h">{t.calcRow}</p>
-      <ul>{rowTools.map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul>
-    </div>
-  </nav>
-
   <Planner part="plan" />
 
   <section class="section accounts" id="which-account" aria-labelledby="accounts-h">
@@ -116,9 +105,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
             <div class="acc-band"><span class="acc-name">{a.name}</span><span class="acc-one">{a.one}</span></div>
             <div class="acc-body">
               <p class="acc-full">{a.full}</p>
-              <dl>
-                {a.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-              </dl>
               <a class="link-arrow" href={a.href}>{a.link}</a>
             </div>
           </li>
@@ -151,8 +137,9 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
 
   <section class="section-tight provinces" aria-labelledby="prov-h">
     <div class="wrap">
+      <details class="sec-fold">
+      <summary><h2 id="prov-h">{t.provinces.h2(money(5000))}</h2></summary>
       <div class="prov-head">
-        <h2 id="prov-h">{t.provinces.h2(money(5000))}</h2>
         <p class="muted">{t.provinces.text({ year: CURRENT_YEAR, amount: money(5000), income: money(60000) })}</p>
       </div>
       <ul class="prov-grid">
@@ -164,11 +151,12 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
           </a></li>
         ))}
       </ul>
+      </details>
     </div>
   </section>
 
   <section class="section" aria-label={t.faqLabel}>
-    <div class="wrap"><Faq items={faq} title={t.faqTitle} more={[...deadlineGuides, { href: to('/blog/rrsp-tax-refund/'), label: t.more.refund }, { href: to('/blog/rrsp-vs-fhsa/'), label: t.more.vsFhsa }, { href: to('/blog/rrsp-tfsa-fhsa-limits/'), label: t.more.limits }, { href: to('/blog/'), label: t.more.all }]} /></div>
+    <div class="wrap"><Faq items={faq} title={t.faqTitle} more={[deadlineGuides[0], { href: to('/blog/rrsp-tax-refund/'), label: t.more.refund }, { href: to('/blog/'), label: t.more.all }]} /></div>
   </section>
 
   <CtaBand gated title={t.cta.title} body={t.cta.body} />
@@ -198,11 +186,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .fact-num { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; letter-spacing: -0.04em; color: var(--maple-ink); line-height: 1; white-space: nowrap; }
   .hero-tool { scroll-margin-top: 90px; }
 
-  .calc-row .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); }
-  .calc-row-h { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
-  .calc-row ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: var(--s4); }
-  .calc-row a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.25em; transition: color 140ms var(--ease), text-decoration-color 140ms var(--ease); }
-  .calc-row a:hover { color: var(--ink); text-decoration-color: currentColor; }
 
   .acc-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
   .acc { border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line-soft); overflow: hidden; display: grid; grid-template-rows: auto 1fr; transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease); }
@@ -215,10 +198,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .acc-body { padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s3); align-content: start; }
   /* The account in one plain sentence (src/copy/accounts.*.ts), on every screen */
   .acc-full { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.5; }
-  .acc dl { margin: 0; display: grid; }
-  .acc dl div { display: grid; gap: 1px; padding: 0.7rem 0; border-top: 1px solid var(--line-soft); }
-  .acc dt { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 600; }
-  .acc dd { margin: 0; font-weight: 600; font-size: var(--fs-sm); }
   .compare-more { margin-top: var(--s5); }
   .compare-more summary { cursor: pointer; font-weight: 650; min-height: 48px; display: inline-flex; gap: var(--s2); align-items: center; padding: 0 1.25rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); transition: border-color 140ms var(--ease); list-style: none; }
   .compare-more summary::-webkit-details-marker { display: none; }
@@ -240,6 +219,10 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .provinces { background: var(--paper-sunk); border-radius: var(--r-xl); margin-inline: clamp(0rem, -0.5rem + 1.5vw, 1rem); }
   /* On a wide screen the band lines up with the hero and the closing band (the content width) */
   @media (min-width: 1021px) { .provinces { margin-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter))); } }
+  .provinces { padding-block: var(--s4); }
+  .provinces:has([open]) { padding-bottom: clamp(2rem, 1.5rem + 2vw, 3rem); }
+  /* The accounts and the other calculators are one subject: no full gap between them */
+  .tools { padding-top: 0; }
   .prov-head { display: grid; gap: var(--s2); max-width: 70ch; }
   .prov-grid { list-style: none; margin: var(--s5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--s2); }
   .prov-grid a { display: grid; grid-template-columns: 1fr auto; align-items: first baseline; gap: var(--s1) var(--s3); min-height: 60px; padding: 0.6rem 1rem; border-radius: var(--r-md); background: var(--card); text-decoration: none; color: var(--ink); font-weight: 550; font-size: var(--fs-sm); border: 1.5px solid transparent; transition: border-color 140ms var(--ease), transform 200ms var(--ease-out); }
@@ -253,7 +236,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   @media (min-width: 1021px) {
     .frame { padding-bottom: 3rem; }
     .hero-tool :global(.say-main) { font-size: 1.5rem; }
-    .hero-tool :global([data-hint]) { display: none; }
     /* French runs about a quarter longer: the short-screen spacing below, the account's name and the
        "Exemple" stamp on one row, a title that holds on one line, so the card still ends on its button */
     :global(html:lang(fr)) .frame { padding-top: 2rem; }
@@ -315,7 +297,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
     /* Accounts: the band, the tax break and what happens when you take it out; the limits are in the comparison */
     .acc-band { padding: var(--s4) var(--s4) var(--s3); }
     .acc-body { padding: var(--s3) var(--s4) var(--s4); }
-    .acc dl div:nth-child(3) { display: none; }
     /* Provinces: two columns of name and figure */
     .prov-grid { grid-template-columns: 1fr 1fr; }
     .prov-grid li { display: flex; }

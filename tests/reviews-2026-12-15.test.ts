@@ -227,14 +227,14 @@ describe('what a first-time reader stumbled on', () => {
     expect(file('savings-calculator.fr.ts')).toContain("body: 'La déduction est le montant soustrait de votre revenu avant le calcul de l’impôt. Elle ne compte que si l’argent est dans le compte lui-même (un CELIAPP ou un REER), pas dans un compte d’épargne ordinaire.'");
   });
 
-  it('under the answer: the limit is on the latest notice of assessment, and how the saving reaches the reader comes before the caveat', () => {
+  it('the limit is on the latest notice of assessment (said beside the deposit since v15), and under the answer how the saving reaches the reader comes before the caveat', () => {
     const en = file('savings-calculator.en.ts');
     const fr = file('savings-calculator.fr.ts');
-    expect(en).toContain('(your limit is on your latest Notice of Assessment, which the CRA sends after you file)');
-    expect(en).toContain('When you file, the saving usually means a bigger refund or a smaller bill. It is an estimated tax saving, not a refund amount.`');
+    expect(en).toContain('Your limit is on your latest Notice of Assessment, which the CRA sends after you file.');
+    expect(en).toContain('When you file, that usually means a bigger refund or a smaller bill. It is an estimated tax saving, not a refund amount.`');
     expect(en).not.toContain('it arrives when you file');
-    expect(fr).toContain('(votre maximum figure sur le dernier avis de cotisation de l’ARC, reçu après votre déclaration)');
-    expect(fr).toContain('En général, l’économie augmente votre remboursement ou réduit votre solde à payer lors de votre déclaration. C’est une économie d’impôt estimée, pas un montant de remboursement.`');
+    expect(fr).toContain('Votre maximum figure sur le dernier avis de cotisation de l’ARC, reçu après votre déclaration.');
+    expect(fr).toContain('En général, cela augmente votre remboursement ou réduit votre solde à payer lors de votre déclaration. C’est une économie d’impôt estimée, pas un montant de remboursement.`');
     // « 1 ¢ vous reviennent » would take the singular; « Vous récupérez environ » fits any number (sixth French review)
     expect(fr).toContain('`Vous récupérez environ <b>${cents} ¢</b> pour chaque dollar versé${ifRoom');
     expect(fr).not.toContain('vous reviennent pour chaque dollar');

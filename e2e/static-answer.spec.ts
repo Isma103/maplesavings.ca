@@ -126,6 +126,7 @@ test('the example label follows what the figures are: a room estimate makes them
   await page.goto('/bc/');
   await settled(page);
   await expect(page.locator('[data-example-says]')).not.toContainText('FHSA');
+  await page.locator('[data-insights-fold] > summary').click();
   await page.locator('[data-insights] [data-turn-fhsa]').click();
   // Still the page's example (the visitor typed nothing), and its sentence now names the deposit it includes
   await expect(page.locator('[data-example]')).toBeVisible();

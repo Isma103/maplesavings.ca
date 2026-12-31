@@ -177,10 +177,10 @@ describe('home page in French: the words around the plan', () => {
     expect(faq).toHaveLength(homeEn.faq({} as never).length);
     for (const f of faq) for (const s of [f.q, f.a.replace(/<[^>]+>/g, '')]) expect(frenchProblems(s), s).toEqual([]);
     const cards = homeFr.accounts.cards({ year: 2026, fhsaAnnual: `8${NB}000${NB}$`, fhsaLifetime: `40${NB}000${NB}$`, rate: `18${NB}%`, rrspMax: `33${NB}810${NB}$`, tfsa: `7${NB}000${NB}$` });
-    for (const c of cards) for (const s of [c.name, c.full, c.one, c.link, ...c.facts.flat()]) expect(frenchProblems(s), s).toEqual([]);
+    for (const c of cards) for (const s of [c.name, c.full, c.one, c.link]) expect(frenchProblems(s), s).toEqual([]);
   });
   it('the first-home line comes from the copy files in both languages, not from words written in Planner.astro', () => {
-    expect(plannerSrc).toContain('<span class="say-fine">{t.card.fine}</span>');
+    expect(plannerSrc).toContain('<details class="say-fine"><summary>{t.card.fineH}</summary><p>{t.card.fine}</p></details>');
     expect(plannerSrc).not.toContain(plannerEn.card.fine);
   });
   it('the comparison table takes its year and deadlines from params.ts (no year written in the component)', () => {

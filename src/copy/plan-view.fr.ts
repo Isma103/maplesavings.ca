@@ -179,7 +179,7 @@ export const fr: PlanCopy = {
     out: 'L’argent sort sans impôt',
     fhsa: {
       open: 'Le compte : un CELIAPP',
-      openText: `Ouvrir le compte est généralement gratuit dans une banque ou une application de placement, et se fait souvent en ligne en quelques minutes. Vous aurez besoin de ${PIECE}. Vos droits de participation (ce que vous pouvez y verser) commencent l’année où vous l’ouvrez, même avant d’y verser de l’argent.`,
+      openText: `Ouvrir le compte est généralement gratuit et se fait souvent en ligne en quelques minutes. Vous aurez besoin de ${PIECE}. Vos droits de participation (ce que vous pouvez y verser) commencent l’année où vous l’ouvrez, même avant d’y verser de l’argent.`,
       putUpTo: (amount, year) => `Jusqu’à ${amount} sont versés pour ${year}`,
       putWhatYouCan: (year) => `Vos cotisations pour ${year}`,
       onlyBy: (a) => `Seul ce qui est versé au plus tard le ${a.deadline} compte dans votre déclaration de ${a.year}. Le CELIAPP n’a pas de délai supplémentaire au début de la nouvelle année${a.monthly ? ' ; les cotisations plus tardives comptent pour l’année suivante' : ''}.`,
@@ -211,7 +211,7 @@ export const fr: PlanCopy = {
       once19: 'Dès vos 19 ans',
       once18: 'Dès vos 18 ans',
       turningText: (a) => `${a.at19 ? `${cap(PROV_IN[a.p])}, un CELI peut s’ouvrir à 19 ans ; les droits accumulés depuis vos 18 ans vous attendent.` : 'Un CELI peut s’ouvrir dès votre 18e anniversaire.'} C’est généralement gratuit dans une banque ou une application de placement, et vous aurez besoin de ${PIECE}.`,
-      openText: `Ouvrir le compte est généralement gratuit dans une banque ou une application de placement, et se fait souvent en ligne en quelques minutes. Vous aurez besoin de ${PIECE}.`,
+      openText: `Ouvrir le compte est généralement gratuit et se fait souvent en ligne en quelques minutes. Vous aurez besoin de ${PIECE}.`,
       from: (year) => `À partir de ${year}`,
       addOnce: 'L’argent est versé dès que vous avez des droits',
       addOnceText: 'Les droits arrivent le 1er janvier de l’année de vos 18 ans, et chaque année suivante ajoute son propre plafond. Il n’y a pas de date limite.',
@@ -227,7 +227,7 @@ export const fr: PlanCopy = {
     title: 'Pourriez-vous acheter votre première propriété un jour ?',
     text: (a) => `${FHSA} Les droits de participation au CELIAPP sont de ${a.annual} par année et de ${a.lifetime} au total. Ils ne commencent que l’année où le compte est ouvert, même s’il est vide, et jusqu’à ${a.carry} de droits inutilisés sont reportés à l’année suivante. ${a.open ? `Un compte ouvert au plus tard le ${a.deadline} donne les droits de ${a.year}.` : `Un compte ouvert en ${a.openYear} donne les droits de ${a.openYear}.`} Si vous n’achetez jamais, l’argent peut être transféré dans votre REER sans utiliser vos droits de cotisation REER, dans les 15 ans suivant l’ouverture du compte et au plus tard à la fin de l’année de vos 71 ans. Le CELIAPP s’adresse aux résidents du Canada qui achètent leur première habitation, qui ont au moins 18 ans à l’ouverture (19 ans dans certaines provinces) et au plus 71 ans le 31 décembre de cette année-là : vous ne devez pas avoir habité, depuis le ${a.since}, un logement qui vous appartenait ou qui appartenait à votre conjoint. <a href="${a.href}">Voir vos droits et votre économie avec le CELIAPP</a>`,
   },
-  routeNote: 'Dans le compte, vous pouvez détenir de l’argent en espèces ou des placements. Les règles fiscales sont les mêmes dans les deux cas, et vous pouvez commencer avec des espèces et décider plus tard.',
+  routeNote: 'Dans le compte, vous pouvez détenir de l’argent en espèces ou des placements, et vous pouvez commencer avec des espèces et décider plus tard.',
 
   growth: {
     title: (years) => `Si vous continuez pendant ${years} ans`,
@@ -273,7 +273,7 @@ export const fr: PlanCopy = {
   cta: {
     button: (acct) => `Ouvrir un ${NAME[acct]} chez Wealthsimple`,
     under18: { title: 'Rien à ouvrir pour l’instant', lead: (since) => `Vous pouvez ouvrir un CELI dès 18 ans (19 ans dans certaines provinces), et vos droits commencent en ${since}. D’ici là, un compte d’épargne ordinaire peut garder ce que vous épargnez.` },
-    open: { title: 'L’ouverture du compte', lead: 'Le bouton ci-dessous mène à Wealthsimple. Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.' },
+    open: { title: 'L’ouverture du compte', lead: 'Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales. Ce bouton mène à Wealthsimple.' },
   },
   announce: {
     tfsa: (title, why) => `${title}. ${why}`,

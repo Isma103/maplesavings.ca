@@ -32,23 +32,17 @@ export const en = {
     ownedAfter: 'lived in a home that I or my partner owned.',
     /** The qualifiers of the first-home line (tests/plan.test.ts checks them). */
     fine: 'Co-owned counts; renting or a parent’s home doesn’t. Any main home, even abroad. Partner: current spouse or common-law.',
+    fineH: 'What counts as owning?',
     hint: 'Example: change any underlined word.',
     hintYours: 'Kept on this device until you close this tab.',
     reset: 'Start over',
     stamp: 'Example',
-    more: 'See the full plan',
+    more: 'See how to start',
   },
   plan: {
     nextSteps: 'How this plan works',
-    chooseThere: 'The link opens Wealthsimple’s sign-up page, and you choose the account there.',
     /** Read by screen readers with the button (aria-describedby): it opens a new tab. */
     newTab: 'Opens Wealthsimple’s sign-up page in a new tab.',
-    howReferral: 'How the referral works',
-    conditions: 'The conditions, in full',
-    /** `date`: the day the terms were checked, in words. A link to the terms follows. */
-    checked: (date: string) => `Checked against Wealthsimple’s published terms on ${date}. They can change:`,
-    readTerms: 'read Wealthsimple’s terms',
-    wsQuestions: 'Questions about Wealthsimple',
     print: 'Print or save it',
     estimate: 'An estimate to help you decide, not advice or a promise. Your Notice of Assessment has the final numbers.',
     tryAnother: 'Try another amount',

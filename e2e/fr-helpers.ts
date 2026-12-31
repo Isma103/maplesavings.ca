@@ -69,6 +69,9 @@ export async function openFolds(page: Page) {
 /** Type like a visitor and leave the field. */
 export async function say(page: Page, sel: string, value: string) {
   const box = page.locator(sel);
+  // The plan's room question is in a closed fold: open it first, as a visitor would
+  const fold = page.locator('details', { has: box }).first();
+  if (sel.startsWith('#r-') && await fold.count() && (await fold.getAttribute('open')) === null) await fold.locator('summary').first().click();
   await box.click();
   await box.fill(value);
   await box.press('Tab');

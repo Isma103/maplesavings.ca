@@ -6,8 +6,14 @@ const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 const PAGES = ['/', '/rrsp-calculator/', '/fhsa-calculator/', '/tfsa-calculator/', '/ontario/', '/quebec/', '/take-home-pay/', '/tax-refund/', '/capital-gains/', '/investment-calculator/', '/blog/', '/blog/rrsp-vs-fhsa/', '/methodology/', '/disclosure/', '/privacy/'];
 const EXAMPLE: ViewInput = { goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200 };
 
+/** Open the closed fold a control sits in, as a visitor would (the plan's room question and growth picture, a calculator's details). */
+async function reveal(page: Page, id: string) {
+  const fold = page.locator('details', { has: page.locator(id) }).first();
+  if (await fold.count() && (await fold.getAttribute('open')) === null) await fold.locator('summary').first().click();
+}
 /** Type into one of the sentence's money words and leave it, the way a visitor would. */
 async function say(page: Page, id: string, value: string) {
+  if (id.startsWith('#r-')) await reveal(page, id);
   await page.locator(id).fill(value);
   await page.locator(id).blur();
 }
@@ -121,6 +127,7 @@ test.describe('the planner', () => {
     const text = page.locator('[data-s="growLead"]'); // the sentence above the chart
     const why = page.locator('[data-s="growWhy"]');   // the rule, shown only when a limit shaped the figures
     const put = page.locator('[data-s="gDeposits"]');
+    await reveal(page, '[data-horizons]');
     // 3 years: the plain sum. 5 years: exactly the limit. 10 years: the deposits stop at year 5.
     await page.locator('[data-horizons] button[data-h="3"]').click();
     await expect(text).toHaveText('$8,000 a year for 3 years is $24,000 from you.');
@@ -362,8 +369,8 @@ test('the plan leads to one next step: the button sits under the first step, bef
   expect(btn.y).toBeLessThan(grow.y);
   // The disclosure stays beside it, and the Wealthsimple questions are one tap away
   await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):not(.ref-terms)')).toContainText('This is our referral link');
-  await page.locator('.plan-ws summary').click();
-  await expect(page.locator('.plan-ws')).toContainText('Is my money protected?');
+  await page.locator('.plan-act .ws-q summary').click();
+  await expect(page.locator('.plan-act .ws-q')).toContainText('Is my money protected?');
 });
 
 test('a room figure that changes the account says so where it was typed, and the field stays to correct it', async ({ page }) => {
@@ -429,7 +436,7 @@ test('a saver who is not 18 yet is not told to open a TFSA or put money in now',
   await expect(page.locator('[data-s="routeFirst"]')).toContainText('In 2028');
   await expect(page.locator('.plan-act')).toBeHidden();
   await expect(page.locator('[data-r-cta]')).toBeHidden();
-  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):visible')).toHaveCount(0); // the referral sentences (before and after the button) leave with it
+  await expect(page.locator('.plan-act p:visible')).toHaveCount(0); // the referral sentences (before and after the button) leave with it
   await expect(page.locator('.plan-act .ref-app')).toBeHidden(); // and so does the code for the app
   await expect(page.locator('.plan-act details').first()).toBeHidden();
   await expect(page.locator('.plan-act details').last()).toBeHidden();
@@ -439,7 +446,7 @@ test('a saver who is not 18 yet is not told to open a TFSA or put money in now',
   await expect(page.locator('.plan-act')).toBeVisible();
   await expect(page.locator('[data-r-cta]')).toBeVisible();
   await expect(page.locator('.cta-band')).toBeVisible();
-  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):visible')).toHaveCount(2); // the disclosure before the button, the terms after it
+  await expect(page.locator('.plan-act .ref-terms')).toBeVisible(); // the terms after the button
   await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):not(.ref-terms)')).toContainText('This is our referral link');
   await expect(page.locator('.plan-act a[href="/disclosure/"]')).toBeVisible();
 });

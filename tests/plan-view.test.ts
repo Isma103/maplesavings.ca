@@ -376,7 +376,7 @@ describe('plan view: wording fixed in the review of 2026-12-08', () => {
       expect(JSON.stringify(v.route)).not.toMatch(/Free at any bank|free at any bank/);
       expect(JSON.stringify(v.route)).toContain('Usually free to open');
     }
-    expect(view().cta.lead).toBe('The button below goes to Wealthsimple. Any bank or investing app that offers these accounts follows the same tax rules.');
+    expect(view().cta.lead).toBe('Any bank or investing app that offers these accounts follows the same tax rules. This button goes to Wealthsimple.');
   });
 });
 

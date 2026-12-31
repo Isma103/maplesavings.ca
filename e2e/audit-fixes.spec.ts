@@ -78,6 +78,7 @@ test.describe('the home plan counts room for the calendar year', () => {
       await expect(page.locator(part)).not.toContainText('$7,000 for 2026');
     }
     // Born in 2009: 18 in 2027, so the room has started
+    await page.locator('[data-room-fold] > summary').click();
     await page.locator('#r-born').fill('2009');
     await page.locator('#r-born').blur();
     await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with a TFSA');

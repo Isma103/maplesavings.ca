@@ -72,13 +72,18 @@ export const en = {
     button: 'Open a Wealthsimple account',
     /** Read by screen readers inside every referral button (they open Wealthsimple in a new tab). */
     newTab: ' (opens in a new tab)',
-    checked: (date: string) => `Terms checked ${date}.`,
-    disclosure: 'Full disclosure',
   },
-  nextStep: { sameRules: 'Any bank or investing app that offers these accounts follows the same tax rules.', howReferral: 'How the referral works' },
+  nextStep: { sameRules: 'Any bank or investing app that offers these accounts follows the same tax rules.' },
+  referralTerms: {
+    disclosure: 'Full disclosure',
+    how: 'How the bonus works',
+    /** `date`: the day the terms were checked, in words. A link to the terms follows. */
+    checked: (date: string) => `Checked against Wealthsimple’s published terms on ${date}. They can change:`,
+    readTerms: 'read Wealthsimple’s terms',
+  },
   /** The app sign-up line: the words before the code, and after it. */
   referralCode: {
-    before: 'Signing up in the Wealthsimple app instead? Use our referral code, ',
+    before: 'Using the Wealthsimple app instead of our link? Enter our referral code, ',
     after: (days: number) => ` (gift icon, Invite friends, Enter referral code), before your first deposit or within ${days} days after it.`,
   },
   wsQuestions: { summary: 'Questions about Wealthsimple', which: { q: 'Which account do I get?', a: 'Wealthsimple’s sign-up page opens in a new tab, so this page stays open with your numbers, and you choose the account there. An account with a tax advantage (a “registered” account) needs your Social Insurance Number.' } },

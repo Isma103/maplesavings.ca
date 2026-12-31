@@ -106,8 +106,6 @@ export function referralCopy(lang: Lang) {
     /** The disclosure itself, said before every referral button, in the same block (Ad Standards' disclosure
      *  guidelines: before the link). Short, so the button stays on a phone's screen; the terms follow the button. */
     before: r.before,
-    /** The referral terms in one paragraph, shown after the closing band's button. Source: REFERRAL.termsUrl. */
-    finePrint: r.finePrint(FIGURES, F),
     /** The same terms in two parts: the sentence shown right after the button, then the conditions. */
     lead: r.lead(FIGURES, F),
     conditions: r.conditions(FIGURES, F),

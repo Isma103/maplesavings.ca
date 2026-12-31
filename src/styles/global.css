@@ -567,6 +567,14 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .reveal[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 .reveal > :not(summary) { padding-bottom: var(--s4); }
 
+/* A whole section behind its own heading, for reference material a first-time reader doesn't need to start */
+.sec-fold > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: var(--s4); min-height: 56px; }
+.sec-fold > summary::-webkit-details-marker { display: none; }
+.sec-fold > summary h2 { font-size: var(--fs-xl); }
+.sec-fold > summary::after { content: ''; flex: none; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform 200ms var(--ease-out); }
+.sec-fold[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.sec-fold > :not(summary) { margin-top: var(--s4); }
+
 /* Page-to-page: a short cross-fade instead of a white flash */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease); }

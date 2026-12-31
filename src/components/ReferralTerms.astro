@@ -1,0 +1,33 @@
+---
+/** What follows every referral button, the same everywhere: one line of terms and the disclosure page, then two
+ *  closed folds, "How the bonus works" (the app code and every condition) and "Questions about Wealthsimple".
+ *  The disclosure itself (`ref.before`) stays in the block that holds the button, before it. */
+import { referralCopy, langOf, link, chromeCopy } from '../lib/chrome';
+import ReferralCode from './ReferralCode.astro';
+import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
+const lang = langOf(Astro.url.pathname);
+const ref = referralCopy(lang);
+const t = chromeCopy(lang).referralTerms;
+---
+<div class="ref-after">
+  <p class="small ref-terms">{ref.lead} <a href={link(lang, '/disclosure/')}>{t.disclosure}</a></p>
+  <div class="ref-folds">
+    <details class="reveal ref-how">
+      <summary>{t.how}</summary>
+      <div class="ref-how-in">
+        <ReferralCode />
+        <ul class="small terms">{ref.conditions.map((x) => <li>{x}</li>)}</ul>
+        <p class="small">{t.checked(ref.termsChecked)} <a href={ref.termsUrl} rel="noopener noreferrer" target="_blank">{t.readTerms}</a>.</p>
+      </div>
+    </details>
+    <WealthsimpleQuestions />
+  </div>
+</div>
+<style>
+  .ref-after { display: grid; gap: var(--s3); width: 100%; min-width: 0; }
+  .ref-after p { color: var(--ink-2); }
+  .ref-after a { display: inline-block; padding-block: 0.25rem; }
+  .ref-how { font-size: var(--fs-sm); }
+  .ref-how-in { display: grid; gap: var(--s3); }
+  .ref-how ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s2); color: var(--ink-2); }
+</style>

@@ -1,7 +1,6 @@
 ---
-import { REFERRAL, referralCopy, langOf, link, chromeCopy } from '../lib/chrome';
-import WealthsimpleQuestions from './WealthsimpleQuestions.astro';
-import ReferralCode from './ReferralCode.astro';
+import { REFERRAL, referralCopy, langOf, chromeCopy } from '../lib/chrome';
+import ReferralTerms from './ReferralTerms.astro';
 /** The one next step under a calculator's answer, with the referral button and its disclosure beside it.
  *  The same card the FHSA and RRSP calculators show (`.calc-cta`), for the calculators that had only the
  *  closing band. `start-hidden`: the page's script shows it once the answer allows it (TFSA: an adult with room). */
@@ -18,15 +17,14 @@ const ref = referralCopy(lang);
   <div>
     <h2 id="next-step-title" data-next-title>{title}</h2>
     <p class="muted"><slot /></p>
+    <p class="muted next-note">{t.sameRules}</p>
     <p class="muted next-note" data-next-note hidden></p>
     {more && <p class="next-more"><a href={more.href}>{more.label} <span aria-hidden="true">→</span></a></p>}
   </div>
   <div class="next-side">
     <p class="small">{ref.before}</p>
     <a class="btn btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement={guide ? 'guide_body' : 'result_panel'}>{button}<span class="visually-hidden">{newTab}</span></a>
-    <p class="small">{ref.lead} {t.sameRules} <a href={link(lang, '/disclosure/')}>{t.howReferral}</a></p>
-    <ReferralCode />
-    <WealthsimpleQuestions />
+    <ReferralTerms />
   </div>
 </aside>
 <style>

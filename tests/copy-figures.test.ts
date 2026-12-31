@@ -11,7 +11,7 @@ import { BRACKETS } from '../src/lib/tax/brackets';
 import { REFERRAL, referralCopy } from '../src/lib/site';
 import { en as ACCOUNTS } from '../src/copy/accounts.en';
 import { en as guidesCopy } from '../src/copy/guides.en';
-const { finePrint: REFERRAL_FINE_PRINT, lead: REFERRAL_LEAD } = referralCopy('en');
+const { lead: REFERRAL_LEAD } = referralCopy('en');
 
 /** A guide's text as a reader sees it: tags removed, spaces collapsed. */
 const guide = (j: { body: string; faq: { q: string; a: string }[] }) =>
@@ -151,7 +151,7 @@ describe('guides: each account in its one plain sentence, where the guide first 
 
 describe('referral line', () => {
   it('every amount in the terms shown beside a referral button has its dollar sign', () => {
-    for (const line of [REFERRAL_FINE_PRINT, REFERRAL_LEAD]) {
+    for (const line of [REFERRAL_LEAD]) {
       for (const n of REFERRAL.bonusUsual) expect(line).toContain(`$${n}`);
       expect(line).toContain(`$${REFERRAL.minDeposit}`);
       // No bare amount: every number that is one of the two money figures is preceded by "$"

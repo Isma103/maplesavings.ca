@@ -100,6 +100,7 @@ test('the French plan loads without a jump, then answers every control', async (
   await expect(page.locator('[data-s="big"]')).not.toHaveText(before!);
   await page.locator('#s-cadence').selectOption('year');
   await expect(page.locator('#s-amount')).toHaveValue(/^2[  ]400$/);
+  await page.locator('.plan-grow > summary').click();
   await page.locator('[data-horizons] button').first().click();
   await expect(page.locator('[data-horizons] button').first()).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-horizons] button').first()).toHaveText(/^\d+[  ]ans$/);

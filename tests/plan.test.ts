@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildPlan } from '../src/lib/plan';
 import { calculateTax, deductionSavings } from '../src/lib/tax/engine';
 import { referralCopy } from '../src/lib/site';
-const { finePrint: REFERRAL_FINE_PRINT, lead: REFERRAL_LEAD, conditions: REFERRAL_CONDITIONS, faq: WEALTHSIMPLE_FAQ } = referralCopy('en');
+const { lead: REFERRAL_LEAD, conditions: REFERRAL_CONDITIONS, faq: WEALTHSIMPLE_FAQ } = referralCopy('en');
 import { en as plannerEn } from '../src/copy/planner.en';
 
 describe('plan builder', () => {
@@ -89,13 +89,12 @@ describe('Wealthsimple answers and eligibility wording (tax review 2026-12-02)',
 });
 
 describe('referral fine print', () => {
-  it('shows dollar amounts with dollar signs', () => {
-    expect(REFERRAL_FINE_PRINT).toContain('from $10 to $5,000, and about 89% are $10 or $15');
-    expect(REFERRAL_FINE_PRINT).toContain('$100');
+  it('the conditions give the range and what most bonuses are', () => {
+    expect(REFERRAL_CONDITIONS.join(' ')).toContain('from $10 to $5,000. About 89% are $10 or $15');
   });
   it('the short line shown beside every referral button also has them, and says where the deposit must come from', () => {
-    expect(REFERRAL_LEAD).toContain('deposit $100 or more from outside Wealthsimple within 30 days');
-    expect(REFERRAL_LEAD).toContain('can each get a cash bonus. The amount is random, usually $10 or $15.');
+    expect(REFERRAL_LEAD).toContain('$100 or more from outside Wealthsimple into an eligible account within 30 days');
+    expect(REFERRAL_LEAD).toContain('can each get a cash bonus, usually $10 or $15. Don’t count on it');
     expect(REFERRAL_CONDITIONS.join(' ')).toContain('You have 90 days after the bonus is issued to reveal it in the Wealthsimple app and have a Wealthsimple chequing account');
   });
 });

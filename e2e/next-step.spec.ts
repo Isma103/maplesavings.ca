@@ -297,6 +297,7 @@ test('province page: the RRSP is defined in the example, and the first-home card
   await page.goto('/bc/');
   const cta = page.locator('[data-cta]');
   await expect(cta).toContainText('An RRSP (Registered Retirement Savings Plan) is a retirement savings account');
+  await page.locator('[data-insights-fold] > summary').click();
   const card = page.locator('[data-insights] .insight', { hasText: 'Buying a first home?' });
   await expect(card.locator('h3')).toContainText('An FHSA (First Home Savings Account) gives the same deduction');
   const go = card.locator('[data-turn-fhsa]');
@@ -351,7 +352,7 @@ for (const path of ['/', '/take-home-pay/', '/fhsa-calculator/', '/ontario/', '/
     const code = href!.split('/').pop()!;
     expect(code).toMatch(/^[A-Z0-9]{6}$/);
     await expect(area.locator('.ref-code')).toHaveText(code);
-    await expect(area.locator('.ref-app')).toContainText('Signing up in the Wealthsimple app instead?');
+    await expect(area.locator('.ref-app')).toContainText('Using the Wealthsimple app instead of our link?');
     // In the app's own order (Wealthsimple, "Confirm your referral"), with when it can still be entered
     await expect(area.locator('.ref-app')).toContainText('(gift icon, Invite friends, Enter referral code), before your first deposit or within 7 days after it.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

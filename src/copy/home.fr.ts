@@ -11,7 +11,7 @@ export const fr: Copy = {
   appName: 'Calculateur d’économies d’impôt MapleSavings',
   trust: ['Gratuit', 'Sans inscription', 'Confidentiel : calculé sur votre appareil'],
   h1: 'Votre premier plan d’épargne, en mots simples.',
-  lede: 'Des calculateurs gratuits pour les Canadiens qui n’ont jamais investi. Changez les mots d’une phrase pour voir par quel compte d’épargne votre plan pourrait commencer, et combien d’impôt en moins vous pourriez payer.',
+  lede: 'Changez la phrase pour voir par quel compte d’épargne votre plan pourrait commencer, et combien d’impôt en moins vous pourriez payer.',
   fact: {
     fhsa: (a) => `Dernier jour pour qu’une cotisation au CELIAPP (épargne pour une première habitation) compte pour ${a.year}. Pour un REER (épargne-retraite), c’est le ${a.rrspDue}.`,
     rrsp: (a) => `Dernier jour pour qu’une cotisation au REER (épargne-retraite) compte pour ${a.year}. Les cotisations au CELIAPP (épargne pour une première habitation) comptent maintenant pour ${a.next}.`,
@@ -23,13 +23,12 @@ export const fr: Copy = {
     lede: 'Chacun est un compte d’épargne qui offre un avantage fiscal. Chacun peut contenir des espèces ou des placements, et les banques comme les applications de placement offrent les trois.',
     compare: 'Les comparer côte à côte',
     cards: (a) => [
-      { id: 'fhsa', name: 'CELIAPP', full: FHSA, one: 'Pour votre première propriété', facts: [['Avantage fiscal aujourd’hui', 'Oui'], ['Au retrait', 'Sans impôt pour une première propriété'], [`Plafond de ${a.year}`, `${a.fhsaAnnual} par année, ${a.fhsaLifetime} au total`]], link: 'Calculateur de CELIAPP' },
-      { id: 'rrsp', name: 'REER', full: RRSP, one: 'Pour la retraite', facts: [['Avantage fiscal aujourd’hui', 'Oui'], ['Au retrait', 'Imposé comme un revenu, souvent à un taux plus bas à la retraite'], [`Plafond de ${a.year}`, `${a.rate} du revenu gagné de l’année précédente, jusqu’à ${a.rrspMax}`]], link: 'Calculateur de REER' },
-      { id: 'tfsa', name: 'CELI', full: TFSA, one: 'Pour tout projet', facts: [['Avantage fiscal aujourd’hui', 'Non'], ['Au retrait', 'Sans impôt, en tout temps, pour n’importe quoi'], [`Plafond de ${a.year}`, `${a.tfsa}, plus les droits inutilisés`]], link: 'Calculateur de droits CELI' },
+      { id: 'fhsa', name: 'CELIAPP', full: FHSA, one: 'Pour votre première propriété', link: 'Calculateur de CELIAPP' },
+      { id: 'rrsp', name: 'REER', full: RRSP, one: 'Pour la retraite', link: 'Calculateur de REER' },
+      { id: 'tfsa', name: 'CELI', full: TFSA, one: 'Pour tout projet', link: 'Calculateur de droits CELI' },
     ],
   },
-  tools: { eyebrow: 'Calculateurs', h2: 'Un calculateur pour chaque question d’argent' },
-  calcRow: 'Tous les calculateurs',
+  tools: { eyebrow: 'Calculateurs', h2: 'D’autres calculateurs' },
   provinces: {
     h2: (amount) => `Ce que ${amount} vous font économiser selon votre province`,
     text: (a) => `Estimation de l’impôt économisé en ${a.year} en versant ${a.amount} dans un REER ou un CELIAPP, avec un salaire de ${a.income}. Choisissez votre province pour voir son calculateur complet.`,
