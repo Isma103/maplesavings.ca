@@ -16,7 +16,7 @@ export const fr: Copy = {
   description: (a) => `Calculateur CELIAPP ${a.y} : vos droits avec le report, ce qu’il vous reste à vie et l’impôt que la déduction fait économiser. Date limite : ${a.dueDay}.`,
   name: 'Calculateur de CELIAPP',
   h1: 'Calculateur de CELIAPP',
-  get lede() { return `${FHSA_IS} Voyez vos droits (ce que vous pouvez verser) et l’impôt qu’une cotisation pourrait vous épargner.`; },
+  get lede() { return `${FHSA_IS} Voyez vos droits et l’impôt que vous pourriez épargner.`; },
   chip: {
     before: (a) => `Date limite des cotisations : ${a.due}`,
     after: (a) => `Les dépôts faits maintenant comptent pour ${a.next}`,

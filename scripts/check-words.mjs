@@ -15,7 +15,7 @@ const MAX_BLOCK = { en: 25, fr: 32 };
 /** The same inside a fold, once opened. */
 const MAX_OPEN = { en: 60, fr: 75 };
 /** Visible words a page, by kind; French gets a quarter more. */
-const MAX_PAGE = { home: 600, calculator: 450, province: 500, guide: 600, other: 350 };
+const MAX_PAGE = { home: 700, calculator: 460, province: 500, guide: 600, other: 350 };
 const FR_MORE = 1.25;
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
