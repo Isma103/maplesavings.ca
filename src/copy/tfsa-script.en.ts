@@ -13,11 +13,11 @@ export const en = {
   overLabel: (year: number) => `You’re over your TFSA limit for ${year}`,
   /** Until the birth year is known, in place of a figure. */
   ask: 'Add your birth year',
-  subAsk: (first: number, total: string, year: number) => `Room starts the year you turn 18. The yearly limits since ${first} add up to ${total} for ${year}.`,
+  subAsk: (first: number, total: string, year: number) => `Room is what you can put in. It starts the year you turn 18. The limits since ${first} add up to ${total} for ${year}.`,
   subYoung: (start: number) => `Room starts the year you turn 18. Your first room arrives in ${start}.`,
   /** `excessTax`: the tax on an excess, a month ("1%"). */
-  subOver: (excessTax: string) => `You have put in more than your room allows. The extra is taxed at ${excessTax} a month until you take it out or new room absorbs it.`,
-  subRoom: (start: number) => `Your room started in ${start}. What it earns inside a TFSA generally isn’t taxed in Canada.`,
+  subOver: (excessTax: string) => `You put in more than your room. The extra is taxed at ${excessTax} a month until you take it out or new room absorbs it.`,
+  subRoom: (start: number) => `Your room started in ${start}. What a TFSA earns generally isn’t taxed in Canada.`,
   /** The January 1 line; `back` is this year's withdrawals, written out, or '' when there are none. */
   january: (nextYear: number, back: string) => `On January 1, ${nextYear}${back ? `, with this year’s ${back} back` : ''}`,
   overBy: (amount: string) => `over by ${amount}`,
@@ -33,8 +33,8 @@ export const en = {
   nextNote: 'You need to be 18, or 19 in some provinces and territories.',
   /** The link under the answer to the next-step card. */
   nextLink: 'How a TFSA is opened: often a few minutes online.',
-  nextLinkYoung: 'A TFSA can be opened once you can sign a contract (18 or 19, depending on your province).',
-  warn: (amount: string) => `The ${amount} you took out this year isn’t room yet. Putting it back before January 1 uses up other room, and goes over if you have none.`,
+  nextLinkYoung: 'A TFSA can be opened once you can sign a contract (at 18 or 19, by province).',
+  warn: (amount: string) => `The ${amount} you took out this year isn’t room until January 1. Put back sooner, it uses other room, or goes over if you have none.`,
   /** What a screen reader hears once the visitor stops typing: the answer's label and figure, and `more` (a sentence, or ''). */
   say: (label: string, value: string, more: string) => `${label}: ${value}.${more ? ` ${more}` : ''}`,
 };

@@ -27,7 +27,7 @@ const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) :
       <div class="side">
         <p class="xsmall">{ref.before}</p>
         <a class="btn btn-light btn-lg" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" data-placement="closing_band">{t.button}<span class="visually-hidden">{t.newTab}</span></a>
-        <p class="xsmall"><a href={link(lang, '/disclosure/')}>{words.footer.howReferral}</a></p>
+        <p class="xsmall band-links"><a href={link(lang, '/#plan')}>{t.which}</a><a href={link(lang, '/disclosure/')}>{words.footer.howReferral}</a></p>
       </div>
     </div>
   </div>
@@ -36,12 +36,14 @@ const all = (v: string | DatedText[]) => (Array.isArray(v) ? JSON.stringify(v) :
   .cta-band { padding-block: clamp(3rem, 2rem + 4vw, 5.5rem); }
   .inner { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--s7); align-items: center; padding: clamp(2rem, 1.2rem + 3.5vw, 4.5rem); padding-bottom: calc(clamp(2rem, 1.2rem + 3.5vw, 4.5rem) + clamp(40px, 7vw, 90px)); border-radius: var(--r-xl); background: var(--night); color: var(--night-ink-2); isolation: isolate; }
   .hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(48px, 9vw, 110px); z-index: -1; }
-  h2 { color: #fff; margin-bottom: var(--s4); }
+  h2 { color: #fff; }
+  .copy p { margin-top: var(--s3); }
+  .band-links { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
   .copy p { max-width: 50ch; font-size: var(--fs-base); }
   .side { display: grid; gap: var(--s4); justify-items: start; }
   .side p { color: var(--night-ink-2); max-width: 52ch; }
   .side a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; color: #fff; }
-  @media (max-width: 860px) { .inner { grid-template-columns: 1fr; gap: var(--s5); } .btn { width: 100%; } }
+  @media (max-width: 860px) { .inner { grid-template-columns: 1fr; gap: 1.25rem; } .btn { width: 100%; } }
   /* One line from 360px up; at 320 two balanced lines (measured, audit 2026-12-08). No nowrap: it spills at 320. */
   @media (max-width: 480px) { .btn-lg { padding-inline: 1.25rem; text-wrap: balance; } }
 </style>

@@ -7,7 +7,6 @@ import type { Copy, FhsaFigures } from './savings-calculator.en';
 import type { Province } from '../lib/tax/engine';
 import { CRA_LINKS } from './cra-links';
 import { PROVINCE_IN } from './calc-province.fr';
-import { RRSP } from './accounts.fr';
 
 /** « de l’Ontario », « du Québec », « de la Colombie-Britannique » : l’article qui va devant chaque nom. */
 const OF: Record<Province, string> = {
@@ -15,12 +14,12 @@ const OF: Record<Province, string> = {
   NU: 'du ', ON: 'de l’', PE: 'de l’', QC: 'du ', SK: 'de la ', YT: 'du ',
 };
 
-const needs = (amt: string) => `${RRSP} Ce calcul prend ${amt} comme exemple. Il vous faut autant de droits de cotisation REER : votre maximum figure sur votre avis de cotisation, que l’ARC vous envoie après avoir traité votre déclaration.`;
+const needs = (amt: string) => `Un REER est un compte pour la retraite. Les ${amt} doivent respecter le plafond de votre avis de cotisation.`;
 
 export const fr: Copy = {
   fields: {
     income: { label: 'Ce que vous gagnez par année', hint: 'avant impôt', placeholder: (n) => `Par exemple ${n}`, slider: 'Curseur du revenu' },
-    rrsp: { label: 'Dans votre REER', labelAlso: 'Aussi dans un REER', hint: 'jusqu’à votre maximum', hintAlso: 'facultatif', slider: 'Curseur de la cotisation REER' },
+    rrsp: { label: 'Dans votre REER', labelAlso: 'Aussi dans un REER', hintAlso: 'facultatif', slider: 'Curseur de la cotisation REER' },
     room: { label: 'Votre maximum déductible REER', hint: 'si vous le connaissez', placeholder: 'Sur votre avis de cotisation' },
     fhsa: {
       toggle: 'J’épargne pour une première habitation (CELIAPP)',
@@ -51,7 +50,7 @@ export const fr: Copy = {
   saveLabel: ['Impôt sur le revenu que vous n’aurez plus à payer pour ', ''],
   sum: { fhsaIn: 'Dans votre CELIAPP', rrspIn: 'Dans votre REER', saved: 'Impôt sur le revenu que vous ne payez plus', netCost: 'Ce qu’il vous en coûte après impôt' },
   taxLabel: ['Votre impôt sur le revenu estimé pour ', ''],
-  taxSub: ['L’impôt fédéral et l’impôt ', 'provincial', ' pour toute l’année, avant toute cotisation. Ce n’est pas une facture : si vous êtes salarié, la plus grande partie a déjà été retenue sur votre paie.'],
+  taxSub: ['L’impôt fédéral et l’impôt ', 'provincial', ' pour toute l’année. Pas une facture : si vous êtes salarié, l’essentiel a déjà été retenu sur votre paie.'],
   pairs: { mNow: 'Impôt sur votre prochain dollar', avgNow: 'Part de votre revenu' },
   howWorked: 'Le détail du calcul',
   detail: {
@@ -67,7 +66,7 @@ export const fr: Copy = {
   },
   share: 'Copier un lien vers ce scénario',
   fine: {
-    before: 'Estimations seulement ; votre avis de cotisation peut différer. Taux de ',
+    before: 'Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation. Taux de ',
     after: (checked) => `, vérifiés le ${checked}. `,
     link: 'Notre méthode de calcul',
   },
@@ -99,8 +98,8 @@ export const fr: Copy = {
     },
     provOf: (code, name) => `${OF[code]}${name}`,
     rrspNote: {
-      over: (amt, limit) => `On suppose que vous avez ${amt} de droits REER. Une année en ajoute au plus ${limit} : il faut donc des droits inutilisés. Votre maximum est sur votre dernier avis de cotisation de l’ARC.`,
-      within: (amt) => `On suppose que vous avez ${amt} de droits REER (ce que vous pouvez verser et déduire). Votre maximum est sur votre dernier avis de cotisation de l’ARC.`,
+      over: (amt, limit) => `On suppose que vous avez ${amt} de droits REER. Une année en ajoute au plus ${limit} : le reste vient de droits inutilisés. Vérifiez votre avis de cotisation de l’ARC.`,
+      within: (amt) => `On suppose que vous avez ${amt} de droits REER (le maximum à verser et à déduire). Vérifiez votre avis de cotisation de l’ARC.`,
     },
     rrspWarn: (w) =>
       `${w.deductible ? `Seuls ${w.deductible} peuvent être déduits pour ${w.year}. Vous pourrez déduire les ${w.later} restants` : `Aucune partie de ce montant ne peut être déduite pour ${w.year}. Vous pourrez le déduire`} au cours d’une année suivante, une fois que vous aurez des droits, mais la partie qui dépasse votre maximum de plus de ${w.buffer} est imposée à ${w.penalty} par mois.`,
@@ -112,7 +111,7 @@ export const fr: Copy = {
       noTax: (year) => `À ce revenu, il n’y a pas d’impôt sur le revenu à réduire pour ${year}. Une déduction que vous ne demandez pas maintenant peut l’être une année suivante, quand elle fera économiser davantage.`,
       noRoom: (w) => `Sans droits de cotisation REER, aucune partie de ces ${w.amt} ne peut être déduite pour ${w.year}, et la partie qui dépasse votre maximum de plus de ${w.buffer} est imposée à ${w.penalty} par mois.`,
       over: 'Vous versez plus que ce que vous gagnez. La partie de la déduction que vous ne pouvez pas utiliser peut être demandée une année suivante.',
-      back: (cents, ifRoom) => `Environ <b>${cents} ¢</b> de moins d’impôt par dollar versé${ifRoom ? ', si vous avez assez de droits REER' : ''}. Une économie d’impôt estimée, pas un montant de remboursement.`,
+      back: (cents) => `Environ <b>${cents} ¢ d’impôt en moins</b> par dollar versé. Une estimation, pas votre remboursement.`,
     },
     ladderQuestion: {
       nothing: 'Pourquoi une déduction ne fait rien économiser à ce revenu',
@@ -206,8 +205,8 @@ export const fr: Copy = {
           : ahead === 'rrsp' ? ` Pour ${x.y}, une cotisation REER compte encore jusqu’au ${x.rrspDue}.` : ''),
       },
       tfsa: {
-        title: 'Un CELI garde vos droits REER pour une année où votre revenu sera plus élevé',
-        body: (pct) => `Votre prochain dollar serait imposé à moins de ${pct} % : une déduction fait économiser davantage quand le revenu est plus élevé. Un CELI (compte d’épargne libre d’impôt) ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada.`,
+        title: 'Un REER pourrait vous faire économiser plus une année où votre revenu sera plus élevé',
+        body: (pct) => `Votre prochain dollar de revenu est imposé à moins de ${pct} %. Un CELI (compte d’épargne libre d’impôt) ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé au Canada.`,
         open: 'Le compte : un CELI (souvent quelques minutes en ligne)',
         before: (limit, y, more, from) => `La cotisation : jusqu’à ${limit} pour ${y}, plus vos droits inutilisés (${more} de plus à compter du ${from})`,
         arrived: (more, on) => `La cotisation : jusqu’à concurrence de vos droits (${more} de nouveaux droits se sont ajoutés le ${on})`,
@@ -231,7 +230,7 @@ export const fr: Copy = {
         noTax: (x) => `Un CELIAPP ouvert au plus tard le ${x.fhsaDay} fait démarrer vos droits`,
         noTaxBody: (x, annual) => `À ce revenu, un dépôt ne fait économiser aucun impôt pour ${x.y}. Ouvrir votre premier CELIAPP au plus tard le ${x.fhsaDue} vous donne quand même ${annual} de droits, et la déduction peut être demandée une année suivante.`,
         withRrsp: (x, left, rrspSave) => `${left} pour que vos cotisations comptent pour ${x.y}. C’est la part du CELIAPP dans votre économie ; les ${rrspSave} restants viennent de votre REER, qui compte jusqu’au ${x.rrspDue}.`,
-        alone: (x, left, example, amt) => `${left} pour que vos cotisations comptent pour ${x.y}. ${example ? 'Ces' : 'Vos'} ${amt} ne comptent que s’ils sont dans le CELIAPP au plus tard le ${x.fhsaDue} : il n’y a pas de délai de grâce.`,
+        alone: (x, left) => `${left} pour que vos cotisations comptent pour ${x.y}. Prévoyez du temps pour le transfert : le CELIAPP n’a pas de délai de grâce.`,
       },
       rrspOpen: 'Le compte : un REER (souvent quelques minutes en ligne)',
       rrspNext: {
@@ -248,10 +247,10 @@ export const fr: Copy = {
       sample: {
         tryIt: 'Essayez votre propre montant',
         thisTitle: (amt, save) => `Exemple : ${amt} dans un REER retrancherait environ ${save} de cet impôt`,
-        thisBody: (x, amt) => `${needs(amt)} De l’impôt que vous n’auriez plus à payer pour ${x.y}, pas un montant de remboursement.`,
+                thisBody: (_x, amt) => `${needs(amt)} C’est de l’impôt en moins, pas un remboursement.`,
         put: (x) => `La cotisation : au plus tard le ${x.rrspDue}`,
         nextTitle: (x, amt, save) => `Exemple : ${amt} dans un REER ferait économiser environ ${save} d’impôt, aux taux de ${x.y}`,
-        nextBody: (x, amt) => `${needs(amt)} La date limite pour ${x.y} était le ${x.rrspDue} : un dépôt fait maintenant se déduit dans votre déclaration de ${x.next} ou d’une année suivante.`,
+                nextBody: (x, amt) => `${needs(amt)} Cette somme compte pour ${x.next} ou une année suivante.`,
         putLater: 'La cotisation : à tout moment',
       },
     },

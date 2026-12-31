@@ -54,7 +54,7 @@ const slider = (max: number) => (value === undefined ? {} : { value: String(Math
 )}
 {name === 'rrsp' && (
   <div class="field">
-    <label class="field-label" for="c-rrsp">{also ? t.rrsp.labelAlso : t.rrsp.label} <span class="field-hint" data-rrsp-hint>{also ? t.rrsp.hintAlso : t.rrsp.hint}</span></label>
+    <label class="field-label" for="c-rrsp">{also ? t.rrsp.labelAlso : t.rrsp.label} {also && <span class="field-hint">{t.rrsp.hintAlso}</span>}</label>
     {about && <p class="field-about" id="c-rrsp-about">{own ? about.tax.rrsp : about.rrsp}</p>}
     <div class="money-input"><input class="input" id="c-rrsp" name="rrsp" inputmode="numeric" autocomplete="off" value={digits} aria-describedby={about ? 'c-rrsp-about' : undefined} /></div>
     <input class="range" type="range" min="0" max="35000" step="250" aria-label={t.rrsp.slider} aria-valuetext={value === undefined ? undefined : F.money(value)} data-for="c-rrsp" {...slider(35000)} />

@@ -41,7 +41,7 @@ describe('plan view: every sum on screen adds up to the dollar', () => {
             expect(diff).toBe(v.plan.leadSave);
             // The federal and provincial parts quoted in the note add up to the saving
             const parts = [...v.workNote.matchAll(/\$[\d,]+/g)].map((m) => dollars(m[0]));
-            expect(parts[1] + parts[2]).toBe(parts[0]);
+            expect(parts[0] + parts[1]).toBe(v.plan.leadSave);
             expect(Math.abs(v.split!.you + v.split!.back - 100)).toBeLessThan(1e-9);
           } else {
             // Nothing to show the work for: no tax to lower, or an amount too small to move it
@@ -99,7 +99,7 @@ describe('plan view: what the headline promises', () => {
     const none = view({ amount: 8000, cadence: 'year', entered: 8000, fhsaRoom: 0 });
     expect(none.plan.fhsaFull).toBe(true);
     expect(none.code).toBe('TFSA');
-    expect(none.why).toContain('no room left');
+    expect(none.whyMore).toContain('no room left for 2026');
     expect(buildPlan({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 8000, fhsaRoom: 99999 }).fhsaAmt).toBe(8000);
   });
   it('RRSP figures are conditional until the limit is known, capped once it is, and dropped when it is nil', () => {
@@ -121,7 +121,7 @@ describe('plan view: what the headline promises', () => {
     // Only this year’s new room is counted until the birth year is known; the rest is named, not silently put in
     expect(v.sum[0]).toEqual({ label: 'Into your TFSA this year', value: '$7,000' });
     expect(v.extras[0].title).toBe('The other $9,000');
-    expect(v.extras[0].text).toContain('Add the year you were born');
+    expect(v.extras[0].text).toContain('add your birth year under “Your room”');
     // A flexible goal gets the RRSP only as a closed side question, still priced as conditional
     const rrsp = v.extras.find((e) => e.title === 'Could an RRSP lower my tax?');
     expect(rrsp?.fold).toBe(true);
@@ -136,9 +136,9 @@ describe('plan view: what the headline promises', () => {
     for (const goal of ['retire', 'flex'] as Goal[]) {
       const q = fhsaQ({ goal });
       expect(q?.fold).toBe(true);
-      expect(q?.text).toContain('An account opened by December 31, 2026 has 2026’s room.');
-      expect(q?.text).toContain('$8,000 a year and $40,000 in all');
-      expect(q?.text).toContain('within 15 years of opening the account and by the end of the year you turn 71');
+      expect(q?.text).toContain('opened by December 31, 2026, it has 2026’s room');
+      expect(q?.text).toContain('$8,000 a year, $40,000 in all');
+      expect(q?.text).toContain('within 15 years of opening and by the end of the year you turn 71');
       expect(q?.text).toContain('since January 1, 2022');
       expect(q?.text).toContain('<a href="/fhsa-calculator/">');
     }
@@ -147,7 +147,7 @@ describe('plan view: what the headline promises', () => {
     expect(v.extras.at(-1)?.title).toBe('Might you buy your first home one day?');
     // After the FHSA deadline it speaks of the next year's room and look-back
     const late = fhsaQ({ goal: 'retire', now: new Date('2027-01-05T12:00:00') });
-    expect(late?.text).toContain('An account opened in 2027 has 2027’s room.');
+    expect(late?.text).toContain('opened in 2027, it has 2027’s room');
     expect(late?.text).toContain('since January 1, 2023');
     expect(late?.text).not.toContain('December 31, 2026');
     // Not for a home goal (the plan itself is about the FHSA), and not when the birth year rules it out
@@ -171,7 +171,7 @@ describe('plan view: what the headline promises', () => {
     expect(v.big).toBe('$600');
     expect(v.bigNote).toContain('Schedule 15'); // kept for later only if reported (tax review 2026-12-02)
     expect(v.bigNote).toContain('claim it in a later year');
-    expect(v.timing).toContain('don’t pay income tax');
+    expect(v.timing).toContain('pay no income tax for 2026');
     expect(v.extras[0].title).toBe('Want to keep the money flexible?');
     expect(v.route[2].title).toBe('The deposit on your tax return');
     expect(v.route[2].text).toContain('in a year it lowers your tax');
@@ -204,7 +204,7 @@ describe('plan view: what the headline promises', () => {
     expect(v.code).toBe('TFSA');
     expect(v.big).toBe('$2,000');
     expect(v.extras[0].title).toBe('What an RRSP would do instead');
-    expect(v.extras[0].fold).toBeFalsy();
+    expect(v.extras[0].fold).toBe(true);
   });
   it('does not quote a deadline that has passed', () => {
     const late = planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000, now: new Date('2027-06-01T12:00:00') });
@@ -212,7 +212,7 @@ describe('plan view: what the headline promises', () => {
     expect(late.bigNote).not.toContain('December 31, 2026');
     // Tax review M2: after the deadline the headline no longer says the deposit lowers 2026 tax
     expect(late.bigLabel).toBe('Income tax you’d no longer pay in a year');
-    expect(late.bigNote).toContain('count on your 2027 return');
+    expect(late.bigNote).toContain('Deposits made now count for 2027');
     const lateRrsp = planView({ goal: 'retire', income: 120000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000, now: new Date('2027-06-01T12:00:00') });
     expect(lateRrsp.bigLabel).toBe('Income tax you’d no longer pay in a year');
     expect(lateRrsp.route[2].when).toBe('At tax time');
@@ -225,9 +225,9 @@ describe('plan view: what the headline promises', () => {
     const v = view({ goal: 'flex', ownedRecently: undefined, income: 50000, amount: 2400, entered: 200 });
     expect(v.bigLabel).toBe('Into your TFSA each year');
     expect(v.big).toBe('$2,400');
-    expect(v.bigNote).toContain('isn’t taxed in Canada');
+    expect(v.bigNote).toContain('generally not taxed in Canada');
     expect(v.bigNote).toContain('as long as you stay within your room');
-    expect(view({ province: 'QC' }).route[2].text).toContain('In Quebec you claim it on your provincial return as well');
+    expect(view({ province: 'QC' }).route[2].text).toContain('In Quebec, on your provincial return too.');
     expect(view({ province: 'ON' }).route[2].text).not.toContain('Quebec');
   });
 });
@@ -351,7 +351,7 @@ describe('plan view: wording fixed in the review of 2026-12-08', () => {
   const at = { goal: 'home' as Goal, ownedRecently: false, income: 60000, province: 'ON' as const, amount: 2400, cadence: 'month' as Cadence, entered: 200, now: new Date('2026-12-01T12:00:00') };
   it('the Home Buyers’ Plan note says money must stay in the RRSP 90 days before a withdrawal, or it may not be deductible (CRA, the 89-day rule)', () => {
     const en = view({ fhsaRoom: 0 }).extras.find((x) => x.title === 'What about an RRSP?');
-    expect(en?.text).toContain('It works with money already in your RRSP: what you put in has to stay there at least 90 days before you take it out under the plan, or it may not be deductible.');
+    expect(en?.text).toContain('The money has to be in the RRSP at least 90 days first, or it may not be deductible.');
     expect(en?.text).not.toContain('if you have RRSP room');
     const fr = planView({ ...at, fhsaRoom: 0 }, 'fr').extras.find((x) => x.text.includes('(RAP)'));
     expect(fr?.text).toContain('au moins 90\u00a0jours');
@@ -361,7 +361,7 @@ describe('plan view: wording fixed in the review of 2026-12-08', () => {
       for (const v of [planView({ ...at, goal: 'flex', ownedRecently: undefined }, lang), planView({ ...at, ownedRecently: true }, lang)]) {
         const said = JSON.stringify([v.why, v.bigNote, v.extras, v.route]);
         expect(said).not.toMatch(/never pay Canadian tax|ne payez jamais/);
-        expect(said).toMatch(lang === 'en' ? /generally isn’t taxed in Canada/ : /n’est généralement pas imposé au Canada/);
+        expect(said).toMatch(lang === 'en' ? /generally not taxed in Canada/ : /n’est généralement pas imposé au Canada/);
       }
     }
   });
@@ -374,9 +374,9 @@ describe('plan view: wording fixed in the review of 2026-12-08', () => {
     for (const goal of ['home', 'flex'] as Goal[]) {
       const v = view({ goal, ownedRecently: goal === 'home' ? false : undefined });
       expect(JSON.stringify(v.route)).not.toMatch(/Free at any bank|free at any bank/);
-      expect(JSON.stringify(v.route)).toContain('Usually free to open');
+      expect(JSON.stringify(v.route)).toMatch(/Usually free/);
     }
-    expect(view().cta.lead).toBe('Any bank or investing app that offers these accounts follows the same tax rules. This button opens Wealthsimple’s sign-up page, where you choose the account.');
+    expect(view().cta.lead).toBe('You choose the account on Wealthsimple’s sign-up page.');
   });
 });
 
@@ -403,10 +403,10 @@ describe('plan view: the FHSA withdrawal step names the conditions of a qualifyi
     // The plain sentence, then the conditions in the step's closed fold (`more`): the step still names every one of them
     const all = (v: ReturnType<typeof view>) => v.route.map((s) => `${s.text} ${s.more?.text ?? ''}`).join(' ');
     const en = all(view());
-    expect(view().route.at(-1)!.text).toBe('For your first home, the money and everything it earned come out tax-free, with nothing to repay, if the withdrawal qualifies.');
-    for (const s of ['if the withdrawal qualifies', 'still a first-time buyer', 'written agreement to buy or build a home in Canada that you’ll own or finish before October 1 of the year after you take the money out', 'more than 30 days', 'Canadian resident until you buy', 'live in it within a year', 'Form RC725']) expect(en).toContain(s);
+    expect(view().route.at(-1)!.text).toBe('For a first home that qualifies: no tax, and nothing to repay.');
+    for (const s of ['For a first home that qualifies', 'still a first-time buyer', 'written agreement to buy or build a home in Canada, yours or finished before October 1 of the year after you take the money out', 'more than 30 days', 'Canadian resident until you buy', 'live in it within a year', 'Form RC725']) expect(en).toContain(s);
     const fr = all(planView({ goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 2400, cadence: 'month', entered: 200, now: new Date('2026-12-01T12:00:00') }, 'fr'));
-    for (const s of ['si le retrait est admissible', 'avant le 1er octobre', 'plus de 30\u00a0jours', 'formulaire RC725']) expect(fr).toContain(s);
-    expect(fr).toContain('une habitation dont la date d’acquisition ou de fin de construction est avant le 1er octobre');
+    for (const s of ['Pour une première habitation admissible', 'avant le 1er octobre', 'plus de 30\u00a0jours', 'formulaire RC725']) expect(fr).toContain(s);
+    expect(fr).toContain('une habitation, acquise ou terminée avant le 1er octobre');
   });
 });

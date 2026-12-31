@@ -40,7 +40,7 @@ function sentences(v: ReturnType<typeof provinceView>) {
     ratesIntro: v.rates.intro,
     source: parts(v.rates.source),
     // The RRSP section: what the account is, what the table shows, what its rows assume, the row worked out, the links
-    rrsp: [v.rrsp.what, v.rrsp.intro, v.rrsp.after, v.rrsp.deadlineNow, v.rrsp.caption, v.rrsp.explain.h, v.rrsp.explain.text, parts(v.rrsp.more)].join(' | '),
+    rrsp: [v.rrsp.what, v.rrsp.intro, v.rrsp.after, v.rrsp.deadlineNow, v.rrsp.caption, v.rrsp.explain.h, v.rrsp.explain.text].join(' | '),
     // Quebec only: the combined table's words (its rows are held to the engine in tests/quebec-combined-rates.test.ts)
     combined: v.combined ? [v.combined.intro, v.combined.caption, parts(v.combined.sources), v.combined.left.h, ...v.combined.left.items].join(' | ') : '',
     exampleH: v.example.h,
@@ -124,7 +124,7 @@ describe('province pages', () => {
       for (const p of v.rates.source) if (typeof p !== 'string') expect(p.href).toMatch(/\/fr\/|cap=i10$/);
       // Named with its own preposition, never as "in <name>"
       expect(v.h1).toContain(PROVINCE_IN[code]);
-      expect(v.faqTitle).toContain(PROVINCE_IN[code]);
+      expect(v.rrsp.h).toContain(PROVINCE_IN[code]);
       expect(v.rates.h).toContain(PROVINCE_OF[code]);
     });
 
@@ -258,13 +258,13 @@ describe('province pages: what is specific to each (audit 2026-12-08, F09, F03, 
 
   it('Manitoba: the source is its Act, and the note says why the CRA page shows other thresholds (F03, TS-02)', () => {
     const v = provinceView('en', 'MB');
-    expect(textOf(v.rates.source)).toBe('Basic personal amount: $15,780. In effect, you generally pay no provincial tax on that much of your income. Sources: The Income Tax Act (Manitoba) and the 2026 payroll formulas (T4127) of the Canada Revenue Agency (CRA).');
+    expect(textOf(v.rates.source)).toBe('Basic personal amount: $15,780, generally free of provincial tax. Sources: The Income Tax Act (Manitoba), CRA payroll formulas (T4127), 2026.');
     expect(v.rates.source.some((p) => typeof p !== 'string' && p.href === SOURCES.en.mbAct)).toBe(true);
     // Unchanged since 2024 in the engine's own tables, as the Act's s. 4.1(2) says
     expect(BRACKETS[2024].MB).toEqual(BRACKETS[2026].MB);
     expect(BRACKETS[2025].MB).toEqual(BRACKETS[2026].MB);
     expect(v.specific.intro).toBe('Manitoba’s bracket thresholds ($47,000 and $100,000) and its basic personal amount ($15,780) are the same for 2026 as for 2024: Manitoba no longer raises them with inflation.');
-    expect(v.specific.notes[1]).toBe('The CRA’s 2026 rates page lists Manitoba’s thresholds as $47,564 and $101,200. Manitoba’s Income Tax Act, the CRA’s 2026 payroll formulas (T4127) and its 2025 Manitoba tax form (MB428) use $47,000 and $100,000, and so do we.');
+    expect(v.specific.notes[1]).toBe('The CRA’s 2026 rates page lists other thresholds: $47,564 and $101,200. Manitoba’s Income Tax Act, the CRA’s 2026 payroll formulas (T4127) and its 2025 Manitoba form (MB428) use $47,000 and $100,000, and so do we.');
     // The CRA page's figures are the Act's raised 1.2%, the indexation Manitoba cancelled
     expect(MB_CRA_PAGE[2026]).toEqual([Math.round(47000 * 1.012), Math.round(100000 * 1.012)]);
     // No province page says its brackets were "checked against the CRA" any more
@@ -273,12 +273,12 @@ describe('province pages: what is specific to each (audit 2026-12-08, F09, F03, 
 
   it('each source line links the official page in the page’s language', () => {
     // The agency is named in full before its link, the first time the page speaks of it (plain-language pass)
-    expect(provinceView('en', 'ON').rates.source[0]).toMatch(/Source: the Canada Revenue Agency \(CRA\), $/);
-    expect(provinceView('en', 'ON').rates.source[1]).toEqual({ href: SOURCES.en.craYear, text: '2026 tax rates and income brackets' });
+    expect(provinceView('en', 'ON').rates.source[0]).toMatch(/Source: Canada Revenue Agency \(CRA\), $/);
+    expect(provinceView('en', 'ON').rates.source[1]).toEqual({ href: SOURCES.en.craYear, text: '2026 rates' });
     expect(provinceView('fr', 'ON').rates.source[0]).toMatch(new RegExp(`Source${NBSP}: Agence du revenu du Canada \\(ARC\\), $`));
-    expect(provinceView('fr', 'ON').rates.source[1]).toEqual({ href: SOURCES.fr.craYear, text: 'taux d’imposition et tranches de revenu de 2026' });
-    expect(provinceView('en', 'QC').rates.source[1]).toEqual({ href: SOURCES.en.rq, text: 'Revenu Québec, income tax rates' });
-    expect(provinceView('fr', 'QC').rates.source[1]).toEqual({ href: SOURCES.fr.rq, text: 'Revenu Québec, taux d’imposition' });
+    expect(provinceView('fr', 'ON').rates.source[1]).toEqual({ href: SOURCES.fr.craYear, text: 'taux de 2026' });
+    expect(provinceView('en', 'QC').rates.source[1]).toEqual({ href: SOURCES.en.rq, text: 'Revenu Québec' });
+    expect(provinceView('fr', 'QC').rates.source[1]).toEqual({ href: SOURCES.fr.rq, text: 'Revenu Québec' });
   });
 
   it('PEI: the low-income reduction the engine applies is on the page (F09)', () => {
@@ -286,15 +286,15 @@ describe('province pages: what is specific to each (audit 2026-12-08, F09, F03, 
     const f = noteFigures('PE');
     expect(f.pe).toEqual({ base: 350, threshold: 23000, rate: 0.05, end: 30000 });
     const note = provinceView('en', 'PE').specific.notes[1];
-    expect(note).toBe('The calculator counts PEI’s low-income tax reduction: up to $350 for a single person, minus 5% of net income over $23,000, so it is gone at $30,000. Money put into an RRSP lowers net income, so between those two incomes each dollar saves an extra 5¢.');
+    expect(note).toBe('PEI’s low-income tax reduction is counted: up to $350 for a single person, less 5% of net income over $23,000, so none is left at $30,000. Money put into an RRSP lowers net income, so between those two incomes each dollar saves an extra 5¢.');
     // The extra 5¢ is the engine's: at $25,000 (net 24,785) the marginal rate is 14% + 9.5% + 5% = 28.5%
     expect(marginalRate({ year: 2026, province: 'PE', employmentIncome: 25000 })).toBeCloseTo(0.285, 6);
   });
 
   it('NL, NS and NB say their low-income reduction is left out; the NWT note names its own lowest rate (S2-T08, G11)', () => {
     for (const code of ['NL', 'NS', 'NB'] as const) {
-      expect(provinceView('en', code).specific.notes.join(' '), code).toContain('low-income tax reduction can cut provincial tax further, sometimes to zero');
-      expect(provinceView('fr', code).specific.notes.join(' '), code).toContain('pour les personnes à faible revenu peut réduire davantage l’impôt provincial');
+      expect(provinceView('en', code).specific.notes.join(' '), code).toMatch(/Left out here: the .+ low-income tax reduction\. At lower incomes it can cut provincial tax further, sometimes to zero, so your tax can be lower than shown\./);
+      expect(provinceView('fr', code).specific.notes.join(' '), code).toMatch(/Non comptée ici.+pour les personnes à faible revenu\. Pour les revenus plus bas, elle peut réduire davantage l’impôt provincial, parfois jusqu’à zéro/);
     }
     expect(provinceView('en', 'NT').specific.notes[0]).toBe('Credits are calculated at 5.9%, the territory’s lowest rate.');
   });
@@ -373,7 +373,7 @@ describe('bracket guides', () => {
         note: t.changed.note2026({ year, prev: 2025, low: fed[0][1], prevLow: BRACKETS[2025].federal.brackets[0][1], cut: F.longDate('2025-07-01'), indexed: 0.02 }, n),
         prov: t.prov.h(year),
         provIntro: t.prov.intro(n.rate(fed.at(-1)![1]), n.rate(fp.quebecAbatement)),
-        rrsp: t.rrsp.p({ year, income: 120000, amount: 10000, saved: 3689, plan: '/' }, n),
+        rrsp: t.rrsp.p({ year, income: 120000, amount: 10000, saved: 3689 }, n).join(' '),
         toNext: t.toNext(2026, '/'),
         toPrev: t.toPrev(2025, '/'),
       };
@@ -382,7 +382,7 @@ describe('bracket guides', () => {
     const f = say('fr');
     for (const k of Object.keys(e) as (keyof typeof e)[]) expect(numbersFr(f[k]), `${k}: ${f[k]}`).toEqual(numbersEn(e[k]));
     for (const s of [...Object.values(f), ...strings(fr)].filter((s) => typeof s === 'string')) expectFrench(s as string);
-    expect(e.note).toBe('The lowest federal rate fell to 14% on July 1, 2025, so 2025 used 14.5% for the whole year, a blend of the old rate and the new one. 2026 is the first full year at 14%. The thresholds (the incomes where each bracket starts) rose 2% with inflation, an adjustment called indexation.');
+    expect(e.note).toBe('The lowest federal rate fell to 14% on July 1, 2025, so 2025 used 14.5% for the whole year, a blend of the old rate and the new one. 2026 is the first full year at 14%. The thresholds (the incomes where each bracket starts) rose 2% with inflation.');
     expect(f.note).toContain('1er juillet 2025');
   });
 

@@ -4,7 +4,7 @@ import Masthead from '../../components/Masthead.astro';
 // Its third import was ../../lib/updated; ../../lib/chrome gives the dates and the language helpers, and
 // the words are loaded with await import(), so the page's CSS keeps its place (docs/FRENCH.md).
 // Also /fr/guides/ (src/pages/fr/guides/index.astro renders this file).
-import { UPDATED, langOf, link, pickLang, formatter, chromeCopy } from '../../lib/chrome';
+import { langOf, link, pickLang, formatter, chromeCopy } from '../../lib/chrome';
 import { DEADLINES } from '../../lib/tax/params';
 const { en } = await import('../../copy/guides.en');
 const { fr } = await import('../../copy/guides.fr');
@@ -12,10 +12,6 @@ const lang = langOf(Astro.url.pathname);
 const t = pickLang(lang, en, fr).index;
 const c = chromeCopy(lang).article;
 const F = formatter(lang);
-const jsonDates = import.meta.glob<{ default: { updated?: string } }>('../../content/pages/blog__*.json', { eager: true });
-// The words around a guide's date ("Updated " and "."), so the date itself can be a <time> element
-const around = t.updated('\u0000').split('\u0000') as [string, string];
-const dateOf = (href: string) =>UPDATED[href] ?? Object.entries(jsonDates).find(([k]) => href.includes(k.match(/blog__(.+).json$/)![1]))?.[1].default.updated;
 // The tax year the deadlines belong to (DEADLINES.taxYear), which stays put from January 1 to the RRSP deadline.
 const year = DEADLINES.taxYear;
 // First the beginner path, read in order; then the dated reference pages (audit 2026-12-08, F19).
@@ -42,7 +38,6 @@ const lede = '\n    ' + t.lede(year) + '\n  ';
           <li><a href={link(lang, g.href)}>
             <h3>{g.title}</h3>
             <p>{g.blurb}</p>
-            <span class="when">{dateOf(g.href) ? <>{around[0]}<time datetime={dateOf(g.href)}>{F.longDate(dateOf(g.href)!)}</time>{around[1]}</> : ""}</span>
           </a></li>
         ))}
       </ol>
@@ -52,7 +47,6 @@ const lede = '\n    ' + t.lede(year) + '\n  ';
           <li><a href={link(lang, g.href)}>
             <h3>{g.title}</h3>
             <p>{g.blurb}</p>
-            <span class="when">{dateOf(g.href) ? <>{around[0]}<time datetime={dateOf(g.href)}>{F.longDate(dateOf(g.href)!)}</time>{around[1]}</> : ""}</span>
           </a></li>
         ))}
       </ul>
@@ -68,11 +62,10 @@ const lede = '\n    ' + t.lede(year) + '\n  ';
   .accounts li + li { margin-top: var(--s2); }
   .guides { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
   .guides + .group-h { margin-top: var(--s7); }
-  .guides a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: var(--s2) var(--s6); align-items: baseline; padding: var(--s5) var(--s2); border-bottom: 1px solid var(--line); text-decoration: none; transition: background-color 140ms var(--ease); }
+  .guides a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s2) var(--s6); align-items: baseline; padding: var(--s4) var(--s2); border-bottom: 1px solid var(--line); text-decoration: none; transition: background-color 140ms var(--ease); }
   .guides a:hover { background: var(--paper-2); }
   .guides h3 { font-size: var(--fs-xl); }
   .guides a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
   .guides p { color: var(--ink-2); }
-  .when { font-size: var(--fs-sm); color: var(--ink-3); white-space: nowrap; }
   @media (max-width: 860px) { .guides a { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -38,10 +38,9 @@ const { items, title = t.title, more = [] } = Astro.props;
   summary::-webkit-details-marker { display: none; }
   summary h3 { font-family: var(--font-sans); font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.005em; line-height: 1.4; }
   summary:hover h3 { color: var(--forest); }
-  .faq-icon { position: relative; width: 14px; height: 14px; flex: none; }
-  .faq-icon::before, .faq-icon::after { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 200ms var(--ease); }
-  .faq-icon::after { transform: rotate(90deg); }
-  details[open] .faq-icon::after { transform: rotate(0deg); }
+  /* The same chevron as every other fold on the site */
+  .faq-icon { flex: none; width: 0.6rem; height: 0.6rem; margin-right: 0.3rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform 200ms var(--ease-out); }
+  details[open] .faq-icon { transform: rotate(-135deg) translate(-2px, -2px); }
   .faq-a { padding-bottom: 1.25rem; font-size: 1rem; }
   .faq-more { display: grid; gap: var(--s2); }
   .faq-more-h { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }

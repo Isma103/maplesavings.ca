@@ -8,6 +8,7 @@
 // the language comes from the URL, the words from src/copy/rrsp-deadline.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
+import Fold from '../../components/Fold.astro';
 import { DEADLINES, PARAMS } from '../../lib/tax/params';
 import { deductionSavings } from '../../lib/tax/engine';
 import { dayAfter, pick, sixtiethDay, type DatedText } from '../../lib/dated';
@@ -123,46 +124,51 @@ const b = t.body;
   <p>{b.what}</p>
   <blockquote data-dated-group hidden={!sa}><strong>{t.shortAnswer.label}</strong> <span data-dated={JSON.stringify(shortAnswer)}>{sa?.text}</span></blockquote>
 
-  <h2>{b.deadlineH(x)}</h2>
-  <p set:html={b.sixtieth(x)} />
-  {prevMoved && <p set:html={b.moved(x)} />}
-  <p data-dated-group hidden={!a71}><span data-dated={JSON.stringify(age71)}>{a71?.text}</span></p>
-
-  <h2>{b.whichH}</h2>
-  <p set:html={b.which(x)} />
-  <p set:html={b.schedule7(x)} />
-  <p set:html={b.quebec} />
-
-  <h2>{b.howMuchH}</h2>
-  <p set:html={b.limit(x)} />
-  <p set:html={b.neverFiled(x)} />
-  <p set:html={b.over(x)} />
-
-  <h2>{b.savesH(x)}</h2>
-  <p set:html={b.saves(x)} />
-  <p set:html={b.work(x)} />
-
-  <div data-dated-group hidden={!ot}>
-    <h2>{b.onTimeH}</h2>
-    <p><span data-dated={JSON.stringify(onTime)}>{ot?.text}</span></p>
-    <p set:html={b.open} />
-  </div>
-
-  <NextStep guide title={b.nextStep.title} button={b.nextStep.button}>{b.nextStep.text}</NextStep>
-
-  <h2>{b.missH}</h2>
-  <p data-dated-group hidden={!mi}><span data-dated={JSON.stringify(missed)}>{mi?.text}</span></p>
-
   <h2>{b.datesH(x)}</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-label={b.datesLabel(x)}>
+  <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.datesLabel(x)}>
     <table>
       <thead><tr><th scope="col">{b.dateCol}</th><th scope="col">{b.whatCol}</th></tr></thead>
       <tbody>{dates.map((d) => <tr><td>{d.date}</td><td>{d.what}{d.link && <> <a href={d.link.href}>{d.link.label}</a></>}</td></tr>)}</tbody>
     </table>
   </div>
 
-  <h2>{b.rightH}</h2>
-  <p set:html={b.right(x)} />
-  <p class="small muted">{b.examples(x)}</p>
+  <NextStep guide title={b.nextStep.title} button={b.nextStep.button}>{b.nextStep.text}</NextStep>
+
+  <Fold h={b.deadlineH(x)} id="deadline">
+    <ul>
+      {b.sixtieth(x).map((s) => <li set:html={s} />)}
+      {prevMoved && <li set:html={b.moved(x)} />}
+      <li data-dated-group hidden={!a71}><span data-dated={JSON.stringify(age71)}>{a71?.text}</span></li>
+    </ul>
+  </Fold>
+
+  <Fold h={b.whichH} id="which-year"><ul>{b.which(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.howMuchH} id="how-much"><ul>{b.limit(x).map((s) => <li set:html={s} />)}</ul></Fold>
+
+  <Fold h={b.savesH(x)} id="saves">
+    <p>{b.savesIntro(x)}</p>
+    <dl class="kv">
+      <div><dt>{b.savesRow(x.salary60)}</dt><dd>{b.savesAbout(x.save60)}</dd></div>
+      <div><dt>{b.savesRow(x.salary90)}</dt><dd>{b.savesAbout(x.save90)}</dd></div>
+    </dl>
+    <p>{b.saves}</p>
+    <p set:html={b.work(x)} />
+  </Fold>
+
+  <Fold h={b.onTimeH} id="on-time">
+    <ul>
+      <li data-dated-group hidden={!ot}><span data-dated={JSON.stringify(onTime)}>{ot?.text}</span></li>
+      {b.open.map((s) => <li>{s}</li>)}
+    </ul>
+  </Fold>
+
+  <Fold h={b.missH} id="missed">
+    <ul>
+      <li data-dated-group hidden={!mi}><span data-dated={JSON.stringify(missed)}>{mi?.text}</span></li>
+      {b.miss.map((s) => <li>{s}</li>)}
+    </ul>
+  </Fold>
+
+  <Fold h={b.rightH} id="compare"><ul>{b.right(x).map((s) => <li set:html={s} />)}</ul></Fold>
   <GuideSources ids={['rrspDates', 'rrspLimit', 'rrspWhere', 'rrspUnused', 'rrspOver', 'rrspClaim', 't4040', 'rq214', 'login']} />
 </Article>

@@ -74,8 +74,8 @@ describe('the home plan describes itself; it does not tell the reader what to do
   });
   it('the line above the referral disclosure says where the button goes and recommends nothing', () => {
     const en = planView(base).cta.lead, fr = planView(base, 'fr').cta.lead;
-    expect(en).toBe('Any bank or investing app that offers these accounts follows the same tax rules. This button opens Wealthsimple’s sign-up page, where you choose the account.');
-    expect(sp(fr)).toBe('Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales. Ce bouton ouvre la page d’inscription de Wealthsimple, où vous choisissez le compte.');
+    expect(en).toBe('You choose the account on Wealthsimple’s sign-up page.');
+    expect(sp(fr)).toBe('Vous choisissez le compte sur la page d’inscription de Wealthsimple.');
   });
   it('a screen reader hears the title once, not "Your plan: This plan…"', () => {
     for (const lang of ['en', 'fr'] as const) {
@@ -86,18 +86,19 @@ describe('the home plan describes itself; it does not tell the reader what to do
 });
 
 describe('the closing bands of the three account calculators inform', () => {
-  const rrsp = { y: 2026, next: 2027, due: 'March 1, 2027' } as Parameters<typeof rrspEn.band.body.before>[0];
+  const rrsp = { y: 2026, next: 2027, due: 'March 1, 2027' } as Parameters<typeof rrspEn.band.title.before>[0];
   const fhsa = { y: 2026, next: 2027, dueDay: 'December 31', annual: '$8,000', carry: '$8,000' } as Parameters<typeof fhsaEn.band.body.before>[0];
-  it('the RRSP band states the deadline and that a TFSA has none', () => {
+  it('the RRSP band states the deadline and that the deposit has to arrive by then', () => {
     expect(rrspEn.band.title.before(rrsp)).toBe('The RRSP deadline for 2026 is March 1, 2027');
-    expect(rrspEn.band.body.before(rrsp)).toContain('counts for 2026 when it reaches the account by March 1, 2027');
-    expect(rrspEn.band.body.before(rrsp)).toContain('A TFSA has no deadline.');
-    expect(sp(rrspFr.band.body.before({ ...rrsp, due: '1er mars 2027' }))).toContain('compte pour 2026 si elle arrive dans le compte au plus tard le 1er mars 2027');
-    for (const t of [rrspEn.band.title.after, rrspEn.band.body.before(rrsp), rrspFr.band.title.after, rrspFr.band.body.before(rrsp)]) expect(t).not.toMatch(/^(Open|Ouvrez)\b/);
+    // the title says the date; the sentence under it, what has to happen by then
+    expect(rrspEn.band.body.before).toContain('The deposit has to reach the account by then.');
+    expect(sp(rrspFr.band.title.before({ ...rrsp, due: '1er mars 2027' }))).toContain('1er mars 2027');
+    expect(sp(rrspFr.band.body.before)).toMatch(/arrivé dans le compte ce jour-là/);
+    for (const t of [rrspEn.band.title.after, rrspEn.band.body.before, rrspFr.band.title.after, rrspFr.band.body.before]) expect(t).not.toMatch(/^(Open|Ouvrez)\b/);
   });
   it('the FHSA band carries the first-time-buyer condition in every version', () => {
-    for (const body of [fhsaEn.band.body.before, fhsaEn.band.body.next, fhsaEn.band.body.later]) expect(body(fhsa)).toMatch(/^An FHSA is for first-time home buyers\. If you qualify, /);
-    for (const body of [fhsaFr.band.body.before, fhsaFr.band.body.next, fhsaFr.band.body.later]) expect(sp(body(fhsa))).toMatch(/^Le CELIAPP est réservé aux acheteurs d’une première habitation\. Si vous y êtes admissible, /);
+    for (const body of [fhsaEn.band.body.before, fhsaEn.band.body.next, fhsaEn.band.body.later]) expect(body(fhsa)).toContain('For first-time home buyers');
+    for (const body of [fhsaFr.band.body.before, fhsaFr.band.body.next, fhsaFr.band.body.later]) expect(sp(body(fhsa))).toMatch(/acheteurs d’une première habitation/);
     expect(fhsaEn.band.title.before(fhsa)).toBe('An FHSA opened by December 31 has room for 2026');
   });
   it('the TFSA card is titled by its subject, not by an instruction', () => {
@@ -109,9 +110,9 @@ describe('the closing bands of the three account calculators inform', () => {
 
 describe('the refund estimator names both slips in Quebec', () => {
   it('box 22 of the T4 everywhere, plus box E of the RL-1 in Quebec', () => {
-    expect(enScript.sub.tax(false)).toContain('(box 22 of your T4)');
-    expect(enScript.sub.tax(true)).toContain('(box 22 of your T4 plus box E of your RL-1)');
-    expect(sp(frScript.sub.tax(false))).toContain('(case 22 de votre feuillet T4)');
-    expect(sp(frScript.sub.tax(true))).toContain('(case 22 de votre feuillet T4 et case E de votre relevé 1)');
+    expect(enScript.sub.tax(false)).toContain('(T4 box 22)');
+    expect(enScript.sub.tax(true)).toContain('(T4 box 22 plus RL-1 box E)');
+    expect(sp(frScript.sub.tax(false))).toContain('(case 22 du feuillet T4)');
+    expect(sp(frScript.sub.tax(true))).toContain('(case 22 du feuillet T4 et case E du relevé 1)');
   });
 });

@@ -9,15 +9,15 @@
 // comes from the URL, the words from src/copy/tax-filing-deadline.*.ts.
 import Article from '../../layouts/Article.astro';
 import GuideSources from '../../components/GuideSources.astro';
+import Fold from '../../components/Fold.astro';
 import { filingDeadlineView } from '../../lib/deadlines';
 import { pick } from '../../lib/dated';
 import { langOf, link } from '../../lib/chrome';
 
 const lang = langOf(Astro.url.pathname);
 // Every date and figure, written out, and the dated versions of the short answer and chip (src/lib/deadlines.ts)
-const { t, x, shortAnswer, netfileUntil, chip, rows } = filingDeadlineView(lang);
+const { t, x, shortAnswer, chip, rows } = filingDeadlineView(lang);
 const sa = pick(shortAnswer);
-const nf = pick(netfileUntil);
 const b = t.body;
 ---
 <Article
@@ -31,10 +31,9 @@ const b = t.body;
   when={chip}
   callout={{ ...t.callout(x), href: link(lang, '/tax-refund/') }}
 >
-  <blockquote data-short-answer><strong>{t.shortAnswer.label}</strong> <span data-dated={JSON.stringify(shortAnswer)}>{sa?.text}</span><span data-dated-group hidden={!nf}><span data-dated={JSON.stringify(netfileUntil)}></span> <Fragment set:html={t.shortAnswer.netfile(x)} /></span></blockquote>
+  <blockquote data-short-answer><strong>{t.shortAnswer.label}</strong> <span data-dated={JSON.stringify(shortAnswer)}>{sa?.text}</span></blockquote>
 
   <h2 id="dates">{b.datesH(x)}</h2>
-  <p>{b.datesIntro(x)}</p>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dates-cap" data-dates-table>
     <table>
       <caption id="dates-cap" class="visually-hidden">{b.caption(x)}</caption>
@@ -43,28 +42,20 @@ const b = t.body;
     </table>
   </div>
 
-  <h2 id="self-employed">{b.businessH(x)}</h2>
-  <p>{b.business(x)}</p>
-  <p set:html={b.businessTool(x)} />
+  <Fold h={b.businessH(x)} id="self-employed"><ul>{[...b.business(x), b.businessTool(x)].map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.quebecH} id="quebec"><ul>{b.quebec(x).map((s) => <li>{s}</li>)}</ul></Fold>
+  <Fold h={b.weekendH} id="weekend"><ul>{b.weekend(x).map((s) => <li>{s}</li>)}</ul></Fold>
+  <Fold h={b.netfileH} id="netfile"><ul>{b.netfile(x).map((s) => <li set:html={s} />)}</ul></Fold>
 
-  <h2 id="quebec">{b.quebecH}</h2>
-  <p>{b.quebec(x)}</p>
+  <Fold h={b.lateH} id="late">
+    <ul>{b.late(x).map((s) => <li set:html={s} />)}</ul>
+    <h3>{b.exampleH}</h3>
+    <p>{b.example(x)}</p>
+    <dl class="kv" data-late-example>{b.exampleRows(x).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <p>{b.exampleAfter(x)}</p>
+  </Fold>
 
-  <h2 id="weekend">{b.weekendH}</h2>
-  <p>{b.weekend(x)}</p>
-
-  <h2 id="netfile">{b.netfileH}</h2>
-  <p set:html={b.netfile(x)} />
-
-  <h2 id="late">{b.lateH}</h2>
-  <p>{b.late(x)}</p>
-  <p>{b.interest(x)}</p>
-  <h3>{b.exampleH}</h3>
-  <p data-late-example>{b.example(x)}</p>
-  <p>{b.refund(x)}</p>
-
-  <h2 id="how-we-know">{b.howH}</h2>
-  <p>{b.how(x)}</p>
-  <p set:html={b.more(x)} />
+  <Fold h={b.howH} id="how-we-know"><ul>{b.how(x).map((s) => <li>{s}</li>)}</ul></Fold>
   <GuideSources ids={['dueDates', 'deadlines2027', 'infoReturns', 'ita150', 'rrspDates', 'rqDeadline', 'instalments', 'instalmentsWho', 'netfile', 'lateFiling', 'ita162', 'prescribed']} />
+  <p set:html={b.more(x)} />
 </Article>

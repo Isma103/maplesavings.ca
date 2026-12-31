@@ -8,7 +8,7 @@
 // descriptions, the headline and the questions are tuned for search and stay as they are until 2027-02-01.
 import type { Province } from '../lib/tax/engine';
 import { en as ACCOUNTS } from './accounts.en';
-import { aOrAn, inProvince, type TaxAnswer } from './example-words.en';
+import { aOrAn } from './example-words.en';
 
 /** How a figure is written in the page's language (src/lib/provinces.ts, `num`). */
 export interface Num {
@@ -155,10 +155,8 @@ const where = (x: X) => `${x.code === 'NT' || x.code === 'YT' ? 'in the' : 'in'}
 const level = (x: X) => (x.territory ? 'territorial' : 'provincial');
 /** The pension plan an employee of the province pays into: the Quebec Pension Plan in Quebec, the Canada Pension Plan elsewhere. */
 const pension = (x: X) => (x.quebec ? 'QPP' : 'CPP');
-/** The same, with its name said once: where the page first speaks of it (the table of tax by income). */
+/** The same, with its name said once: where the page first speaks of it (the RRSP row worked out). */
 const pensionNamed = (x: X) => (x.quebec ? 'QPP (Quebec Pension Plan)' : 'CPP (Canada Pension Plan)');
-/** "Over $220,000" inside a sentence: "over $220,000". */
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 /** "Newfoundland and Labrador" → "Newfoundland & Labrador": titles stay under about 60 characters. */
 const short = (x: X) => x.name.replace(' and ', ' & ');
 const column = (x: X) => `${x.n.money(x.column)} RRSP saves`;
@@ -189,7 +187,7 @@ const notes: Record<Province, NoteFn> = {
   BC: ({ year, brackets: b, prev, bc }, n) => ({
     intro: `British Columbia’s lowest rate rose from ${n.pct(prev[0][1])} to ${n.pct(b[0][1])} for ${year}. Its top rate, ${n.rate(top(b)[1])}, applies above ${n.money(top(b)[0])}.`,
     notes: [
-      `The BC tax reduction (up to ${n.money(bc.max)} for ${year}) lowers tax on modest incomes. It shrinks by ${n.rate(bc.rate)} of net income over ${n.money(bc.threshold)}. Money put into an RRSP lowers net income, so while the reduction shrinks, each dollar saves an extra ${n.cents(bc.rate)}.`,
+      `The BC tax reduction (up to ${n.money(bc.max)} for ${year}) lowers tax on modest incomes. It shrinks by ${n.rate(bc.rate)} of net income over ${n.money(bc.threshold)}. Money put into an RRSP lowers net income, so while it shrinks, each dollar saves an extra ${n.cents(bc.rate)}.`,
       `BC has ${WORDS[b.length]} brackets, the most of any province after Newfoundland and Labrador.`,
     ],
   }),
@@ -197,7 +195,7 @@ const notes: Record<Province, NoteFn> = {
     intro: `Manitoba’s bracket thresholds (${n.money(b[1][0])} and ${n.money(b[2][0])}) and its basic personal amount (${n.money(bpa)}) are the same for ${year} as for ${mb.since}: Manitoba no longer raises them with inflation.`,
     notes: [
       `Since 2025, Manitoba’s basic personal amount (${n.money(bpa)}) shrinks as net income rises from ${n.money(mb.phaseOut[0])} to ${n.money(mb.phaseOut[1])}. That raises the marginal rate in that range.`,
-      `The CRA’s ${year} rates page lists Manitoba’s thresholds as ${n.money(mb.craPage[0])} and ${n.money(mb.craPage[1])}. Manitoba’s Income Tax Act, the CRA’s ${year} payroll formulas (T4127) and its ${mb.formYear} Manitoba tax form (MB428) use ${n.money(b[1][0])} and ${n.money(b[2][0])}, and so do we.`,
+      `The CRA’s ${year} rates page lists other thresholds: ${n.money(mb.craPage[0])} and ${n.money(mb.craPage[1])}. Manitoba’s Income Tax Act, the CRA’s ${year} payroll formulas (T4127) and its ${mb.formYear} Manitoba form (MB428) use ${n.money(b[1][0])} and ${n.money(b[2][0])}, and so do we.`,
     ],
   }),
   NB: ({ bpa, year, brackets: b }, n) => ({
@@ -238,11 +236,11 @@ const notes: Record<Province, NoteFn> = {
     ],
   }),
   ON: ({ year, brackets: b, on }, n) => ({
-    intro: `Ontario’s rates run from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}. Three other rules change the tax on each extra dollar: the Ontario surtax, the Ontario Health Premium and the LIFT credit (Low-income Individuals and Families Tax credit).`,
+    intro: `Ontario’s rates run from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}. Three other rules change the tax on each extra dollar:`,
     notes: [
-      `The surtax is a tax on tax. For ${year} it adds ${n.rate(on.surtaxRates[0])} of basic Ontario tax over ${n.money(on.surtax[0])}, plus ${n.rate(on.surtaxRates[1])} of basic Ontario tax over ${n.money(on.surtax[1])}. With both, the top rate of ${n.rate(top(b)[1])} becomes ${n.pct(on.topWithSurtax)}.`,
-      `The Ontario Health Premium rises in steps with taxable income, up to ${n.money(on.healthPremiumMax)}. Lowering your taxable income by a step, for example with money put into an RRSP, also saves part of the premium.`,
-      `The LIFT credit (up to ${n.money(on.lift.max)}) shrinks by ${n.rate(on.lift.reduction)} of net income over ${n.money(on.lift.threshold)}. Money put into an RRSP lowers net income, so between about ${n.money(on.lift.threshold)} and ${n.money(on.lift.end)} each dollar saves an extra ${n.cents(on.lift.reduction)}.`,
+      `Ontario surtax, a tax on tax: for ${year}, ${n.rate(on.surtaxRates[0])} of basic Ontario tax over ${n.money(on.surtax[0])}, plus ${n.rate(on.surtaxRates[1])} of basic Ontario tax over ${n.money(on.surtax[1])}. With both, the top rate of ${n.rate(top(b)[1])} becomes ${n.pct(on.topWithSurtax)}.`,
+      `Ontario Health Premium: up to ${n.money(on.healthPremiumMax)}, rising in steps with taxable income. A deposit that lowers your taxable income by a step also saves part of the premium.`,
+      `LIFT credit (Low-income Individuals and Families Tax credit): up to ${n.money(on.lift.max)}, less ${n.rate(on.lift.reduction)} of net income over ${n.money(on.lift.threshold)}. Money put into an RRSP lowers net income, so between about ${n.money(on.lift.threshold)} and ${n.money(on.lift.end)} each dollar saves an extra ${n.cents(on.lift.reduction)}.`,
     ],
   }),
   PE: ({ bpa, year, brackets: b, pe }, n) => ({
@@ -250,22 +248,23 @@ const notes: Record<Province, NoteFn> = {
     notes: [
       // The bracket below the top one, then the top one
       `PEI’s ${n.rate(b[b.length - 2][1])} bracket starts at ${n.money(b[b.length - 2][0])}, and its top bracket, ${n.rate(top(b)[1])}, above ${n.money(top(b)[0])}.`,
-      `The calculator counts PEI’s low-income tax reduction: up to ${n.money(pe.base)} for a single person, minus ${n.rate(pe.rate)} of net income over ${n.money(pe.threshold)}, so it is gone at ${n.money(pe.end)}. Money put into an RRSP lowers net income, so between those two incomes each dollar saves an extra ${n.cents(pe.rate)}.`,
+      `PEI’s low-income tax reduction is counted: up to ${n.money(pe.base)} for a single person, less ${n.rate(pe.rate)} of net income over ${n.money(pe.threshold)}, so none is left at ${n.money(pe.end)}. Money put into an RRSP lowers net income, so between those two incomes each dollar saves an extra ${n.cents(pe.rate)}.`,
     ],
   }),
   QC: ({ year, brackets: b, qc }, n) => ({
-    intro: `Quebec residents file two tax returns: the federal T1 with the Canada Revenue Agency (CRA) and the TP-1 with Revenu Québec. For ${year} Quebec’s rates run from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}. The Quebec abatement lowers federal tax by ${n.rate(qc.abatement)} for Quebec residents.`,
+    intro: `Quebec residents file two tax returns: the federal T1 with the Canada Revenue Agency (CRA) and the TP-1 with Revenu Québec. For ${year} Quebec’s rates run from ${n.rate(b[0][1])} to ${n.rate(top(b)[1])}. The Quebec abatement lowers their federal tax by ${n.rate(qc.abatement)}.`,
     notes: [
-      `Quebec employees pay into the QPP (${n.pct(qc.qpp)} for ${year}) instead of the Canada Pension Plan (CPP). They pay a lower EI rate (${n.pct(qc.ei)}), and premiums for the Quebec Parental Insurance Plan (QPIP, ${n.pct(qc.qpip, 3)}).`,
-      `The deduction for workers (${n.rate(qc.workerRate)} of your employment income and net self-employment income, up to ${n.money(qc.workerMax)} for ${year}) lowers your taxable income for Quebec tax only.`,
-      'An RRSP or FHSA deduction lowers your taxable income for both federal tax and Quebec tax.',
+      `Quebec employees pay into the QPP (${n.pct(qc.qpp)} for ${year}) instead of the Canada Pension Plan (CPP), a lower EI (Employment Insurance) rate (${n.pct(qc.ei)}), and the Quebec Parental Insurance Plan (QPIP, ${n.pct(qc.qpip, 3)}).`,
+      `The deduction for workers (${n.rate(qc.workerRate)} of your employment income and net self-employment income, up to ${n.money(qc.workerMax)} for ${year}) counts for Quebec tax only.`,
+      'An RRSP or FHSA deduction counts for both federal tax and Quebec tax.',
     ],
   }),
   SK: ({ bpa, prevBpa, year, brackets: b, index, sk }, n) => ({
     intro: `Saskatchewan has ${WORDS[b.length]} brackets for ${year}: ${list(b.map(([, r]) => n.rate(r)))}, with a basic personal amount of ${n.money(bpa)}.`,
     notes: [
       `Saskatchewan’s ${n.rate(b[1][1])} bracket starts at ${n.money(b[1][0])}, and its top rate, ${n.rate(top(b)[1])}, applies above ${n.money(top(b)[0])}.`,
-      `For ${year} Saskatchewan raised its brackets by ${n.rate(index)}. Its basic personal amount rose by more, from ${n.money(prevBpa)} to ${n.money(bpa)}: the Saskatchewan Affordability Act adds ${n.money(sk.step)} a year to it, on top of the increase for inflation, for each year from ${sk.from} to ${sk.to}. The basic personal amount gives a credit at ${n.rate(b[0][1])}, Saskatchewan’s lowest rate.`,
+      `For ${year} Saskatchewan raised its brackets by ${n.rate(index)}, and its basic personal amount from ${n.money(prevBpa)} to ${n.money(bpa)}: the Saskatchewan Affordability Act adds ${n.money(sk.step)} a year, on top of inflation, for each year from ${sk.from} to ${sk.to}.`,
+      `The basic personal amount gives a credit at ${n.rate(b[0][1])}, Saskatchewan’s lowest rate.`,
     ],
   }),
   YT: ({ bpa, year, brackets: b }, n) => ({
@@ -282,13 +281,13 @@ const notes: Record<Province, NoteFn> = {
 /** The northern residents deductions, which the engine leaves out: every place in the three territories is in the
  *  CRA's prescribed northern zone (CRA, "Line 25500 – Northern residents deductions", read 2026-12-09). */
 function northern(where: string) {
-  return `Every place in ${where} is in a prescribed northern zone. If you lived there for at least six months in a row, you can claim the northern residents deductions (line 25500 of your return), which lower your taxable income. This page and the calculator leave them out, so your tax can be lower than shown.`;
+  return `Every place in ${where} is in a prescribed northern zone. If you lived there for at least six months in a row, you can claim the northern residents deductions (line 25500), which lower your taxable income. They are left out here, so your tax can be lower than shown.`;
 }
 
 /** A low-income tax reduction the engine leaves out (New Brunswick, Newfoundland and Labrador, Nova Scotia; audit
  *  S2-T08): the reduction only ever lowers provincial tax, so the tax shown can only be too high. */
 function lowIncome(province: string) {
-  return `At lower incomes, the ${province} low-income tax reduction can cut provincial tax further, sometimes to zero. The figures on this page and the calculator leave it out, so your tax can be lower than shown.`;
+  return `Left out here: the ${province} low-income tax reduction. At lower incomes it can cut provincial tax further, sometimes to zero, so your tax can be lower than shown.`;
 }
 
 /** "$912 at 29.65% ($270), $4,632 at 23.15% ($1,072) and $4,456 at 19.05% ($849)". */
@@ -308,24 +307,22 @@ export const en = {
   /** The headline; the page puts the year after it. */
   h1: (x: X) => `${x.name} income tax calculator`,
   /** What the page works out, in one sentence, with the marginal rate said in plain words the first time. */
-  lede: (x: X) => `This page estimates your ${x.year} income tax ${where(x)} and your marginal rate (the tax rate on your last dollars of income).`,
-  /** After the lede: the calculator's example, worked out by it (TS-01). */
-  answer: (x: X, e: TaxAnswer) => `Example: on ${aOrAn(e.amount)} ${e.income} salary, ${e.year} income tax ${inProvince(x.code, x.name)} comes to about ${e.tax}, and the next dollar earned is taxed at ${e.marginal}.`,
+  lede: (x: X) => `Your ${x.year} income tax, and your marginal rate: the tax rate on your last dollars of income.`,
   /** A bracket's range in the tables and the first question: "$0 to $54,345", "Over $132,245". */
   range: (from: string, to: string) => `${from} to ${to}`,
   over: (from: string) => `Over ${from}`,
   rates: {
     h: (x: X) => `${x.name} tax rates for ${x.year}`,
     /** Above the table: how to read it. A bracket and taxable income are said in plain words here, their first use. */
-    intro: 'A tax bracket is a slice of income taxed at one rate. Each rate applies only to the taxable income (the income you pay tax on) inside its bracket, never to your whole income. Federal tax is added on top.',
+    intro: 'Each rate applies only to the taxable income (the income you pay tax on) inside its bracket. Federal tax is added on top.',
     /** Under the table. The basic personal amount is a credit at the lowest rate, so in effect that much income pays
      *  no provincial tax; "generally", because Manitoba's and the Yukon's shrink at high incomes (see their notes).
      *  Linked: Quebec's rates are Revenu Québec's, Manitoba's come from its Act (the CRA's page differs: see the notes). */
     source: (x: X): Part[] => {
-      const bpa = `Basic personal amount: ${x.n.money(x.bpa)}. In effect, you generally pay no ${level(x)} tax on that much of your income. `;
-      if (x.quebec) return [`${bpa}Source: `, { href: x.src.rq, text: 'Revenu Québec, income tax rates' }, `, ${x.year}.`];
-      if (x.code === 'MB') return [`${bpa}Sources: `, { href: x.src.mbAct, text: 'The Income Tax Act (Manitoba)' }, ` and the ${x.year} payroll formulas (T4127) of the Canada Revenue Agency (CRA).`];
-      return [`${bpa}Source: the Canada Revenue Agency (CRA), `, { href: x.src.craYear, text: `${x.year} tax rates and income brackets` }, '.'];
+      const bpa = `Basic personal amount: ${x.n.money(x.bpa)}, generally free of ${level(x)} tax. `;
+      if (x.quebec) return [`${bpa}Source: `, { href: x.src.rq, text: 'Revenu Québec' }, `, ${x.year}.`];
+      if (x.code === 'MB') return [`${bpa}Sources: `, { href: x.src.mbAct, text: 'The Income Tax Act (Manitoba)' }, `, CRA payroll formulas (T4127), ${x.year}.`];
+      return [`${bpa}Source: Canada Revenue Agency (CRA), `, { href: x.src.craYear, text: `${x.year} rates` }, '.'];
     },
     income: 'Taxable income',
     rate: 'Rate',
@@ -333,52 +330,50 @@ export const en = {
   /** Quebec only: federal and Quebec bracket rates side by side (search wave 1, item 6). */
   combined: {
     h: (x: X) => `Combined federal and Quebec tax rates for ${x.year}`,
-    intro: (x: X, abatement: string) => `The federal and Quebec bracket rates on each extra dollar of taxable income, added together. Federal rates are shown after the ${abatement} refundable Quebec abatement, which lowers basic federal tax for Quebec residents (line 44000 of the federal return).`,
+    intro: (_x: X, abatement: string) => `Federal rates are after the ${abatement} refundable Quebec abatement (line 44000).`,
     caption: (x: X) => `Combined federal and Quebec marginal tax rates, ${x.year}`,
     income: 'Taxable income',
     fed: 'Federal',
     prov: 'Quebec',
     total: 'Combined',
     /** Under the table: where the two sets of rates come from. */
-    sources: (x: X): Part[] => ['Sources: ', { href: x.src.craYear, text: `the CRA’s ${x.year} rates` }, ' and ', { href: x.src.rq, text: 'Revenu Québec, income tax rates' }, '.'],
+    sources: (x: X): Part[] => ['Sources: ', { href: x.src.craYear, text: `CRA, ${x.year}` }, ' and ', { href: x.src.rq, text: 'Revenu Québec' }, '.'],
     /** What bracket rates alone do not count, in a fold under the sources: the table's heading and its first sentence
      *  are true without it. `from`, `to`: where the federal basic personal amount shrinks; `extra`: the percentage
      *  points that adds there (written without a % sign, "0.25"), all from params.ts (wave-1 tax review F2). */
     left: {
       h: 'What these rates leave out',
       items: (x: X, w: { rate: string; max: string; from: string; to: string; extra: string }) => [
-        `Between ${w.from} and ${w.to}, the federal basic personal amount shrinks as income rises. That adds about ${w.extra} percentage points to the rate. The table of tax by income on this page counts it.`,
-        'Benefits and credits that depend on your income are left out, such as the GST/HST credit, the Canada child benefit, the solidarity tax credit and the work premium.',
-        `Quebec taxes income after its deduction for workers (${w.rate} of work income, up to ${w.max} in ${x.year}). So for an employee, each Quebec bracket starts up to ${w.max} higher.`,
+        `Between ${w.from} and ${w.to}, the federal basic personal amount shrinks as income rises, which adds about ${w.extra} percentage points. The table of tax by income counts it.`,
+        'Benefits and credits that depend on your income, such as the GST/HST credit, the Canada child benefit, the solidarity tax credit and the work premium.',
+        `Quebec’s deduction for workers (${w.rate} of work income, up to ${w.max} in ${x.year}): for an employee, each Quebec bracket starts up to ${w.max} higher.`,
       ],
     },
   },
   byIncome: {
     h: 'Tax and marginal rate by income',
-    /** Above the table: whose tax it is, then each column a reader may not know. The RRSP is only passed by here
-     *  (a column's name), so it gets its short gloss; its own section, below, gives the sentence. */
-    intro: (x: X) => `The table shows federal and ${level(x)} income tax together in ${x.year}, for a person whose only income is a salary. It counts what that salary pays into ${pensionNamed(x)}${x.quebec ? ', EI (Employment Insurance) and QPIP (Quebec Parental Insurance Plan)' : ' and EI (Employment Insurance)'}, which lowers income tax. The marginal rate is the tax rate on the last dollars of income. The last column is the estimated tax saved by ${x.n.money(x.column)} put into ${ACCOUNTS.gloss.rrsp}.`,
+    /** Above the table: whose tax it is, and the column a reader may not know. */
+    intro: (x: X) => `Federal and ${level(x)} income tax together, salary income only.`,
     income: 'Income',
     tax: 'Income tax',
     marginal: 'Marginal rate',
     saves: column,
-    /** Under the table: the page's first words about the FHSA, so its one sentence comes first. */
+    /** Under the table: what its last column is, with each account's short gloss (the page's first words about them). */
     fhsa: (x: X): Part[] => [
-      `${ACCOUNTS.fhsa} So ${x.n.money(x.column)} put into an FHSA and claimed on your ${x.year} tax return saves the same tax as the “${column(x)}” column shows. An FHSA is for first-time home buyers: up to ${x.n.money(x.fhsa.annual)} a year and ${x.n.money(x.fhsa.lifetime)} in total. `,
-      { href: x.L('/fhsa-calculator/'), text: 'The FHSA calculator' },
-      ' works out your own limit and saving.',
+      `Last column: estimated tax saved by ${x.n.money(x.column)} put into ${ACCOUNTS.gloss.rrsp} or ${ACCOUNTS.gloss.fhsa}. `,
+      { href: x.L('/fhsa-calculator/'), text: 'FHSA calculator' },
     ],
   },
   /** What an RRSP deposit saves at two salaries (src/lib/provinces.ts, rrspTable; search wave 2, item 8). `r.year` is
    *  the tax year the RRSP deadline belongs to and `r.due` that deadline, written out. */
   rrsp: {
-    h: (x: X) => `RRSP tax savings ${where(x)}: what a deposit saves`,
+    h: (x: X) => `RRSP tax savings ${where(x)}`,
     /** The section's first words: what an RRSP is, in the site's one sentence. */
     what: ACCOUNTS.rrsp,
     /** Above the table: what it shows, and that its figures are estimated savings, never refund amounts. */
-    intro: (x: X) => `The table shows the estimated tax an RRSP deposit saves a person ${where(x)} whose only income is a salary. These are estimates of tax saved, not refund amounts: your refund also depends on how much tax was taken off your pay.`,
+    intro: 'Estimated tax saved, not refund amounts, salary income only.',
     /** Under the table: the room every row assumes, and what the last column is. The deadline sentence follows it. */
-    after: 'Each row assumes you have enough RRSP room (the most you can put in and deduct) for the deposit. Real cost is the deposit minus the tax it saves.',
+    after: 'Assumes enough RRSP room (the most you can put in and deduct).',
     /** The deadline sentence, shown until the deadline has passed (a dated text on the page). */
     deadline: (r: { year: number; due: string }) => `For your ${r.year} tax return, deposits made by ${r.due} count.`,
     caption: (x: X, year: number) => `Estimated tax saved by an RRSP deposit ${where(x)}, ${year} tax year`,
@@ -390,27 +385,21 @@ export const en = {
     /** In a fold under the table: one row worked out, slice by slice. `h` is the fold's label.
      *  `shift`: Quebec's deduction for workers at that salary, which moves each Quebec bracket up (else null). */
     explain: {
-      h: (e: { salary: string; amount: number; deposit: string }) => `How the ${e.deposit} row on ${aOrAn(e.amount)} ${e.salary} salary adds up`,
-      text: (x: X, e: SlicesWords & { shift: string | null }) => `The deposit lowers taxable income from ${e.from} (the salary less the deduction for enhanced ${pension(x)} contributions) to ${e.to}.${e.shift ? ` Quebec taxes that income after the ${e.shift} deduction for workers, so each Quebec bracket starts ${e.shift} higher.` : ''} The deposit comes off the top of that income. Each slice saves tax at the combined federal and ${level(x)} rate it was taxed at: ${sliceList(e)}.${extraWords(x, e)} That makes ${e.total}. Each part is rounded to the dollar so that the parts add up.`,
+      h: (e: { salary: string; amount: number; deposit: string }) => `How ${e.deposit} on ${aOrAn(e.amount)} ${e.salary} salary adds up`,
+      text: (x: X, e: SlicesWords & { shift: string | null }) => `Taxable income goes from ${e.from}, the salary less the deduction for enhanced ${pensionNamed(x)} contributions, to ${e.to}.${e.shift ? ` Quebec’s deduction for workers makes each Quebec bracket start ${e.shift} higher.` : ''} Each slice saves its combined federal and ${level(x)} rate: ${sliceList(e)}.${extraWords(x, e)} Total: ${e.total}, each part rounded to the dollar.`,
     },
-    more: (x: X): Part[] => [
-      { href: x.L('/rrsp-calculator/'), text: 'The RRSP calculator' },
-      ' works out your own deposit, and a guide shows ',
-      { href: x.L('/blog/rrsp-tax-refund/'), text: 'what a deposit saves in every province' },
-      '.',
-    ],
   },
   specific: {
-    h: (x: X) => `What’s specific to ${named(x, x.code)}`,
-    /** The other calculators, each after what it answers. The page's first word of a TFSA, in passing: its gloss. */
+    h: 'Rules and example',
+    /** The other calculators. */
     more: (x: X): Part[] => [
-      `Your pay after tax, ${x.quebec ? 'QPP, EI and QPIP' : 'CPP and EI'}: the `,
+      'Also: ',
       { href: x.L('/take-home-pay/'), text: 'take-home pay calculator' },
-      '. Your refund, or what you still owe: the ',
+      ', ',
       { href: x.L('/tax-refund/'), text: 'tax refund estimator' },
-      `. Sold investments held outside an RRSP, an FHSA or ${ACCOUNTS.gloss.tfsa}? The `,
+      ' and ',
       { href: x.L('/capital-gains/'), text: 'capital gains calculator' },
-      ` estimates the tax on the gain ${where(x)}.`,
+      '.',
     ],
   },
   notes,
@@ -420,9 +409,8 @@ export const en = {
     intro: (x: X) => {
       const e = x.example;
       const n = x.n;
-      const qc = x.quebec ? ` For Quebec tax it is ${n.money(e.provTaxable)}, after the deduction for workers (${n.money(e.worker)}).` : '';
-      // A deduction is said in plain words here: its first use in the page's visible text
-      return `The income tax on a ${n.money(e.salary)} salary in ${x.year}, line by line. The person has no other income and no other deductions (amounts subtracted from income before tax is worked out). Taxable income is ${n.money(e.taxable)}: the salary less the deduction for enhanced ${pension(x)} contributions.${qc} Amounts are in whole dollars, rounded so that the lines add up to the totals.`;
+      const qc = x.quebec ? ` For Quebec tax: ${n.money(e.provTaxable)}, after the deduction for workers (${n.money(e.worker)}).` : '';
+      return `For ${x.year}, with no other income or deductions. Taxable income is ${n.money(e.taxable)}: the salary less the deduction for enhanced ${pension(x)} contributions.${qc} Rounded so that the lines add up.`;
     },
     line: (x: X, key: ExampleLine['key']): string => {
       const e = x.example;
@@ -446,9 +434,9 @@ export const en = {
       const n = x.n;
       const fed = n.rate(x.compare.low.fed);
       const prov = n.rate(x.compare.low.prov);
-      if (x.quebec) return `The federal credits are for the basic personal amount, the Canada employment amount and QPP, EI and QPIP contributions, at ${fed}. The Quebec credit is for the basic personal amount, at ${prov}.`;
-      if (x.code === 'YT') return `The credits are for the basic personal amount, the Canada employment amount and CPP and EI contributions. Each government works them out at its lowest rate (${fed} federal, ${prov} territorial).`;
-      return `The credits are for the basic personal amount and for CPP and EI contributions. Each government works them out at its lowest rate (${fed} federal, ${prov} ${level(x)}). The federal credits also count the Canada employment amount.`;
+      if (x.quebec) return `Federal credits: the basic personal amount, the Canada employment amount and QPP, EI and QPIP contributions, at ${fed}. Quebec credit: the basic personal amount, at ${prov}.`;
+      if (x.code === 'YT') return `Credits: the basic personal amount, the Canada employment amount, and CPP and EI (Employment Insurance) contributions, at each government’s lowest rate (${fed} federal, ${prov} territorial).`;
+      return `Credits: the basic personal amount, CPP and EI (Employment Insurance) contributions and, federally, the Canada employment amount, at each government’s lowest rate (${fed} federal, ${prov} ${level(x)}).`;
     },
   },
   /** How the province compares with the other 12 (src/lib/provinces.ts, comparison). */
@@ -473,35 +461,32 @@ export const en = {
     const together = `federal and ${level(x)} together`;
     // One slice: "$5,000 × 29.65% = $1,483"; more: each slice with its rate
     const how = s.parts.length === 1
-      ? `The deposit comes off income taxed at ${s.parts[0].rate}, ${together} (${s.parts[0].amount} × ${s.parts[0].rate} = ${s.parts[0].saved})`
-      : `The deposit comes off income taxed at more than one rate, ${together}: ${sliceList(s)}`;
+      ? `It comes off income taxed at ${s.parts[0].rate}, ${together} (${s.parts[0].amount} × ${s.parts[0].rate} = ${s.parts[0].saved})`
+      : `It comes off income taxed at more than one rate, ${together}: ${sliceList(s)}`;
     // The FHSA's minimum age: 18, or 19 where that is the age of majority
     const age = `${x.fhsa.minAge}${x.fhsa.minAge === 19 ? ` (the age of majority ${where(x)})` : ''}`;
     // Each answer starts with the answer. The questions are tuned for search: they stay as they are.
     return [
-      { q: `What are the ${x.name} tax brackets for ${x.year}?`, a: `<p>${rows.map((r, i) => `${i ? lower(r.range) : r.range}: ${r.rate}`).join('; ')}. Each rate applies only to the taxable income inside its bracket. Federal tax is added on top, at rates from ${n.rate(x.fed.low)} to ${n.rate(x.fed.top)}.</p>` },
-      { q: `What is the marginal tax rate at ${n.money(x.at.income)} ${where(x)}?`, a: `<p><strong>${n.pct(x.at.marginal)}</strong> in ${x.year}, ${together}, for a person whose only income is a ${n.money(x.at.income)} salary. The marginal rate is the tax rate on the last dollars of income. The income tax on the whole salary is about ${n.money(x.at.tax)}, an average rate of ${n.pct(x.at.avg, 1)}.</p>` },
-      { q: `How much does a ${n.money(x.save.amount)} RRSP contribution save ${where(x)}?`, a: `<p>About <strong>${n.money(x.save.saved)}</strong> in ${x.year} tax, for a person whose only income is a ${n.money(x.at.income)} salary and who has the RRSP room for the deposit. ${how}.${extraWords(x, s)} The saving depends on your income: the calculator above works it out for yours.</p>` },
-      { q: `What is the top marginal tax rate ${where(x)}?`, a: `<p><strong>${n.pct(x.top)}</strong> in ${x.year}, ${together}, on ordinary income such as salary and interest. It applies only to the top slice of a high income, never to the whole income.</p>` },
-      { q: `Can I open an FHSA ${where(x)}?`, a: `<p>Yes, if you qualify. The FHSA (First Home Savings Account) is a federal account, offered in every province and territory. You can open one if:</p><ul><li>you are a Canadian resident;</li><li>you are at least ${age} when you open it and ${x.fhsa.maxAge} or younger on December 31 of that year;</li><li>you have not lived, this year or in the previous four calendar years, in a home owned by you or your current spouse or common-law partner.</li></ul><p>You can then put in ${n.money(x.fhsa.annual)} a year, up to ${n.money(x.fhsa.lifetime)} in total, and what you put in lowers the income you pay tax on.</p>` },
-      { q: `How much is ${h.salary} a year after tax ${where(x)}?`, a: `<p>About <strong>${h.net}</strong> a year in ${x.year}, or ${h.biweekly} every two weeks, for one employee with no other income. That is the ${h.salary} salary after federal and ${level(x)} income tax and ${x.quebec ? 'QPP contributions and EI and QPIP premiums' : 'CPP contributions and EI premiums'}. <a href="${x.L('/take-home-pay/')}">The take-home pay calculator</a> shows each amount, for any salary, a month and per pay.</p>` },
+      { q: `What are the ${x.name} tax brackets for ${x.year}?`, a: `<ul>${rows.map((r) => `<li>${r.range}: ${r.rate}</li>`).join('')}</ul><p>Each rate applies only to the taxable income inside its bracket. Federal tax is added on top, from ${n.rate(x.fed.low)} to ${n.rate(x.fed.top)}.</p>` },
+      { q: `What is the marginal tax rate at ${n.money(x.at.income)} ${where(x)}?`, a: `<p><strong>${n.pct(x.at.marginal)}</strong> in ${x.year}, ${together}, for a person whose only income is a ${n.money(x.at.income)} salary. That is the tax rate on the last dollars. On the whole salary, income tax is about ${n.money(x.at.tax)}, an average rate of ${n.pct(x.at.avg, 1)}.</p>` },
+      { q: `How much does a ${n.money(x.save.amount)} RRSP contribution save ${where(x)}?`, a: `<p>About <strong>${n.money(x.save.saved)}</strong> in ${x.year} tax, for a person whose only income is a ${n.money(x.at.income)} salary and who has the RRSP room. ${how}.${extraWords(x, s)} The calculator above works it out for your income.</p>` },
+      { q: `What is the top marginal tax rate ${where(x)}?`, a: `<p><strong>${n.pct(x.top)}</strong> in ${x.year}, ${together}, on ordinary income such as salary and interest. It applies only to the top slice of a high income.</p>` },
+      { q: `Can I open an FHSA ${where(x)}?`, a: `<p>Yes, if you qualify. The FHSA (First Home Savings Account) is a federal account, offered in every province and territory. You can open one if:</p><ul><li>you are a Canadian resident;</li><li>you are at least ${age} when you open it and ${x.fhsa.maxAge} or younger on December 31 of that year;</li><li>you have not lived, this year or in the previous four calendar years, in a home owned by you or your current spouse or common-law partner.</li></ul><p>You can put in ${n.money(x.fhsa.annual)} a year, up to ${n.money(x.fhsa.lifetime)} in total, and deduct it from your income.</p>` },
+      { q: `How much is ${h.salary} a year after tax ${where(x)}?`, a: `<p>About <strong>${h.net}</strong> in ${x.year}, or ${h.biweekly} every two weeks, for one employee with no other income. That is after income tax and ${x.quebec ? 'QPP contributions and EI and QPIP premiums' : 'CPP contributions and EI premiums'}. <a href="${x.L('/take-home-pay/')}">Take-home pay for any salary</a>.</p>` },
     ];
   },
-  faqTitle: (x: X) => `${x.name} tax questions`,
+  faqTitle: 'Tax questions',
   faqMore: (x: X) => [
-    { href: x.L('/take-home-pay/'), label: 'Take-home pay after tax' },
+    { href: x.L('/take-home-pay/'), label: 'Take-home pay calculator' },
     // The guide of the year the page shows, so its address and its label move together (SEO-W3-04)
-    { href: x.L(`/blog/tax-brackets-canada-${x.year}/`), label: `${x.year} tax brackets for every province` },
+    { href: x.L(`/blog/tax-brackets-canada-${x.year}/`), label: `${x.year} brackets, every province` },
     // The next year's, published before the calculators can use it; the province's name stays out of the link text,
     // so this page stays the one for "<province> tax brackets" (SEO-W3-01, overlap map)
-    ...(x.ahead ? [{ href: x.ahead, label: `The ${x.year + 1} brackets published so far` }] : []),
-    { href: x.L('/rrsp-calculator/'), label: 'RRSP calculator' },
+    ...(x.ahead ? [{ href: x.ahead, label: `${x.year + 1} brackets so far` }] : []),
     // The RRSP season's two guides, from the pages Search Console shows for "rrsp calculator <province>" (TS-08)
-    { href: x.L('/blog/rrsp-deadline/'), label: 'The RRSP deadline, explained' },
-    { href: x.L('/blog/rrsp-tax-refund/'), label: 'How much tax an RRSP gets you back' },
-    { href: x.L('/fhsa-calculator/'), label: 'Saving for a first home? FHSA calculator' },
+    { href: x.L('/blog/rrsp-deadline/'), label: 'The RRSP deadline' },
+    { href: x.L('/blog/rrsp-tax-refund/'), label: 'RRSP savings, every province' },
     { href: x.L('/tfsa-calculator/'), label: 'TFSA room calculator' },
-    { href: x.L('/blog/marginal-tax-rate-explained/'), label: 'Marginal tax rate, explained' },
   ],
   others: 'Other provinces and territories',
 };

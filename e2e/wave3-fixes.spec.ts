@@ -156,7 +156,7 @@ for (const [path, qs, guide] of [
       expect(ld, q).toContain(plain(q));
     }
     const main = plain(await page.locator('main').textContent());
-    expect(main).toMatch(path.startsWith('/fr/') ? /dans les 2 semaines/ : /within 2 weeks/);
+    expect(main).toMatch(path.startsWith('/fr/') ? /en 2 semaines/ : /within 2 weeks/);
     expect(main).toMatch(path.startsWith('/fr/') ? /dans les 14 jours/ : /within 14 days/);
     expect(main, 'the two weeks are not tied to direct deposit').not.toMatch(/two weeks of an electronic return filed with direct deposit|avec le dépôt direct, et plus tard/);
     await expect(page.locator(`main a[href="${guide}"]`).first()).toBeAttached();

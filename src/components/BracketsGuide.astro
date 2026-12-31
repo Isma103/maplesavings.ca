@@ -7,6 +7,7 @@ import { PROVINCES, marginalRate, deductionSavings } from '../lib/tax/engine';
 import { PARAMS, type Year } from '../lib/tax/params';
 import { PROVINCE_SLUGS, provinceName, langOf, link, formatter } from '../lib/chrome';
 import NextStep from './NextStep.astro';
+import Fold from './Fold.astro';
 import { CURRENT_YEAR } from '../lib/tax/params';
 import { num, bracketsCopy, guideSources, guideExample } from '../lib/provinces';
 interface Props { year: Year }
@@ -40,32 +41,40 @@ const onSave = deductionSavings({ year, province: 'ON', employmentIncome: ON_EXA
 /** The lowest federal rate fell on this day (2025), so 2025 used a blended rate. */
 const RATE_CUT = '2025-07-01';
 const fp = PARAMS[year].federal;
+// Where the rates come from, then what Manitoba's Act keeps (src/copy/brackets.*.ts, prov.sources)
+const sources = guideSources(lang, year);
 ---
-<p>{t.intro(year, { low: pct(fed.brackets[0][1]), lowTo: money(fed.brackets[1][0]), top: pct(fed.brackets[fed.brackets.length - 1][1]), topFrom: money(fed.brackets[fed.brackets.length - 1][0]) })}</p>
-{/* Right under the short answer, for the December and January reader who wants the brackets on January's pay (SEO-W3-10) */}
-{year === 2026 && <p set:html={t.toLater(2027, link(lang, '/blog/tax-brackets-canada-2027/'))} />}
+<blockquote>{t.intro(year, { low: pct(fed.brackets[0][1]), lowTo: money(fed.brackets[1][0]), top: pct(fed.brackets[fed.brackets.length - 1][1]), topFrom: money(fed.brackets[fed.brackets.length - 1][0]) })}</blockquote>
 
 <h2>{t.fed.h(year)}</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label={t.fed.h(year)}><table>
+<div class="table-wrap fit" tabindex="0" role="region" aria-label={t.fed.h(year)}><table>
   <thead><tr><th scope="col">{t.fed.income}</th><th scope="col" class="r">{t.fed.rate}</th></tr></thead>
   <tbody>{rows(fed.brackets).map((r) => <tr><td>{r.range}</td><td class="r">{pct(r.rate)}</td></tr>)}</tbody>
 </table></div>
-<p set:html={t.fed.bpa({ year, max: fp.bpaMax, min: fp.bpaMin, from: fp.bpaPhaseOut[0], to: fp.bpaPhaseOut[1], low: fed.brackets[0][1] }, n)} />
+<p>{t.how}</p>
+{/* For the December and January reader who wants the brackets on January's pay (SEO-W3-10) */}
+{year === 2026 && <p set:html={t.toLater(2027, link(lang, '/blog/tax-brackets-canada-2027/'))} />}
+{year === 2025 ? <p set:html={t.toNext(2026, link(lang, '/blog/tax-brackets-canada-2026/'))} /> : <p set:html={t.toPrev(2025, link(lang, '/blog/tax-brackets-canada-2025/'))} />}
 
-<h2>{t.example.h(money(EXAMPLE))}</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label={t.example.aria(money(EXAMPLE))}><table>
-  <tbody>
-    <tr><td>{t.example.first(money(t1), pct(fed.brackets[0][1]))}</td><td class="r">{money(exLines[0])}</td></tr>
-    <tr><td>{t.example.next(money(EXAMPLE - t1), pct(fed.brackets[1][1]))}</td><td class="r">{money(exLines[1])}</td></tr>
-    <tr class="row-total"><th scope="row">{t.example.total}</th><td class="r"><strong>{money(exTotal)}</strong></td></tr>
-  </tbody>
-</table></div>
-<p>{t.example.after(money(t1), pct(fed.brackets[1][1]))}</p>
+{year === CURRENT_YEAR && <NextStep guide title={t.next.title} button={t.next.button} more={{ href: link(lang, '/rrsp-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>}
+
+<Fold h={t.example.h(money(EXAMPLE))} id="example">
+  <div class="table-wrap fit" tabindex="0" role="region" aria-label={t.example.aria(money(EXAMPLE))}><table>
+    <tbody>
+      <tr><td>{t.example.first(money(t1), pct(fed.brackets[0][1]))}</td><td class="r">{money(exLines[0])}</td></tr>
+      <tr><td>{t.example.next(money(EXAMPLE - t1), pct(fed.brackets[1][1]))}</td><td class="r">{money(exLines[1])}</td></tr>
+      <tr class="row-total"><th scope="row">{t.example.total}</th><td class="r"><strong>{money(exTotal)}</strong></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>{t.example.after(money(t1), pct(fed.brackets[1][1]))}</li>
+    <li set:html={t.fed.bpa({ year, max: fp.bpaMax, min: fp.bpaMin, from: fp.bpaPhaseOut[0], to: fp.bpaPhaseOut[1], low: fed.brackets[0][1] }, n)} />
+  </ul>
+</Fold>
 
 {fedPrev && (
-  <>
-    <h2>{t.changed.h(prev, year)}</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label={t.changed.h(prev, year)}><table>
+  <Fold h={t.changed.h(prev, year)} id="changed">
+    <div class="table-wrap fit" tabindex="0" role="region" aria-label={t.changed.h(prev, year)}><table>
       <thead><tr><th scope="col"><span class="visually-hidden">{t.changed.hidden}</span></th><th scope="col" class="r">{prev}</th><th scope="col" class="r">{year}</th></tr></thead>
       <tbody>
         <tr><td>{t.changed.lowest}</td><td class="r">{pct(fedPrev.brackets[0][1])}</td><td class="r">{pct(fed.brackets[0][1])}</td></tr>
@@ -74,24 +83,23 @@ const fp = PARAMS[year].federal;
       </tbody>
     </table></div>
     {year === 2026 && <p>{t.changed.note2026({ year, prev, low: fed.brackets[0][1], prevLow: fedPrev.brackets[0][1], cut: formatter(lang).longDate(RATE_CUT), indexed: t1 / fedPrev.brackets[1][0] - 1 }, n)}</p>}
-  </>
+  </Fold>
 )}
 
-<h2>{t.prov.h(year)}</h2>
-<p>{t.prov.intro(pct(fed.brackets[fed.brackets.length - 1][1]), pct(fp.quebecAbatement))}</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label={t.prov.h(year)}><table class="table-compact prov-table">
-  <thead><tr><th scope="col">{t.prov.name}</th><th scope="col" class="r">{t.prov.low}</th><th scope="col" class="r">{t.prov.top}</th><th scope="col" class="r">{t.prov.topFrom}</th><th scope="col" class="r">{t.prov.combined}</th></tr></thead>
-  <tbody>{provRows.map((r) => (
-    <tr><td><a href={link(lang, `/${PROVINCE_SLUGS[r.p]}/`)}>{r.name}</a></td><td class="r">{pct(r.low)}</td><td class="r">{pct(r.top)}</td><td class="r">{money(r.topFrom)}</td><td class="r"><strong>{pct(r.combinedTop)}</strong></td></tr>
-  ))}</tbody>
-</table></div>
-<p class="small muted">{guideSources(lang, year).map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
+<Fold h={t.prov.h(year)} id="provinces">
+  <div class="table-wrap" tabindex="0" role="region" aria-label={t.prov.h(year)}><table class="table-compact prov-table">
+    <thead><tr><th scope="col">{t.prov.name}</th><th scope="col" class="r">{t.prov.low}</th><th scope="col" class="r">{t.prov.top}</th><th scope="col" class="r">{t.prov.topFrom}</th><th scope="col" class="r">{t.prov.combined}</th></tr></thead>
+    <tbody>{provRows.map((r) => (
+      <tr><td><a href={link(lang, `/${PROVINCE_SLUGS[r.p]}/`)}>{r.name}</a></td><td class="r">{pct(r.low)}</td><td class="r">{pct(r.top)}</td><td class="r">{money(r.topFrom)}</td><td class="r"><strong>{pct(r.combinedTop)}</strong></td></tr>
+    ))}</tbody>
+  </table></div>
+  <p>{t.prov.intro(pct(fed.brackets[fed.brackets.length - 1][1]), pct(fp.quebecAbatement))}</p>
+  {[sources.slice(0, 5), sources.slice(5)].map((s) => <p class="small muted">{s.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>)}
+</Fold>
 
-<h2>{t.rrsp.h}</h2>
-<p set:html={t.rrsp.p({ year, income: ON_EXAMPLE.income, amount: ON_EXAMPLE.amount, saved: onSave, plan: link(lang, '/#plan') }, n)} />
-{year === CURRENT_YEAR && <NextStep guide title={t.next.title} button={t.next.button} more={{ href: link(lang, '/rrsp-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>}
-{year === 2025 ? <p set:html={t.toNext(2026, link(lang, '/blog/tax-brackets-canada-2026/'))} /> : <p set:html={t.toPrev(2025, link(lang, '/blog/tax-brackets-canada-2025/'))} />}
-
+<Fold h={t.rrsp.h} id="deposits">
+  <ul>{t.rrsp.p({ year, income: ON_EXAMPLE.income, amount: ON_EXAMPLE.amount, saved: onSave }, n).map((s) => <li set:html={s} />)}</ul>
+</Fold>
 <style>
   /* The province names and headers wrap, so the five columns fit a phone (audit 2026-12-08, design F1) */
   .prov-table th, .prov-table td:first-child { white-space: normal; }

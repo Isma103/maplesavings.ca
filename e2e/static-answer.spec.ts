@@ -31,7 +31,6 @@ async function withoutScripts(browser: Browser, baseURL: string, path: string, f
   const said = {
     figure: (await page.locator(figure).first().textContent())?.trim() ?? '',
     example: (await page.locator('[data-example-says]').textContent())?.trim() ?? '',
-    answer: (await page.locator('[data-answer]').textContent())?.trim() ?? '',
     panel: await page.locator('.slip').first().innerText(),
   };
   await ctx.close();
@@ -44,10 +43,9 @@ const settled = async (page: Page) => { await page.waitForLoadState('networkidle
 for (const [path, figure] of PAGES) {
   test(`${path}: the example is answered in the HTML, and the script opens on the same figures`, async ({ page, browser, baseURL }) => {
     const before = await withoutScripts(browser, baseURL!, path, figure);
-    // Scripts off: a real figure, a sentence that states it, and no zero in the answer panel
+    // Scripts off: a real figure, the example it answers, and no zero in the answer panel
     expect(before.figure).toMatch(/\d/);
     expect(before.figure).not.toMatch(/^[−-]?(\$0|0\s?\$)$/);
-    expect(before.answer).toContain(before.figure.replace(/^−/, ''));
     expect(before.example).toMatch(/\d/);
     expect(before.panel).not.toMatch(/(^|\s)(\$0|0[   ]\$|0[   ]?%)(\s|$)/m);
     // Scripts on, in Eastern time: the same figure and the same example line
@@ -66,8 +64,6 @@ test('the first edit makes the figures the visitor’s own: the example line goe
   await page.locator('#c-income').fill('120000');
   await expect(page.locator('[data-example]')).toBeHidden();
   await expect(page.locator('[data-out="savings"]')).not.toHaveText(before ?? '');
-  // The sentence under the headline is the page's example, not the visitor's: it stays as written
-  await expect(page.locator('[data-answer]')).toContainText('$80,000');
 });
 
 test('the answer panel does not move when the script takes over (layout shift under 0.01)', async ({ page, browserName }) => {

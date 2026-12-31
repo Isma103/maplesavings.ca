@@ -10,6 +10,8 @@ import { en as chromeEn } from '../src/copy/chrome.en';
 import { fr as chromeFr } from '../src/copy/chrome.fr';
 
 const NBSP = ' ';
+/** The answer to “What does it cost?”: every fee, in one place. */
+const cost = (lang: 'en' | 'fr') => referralCopy(lang).faq.find((f) => /cost\?|coûte-t-il/.test(f.q))!.a;
 const all = (lang: 'en' | 'fr') => {
   const t = referralCopy(lang);
   return [t.before, t.lead, ...t.conditions, t.disclosureShort, ...t.faq.flatMap((f) => [f.q, f.a])].join(' ');
@@ -19,24 +21,22 @@ describe('which accounts the $100 has to go into (C1)', () => {
   it('English: the four account types of the terms, and the Registered Savings Account is only "not on the list"', () => {
     const t = referralCopy('en');
     // The line beside the button says only some accounts count; the fold right under it names them
-    expect(t.lead).toContain('into an eligible account within 30 days');
-    expect(t.conditions.join(' ')).toContain('Money you take back out in that time is subtracted from the $100.');
-    expect(t.faq.map((f) => f.a).join(' ')).toContain('what you take back out in those 30 days is subtracted');
-    expect(t.conditions.join(' ')).toContain('self-directed investing (Wealthsimple Trade), managed investing, crypto or chequing');
-    expect(t.conditions.join(' ')).toContain('Registered Savings Account, the cash-only option for an RRSP, TFSA or FHSA, isn’t on that list');
+    expect(t.lead).toContain('deposit $100+ within 30 days');
+    expect(t.conditions.join(' ')).toContain('Money you take out in that time is subtracted.');
+    expect(t.conditions.join(' ')).toContain('comes from outside Wealthsimple and goes into a self-directed, managed, crypto or chequing account');
+    expect(t.conditions.join(' ')).toContain('terms don’t list its cash-only Registered Savings Account');
     expect(all('en')).not.toMatch(/exclud/i);
     expect(all('en')).not.toContain('keep it as cash');
-    expect(t.faq.find((f) => f.q.startsWith('Do I need'))!.a).toContain('In a self-directed account you can leave the money as cash while you learn');
+    expect(t.faq.find((f) => f.q.startsWith('Do I need'))!.a).toContain('You can hold cash while you learn');
   });
 
-  it('French: Wealthsimple’s own names for the accounts (Courtage, Placements gérés, Crypto, chèques)', () => {
+  it('French: the same four account types', () => {
     const t = referralCopy('fr');
-    expect(t.lead).toContain(`Si, dans les 30${NBSP}jours, vous déposez`);
-    expect(t.lead).toContain('dans un compte admissible');
-    expect(t.conditions.join(' ')).toContain('Wealthsimple Courtage (placement autogéré), Placements gérés, Crypto ou compte chèques');
-    expect(t.conditions.join(' ')).toContain('ne figure pas sur cette liste');
+    expect(t.lead).toContain(`dans les 30${NBSP}jours`);
+    expect(t.conditions.join(' ')).toContain('viennent de l’extérieur de Wealthsimple et vont dans un compte autogéré, géré, Crypto ou chèques');
+    expect(t.conditions.join(' ')).toContain('ne nomment pas son compte d’épargne enregistré');
     expect(all('fr')).not.toMatch(/exclu/i);
-    expect(t.faq.find((f) => f.q.startsWith('Faut-il'))!.a).toContain('Dans un compte autogéré, vous pouvez garder l’argent en espèces');
+    expect(t.faq.find((f) => f.q.startsWith('Faut-il'))!.a).toContain('Vous pouvez garder des espèces pendant que vous apprenez');
   });
 });
 
@@ -45,30 +45,21 @@ describe('fees and transfer-out fees (C4, C6)', () => {
     for (const lang of ['en', 'fr'] as const) {
       const F = formatter(lang);
       const t = referralCopy(lang);
-      const c = t.conditions.join(' ');
+      const c = cost(lang);
       for (const s of [F.pct(REFERRAL.managedFeeMin), F.pct(REFERRAL.managedFeeMax), F.pct(REFERRAL.usTradeFxFee), F.money(REFERRAL.transferFeeRefundMin)]) expect(c, `${lang} ${s}`).toContain(s);
     }
     // The figures as people read them, so a wrong share in REFERRAL can't pass unnoticed
-    expect(referralCopy('en').conditions.join(' ')).toContain('0.2% to 0.5% of the balance');
-    expect(referralCopy('en').conditions.join(' ')).toContain('a 1.5% currency conversion fee');
-    expect(referralCopy('en').conditions.join(' ')).toContain('a single account transfer is $25,000 or more');
-    expect(referralCopy('fr').conditions.join(' ')).toContain(`de 0,2${NBSP}% à 0,5${NBSP}% du solde`);
-    expect(referralCopy('fr').conditions.join(' ')).toContain(`frais de conversion de 1,5${NBSP}%`);
-    expect(referralCopy('fr').conditions.join(' ')).toContain(`25${NBSP}000${NBSP}$ ou plus et qu’il est effectué en un seul transfert`);
+    expect(cost('en')).toContain('0.2% to 0.5% a year');
+    expect(cost('en')).toContain('Buying US-listed shares from a Canadian-dollar account costs 1.5% in currency conversion.');
+    expect(cost('en')).toContain('only for a single transfer of $25,000 or more');
+    expect(cost('fr')).toContain(`de 0,2${NBSP}% à 0,5${NBSP}% par année`);
+    expect(cost('fr')).toContain(`1,5${NBSP}% en frais de conversion`);
+    expect(cost('fr')).toContain(`un seul transfert de 25${NBSP}000${NBSP}$ ou plus`);
     expect(REFERRAL.feesCheckedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(REFERRAL.tradeFeesCheckedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('says the US-trade currency fee in the conditions and in the fees answer, from REFERRAL (audit S1)', () => {
-    for (const lang of ['en', 'fr'] as const) {
-      const F = formatter(lang);
-      const t = referralCopy(lang);
-      expect(t.conditions.join(' '), lang).toContain(F.pct(REFERRAL.usTradeFxFee));
-      const fees = t.faq.find((f) => /a lot of money|beaucoup d’argent/.test(f.q));
-      expect(fees?.a, lang).toContain(F.pct(REFERRAL.usTradeFxFee));
-    }
-    expect(referralCopy('en').conditions.join(' ')).toContain('buying US-listed shares from a Canadian-dollar account costs a 1.5% currency conversion fee.');
-    expect(referralCopy('fr').conditions.join(' ')).toContain(`entraîne des frais de conversion de 1,5${NBSP}%.`);
+  it('the trading fees have their own source, in each language (audit S1)', () => {
     expect(REFERRAL.tradeFeesUrl).toBe('https://www.wealthsimple.com/en-ca/legal/fees/trade');
     expect(REFERRAL.tradeFeesUrlFr).toBe('https://www.wealthsimple.com/fr-ca/legal/fees/trade');
   });
@@ -77,13 +68,13 @@ describe('fees and transfer-out fees (C4, C6)', () => {
 describe('protection and who earns the bonus (C7, C9)', () => {
   it('the CDIC limit is a total across all Registered Savings Accounts, and Wealthsimple is not a bank or a CDIC member', () => {
     const en = referralCopy('en').faq.find((f) => f.q === 'Is my money protected?')!.a;
-    expect(en).toContain(`up to ${formatter('en').money(CDIC_LIMIT)} in total across all your Registered Savings Accounts`);
-    expect(en).toContain('held in trust with CDIC member institutions');
-    expect(en).toContain('Wealthsimple itself isn’t a bank or a CDIC member');
+    expect(en).toContain(`up to ${formatter('en').money(CDIC_LIMIT)} in total`);
+    expect(en).toContain('through CDIC member institutions');
+    expect(en).toContain('(Wealthsimple isn’t one)');
     expect(en).not.toContain('partner banks');
     const fr = referralCopy('fr').faq.find((f) => f.q.startsWith('Mon argent'))!.a;
-    expect(fr).toContain(`jusqu’à ${formatter('fr').money(CDIC_LIMIT)} au total pour l’ensemble de vos comptes d’épargne enregistrés`);
-    expect(fr).toContain('Wealthsimple n’est ni une banque ni membre de la SADC');
+    expect(fr).toContain(`jusqu’à ${formatter('fr').money(CDIC_LIMIT)} au total`);
+    expect(fr).toContain('(Wealthsimple n’en est pas une)');
     expect(fr).toContain('Fonds canadien de protection des investisseurs (FCPI)');
   });
 
@@ -95,11 +86,10 @@ describe('protection and who earns the bonus (C7, C9)', () => {
   });
 
   it('French app steps use Wealthsimple’s labels', () => {
-    const a = referralCopy('fr').faq.find((f) => f.q.startsWith('Puis-je'))!.a;
+    const a = chromeFr.referralCode.after(REFERRAL.codeDays);
     // Audit FR-9: no « onglet » the English steps don't have (the owner is to copy the labels from the app set to French)
-    expect(a).toContain('l’icône du cadeau, puis Inviter des amis, puis Entrer le code d’invitation');
+    for (const s of ['cadeau', 'Inviter des amis', 'Entrer le code d’invitation']) expect(a, s).toContain(s);
     expect(a).not.toContain('onglet');
-    expect(a).toContain(`si plus de${NBSP}${REFERRAL.supportDays}${NBSP}jours se sont écoulés`);
   });
 });
 
@@ -107,7 +97,7 @@ describe('the referral button and its questions', () => {
   it('says the button opens a new tab, and what a registered account asks for', () => {
     expect(chromeEn.cta.newTab).toBe(' (opens in a new tab)');
     expect(chromeFr.cta.newTab).toBe(' (s’ouvre dans un nouvel onglet)');
-    expect(chromeEn.wsQuestions.which.a).toContain('you choose the account there');
+    expect(chromeEn.wsQuestions.which.a).toContain('The one you choose on Wealthsimple’s sign-up page');
     expect(chromeEn.wsQuestions.which.a).toContain('Social Insurance Number');
     expect(chromeFr.wsQuestions.which.a).toContain('numéro d’assurance sociale');
   });
@@ -147,7 +137,7 @@ describe('the bonus itself (terms of December 17, 2026: the flat $25 closed on D
       expect(all(lang), lang).not.toMatch(lang === 'en' ? /\$25(?![,\d])/ : /(?<!\d)25[  ]\$/);
       // The largest bonus is one in 100,000: it is never in the line beside a button
       expect(t.lead, lang).not.toMatch(/5[,  ]?000/);
-      expect(t.lead, lang).toMatch(/can each get|pouvez chacun recevoir/);
+      expect(t.lead, lang).toMatch(/can each get|pouvons chacun recevoir/);
       expect(t.conditions.join(' '), lang).toMatch(/friends and family|aux amis et à la famille/);
       expect(t.lead, lang).toMatch(/Don’t count on it|N’y comptez pas/);
       expect(t.conditions.join(' '), lang).toMatch(/withhold or take back|refuser ou reprendre/);

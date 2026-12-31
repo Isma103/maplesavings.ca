@@ -58,7 +58,7 @@ function FRENCH_COPY(): [string, string][] {
   const tfsaPage: Record<string, unknown[][]> = {
     'title': [[tx, true], [tx, false]], 'description': [[tx, true], [tx, false]], 'chip.now': [[tx]], 'chip.next': [[tx]],
     'out.fine': [[tx]], 'byBirth.roomFor': [[2026], [2027]], 'byBirth.orEarlier': [[1991]], 'byBirth.note': [[tx]],
-    'faq': [[tx]], 'more': [[tx]], 'lede': [[tx]],
+    'faq': [[tx]], 'more': [[tx]],
   };
   const tfsaScript: Record<string, unknown[][]> = {
     sinceYear: [[2027]], recapIn: [[FF.money(5000)]], recapOut: [[FF.money(1500)]], label: [[2026]], overLabel: [[2026]],
@@ -69,7 +69,7 @@ function FRENCH_COPY(): [string, string][] {
   };
   // The calculator's example (TS-01), in the words the page gives it
   const gx = { start: FF.money(10000), add: FF.money(500), rate: FF.pct(0.06, 0), years: 25, end: FF.money(381063) };
-  const investPage: Record<string, unknown[][]> = { 'faq': [[ix]], 'more': [[ix]], 'answer': [[gx]], 'exampleLine': [[gx]], 'nextStep.body': [[]] };
+  const investPage: Record<string, unknown[][]> = { 'faq': [[ix]], 'more': [[ix]], 'exampleLine': [[gx]] };
   const investScript: Record<string, unknown[][]> = {
     workingOut: Object.values(investScriptFr.modeNames).map((n) => [n]), compounding: Object.values(investFr.form.compOptions).map((o) => [o]),
     balanceAfter: [[1], [25]], putInLabel: [[true], [false]], bar: [[3, FF.money(12345)]],
@@ -98,11 +98,11 @@ describe('English: the words the scripts write are the ones they wrote before', 
     expect(s.recapOut(m(1500))).toBe('$1,500 out');
     expect(s.label(2026)).toBe('Your TFSA room for 2026');
     expect(s.overLabel(2026)).toBe('You’re over your TFSA limit for 2026');
-    expect(s.subAsk(2009, m(109000), 2026)).toBe('Room starts the year you turn 18. The yearly limits since 2009 add up to $109,000 for 2026.');
+    expect(s.subAsk(2009, m(109000), 2026)).toBe('Room is what you can put in. It starts the year you turn 18. The limits since 2009 add up to $109,000 for 2026.');
     expect(s.subYoung(2027)).toBe('Room starts the year you turn 18. Your first room arrives in 2027.');
-    expect(s.subOver(formatter('en').pct(TFSA_EXCESS_TAX, 0))).toBe('You have put in more than your room allows. The extra is taxed at 1% a month until you take it out or new room absorbs it.');
+    expect(s.subOver(formatter('en').pct(TFSA_EXCESS_TAX, 0))).toBe('You put in more than your room. The extra is taxed at 1% a month until you take it out or new room absorbs it.');
     // 2026-12-08 (compliance C5): "generally", like every other sentence on the site about tax inside a TFSA
-    expect(s.subRoom(2020)).toBe('Your room started in 2020. What it earns inside a TFSA generally isn’t taxed in Canada.');
+    expect(s.subRoom(2020)).toBe('Your room started in 2020. What a TFSA earns generally isn’t taxed in Canada.');
     expect(s.january(2027, '')).toBe('On January 1, 2027');
     expect(s.january(2027, m(2000))).toBe('On January 1, 2027, with this year’s $2,000 back');
     expect(s.overBy(m(500))).toBe('over by $500');
@@ -110,7 +110,7 @@ describe('English: the words the scripts write are the ones they wrote before', 
     expect(s.limitsAdded(2020, 2026, 7)).toBe('Limits from 2020 to 2026, added up (7 years)');
     expect(s.overIn(2026)).toBe('Over the limit in 2026');
     expect(s.roomIn(2026)).toBe('Room you can use in 2026');
-    expect(s.warn(m(2000))).toBe('The $2,000 you took out this year isn’t room yet. Putting it back before January 1 uses up other room, and goes over if you have none.');
+    expect(s.warn(m(2000))).toBe('The $2,000 you took out this year isn’t room until January 1. Put back sooner, it uses other room, or goes over if you have none.');
     // New 2026-12-08 (accessibility F1): the one sentence a screen reader hears once typing stops
     expect(s.say(s.label(2026), m(83500), '')).toBe('Your TFSA room for 2026: $83,500.');
     expect(s.say(s.label(2026), m(0), s.subYoung(2027))).toBe('Your TFSA room for 2026: $0. Room starts the year you turn 18. Your first room arrives in 2027.');

@@ -68,7 +68,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
 <Base title={t.title(YEAR)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/take-home-pay/', APP_DESC, lang)]} crumbs={calcCrumbs(t.name, lang)} world="maple">
   <Masthead crumbs={calcCrumbs(t.name, lang)}>
     <Fragment slot="title">{`${t.h1} `}<span class="yr">{YEAR}</span></Fragment>
-    {`\n    ${t.lede} `}<span data-answer>{t.answer(x)}</span>
+    {t.lede}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
@@ -84,7 +84,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
             <select class="select" id="t-province">{PROVINCES.map((p) => <option value={p} selected={p === EX_PROVINCE}>{provinceName(lang, p)}</option>)}</select>
           </div>
           <details class="reveal tool-more" data-fold>
-            <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty()}>{t.form.moreEmpty()}</span></span></summary>
+            <summary><span>{t.form.more}<span class="field-hint" data-recap data-empty={t.form.moreEmpty}>{t.form.moreEmpty}</span></span></summary>
             <div>
               <div class="field">
                 <label class="field-label" for="t-rrsp">{`${t.form.rrsp} `}<span class="field-hint">{t.form.rrspHint}</span></label>
@@ -134,7 +134,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
           <p class="slip-fine">{fine[0]}<time datetime={RATES_CHECKED_ON}>{x.ratesChecked}</time>{`${fine[1]} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
-      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/rrsp-calculator/'), label: t.next.more }}>{t.next.body().map((line) => <span class="next-line">{line}</span>)}</NextStep>
+      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/rrsp-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>
     </div>
   </section>
   <section class="section-tight thp-tables">
@@ -176,7 +176,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(YEAR, GUIDE_2027).map((m) => ({ href: L(m.href), label: m.label }))} /></div></section>
-  <CtaBand title={t.cta.title} body={t.cta.body} />
+  <CtaBand />
 </Base>
 
 <script>
@@ -288,8 +288,6 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
   @media (max-width: 520px) { .thp-periods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .thp-rates { font-size: var(--fs-sm); padding-top: var(--s3); border-top: 1px solid var(--line); }
   /* The next step's text: one short paragraph per entry of the copy, inside the card's own <p> */
-  .next-line { display: block; }
-  .next-line + .next-line { margin-top: var(--s3); }
   /* The tables of common salaries (search wave 2, item 11): each cell's year, and under it every two weeks */
   .thp-common .per { display: block; margin-top: 0.15rem; font-size: var(--fs-xs); color: var(--ink-3); }
   .thp-legend { margin-block: var(--s3) var(--s2); font-size: var(--fs-sm); color: var(--ink-2); }

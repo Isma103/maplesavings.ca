@@ -102,7 +102,7 @@ function frenchStrings(): string[] {
   const out: string[] = [];
   out.push(...thpStrings(thp));
   out.push(...strings(refFr.fr, (f, k) => (k === 'title' || k === 'description' ? (f as (y: number) => string)(YEAR) : k === 'answer' ? (['tax', 'owing', 'refund'] as const).map((kind) => refFr.fr.answer({ ...refEx, kind })) : (f as (x: refEn.RefundArgs) => unknown)(ref))));
-  out.push(...strings(cgFr.fr, (f, k) => (k === 'title' ? (f as (y: number) => string)(YEAR) : k === 'answer' ? cgFr.fr.answer(cgEx) : (f as (x: cgEn.CgArgs) => unknown)(cg))));
+  out.push(...strings(cgFr.fr, (f, k) => (k === 'title' ? (f as (y: number) => string)(YEAR) : (f as (x: cgEn.CgArgs) => unknown)(cg))));
   out.push(refFr.frScript.example(refEx), cgFr.frScript.example(cgEx));
   for (const code of PROVINCES) out.push(thpFr.frScript.example(60000, fr.money(60000), code, provinceName('fr', code), YEAR), refFr.frScript.example({ ...refEx, code }), cgFr.frScript.example({ ...cgEx, code }));
   const t = thpFr.frScript, r = refFr.frScript, c = cgFr.frScript;
@@ -123,22 +123,21 @@ describe('English: the figures from params.ts print what the pages printed befor
   it('take-home pay: the payroll maximums and the worked example', () => {
     const faq = thpEn.en.faq(thpArgs(en, 'en'));
     expect(faq[2].q).toBe('What are the 2026 CPP and EI maximums?');
-    expect(faq[2].a).toBe('<p>CPP: 5.95% of earnings between $3,500 and $74,600, a maximum of $4,230.45, plus CPP2 of 4% between $74,600 and $85,000 (up to $416). EI: 1.63% up to $68,900 of insurable earnings, a maximum of $1,123.07. In Quebec, QPP is 6.30% (up to $4,479.30), EI is 1.30% and QPIP is 0.430% up to $103,000.</p>');
+    expect(faq[2].a).toBe('<ul><li><strong>CPP:</strong> 5.95% of earnings between $3,500 and $74,600, at most $4,230.45.</li><li><strong>CPP2:</strong> 4% between $74,600 and $85,000, at most $416.</li><li><strong>EI:</strong> 1.63% up to $68,900, at most $1,123.07.</li><li><strong>In Quebec:</strong> QPP 6.30%, at most $4,479.30; EI 1.30%, at most $895.70; QPIP 0.430% up to $103,000, at most $442.90.</li></ul>');
     expect(faq[1].q).toBe('What is the take-home pay on $80,000 in Ontario?');
     // The answer adds the panel's rounded lines (src/lib/take-home-view.ts): $4,446 of CPP and CPP2 and $1,123 of EI
     // make $5,569 (the unrounded sum, $5,569.52, used to print $5,570 under a panel that showed the two lines)
     expect(faq[1].a).toBe('<p>About <strong>$60,303</strong> a year in 2026, or $2,319 every two weeks. Income tax is about $14,128 and CPP, CPP2 and EI add up to $5,569.</p>');
-    expect(thpEn.en.answer(thpArgs(en, 'en'))).toBe('Example: in 2026, an $80,000 salary in Ontario takes home about $60,303 a year ($2,319 every two weeks) after income tax, CPP and EI.');
     expect(thpEn.enScript.example(80000, '$80,000', 'ON', 'Ontario', 2026)).toBe('An $80,000 salary in Ontario, 2026.');
     expect(thpEn.en.title(YEAR)).toBe('Take-Home Pay Calculator Canada 2026');
-    expect(thpEn.en.out.fine(thpArgs(en, 'en'))).toBe('An estimate for one employee with no other income. It uses the 2026 rates of the CRA (Canada Revenue Agency) and Revenu Québec, checked December 8, 2026. Your CRA assessment may differ. Your numbers stay on this device.');
+    expect(thpEn.en.out.fine(thpArgs(en, 'en'))).toBe('Estimates only. Results may differ from your official CRA assessment. One employee, no other income. Rates checked December 8, 2026.');
   });
 
   it('refund: the deadlines and the example', () => {
     const x = refArgs(en, 'en');
     // Each timing sentence is the CRA's or Revenu Québec's (REFUND_TIMES): the figures and the "by the due date" condition
-    expect(refEn.en.faq(x)[1].a).toBe('<p>The CRA says it processes a return filed electronically within 2 weeks, when it gets the return by the due date (within 16 weeks for non-residents and international filers). A paper return takes longer: the CRA lists the current time on its processing-times page. The refund goes into your bank account if direct deposit is set up before you file, and comes by cheque if it isn’t. The 2026 return is due April 30, 2027, or June 15, 2027 if you or your spouse are self-employed. Any balance owing is still due April 30. <a href="/blog/tax-filing-deadline/">Every filing date, and what filing late costs</a>.</p>');
-    expect(refEn.en.faq(x)[2].a).toContain('within 14 days of a return filed online and within 28 days of one sent by mail');
+    expect(refEn.en.faq(x)[1].a).toBe('<ul><li><strong>Filed electronically:</strong> the CRA says it processes the return within 2 weeks, if it gets it by the due date (16 weeks for non-residents and international filers).</li><li><strong>On paper:</strong> longer; the CRA lists the current time on its processing-times page.</li><li><strong>How it comes:</strong> by direct deposit if it is set up before you file, otherwise by cheque.</li><li><strong>Due dates:</strong> April 30, 2027, or June 15, 2027 if you or your spouse are self-employed. Any balance owing is still due April 30.</li></ul><p><a href="/blog/tax-filing-deadline/">Every filing date, and what filing late costs</a>.</p>');
+    expect(refEn.en.faq(x)[2].a).toContain('<strong>Filed online:</strong> Revenu Québec aims to pay within 14 days.</li><li><strong>Sent by mail:</strong> within 28 days.');
     expect(refEn.en.form.employmentPh(x)).toBe('For example 75,000');
     expect(refEn.en.form.withheldPh(x)).toBe('For example 14,000');
     // The sentence under the figure says what the figure is: the difference, and the day it is due
@@ -151,26 +150,25 @@ describe('English: the figures from params.ts print what the pages printed befor
     const faq = thpEn.en.faq(thpArgs(en, 'en'));
     expect(faq[0].a).toContain('the Canada employment amount (a federal credit for employees, worth up to about $210 for 2026)');
     expect(faq[0].a).toContain('CPP2 or QPP2, on pay above $74,600');
-    expect(faq[0].a).toContain('In Quebec, the credits for QPP, EI and QPIP contributions are on the federal return only.');
+    expect(faq[0].a).toContain('those contributions (in Quebec, on the federal return only)');
     // CPP2 only above the first ceiling ($74,600): the example's $80,000 has it, $48,000 doesn't
-    expect(thpEn.en.out.pension).toBe('CPP, including CPP2');
-    expect(thpEn.enScript.pension(false, true)).toBe('CPP, including CPP2');
-    expect(thpEn.enScript.pension(true, true)).toBe('QPP, including QPP2');
-    expect(thpEn.enScript.pension(false, false)).toBe('CPP');
+    expect(thpEn.en.out.pension).toBe('CPP and CPP2 (Canada Pension Plan)');
+    expect(thpEn.enScript.pension(false, true)).toBe('CPP and CPP2 (Canada Pension Plan)');
+    expect(thpEn.enScript.pension(true, true)).toBe('QPP and QPP2 (Quebec Pension Plan)');
+    expect(thpEn.enScript.pension(false, false)).toBe('CPP (Canada Pension Plan)');
     expect(calculateTax({ year: YEAR, province: 'ON', employmentIncome: 48000 }).payroll.cpp2).toBe(0);
     expect(Math.round(calculateTax({ year: YEAR, province: 'ON', employmentIncome: 80000 }).payroll.cpp2)).toBe(216); // (80,000 − 74,600) × 4%
     expect(thpEn.enScript.announce(YEAR, '$55,099', '$4,592')).toBe('Take-home pay for 2026: $55,099 a year, $4,592 a month.');
     expect(thpEn.en.out.marg).toBe('Marginal tax rate (about what each $1 deducted for an RRSP saves in tax)');
   });
 
-  it('refund: the closing band speaks of tax owed, not of a bigger refund, and the estimate line says so', () => {
+  it('refund: the card beside the referral button speaks of tax owed, not of a bigger refund, and the estimate line says so', () => {
     const x = refArgs(en, 'en');
     // A statement beside the referral button, not an instruction, and its condition in the same block (plain-language pass, 2026-12-14)
-    expect(refEn.en.cta.title).toBe('What an RRSP or FHSA deposit does on a tax return');
-    expect(refEn.en.cta.title).not.toMatch(/refund/i);
-    expect(refEn.en.cta.body).toMatch(/^If you have the room, /);
-    expect(refEn.en.cta.body).not.toMatch(/most common/);
-    expect(refEn.en.out.fine(x)).toContain('Your CRA assessment may differ.');
+    expect(refEn.en.next.title).not.toMatch(/refund/i);
+    expect(refEn.en.next.body).toContain('Up to your limit, deposits by the deadline can lower that year’s tax.');
+    expect(refEn.en.next.body).not.toMatch(/refund|most common/i);
+    expect(refEn.en.out.fine(x)).toContain('Estimates only. Results may differ from your official CRA assessment.');
     expect(refEn.en.faq(x)[5].a).toContain('low-income tax reductions of Newfoundland and Labrador, Nova Scotia and New Brunswick');
     expect(refEn.enScript.announce('Estimated refund', '$351')).toBe('Estimated refund: $351.');
   });
@@ -188,17 +186,17 @@ describe('English: the figures from params.ts print what the pages printed befor
   it('capital gains: the inclusion rate, the cancelled proposal and the FHSA room', () => {
     const x = cgArgs(en, 'en');
     const faq = cgEn.en.faq(x);
-    expect(faq[0].a).toBe('<p>Half of a capital gain is added to your income for the year: that share is the 50% inclusion rate. It is taxed at your marginal rate (the tax rate on your last dollars of income). So a $10,000 gain adds $5,000 to your taxable income. A gain inside a TFSA, RRSP or FHSA is not taxed when it happens.</p>');
-    expect(faq[1].a).toBe('<p>No. The federal government proposed raising the inclusion rate (the share of a gain that is taxed) to two-thirds on gains above $250,000, deferred it in January 2025, then cancelled it on March 21, 2025. The rate stays at 50% for individuals.</p>');
-    expect(cgEn.en.form.rrspNote(x)).toBe('This assumes you have room for it. An FHSA takes $8,000 a year (up to $16,000 with unused room from earlier years). Your RRSP limit is on your Notice of Assessment, the summary the CRA sends after you file.');
+    expect(faq[0].a).toBe('<ul><li>Half of the gain is added to your income for the year: the 50% inclusion rate.</li><li>It is taxed at your marginal rate (the tax rate on your last dollars of income).</li><li>So a $10,000 gain adds $5,000 to your taxable income.</li></ul><p>In a TFSA, an RRSP (a retirement account) or an FHSA (an account for a first home), a gain is not taxed when it happens.</p>');
+    expect(faq[1].a).toBe('<p>No. It stays at 50% for individuals. The federal government proposed two-thirds on gains above $250,000, deferred it in January 2025, then cancelled it on March 21, 2025.</p>');
+    expect(cgEn.en.form.rrspNote(x)).toBe('Assumes you have the room. FHSA: $8,000 a year, up to $16,000 with unused room from earlier years. RRSP: your limit is on your latest Notice of Assessment from the CRA.');
     expect(cgEn.en.description(x)).toBe('The tax on a capital gain from stocks, ETFs, crypto or property in any province for 2026, at the 50% inclusion rate, and what an RRSP deduction offsets.');
-    expect(cgEn.enScript.gain(25)).toBe('This is the extra income tax the gain adds for the year. About 25¢ of every dollar of gain goes to tax at your level of income.');
+    expect(cgEn.enScript.gain(25)).toBe('The income tax this gain adds for the year: about 25¢ of every dollar of gain.');
   });
 });
 
 describe('French: the same page, said in French', () => {
   it('every calculator shows the estimate line where the English has its note', () => {
-    const line = 'Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation.';
+    const line = `Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation.`;
     expect(thpFr.fr.out.fine(thpArgs(fr, 'fr'))).toContain(line);
     expect(refFr.fr.out.fine(refArgs(fr, 'fr'))).toContain(line);
     expect(cgFr.fr.out.fine(cgArgs(fr, 'fr'))).toContain(line);
@@ -231,7 +229,6 @@ describe('French: the same page, said in French', () => {
     const qc = takeHome(YEAR, 'QC', 80000);
     expect(faq[1].a).toContain(`Environ <strong>${fr.money(qc.net)}</strong> par année en 2026, soit ${fr.money(qc.biweekly)} aux deux semaines`);
     expect(faq[1].a).toContain(`le RRQ, la deuxième cotisation au RRQ, l’assurance-emploi et le RQAP totalisent ${fr.money(qc.cpp + qc.ei + qc.qpip)}`);
-    expect(thpFr.fr.answer(thpArgs(fr, 'fr'))).toBe(`Par exemple, en 2026, un salaire de 80${NBSP}000${NBSP}$ au Québec donne un salaire net d’environ ${fr.money(qc.net)} par année (${fr.money(qc.biweekly)} aux deux semaines), après l’impôt, le RRQ, l’assurance-emploi et le RQAP.`);
     const ref = refArgs(fr, 'fr');
     expect(refFr.fr.faq(ref)[1].a).toContain('le 30 avril 2027, ou le 15 juin 2027');
     expect(refFr.fr.form.employmentPh(ref)).toBe(`Par exemple 75${NBSP}000`);

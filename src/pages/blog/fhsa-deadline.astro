@@ -6,6 +6,7 @@
 // the language comes from the URL, the words from src/copy/fhsa-deadline.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
+import Fold from '../../components/Fold.astro';
 import { DEADLINES, PARAMS, type Year } from '../../lib/tax/params';
 import { deductionSavings } from '../../lib/tax/engine';
 import { dayAfter, pick, type DatedText } from '../../lib/dated';
@@ -86,41 +87,40 @@ const b = t.body;
   <p>{b.what}</p>
   <blockquote data-dated-group hidden={!s}><strong>{t.short.label}</strong> <span data-dated={JSON.stringify(short)}>{s?.text}</span></blockquote>
 
-  <h2>{b.deadlineH(x)}</h2>
-  <p set:html={b.calendar(x)} />
-  <p set:html={b.lands} />
-
-  <h2>{b.openH}</h2>
-  <p set:html={b.open(x)} />
-  <p data-dated-group hidden={!o}><span data-dated={JSON.stringify(openNow)}>{o?.text}</span></p>
-  <p set:html={b.who(x)} />
-
-  <NextStep guide title={b.nextStep.title} button={b.nextStep.button}>{b.nextStep.text}</NextStep>
-
   <h2>{b.howMuchH}</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-label={b.table.label}>
+  <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.table.label}>
     <table>
-      <thead><tr><th scope="col">{b.table.limit}</th><th scope="col">{b.table.amount}</th></tr></thead>
+      <thead><tr><th scope="col">{b.table.limit}</th><th scope="col" class="r">{b.table.amount}</th></tr></thead>
       <tbody>
-        <tr><td>{b.table.year}</td><td>{x.annual}</td></tr>
-        <tr><td>{b.table.carry}</td><td>{b.table.upTo(x.carry)}</td></tr>
-        <tr><td>{b.table.single}</td><td>{x.twoYears}</td></tr>
-        <tr><td>{b.table.lifetime}</td><td>{x.lifetime}</td></tr>
+        <tr><td>{b.table.year}</td><td class="r">{x.annual}</td></tr>
+        <tr><td>{b.table.carry}</td><td class="r">{b.table.upTo(x.carry)}</td></tr>
+        <tr><td>{b.table.single}</td><td class="r">{x.twoYears}</td></tr>
+        <tr><td>{b.table.lifetime}</td><td class="r">{x.lifetime}</td></tr>
       </tbody>
     </table>
   </div>
-  <p set:html={b.over(x)} />
+  <p>{b.over(x)}</p>
 
-  <h2>{b.missH}</h2>
-  <p set:html={b.miss(x)} />
+  <NextStep guide title={b.nextStep.title} button={b.nextStep.button}>{b.nextStep.text}</NextStep>
 
-  <h2>{b.laterH}</h2>
-  <p set:html={b.later} />
+  <Fold h={b.deadlineH(x)} id="deadline"><ul>{b.calendar(x).map((i) => <li>{i}</li>)}</ul></Fold>
 
-  <h2>{b.savesH}</h2>
-  <p><span data-dated={JSON.stringify(saves)}>{sv?.text}</span> <Fragment set:html={b.savesRest(x)} /></p>
+  <Fold h={b.openH} id="room">
+    <ul>
+      <li>{b.open}</li>
+      <li data-dated-group hidden={!o}><span data-dated={JSON.stringify(openNow)}>{o?.text}</span></li>
+      {b.who(x).map((i) => <li set:html={i} />)}
+    </ul>
+  </Fold>
 
-  <h2>{b.afterH}</h2>
-  <p set:html={b.after(x)} />
+  <Fold h={b.missH} id="missed"><ul>{b.miss(x).map((i) => <li>{i}</li>)}</ul></Fold>
+  <Fold h={b.laterH} id="later"><ul>{b.later.map((i) => <li>{i}</li>)}</ul></Fold>
+
+  <Fold h={b.savesH} id="saves">
+    <p><span data-dated={JSON.stringify(saves)}>{sv?.text}</span></p>
+    <p>{b.savesRest}</p>
+  </Fold>
+
+  <Fold h={b.afterH} id="after"><ul>{b.after(x).map((i) => <li set:html={i} />)}</ul></Fold>
   <GuideSources ids={['fhsaDeduct', 'fhsaContrib', 'fhsaOpen', 'fhsaClose', 'fhsa']} />
 </Article>

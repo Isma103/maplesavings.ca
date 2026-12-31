@@ -37,7 +37,7 @@ for (const [path, caption, group, explain] of [
       }
       // The section opens with what an RRSP is (the site's one sentence), then says, still above the table, that
       // these are savings, not refunds (a wide table gets a hint line before it, so "above" is read from the order)
-      await expect(page.locator('.rrsp-sec h2 + p')).toContainText(path.startsWith('/fr/') ? 'Un REER (régime enregistré d’épargne-retraite) est un compte d’épargne pour la retraite' : 'An RRSP (Registered Retirement Savings Plan) is a retirement savings account');
+      await expect(page.locator('.rrsp-sec h2 + p')).toContainText(path.startsWith('/fr/') ? 'Un REER (régime enregistré d’épargne-retraite) est un compte pour la retraite' : 'An RRSP (Registered Retirement Savings Plan) is a retirement account');
       await expect(page.locator('.rrsp-sec [data-rrsp-intro]')).toContainText(path.startsWith('/fr/') ? 'pas des montants de remboursement' : 'not refund amounts');
       await expect(page.locator('.rrsp-sec [data-rrsp-intro] ~ [data-rrsp-table]')).toHaveCount(1);
       // Under the table: the room every row assumes, and a fold that works out a row and opens on a click

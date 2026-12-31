@@ -146,16 +146,22 @@ describe('the 2027 guide, as written', () => {
     const plain = (s: string) => s.replace(/<[^>]+>/g, '');
     const words = plain(en.t.short.text(en.x)).split(/\s+/);
     expect(words.length).toBeLessThanOrEqual(100);
-    expect(plain(en.t.short.text(en.x))).toBe('For 2027, federal income tax is 14% on the first $60,044 of taxable income, 20.5% up to $120,088, 26% up to $186,157, 29% up to $265,203 and 33% above that. The thresholds (the incomes where each rate starts) rose 2.6% from 2026 and the rates did not change. The federal basic personal amount (a tax credit every resident of Canada can claim) is $16,879. The CRA has also published 2027 figures for 12 provinces and territories. Quebec has not published its 2027 brackets yet (checked December 9, 2026).');
-    expect(plain(fr.t.short.text(fr.x)).replace(/[  ]/g, ' ')).toContain('Le Québec n’a pas encore publié ses paliers de 2027 (vérifié le 9 décembre 2026)');
+    // Thirty words at most (owner, 2026-12-31): the ends of the schedule, then Quebec. The table under it has every bracket.
+    expect(plain(en.t.short.text(en.x))).toBe('In 2027, federal rates run from 14% on the first $60,044 of taxable income to 33% above $265,203.');
+    expect(plain(en.t.short.quebec(en.x))).toBe('Quebec has not published its 2027 brackets yet (checked December 9, 2026).');
+    expect(plain(fr.t.short.quebec(fr.x)).replace(/[  ]/g, ' ')).toContain('Le Québec n’a pas encore publié ses paliers de 2027 (vérifié le 9 décembre 2026)');
+    // The whole schedule in a sentence, what moved, and the basic amount
+    expect(plain(en.t.faq(en.x)[0].a)).toContain('14% on the first $60,044 of taxable income, 20.5% up to $120,088, 26% up to $186,157, 29% up to $265,203 and 33% above that');
+    expect(en.t.fed.moved(en.x)).toBe('From 2026, the thresholds (the incomes where each rate starts) rose 2.6% and the rates did not change.');
+    expect(en.t.fed.more(en.x)[0]).toBe('The federal basic personal amount (a tax credit every resident of Canada can claim) is $16,879 for 2027, $427 more than in 2026.');
   });
   it('every sentence, caption and answer is whole in both languages, with French typography', () => {
     for (const g of [en, fr]) {
       const { t, x } = g;
       const texts = [
-        ...Object.values(t.page).map((f) => f(x)), t.short.text(x), t.fed.h(x), t.fed.caption(x), t.fed.bpa(x), t.fed.how(x), t.glance.h(x), t.glance.intro(x), t.glance.caption(x), t.glance.quebec(x),
+        ...Object.values(t.page).map((f) => f(x)), t.short.text(x), t.short.quebec(x), t.fed.h(x), t.fed.caption(x), t.fed.how, t.fed.moved(x), t.fed.moreH, ...t.fed.more(x), t.glance.h(x), ...t.glance.intro(x), t.glance.caption(x), t.glance.quebec(x),
         t.prov.h2(x), ...g.provs.flatMap((r) => [t.prov.h(r.p, r.name, x), t.prov.caption(r.p, r.name, x), t.prov.bpa(r.name, x.bpaOf[r.p], r.bpaChange, x), t.prov.calcPre(x), t.prov.calc(r.p, r.name, x), t.prov.note(r.p, x) ?? '', t.glance.indexed(r.index), t.glance.since(r.bpaChange, x)]),
-        t.quebec.h(x), t.quebec.p1(x), t.quebec.p2(x), t.which.p(x), t.final.p(x), t.toPrev(x), ...t.faq(x).flatMap((f) => [f.q, f.a]),
+        t.quebec.h(x), ...t.quebec.p(x), ...t.which.p(x), ...t.final.p(x), t.toPrev(x), ...t.faq(x).flatMap((f) => [f.q, f.a]),
       ];
       for (const s of texts) expect(s, s).not.toMatch(/undefined|NaN|\[object|null/);
       // French: a non-breaking space before : ; ? ! and between a figure and % or $ (tags and their addresses aside)
@@ -172,10 +178,10 @@ describe('the 2027 guide, as written', () => {
     expect(plain(fr.t.prov.note('BC', fr.x))).toBe('La Colombie-Britannique a suspendu l’indexation de ses paliers et de ses crédits d’impôt non remboursables pour les années 2027 à 2030 (mesure annoncée le 17 février 2026 et adoptée dans sa loi budgétaire de 2026, la Budget Measures Implementation Act, 2026) : ses chiffres de 2027 sont donc ceux de 2026, comme dans les formules de paie de l’ARC.');
     // T4127 says it reflects "some" changes announced "which, if enacted as proposed, would be effective January 1,
     // 2027": the qualifier names some changes, not every provincial figure (tax review of wave 3, optional note)
-    expect(en.t.glance.intro(en.x)).toContain('. The formulas include some recently announced changes the CRA applies if enacted as proposed');
-    expect(en.t.final.p(en.x)).toContain('which include some recently announced changes the CRA applies if enacted as proposed');
-    expect(fr.t.glance.intro(fr.x)).toContain('. Ces formules tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé');
-    expect(fr.t.final.p(fr.x)).toContain('qui tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé');
+    expect(en.t.glance.intro(en.x).join(' ')).toContain('. The formulas include some recently announced changes the CRA applies if enacted as proposed');
+    expect(en.t.final.p(en.x).join(' ')).toContain('which include some recently announced changes the CRA applies if enacted as proposed');
+    expect(fr.t.glance.intro(fr.x).join(' ')).toContain('. Ces formules tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé');
+    expect(fr.t.final.p(fr.x).join(' ')).toContain('qui tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé');
     expect(en.t.prov.note('MB', en.x)).toContain('shrinks between $200,000 and $400,000 of net income, to nothing from $400,000');
     // The return being filed and the calculators' year are read from their own places (code review W3-07)
     expect(en.x.taxYear).toBe(FILING.taxYear);

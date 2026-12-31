@@ -53,7 +53,7 @@ export const en = {
     body: {
       /** The calculator can point to a TFSA instead (audit CRO-06): the band, built once for every answer, states the
        *  deadline and tells no one which account to open (audit 2026-12-14: information beside the referral button, not an instruction). */
-      before: 'The deposit has to reach the account by then. Cash or investments both count.',
+      before: 'The deposit has to reach the account by then. A TFSA has no deadline.',
       next: (a: A) => `What goes in now counts for ${a.next}. Cash or investments both count.`,
       later: 'Until the end of the year you turn 71. Cash or investments both count.',
     },

@@ -68,7 +68,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
     { from: `${Y + 1}-01-01`, until: `${Y + 1}-12-31`, text: t.chip.next(x) },
   ]}>
     <Fragment slot="title">{`${t.h1} `}<span class="yr" data-tfsa-year>{Y}</span>{t.h1After}</Fragment>
-    {`\n    ${t.lede(x)}\n  `/* the whitespace the lede always had, so the English page stays as it was */}
+    {t.lede}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
@@ -151,7 +151,7 @@ const outBeforeHint = aroundYear(t.form.outBeforeHint), outNow = aroundYear(t.fo
     </div>
   </section>
   <section class="section"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(x)} /></div></section>
-  <CtaBand title={t.cta.title} body={t.cta.body} />
+  <CtaBand />
 </Base>
 
 <script>

@@ -1,6 +1,8 @@
 ---
 // Also /fr/divulgation/ (src/pages/fr/divulgation.astro renders this file): the language comes from the URL.
 import Article from '../layouts/Article.astro';
+import Fold from '../components/Fold.astro';
+import { lines } from '../lib/lines';
 import { REFERRAL, REFERRAL_CODE, referralCopy, langOf, link, pickLang, formatter } from '../lib/chrome';
 import { en } from '../copy/disclosure.en';
 import { fr } from '../copy/disclosure.fr';
@@ -14,20 +16,17 @@ const x = { ...REFERRAL, L: (to: string) => link(lang, to), F: formatter(lang), 
 <Article title={t.title} description={t.description} h1={t.h1} eyebrow={t.eyebrow} path="/disclosure/" cta={false}>
   <blockquote>{t.quote}</blockquote>
   <h2>{t.offer.h}</h2>
-  <p set:html={t.offer.lead(x)} />
-  <ul>{t.offer.conditions(x).map((item) => <li set:html={item} />)}</ul>
-  <p>{t.offer.accounts}</p>
-  <p set:html={t.offer.transfer(x)} />
-  <p set:html={t.offer.fees(x)} />
-  <p set:html={t.offer.person(x)} />
-  <p>{t.offer.permitted}</p>
-  <p>{t.offer.tax}</p>
-  <p set:html={t.offer.change(x)} />
+  <dl class="kv">{t.offer.rows(x).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  <Fold h={t.offer.conditionsH} id="conditions">
+    <p set:html={t.offer.lead(x)} />
+    <ul>{t.offer.conditions(x).map((item) => <li set:html={item} />)}</ul>
+    <Fragment set:html={lines([t.offer.accounts, t.offer.permitted, t.offer.tax, t.offer.change(x)].join(' '))} />
+  </Fold>
+  <Fold h={t.offer.feesH} id="fees"><Fragment set:html={lines([t.offer.fees(x), t.offer.transfer(x)].join(' '))} /></Fold>
+  <Fold h={t.offer.more} id="who"><Fragment set:html={lines(t.offer.person(x))} /></Fold>
   <h2>{t.unchanged.h}</h2>
   <ul>{t.unchanged.items.map((item) => <li>{item}</li>)}</ul>
-  <h2>{t.independent.h}</h2>
-  <p>{t.independent.p}</p>
-  <p set:html={t.independent.reason(x)} />
-  <p>{t.independent.trademark}</p>
-  <p set:html={t.independent.sponsored} />
+  <Fold h={t.independent.h} id="independent">
+    <Fragment set:html={lines([t.independent.p, t.independent.reason(x), t.independent.trademark, t.independent.sponsored].join(' '))} />
+  </Fold>
 </Article>

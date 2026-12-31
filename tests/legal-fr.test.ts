@@ -106,7 +106,7 @@ describe('the French says what the English says', () => {
     // The clauses sit directly in the article, after the short version in a blockquote (no legacy wrappers)
     for (const body of [termsBody(termsEn, termsX('en')), termsBody(termsFr, termsX('fr'))]) {
       expect(body.startsWith('<blockquote>')).toBe(true);
-      expect(body).not.toMatch(/<section|<div/);
+      expect(body).not.toMatch(/<section|<div(?! class="fold-body">)/);
       expect(body).not.toContain('—');
     }
     // Sentence case in English: no clause heading capitalizes a word after its first, except names (CRA)

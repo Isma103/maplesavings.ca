@@ -19,7 +19,7 @@ describe('the FHSA October 1 rule dates the home, not the agreement (TC-01)', ()
     for (const f of files.filter((f) => !french(f))) {
       for (const m of read(f).matchAll(/[^.;:]*agreement to buy or build[^.;]*October 1[^.;]*/g)) {
         found.push(f);
-        expect(m[0], f).toMatch(/you’ll own or finish before October 1|you’ll own, or that will be finished, before October 1/);
+        expect(m[0], f).toMatch(/you’ll own or finish before October 1|you’ll own, or that will be finished, before October 1|a home in Canada, yours or finished before October 1/);
       }
     }
     // The calculator's FAQ, the home plan, and two guides
@@ -31,7 +31,7 @@ describe('the FHSA October 1 rule dates the home, not the agreement (TC-01)', ()
     for (const f of files.filter(french)) {
       for (const m of read(f).matchAll(/[^.;:]*entente écrite[^.;]*1er octobre[^.;]*/g)) {
         found.push(f);
-        expect(m[0], f).toMatch(/dont vous serez propriétaire, ou dont la construction sera terminée, avant le 1er octobre|dont la date d’acquisition ou de fin de construction est avant le 1er octobre/);
+        expect(m[0], f).toMatch(/dont vous serez propriétaire, ou dont la construction sera terminée, avant le 1er octobre|dont la date d’acquisition ou de fin de construction est avant le 1er octobre|une habitation, acquise ou terminée avant le 1er octobre/);
       }
     }
     expect(new Set(found).size).toBeGreaterThanOrEqual(4);

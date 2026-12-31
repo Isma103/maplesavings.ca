@@ -30,6 +30,8 @@ const money = (n: number) => F.money(n);
 const rate2 = (r: number) => `${(r * 100).toFixed(2).replace('.', ',')}${NBSP}%`;
 const emp = (province: Province, income: number) => ({ year: 2026 as const, province, employmentIncome: income });
 const L = PARAMS[2026].limits;
+/** What an account is: the first sentence of its definition (src/copy/accounts.*.ts). The others say how it is taxed. */
+const saidFirst = (s: string) => s.split(/(?<=\.) /)[0];
 
 const PAIRS: [string, Guide, Guide][] = [
   ['RRSP vs FHSA', rrspVsFhsa as Guide, rrspVsFhsaEn as unknown as Guide],
@@ -165,12 +167,16 @@ describe('French guides: each account in its one plain sentence, where the guide
   const NAME = { rrsp: /\bREER\b/, fhsa: /\bCELIAPP\b/, tfsa: /\bCELI\b/ };
   for (const [name, g, accounts] of cases) {
     it(`${name}: the first paragraph that names an account says what it is`, () => {
-      for (const a of accounts) expect(first(g.body, NAME[a]), `${name}: ${a}`).toContain(ACCOUNTS[a]);
+      for (const a of accounts) {
+        expect(first(g.body, NAME[a]), `${name}: ${a}`).toContain(saidFirst(ACCOUNTS[a]));
+        // and the guide says the rest of the definition, how the account is taxed, further down
+        for (const s of ACCOUNTS[a].split(/(?<=\.) /)) expect(g.body, `${name}: ${a}`).toContain(s);
+      }
     });
   }
   it('the guides index gives the three sentences before its own words name an account', () => {
     const t = guidesCopy.index;
-    expect(t.accounts).toEqual([ACCOUNTS.rrsp, ACCOUNTS.tfsa, ACCOUNTS.fhsa]);
+    expect(t.accounts).toEqual([ACCOUNTS.rrsp, ACCOUNTS.tfsa, ACCOUNTS.fhsa].map(saidFirst));
     for (const s of [t.lede(2026), t.startH, t.startLede]) expect(s).not.toMatch(/\b(REER|CELI|CELIAPP)\b/);
   });
 });

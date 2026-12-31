@@ -19,7 +19,8 @@ export const fr: Copy = {
   },
   short: {
     label: `En bref${NB}:`,
-    text: (x) => `En ${x.year}, l’impôt fédéral est de ${bands(x.fedBands)}. Les seuils (les revenus où commence chaque taux) augmentent de ${x.fedIndex} par rapport à ${x.prev}${x.fedRatesSame ? ' et les taux ne changent pas' : ''}. Le montant personnel de base fédéral (un crédit d’impôt que tout résident du Canada peut demander) est de ${x.bpa}. L’ARC a aussi publié les chiffres de ${x.year} pour ${x.count} provinces et territoires. Le Québec n’a pas encore publié ses paliers de ${x.year} (vérifié le ${x.checked}).`,
+    text: (x) => `En ${x.year}, les taux fédéraux vont de ${x.fedBands[0].rate} sur les premiers ${x.fedBands[0].to} de revenu imposable à ${x.fedBands[x.fedBands.length - 1].rate} au-delà de ${x.fedBands[x.fedBands.length - 2].to}.`,
+    quebec: (x) => `Le Québec n’a pas encore publié ses paliers de ${x.year} (vérifié le ${x.checked}).`,
   },
   table: {
     income: 'Revenu imposable',
@@ -34,12 +35,22 @@ export const fr: Copy = {
   fed: {
     h: (x) => `Paliers d’imposition fédéraux de ${x.year}`,
     caption: (x) => `Paliers fédéraux de ${x.year} et variation de chaque seuil depuis ${x.prev}`,
-    bpa: (x) => `Le montant personnel de base est de ${x.bpa} en ${x.year}, soit ${x.bpaChange} de plus qu’en ${x.prev}. Il donne droit à un crédit (un montant soustrait de votre impôt) au taux le plus bas${NB}: en pratique, les premiers ${x.bpa} de votre revenu ne sont pas imposés au fédéral. Au-delà d’un revenu net de ${x.bpaFrom}, il diminue, jusqu’à ${x.bpaMin} à partir de ${x.bpaTo}.`,
-    how: (x) => `Un palier d’imposition est une tranche de revenu qui a son propre taux. Chaque taux s’applique seulement à la partie de votre revenu imposable (votre revenu après les déductions) comprise dans son palier. Passer au palier suivant augmente l’impôt sur les dollars au-delà du seuil, pas sur tout votre revenu. Le taux sur vos derniers dollars de revenu est votre taux marginal. <a href="${x.links.marginal}">Comment fonctionne votre taux marginal</a>.`,
+    how: 'Le revenu imposable est votre revenu après les déductions. Chaque taux s’applique seulement à la partie comprise dans son palier.',
+    moved: (x) => `Depuis ${x.prev}, les seuils (les revenus où commence chaque taux) ont augmenté de ${x.fedIndex}${x.fedRatesSame ? ' et les taux n’ont pas changé' : ''}.`,
+    moreH: 'Montant personnel de base et taux marginal',
+    more: (x) => [
+      `Le montant personnel de base fédéral (un crédit d’impôt que tout résident du Canada peut demander) est de ${x.bpa} en ${x.year}, soit ${x.bpaChange} de plus qu’en ${x.prev}.`,
+      `Il réduit votre impôt au taux le plus bas${NB}: en pratique, les premiers ${x.bpa} de votre revenu ne sont pas imposés au fédéral. Au-delà d’un revenu net de ${x.bpaFrom}, il diminue, jusqu’à ${x.bpaMin} à partir de ${x.bpaTo}.`,
+      `Passer au palier suivant augmente l’impôt sur les dollars au-delà du seuil, pas sur tout votre revenu. Le taux sur vos derniers dollars de revenu est votre taux marginal${NB}: <a href="${x.links.marginal}">comment il fonctionne</a>.`,
+    ],
   },
   glance: {
     h: (x) => `Montants personnels de base de ${x.year}, par province et territoire`,
-    intro: (x) => `Chaque province et territoire impose le même revenu imposable selon ses propres paliers et son propre montant personnel de base, en plus de l’impôt fédéral. Ce sont les chiffres des formules de l’ARC pour le calcul des retenues sur la paie (les règles que suivent les employeurs pour calculer l’impôt à retenir) au ${x.jan1}. Ces formules tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé. ${x.allRatesSame ? `Tous les taux sont les mêmes qu’en ${x.prev}. Seuls les seuils et les montants ont bougé, chacun selon sa propre indexation (le rajustement annuel selon l’inflation)` : 'Les seuils et les montants ont bougé selon l’indexation de chacun (le rajustement annuel selon l’inflation)'}, et ceux ${list(x.unmoved.map((u) => PROVINCE_OF[u.code]))} n’ont pas bougé du tout.`,
+    intro: (x) => [
+      'Chaque province et territoire ajoute son propre impôt à l’impôt fédéral, selon ses propres paliers et son propre montant personnel de base.',
+      `Ces chiffres sont ceux des formules de l’ARC (Agence du revenu du Canada) pour le calcul des retenues sur la paie au ${x.jan1}${NB}: les règles que suivent les employeurs pour calculer l’impôt à retenir. Ces formules tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé.`,
+      `${x.allRatesSame ? `Tous les taux sont les mêmes qu’en ${x.prev}. Seuls les seuils et les montants ont bougé, chacun selon sa propre indexation (le rajustement annuel selon l’inflation)` : 'Les seuils et les montants ont bougé selon l’indexation de chacun (le rajustement annuel selon l’inflation)'}, et ceux ${list(x.unmoved.map((u) => PROVINCE_OF[u.code]))} n’ont pas bougé du tout.`,
+    ],
     caption: (x) => `Indexation et montant personnel de base de ${x.year} dans chaque province et territoire, et variation depuis ${x.prev}`,
     place: 'Province ou territoire',
     indexed: (how) => `indexation${NB}: ${how}`,
@@ -70,18 +81,30 @@ export const fr: Copy = {
   },
   quebec: {
     h: (x) => `Québec${NB}: paliers de ${x.year} pas encore publiés`,
-    p1: (x) => `Revenu Québec et le ministère des Finances du Québec n’ont pas encore publié les paramètres du régime d’imposition des particuliers pour ${x.year} (paliers, taux et montant personnel de base). Le ${x.checked}, la page <a href="${x.links.rqRates}">Taux d’imposition</a> de Revenu Québec présentait seulement ${x.prev} et ${x.prev - 1}, et sa page des <a href="${x.links.rqChanges}">principaux changements pour ${x.year}</a> indiquait que le contenu serait bientôt disponible. Ce guide ajoutera le Québec dès leur publication.`,
-    p2: (x) => `La partie fédérale est connue${NB}: une personne qui réside au Québec paie l’impôt fédéral selon les paliers fédéraux ci-dessus, moins l’abattement du Québec remboursable, une réduction de ${x.abatement} de l’impôt fédéral de base. Les paliers du Québec de ${x.prev} se trouvent dans le <a href="${x.links.guide2026}">guide ${x.prev}</a> et sur la <a href="${x.links.quebec}">page du Québec</a>.`,
+    p: (x) => [
+      `Revenu Québec et le ministère des Finances du Québec n’ont pas encore publié les paramètres du régime d’imposition des particuliers pour ${x.year} (paliers, taux et montant personnel de base). Ce guide ajoutera le Québec dès leur publication.`,
+      `Le ${x.checked}, la page <a href="${x.links.rqRates}">Taux d’imposition</a> de Revenu Québec présentait seulement ${x.prev} et ${x.prev - 1}, et sa page des <a href="${x.links.rqChanges}">principaux changements pour ${x.year}</a> indiquait que le contenu serait bientôt disponible.`,
+      `La partie fédérale est connue${NB}: une personne qui réside au Québec paie l’impôt fédéral selon les paliers fédéraux ci-dessus, moins l’abattement du Québec remboursable, une réduction de ${x.abatement} de l’impôt fédéral de base.`,
+      `Les paliers du Québec de ${x.prev} se trouvent dans le <a href="${x.links.guide2026}">guide ${x.prev}</a> et sur la <a href="${x.links.quebec}">page du Québec</a>.`,
+    ],
   },
   which: {
     h: 'Les paliers à utiliser dans votre déclaration',
-    p: (x) => `La déclaration que vous produisez d’ici le ${x.filingDue} porte sur ${x.taxYear}${NB}: elle utilise les <a href="${x.links.guide2026}">paliers de ${x.taxYear}</a>, pas ceux-ci. Les paliers de ${x.year} s’appliquent au revenu gagné à partir du ${x.jan1}${NB}: les employeurs s’en servent pour l’impôt retenu sur la paie dès janvier, et ce sont eux qui figureront dans la déclaration que vous produirez en ${x.returnYear}. Tous les calculateurs du site calculent l’impôt de ${x.calcYear}, et le <a href="${x.links.deadline}">guide de la date limite</a> donne toutes les dates de la saison qui vient.`,
+    p: (x) => [
+      `La déclaration que vous produisez d’ici le ${x.filingDue} porte sur ${x.taxYear}${NB}: elle utilise les <a href="${x.links.guide2026}">paliers de ${x.taxYear}</a>, pas ceux-ci.`,
+      `Les paliers de ${x.year} s’appliquent au revenu gagné à partir du ${x.jan1}. Les employeurs s’en servent pour l’impôt retenu sur la paie dès janvier, et ce sont eux qui figureront dans la déclaration que vous produirez en ${x.returnYear}.`,
+      `Tous les calculateurs du site calculent l’impôt de ${x.calcYear}. Le <a href="${x.links.deadline}">guide de la date limite</a> donne toutes les dates de la saison qui vient.`,
+    ],
   },
   final: {
     h: `Ces chiffres sont-ils définitifs${NB}?`,
-    p: (x) => `Les chiffres fédéraux sont définitifs${NB}: la page de l’ARC sur l’indexation, mise à jour le ${x.fedPage}, les présente, indexés de ${x.fedIndex} comme l’exige chaque année la Loi de l’impôt sur le revenu. Les chiffres des provinces et territoires sont ceux des formules de l’ARC pour le calcul des retenues sur la paie, en vigueur le ${x.jan1} (mises à jour le ${x.payrollPage}), qui tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé${NB}; les seuils du Manitoba sont fixés par sa loi. Le ${x.checked}, la page de l’ARC sur les taux d’imposition et les tranches de revenu ne présentait pas encore ${x.year}.`,
+    p: (x) => [
+      `Les chiffres fédéraux sont définitifs${NB}: la page de l’ARC sur l’indexation, mise à jour le ${x.fedPage}, les présente, indexés de ${x.fedIndex} comme l’exige chaque année la Loi de l’impôt sur le revenu.`,
+      `Les chiffres des provinces et territoires sont ceux des formules de l’ARC pour le calcul des retenues sur la paie, en vigueur le ${x.jan1} (mises à jour le ${x.payrollPage}), qui tiennent compte de certaines modifications annoncées récemment, que l’ARC applique si elles sont adoptées comme proposé${NB}; les seuils du Manitoba sont fixés par sa loi.`,
+      `Le ${x.checked}, la page de l’ARC sur les taux d’imposition et les tranches de revenu ne présentait pas encore ${x.year}.`,
+    ],
   },
-  toPrev: (x) => `Vous cherchez les paliers de votre déclaration de ${x.prev}${NB}? Consultez les <a href="${x.links.guide2026}">paliers d’imposition ${x.prev}</a>.`,
+  toPrev: (x) => `Vous produisez votre déclaration de ${x.prev}${NB}? Consultez les <a href="${x.links.guide2026}">paliers d’imposition ${x.prev}</a>.`,
   faq: (x) => [
     { q: `Quels sont les paliers d’imposition fédéraux de ${x.year}${NB}?`, a: `<p>L’impôt fédéral est de ${bands(x.fedBands)}. Les seuils sont ${x.fedIndex} plus élevés qu’en ${x.prev}${x.fedRatesSame ? ', et les taux sont les mêmes' : ''}.</p>` },
     { q: `Quel est le montant personnel de base en ${x.year}${NB}?`, a: `<p>${x.bpa} au fédéral, contre ${x.bpaBefore} en ${x.prev}. C’est un crédit d’impôt que tout résident du Canada peut demander. Il diminue au-delà d’un revenu net de ${x.bpaFrom}, jusqu’à ${x.bpaMin} à partir de ${x.bpaTo}. Chaque province et territoire a le sien${NB}: par exemple ${x.bpaOf.ON} en Ontario, ${x.bpaOf.AB} en Alberta et ${x.bpaOf.BC} en Colombie-Britannique.</p>` },

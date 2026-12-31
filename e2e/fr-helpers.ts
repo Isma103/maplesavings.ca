@@ -9,7 +9,7 @@ export const PAIRS = Object.entries(ROUTES) as [string, string][];
 export const FR_OF = (en: string) => ROUTES[en];
 
 /** The sentence every referral button on a French page has before it (src/copy/site.fr.ts). */
-export const DISCLOSURE_FR = 'Ceci est notre lien de parrainage';
+export const DISCLOSURE_FR = 'MapleSavings reçoit une prime si vous ouvrez';
 export const ESTIMATE_FR = 'Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation.';
 export const REFERRAL_HREF = 'https://www.wealthsimple.com/invite/E7IMSP';
 

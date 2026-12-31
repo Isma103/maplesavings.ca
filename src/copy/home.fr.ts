@@ -19,7 +19,6 @@ export const fr: Copy = {
   accounts: {
     eyebrow: 'Les trois comptes',
     h2: 'Trois comptes, expliqués simplement',
-    compare: 'Les comparer côte à côte',
     cards: () => [
       { id: 'fhsa', name: 'CELIAPP', full: 'Compte d’épargne libre d’impôt pour l’achat d’une première propriété', one: 'Pour votre première propriété', link: 'Calculateur de CELIAPP' },
       { id: 'rrsp', name: 'REER', full: 'Régime enregistré d’épargne-retraite', one: 'Pour la retraite', link: 'Calculateur de REER' },

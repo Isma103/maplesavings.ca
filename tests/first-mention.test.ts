@@ -6,8 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { blocksOf, checkPage } from '../scripts/check-first-mention.mjs';
 import { en as accountsEn } from '../src/copy/accounts.en';
 import { fr as accountsFr } from '../src/copy/accounts.fr';
-import { en as chromeEn } from '../src/copy/chrome.en';
-import { fr as chromeFr } from '../src/copy/chrome.fr';
 import { en as homeEn } from '../src/copy/home.en';
 import { fr as homeFr } from '../src/copy/home.fr';
 
@@ -38,9 +36,7 @@ describe('every form the site’s account copy takes is recognised, in both lang
     for (const [account, forms] of Object.entries(fr)) for (const f of forms) expect(read('/fr/x/', 'fr', `<p>Avant. ${f} Après.</p>`)[account], f).toBe('ok');
   });
 
-  it('the band at the foot of a page and the home page’s dated sentence', () => {
-    expect(read('/x/', 'en', `<p>${chromeEn.cta.body}</p>`)).toEqual({ RRSP: 'ok', FHSA: 'ok', TFSA: 'ok' });
-    expect(read('/fr/x/', 'fr', `<p>${chromeFr.cta.body}</p>`)).toEqual({ REER: 'ok', CELIAPP: 'ok', CELI: 'ok' });
+  it('the home page’s dated sentence', () => {
     for (const f of [homeEn.fact.fhsa({ year: 2026, rrspDue: 'March 1, 2027' }), homeEn.fact.rrsp({ year: 2026, next: 2027 })]) expect(read('/', 'en', `<p>Dec 31 ${f}</p>`), f).toEqual({ RRSP: 'ok', FHSA: 'ok' });
     for (const f of [homeFr.fact.fhsa({ year: 2026, rrspDue: '1er mars 2027' }), homeFr.fact.rrsp({ year: 2026, next: 2027 })]) expect(read('/fr/', 'fr', `<p>31 déc. ${f}</p>`), f).toEqual({ REER: 'ok', CELIAPP: 'ok' });
   });
@@ -71,7 +67,7 @@ describe('what counts as a first mention', () => {
 });
 
 describe('the three exceptions stay narrow', () => {
-  const terms = '<ul class="xsmall terms"><li>If you move an existing RRSP, TFSA or FHSA from another bank, that institution may charge a fee.</li></ul>';
+  const terms = '<dl class="ref-rows"><div><dt>Deposit</dt><dd>If you move an existing RRSP, TFSA or FHSA from another bank, that institution may charge a fee.</dd></div></dl>';
 
   it('1. Wealthsimple’s conditions may name an account first, and nothing else may', () => {
     expect(read('/x/', 'en', `${terms}<p>${accountsEn.named}.</p>`)).toEqual({ RRSP: 'exempt', FHSA: 'exempt', TFSA: 'exempt' });

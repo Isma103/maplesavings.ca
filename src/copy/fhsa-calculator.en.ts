@@ -43,7 +43,7 @@ export const en = {
   /** The headline, before the year. */
   h1: 'FHSA calculator',
   /** The account in the site's one plain sentence, then what the calculator does (a getter: see ./accounts.en.ts). */
-  get lede() { return `${FHSA_IS} See your room and the tax you could save.`; },
+  get lede() { return `${FHSA_IS} See your room and tax savings.`; },
   /** The chip above the headline: before the deadline, then until the next year ends. */
   chip: {
     before: (a: A) => `Contributions must be in by ${a.due}`,
@@ -77,7 +77,7 @@ export const en = {
     { href: a.L('/blog/fhsa-deadline/'), label: 'The FHSA deadline, explained' },
     { href: a.L('/blog/rrsp-vs-fhsa/'), label: 'RRSP vs FHSA: which to fill first' },
     { href: a.L('/rrsp-calculator/'), label: 'RRSP calculator' },
-    { href: a.L('/#plan'), label: 'Not sure the FHSA comes first? Build my plan' },
+    { href: a.L('/#plan'), label: 'Not sure which one? Build my plan' },
   ],
 };
 

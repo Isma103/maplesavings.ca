@@ -131,7 +131,9 @@ describe('the take-home question on every province page', () => {
       // income tax figure, the calculator's (audit 2026-12-14). The lines themselves are on the take-home page.
       expect(h.salary - h.tax - h.payroll).toBe(h.net);
       const figures = (lang === 'fr' ? a.match(/\d[\d ]*\d \$/g) : a.match(/\$\d[\d,]*/g)) ?? [];
-      expect(figures.map(amount).sort(), `${lang} ${code}: ${a}`).toEqual([h.salary, h.net, Math.round(h.biweekly)].sort());
+      expect(figures.map(amount).sort(), `${lang} ${code}: ${a}`).toEqual([h.net, Math.round(h.biweekly)].sort());
+      // The salary itself is in the question
+      expect(sp(f!.q)).toContain(sp(n.money(h.salary)));
     }
     expect(text(provinceView('en', 'ON').faq.at(-1)!.q)).toBe('How much is $60,000 a year after tax in Ontario?');
     expect(sp(text(provinceView('fr', 'QC').faq.at(-1)!.q))).toBe('Quel est le salaire net pour 60 000 $ par année au Québec ?');

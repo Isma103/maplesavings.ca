@@ -74,49 +74,29 @@ export const en = {
   description: (x: X) => `Your ${x.Y} tax return is due ${x.filingWeekday}, ${x.filing}, or ${x.selfEmployed} if you or your spouse are self-employed. Every date, and what filing late costs.`,
   h1: (x: X) => `Tax filing deadline ${x.next}: every date for your ${x.Y} return`,
   eyebrow: 'Tax filing deadline',
-  callout: (x: X) => ({ title: 'Refund or balance owing?', body: `Enter your income and the tax taken off your pay to estimate what your ${x.Y} return comes to before you file.`, label: 'Open the refund estimator' }),
+  callout: (x: X) => ({ title: 'Refund or balance owing?', body: `Your income, the tax taken off your pay, your ${x.Y} result.`, label: 'Open the refund estimator' }),
   chip: {
     due: (x: X) => `${x.Y} returns due ${x.filingDay}`,
     selfEmployed: (x: X) => `Self-employed: due ${x.selfEmployedDay}`,
   },
   shortAnswer: {
     label: 'The short answer.',
-    text: (x: X, p: Past) => [
-      p.filing
-        ? `Your ${x.Y} return was due ${x.filingWeekday}, ${x.filing}, as was any balance owing.`
-        : `Your ${x.Y} return is due ${x.filingWeekday}, ${x.filing}, as is any balance owing.`,
-      p.selfEmployed
-        ? `If you or your spouse ran a business, it was due ${x.selfEmployedWeekday}, ${x.selfEmployed}.`
-        : `If you or your spouse ran a business: ${x.selfEmployedWeekday}, ${x.selfEmployed}, ${p.filing ? 'but the balance was' : 'with the balance still'} due ${x.filingDay}.`,
-      'Quebec’s TP-1 has the same two dates.',
-      p.rrsp
-        ? `The ${x.Y} RRSP and FHSA deadlines have passed (${x.rrsp} and ${x.fhsa}).`
-        : p.fhsa
-          ? `RRSP deposits for ${x.Y}: by ${x.rrsp} (the FHSA’s deadline was ${x.fhsa}).`
-          : `RRSP deposits for ${x.Y}: by ${x.rrsp}; FHSA: by ${x.fhsa}.`,
-      // Only the instalment days still ahead, so no version lists a day that has gone by
-      p.instalments.length ? `Instalments, if required: ${list(p.instalments)}, ${x.next}.` : '',
-      'A due date on a weekend moves to the next business day.',
-    ].filter(Boolean).join(' '),
+    text: (x: X, p: Past) => `Your ${x.Y} return ${p.filing ? 'was' : 'is'} due ${x.filingWeekday}, ${x.filing}, as ${p.filing ? 'was' : 'is'} any tax owing. Self-employed: ${p.selfEmployed ? 'it was due' : 'file by'} ${x.selfEmployed}.`,
     /** After the last version: the rule, with no year in it. */
-    later: (x: X) => `A tax return is due ${x.filingDay} of the year after, as is any balance owing; ${x.selfEmployedDay} if you or your spouse ran a business, with the balance still due ${x.filingDay}. Quebec’s TP-1 has the same dates. A due date on a weekend moves to the next business day.`,
-    netfile: (x: X) => x.netfile.opens
-      ? `NETFILE takes ${x.Y} returns from ${x.netfile.opens} (<a href="${x.netfile.href}">the CRA’s NETFILE page</a>).`
-      : `NETFILE’s opening date for ${x.Y} returns: not announced as of ${x.netfile.checked} (<a href="${x.netfile.href}">CRA page</a>).`,
+    later: (x: X) => `A tax return is due ${x.filingDay} of the year after, as is any tax owing. Self-employed: file by ${x.selfEmployedDay}.`,
   },
   body: {
     datesH: (x: X) => `Every date for your ${x.Y} return`,
-    datesIntro: (x: X) => `The table lists the deadlines tied to your ${x.Y} tax return, which goes to the CRA (Canada Revenue Agency). These dates cover the return itself, any balance owing (tax you still have to pay) and the deposits that count on it. The deposits are those made to ${RRSP_GLOSS} or to ${FHSA_GLOSS}. The dates also cover the instalments due in ${x.next} (tax that some people have to pay ahead of time, during the year). In Quebec, the provincial return (the TP-1, which goes to Revenu Québec) is due on the same days as the federal one.`,
     caption: (x: X) => `Tax deadlines for the ${x.Y} tax year`,
     dateCol: 'Date',
     whatCol: 'What is due',
     what: (x: X): Record<DueKind, string> => ({
-      lastInstalment: `The last ${x.Y} instalment, if the CRA asked you to pay them.`,
-      fhsa: `Last day for FHSA deposits that count for ${x.Y}.`,
-      t4: `Employers file T4 slips, and payers T4A slips: the deadline is the last day of February${x.t4Moved ? `, moved to the next business day because ${x.t4Last} is a ${x.t4Weekday}` : ''}.`,
-      rrsp: `Last day for RRSP deposits that count for ${x.Y}.`,
+      lastInstalment: `The last ${x.Y} instalment (tax some people pay ahead, during the year), if the CRA (Canada Revenue Agency) asked you to pay them.`,
+      fhsa: `Last day for ${x.Y} deposits in ${FHSA_GLOSS}.`,
+            t4: `T4 slips from employers, T4A slips from other payers${x.t4Moved ? ` (${x.t4Last} is a ${x.t4Weekday}, so the next business day)` : ''}.`,
+      rrsp: `Last day for ${x.Y} deposits in ${RRSP_GLOSS}.`,
       instalment1: `First ${x.next} instalment.`,
-      filing: `Your ${x.Y} return (federal, and Quebec’s TP-1) and any balance owing, self-employed or not. Interest starts the next day on what is unpaid.`,
+                  filing: `Your ${x.Y} return (federal, and Quebec’s TP-1) and any tax still owing, self-employed or not. Interest starts the next day.`,
       selfEmployed: `The return, if you or your spouse ran a business in ${x.Y}. Also the second ${x.next} instalment.`,
       instalment3: `Third ${x.next} instalment.`,
       instalment4: `Fourth ${x.next} instalment.`,
@@ -124,37 +104,63 @@ export const en = {
     links: { fhsa: 'The FHSA deadline', rrsp: 'The RRSP deadline', filing: 'Estimate your refund or balance' } as Partial<Record<DueKind, string>>,
 
     businessH: (x: X) => `Self-employed: ${x.selfEmployedDay} to file, ${x.filingDay} to pay`,
-    business: (x: X) => `If you, or your spouse or common-law partner, carried on a business in ${x.Y}, your ${x.Y} return is due ${x.selfEmployed} instead of ${x.filing}. It has to be a business you carried on yourself, alone or as a member of a partnership. A corporation’s business doesn’t count, even if you own the corporation, so your own return stays due ${x.filing} unless you or your spouse also carried on a business personally. The one exception in section 150 of the Income Tax Act is a business whose expenses were mainly tax-shelter investments, which keeps ${x.filingDay}. Any balance owing is still due ${x.filing}, and the CRA charges interest on what is unpaid from ${x.interestFrom}.`,
-    businessTool: (x: X) => `<a href="${x.L('/tax-refund/')}">The refund estimator</a> counts the contributions to the Canada Pension Plan (CPP) or the Quebec Pension Plan (QPP) owed on self-employment income, so you can see roughly what you owe before ${x.filingDay}.`,
+    business: (x: X) => [
+      `If you, or your spouse or common-law partner, carried on a business in ${x.Y}, your return is due ${x.selfEmployed} instead of ${x.filing}.`,
+      `Any balance owing is still due ${x.filing}. The CRA charges interest on what is unpaid from ${x.interestFrom}.`,
+      `It has to be a business you carried on yourself, alone or in a partnership. A corporation’s business doesn’t count, even if you own the corporation, so your own return stays due ${x.filing} unless you or your spouse also carried on a business personally.`,
+      `One exception (section 150 of the Income Tax Act): a business whose expenses were mainly tax-shelter investments keeps ${x.filingDay}.`,
+    ],
+    businessTool: (x: X) => `<a href="${x.L('/tax-refund/')}">The refund estimator</a> counts the Canada or Quebec Pension Plan contributions owed on self-employment income.`,
 
     quebecH: 'In Quebec: two returns, the same dates',
-    quebec: (x: X) => `You file two returns: the federal one with the CRA and the TP-1 with Revenu Québec. Revenu Québec’s deadline is also ${x.filingDay}, or ${x.selfEmployedDay} if you or your spouse operated a business or earned income as a person responsible for a family-type or intermediate resource. Any balance due on the TP-1 must be paid by ${x.filingDay}, and a Quebec deadline on a Saturday or Sunday moves to the next business day.`,
+    quebec: (x: X) => [
+      'You file two returns: the federal one with the CRA and the TP-1 with Revenu Québec.',
+      `Revenu Québec’s deadline is also ${x.filingDay}, or ${x.selfEmployedDay} if you or your spouse operated a business or earned income as a person responsible for a family-type or intermediate resource.`,
+      `Any balance due on the TP-1 must be paid by ${x.filingDay}.`,
+      'A deadline on a Saturday or Sunday moves to the next business day.',
+    ],
 
     weekendH: 'When a due date falls on a weekend',
-    weekend: (x: X) => `When a CRA due date falls on a Saturday, a Sunday or a public holiday, a return is on time if the CRA receives it, or it is postmarked, by the next business day, and a payment is on time if it is received by the next business day. ${x.filing} is a ${x.filingWeekday} and ${x.selfEmployed} a ${x.selfEmployedWeekday}, so neither return date moves${x.moved ? ', and the instalment dates above are already moved' : ''}.${x.t4Moved ? ` ${x.t4Last} is a ${x.t4Weekday}, so for T4 and T4A slips the table gives the next business day.` : ''}`,
+    weekend: (x: X) => [
+      'If a CRA due date is a Saturday, a Sunday or a public holiday, the next business day still counts as on time: the return received or postmarked by then, the payment received by then.',
+      `${x.filing} is a ${x.filingWeekday} and ${x.selfEmployed} a ${x.selfEmployedWeekday}, so neither return date moves${x.moved ? ', and the instalment dates above are already moved' : ''}.`,
+      ...(x.t4Moved ? [`${x.t4Last} is a ${x.t4Weekday}, so for T4 and T4A slips the table gives the next business day.`] : []),
+    ],
 
     netfileH: 'Filing online: when NETFILE opens',
     netfile: (x: X) => x.netfile.opens
-      ? `NETFILE is the CRA service that takes a return sent from certified tax software. It takes ${x.Y} returns from ${x.netfile.opens}. <a href="${x.netfile.href}">The CRA’s NETFILE page</a> has the details.`
-      : `NETFILE is the CRA service that takes a return sent from certified tax software. When we checked <a href="${x.netfile.href}">its page</a> on ${x.netfile.checked}, the CRA had not announced when it opens for ${x.Y} returns. For ${x.prev} returns it opened on ${x.netfile.opened}.`,
+      ? [`NETFILE is the CRA service that takes a return sent from certified tax software. It takes ${x.Y} returns from ${x.netfile.opens}: <a href="${x.netfile.href}">the CRA’s NETFILE page</a>.`]
+      : [
+        'NETFILE is the CRA service that takes a return sent from certified tax software.',
+        `When we checked <a href="${x.netfile.href}">its page</a> on ${x.netfile.checked}, the CRA had not announced when it opens for ${x.Y} returns. For ${x.prev} returns it opened on ${x.netfile.opened}.`,
+      ],
 
     lateH: 'What if I file late?',
-    late: (x: X) => `If you owe tax and file after the due date, the CRA adds a late-filing penalty: ${x.rate} of the balance owing, plus ${x.perMonth} of it for each complete month the return is late, up to ${x.months} months. If you were charged that penalty in any of the three years before and the CRA had sent you a demand to file, it is ${x.repeatRate}, plus ${x.repeatPerMonth} a month for up to ${x.repeatMonths} months.`,
-    interest: (x: X) => `Interest is separate. The CRA charges it on any balance unpaid after ${x.filing}, compounded daily from ${x.interestFrom} (each day’s interest is added to what you owe). The CRA can change the interest rate every three months. When we checked on ${x.rateChecked}, the latest rate it had published was ${x.interest}, for ${x.interestStart} to ${x.interestEnd}.`,
+    late: (x: X) => [
+      `<strong>Penalty, if you owe tax:</strong> ${x.rate} of the balance owing, plus ${x.perMonth} of it for each complete month the return is late, up to ${x.months} months.`,
+      `<strong>A repeat costs more:</strong> ${x.repeatRate}, plus ${x.repeatPerMonth} a month for up to ${x.repeatMonths} months, if you were charged that penalty in any of the three years before and the CRA had sent you a demand to file.`,
+      `<strong>Interest is separate.</strong> The CRA charges it on any balance unpaid after ${x.filing}, compounded daily from ${x.interestFrom}. The rate can change every three months. When we checked on ${x.rateChecked}, the latest rate it had published was ${x.interest}, for ${x.interestStart} to ${x.interestEnd}.`,
+      `<strong>Owed a refund?</strong> The penalty is a share of the balance owing, so it comes to ${x.zero}, but the refund waits until you file.`,
+      '<strong>Can’t pay?</strong> The CRA’s advice is to file on time anyway: the penalty is for filing late, not for paying late.',
+    ],
     exampleH: 'An example',
-    example: (x: X) => `You owe ${x.ex.balance} on your ${x.Y} return and file it on ${x.ex.filed}, ${x.ex.months} complete months late, with no late-filing penalty in the three years before. The penalty is ${x.rate} of ${x.ex.balance} (${x.ex.base}) plus ${x.ex.months} × ${x.perMonth} of it (${x.ex.monthly}): ${x.ex.penalty}. Interest on the ${x.ex.balance} from ${x.interestFrom} comes on top. We don’t estimate it, because the rate after ${x.interestEnd} had not been published when we checked.`,
-    refund: (x: X) => `If you’re owed a refund, there is no balance for the penalty to be a share of, so it comes to ${x.zero}, but the refund waits until you file. If you can’t pay what you owe, the CRA’s advice is to file on time anyway: the penalty is for filing late, not for paying late.`,
+    example: (x: X) => `You owe ${x.ex.balance} on your ${x.Y} return and file it on ${x.ex.filed}, ${x.ex.months} complete months late, with no late-filing penalty in the three years before.`,
+    exampleRows: (x: X): [string, string][] => [[`${x.rate} of ${x.ex.balance}`, x.ex.base], [`${x.ex.months} × ${x.perMonth} of ${x.ex.balance}`, x.ex.monthly], ['Penalty', x.ex.penalty]],
+    exampleAfter: (x: X) => `Interest from ${x.interestFrom} comes on top. We don’t estimate it, because the rate after ${x.interestEnd} had not been published when we checked.`,
 
     howH: 'Where these dates come from',
-    how: (x: X) => x.pageShowsYear
-      ? `The CRA lists these dates on its due-dates page for individuals, which we checked on ${x.pageChecked}. They follow the rule in section 150(1)(d) of the Income Tax Act: ${x.filingDay} of the next year, or ${x.selfEmployedDay} if you or your spouse or common-law partner carried on a business.`
-      : `These dates are based on the rule in section 150(1)(d) of the Income Tax Act: ${x.filingDay} of the next year, or ${x.selfEmployedDay} if you or your spouse or common-law partner carried on a business. When we checked on ${x.pageChecked}, the CRA’s due-dates page for individuals still showed ${x.prev} returns, but its page of ${x.next} deadlines for businesses and the self-employed already listed ${x.filing} and ${x.selfEmployed}.`,
-    more: (x: X) => `Related: <a href="${x.L('/blog/rrsp-deadline/')}">the RRSP deadline, explained</a>, <a href="${x.L('/blog/fhsa-deadline/')}">the FHSA deadline</a>, <a href="${x.L('/rrsp-calculator/')}">the RRSP calculator</a> and <a href="${x.L('/fhsa-calculator/')}">the FHSA calculator</a> (what a deposit saves), and <a href="${x.L('/take-home-pay/')}">the take-home pay calculator</a> (what comes off each pay).`,
+    how: (x: X) => [
+      `The rule is in section 150(1)(d) of the Income Tax Act: ${x.filingDay} of the next year, or ${x.selfEmployedDay} if you or your spouse or common-law partner carried on a business.`,
+      x.pageShowsYear
+        ? `The CRA lists these dates on its due-dates page for individuals, which we checked on ${x.pageChecked}.`
+        : `When we checked on ${x.pageChecked}, the CRA’s due-dates page for individuals still showed ${x.prev} returns, but its page of ${x.next} deadlines for businesses and the self-employed already listed ${x.filing} and ${x.selfEmployed}.`,
+    ],
+    more: (x: X) => `<a href="${x.L('/blog/rrsp-deadline/')}">The RRSP deadline</a> · <a href="${x.L('/blog/fhsa-deadline/')}">The FHSA deadline</a> · <a href="${x.L('/rrsp-calculator/')}">RRSP calculator</a> · <a href="${x.L('/fhsa-calculator/')}">FHSA calculator</a> · <a href="${x.L('/take-home-pay/')}">Take-home pay calculator</a>`,
   },
   faq: (x: X) => [
     { q: `When is the tax deadline in ${x.next}?`, a: `<p>${x.filingWeekday}, ${x.filing}, for your ${x.Y} return and any balance owing. If you or your spouse ran a business in ${x.Y}, the return is due ${x.selfEmployedWeekday}, ${x.selfEmployed}, but a balance owing is still due ${x.filing}. Quebec’s TP-1 has the same dates.</p>` },
     { q: `Do the self-employed have until ${x.selfEmployedDay} to pay?`, a: `<p>No. ${x.selfEmployedDay} is only the filing date. Any balance owing on a ${x.Y} return is due ${x.filing}, and the CRA charges interest on what is unpaid from ${x.interestFrom}.</p>` },
-    { q: 'What happens if I file my taxes late?', a: `<p>If you owe tax, the CRA adds ${x.rate} of the balance owing plus ${x.perMonth} for each complete month late, up to ${x.months} months, and charges interest on the balance. ${x.ex.balance} owing, filed ${x.ex.months} complete months late, costs a ${x.ex.penalty} penalty plus interest. If you’re owed a refund, there is no penalty, but the refund waits until you file.</p>` },
+    { q: 'What happens if I file my taxes late?', a: `<p>If you owe tax, the CRA adds ${x.rate} of the balance owing plus ${x.perMonth} for each complete month late, up to ${x.months} months, and interest. ${x.ex.balance} owing, filed ${x.ex.months} complete months late, costs a ${x.ex.penalty} penalty plus interest. If you’re owed a refund, there is no penalty, but the refund waits until you file.</p>` },
     { q: `When can I file my ${x.Y} taxes online?`, a: x.netfile.opens
       ? `<p>From ${x.netfile.opens}, when NETFILE opens for ${x.Y} returns. <a href="${x.netfile.href}">The CRA’s NETFILE page</a> has the details.</p>`
       : `<p>When NETFILE opens for ${x.Y} returns. When we checked on ${x.netfile.checked}, the CRA had not announced the date; for ${x.prev} returns it opened on ${x.netfile.opened}. <a href="${x.netfile.href}">The CRA’s NETFILE page</a> gives the date once it is announced.</p>` },

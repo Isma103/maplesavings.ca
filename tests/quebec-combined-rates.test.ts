@@ -2,7 +2,7 @@
 // engine's own statutory rate (federal after the Quebec abatement), each row's two rates add up to its combined
 // rate as printed, and no other province page carries the table.
 import { describe, expect, it } from 'vitest';
-import { bpaStep, num, provinceView } from '../src/lib/provinces';
+import { bpaStep, calcExample, num, provinceView } from '../src/lib/provinces';
 import { combinedBrackets, marginalRate, PROVINCES, statutoryRates } from '../src/lib/tax/engine';
 import { formatter } from '../src/lib/i18n/format';
 import { PARAMS, CURRENT_YEAR } from '../src/lib/tax/params';
@@ -54,9 +54,9 @@ describe('the combined federal + Quebec rate table', () => {
     expect(fr.left.items).toHaveLength(3);
     expect(en.left.h).toBe('What these rates leave out');
     expect(en.left.items.join(' ')).toContain(`up to $${P.quebecWorkerDeductionMax.toLocaleString('en-CA')} in ${CURRENT_YEAR}`);
-    expect(en.left.items.join(' ')).toContain(`So for an employee, each Quebec bracket starts up to $${P.quebecWorkerDeductionMax.toLocaleString('en-CA')} higher.`);
+    expect(en.left.items.join(' ')).toContain(`for an employee, each Quebec bracket starts up to $${P.quebecWorkerDeductionMax.toLocaleString('en-CA')} higher.`);
     expect(fr.left.items.join(' ')).toContain(`jusqu’à 1${NBSP}450${NBSP}$ en ${CURRENT_YEAR}`);
-    expect(fr.left.items.join(' ')).toContain(`chaque palier québécois commence donc jusqu’à 1${NBSP}450${NBSP}$ plus haut`);
+    expect(fr.left.items.join(' ')).toContain(`chaque palier québécois commence jusqu’à 1${NBSP}450${NBSP}$ plus haut`);
     // Sources: the CRA's rates and Revenu Québec's, linked in both languages, in their own line under the table
     expect(en.sources.filter((p) => typeof p !== 'string').map((p) => (p as { href: string }).href)).toEqual([
       'https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html',
@@ -79,13 +79,13 @@ describe('the combined federal + Quebec rate table', () => {
     expect(row.combined).toBeCloseTo(0.49965, 8);
     expect(row.combined + bpaStep(2026)).toBeCloseTo(marginalRate({ year: 2026, province: 'QC', employmentIncome: 250000 }), 4);
     expect(marginalRate({ year: 2026, province: 'QC', employmentIncome: 250000 })).toBeCloseTo(0.502113, 5);
-    expect(en.left.items[0]).toBe('Between $181,440 and $258,482, the federal basic personal amount shrinks as income rises. That adds about 0.25 percentage points to the rate. The table of tax by income on this page counts it.');
-    expect(en.left.items[1]).toBe('Benefits and credits that depend on your income are left out, such as the GST/HST credit, the Canada child benefit, the solidarity tax credit and the work premium.');
+    expect(en.left.items[0]).toBe('Between $181,440 and $258,482, the federal basic personal amount shrinks as income rises, which adds about 0.25 percentage points. The table of tax by income counts it.');
+    expect(en.left.items[1]).toBe('Benefits and credits that depend on your income, such as the GST/HST credit, the Canada child benefit, the solidarity tax credit and the work premium.');
     expect(fr.left.items[0]).toContain(`Entre 181${NBSP}440${NBSP}$ et 258${NBSP}482${NBSP}$, le montant personnel de base fédéral diminue`);
-    expect(fr.left.items[0]).toContain(`ajoute environ 0,25${NBSP}point de pourcentage au taux`);
+    expect(fr.left.items[0]).toContain(`ajoute environ 0,25${NBSP}point de pourcentage`);
     expect(fr.left.items[1]).toContain('le crédit d’impôt pour solidarité et la prime au travail');
-    // The table's own first sentence is true without the fold: it says these are bracket rates on taxable income
-    expect(en.intro.startsWith('The federal and Quebec bracket rates on each extra dollar of taxable income, added together.')).toBe(true);
+    // The table is true without the fold: its caption says these are marginal rates, its first column that they are on taxable income
+    expect([en.caption.startsWith('Combined federal and Quebec marginal tax rates'), en.th.income]).toEqual([true, 'Taxable income']);
   });
 
   it('the French Quebec page is titled with the words searched for, the headings in both languages too', () => {
@@ -113,7 +113,7 @@ describe('a rate is rounded the same way in the sentence, the description and th
   });
   it('the Ontario page states 29.7% wherever the rate is 29.65%', () => {
     const v = provinceView('en', 'ON');
-    expect(v.answer).toContain('taxed at 29.7%');
+    expect(formatter('en').pct(calcExample('ON').mBefore, 1)).toBe('29.7%');
     expect(v.description).toContain('(29.7% at $75k)');
     for (const r of v.byIncome.rows.filter((r) => ['$60,000', '$75,000'].includes(r.inc))) expect(r.marginal).toBe('29.7%');
   });

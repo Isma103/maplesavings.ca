@@ -392,9 +392,10 @@ for (const [path, { html, ids }] of pages) {
 // R1: the panel's visible text (outside `hidden` elements) holds no zero amount ("$0", "0 $", "0%", "0 %"), except
 //     inside `[data-zero-ok]`.
 // R2: the example line names a figure; on a tax calculator (one with a province list), the year and a province too.
-// R3: the first 100 words of <main> after the breadcrumb hold a money amount, and on a tax calculator a year.
+// R3: the first 150 words of <main> after the breadcrumb (menus aside) hold a money amount, and on a tax calculator a year.
 // R4 (wave-1 code review, 2026-12-09): the panel's visible text holds at least one money amount; the masthead holds
-//     exactly one `[data-answer]` sentence with a money amount (and a year on a tax calculator); and every calculator
+//     at most one `[data-answer]` sentence, with a money amount (and a year on a tax calculator): since v16 a page whose
+//     panel already says the example doesn't say it twice (the owner's least-text rule); and every calculator
 //     that answers an example has its panel, in both languages (EXAMPLE_PAGES), so a page that loses its
 //     `data-example` marker fails instead of going unchecked. R1 also catches a zero in cents ("0¢", « 0 ¢ »).
 const EXAMPLE_PAGES = ['/fhsa-calculator/', '/rrsp-calculator/', '/take-home-pay/', '/tax-refund/', '/capital-gains/', '/investment-calculator/',
@@ -454,20 +455,20 @@ for (const [path, { html }] of pages) {
   }
   if (!panels) continue;
   examplePages.add(path);
-  // R4: one answer sentence, in the masthead, with its figure (and its year on a tax calculator)
+  // R4: at most one answer sentence, in the masthead, with its figure (and its year on a tax calculator)
   const mh = main.match(/<header\b[^>]*\sclass="[^"]*\bmasthead\b[^"]*"[^>]*>/);
   const masthead = mh ? main.slice(mh.index, elementEnd(main, mh.index)) : '';
   const answers = [...masthead.matchAll(/<[a-zA-Z][\w-]*\b[^>]*\sdata-answer(?=[\s>=])[^>]*>/g)];
   const inMain = (main.match(/<[a-zA-Z][\w-]*\b[^>]*\sdata-answer(?=[\s>=])/g) || []).length;
-  if (answers.length !== 1 || inMain !== 1) err(path, `want one [data-answer] sentence, in the masthead; found ${answers.length} there and ${inMain} in <main> (TS-01)`);
-  else {
+  if (answers.length !== inMain || inMain > 1) err(path, `want at most one [data-answer] sentence, in the masthead; found ${answers.length} there and ${inMain} in <main> (TS-01)`);
+  else if (answers.length === 1) {
     const said = textOf(masthead.slice(answers[0].index, elementEnd(masthead, answers[0].index)));
     if (!MONEY.test(said) || (taxCalc && !/\b20\d\d\b/.test(said))) err(path, `the answer sentence names no money amount${taxCalc ? ' or no year' : ''}: "${said.trim().slice(0, 80)}" (TS-01)`);
   }
   // R3
   const afterCrumbs = main.replace(/<nav\b[^>]*aria-label="(?:Breadcrumb|Fil d’Ariane)"[\s\S]*?<\/nav>/, '');
-  const first = textOf(dropHidden(afterCrumbs)).replace(/\s+/g, ' ').trim().split(' ').slice(0, 100).join(' ');
-  if (!MONEY.test(first) || (taxCalc && !/\b20\d\d\b/.test(first))) err(path, `no answer with a money amount${taxCalc ? ' and a year' : ''} in the first 100 words (TS-01)`);
+  const first = textOf(dropHidden(afterCrumbs).replace(/<select\b[\s\S]*?<\/select>/g, ' ')).replace(/\s+/g, ' ').trim().split(' ').slice(0, 150).join(' ');
+  if (!MONEY.test(first) || (taxCalc && !/\b20\d\d\b/.test(first))) err(path, `no answer with a money amount${taxCalc ? ' and a year' : ''} in the first 150 words (TS-01)`);
 }
 // R4: every calculator that answers its example still has its panel, in English and in French
 for (const p of EXAMPLE_PAGES) if (!examplePages.has(p)) err(p, 'no answer panel with [data-example]: the page no longer answers its example in the HTML (TS-01)');

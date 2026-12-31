@@ -70,8 +70,8 @@ export const fr: PlanCopy = {
     askAmount: 'Ajoutez un montant pour voir ce qu’il retranche de votre impôt.',
     noTax: (a) => `À ${a.income} par année ${PROV_IN[a.p]}, vous ne payez pas d’impôt sur le revenu pour ${a.year}. La déduction CELIAPP peut attendre une année où elle réduira votre impôt.`,
     tooSmall: 'Un montant aussi petit ne change pas votre impôt d’un dollar entier.',
-    monthly: (known) => `Vous versez le montant complet. L’économie vous revient avec votre déclaration : un remboursement plus gros ou un solde à payer plus petit${known ? '' : ', si vous avez les droits de cotisation'}.`,
-    yearly: (known) => `Vous versez le montant complet. L’économie vous revient avec votre déclaration : un remboursement plus gros ou un solde à payer plus petit${known ? '' : ', si vous avez les droits de cotisation'}.`,
+    monthly: 'Vous versez d’abord le montant complet.',
+    yearly: 'Vous versez d’abord le montant complet.',
   },
   split: {
     you: (amount) => `${amount} de votre poche`,
@@ -165,7 +165,7 @@ export const fr: PlanCopy = {
 
   route: {
     quebec: ' Au Québec, elle se demande aussi dans la déclaration du Québec.',
-    arrives: { saving: 'C’est là que l’économie arrive.', keep: 'La déduction peut aussi attendre une année future.' },
+    arrives: { saving: 'L’économie arrive ici : un remboursement plus élevé ou un solde plus petit.', keep: 'La déduction peut aussi attendre une année future.' },
     first: 'D’abord',
     thisYear: 'Cette année',
     atTaxTime: 'À la période des impôts',
@@ -185,7 +185,7 @@ export const fr: PlanCopy = {
       onlyBy: (a) => `Seul ce qui est versé au plus tard le ${a.deadline} compte pour ${a.year}${a.monthly ? ' ; les cotisations plus tardives comptent pour l’année suivante' : ''}.`,
       calendar: 'Les cotisations comptent pour l’année civile où elles sont faites.',
       reportText: (quebec) => `La cotisation s’inscrit à l’annexe 15, même sans revenu, et la déduction se demande à la ligne 20805 une année où elle réduit votre impôt.${quebec}`,
-      claimText: (arrives, quebec) => `Le montant est retranché de votre revenu avant l’impôt, à la ligne 20805. ${arrives}${quebec}`,
+      claimText: (arrives, quebec) => `${arrives} Ligne 20805 de votre déclaration.${quebec}`,
       whenBuy: 'À l’achat',
       outText: 'Pour une première habitation admissible : aucun impôt, et rien à rembourser.',
       outMore: {
@@ -199,7 +199,7 @@ export const fr: PlanCopy = {
       canClaim: (deadline, year) => `Ce qui est versé au plus tard le ${deadline} peut être déduit dans votre déclaration de ${year}.`,
       sixty: 'Les cotisations des 60 premiers jours d’une année peuvent compter pour l’année précédente.',
       reportText: (quebec) => `La cotisation s’inscrit à l’annexe 7, même sans revenu, et la déduction se demande à la ligne 20800 une année où elle réduit votre impôt.${quebec}`,
-      claimText: (arrives, quebec) => `Le montant est retranché de votre revenu avant l’impôt, à la ligne 20800. ${arrives}${quebec}`,
+      claimText: (arrives, quebec) => `${arrives} Ligne 20800 de votre déclaration.${quebec}`,
       inRetirement: 'À la retraite',
       out: 'L’argent retiré est imposé comme un revenu',
       outText: 'Il est imposé à ce moment-là, souvent à un taux plus bas qu’aujourd’hui.',

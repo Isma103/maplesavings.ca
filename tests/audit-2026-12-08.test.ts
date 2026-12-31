@@ -52,42 +52,43 @@ describe('FHSA room: an over-contribution bigger than a year of room keeps lower
 
 describe('wording beside the new year’s room is about the right year', () => {
   const jan = new Date('2027-01-05T10:00:00');
-  const all = (v: ReturnType<typeof planView>) => [v.why, v.bigNote, v.room.text, ...v.route.map((s) => `${s.when} ${s.title} ${s.text}`), ...v.extras.map((e) => `${e.title} ${e.text}`)].join(' ');
+  const all = (v: ReturnType<typeof planView>) => [v.why, v.whyMore, v.bigNote, v.room.text, ...v.route.map((s) => `${s.when} ${s.title} ${s.text}`), ...v.extras.map((e) => `${e.title} ${e.text}`)].join(' ');
   it('an FHSA deposit made in January with no tax to lower is reported on the 2027 return', () => {
     const v = planView({ goal: 'home', ownedRecently: false, income: 0, province: 'ON', amount: 5000, cadence: 'year', entered: 5000, now: jan });
-    expect(v.bigNote).toContain('File your 2027 return anyway, with Schedule 15');
+    expect(v.bigNote).toContain('File your 2027 return with Schedule 15 anyway');
     expect(v.bigNote).not.toContain('2026 return');
     const dec = planView({ goal: 'home', ownedRecently: false, income: 0, province: 'ON', amount: 5000, cadence: 'year', entered: 5000, now: new Date('2026-12-20T10:00:00') });
-    expect(dec.bigNote).toContain('File your 2026 return anyway, with Schedule 15');
+    expect(dec.bigNote).toContain('File your 2026 return with Schedule 15 anyway');
   });
   it('an RRSP deposit with no tax to lower: the 2026 return until March 1, 2027, the 2027 return after', () => {
     const rrsp = { goal: 'retire' as const, income: 0, province: 'ON' as const, amount: 3000, cadence: 'year' as const, entered: 3000 };
     // No income tax and a retirement goal leads with a TFSA, so ask through a known limit of nil instead
     const full = { goal: 'retire' as const, income: 90000, province: 'ON' as const, amount: 3000, cadence: 'year' as const, entered: 3000, rrspRoom: 0 };
-    expect(planView({ ...full, now: new Date('2027-02-01T10:00:00') }).why).toContain('no room left in an RRSP (a retirement savings account) for 2026');
-    expect(planView({ ...full, now: new Date('2027-03-02T10:00:00') }).why).toContain('no room left in an RRSP (a retirement savings account) for 2027');
+    expect(planView({ ...full, now: new Date('2027-02-01T10:00:00') }).whyMore).toContain('no RRSP (retirement account) room left for 2026');
+    expect(planView({ ...full, now: new Date('2027-03-02T10:00:00') }).whyMore).toContain('no RRSP (retirement account) room left for 2027');
     expect(planView({ ...rrsp, now: jan }).code).toBe('TFSA');
   });
   it('someone turning 18 this year is told when the account can be opened: at 18, or at 19 where that is the age to sign a contract', () => {
     const born2009 = { goal: 'flex' as const, income: 20000, amount: 10000, cadence: 'year' as const, entered: 10000, birthYear: 2009, now: jan };
     const bc = planView({ ...born2009, province: 'BC' });
     expect(bc.plan.leadAmt).toBe(7500); // the room is real: it starts the year you turn 18
-    expect(all(bc)).toContain('in British Columbia you can only open a TFSA once you’re 19');
-    expect(all(bc)).toContain('The $7,500 isn’t lost');
+    expect(all(bc)).toContain('in British Columbia a TFSA opens at 19');
+    expect(all(bc)).toContain('Your $7,500 of room starts in 2027');
+    expect(all(bc)).toContain('The room waits for you.');
     expect(bc.route[0].when).toBe('Once you’re 19');
     const on = planView({ ...born2009, province: 'ON' });
-    expect(all(on)).toContain('you can open a TFSA from your 18th birthday');
+    expect(all(on)).toContain('You can open it from your 18th birthday');
     expect(on.route[0].when).toBe('Once you’re 18');
     // Not said to anyone older, or to someone whose room has not started
-    expect(all(planView({ ...born2009, province: 'BC', birthYear: 2008 }))).not.toContain('once you’re 19');
-    expect(all(planView({ ...born2009, province: 'BC', birthYear: 2010 }))).not.toContain('isn’t lost');
+    expect(all(planView({ ...born2009, province: 'BC', birthYear: 2008 }))).not.toContain('opens at 19');
+    expect(all(planView({ ...born2009, province: 'BC', birthYear: 2010 }))).not.toContain('The room waits for you');
   });
 });
 
 describe('the home plan counts room for the calendar year the visitor is in', () => {
   // TFSA dollar limits: $7,000 for 2026, $7,500 for 2027 (CRA, "MP, DB, RRSP, DPSP, ALDA, TFSA limits"); no 2028 limit yet.
   const flex: ViewInput = { goal: 'flex', income: 50000, province: 'ON', amount: 18000, cadence: 'year', entered: 18000 };
-  const all = (v: ReturnType<typeof planView>) => [v.why, v.bigNote, v.room.text, v.growth.text, v.growth.caveat, ...v.route.map((s) => `${s.title} ${s.text}`), ...v.extras.map((e) => `${e.title} ${e.text}`)].join(' ');
+  const all = (v: ReturnType<typeof planView>) => [v.why, v.whyMore, v.bigNote, v.room.text, v.growth.text, v.growth.caveat, ...v.route.map((s) => `${s.title} ${s.text}`), ...v.extras.map((e) => `${e.title} ${e.text}`)].join(' ');
 
   it('the room year: the tax year until December 31, the new year from January 1, never past the last published limit', () => {
     expect(roomYear(new Date('2026-12-31T23:59:00'))).toBe(2026);
@@ -99,7 +100,7 @@ describe('the home plan counts room for the calendar year the visitor is in', ()
   it('in December a TFSA plan takes $7,000 for 2026 and says $7,500 more arrives on January 1, 2027', () => {
     const v = planView({ ...flex, now: new Date('2026-12-31T22:00:00') });
     expect(v.plan.leadAmt).toBe(7000);
-    expect(v.room.text).toContain('You can put in $7,000 for 2026');
+    expect(v.room.text).toContain('$7,000 for 2026, plus unused room');
     expect(all(v)).toContain('$7,500 more arrives on January 1, 2027');
   });
   it('on January 5, 2027 it takes $7,500 for 2027 and promises no figure for 2028', () => {
@@ -107,11 +108,11 @@ describe('the home plan counts room for the calendar year the visitor is in', ()
     expect(v.plan.roomYear).toBe(2027);
     expect(v.plan.leadAmt).toBe(7500);
     expect(v.plan.restAmt).toBe(10500);
-    expect(v.room.text).toContain('You can put in $7,500 for 2027');
+    expect(v.room.text).toContain('$7,500 for 2027, plus unused room');
     const text = all(v);
     expect(text).not.toContain('January 1, 2027');
     expect(text).not.toContain('for 2026 plus');
-    expect(text).toContain('new room arrives on January 1, 2028');
+    expect(text).toMatch(/[Nn]ew room arrives on January 1, 2028/);
     expect(text).toContain('A TFSA gets $7,500 of new room for 2027.');
     // Later years are counted at the last published limit, and every year's deposit fits it
     expect(v.growth.projection.byYear.every((d) => d === 7500)).toBe(true);
@@ -132,12 +133,12 @@ describe('the home plan counts room for the calendar year the visitor is in', ()
   });
   it('an FHSA plan in January: $8,000 of room for 2027, and the home test looks back to January 1, 2023', () => {
     const home: ViewInput = { goal: 'home', ownedRecently: false, income: 60000, province: 'ON', amount: 5000, cadence: 'year', entered: 5000, now: new Date('2027-01-05T10:00:00') };
-    expect(planView(home).room.text).toBe('This assumes a new FHSA, which has $8,000 of room for 2027.');
-    expect(planView({ ...home, ownedRecently: true }).why).toContain('since January 1, 2023');
-    expect(planView({ ...home, ownedRecently: true, now: new Date('2026-12-20T10:00:00') }).why).toContain('since January 1, 2022');
+    expect(planView(home).room.text).toBe('Assumes a new FHSA: $8,000 of room for 2027.');
+    expect(planView({ ...home, ownedRecently: true }).whyMore).toContain('since January 1, 2023');
+    expect(planView({ ...home, ownedRecently: true, now: new Date('2026-12-20T10:00:00') }).whyMore).toContain('since January 1, 2022');
     const full = planView({ ...home, fhsaRoom: 0 });
-    expect(full.why).toContain('no room left for 2027');
-    expect(full.why).toContain('new room arrives on January 1, 2028');
+    expect(full.whyMore).toContain('no room left for 2027');
+    expect(full.whyMore).toContain('$8,000 more arrives on January 1, 2028');
   });
   it('tax figures stay on 2026 rates whatever the date, and a plan built without a date is the tax year’s', () => {
     const base = { goal: 'retire' as const, income: 120000, province: 'ON' as const, amount: 5000 };

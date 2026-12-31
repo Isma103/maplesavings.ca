@@ -169,27 +169,6 @@ test.describe('on a desktop', () => {
   }
 });
 
-// F15: the comparison table tinted the FHSA column whatever the plan said
-test('the comparison table tints the account the plan recommends, in both languages (F15)', async ({ page }) => {
-  const tinted = () => page.locator('.compare tbody tr').first().locator('td').evaluateAll((tds) =>
-    tds.filter((td) => getComputedStyle(td).fontWeight === '600').map((td) => td.getAttribute('data-acct')));
-  for (const path of ['/', '/fr/']) {
-    await page.goto(path);
-    // The answers given in English follow the visitor to the French page (src/lib/profile.ts): start afresh
-    await page.evaluate(() => sessionStorage.clear());
-    await page.reload();
-    await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'sun');
-    expect(await tinted(), `${path}: the example plan`).toEqual(['fhsa']);
-    await page.locator('#s-goal').selectOption('retire');
-    await say(page, '#s-income', '120000');
-    await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'pine');
-    expect(await tinted(), `${path}: retirement`).toEqual(['rrsp']);
-    await page.locator('#s-goal').selectOption('flex');
-    await expect(page.locator('[data-planner]')).toHaveAttribute('data-world', 'lake');
-    expect(await tinted(), `${path}: flexible savings`).toEqual(['tfsa']);
-  }
-});
-
 // F5: the French 404's plan button and links lead to the French home page
 test('the 404 page’s plan links go to the planner in the address’s language (F5)', async ({ page }) => {
   await page.goto('/fr/zzz/');

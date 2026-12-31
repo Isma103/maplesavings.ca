@@ -23,7 +23,7 @@ export const fr: Copy = {
   band: {
     title: { before: (a) => `La date limite du REER pour ${a.y} est le ${a.due}`, after: 'Un REER peut s’ouvrir à tout moment de l’année' },
     body: {
-      before: 'L’argent doit être arrivé dans le compte ce jour-là. En espèces ou investi, il compte.',
+      before: 'L’argent doit être arrivé dans le compte ce jour-là. Un CELI n’a pas de date limite.',
       next: (a) => `Ce qui est versé maintenant compte pour ${a.next}. En espèces ou investi, l’argent compte.`,
       later: 'Jusqu’à la fin de l’année de vos 71 ans. En espèces ou investi, l’argent compte.',
     },

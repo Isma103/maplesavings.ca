@@ -2,6 +2,8 @@
 // Also /fr/methodologie/ (src/pages/fr/methodologie.astro renders this file): the language comes from the URL.
 // The words are in src/copy/methodology.en.ts and methodology.fr.ts; every figure is computed here, once.
 import Article from '../layouts/Article.astro';
+import Fold from '../components/Fold.astro';
+import { lines, sentences } from '../lib/lines';
 import { CURRENT_YEAR, PARAMS, QC_HEALTH_FUND_MAX, QUEBEC_WORKER_RATE, RATES_CHECKED_ON, YEARS } from '../lib/tax/params';
 import { SITE, langOf, pickLang, formatter, provinceName } from '../lib/chrome';
 import { en } from '../copy/methodology.en';
@@ -45,24 +47,17 @@ const x = {
   NS: provinceName(lang, 'NS'), NL: provinceName(lang, 'NL'), NB: provinceName(lang, 'NB'),
   email: SITE.contactEmail,
 };
+/** An item of several sentences: its first, then the others under it, one a line. */
+const item = (html: string) => { const [first, ...rest] = sentences(html); return rest.length < 2 ? html : `${first}<ul class="sub">${rest.map((s) => `<li>${s}</li>`).join('')}</ul>`; };
+/** A step opens with its name alone ("Payroll."): keep the sentence that follows it on the same line. */
+const step = (html: string) => { const [name, first, ...rest] = sentences(html); return rest.length === 0 ? html : `${name} ${first}<ul class="sub">${rest.map((s) => `<li>${s}</li>`).join('')}</ul>`; };
 ---
 <Article title={t.title(x)} description={t.description(x)} h1={t.h1} eyebrow={t.eyebrow} path="/methodology/" cta={false}>
   <p set:html={t.intro(x)} />
-
-  <h2 id="sources">{t.sources.h}</h2>
-  <ul>{t.sources.items(x).map((item) => <li set:html={item} />)}</ul>
-
-  <h2>{t.steps.h}</h2>
-  <ol>{t.steps.items(x).map((item) => <li set:html={item} />)}</ol>
-
-  <h2>{t.provinces.h}</h2>
-  <ul>{t.provinces.items(x).map((item) => <li set:html={item} />)}</ul>
-
-  <h2>{t.omitted.h}</h2>
-  <ul>{t.omitted.items(x).map((item) => <li set:html={item} />)}</ul>
-  <p set:html={t.omitted.after} />
-
-  <h2>{t.tests.h}</h2>
-  <p set:html={t.tests.p(x)} />
+  <Fold h={t.sources.h} id="sources"><ul>{t.sources.items(x).map((s) => <li set:html={item(s)} />)}</ul></Fold>
+  <Fold h={t.steps.h} id="steps"><ol>{t.steps.items(x).map((s) => <li set:html={step(s)} />)}</ol></Fold>
+  <Fold h={t.provinces.h} id="provinces"><ul>{t.provinces.items(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={t.omitted.h} id="omitted"><ul>{t.omitted.items(x).map((s) => <li set:html={item(s)} />)}</ul><Fragment set:html={lines(t.omitted.after)} /></Fold>
+  <Fold h={t.tests.h} id="tests"><Fragment set:html={lines(t.tests.p(x))} /></Fold>
   <p set:html={t.tests.contact(x)} />
 </Article>

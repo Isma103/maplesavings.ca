@@ -3,7 +3,6 @@
 // hypothèses de rendement citées sont les « Normes d’hypothèses de projection » de l’Institut de
 // planification financière et de FP Canada, avec les mêmes chiffres. Espace insécable avant « : ; ? ! % $ ».
 import type { Copy } from './invest.en';
-import { fr as ACCOUNTS } from './accounts.fr';
 
 export const fr: Copy = {
   // « | MapleSavings » compris, un titre de plus de 60 caractères est coupé dans les résultats de recherche
@@ -13,8 +12,7 @@ export const fr: Copy = {
   name: 'Calculateur de croissance des placements',
   h1: 'Calculateur de croissance des placements',
   // Ce que le calculateur montre, puis le fait que le rendement est un exemple choisi par le visiteur.
-  lede: 'Ce calculateur montre ce que pourrait devenir l’argent que vous épargnez régulièrement. Vous choisissez le rendement annuel (ce que l’argent rapporte en un an) : c’est un exemple, pas une prévision ni une promesse.',
-  answer: (e) => `Par exemple, ${e.start} au départ et ${e.add} par mois donnent environ ${e.end} après ${e.years} ans, si le placement rapporte ${e.rate} par année.`,
+  lede: 'Voyez ce que pourrait devenir l’argent épargné régulièrement. Vous choisissez le rendement annuel (ce que l’argent rapporte en un an) : un exemple, pas une prévision.',
   exampleLine: (e) => `${e.start} au départ, ${e.add} par mois, ${e.rate} par année pendant ${e.years} ans.`,
   form: {
     label: 'Votre plan',
@@ -45,7 +43,7 @@ export const fr: Copy = {
     yours: 'Vos chiffres',
     // Sous le montant, quelle que soit la question posée : le montant est une illustration, dit avant la somme.
     sub: 'Une illustration, pas une prévision : elle suppose le même rendement chaque année.',
-    fine: 'Estimations seulement. Les vrais placements montent et descendent, peuvent perdre de la valeur et ne sont jamais garantis. Ce calculateur ne déduit ni frais, ni impôt, ni inflation. Il ne vérifie pas le maximum que vous pouvez verser dans un compte enregistré (les trois principaux sont décrits plus bas) ; [votre plan], lui, le vérifie. Vos chiffres restent sur cet appareil.',
+    fine: 'Estimations seulement. Un placement peut perdre de la valeur ; aucun rendement n’est garanti. Non comptés : frais, impôt, inflation et plafonds des comptes ([votre plan] les compte). Vos chiffres restent sur cet appareil.',
   },
   schedule: { summary: 'Tableau année par année', table: 'Solde année par année', year: 'Année', added: 'Ajouts', growth: 'Croissance', balance: 'Solde' },
   // La carte sous la réponse, à côté du bouton de parrainage : ce que sont les trois comptes, dits comme une information,
@@ -54,19 +52,14 @@ export const fr: Copy = {
     title: 'L’impôt dépend du compte où l’argent est placé',
     button: 'Ouvrir un compte Wealthsimple',
     more: 'Quel compte d’abord ? Faire mon plan',
-    body: () => [
-      ACCOUNTS.tfsa,
-      ACCOUNTS.rrsp,
-      ACCOUNTS.fhsa,
-      'Dans chacun de ces comptes, vous pouvez verser jusqu’à un maximum : ce sont vos droits de cotisation. Verser plus que ce maximum peut entraîner un impôt sur l’excédent.',
-    ],
+    body: 'Dans un CELI (compte d’épargne libre d’impôt), la croissance n’est généralement pas imposée au Canada, tant que vos cotisations ne dépassent pas votre plafond.',
   },
   faqTitle: 'Questions sur le placement',
   faq: (x) => [
-    { q: 'Comment fonctionnent les intérêts composés ?', a: `<p>Ce que votre argent rapporte s’ajoute à lui, puis rapporte à son tour. À un rendement constant de ${x.ex.rate} par année, ${x.ex.start} deviendraient environ ${x.ex.at1} en ${x.ex.y1} ans et ${x.ex.at2} en ${x.ex.y2} ans, sans rien ajouter. L’argent que vous ajoutez régulièrement accélère les choses : chaque montant commence à rapporter dès qu’il est dans le compte.</p><p>Le rendement que vous indiquez est un taux annuel. À l’ouverture du calculateur, l’argent placé pendant toute une année croît exactement de ce taux. L’argent ajouté en cours d’année en reçoit une part, pour les mois où il est placé. Sous « Plus d’options », vous pouvez capitaliser plus souvent : un rendement de ${x.ex.rate} capitalisé mensuellement donne ${x.ex.monthlyStep} par mois, soit environ ${x.ex.monthlyYear} par année.</p>` },
-    { q: 'Quel rendement supposer ?', a: `<p>Aucun rendement n’est garanti, et ce calculateur ne prédit pas les marchés. L’Institut de planification financière et FP Canada publient les <a href="${x.pag.href}" rel="noopener noreferrer" target="_blank">Normes d’hypothèses de projection ${x.pag.year}</a> à l’intention des planificateurs financiers. Pour les projections à long terme, elles supposent un rendement de ${x.pag.bonds} par année pour les obligations et de ${x.pag.shares} pour les actions canadiennes, avant les frais. Un portefeuille qui combine les deux se situe entre ces deux taux, avec plus de hauts et de bas s’il contient plus d’actions. Les frais réduisent ce que vous gardez. Essayer quelques taux montre l’écart.</p>` },
-    { q: 'Est-ce que l’impôt est pris en compte ?', a: '<p>Non. Dans un CELI, la croissance n’est généralement pas imposée au Canada. Dans un REER ou un CELIAPP, elle n’est pas imposée tant qu’elle reste dans le compte. Dans un compte ordinaire (non enregistré), vous pourriez devoir payer de l’impôt chaque année sur les intérêts, les dividendes et les gains en capital, ce qui réduirait le résultat.</p>' },
-    { q: 'Puis-je verser autant dans un CELI, un REER ou un CELIAPP ?', a: `<p>Seulement jusqu’à concurrence de vos droits (le plafond de chaque compte), et ce calculateur ne les vérifie pas. Un CELI reçoit ${x.tfsa} de nouveaux droits pour ${x.year}, plus les droits inutilisés depuis ${x.tfsaFirst} ou depuis l’année de vos 18 ans, selon la plus tardive des deux, pour les années où vous résidiez au Canada. Un CELIAPP accepte ${x.fhsaAnnual} par année et ${x.fhsaLifetime} à vie. Un REER accepte ${x.rrspRate} de votre revenu gagné l’année précédente, jusqu’à ${x.rrspDollar} pour ${x.year}, plus les droits inutilisés. <a href="${x.L('/#plan')}">Votre plan</a> ne compte que ce qui ne dépasse pas vos droits, et les calculateurs <a href="${x.L('/tfsa-calculator/')}">CELI</a>, <a href="${x.L('/fhsa-calculator/')}">CELIAPP</a> et <a href="${x.L('/rrsp-calculator/')}">REER</a> calculent vos droits.</p>` },
+    { q: 'Comment fonctionnent les intérêts composés ?', a: `<p>Ce que votre argent rapporte s’ajoute à lui, puis rapporte à son tour. À un rendement constant de ${x.ex.rate} par année, ${x.ex.start} deviendraient environ ${x.ex.at1} en ${x.ex.y1} ans et ${x.ex.at2} en ${x.ex.y2} ans, sans rien ajouter.</p><p>Le rendement est un taux annuel ; l’argent ajouté en cours d’année en reçoit sa part. Sous « Plus d’options », vous pouvez capitaliser plus souvent : ${x.ex.rate} capitalisés mensuellement donnent ${x.ex.monthlyStep} par mois, soit environ ${x.ex.monthlyYear} par année.</p>` },
+    { q: 'Quel rendement supposer ?', a: `<p>Aucun rendement n’est garanti. À long terme, les <a href="${x.pag.href}" rel="noopener noreferrer" target="_blank">Normes d’hypothèses de projection ${x.pag.year}</a> de l’Institut de planification financière et de FP Canada supposent, avant les frais :</p><ul><li><strong>Obligations :</strong> ${x.pag.bonds} par année.</li><li><strong>Actions canadiennes :</strong> ${x.pag.shares} par année, avec plus de hauts et de bas.</li></ul><p>Une combinaison des deux se situe entre ces taux. Les frais réduisent ce que vous gardez.</p>` },
+    { q: 'Est-ce que l’impôt est pris en compte ?', a: '<p>Non. L’impôt dépend du compte :</p><ul><li><strong>CELI :</strong> la croissance n’est généralement pas imposée au Canada.</li><li><strong>REER (régime enregistré d’épargne-retraite) ou CELIAPP (compte d’épargne libre d’impôt pour l’achat d’une première propriété) :</strong> pas d’impôt tant qu’elle reste dans le compte.</li><li><strong>Compte ordinaire :</strong> vous pourriez devoir de l’impôt chaque année sur les intérêts, les dividendes et les gains en capital.</li></ul>' },
+    { q: 'Puis-je verser autant dans un CELI, un REER ou un CELIAPP ?', a: `<p>Seulement jusqu’à concurrence de vos droits (le plafond de chaque compte), que ce calculateur ne vérifie pas :</p><ul><li><strong><a href="${x.L('/tfsa-calculator/')}">CELI</a> :</strong> ${x.tfsa} pour ${x.year}, plus les droits inutilisés depuis ${x.tfsaFirst} ou l’année de vos 18 ans, selon la plus tardive des deux, pour les années où vous résidiez au Canada.</li><li><strong><a href="${x.L('/fhsa-calculator/')}">CELIAPP</a> :</strong> ${x.fhsaAnnual} par année, ${x.fhsaLifetime} à vie.</li><li><strong><a href="${x.L('/rrsp-calculator/')}">REER</a> :</strong> ${x.rrspRate} de votre revenu gagné l’année précédente, jusqu’à ${x.rrspDollar} pour ${x.year}, plus les droits inutilisés.</li></ul><p><a href="${x.L('/#plan')}">Votre plan</a> ne compte que ce qui ne dépasse pas vos droits.</p>` },
   ],
   more: (x) => [
     { href: x.L('/tfsa-calculator/'), label: 'Vérifiez vos droits CELI' },
@@ -74,9 +67,4 @@ export const fr: Copy = {
     { href: x.L('/#plan'), label: 'Quel compte d’abord ? Faire mon plan' },
     { href: x.L('/capital-gains/'), label: 'Impôt sur le gain en capital hors CELI ou REER' },
   ],
-  // La bande de fin, à côté du bouton de parrainage : un fait sur le compte, avec sa condition, et la réserve.
-  cta: {
-    title: 'Dans un CELI, les gains ne sont généralement pas imposés au Canada',
-    body: 'Cela vaut tant que vous n’y versez pas plus que vos droits de cotisation. Un placement peut perdre de la valeur, quel que soit le compte.',
-  },
 };

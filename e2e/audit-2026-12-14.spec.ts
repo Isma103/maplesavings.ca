@@ -17,9 +17,9 @@ test('the refund estimator names the RL-1 beside the T4 in Quebec, and only ther
   // No tax taken off yet: the answer is the year's tax, with where to find the tax already paid
   await page.locator('[data-f="withheld"]').fill('');
   await page.locator('#f-province').selectOption('ON');
-  await expect(sub).toContainText('(box 22 of your T4)');
+  await expect(sub).toContainText('(T4 box 22)');
   await page.locator('#f-province').selectOption('QC');
-  await expect(sub).toContainText('(box 22 of your T4 plus box E of your RL-1)');
+  await expect(sub).toContainText('(T4 box 22 plus RL-1 box E)');
   await page.locator('#f-province').selectOption('BC');
   await expect(sub).not.toContainText('RL-1');
 });
@@ -30,9 +30,9 @@ test('/fr/remboursement-impot/ : le relevé 1 est nommé au Québec, pas ailleur
   const sub = page.locator('[data-o="sub"]');
   await page.locator('[data-f="withheld"]').fill('');
   await page.locator('#f-province').selectOption('QC');
-  await expect.poll(async () => plain(await sub.textContent())).toContain('(case 22 de votre feuillet T4 et case E de votre relevé 1)');
+  await expect.poll(async () => plain(await sub.textContent())).toContain('(case 22 du feuillet T4 et case E du relevé 1)');
   await page.locator('#f-province').selectOption('ON');
-  await expect.poll(async () => plain(await sub.textContent())).toContain('(case 22 de votre feuillet T4)');
+  await expect.poll(async () => plain(await sub.textContent())).toContain('(case 22 du feuillet T4)');
 });
 
 for (const [path, calc, other] of [['/ontario/', '$8,321', '$8,320'], ['/fr/ontario/', '8 321 $', '8 320 $']] as const) {
@@ -57,7 +57,7 @@ test('the home plan describes itself and says where its button goes', async ({ p
   await page.goto('/');
   await settled(page);
   await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with an FHSA');
-  await expect(page.locator('[data-s="ctaLead"]')).toHaveText('Any bank or investing app that offers these accounts follows the same tax rules. This button opens Wealthsimple’s sign-up page, where you choose the account.');
+  await expect(page.locator('[data-s="ctaLead"]')).toHaveText('You choose the account on Wealthsimple’s sign-up page.');
   await expect(page.locator('main')).not.toContainText('We suggest');
   await page.goto('/fr/');
   await settled(page);

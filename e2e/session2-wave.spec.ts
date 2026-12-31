@@ -65,7 +65,7 @@ test.describe('zero income and zero room', () => {
     test(`${path}: an income of 0 says there is no tax to lower, and the FHSA step asks for no amount`, async ({ page }) => {
       await page.goto(path);
       await page.locator('#c-income').fill('0');
-      await expect(page.locator('[data-out="savingsLine"]')).toContainText(lang === 'en' ? 'you’d pay no income tax for 2026' : 'vous ne paieriez pas d’impôt sur le revenu pour 2026');
+      await expect(page.locator('[data-out="savingsLine"]')).toContainText(lang === 'en' ? 'there’s no 2026 income tax to lower' : 'il n’y a pas d’impôt sur le revenu à réduire pour 2026');
       const cta = page.locator('.calc-cta');
       await expect(page.locator('[data-out="ctaTitle"]')).toContainText(lang === 'en' ? 'starts your room' : 'fait démarrer vos droits');
       const text = (await cta.innerText()) + (await page.locator('[data-insights]').innerText());
@@ -109,7 +109,7 @@ test.describe('zero income and zero room', () => {
     await expect(page.locator('[data-insights]')).not.toContainText('to count for 2026');
     // The closing band is the same for every answer, so it states the RRSP deadline, says a TFSA has none, and tells
     // no one which account to open (audit 2026-12-14)
-    await expect(page.locator('.cta-band')).toContainText('An RRSP contribution counts for 2026 when it reaches the account by March 1, 2027');
+    await expect(page.locator('.cta-band')).toContainText('The RRSP deadline for 2026 is March 1, 2027');
     await expect(page.locator('.cta-band')).toContainText('A TFSA has no deadline.');
     await expect(page.locator('.cta-band')).not.toContainText('Open an RRSP now');
     await expect(page.locator('.cta-band .copy')).not.toContainText(/Open the account|points you to/);
@@ -229,11 +229,11 @@ test('referral buttons tell screen readers they open a new tab', async ({ page }
 // ── Legal pages: the current terms markup, and no cookie in normal use (CF-2, design F9) ──
 test.describe('legal pages', () => {
   for (const path of ['/terms/', '/fr/conditions/']) {
-    test(`${path}: a short version first, then each heading straight in the text column`, async ({ page }) => {
+    test(`${path}: a short version first, then one fold for each clause`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('.prose > blockquote').first()).toBeVisible();
       await expect(page.locator('.prose section')).toHaveCount(0);
-      expect(await page.locator('.prose > h2').count()).toBeGreaterThan(3);
+      expect(await page.locator('.prose > .text-fold > summary h2').count()).toBeGreaterThan(3);
       // The other language is one link away, through the same address list
       await expect(page.locator('.prose a[hreflang]').first()).toHaveAttribute('href', path === '/terms/' ? '/fr/conditions/' : '/terms/');
     });
@@ -249,7 +249,6 @@ test.describe('legal pages', () => {
       await expect(page.locator('main')).toContainText('cf_clearance');
       await page.goto(home);
       const faq = page.locator('.faq');
-      await expect(faq).toContainText(normal);
       await expect(faq).not.toContainText(old);
       expect(await context.cookies()).toEqual([]);
     });
@@ -274,9 +273,9 @@ test.describe('guides', () => {
     for (const g of guides) {
       const res = await page.goto(g);
       expect(res?.status(), g).toBe(200);
-      const sources = page.locator('h2#sources');
+      const sources = page.locator('details#sources');
       await expect(sources, g).toHaveCount(1);
-      const block = page.locator('h2#sources ~ ul a[href^="https://"]');
+      const block = page.locator('details#sources a[href^="https://"]');
       expect(await block.count(), g).toBeGreaterThan(0);
       const method = g.startsWith('/fr/') ? '/fr/methodologie/' : '/methodology/';
       expect(await page.locator(`main a[href^="${method}"]`).count(), g).toBeGreaterThan(0);

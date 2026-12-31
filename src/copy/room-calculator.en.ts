@@ -58,15 +58,14 @@ export const en = {
   },
   rrsp: {
     h: 'What is your RRSP deduction limit?',
-    lede: 'The most you can deduct for RRSP deposits this year. It comes from what you earned last year.',
+    lede: 'The most you can deduct for RRSP deposits. It’s on your latest Notice of Assessment from the CRA, or estimate it here.',
     form: 'Last year’s income',
     earned: (y: number) => `What you earned in ${y}`,
     earnedHint: 'salary, self-employment, rental',
     earnedPlaceholder: (n: string) => `For example ${n}`,
     /** Not the deduction limit itself, which already counts last year's earnings (audit S2-T10). */
     unused: (y: number) => `Unused room at the end of ${y}`,
-    unusedHint: (y: number) => `a line on your ${y} Notice of Assessment`,
-    unusedNote: (next: number) => `Notice already shows your ${next} deduction limit? That’s your answer.`,
+    unusedHint: (y: number) => `a line on your ${y} Notice of Assessment, not the limit itself`,
     pa: (y: number) => `${y} pension adjustment`,
     paHint: 'box 52 of your T4, if you have a workplace pension',
     out: (y: number) => `Your estimated ${y} RRSP limit`,

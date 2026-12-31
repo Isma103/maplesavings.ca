@@ -42,7 +42,8 @@ export const en = {
   },
   short: {
     label: 'Short answer:',
-    text: (x: X) => `For ${x.year}, federal income tax is ${bands(x.fedBands)}. The thresholds (the incomes where each rate starts) rose ${x.fedIndex} from ${x.prev}${x.fedRatesSame ? ' and the rates did not change' : ''}. The federal basic personal amount (a tax credit every resident of Canada can claim) is ${x.bpa}. The CRA has also published ${x.year} figures for ${x.count} provinces and territories. Quebec has not published its ${x.year} brackets yet (checked ${x.checked}).`,
+    text: (x: X) => `In ${x.year}, federal rates run from ${x.fedBands[0].rate} on the first ${x.fedBands[0].to} of taxable income to ${x.fedBands[x.fedBands.length - 1].rate} above ${x.fedBands[x.fedBands.length - 2].to}.`,
+    quebec: (x: X) => `Quebec has not published its ${x.year} brackets yet (checked ${x.checked}).`,
   },
   table: {
     income: 'Taxable income',
@@ -57,13 +58,23 @@ export const en = {
   fed: {
     h: (x: X) => `Federal tax brackets for ${x.year}`,
     caption: (x: X) => `Federal tax brackets for ${x.year}, and how far each threshold moved from ${x.prev}`,
-    bpa: (x: X) => `The basic personal amount is ${x.bpa} for ${x.year}, ${x.bpaChange} more than in ${x.prev}. It gives a credit (an amount taken off your tax) at the lowest rate, so in effect your first ${x.bpa} of income pays no federal tax. Above ${x.bpaFrom} of net income it shrinks, down to ${x.bpaMin} from ${x.bpaTo}.`,
-    /** How a bracket works, for the reader who searches "what is my tax bracket" (SEO-W3-06). */
-    how: (x: X) => `A tax bracket is a range of income with its own rate. Each rate applies only to the part of your taxable income (your income after deductions) inside its bracket. Moving into a higher bracket raises the tax on the dollars above the line, not on all your income. The rate on your last dollars of income is your marginal rate. <a href="${x.links.marginal}">How your marginal tax rate works</a>.`,
+    /** Under the table: what taxable income and a bracket are, then what moved. */
+    how: 'Taxable income is your income after deductions. Each rate applies only to the part of it inside its bracket.',
+    moved: (x: X) => `From ${x.prev}, the thresholds (the incomes where each rate starts) rose ${x.fedIndex}${x.fedRatesSame ? ' and the rates did not change' : ''}.`,
+    moreH: 'Basic personal amount and marginal rate',
+    more: (x: X) => [
+      `The federal basic personal amount (a tax credit every resident of Canada can claim) is ${x.bpa} for ${x.year}, ${x.bpaChange} more than in ${x.prev}.`,
+      `It takes an amount off your tax at the lowest rate, so in effect your first ${x.bpa} of income pays no federal tax. Above ${x.bpaFrom} of net income it shrinks, down to ${x.bpaMin} from ${x.bpaTo}.`,
+      `Moving into a higher bracket raises the tax on the dollars above the line, not on all your income. The rate on your last dollars of income is your marginal rate: <a href="${x.links.marginal}">how it works</a>.`,
+    ],
   },
   glance: {
     h: (x: X) => `Basic personal amounts for ${x.year}, by province and territory`,
-    intro: (x: X) => `Each province and territory taxes the same taxable income with its own brackets and its own basic personal amount, added to the federal tax. These are the figures in the CRA’s payroll formulas (the rules employers use to work out the tax taken off pay) for ${x.jan1}. The formulas include some recently announced changes the CRA applies if enacted as proposed. ${x.allRatesSame ? `Every rate is the same as in ${x.prev}. Only thresholds and amounts moved, each by its own indexation (the yearly adjustment for inflation)` : 'Thresholds and amounts moved by each one’s indexation (the yearly adjustment for inflation)'}, and ${list(x.unmoved.map((u) => u.name))} did not move at all.`,
+    intro: (x: X) => [
+      'Each province and territory adds its own tax to the federal tax, with its own brackets and its own basic personal amount.',
+      `These figures are in the payroll formulas of the CRA (Canada Revenue Agency) for ${x.jan1}: the rules employers use to work out the tax taken off pay. The formulas include some recently announced changes the CRA applies if enacted as proposed.`,
+      `${x.allRatesSame ? `Every rate is the same as in ${x.prev}. Only thresholds and amounts moved, each by its own indexation (the yearly adjustment for inflation)` : 'Thresholds and amounts moved by each one’s indexation (the yearly adjustment for inflation)'}, and ${list(x.unmoved.map((u) => u.name))} did not move at all.`,
+    ],
     caption: (x: X) => `Indexation and basic personal amount for ${x.year} in each province and territory, and the change from ${x.prev}`,
     place: 'Province or territory',
     /** Under each name: how its amounts moved for the year (a rate, or one of the words below). */
@@ -101,18 +112,30 @@ export const en = {
   },
   quebec: {
     h: (x: X) => `Quebec: ${x.year} brackets not published yet`,
-    p1: (x: X) => `Revenu Québec and Finances Québec have not published Quebec’s ${x.year} brackets, rates or basic personal amount yet. On ${x.checked}, Revenu Québec’s <a href="${x.links.rqRates}">income tax rates</a> page showed ${x.prev} and ${x.prev - 1} only, and its page of <a href="${x.links.rqChanges}">principal changes for ${x.year}</a> said the content would be available soon. This guide adds Quebec once they are published.`,
-    p2: (x: X) => `The federal part is known: a Quebec resident pays federal tax on the federal brackets above, less the Quebec abatement, a reduction of ${x.abatement} of basic federal tax. Quebec’s ${x.prev} brackets are in the <a href="${x.links.guide2026}">${x.prev} guide</a> and on the <a href="${x.links.quebec}">Quebec page</a>.`,
+    p: (x: X) => [
+      `Revenu Québec and Finances Québec have not published Quebec’s ${x.year} brackets, rates or basic personal amount yet. This guide adds Quebec once they are published.`,
+      `On ${x.checked}, Revenu Québec’s <a href="${x.links.rqRates}">income tax rates</a> page showed ${x.prev} and ${x.prev - 1} only, and its page of <a href="${x.links.rqChanges}">principal changes for ${x.year}</a> said the content would be available soon.`,
+      `The federal part is known: a Quebec resident pays federal tax on the federal brackets above, less the Quebec abatement, a reduction of ${x.abatement} of basic federal tax.`,
+      `Quebec’s ${x.prev} brackets are in the <a href="${x.links.guide2026}">${x.prev} guide</a> and on the <a href="${x.links.quebec}">Quebec page</a>.`,
+    ],
   },
   which: {
     h: 'Which year’s brackets your return uses',
-    p: (x: X) => `The return you file by ${x.filingDue} is for ${x.taxYear}, so it uses the <a href="${x.links.guide2026}">${x.taxYear} brackets</a>, not these. The ${x.year} brackets apply to income earned from ${x.jan1}: employers use them for the tax they take off pay from January, and they are the ones on the return you file in ${x.returnYear}. Every calculator on this site works out ${x.calcYear}, and the <a href="${x.links.deadline}">filing deadline guide</a> has every date of the coming season.`,
+    p: (x: X) => [
+      `The return you file by ${x.filingDue} is for ${x.taxYear}, so it uses the <a href="${x.links.guide2026}">${x.taxYear} brackets</a>, not these.`,
+      `The ${x.year} brackets apply to income earned from ${x.jan1}. Employers use them for the tax they take off pay from January, and they are the ones on the return you file in ${x.returnYear}.`,
+      `Every calculator on this site works out ${x.calcYear}. The <a href="${x.links.deadline}">filing deadline guide</a> has every date of the coming season.`,
+    ],
   },
   final: {
     h: 'How final these figures are',
-    p: (x: X) => `The federal figures are final: the CRA’s indexation page, updated ${x.fedPage}, gives them, raised ${x.fedIndex} as the Income Tax Act requires each year. The provincial and territorial figures are the ones in the CRA’s payroll formulas effective ${x.jan1} (updated ${x.payrollPage}), which include some recently announced changes the CRA applies if enacted as proposed; Manitoba’s thresholds are set in its Income Tax Act. On ${x.checked}, the CRA’s page of tax rates and income brackets did not have ${x.year} yet.`,
+    p: (x: X) => [
+      `The federal figures are final: the CRA’s indexation page, updated ${x.fedPage}, gives them, raised ${x.fedIndex} as the Income Tax Act requires each year.`,
+      `The provincial and territorial figures are the ones in the CRA’s payroll formulas effective ${x.jan1} (updated ${x.payrollPage}), which include some recently announced changes the CRA applies if enacted as proposed; Manitoba’s thresholds are set in its Income Tax Act.`,
+      `On ${x.checked}, the CRA’s page of tax rates and income brackets did not have ${x.year} yet.`,
+    ],
   },
-  toPrev: (x: X) => `Looking for the brackets of your ${x.prev} return? See the <a href="${x.links.guide2026}">${x.prev} tax brackets</a>.`,
+  toPrev: (x: X) => `Filing your ${x.prev} return? See the <a href="${x.links.guide2026}">${x.prev} tax brackets</a>.`,
   faq: (x: X) => [
     { q: `What are the federal tax brackets for ${x.year}?`, a: `<p>Federal income tax is ${bands(x.fedBands)}. The thresholds are ${x.fedIndex} higher than in ${x.prev}${x.fedRatesSame ? ', and the rates are the same' : ''}.</p>` },
     { q: `What is the basic personal amount for ${x.year}?`, a: `<p>${x.bpa} federally, up from ${x.bpaBefore} in ${x.prev}. It is a tax credit every resident of Canada can claim. It shrinks above ${x.bpaFrom} of net income, down to ${x.bpaMin} from ${x.bpaTo}. Each province and territory has its own: ${x.bpaOf.ON} in Ontario, ${x.bpaOf.AB} in Alberta and ${x.bpaOf.BC} in British Columbia, for example.</p>` },

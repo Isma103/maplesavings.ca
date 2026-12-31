@@ -8,6 +8,8 @@
 import Article from '../../layouts/Article.astro';
 import GuideSources from '../../components/GuideSources.astro';
 import NoBreak from '../../components/NoBreak.astro';
+import Fold from '../../components/Fold.astro';
+import { lines } from '../../lib/lines';
 import { langOf } from '../../lib/chrome';
 import { guide2027 } from '../../lib/guide-2027';
 
@@ -24,22 +26,23 @@ const head = (id: string) => `${id}-cap`;
   published="2026-12-09"
   faq={t.faq(x)}
 >
-  <blockquote data-short-answer><strong>{t.short.label}</strong> <Fragment set:html={t.short.text(x)} /></blockquote>
-
+  <blockquote data-short-answer><p><strong>{t.short.label}</strong> <Fragment set:html={t.short.text(x)} /></p><p set:html={t.short.quebec(x)} /></blockquote>
   <h2 id="federal">{t.fed.h(x)}</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="federal-cap" data-brackets="federal">
+  <div class="table-wrap fit" tabindex="0" role="region" aria-labelledby="federal-cap" data-brackets="federal">
     <table class="table-compact">
       <caption id="federal-cap" class="visually-hidden">{t.fed.caption(x)}</caption>
       <thead><tr><th scope="col">{t.table.income}</th><th scope="col" class="r">{t.table.rate}</th><th scope="col" class="r">{t.table.change(x)}</th></tr></thead>
       <tbody>{fed.steps.map((s) => <tr><td>{s.range}</td><td class="r">{s.rate}</td><td class="r">{s.change}</td></tr>)}</tbody>
     </table>
   </div>
-  <p>{t.fed.bpa(x)}</p>
-  <p set:html={t.fed.how(x)} />
+  <p>{t.fed.how}</p>
+  <p>{t.fed.moved(x)}</p>
+  <p set:html={t.toPrev(x)} />
 
-  <h2 id="provinces">{t.glance.h(x)}</h2>
-  <p>{t.glance.intro(x)}</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="glance-cap" data-brackets="glance">
+  <Fold h={t.fed.moreH} id="basic-amount"><ul>{t.fed.more(x).map((s) => <li set:html={s} />)}</ul></Fold>
+
+  <Fold h={t.glance.h(x)} id="provinces">
+  <div class="table-wrap fit" tabindex="0" role="region" aria-labelledby="glance-cap" data-brackets="glance">
     <table class="table-compact">
       <caption id="glance-cap" class="visually-hidden">{t.glance.caption(x)}</caption>
       <thead><tr><th scope="col">{t.glance.place}</th><th scope="col" class="r">{t.glance.bpa(x)}</th></tr></thead>
@@ -50,31 +53,33 @@ const head = (id: string) => `${id}-cap`;
     </table>
   </div>
 
-  <h2 id={quebecId}>{t.quebec.h(x)}</h2>
-  <p set:html={t.quebec.p1(x)} />
-  <p set:html={t.quebec.p2(x)} />
+  <ul>{t.glance.intro(x).map((s) => <li set:html={s} />)}</ul>
+  </Fold>
 
-  <h2 id="each">{t.prov.h2(x)}</h2>
+  <Fold h={t.quebec.h(x)} id={quebecId}><ul>{t.quebec.p(x).map((s) => <li set:html={s} />)}</ul></Fold>
+
+  <Fold h={t.prov.h2(x)} id="each">
   {provs.map((r) => (
-    <section aria-labelledby={r.id} data-province={r.p}>
-      <h3 id={r.id}>{t.prov.h(r.p, r.name, x)}</h3>
-      <div class="table-wrap" tabindex="0" role="region" aria-labelledby={head(r.p)}>
-        <table class="table-compact">
-          <caption id={head(r.p)} class="visually-hidden">{t.prov.caption(r.p, r.name, x)}</caption>
-          <thead><tr><th scope="col">{t.table.income}</th><th scope="col" class="r">{t.table.rate}</th><th scope="col" class="r">{t.table.change(x)}</th></tr></thead>
-          <tbody>{r.steps.map((s) => <tr><td>{s.range}</td><td class="r">{s.rate}</td><td class="r">{s.change}</td></tr>)}</tbody>
-        </table>
+    <details class="reveal" id={r.id} data-province={r.p}>
+      <summary><h3>{t.prov.h(r.p, r.name, x)}</h3></summary>
+      <div>
+        <div class="table-wrap fit" tabindex="0" role="region" aria-labelledby={head(r.p)}>
+          <table class="table-compact">
+            <caption id={head(r.p)} class="visually-hidden">{t.prov.caption(r.p, r.name, x)}</caption>
+            <thead><tr><th scope="col">{t.table.income}</th><th scope="col" class="r">{t.table.rate}</th><th scope="col" class="r">{t.table.change(x)}</th></tr></thead>
+            <tbody>{r.steps.map((s) => <tr><td>{s.range}</td><td class="r">{s.rate}</td><td class="r">{s.change}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p>{t.prov.bpa(r.name, x.bpaOf[r.p], r.bpaChange, x)}</p>
+        {t.prov.note(r.p, x) && <Fragment set:html={lines(t.prov.note(r.p, x)!)} />}
+        <p>{t.prov.calcPre(x)} <a href={r.href}>{t.prov.calc(r.p, r.name, x)}</a>.</p>
       </div>
-      <p>{t.prov.bpa(r.name, x.bpaOf[r.p], r.bpaChange, x)}{t.prov.note(r.p, x) && <Fragment set:html={` ${t.prov.note(r.p, x)}`} />} {t.prov.calcPre(x)} <a href={r.href}>{t.prov.calc(r.p, r.name, x)}</a>.</p>
-    </section>
+    </details>
   ))}
+  </Fold>
 
-  <h2 id="which-year">{t.which.h}</h2>
-  <p set:html={t.which.p(x)} />
-
-  <h2 id="how-final">{t.final.h}</h2>
-  <p set:html={t.final.p(x)} />
-  <p set:html={t.toPrev(x)} />
+  <Fold h={t.which.h} id="which-year"><ul>{t.which.p(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={t.final.h} id="how-final"><ul>{t.final.p(x).map((s) => <li set:html={s} />)}</ul></Fold>
   <GuideSources ids={['indexation2027', 't4127jan2027', 'mbAct', 'rates', 'rqRates', 'rqChanges2027']} ahead={{ year: x.year, calcYear: x.calcYear }} />
 </Article>
 
@@ -82,4 +87,6 @@ const head = (id: string) => `${id}-cap`;
   /* Under a name, how its amounts moved; under a basic personal amount, how far it moved from 2026 (as in the
      take-home tables). Two columns, so the overview fits a 320px phone with the long French names whole */
   .cell-note { display: block; margin-top: 0.15rem; font-size: var(--fs-xs); color: var(--ink-3); }
+  /* A province's own row inside the fold of all twelve: its heading reads as a line, not as a title */
+  .reveal h3 { margin: 0; font-size: inherit; }
 </style>

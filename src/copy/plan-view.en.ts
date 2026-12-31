@@ -63,8 +63,8 @@ export const en = {
     askAmount: 'Add an amount to see what it takes off your tax.',
     noTax: (a: { income: string; p: Province; year: number }) => `At ${a.income} in ${prov(a.p)} you pay no income tax for ${a.year}. An FHSA deduction can wait for a year when it lowers your tax.`,
     tooSmall: 'An amount this small doesn’t change your tax by a full dollar.',
-    monthly: (known: boolean) => `You put in the full amount. The saving comes back when you file: a bigger refund or a smaller bill${known ? '' : ', if you have the room'}.`,
-    yearly: (known: boolean) => `You put in the full amount. The saving comes back when you file: a bigger refund or a smaller bill${known ? '' : ', if you have the room'}.`,
+    monthly: 'You put in the full amount first.',
+    yearly: 'You put in the full amount first.',
   },
   split: {
     you: (amount: string) => `${amount} from you`,
@@ -167,7 +167,7 @@ export const en = {
   route: {
     /** Leading space. */
     quebec: ' In Quebec, on your provincial return too.',
-    arrives: { saving: 'That’s when the saving shows up.', keep: 'The deduction can also wait for a later year.' },
+    arrives: { saving: 'The saving arrives here: a bigger refund or a smaller bill.', keep: 'The deduction can also wait for a later year.' },
     first: 'First',
     thisYear: 'This year',
     atTaxTime: 'At tax time',
@@ -188,7 +188,7 @@ export const en = {
       onlyBy: (a: { deadline: string; year: number; monthly: boolean }) => `Only what’s in by ${a.deadline} counts for ${a.year}${a.monthly ? '; later deposits count for the year after' : ''}.`,
       calendar: 'Deposits count for the calendar year they’re made in.',
       reportText: (quebec: string) => `Reported on Schedule 15, even with no income, and claimed on line 20805 in a year it lowers your tax.${quebec}`,
-      claimText: (arrives: string, quebec: string) => `The amount comes off your income before tax, on line 20805. ${arrives}${quebec}`,
+      claimText: (arrives: string, quebec: string) => `${arrives} Line 20805 of your return.${quebec}`,
       whenBuy: 'When you buy',
       // The plain sentence, then the CRA's conditions in a closed fold (F02: the step still names every one of them)
       outText: 'For a first home that qualifies: no tax, and nothing to repay.',
@@ -203,7 +203,7 @@ export const en = {
       canClaim: (deadline: string, year: number) => `What’s in by ${deadline} can be claimed on your ${year} return.`,
       sixty: 'Deposits in the first 60 days of a year can count for the year before.',
       reportText: (quebec: string) => `Reported on Schedule 7, even with no income, and claimed on line 20800 in a year it lowers your tax.${quebec}`,
-      claimText: (arrives: string, quebec: string) => `The amount comes off your income before tax, on line 20800. ${arrives}${quebec}`,
+      claimText: (arrives: string, quebec: string) => `${arrives} Line 20800 of your return.${quebec}`,
       inRetirement: 'In retirement',
       out: 'The money comes out as income',
       outText: 'Taxed then, often at a lower rate than today.',

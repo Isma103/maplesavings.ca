@@ -5,6 +5,8 @@
 // removed, the liability and governing-law clauses word for word in meaning. Entries are HTML (links,
 // emphasis); links come from `x`, in the page's language.
 
+import { lines } from '../lib/lines';
+
 export interface TermsArgs {
   /** link(lang, englishPath): the address of a page in the page's language. */
   L: (to: string) => string;
@@ -20,29 +22,29 @@ export const en = {
   description: 'Terms of use for MapleSavings: free tax estimates for information only, not tax, financial or legal advice.',
   h1: 'Terms of use',
   eyebrow: 'Terms',
-  short: 'The short version: MapleSavings provides free tax estimates for information only. It is not tax, financial, or legal advice, and results may differ from your official CRA assessment. Use of this site means you accept these terms.',
+  short: 'Free tax estimates, for information only. They are not tax, financial or legal advice. Results may differ from your official CRA assessment. Using this site means you accept these terms.',
   /** Said right after the short version: the terms in the other language (Charter of the French Language). */
   alsoIn: (x: X) => `These terms are also available <a href="${x.other}" hreflang="fr-CA" data-lang-switch>in French</a>.`,
   clauses: (x: X) => [
     {
       h: 'Acceptance of these terms',
-      p: `By accessing or using MapleSavings.ca ("MapleSavings", "we", "our"), you agree to these Terms of Use. If you do not agree, please do not use the site. If you have questions about these terms, contact us at ${mail(x)}.`,
+      p: `By using MapleSavings.ca ("MapleSavings", "we", "our"), you agree to these terms. If you do not agree, please do not use the site. Questions: ${mail(x)}.`,
     },
     {
       h: 'Not professional advice',
-      p: 'The calculators and content on this site are provided for <strong>general information and educational purposes only</strong>. Nothing on this site constitutes tax advice, financial advice, investment advice, accounting advice, or legal advice, and nothing on this site should be relied on as a substitute for advice from a qualified professional who knows your personal circumstances. Before making decisions about contributions to an RRSP (Registered Retirement Savings Plan) or an FHSA (First Home Savings Account), tax filing, or investments, consult a qualified tax professional or financial advisor.',
+      p: 'This site is for <strong>general information and educational purposes only</strong>. Nothing on it is tax, financial, investment, accounting or legal advice, or a substitute for a qualified professional who knows your personal circumstances. Before deciding about contributions to an RRSP (Registered Retirement Savings Plan) or an FHSA (First Home Savings Account), tax filing or investments, consult a qualified tax professional or financial advisor.',
     },
     {
       h: 'Estimates only: accuracy limitations',
-      p: `<strong>Estimates only. Results may differ from your official CRA assessment.</strong> Our calculators use published federal and provincial tax brackets and rates (see our <a href="${x.L('/methodology/')}">Methodology page</a> for sources), but they simplify real tax situations. Among other limitations, the calculators do not account for every credit, deduction, or source of income that may apply to you. While we work to keep tax data accurate and current, we do not guarantee that any result is complete, accurate, or applicable to your situation.`,
+      p: `<strong>Estimates only. Results may differ from your official CRA assessment.</strong> Our calculators use published federal and provincial rates (see our <a href="${x.L('/methodology/')}">Methodology page</a>), but they simplify real tax situations. They do not account for every credit, deduction or source of income that may apply to you. We do not guarantee that any result is complete, accurate or applicable to your situation.`,
     },
     {
       h: 'No CRA affiliation',
-      p: 'MapleSavings is an independent website. We are <strong>not affiliated with, endorsed by, or connected to the Canada Revenue Agency (CRA)</strong>, Revenu Québec, or any government body. Results from our calculators are not official assessments and have no legal standing.',
+      p: 'We are <strong>not affiliated with, endorsed by, or connected to the Canada Revenue Agency (CRA)</strong>, Revenu Québec, or any government body. Our results are not official assessments and have no legal standing.',
     },
     {
       h: 'Referral links',
-      p: `Some links on this site are referral links, meaning we may receive a bonus if you open and fund an account through them. This is explained in full on our <a href="${x.L('/disclosure/')}">Disclosure page</a>. Any account you open with a third party such as Wealthsimple is governed by that party's own terms, not ours. MapleSavings is not affiliated with or endorsed by Wealthsimple, and is not a registered dealer or adviser.`,
+      p: `We may receive a bonus if you open and fund an account through some links (see our <a href="${x.L('/disclosure/')}">Disclosure page</a>). An account you open with a third party such as Wealthsimple is governed by that party's own terms. MapleSavings is not affiliated with or endorsed by Wealthsimple, and is not a registered dealer or adviser.`,
     },
     {
       h: 'Limitation of liability',
@@ -54,11 +56,11 @@ export const en = {
     },
     {
       h: 'Third-party links',
-      p: 'This site links to third-party websites (such as CRA documentation and Wealthsimple). We are not responsible for the content, accuracy, or practices of any third-party site. Apart from the Wealthsimple referral links described above, links are provided for convenience and do not imply endorsement.',
+      p: 'We are not responsible for the content, accuracy or practices of third-party sites we link to (such as the CRA and Wealthsimple). Apart from the referral links described above, links are provided for convenience and do not imply endorsement.',
     },
     {
       h: 'Changes to the site and these terms',
-      p: 'We may update, change, or discontinue any part of the site at any time without notice. If we make important changes to these terms, we will update the date at the top of this page. Continued use of the site after changes constitutes acceptance of the updated terms.',
+      p: 'We may update, change or discontinue any part of the site at any time without notice. If we make important changes to these terms, we will update the date at the top of this page. Using the site after changes means you accept the updated terms.',
     },
     {
       h: 'Governing law',
@@ -74,7 +76,7 @@ export type Copy = typeof en;
  *  applies (until 2026-12-08 they sat in the JSON page's <section><div><div>, where the h2 touched its paragraph). */
 export const termsBody = (t: Copy, x: X): string =>
   [
-    `<blockquote>${t.short}</blockquote>`,
+    `<blockquote>${lines(t.short)}</blockquote>`,
     `<p>${t.alsoIn(x)}</p>`,
-    ...t.clauses(x).flatMap((c) => [`<h2>${c.h}</h2>`, `<p>${c.p}</p>`]),
+    ...t.clauses(x).map((c) => `<details class="sec-fold text-fold"><summary><h2>${c.h}</h2></summary><div class="fold-body">${lines(c.p)}</div></details>`),
   ].join('\n');

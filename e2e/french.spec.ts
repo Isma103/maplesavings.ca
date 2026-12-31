@@ -5,7 +5,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const DISCLOSURE_FR = 'Ceci est notre lien de parrainage';
+const DISCLOSURE_FR = 'MapleSavings reçoit une prime si vous ouvrez';
 
 /** Every French page the build lists in its sitemap, as a path. */
 async function frenchPages(page: Page): Promise<string[]> {

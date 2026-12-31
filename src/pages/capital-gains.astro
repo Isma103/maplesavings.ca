@@ -46,12 +46,11 @@ const ts = pickLang(lang, enScript, frScript);
 const EX: { province: Province; gain: number; income: number } = { province: lang === 'fr' ? 'QC' : 'ON', gain: 20000, income: 80000 };
 const v = gains(YEAR, EX.province, EX.gain, EX.income);
 const ex = { gainAmount: EX.gain, gain: F.money(EX.gain), incomeAmount: EX.income, income: F.money(EX.income), code: EX.province, name: provinceName(lang, EX.province), year: YEAR };
-const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
 ---
 <Base title={t.title(YEAR)} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/capital-gains/', APP_DESC, lang)]} crumbs={calcCrumbs(t.name, lang)} world="maple">
   <Masthead crumbs={calcCrumbs(t.name, lang)}>
     <Fragment slot="title">{`${t.h1} `}<span class="yr">{YEAR}</span></Fragment>
-    {`\n    ${t.lede} `}<span data-answer>{answer}</span>{'\n  '}
+    {t.lede}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
@@ -90,11 +89,11 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
           <p class="slip-fine">{fine[0]}<time datetime={RATES_CHECKED_ON}>{x.ratesChecked}</time>{`${fine[1]} `}<a href={L('/methodology/')}>{t.out.fineLink}</a></p>
         </section>
       </div>
-      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/tfsa-calculator/'), label: t.next.more }}>{t.next.body().map((line) => <span class="next-line">{line}</span>)}</NextStep>
+      <NextStep title={t.next.title} button={t.next.button} more={{ href: L('/tfsa-calculator/'), label: t.next.more }}>{t.next.body}</NextStep>
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more.map((m) => ({ href: L(m.href), label: m.label }))} /></div></section>
-  <CtaBand title={t.cta.title} body={t.cta.body} />
+  <CtaBand />
 </Base>
 
 <script>
@@ -193,6 +192,4 @@ const answer = t.answer({ ...ex, tax: F.money(v.tax), keep: F.money(v.keep) });
   .cg-out .slip-big { margin: 0; }
   .cg-more { font-size: var(--fs-sm); }
   /* The next step's text: one short paragraph per entry of the copy, inside the card's own <p> */
-  .next-line { display: block; }
-  .next-line + .next-line { margin-top: var(--s3); }
 </style>

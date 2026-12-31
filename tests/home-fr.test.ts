@@ -12,7 +12,6 @@ import { en as homeEn } from '../src/copy/home.en';
 import { fr as homeFr } from '../src/copy/home.fr';
 import { PROV_IN, PROV_OF } from '../src/copy/plan-view.fr';
 import plannerSrc from '../src/components/Planner.astro?raw';
-import compareSrc from '../src/components/AccountCompare.astro?raw';
 
 const NB = ' ';
 /** "1 234 $" or "−1 234 $" (French) to a number. */
@@ -86,7 +85,7 @@ describe('home page in French: every sum on screen adds up to the dollar', () =>
             expect(diff).toBe(v.plan.leadSave);
             // The federal and provincial parts quoted in the note add up to the saving
             const parts = [...v.workNote.matchAll(AMOUNTS_IN)].map((m) => Number(m[1].replace(/ /g, '')));
-            expect(parts[1] + parts[2]).toBe(parts[0]);
+            expect(parts[0] + parts[1]).toBe(v.plan.leadSave);
           } else {
             expect(v.work).toEqual([]);
             expect(v.split).toBeNull();
@@ -129,10 +128,10 @@ describe('home page in French: the example', () => {
     expect(v.name).toBe('CELIAPP');
     expect(v.title).toBe('Ce plan commence par un CELIAPP');
     expect(v.big).toBe(`${e.bigValue}${NB}$`);
-    expect(v.bigNote).toBe(`Estimation aux taux d’imposition de 2026 pour 2${NB}400${NB}$ par année.`);
+    expect(v.bigNote).toBe(`Estimation pour 2${NB}400${NB}$ par année, aux taux d’imposition de 2026.`);
     expect(v.sum[0].value).toBe(`2${NB}400${NB}$`);
-    expect(v.workNote).toContain(`d’impôt${NB}de l’Ontario`);
-    expect(v.route.map((s) => s.text).join(' ')).toContain('Elle s’inscrit à la ligne 20805 de votre déclaration');
+    expect(v.work.map((r) => r.label)).toContain(`Impôt fédéral et impôt de l’Ontario`);
+    expect(v.route.map((s) => s.text).join(' ')).toContain('Ligne 20805 de votre déclaration');
     expect(v.route[1].when).toBe(`D’ici le 31 déc. 2026`);
     expect(v.detail.href.startsWith('/fr/')).toBe(true);
   });
@@ -156,8 +155,8 @@ describe('home page in French: the example', () => {
   });
   it('Quebec: the deduction is also claimed on the provincial return', () => {
     const v = planView({ ...base, province: 'QC' }, 'fr');
-    expect(v.route.map((s) => s.text).join(' ')).toContain('déclaration de revenus du Québec');
-    expect(v.workNote).toContain(`d’impôt${NB}du Québec`);
+    expect(v.route.map((s) => s.text).join(' ')).toContain('déclaration du Québec');
+    expect(v.work.map((r) => r.label)).toContain(`Impôt fédéral et impôt du Québec`);
   });
   it('every province has its preposition', () => {
     for (const p of PROVINCES) { expect(PROV_IN[p]).toMatch(/^(en|au|à|dans) /); expect(PROV_OF[p]).toMatch(/^(de|du|des) /); }
@@ -176,18 +175,12 @@ describe('home page in French: the words around the plan', () => {
     const faq = homeFr.faq({ year: 2026, small: `50${NB}$`, big: `5${NB}000${NB}$`, income: `60${NB}000${NB}$`, amount: `5${NB}000${NB}$`, p: 'ON', save: `1${NB}000${NB}$`, fhsaDue: '31 décembre 2026', rrspDue: '1er mars 2027', filingDue: '30 avril 2027', rrspGuide: '/fr/guides/x/', privacy: '/fr/confidentialite/', deposit: `100${NB}$`, rrspRate: `25${NB}%`, rrspFrom: `58${NB}500${NB}$` });
     expect(faq).toHaveLength(homeEn.faq({} as never).length);
     for (const f of faq) for (const s of [f.q, f.a.replace(/<[^>]+>/g, '')]) expect(frenchProblems(s), s).toEqual([]);
-    const cards = homeFr.accounts.cards({ year: 2026, fhsaAnnual: `8${NB}000${NB}$`, fhsaLifetime: `40${NB}000${NB}$`, rate: `18${NB}%`, rrspMax: `33${NB}810${NB}$`, tfsa: `7${NB}000${NB}$` });
+    const cards = homeFr.accounts.cards();
     for (const c of cards) for (const s of [c.name, c.full, c.one, c.link]) expect(frenchProblems(s), s).toEqual([]);
   });
   it('the first-home line comes from the copy files in both languages, not from words written in Planner.astro', () => {
     expect(plannerSrc).toContain('<details class="say-fine"><summary>{t.card.fineH}</summary><p>{t.card.fine}</p></details>');
     expect(plannerSrc).not.toContain(plannerEn.card.fine);
-  });
-  it('the comparison table takes its year and deadlines from params.ts (no year written in the component)', () => {
-    expect(compareSrc).toContain('CURRENT_YEAR');
-    expect(compareSrc).toContain('DEADLINES.rrsp.date');
-    expect(compareSrc).toContain('DEADLINES.fhsa.date');
-    expect(compareSrc).not.toMatch(/\b20\d\d\b/);
   });
   it('the title and description fit what search results show', () => {
     expect(`${homeFr.title} | MapleSavings`.length).toBeLessThanOrEqual(65);
@@ -195,7 +188,7 @@ describe('home page in French: the words around the plan', () => {
     expect(homeFr.description.length).toBeLessThanOrEqual(158);
   });
   it('the plan keeps the estimate note a calculator page must show', () => {
-    expect(plannerFr.plan.estimate.startsWith('Estimations seulement. Vos résultats peuvent différer de votre avis de cotisation.')).toBe(true);
+    expect(plannerFr.plan.estimate.startsWith('Estimations seulement, pas un conseil. Vos résultats peuvent différer de votre avis de cotisation.')).toBe(true);
   });
 });
 

@@ -17,6 +17,8 @@
 // src/copy/privacy.en.ts and privacy.fr.ts. Also /fr/confidentialite/ (src/pages/fr/confidentialite.astro
 // renders this file): the language comes from the URL.
 import Article from '../layouts/Article.astro';
+import Fold from '../components/Fold.astro';
+import { lines, sentences } from '../lib/lines';
 import { SITE } from '../lib/site';
 import { alternate, langOf, link, pickLang } from '../lib/i18n';
 import { en } from '../copy/privacy.en';
@@ -28,41 +30,24 @@ const OPC = { en: 'https://www.priv.gc.ca/', fr: 'https://www.priv.gc.ca/fr/' };
 // 24 hours: Vercel's temporary identifier. 13 months: the visit log's retention (analytics/worker/src/collect.ts,
 // RETENTION_MS). 30 days: our answer to a request about personal information.
 const x = { L: (to: string) => link(lang, to), email: SITE.contactEmail, vercelHours: 24, retentionMonths: 13, replyDays: 30, caiUrl: 'https://www.cai.gouv.qc.ca/', opcUrl: OPC[lang], other: alternate(Astro.url.pathname)!.href };
-// The sections, in order: their headings make the list under the short version, so a reader can go straight to one.
-const S = { inputs: t.inputs.h, session: t.session.h, share: t.share.h, cookies: t.cookies.h, hosting: t.hosting.h, stats: t.stats.h, fonts: t.fonts.h, wealthsimple: t.wealthsimple.h, language: t.language.h, email: t.email.h, responsible: t.responsible.h, rights: t.rights.h };
-/** A long list item, one sentence a line: its first sentence, then the others under it. Not a word changes
- *  (the visit log's item ran to about 40 lines on a phone: post-deploy review F12). */
-const sentences = (html: string) => html.split(/(?<=\.)\s+(?=<strong>|\p{Lu})/u);
 ---
 <Article title={t.title} description={t.description} h1={t.h1} eyebrow={t.eyebrow} path="/privacy/" cta={false}>
-  <blockquote set:html={t.short} />
-  <nav class="toc" aria-labelledby="toc-h"><p class="eyebrow" id="toc-h">{t.toc}</p><ul>{Object.entries(S).map(([id, h]) => <li><a href={`#${id}`}>{h}</a></li>)}</ul></nav>
+  <blockquote set:html={lines(t.short)} />
   <p set:html={t.alsoIn(x)} />
-  <h2 id="inputs">{t.inputs.h}</h2>
-  <p set:html={t.inputs.p} />
-  <h2 id="session">{t.session.h}</h2>
-  <p set:html={t.session.p} />
-  <h2 id="share">{t.share.h}</h2>
-  <p set:html={t.share.p} />
-  <h2 id="cookies">{t.cookies.h}</h2>
-  <p set:html={t.cookies.p} />
-  <p set:html={t.cookies.cloudflare} />
-  <h2 id="hosting">{t.hosting.h}</h2>
-  <p set:html={t.hosting.p} />
-  <h2 id="stats">{t.stats.h}</h2>
-  <p set:html={t.stats.p} />
-  <ul>{t.stats.items(x).map((item) => { const [first, ...rest] = sentences(item); return rest.length > 2 ? <li><Fragment set:html={first} /><ul class="sub">{rest.map((s) => <li set:html={s} />)}</ul></li> : <li set:html={item} />; })}</ul>
-  <p set:html={t.stats.after} />
-  <h2 id="fonts">{t.fonts.h}</h2>
-  <p set:html={t.fonts.p} />
-  <h2 id="wealthsimple">{t.wealthsimple.h}</h2>
-  <p set:html={t.wealthsimple.p(x)} />
-  <h2 id="language">{t.language.h}</h2>
-  <p set:html={t.language.p} />
-  <h2 id="email">{t.email.h}</h2>
-  <p set:html={t.email.p(x)} />
-  <h2 id="responsible">{t.responsible.h}</h2>
-  <p set:html={t.responsible.p(x)} />
-  <h2 id="rights">{t.rights.h}</h2>
-  <p set:html={t.rights.p(x)} />
+  <Fold h={t.inputs.h} id="inputs"><Fragment set:html={lines(t.inputs.p)} /></Fold>
+  <Fold h={t.session.h} id="session"><Fragment set:html={lines(t.session.p)} /></Fold>
+  <Fold h={t.share.h} id="share"><Fragment set:html={lines(t.share.p)} /></Fold>
+  <Fold h={t.cookies.h} id="cookies"><Fragment set:html={lines(t.cookies.p)} /><Fragment set:html={lines(t.cookies.cloudflare)} /></Fold>
+  <Fold h={t.hosting.h} id="hosting"><Fragment set:html={lines(t.hosting.p)} /></Fold>
+  <Fold h={t.stats.h} id="stats">
+    <Fragment set:html={lines(t.stats.p)} />
+    {t.stats.items(x).map((item) => { const [first, ...rest] = sentences(item); return <><p set:html={first} /><ul class="lines">{rest.map((s) => <li set:html={s} />)}</ul></>; })}
+    <Fragment set:html={lines(t.stats.after)} />
+  </Fold>
+  <Fold h={t.fonts.h} id="fonts"><Fragment set:html={lines(t.fonts.p)} /></Fold>
+  <Fold h={t.wealthsimple.h} id="wealthsimple"><Fragment set:html={lines(t.wealthsimple.p(x))} /></Fold>
+  <Fold h={t.language.h} id="language"><Fragment set:html={lines(t.language.p)} /></Fold>
+  <Fold h={t.email.h} id="email"><Fragment set:html={lines(t.email.p(x))} /></Fold>
+  <Fold h={t.responsible.h} id="responsible"><Fragment set:html={lines(t.responsible.p(x))} /></Fold>
+  <Fold h={t.rights.h} id="rights"><Fragment set:html={lines(t.rights.p(x))} /></Fold>
 </Article>

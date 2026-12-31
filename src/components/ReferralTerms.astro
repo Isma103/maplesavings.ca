@@ -12,14 +12,15 @@ const t = chromeCopy(lang).referralTerms;
 if (t.groups.flatMap(([, at]) => at).sort((a, b) => a - b).join() !== ref.conditions.map((_, i) => i).join()) throw new Error('referralTerms.groups does not cover every condition');
 ---
 <div class="ref-after">
-  <p class="small ref-terms">{ref.lead} <a href={link(lang, '/disclosure/')}>{t.disclosure}</a></p>
+  <p class="small ref-terms">{ref.lead}</p>
   <div class="ref-folds">
     <details class="reveal ref-how">
       <summary>{t.how}</summary>
       <div class="ref-how-in">
+        <dl class="ref-rows">{t.groups.map(([h, at]) => <div><dt>{h}</dt><dd>{at.map((i) => ref.conditions[i]).join(' ')}</dd></div>)}</dl>
         <ReferralCode />
-        {t.groups.map(([h, at]) => <div class="terms"><p class="small terms-h"><b>{h}</b></p><ul class="small">{at.map((i) => <li>{ref.conditions[i]}</li>)}</ul></div>)}
         <p class="small">{t.checked(ref.termsChecked)} <a href={ref.termsUrl} rel="noopener noreferrer" target="_blank">{t.readTerms}</a>.</p>
+        <p class="small"><a href={link(lang, '/disclosure/')}>{t.disclosure}</a></p>
       </div>
     </details>
     <WealthsimpleQuestions />
@@ -31,6 +32,9 @@ if (t.groups.flatMap(([, at]) => at).sort((a, b) => a - b).join() !== ref.condit
   .ref-after a { display: inline-block; padding-block: 0.25rem; }
   .ref-how { font-size: var(--fs-sm); }
   .ref-how-in { display: grid; gap: var(--s3); }
-  .ref-how .terms-h { color: var(--ink); margin-bottom: var(--s1); }
-  .ref-how ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s2); color: var(--ink-2); }
+  .ref-rows { margin: 0; display: grid; }
+  .ref-rows > div { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); gap: var(--s3); padding: 0.6rem 0; border-top: 1px solid var(--line); }
+  .ref-rows > div:first-child { border-top: 0; }
+  .ref-rows dt { font-weight: 700; color: var(--ink); }
+  .ref-rows dd { margin: 0; color: var(--ink-2); }
 </style>

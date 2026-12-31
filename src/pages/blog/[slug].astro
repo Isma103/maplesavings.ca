@@ -1,6 +1,7 @@
 ---
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
+import Fold from '../../components/Fold.astro';
 import { langOf, link, pickLang } from '../../lib/chrome';
 import { en } from '../../copy/guides.en';
 import { fr } from '../../copy/guides.fr';
@@ -47,10 +48,16 @@ if (!sources) throw new Error(`${slug}: no official sources listed for this guid
 const [before, after] = page.body.includes(MARK) ? page.body.split(MARK) : [page.body, ''];
 if (step && !after) throw new Error(`${slug}: a next step is written for this guide but its body has no ${MARK}`);
 if (!step && after) throw new Error(`${slug}: the body has ${MARK} but no next step is written for it`);
+// The answer and its table stay in view; each <h2> section after the next step is a fold (src/components/Fold.astro).
+const folds = after.split(/(?=<h2[ >])/).filter((s) => s.trim()).map((s) => {
+  const m = s.match(/^<h2(?: id="([^"]+)")?>([\s\S]*?)<\/h2>/);
+  if (!m) throw new Error(`${slug}: text after ${MARK} belongs under an <h2>: ${s.slice(0, 60)}`);
+  return { id: m[1], h: m[2], html: s.slice(m[0].length) };
+});
 ---
 <Article title={title} description={page.description} h1={page.h1} eyebrow={page.crumb} path={`/blog/${slug}/`} faq={page.faq} updated={page.updated} published={page.published}>
   <Fragment set:html={before} />
   {step && <NextStep guide title={n.title} button={n.button} more={step.more}>{step.text}</NextStep>}
-  {step && <Fragment set:html={after} />}
+  {folds.map((f) => <Fold h={f.h} id={f.id}><Fragment set:html={f.html} /></Fold>)}
   <GuideSources ids={sources} />
 </Article>

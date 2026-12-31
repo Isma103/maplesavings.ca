@@ -212,6 +212,6 @@ test.describe('the FHSA room card follows the year', () => {
 test('the RRSP deadline answer counts undeducted deposits from January 1, 2026', async ({ page }) => {
   await page.goto('/rrsp-calculator/');
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
-  expect(ld.join('')).toContain('from January 1, 2026 to March 1, 2027 that you haven’t deducted on your 2025 return');
+  expect(ld.join('')).toContain('Contributions made from January 1, 2026 to that day, and not already deducted for 2025');
   expect(ld.join('')).not.toContain('March 3, 2026');
 });

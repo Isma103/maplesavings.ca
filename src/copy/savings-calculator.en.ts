@@ -11,7 +11,6 @@
 import type { Province } from '../lib/tax/engine';
 import { CRA_LINKS } from './cra-links';
 import { aOrAn, inProvince } from './example-words.en';
-import { RRSP } from './accounts.en';
 
 /** What the script's sentences share: the tax year and its deadlines, written out. */
 export interface CalcContext {
@@ -35,13 +34,13 @@ export interface ExampleArgs { amount: number; income: string; fhsa: string; rrs
 export interface FhsaFigures { annual: string; carry: string; max: string }
 
 /** What the explainer on a province page says about the example deposit (renderCta, `sample`). */
-const needs = (amt: string) => `${RRSP} As an example, this uses ${amt}. You need that much RRSP room: your limit is on your Notice of Assessment, the summary the CRA sends after you file.`;
+const needs = (amt: string) => `An RRSP is a retirement account. The ${amt} must fit the limit on your Notice of Assessment.`;
 
 export const en = {
   // ── src/components/SavingsField.astro ──
   fields: {
     income: { label: 'What you earn in a year', hint: 'before tax', placeholder: (n: string) => `For example ${n}`, slider: 'Income slider' },
-    rrsp: { label: 'Into your RRSP', labelAlso: 'Also into an RRSP', hint: 'up to your limit', hintAlso: 'optional', slider: 'RRSP contribution slider' },
+    rrsp: { label: 'Into your RRSP', labelAlso: 'Also into an RRSP', hintAlso: 'optional', slider: 'RRSP contribution slider' },
     room: { label: 'Your RRSP deduction limit', hint: 'if you know it', placeholder: 'On your Notice of Assessment' },
     fhsa: {
       toggle: 'I’m saving for a first home (FHSA)',
@@ -79,7 +78,7 @@ export const en = {
   /** Around the year: "Your estimated income tax for 2026". */
   taxLabel: ['Your estimated income tax for ', ''] as [string, string],
   /** Before the province, the word shown until the script names it, after it. */
-  taxSub: ['Federal and ', 'provincial', ' tax for the whole year, before any contribution. It isn’t a bill: if you’re employed, most of it has already come off your pay.'] as [string, string, string],
+  taxSub: ['Federal and ', 'provincial', ' tax for the whole year. Not a bill: if you’re employed, most of it already came off your pay.'] as [string, string, string],
   pairs: { mNow: 'Tax on your next dollar', avgNow: 'Share of your income' },
   howWorked: 'How it’s worked out',
   detail: {
@@ -97,7 +96,7 @@ export const en = {
   share: 'Copy a link to this scenario',
   /** The line under the answer: "An estimate from CRA and Revenu Québec <year> rates, checked <date>. ..." */
   fine: {
-    before: 'Estimates only; your CRA assessment may differ. ',
+    before: 'Estimates only. Results may differ from your official CRA assessment. ',
     after: (checked: string) => ` rates, checked ${checked}. `,
     link: 'How we calculate',
   },
@@ -135,8 +134,8 @@ export const en = {
     provOf: (_code: Province, name: string) => name,
     rrspNote: {
       /** More than one year of room: it needs room left from earlier years. */
-      over: (amt: string, limit: string) => `Assumes ${amt} of RRSP room. One year adds ${limit} at most, so that takes unused room from earlier years. Your limit is on your latest Notice of Assessment from the CRA.`,
-      within: (amt: string) => `Assumes ${amt} of RRSP room (what you’re allowed to put in and deduct). Your limit is on your latest Notice of Assessment from the CRA.`,
+      over: (amt: string, limit: string) => `Assumes ${amt} of RRSP room. One year adds ${limit} at most, so the rest is unused room from earlier years. Check your Notice of Assessment from the CRA.`,
+      within: (amt: string) => `Assumes ${amt} of RRSP room (the most you can put in and deduct). Check your Notice of Assessment from the CRA.`,
     },
     /** Over the limit the visitor gave: `deductible` is null when none of it can be deducted this year. */
     rrspWarn: (w: { deductible: string | null; later: string; year: number; buffer: string; penalty: string }) =>
@@ -153,7 +152,7 @@ export const en = {
       noRoom: (w: { amt: string; year: number; buffer: string; penalty: string }) => `With no RRSP room left, none of this ${w.amt} can be deducted for ${w.year}, and more than ${w.buffer} over your limit is taxed at ${w.penalty} a month.`,
       over: 'You’re putting in more than you earn. The part of the deduction you can’t use can be claimed in a later year.',
       /** HTML. */
-      back: (cents: number, ifRoom: boolean) => `About <b>${cents}¢</b> back for each dollar${ifRoom ? ', if you have that much RRSP room' : ''}. An estimated tax saving, not a refund amount.`,
+      back: (cents: number) => `About <b>${cents}¢ less tax</b> for each dollar. An estimate, not your refund.`,
     },
     ladderQuestion: {
       nothing: 'Why a deduction saves nothing at this income',
@@ -261,8 +260,8 @@ export const en = {
           : ahead === 'rrsp' ? ` For ${x.y}, an RRSP deposit still counts until ${x.rrspDue}.` : ''),
       },
       tfsa: {
-        title: 'A TFSA keeps your RRSP room for a higher-income year',
-        body: (pct: number) => `Your next dollar would be taxed at less than ${pct}%: a deduction saves more in a higher-income year. A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns is generally not taxed in Canada.`,
+        title: 'An RRSP may save you more in a higher-income year',
+        body: (pct: number) => `Your next dollar of income is taxed at less than ${pct}%. A TFSA (Tax-Free Savings Account) gives no deduction, but what it earns is generally not taxed in Canada.`,
         // The steps are named for what happens, not as orders (owner's brief, 2026-12-14): the account, the deposit, the return
         open: 'The account: a TFSA (often a few minutes online)',
         /** Before the new year's room arrives, after it, and once that is no longer news. */
@@ -293,7 +292,7 @@ export const en = {
         noTaxBody: (x: X, annual: string) => `At this income a deposit saves no tax for ${x.y}. Opening your first FHSA by ${x.fhsaDue} still gives you ${annual} of room, and the deduction can be claimed in a later year.`,
         /** `left`: countdown() with a capital ("29 days left"). */
         withRrsp: (x: X, left: string, rrspSave: string) => `${left} to count for ${x.y}. That’s the FHSA part of your saving; the other ${rrspSave} comes from your RRSP, which counts until ${x.rrspDue}.`,
-        alone: (x: X, left: string, example: boolean, amt: string) => `${left} to count for ${x.y}. ${example ? 'This' : 'Your'} ${amt} counts only if it’s in the FHSA by ${x.fhsaDue}: there’s no grace period.`,
+        alone: (x: X, left: string, _example: boolean, _amt: string) => `${left} to count for ${x.y}. Allow time for the transfer to arrive: an FHSA has no grace period.`,
       },
       rrspOpen: 'The account: an RRSP (often a few minutes online)',
       rrspNext: {
@@ -311,10 +310,10 @@ export const en = {
       sample: {
         tryIt: 'Try your own amount',
         thisTitle: (amt: string, save: string) => `Example: ${amt} into an RRSP would take about ${save} off this tax`,
-        thisBody: (x: X, amt: string) => `${needs(amt)} Tax you’d no longer owe for ${x.y}, not a refund amount.`,
+                thisBody: (_x: X, amt: string) => `${needs(amt)} It’s tax saved, not a refund.`,
         put: (x: X) => `The deposit: by ${x.rrspDue}`,
         nextTitle: (x: X, amt: string, save: string) => `Example: ${amt} into an RRSP would save about ${save} in tax, at ${x.y} rates`,
-        nextBody: (x: X, amt: string) => `${needs(amt)} The ${x.y} deadline was ${x.rrspDue}: a deposit made now goes on your ${x.next} return or a later one.`,
+                nextBody: (x: X, amt: string) => `${needs(amt)} It counts for ${x.next} or later.`,
         putLater: 'The deposit: at any time',
       },
     },

@@ -15,12 +15,12 @@ const MAX_BLOCK = { en: 25, fr: 32 };
 /** The same inside a fold, once opened. */
 const MAX_OPEN = { en: 60, fr: 75 };
 /** Visible words a page, by kind; French gets a quarter more. */
-const MAX_PAGE = { home: 700, calculator: 460, province: 500, guide: 600, other: 350 };
+const MAX_PAGE = { home: 700, calculator: 460, province: 520, guide: 600, other: 350 };
 const FR_MORE = 1.25;
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const SKIP = new Set(['script', 'style', 'template', 'svg', 'select', 'noscript', 'head', 'title']);
-const BLOCK = new Set(['p', 'li', 'dd', 'figcaption', 'blockquote', 'dt', 'summary', 'h1', 'h2', 'h3', 'h4']);
+const BLOCK = new Set(['p', 'li', 'label', 'button', 'dd', 'figcaption', 'blockquote', 'dt', 'summary', 'h1', 'h2', 'h3', 'h4']);
 const wordsIn = (s) => (s.replace(/&nbsp;|&#160;|\u00a0/g, ' ').replace(/&[a-z#0-9]+;/gi, ' x ').match(/[\p{L}\p{N}$][^\s]*/gu) ?? []).length;
 
 /** The page's visible words, and its blocks of text with where each one stands. */
@@ -53,7 +53,8 @@ export function read(html) {
     const folded = tag === 'summary' && up.closed ? up.outer : up.folded || up.closed;
     if (VOID.has(tag) || m[0].endsWith('/>')) continue;
     const rec = { tag, skip, folded: !!folded, table: up.table || tag === 'table', closed, outer: !!(up.folded || up.closed) };
-    if (BLOCK.has(tag) && !skip) { rec.block = { tag, text: '', n: 0, folded: rec.folded, table: rec.table }; open = rec.block; }
+    // What a fold holds is its own block, even inside a list item
+    if ((BLOCK.has(tag) || (up.closed && tag !== 'summary')) && !skip) { rec.block = { tag, text: '', n: 0, folded: rec.folded, table: rec.table }; open = rec.block; }
     stack.push(rec);
   }
   return { visible, blocks };

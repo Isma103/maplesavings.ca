@@ -46,6 +46,6 @@ export const fr: Copy = {
     { href: a.L('/blog/fhsa-deadline/'), label: 'La date limite du CELIAPP, expliquée' },
     { href: a.L('/blog/rrsp-vs-fhsa/'), label: 'REER ou CELIAPP : lequel remplir en premier' },
     { href: a.L('/rrsp-calculator/'), label: 'Calculateur de REER' },
-    { href: a.L('/#plan'), label: 'Pas certain que le CELIAPP passe en premier ? Faire mon plan' },
+    { href: a.L('/#plan'), label: 'Pas certain du compte ? Faire mon plan' },
   ],
 };

@@ -387,7 +387,6 @@ export function provinceView(lang: Lang, code: Province) {
   const n = num(lang);
   const f = pageFigures(code);
   const F = formatter(lang);
-  const ex = calcExample(code);
   const names = Object.fromEntries(PROVINCES.map((p) => [p, provinceName(lang, p)])) as Record<Province, string>;
   const x: PageArgs = {
     ...f, name: provinceName(lang, code), names, src: SOURCES[lang], n, L: (to) => link(lang, to),
@@ -420,7 +419,6 @@ export function provinceView(lang: Lang, code: Province) {
     description: t.description(x),
     h1: t.h1(x),
     lede: t.lede(x),
-    answer: t.answer(x, { amount: CALC_INCOME, income: F.money(CALC_INCOME), tax: F.money(ex.taxBefore), marginal: F.pct(ex.mBefore, 1), year: YEAR }),
     combined: code === 'QC' ? quebecCombined(lang, x) : null,
     calcIncome: CALC_INCOME,
     crumbs: [{ href: link(lang, '/'), label: chromeCopy(lang).article.home }, { label: x.name }],
@@ -436,7 +434,7 @@ export function provinceView(lang: Lang, code: Province) {
       h: t.rrsp.h(x),
       // Above the table: what an RRSP is (the site's one sentence), then what the table shows
       what: t.rrsp.what,
-      intro: t.rrsp.intro(x),
+      intro: t.rrsp.intro,
       // Under the table: the room every row assumes, then the deadline sentence, which holds until the RRSP deadline
       // and is then hidden by the page's script (src/scripts/dated.ts)
       after: t.rrsp.after,
@@ -450,9 +448,8 @@ export function provinceView(lang: Lang, code: Province) {
         h: t.rrsp.explain.h({ salary: n.money(rt.explain.salary), amount: rt.explain.salary, deposit: n.money(rt.explain.amount) }),
         text: t.rrsp.explain.text(x, { shift: rt.explain.shift ? n.money(rt.explain.shift) : null, ...words(rt.explain) }),
       },
-      more: t.rrsp.more(x),
     },
-    specific: { h: t.specific.h(x), ...t.notes[code](noteFigures(code), n), more: t.specific.more(x) },
+    specific: { h: t.specific.h, ...t.notes[code](noteFigures(code), n), more: t.specific.more(x) },
     example: {
       h: t.example.h(x),
       intro: t.example.intro(x),
@@ -461,7 +458,7 @@ export function provinceView(lang: Lang, code: Province) {
     },
     compare: { h: t.compare.h(x), items: t.compare.items(x) },
     faq: t.faq(x, rows, words(savingSlices(code, YEAR, EXAMPLE.income, EXAMPLE.rrsp)), homeWords(takeHome(YEAR, code, CALC_INCOME))),
-    faqTitle: t.faqTitle(x),
+    faqTitle: t.faqTitle,
     faqMore: t.faqMore(x),
     others: { h: t.others, links: others },
   };

@@ -522,10 +522,13 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .facts > div:first-child { border-top: 0; }
 .facts dt { display: contents; color: var(--ink-2); }
 .facts dt::before { content: ''; width: 1.1rem; height: 1.1rem; margin-top: 0.15em; background: var(--ink-2); mask: var(--fact) center / contain no-repeat; -webkit-mask: var(--fact) center / contain no-repeat; }
-.facts dd { margin: 0; font-weight: 650; color: var(--ink); }
+.facts dd { margin: 0; font-weight: 650; color: var(--ink); text-wrap: balance; }
 .fact-in { --fact: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2.5v9M6 8l4 4 4-4M3 13v4h14v-4'/%3E%3C/svg%3E"); }
 .fact-out { --fact: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 12V3M6 6.5l4-4 4 4M3 13v4h14v-4'/%3E%3C/svg%3E"); }
 .fact-room { --fact: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 4h14M10 17V8M6.5 11L10 7.5l3.5 3.5'/%3E%3C/svg%3E"); }
+.fact-due { --fact: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h14v12H3zM3 9h14M7 2.5v4M13 2.5v4'/%3E%3C/svg%3E"); }
+/* On a phone the words need the icon's width more than the icon (design review, v16) */
+@media (max-width: 480px) { .facts > div { grid-template-columns: 5.25rem minmax(0, 1fr); } .facts dt::before { display: none; } }
 .sum { margin: 0; padding: 0; list-style: none; display: grid; }
 .sum-row { display: grid; grid-template-columns: minmax(0, max-content) minmax(1.25rem, 1fr) auto; align-items: baseline; padding: 0.42rem 0; }
 .sum-row::after { content: ''; grid-column: 2; grid-row: 1; align-self: end; margin: 0 0.55rem 0.36em; border-bottom: 2px dotted var(--line); }
@@ -584,6 +587,25 @@ div.tool { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.0
 .sec-fold > summary::after { content: ''; flex: none; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform 200ms var(--ease-out); }
 .sec-fold[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 .sec-fold > :not(summary) { margin-top: var(--s4); }
+/* Folds of a text page (components/Fold.astro): one under the other they read as the page's contents, a rule between. */
+.text-fold { border-top: 1px solid var(--line); }
+.prose > .text-fold { margin-top: 0; }
+.prose > :not(.text-fold, script) + .text-fold { margin-top: 1.6em; } /* the first fold carries its script */
+.prose > .text-fold + :not(.text-fold, script) { margin-top: 1.6em; }
+.prose > .text-fold:last-child, .prose > .text-fold:has(+ :not(.text-fold, script)) { border-bottom: 1px solid var(--line); }
+.prose .text-fold > summary h2 { margin: 0; font-size: 1.125rem; line-height: 1.35; padding-block: 0.7rem; }
+.text-fold > .fold-body { margin-top: 0; padding-bottom: 1.4rem; font-size: 1rem; line-height: 1.6; }
+.fold-body > * + * { margin-top: 0.9em; }
+.fold-body > :first-child { margin-top: 0; }
+/* One sentence a line (lib/lines.ts) */
+.prose ul.lines li + li { margin-top: 0.4em; }
+.prose blockquote ul { padding-left: 1.1em; }
+/* A name and its figure, one a row */
+.prose .kv { margin: 1em 0 1.6em; border: 1px solid var(--line); border-radius: var(--r-md, 14px); background: var(--card); overflow: hidden; }
+.kv > div { display: flex; justify-content: space-between; gap: var(--s4); padding: 0.75rem 1rem; }
+.kv > div + div { border-top: 1px solid var(--line); }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; text-align: right; font-weight: 600; color: var(--ink); }
 
 /* Page-to-page: a short cross-fade instead of a white flash */
 @view-transition { navigation: auto; }

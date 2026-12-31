@@ -8,6 +8,7 @@
 // this file): the language comes from the URL, the words from src/copy/rrsp-tax-refund.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
+import Fold from '../../components/Fold.astro';
 import { DEADLINES, ONTARIO_LIFT, PARAMS } from '../../lib/tax/params';
 import { calculateTax, deductionSavings, marginalRate, omitsLowIncomeReduction, savingsBreakdown, LOW_INCOME_REDUCTION_LEFT_OUT, PROVINCES, type Province } from '../../lib/tax/engine';
 import { estimateRefund, type RefundInput } from '../../lib/tax/refund';
@@ -137,66 +138,67 @@ const b = t.body;
   <p>{b.what}</p>
   <blockquote set:html={b.short(x)} />
 
-  <h2>{b.ruleH}</h2>
-  <p set:html={b.rule(x)} />
-
   <h2>{b.byIncomeH(x)}</h2>
-  <p set:html={b.byIncome(x)} />
-  <div class="table-wrap" tabindex="0" role="region" aria-label={b.byIncomeLabel(x)}>
+  <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.byIncomeLabel(x)}>
     <table class="table-compact">
       <thead><tr><th scope="col">{b.salary}</th>{cols.map((c) => <th scope="col" class="r"><abbr title={c.label}>{c.p}</abbr></th>)}</tr></thead>
       <tbody>{rows.map((r) => <tr><td>{money(r.income)}</td>{r.cells.map((c) => <td class="r">{money(c)}</td>)}</tr>)}</tbody>
     </table>
   </div>
+  <p class="small muted">{b.codes}</p>
   <p class="small muted" set:html={b.byIncomeNote(x)} />
-
-  <h2>{b.everyH(x)}</h2>
-  <p set:html={b.every} />
-  <div class="table-wrap" tabindex="0" role="region" aria-label={b.everyLabel(x)}>
-    <table class="table-compact">
-      <thead><tr><th scope="col">{b.province}</th><th scope="col" class="r">{b.marginal}</th><th scope="col" class="r">{b.savedOn(x)}</th><th scope="col" class="r">{b.savedOn10(x)}</th></tr></thead>
-      <tbody>{all.map((r) => <tr><td><NoBreak text={r.name} /></td><td class="r">{pct2(r.rate)}</td><td class="r">{money(r.saved)}</td><td class="r">{money(r.saved10)}</td></tr>)}</tbody>
-    </table>
-  </div>
-  <p class="small muted" set:html={[b.same, ...lowLeft.map((r) => b.lowLeftOut(r.p, r.name, money(LOW_INCOME_REDUCTION_LEFT_OUT[r.p]!)))].join(' ')} />
+  <p data-dated-group hidden={!dl}><span data-dated={JSON.stringify(deadlineLine)}>{dl?.text}</span> <a href={link(lang, '/blog/rrsp-deadline/')}>{t.deadline.link}</a></p>
 
   <NextStep guide title={b.nextStep.title} button={b.nextStep.button}>{b.nextStep.text}</NextStep>
 
-  <h2>{b.whyH}</h2>
-  <p set:html={b.bracket(x)} />
-  <p set:html={b.low(x) + (on30noOntarioTax ? b.low30(x) : '')} />
-  <p set:html={b.premium(x)} />
-  <p set:html={b.quebec(x)} />
+  <Fold h={b.everyH(x)} id="provinces">
+    <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.everyLabel(x)}>
+      <table class="table-compact">
+        <thead><tr><th scope="col">{b.province}</th><th scope="col" class="r">{b.marginal}</th><th scope="col" class="r">{b.savedOn(x)}</th><th scope="col" class="r">{b.savedOn10(x)}</th></tr></thead>
+        <tbody>{all.map((r) => <tr><td><NoBreak text={r.name} /></td><td class="r">{pct2(r.rate)}</td><td class="r">{money(r.saved)}</td><td class="r">{money(r.saved10)}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="small muted" set:html={[b.same, ...lowLeft.map((r) => b.lowLeftOut(r.p, r.name, money(LOW_INCOME_REDUCTION_LEFT_OUT[r.p]!)))].join(' ')} />
+  </Fold>
 
-  <h2 id="drop">{b.dropH(x)}</h2>
-  <p set:html={b.drop(x)} />
-  <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.dropLabel(x)} data-drop>
-    <table class="table-compact">
-      <thead><tr><th scope="col">{b.dropSlice}</th><th scope="col" class="r">{b.dropDollars}</th><th scope="col" class="r">{b.dropRate}</th><th scope="col" class="r">{b.dropSaved}</th></tr></thead>
-      <tbody>
-        {dropRows.map((r) => <tr><td>{r.range}</td><td class="r">{r.amount}</td><td class="r">{r.rate}</td><td class="r">{money(r.saved)}</td></tr>)}
-        {dropOther !== 0 && <tr><td colspan="3">{b.dropOther(x)}</td><td class="r">{money(dropOther)}</td></tr>}
-        <tr class="row-total"><th scope="row" colspan="3">{b.dropTotal}</th><td class="r"><strong>{money(dropTotal)}</strong></td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="small muted">{b.dropNote}</p>
-  <p set:html={b.dropAfter(x)} />
+  <Fold h={b.ruleH} id="rule"><ul>{b.rule(x).map((s) => <li set:html={s} />)}</ul></Fold>
 
-  <h2>{b.refundH}</h2>
-  <p set:html={b.refund(x)} />
-  <p set:html={b.gap(x)} />
+  <Fold h={b.whyH} id="why">
+    <ul>{[b.bracket(x), b.low(x) + (on30noOntarioTax ? b.low30(x) : ''), b.premium(x), b.benefits, b.quebec(x)].map((s) => <li set:html={s} />)}</ul>
+  </Fold>
 
-  <h2>{b.laterH}</h2>
-  <p set:html={b.later(x)} />
-  <p set:html={b.tfsa(x)} />
+  <Fold h={b.dropH(x)} id="drop">
+    <ul>{b.drop(x).map((s) => <li set:html={s} />)}</ul>
+    <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.dropLabel(x)} data-drop>
+      <table class="table-compact">
+        <thead><tr><th scope="col">{b.dropSlice}</th><th scope="col" class="r">{b.dropDollars}</th><th scope="col" class="r">{b.dropRate}</th><th scope="col" class="r">{b.dropSaved}</th></tr></thead>
+        <tbody>
+          {dropRows.map((r) => <tr><td>{r.range}</td><td class="r">{r.amount}</td><td class="r">{r.rate}</td><td class="r">{money(r.saved)}</td></tr>)}
+          {dropOther !== 0 && <tr><td colspan="3">{b.dropOther(x)}</td><td class="r">{money(dropOther)}</td></tr>}
+          <tr class="row-total"><th scope="row" colspan="3">{b.dropTotal}</th><td class="r"><strong>{money(dropTotal)}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>{b.dropAfter(x)}</p>
+    <p class="small muted">{b.dropNote}</p>
+  </Fold>
 
-  <h2>{b.outH}</h2>
-  <p set:html={b.out(x)} />
+  <Fold h={b.refundH} id="refund">
+    <p>{b.refund(x)}</p>
+    <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.refundTable.label}>
+      <table class="table-compact">
+        <thead><tr><th scope="col">{b.refundTable.line}</th><th scope="col" class="r">{b.refundTable.none}</th><th scope="col" class="r">{b.refundTable.with(x)}</th></tr></thead>
+        <tbody>
+          <tr><td>{b.refundTable.withheld}</td><td class="r">{x.withheld}</td><td class="r">{x.withheld}</td></tr>
+          <tr><td>{b.refundTable.owed}</td><td class="r">{x.owed0}</td><td class="r">{x.owed1}</td></tr>
+          <tr class="row-total"><th scope="row">{b.refundTable.refund}</th><td class="r"><strong>{x.refund0}</strong></td><td class="r"><strong>{x.refund1}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>{b.gap(x).map((s) => <li set:html={s} />)}</ul>
+  </Fold>
 
-  <h2>{b.ownH}</h2>
-  <p set:html={b.own(x)} />
-  <p data-dated-group hidden={!dl}><span data-dated={JSON.stringify(deadlineLine)}>{dl?.text}</span> <a href={link(lang, '/blog/rrsp-deadline/')}>{t.deadline.link}</a>.</p>
-  <p class="small muted">{b.examples(x)}</p>
+  <Fold h={b.laterH} id="later"><ul>{b.later(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.outH} id="withdrawals"><ul>{b.out(x).map((s) => <li set:html={s} />)}</ul></Fold>
   <GuideSources ids={['rates', 'mbAct', 'rqRates', 'line20800', 'rq214', 'withdrawalRates', 't4040', 't1213']} />
 </Article>

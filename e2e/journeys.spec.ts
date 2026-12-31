@@ -86,7 +86,8 @@ test.describe('the planner', () => {
     await page.goto('/');
     await page.locator('#s-owned').selectOption('yes');
     await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with a TFSA');
-    await expect(page.locator('[data-s="why"]')).toContainText('isn’t open to you');
+    await expect(page.locator('[data-s="whyMore"]')).toBeVisible();
+    await expect(page.locator('[data-s="whyMore"]')).toContainText('isn’t open to you');
   });
 
   test('keyboard: “48k” and Enter set the income, and the plan is announced', async ({ page }) => {
@@ -346,11 +347,11 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await type('#t-salary', '150000');
   await page.locator('[data-fold] summary', { hasText: 'More options' }).click();
   await type('#t-rrsp', '5000');
-  await expect(page.locator('[data-rrsp-note]')).toHaveText('This assumes you have $5,000 of RRSP room (the most you can put in and deduct). Your limit is on your Notice of Assessment, the summary the CRA sends after you file.');
+  await expect(page.locator('[data-rrsp-note]')).toHaveText('Assumes $5,000 of RRSP room (the most you can put in and deduct). Your limit is on your latest Notice of Assessment from the CRA.');
   await type('#t-rrsp', '50000');
   await expect(page.locator('[data-rrsp-note]')).toContainText('One year adds $33,810 at most');
   await type('#t-rrsp', '500000');
-  await expect(page.locator('[data-rrsp-note]')).toContainText('That is more than the salary above, so we’ve used $150,000.');
+  await expect(page.locator('[data-rrsp-note]')).toContainText('More than the salary above, so we’ve used $150,000.');
   // Refund estimator: FHSA above a year of room, and never more than the lifetime limit
   await page.goto('/tax-refund/');
   await page.locator('summary', { hasText: 'RRSP, FHSA and other deductions' }).click();
@@ -376,7 +377,7 @@ test('calculators say what a deposit needs when it is more than a year of room',
   await expect(page.locator('[data-rrsp-note]')).toBeHidden();
   await page.locator('[data-fold] summary').click();
   await type('#g-rrsp', '5000');
-  await expect(page.locator('[data-rrsp-note]')).toContainText('This assumes you have room for it');
+  await expect(page.locator('[data-rrsp-note]')).toContainText('Assumes you have the room');
   // The growth calculator says it does not check room
   await page.goto('/investment-calculator/');
   await expect(page.locator('.inv-out .slip-fine')).toContainText('It doesn’t check how much you can put into a registered account');
@@ -394,7 +395,7 @@ test('the plan leads to one next step: the button sits under the first step, bef
   expect(btn.y).toBeLessThan(rest.y);
   expect(btn.y).toBeLessThan(grow.y);
   // The disclosure stays beside it, and the Wealthsimple questions are one tap away
-  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):not(.ref-terms)')).toContainText('This is our referral link');
+  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):not(.ref-terms)')).toContainText('Referral link: MapleSavings earns a bonus');
   await page.locator('.plan-act .ws-q summary').click();
   await expect(page.locator('.plan-act .ws-q')).toContainText('Is my money protected?');
 });
@@ -439,7 +440,7 @@ test('no beginner is greeted by a $0 headline, and flexible money is not steered
   await expect(folds.last().locator('summary')).toHaveText('Might you buy your first home one day?');
   await expect(folds.last()).not.toHaveAttribute('open', '');
   await folds.last().locator('summary').click();
-  await expect(folds.last()).toContainText(/An account opened (by December 31, 2026 has 2026|in 2027 has 2027)’s room\./); // the date decides which
+  await expect(folds.last()).toContainText(/opened (by December 31, 2026, it has 2026|in 2027, it has 2027)’s room/); // the date decides which
   await expect(folds.last().locator('a[href="/fhsa-calculator/"]')).toBeVisible();
   // A first-home goal doesn't ask it: the plan itself is about the FHSA
   await page.locator('#s-goal').selectOption('home');
@@ -473,8 +474,9 @@ test('a saver who is not 18 yet is not told to open a TFSA or put money in now',
   await expect(page.locator('[data-r-cta]')).toBeVisible();
   await expect(page.locator('.cta-band')).toBeVisible();
   await expect(page.locator('.plan-act .ref-terms')).toBeVisible(); // the terms after the button
-  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):not(.ref-terms)')).toContainText('This is our referral link');
-  await expect(page.locator('.plan-act a[href="/disclosure/"]')).toBeVisible();
+  await expect(page.locator('.plan-act p[data-act-open]:not(.ref-app):not(.ref-terms)')).toContainText('Referral link: MapleSavings earns a bonus');
+  await page.locator('.plan-act .ref-how summary').click();
+  await expect(page.locator('.plan-act a[href="/disclosure/"]')).toBeVisible(); // the full disclosure, one tap away
 });
 
 // Deadline wording must not outlive its deadline on a site that is only rebuilt when it changes.
@@ -492,7 +494,7 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('[data-out="ctaSteps"]')).toContainText('The deposit: $8,000 by December 31, 2026');
     await page.locator('#c-fhsa').fill('6000');
     await expect(page.locator('[data-out="ctaTitle"]')).toContainText('In an FHSA by December 31, this deposit would save about');
-    await expect(page.locator('[data-out="ctaBody"]')).toContainText('Your $6,000 only reduces your 2026 tax');
+    await expect(page.locator('[data-out="ctaBody"]')).toContainText('to count for 2026');
     // More than a year of new room: the steps no longer read as if a new account could take it
     await page.locator('#c-fhsa').fill('16000');
     await page.locator('#c-fhsa').blur();
@@ -534,7 +536,7 @@ test.describe('wording that depends on the date', () => {
     // The home page leads with the RRSP date, and the plan no longer quotes December 31
     await page.goto('/');
     await expect(page.locator('.fact')).toContainText('Mar 1');
-    await expect(page.locator('.fact')).toContainText('FHSA (first-home savings) deposits now count for 2027');
+    await expect(page.locator('.fact')).toContainText('FHSA (first home) deposits now count for 2027');
     await expect(page.locator('[data-s="route"]')).not.toContainText('Dec 31, 2026');
     // The TFSA page speaks of January 1 in the past
     await page.goto('/tfsa-calculator/');
@@ -552,7 +554,7 @@ test.describe('wording that depends on the date', () => {
     await expect(page.locator('[data-insights]')).not.toContainText('count for 2027'); // the heading already says it
     await page.goto('/');
     await expect(page.locator('.fact')).toContainText('Apr 30');
-    await expect(page.locator('.fact')).toContainText('is the day most 2026 tax returns are due, along with any tax owing.');
+    await expect(page.locator('.fact')).toContainText('is the day most 2026 tax returns, and any tax owing, are due.');
     await page.clock.setFixedTime(new Date('2027-05-10T10:00:00'));
     await page.goto('/');
     await expect(page.locator('.fact')).toBeHidden();
@@ -595,7 +597,7 @@ test.describe('wording that depends on the date', () => {
     await page.goto('/fhsa-calculator/');
     await expect(page.locator('.masthead .chip')).toBeHidden();
     await expect(page.locator('.cta-band h2')).toHaveText('FHSA room starts the year the account is opened');
-    await expect(page.locator('.cta-band .copy')).toContainText('$8,000 of room for that year');
+    await expect(page.locator('.cta-band .copy')).toContainText('$8,000 of room that year');
     await expect(page.locator('.cta-band .copy')).not.toContainText('2027');
     await expect(page.locator('[data-insights]')).not.toContainText('count for 2027');
     await expect(page.locator('[data-out="ctaTitle"]')).toHaveText('What makes the deduction count');
@@ -734,7 +736,7 @@ test('TFSA room: limits since 18, withdrawals added back, contributions taken of
   await page.goto('/tfsa-calculator/');
   // No one is greeted by someone else's $109,000: the answer waits for the birth year
   await expect(page.locator('[data-o="room"]')).toHaveText('Add your birth year');
-  await expect(page.locator('[data-o="sub"]')).toContainText('The yearly limits since 2009 add up to $109,000 for 2026.');
+  await expect(page.locator('[data-o="sub"]')).toContainText('The limits since 2009 add up to $109,000 for 2026.');
   await expect(page.locator('#x-in')).toBeHidden();
   await page.locator('#x-born').fill('1996');
   // Nothing entered yet: the sum shows only what January 1 adds, not the big number twice
@@ -940,7 +942,7 @@ test('our own pages set no cookies and keep only the visit’s numbers, in sessi
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual(['ms:you:1']);
   await expect(page.locator('main')).toContainText('MapleSavings sets no cookies of its own');
-  await expect(page.locator('main')).toContainText('In normal use, Cloudflare, the network the site is served through, sets no cookie either.');
+  await expect(page.locator('main')).toContainText('sets no cookie either');
   await expect(page.locator('main')).toContainText('cf_clearance');
   await expect(page.locator('main')).toContainText('Cloudflare Web Analytics');
 });

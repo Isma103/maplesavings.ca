@@ -211,8 +211,8 @@ export function planViewIn(input: ViewInput, lang: Lang, t: PlanCopy): PlanView 
         : leadSave <= 0
           ? t.timing.tooSmall
           : monthly
-            ? t.timing.monthly(known)
-            : t.timing.yearly(known);
+            ? t.timing.monthly
+            : t.timing.yearly;
     if (leadAmt > 0 && leadSave > 0) {
       const back = Math.max(0, Math.min(100, (leadSave / leadAmt) * 100));
       split = { you: 100 - back, back, youLabel: t.split.you(M(leadAmt - leadSave)), backLabel: t.split.back(M(leadSave)) };
@@ -531,7 +531,7 @@ function shortDate(iso: string): string {
 /** An account in three rows (a <dl class="facts">): money in, money out, limit. The home page's cards. */
 export function factsHtml(copy: FactsCopy, figures: FactArgs, acct: 'fhsa' | 'rrsp' | 'tfsa'): string {
   const v = copy.of(figures)[acct];
-  return (['in', 'out', 'room'] as const).map((k) => `<div class="fact-${k}"><dt>${copy.labels[k]}</dt><dd>${v[k]}</dd></div>`).join('');
+  return (['in', 'out', 'room', 'due'] as const).map((k) => `<div class="fact-${k}"><dt>${copy.labels[k]}</dt><dd>${v[k]}</dd></div>`).join('');
 }
 
 /** Row list as HTML (a <dl class="sum">), shared by the build-time page and the browser. Values are our own strings. */

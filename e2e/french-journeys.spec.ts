@@ -57,7 +57,7 @@ const CALCS: Calc[] = [
   {
     name: 'TFSA', en: '/tfsa-calculator/', fr: '/fr/calculateur-celi/', open: '[data-fold] summary',
     fields: [{ sel: '#x-born', fr: '1990', en: '1990' }, { sel: '#x-in', fr: '40 000', en: '40000', shows: '40 000' }, { sel: '#x-out-now', fr: '2 000', en: '2000', shows: '2 000' }],
-    outs: ['[data-o="room"]'], referral: '#next-step a[data-placement="result_panel"]', estimate: /^Estimation seulement, faite à partir de ce que vous inscrivez ici\./,
+    outs: ['[data-o="room"]'], referral: '#next-step a[data-placement="result_panel"]', estimate: /^Estimation seulement\./,
   },
   {
     name: 'take-home pay', en: '/take-home-pay/', fr: '/fr/salaire-net/', selects: [['#t-province', 'ON']],
@@ -79,7 +79,7 @@ const CALCS: Calc[] = [
   {
     name: 'investment growth', en: '/investment-calculator/', fr: '/fr/calculateur-placement/',
     fields: [{ sel: '#i-start', fr: '12 500', en: '12500', shows: '12 500' }, { sel: '#i-contrib', fr: '350', en: '350', shows: '350' }],
-    outs: ['[data-o="value"]'], referral: '#next-step a[data-placement="result_panel"]', estimate: /^Estimations seulement\. Les vrais placements montent et descendent/,
+    outs: ['[data-o="value"]'], referral: '#next-step a[data-placement="result_panel"]', estimate: /^Estimations seulement\. Un placement peut perdre de la valeur/,
   },
 ];
 
@@ -227,7 +227,7 @@ test('the French take-home page names the province and Quebec’s plans', async 
   await expect(page.locator('[data-qpip]')).toBeVisible();
   await page.locator('[data-fold] summary').first().click();
   await say(page, '#t-rrsp', '40 000');
-  await expect(page.locator('[data-rrsp-note]')).toContainText('On suppose que vous avez 40 000 $ de droits de cotisation REER');
+  await expect(page.locator('[data-rrsp-note]')).toContainText('On suppose 40 000 $ de droits de cotisation REER');
   await expect(page.locator('[data-rrsp-note]')).toContainText('33 810 $');
 });
 

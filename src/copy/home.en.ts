@@ -30,7 +30,6 @@ export const en = {
   accounts: {
     eyebrow: 'The three accounts',
     h2: 'Three accounts, in plain English',
-    compare: 'Compare them side by side',
     cards: (): { id: 'fhsa' | 'rrsp' | 'tfsa'; name: string; full: string; one: string; link: string }[] => [
       { id: 'fhsa', name: 'FHSA', full: 'First Home Savings Account', one: 'For your first home', link: 'FHSA calculator' },
       { id: 'rrsp', name: 'RRSP', full: 'Registered Retirement Savings Plan', one: 'For retirement', link: 'RRSP calculator' },

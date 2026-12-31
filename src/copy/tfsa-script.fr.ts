@@ -10,10 +10,10 @@ export const fr: Copy = {
   label: (year) => `Vos droits de cotisation au CELI pour ${year}`,
   overLabel: (year) => `Vous dépassez vos droits de cotisation au CELI pour ${year}`,
   ask: 'Inscrivez votre année de naissance',
-  subAsk: (first, total, year) => `Les droits commencent l’année de vos 18 ans. Les plafonds annuels depuis ${first} totalisent ${total} pour ${year}.`,
+  subAsk: (first, total, year) => `Vos droits sont ce que vous pouvez verser. Ils commencent l’année de vos 18 ans. Les plafonds depuis ${first} totalisent ${total} pour ${year}.`,
   subYoung: (start) => `Les droits commencent l’année de vos 18 ans. Vos premiers droits arrivent en ${start}.`,
-  subOver: (excessTax) => `Vous avez versé plus que vos droits ne le permettent. L’excédent est imposé à ${excessTax} par mois jusqu’à ce que vous le retiriez ou que de nouveaux droits l’absorbent.`,
-  subRoom: (start) => `Vos droits ont commencé en ${start}. Ce que votre argent rapporte dans un CELI n’est généralement pas imposé au Canada.`,
+  subOver: (excessTax) => `Vous avez versé plus que vos droits. L’excédent est imposé à ${excessTax} par mois jusqu’à ce que vous le retiriez ou que de nouveaux droits l’absorbent.`,
+  subRoom: (start) => `Vos droits ont commencé en ${start}. Ce qu’un CELI rapporte n’est généralement pas imposé au Canada.`,
   january: (nextYear, back) => `Au 1er janvier ${nextYear}${back ? `, avec les ${back} retirés cette année qui vous reviennent` : ''}`,
   overBy: (amount) => `dépassement de ${amount}`,
   // « années » et non « ans » : sur cette page, « 18 ans » est un âge
@@ -26,7 +26,7 @@ export const fr: Copy = {
   nextTitleYoung: 'Un CELI peut s’ouvrir dès que vous pouvez signer un contrat',
   nextNote: 'Il faut avoir 18 ans, ou 19 ans dans certaines provinces et certains territoires.',
   nextLink: 'Comment s’ouvre un CELI : souvent en ligne, en quelques minutes.',
-  nextLinkYoung: 'Un CELI peut s’ouvrir dès que vous pouvez signer un contrat (18 ou 19 ans, selon votre province).',
-  warn: (amount) => `Les ${amount} retirés cette année ne redeviendront des droits que le 1er janvier. Si vous les remettez avant, vous utilisez d’autres droits, ou vous dépassez votre plafond s’il ne vous en reste pas.`,
+  nextLinkYoung: 'Un CELI peut s’ouvrir dès que vous pouvez signer un contrat (à 18 ou 19 ans, selon la province).',
+  warn: (amount) => `Les ${amount} retirés cette année ne redeviennent des droits que le 1er janvier. Remis avant, ils utilisent d’autres droits, ou dépassent votre plafond s’il ne vous en reste pas.`,
   say: (label, value, more) => `${label} : ${value}.${more ? ` ${more}` : ''}`,
 };

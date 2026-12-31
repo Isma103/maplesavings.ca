@@ -93,8 +93,8 @@ describe('referral fine print', () => {
     expect(REFERRAL_CONDITIONS.join(' ')).toContain('from $10 to $5,000. About 89% are $10 or $15');
   });
   it('the short line shown beside every referral button also has them, and says where the deposit must come from', () => {
-    expect(REFERRAL_LEAD).toContain('$100 or more from outside Wealthsimple into an eligible account within 30 days');
-    expect(REFERRAL_LEAD).toContain('can each get a cash bonus, usually $10 or $15. Don’t count on it');
-    expect(REFERRAL_CONDITIONS.join(' ')).toContain('You have 90 days after the bonus is issued to reveal it in the Wealthsimple app and have a Wealthsimple chequing account');
+    expect(REFERRAL_LEAD).toContain('deposit $100+ within 30 days');
+    expect(REFERRAL_LEAD).toContain('can each get a cash bonus, usually $10 or $15. Don’t count on it.');
+    expect(REFERRAL_CONDITIONS.join(' ')).toContain('Reveal it in the app within 90 days, with a Wealthsimple chequing account to receive it, or it expires.');
   });
 });

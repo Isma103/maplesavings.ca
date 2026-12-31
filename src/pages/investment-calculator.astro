@@ -73,7 +73,7 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
 <Base title={t.title} description={APP_DESC} schema={[faqSchema, appLd(t.name, '/investment-calculator/', APP_DESC, lang)]} crumbs={calcCrumbs(t.name, lang)} world="lake">
   <Masthead crumbs={calcCrumbs(t.name, lang)}>
     <Fragment slot="title">{t.h1}</Fragment>
-    {`\n    ${t.lede} `}<span data-answer>{t.answer({ ...exWords, end: F.money(exEnd) })}</span>{'\n  '}
+    {t.lede}
   </Masthead>
   <section class="tool-sec">
     <div class="wrap lifted">
@@ -127,11 +127,11 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
           <div class="table-wrap" tabindex="0" role="region" aria-label={t.schedule.table}><table class="table-compact"><thead><tr><th scope="col">{t.schedule.year}</th><th scope="col" class="r">{t.schedule.added}</th><th scope="col" class="r">{t.schedule.growth}</th><th scope="col" class="r">{t.schedule.balance}</th></tr></thead><tbody data-rows set:html={rowsHtml} /></table></div>
         </details>
       </div>
-      <NextStep title={t.nextStep.title} button={t.nextStep.button} more={{ href: link(lang, '/#plan'), label: t.nextStep.more }}>{t.nextStep.body().map((line) => <span class="next-line">{line}</span>)}</NextStep>
+      <NextStep title={t.nextStep.title} button={t.nextStep.button} more={{ href: link(lang, '/#plan'), label: t.nextStep.more }}>{t.nextStep.body}</NextStep>
     </div>
   </section>
   <section class="section sunk"><div class="wrap"><Faq items={faq} title={t.faqTitle} more={t.more(x)} /></div></section>
-  <CtaBand title={t.cta.title} body={t.cta.body} />
+  <CtaBand />
 </Base>
 
 <script>
@@ -302,6 +302,4 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
   .sched { margin-top: var(--s5); border-bottom: 1px solid var(--line-soft); }
   .sched .table-wrap { max-height: 420px; overflow: auto; }
   /* The next step's text: one short paragraph per entry of the copy, inside the card's own <p> */
-  .next-line { display: block; }
-  .next-line + .next-line { margin-top: var(--s3); }
 </style>

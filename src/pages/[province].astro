@@ -22,9 +22,6 @@ const v = provinceView(lang, code);
 const faqSchema = faqLd(v.faq, lang);
 // The calculator at the top of the page, as a free web application (premerge SEO #6; search wave 2, item 8)
 const appSchema = appLd(v.h1, `/${PROVINCE_SLUGS[code]}/`, v.description, lang);
-// The line break and indent around the line under the headline are what Astro kept when the English words
-// were written straight into the template. The answer to the calculator's example follows it (TS-01).
-const lede = '\n    ' + v.lede + ' ';
 ---
 <Base
   title={v.title}
@@ -36,7 +33,7 @@ const lede = '\n    ' + v.lede + ' ';
 >
   <Masthead crumbs={v.crumbs}>
     <Fragment slot="title">{`${v.h1} `}<span class="yr">{v.year}</span></Fragment>
-    {lede}<span data-answer>{v.answer}</span>{'\n  '}
+    {v.lede}
   </Masthead>
   <section class="tool-sec"><div class="wrap lifted"><SavingsCalculator province={code} lead="tax" income={v.calcIncome} rrsp={0} /></div></section>
 
@@ -87,8 +84,8 @@ const lede = '\n    ' + v.lede + ' ';
           ))}
         </table>
       </div>
-      <p class="small muted" data-rrsp-after>{v.rrsp.after} <span data-dated={JSON.stringify(v.rrsp.deadline)} data-rrsp-deadline hidden={!v.rrsp.deadlineNow}>{v.rrsp.deadlineNow}</span></p>
-      <p class="small muted">{v.rrsp.more.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
+      <p class="small muted" data-rrsp-after>{v.rrsp.after}</p>
+      <p class="small muted" data-dated={JSON.stringify(v.rrsp.deadline)} data-rrsp-deadline hidden={!v.rrsp.deadlineNow}>{v.rrsp.deadlineNow}</p>
       <details class="reveal fold" data-rrsp-explain>
         <summary>{v.rrsp.explain.h}</summary>
         <p class="small muted">{v.rrsp.explain.text}</p>
@@ -144,8 +141,10 @@ const lede = '\n    ' + v.lede + ' ';
 
   <section class="section-tight others">
     <div class="wrap">
-      <h2 class="others-h">{v.others.h}</h2>
-      <ul class="others-list">{v.others.links.map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
+      <details class="sec-fold">
+        <summary><h2>{v.others.h}</h2></summary>
+        <ul class="others-list">{v.others.links.map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
+      </details>
     </div>
   </section>
 
@@ -179,7 +178,6 @@ const lede = '\n    ' + v.lede + ' ';
   .rrsp-sec + .section-tight { padding-top: 0; }
   /* At 320px the three headings fit only on two lines each; the figures under them stay on one */
   @media (max-width: 400px) { .rrsp-table thead th { white-space: normal; vertical-align: bottom; } }
-  .others-h { font-size: var(--fs-xl); margin-bottom: var(--s4); }
   .others-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
   .others-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1.5px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); background: var(--card); transition: border-color 140ms var(--ease), transform 140ms var(--ease-out); }
   .others-list a:hover { border-color: var(--ink); transform: translateY(-1px); }

@@ -1,0 +1,15 @@
+---
+// One section of a page of text (a guide, a legal page), closed until the reader wants it. Its heading stays in the
+// page, so the closed page reads as a list of its own contents. The id is on the <details>: a link to #sources lands
+// on the heading and the script below opens it (a browser opens a fold by itself only for a target inside it).
+interface Props { h: string; id?: string; open?: boolean }
+const { h, id, open = false } = Astro.props;
+---
+<details class="sec-fold text-fold" id={id} open={open}>
+  <summary><h2>{h}</h2></summary>
+  <div class="fold-body"><slot /></div>
+</details>
+<script>
+  import { openAtHash } from '../scripts/open-at-hash';
+  openAtHash();
+</script>

@@ -7,12 +7,11 @@
 //                  definition: headings, fold titles, form labels, buttons, menu options, table headers and
 //                  captions, and items that are nothing but a link.
 //   SAID IN WORDS  a block gives the account in one of the site's forms (src/copy/accounts.{en,fr}.ts):
-//                  - the one sentence: "An RRSP (Registered Retirement Savings Plan) is a retirement savings account: …";
-//                  - the gloss in passing: "an RRSP (a retirement savings account that …)";
-//                  - the pair sentence: "An RRSP is a retirement savings account and an FHSA is …";
+//                  - the one sentence: "An RRSP (Registered Retirement Savings Plan) is a retirement account.";
+//                  - the gloss in passing: "an RRSP (a retirement account)";
+//                  - the pair sentence: "An RRSP is a retirement account and an FHSA is …";
 //                  - the full name beside the letters: "an RRSP (Registered Retirement Savings Plan)";
-//                  - the band at the foot of a page: "An RRSP is for retirement and an FHSA is for a first home: …";
-//                  - in the home page's dated sentence, where there is room for two words: "RRSP (retirement savings)".
+//                  - in the home page's dated sentence, where there is room for two words: "RRSP (retirement)".
 //   PASS           the account is said in words at or before its first mention.
 //
 // Three exceptions, each listed in the output so they stay in view:
@@ -35,14 +34,14 @@ const showAll = process.argv.includes('--all');
 
 const ACCOUNTS = {
   en: {
-    RRSP: [/\bRRSPs?\b/, /RRSP \(Registered Retirement Savings Plan\)|Registered Retirement Savings Plan \(RRSP\)|RRSP \(a retirement savings account|RRSP is a retirement savings account|RRSP \(retirement savings\)|RRSP is for retirement/],
-    FHSA: [/\bFHSAs?\b/, /FHSA \(First Home Savings Account\)|First Home Savings Account \(FHSA\)|FHSA · First Home Savings Account|FHSA \(a savings account for a first home|FHSA is a savings account for a first home|FHSA \(first-home savings\)|FHSA is for a first home/],
-    TFSA: [/\bTFSAs?\b/, /TFSA \(Tax-Free Savings Account\)|Tax-Free Savings Account \(TFSA\)|TFSA \(a savings account whose earnings|TFSA is for anything: it gives no deduction, but what it earns is generally not taxed/],
+    RRSP: [/\bRRSPs?\b/, /RRSP \(Registered Retirement Savings Plan\)|Registered Retirement Savings Plan \(RRSP\)|RRSP \((?:a )?retirement (?:account)?\)?|RRSP is a retirement account|RRSPs? \(retirement\)|RRSP is for retirement/],
+    FHSA: [/\bFHSAs?\b/, /FHSA \(First Home Savings Account\)|First Home Savings Account \(FHSA\)|FHSA · First Home Savings Account|FHSA \((?:an account )?for (?:a first home|first-time home buyers)\)|FHSA is an account for a first home|FHSAs? \(first home\)|FHSA is for a first home/],
+    TFSA: [/\bTFSAs?\b/, /TFSA \(Tax-Free Savings Account\)|Tax-Free Savings Account \(TFSA\)|TFSAs? \((?:tax-free savings|any goal)\)|TFSA \(an account whose earnings are generally not taxed\)/],
   },
   fr: {
-    REER: [/\bREER\b/, /REER \(régime enregistré d’épargne-retraite\)|régime enregistré d’épargne-retraite \(REER\)|REER \(un compte d’épargne-retraite|REER est un compte d’épargne pour la retraite|REER \(épargne-retraite\)|REER sert à la retraite/],
-    CELIAPP: [/\bCELIAPP\b/, /CELIAPP \(compte d’épargne libre d’impôt pour l’achat d’une première propriété\)|compte d’épargne libre d’impôt pour l’achat d’une première propriété \(CELIAPP\)|CELIAPP \(un compte d’épargne pour une première habitation|CELIAPP est un compte d’épargne pour une première habitation|CELIAPP \(épargne pour une première habitation\)|CELIAPP, à l’achat d’une première habitation/],
-    CELI: [/\bCELI\b/, /CELI \(compte d’épargne libre d’impôt\)|compte d’épargne libre d’impôt \(CELI\)|CELI \(un compte d’épargne dont les gains|CELI sert à tout projet : il ne donne aucune déduction, mais ce qu’il rapporte n’est généralement pas imposé/],
+    REER: [/\bREER\b/, /REER \(régime enregistré d’épargne-retraite\)|régime enregistré d’épargne-retraite \(REER\)|REER \((?:un |le )?compte pour la retraite\)|REER est un compte pour la retraite|REER \(retraite\)|REER sert à la retraite/],
+    CELIAPP: [/\bCELIAPP\b/, /CELIAPP \(compte d’épargne libre d’impôt pour l’achat d’une première propriété\)|compte d’épargne libre d’impôt pour l’achat d’une première propriété \(CELIAPP\)|CELIAPP \((?:un compte )?pour une première habitation\)|CELIAPP est un compte pour une première habitation|CELIAPP \(première habitation\)|CELIAPP, à une première habitation/],
+    CELI: [/\bCELI\b/, /CELI \(compte d’épargne libre d’impôt\)|compte d’épargne libre d’impôt \(CELI\)|CELI \((?:épargne libre d’impôt|tout projet)\)|CELI \(un compte dont les gains ne sont généralement pas imposés\)/],
   },
 };
 
@@ -70,8 +69,8 @@ export function blocksOf(html) {
   let linked = 0;
   const bare = (s) => sp(decode(s)).replace(/[\s→↓.]/g, '');
   const kindNow = () => {
-    // Exception 1: the list of Wealthsimple's conditions (CtaBand's .terms, the planner's .plan-terms)
-    if (stack.some((s) => /(^|\s)(plan-terms|terms)(\s|$)/.test(s.cls || ''))) return 'terms';
+    // Exception 1: the list of Wealthsimple's conditions (ReferralTerms.astro, .ref-rows)
+    if (stack.some((s) => /(^|\s)(ref-rows)(\s|$)/.test(s.cls || ''))) return 'terms';
     for (let i = stack.length - 1; i >= 0; i--) if (NOT_TEXT.has(stack[i].tag)) return stack[i].tag;
     return 'text';
   };

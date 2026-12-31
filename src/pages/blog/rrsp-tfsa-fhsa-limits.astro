@@ -6,6 +6,7 @@
 // this file): the language comes from the URL, the words from src/copy/limits.*.ts.
 import Article from '../../layouts/Article.astro';
 import NextStep from '../../components/NextStep.astro';
+import Fold from '../../components/Fold.astro';
 import { DEADLINES, PARAMS, PUBLISHED_2027, type Year } from '../../lib/tax/params';
 import { BRACKETS } from '../../lib/tax/brackets';
 import { TFSA_LIMITS, TFSA_FIRST_YEAR, sumLimits } from '../../lib/tfsa';
@@ -76,42 +77,38 @@ const b = t.body;
   faq={t.faq(x)}
   callout={{ ...t.callout, href: link(lang, '/#plan') }}
 >
-  <p>{b.lead}</p>
-  <ul>{b.accounts.map((a) => <li>{a}</li>)}</ul>
-  <p set:html={b.intro(x)} />
+  <blockquote set:html={b.short(x)} />
 
-  <div class="table-wrap" tabindex="0" role="region" aria-label={b.table.label}>
+  <div class="table-wrap fit" tabindex="0" role="region" aria-label={b.table.label}>
     <table>
-      <thead><tr><th scope="col">{b.table.account}</th><th scope="col">{Y}</th><th scope="col">{N}</th></tr></thead>
+      <thead><tr><th scope="col">{b.table.account}</th><th scope="col" class="r">{Y}</th><th scope="col" class="r">{N}</th></tr></thead>
       <tbody>
-        <tr><td>{b.table.rrsp}</td><td>{x.rrsp}</td><td>{x.rrspNext}</td></tr>
-        <tr><td>{b.table.tfsa}</td><td>{x.tfsa}</td><td>{x.tfsaNext}</td></tr>
-        <tr><td>{b.table.fhsa(x)}</td><td>{x.annual}</td><td>{x.annual}</td></tr>
+        <tr><td>{b.table.rrsp}</td><td class="r">{x.rrsp}</td><td class="r">{x.rrspNext}</td></tr>
+        <tr><td>{b.table.tfsa}</td><td class="r">{x.tfsa}</td><td class="r">{x.tfsaNext}</td></tr>
+        <tr><td>{b.table.fhsa(x)}</td><td class="r">{x.annual}</td><td class="r">{x.annual}</td></tr>
       </tbody>
     </table>
   </div>
-  <p set:html={b.deadlines(x)} />
-
-  <h2>{b.rrspH(x)}</h2>
-  <p set:html={b.rrsp(x)} />
-  <p set:html={b.exact(x)} />
-
-  <h2>{b.rrspDeadlineH(x)}</h2>
-  <p data-dated-group hidden={!r}><span data-dated={JSON.stringify(rrspNow)}>{r?.text}</span></p>
-  <p set:html={b.sixty(x)} />
-
-  <h2>{b.tfsaH(x)}</h2>
-  <p set:html={b.tfsa(x)} />
-  <p set:html={b.withdraw(x)} />
-
-  <h2>{b.fhsaH(x)}</h2>
-  <p data-dated-group hidden={!f}><span data-dated={JSON.stringify(fhsaNow)}>{f?.text}</span></p>
-  <p set:html={b.fhsa(x)} />
-
-  <h2>{b.whichH}</h2>
-  <p set:html={b.which(x)} />
+  <p>{b.room}</p>
+  <p>{b.deadlines(x)}</p>
 
   <NextStep guide title={b.nextStep.title} button={b.nextStep.button} more={{ href: link(lang, '/rrsp-calculator/'), label: b.nextStep.more }}>{b.nextStep.text}</NextStep>
 
+  <Fold h={b.rrspH(x)} id="rrsp"><ul>{b.rrsp(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.rrspDeadlineH(x)} id="rrsp-deadline">
+    <ul>
+      <li data-dated-group hidden={!r}><span data-dated={JSON.stringify(rrspNow)}>{r?.text}</span></li>
+      <li set:html={b.sixty(x)} />
+    </ul>
+  </Fold>
+  <Fold h={b.tfsaH(x)} id="tfsa"><ul>{b.tfsa(x).map((s) => <li set:html={s} />)}</ul></Fold>
+  <Fold h={b.fhsaH(x)} id="fhsa">
+    <ul>
+      <li>{b.fhsaIs}</li>
+      <li data-dated-group hidden={!f}><span data-dated={JSON.stringify(fhsaNow)}>{f?.text}</span></li>
+      {b.fhsa(x).map((s) => <li set:html={s} />)}
+    </ul>
+  </Fold>
+  <Fold h={b.whichH} id="which"><ul>{b.which(x).map((s) => <li set:html={s} />)}</ul></Fold>
   <GuideSources ids={['limits', 'tfsaContrib', 'fhsa', 'fhsaContrib', 'rrspLimit', 'login']} />
 </Article>

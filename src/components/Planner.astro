@@ -100,7 +100,7 @@ const W = t.card.widths;
 
       <div class="plan-grid">
         <section class="plan-card plan-route" aria-labelledby="route-h">
-          <h3 id="route-h">{t.plan.nextSteps}</h3>
+          <h3 id="route-h" class="visually-hidden">{t.plan.nextSteps}</h3>
           <ol class="route route-first" data-s="routeFirst" set:html={routeHtml(v.route.slice(0, 1))} />
           <div class="plan-act" data-act-open>
             <p class="small" data-act-open>{ref.before}</p>
@@ -364,7 +364,8 @@ const W = t.card.widths;
   .plan-act .btn { width: 100%; }
   .plan-act .reveal { border-top-color: rgba(28, 23, 19, 0.14); }
   .plan-act .muted { color: var(--ink-2); }
-  .extra-fold { padding-block: var(--s3); }
+  /* A closed question looks like the other closed cards; only the open notes keep the account’s tint */
+  .extra-fold { padding-block: var(--s3); background: var(--card); border: 1px solid var(--line-soft); }
   .extra-fold summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); list-style: none; }
   .extra-fold summary::-webkit-details-marker { display: none; }
   .extra-fold summary::after { content: ''; flex: none; width: 0.55em; height: 0.55em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform 200ms var(--ease-out); }

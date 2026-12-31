@@ -24,7 +24,7 @@ export interface SavingsInput {
 /** The sentence under the saving: which one, and its figures (src/copy/savings-calculator.*.ts, savingsLine). */
 export type SavingsLine =
   | { kind: 'empty' } | { kind: 'zero' } | { kind: 'none' } | { kind: 'over' } | { kind: 'noTax' } | { kind: 'noRoom' }
-  | { kind: 'back'; cents: number; ifRoom: boolean };
+  | { kind: 'back'; cents: number };
 
 export interface Savings {
   base: TaxInput;
@@ -87,7 +87,7 @@ export function savings(i: SavingsInput): Savings {
       : overIncome ? { kind: 'over' }
         : taxBefore === 0 ? { kind: 'noTax' }
           : noRoom ? { kind: 'noRoom' }
-            : { kind: 'back', cents: Math.round((total / contrib) * 100), ifRoom: rrspIn > 0 && roomLimit === null };
+            : { kind: 'back', cents: Math.round((total / contrib) * 100) };
   // A deposit that saves nothing while there is tax (no RRSP room left): the question is about the next dollar
   const byNext = contrib <= 0 || (total === 0 && taxBefore > 0);
   const cents = Math.round((byNext ? mBefore : total / contrib) * 100);
@@ -117,7 +117,7 @@ export function savingsLineText(s: Words, line: SavingsLine, a: Fmt & { fhsaOn: 
     case 'over': return s.savingsLine.over;
     case 'noTax': return s.savingsLine.noTax(a.year);
     case 'noRoom': return s.savingsLine.noRoom({ amt: a.fmt$(a.rrspIn), year: a.year, buffer: a.fmt$(2000), penalty: a.fmtPct(0.01) });
-    case 'back': return s.savingsLine.back(line.cents, line.ifRoom);
+    case 'back': return s.savingsLine.back(line.cents);
   }
 }
 

@@ -41,7 +41,7 @@ describe('each account is said in short sentences', () => {
       for (const first of [a.RRSP_IS, a.FHSA_IS, a.TFSA_IS]) expect(sentences(first), first).toHaveLength(1);
       // a TFSA gives no deduction, so its first sentence is the one that says what it does to your tax, with its
       // condition: said alone, "A TFSA is a savings account." tells a reader nothing
-      expect(sp(a.TFSA_IS)).toMatch(/generally not taxed in Canada\.$|généralement pas imposés au Canada\.$/);
+      expect(sp(a.TFSA_IS)).toMatch(/generally not taxed in Canada\.$|généralement pas imposés? au Canada\.$/);
       // the object the pages and tests read holds the same parts
       const o = lang === 'English' ? accountsEn.en : accountsFr.fr;
       expect(o.is).toEqual({ rrsp: a.RRSP_IS, fhsa: a.FHSA_IS });
@@ -68,18 +68,17 @@ describe('the RRSP and FHSA calculators open with one sentence about the account
     it(`${page}: the intro starts with what the account is and leaves the rest to the field`, () => {
       expect(lede.startsWith(`${is} `), lede).toBe(true);
       expect(lede).not.toContain(tax);
-      // before the worked example that the page adds: two sentences, 45 words at most (the French FHSA intro has 43)
+      // two sentences; the French FHSA intro is the longest, because the account’s full name is
       expect(sentences(lede), lede).toHaveLength(2);
-      expect(words(lede), lede).toBeLessThanOrEqual(45);
+      expect(words(lede), lede).toBeLessThanOrEqual(32);
     });
   }
 });
 
 describe('the TFSA calculator opens with one sentence about the account', () => {
-  const x = { oldestBorn: 1991, first: 2009, total: '$109,000', year: 2026, nextTotal: '$116,500', next: 2027 };
   const intros: [string, string, string, string][] = [
-    ['/tfsa-calculator/', tfsaEn.lede(x as never), accountsEn.TFSA_IS, accountsEn.TFSA_OUT],
-    ['/fr/calculateur-celi/', tfsaFr.lede(x as never), accountsFr.TFSA_IS, accountsFr.TFSA_OUT],
+    ['/tfsa-calculator/', tfsaEn.lede, accountsEn.TFSA_IS, accountsEn.TFSA_OUT],
+    ['/fr/calculateur-celi/', tfsaFr.lede, accountsFr.TFSA_IS, accountsFr.TFSA_OUT],
   ];
   for (const [page, lede, is, out] of intros) {
     it(`${page}: the intro starts with what a TFSA is, then says what the calculator shows`, () => {

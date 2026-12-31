@@ -15,8 +15,10 @@ for (const path of ['/take-home-pay/', '/tax-refund/', '/capital-gains/', '/inve
     await expect(link).toHaveAttribute('href', INVITE);
     await expect(link).toHaveAttribute('rel', 'sponsored noopener noreferrer');
     await expect(link).toHaveAttribute('data-placement', 'result_panel');
-    await expect(step).toContainText('This is our referral link');
+    await expect(step).toContainText('Referral link: MapleSavings earns a bonus');
+    await step.locator('.ref-how summary').click();
     await expect(step.locator('a[href="/disclosure/"]')).toBeVisible();
+    await step.locator('.ref-how summary').click();
     // Under the answer and above the questions: nothing else comes between the result and the step
     const below = await page.evaluate(() => {
       const top = (s: string) => document.querySelector(s)!.getBoundingClientRect().top + scrollY;
@@ -88,7 +90,7 @@ for (const path of ['/blog/rrsp-deadline/', '/blog/fhsa-deadline/', '/blog/rrsp-
     await expect(link).toHaveAttribute('href', INVITE);
     await expect(link).toHaveAttribute('rel', 'sponsored noopener noreferrer');
     await expect(link).toHaveAttribute('data-placement', 'guide_body');
-    await expect(step).toContainText('This is our referral link');
+    await expect(step).toContainText('Referral link: MapleSavings earns a bonus');
     // The guide's own link colour must not reach the button: white text on the ink pill
     expect(await link.evaluate((a) => getComputedStyle(a).color)).toBe('rgb(255, 255, 255)');
     // Well before the closing band, and inside the text column
@@ -114,8 +116,10 @@ for (const path of ['/blog/rrsp-vs-fhsa/', '/blog/how-to-reduce-taxes-canada/', 
     await expect(link).toHaveAttribute('href', INVITE);
     await expect(link).toHaveAttribute('rel', 'sponsored noopener noreferrer');
     await expect(link).toHaveAttribute('data-placement', 'guide_body');
-    await expect(step).toContainText('This is our referral link');
+    await expect(step).toContainText('Referral link: MapleSavings earns a bonus');
+    await step.locator('.ref-how summary').click();
     await expect(step.locator('a[href="/disclosure/"]')).toBeVisible();
+    await step.locator('.ref-how summary').click();
     // Our own calculator or plan is offered before the button
     const more = step.locator('.next-more a');
     await expect(more).toHaveAttribute('href', /^\/(#plan|rrsp-calculator\/)$/);
@@ -214,7 +218,7 @@ test('a province page shows a labelled example saving until a contribution is ty
   await expect(cta).toContainText('line 20800');
   await expect(cta).not.toContainText('line 214');
   expect((await cta.locator('[data-try]').boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await expect(cta).toContainText('This is our referral link');
+  await expect(cta).toContainText('Referral link: MapleSavings earns a bonus');
   await expect(cta.locator('a[href*="wealthsimple.com/invite"]')).toHaveText('Open an RRSP at Wealthsimple');
   await expect(page.locator('.res-save')).toBeHidden(); // still no saving in the answer itself
   const shown = (await title.textContent())!.match(/about (\$[\d,]+)/)![1];
@@ -277,7 +281,6 @@ test('the two account guides state the FHSA rule, not a date still to come', asy
 test('closing band, FHSA line, rates date and onward links say what is true', async ({ request }) => {
   const get = async (p: string) => (await request.get(p)).text();
   const on = await get('/ontario/');
-  expect(on).toContain('A TFSA is for anything: it gives no deduction, but what it earns is generally not taxed in Canada');
   expect(on).not.toContain('Open an RRSP, FHSA or TFSA online');
   expect(on).toContain('$1,000 put into an FHSA and claimed on your 2026 tax return saves the same tax as the “$1,000 RRSP saves” column shows');
   expect(on).toContain('up to $8,000 a year and $40,000 in total');
@@ -296,7 +299,7 @@ test('closing band, FHSA line, rates date and onward links say what is true', as
 test('province page: the RRSP is defined in the example, and the first-home card turns the FHSA on here @webkit', async ({ page }) => {
   await page.goto('/bc/');
   const cta = page.locator('[data-cta]');
-  await expect(cta).toContainText('An RRSP (Registered Retirement Savings Plan) is a retirement savings account');
+  await expect(cta).toContainText('An RRSP is a retirement account');
   await page.locator('[data-insights-fold] > summary').click();
   const card = page.locator('[data-insights] .insight', { hasText: 'Buying a first home?' });
   await expect(card.locator('h3')).toContainText('An FHSA (First Home Savings Account) gives the same deduction');
@@ -314,7 +317,7 @@ test('the FHSA calculator answers couples, the refund page says where to look wi
   const fhsa = await (await request.get('/fhsa-calculator/')).text();
   expect(fhsa).toContain('We’re buying a home together. Can we each have an FHSA?');
   await page.goto('/tax-refund/');
-  await expect(page.locator('#f-withheld-t4')).toContainText('No T4 yet?');
+  await expect(page.locator('#f-withheld-t4')).toContainText('None yet? Use your last pay stub');
   await expect(page.locator('label[for="f-withheld"]')).toContainText('in Quebec, add RL-1 box E');
   await expect(page.locator('#f-withheld')).toHaveAttribute('aria-describedby', 'f-withheld-t4');
   await page.goto('/blog/rrsp-vs-fhsa/');
@@ -335,7 +338,7 @@ for (const path of ['/take-home-pay/', '/fhsa-calculator/', '/ontario/', '/blog/
     await expect(fold).toHaveCount(1);
     await expect(fold.locator('dd').first()).toBeHidden();
     await fold.locator('summary').click();
-    await expect(fold).toContainText('you choose the account there');
+    await expect(fold).toContainText('The one you choose on Wealthsimple’s sign-up page');
     await expect(fold).toContainText('Canadian Investor Protection Fund');
     await expect(fold).toContainText('Do I have to use Wealthsimple?');
     expect((await fold.locator('summary').boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -352,7 +355,7 @@ for (const path of ['/', '/take-home-pay/', '/fhsa-calculator/', '/ontario/', '/
     const code = href!.split('/').pop()!;
     expect(code).toMatch(/^[A-Z0-9]{6}$/);
     await expect(area.locator('.ref-code')).toHaveText(code);
-    await expect(area.locator('.ref-app')).toContainText('Using the Wealthsimple app instead of our link?');
+    await expect(area.locator('.ref-app')).toContainText('Signing up in the app?');
     // In the app's own order (Wealthsimple, "Confirm your referral"), with when it can still be entered
     await expect(area.locator('.ref-app')).toContainText('(gift icon, Invite friends, Enter referral code), before your first deposit or within 7 days after it.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -361,11 +364,10 @@ for (const path of ['/', '/take-home-pay/', '/fhsa-calculator/', '/ontario/', '/
 
 test('the disclosure page and the Wealthsimple questions explain when the code can be entered', async ({ page }) => {
   await page.goto('/disclosure/');
-  await expect(page.locator('main')).toContainText('in the Wealthsimple app before their first deposit or within 7 days after it');
+  await expect(page.locator('main')).toContainText('in the app before their first deposit or within 7 days after it');
   await page.goto('/take-home-pay/');
-  const fold = page.locator('[data-next-step] details.ws-q');
+  const fold = page.locator('[data-next-step] details.ref-how');
   await fold.locator('summary').click();
-  await expect(fold).toContainText('Can I sign up in the Wealthsimple app instead?');
+  await expect(fold).toContainText('Signing up in the app?');
   await expect(fold).toContainText('before your first deposit or within 7 days after it');
-  await expect(fold).toContainText('ask Wealthsimple’s support');
 });

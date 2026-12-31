@@ -3,7 +3,6 @@
 // src/copy/home.*.ts and the figures are written with formatter(lang).
 import Base from '../layouts/Base.astro';
 import Planner from '../components/Planner.astro';
-import AccountCompare from '../components/AccountCompare.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { provinceLinks, calculators, langOf, link, formatter, REFERRAL, faqLd } from '../lib/chrome';
@@ -111,10 +110,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
           </li>
         ))}
       </ul>
-      <details class="compare-more">
-        <summary>{t.accounts.compare} <span aria-hidden="true" class="chev"></span></summary>
-        <AccountCompare />
-      </details>
     </div>
   </section>
 
@@ -201,13 +196,6 @@ const appSchema = { '@context': 'https://schema.org', '@type': 'WebApplication',
   .acc-body { padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s3); align-content: start; }
   /* The account's full name, small, under what it is for */
   .acc-full { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.4; }
-  .compare-more { margin-top: var(--s5); }
-  .compare-more summary { cursor: pointer; font-weight: 650; min-height: 48px; display: inline-flex; gap: var(--s2); align-items: center; padding: 0 1.25rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); transition: border-color 140ms var(--ease); list-style: none; }
-  .compare-more summary::-webkit-details-marker { display: none; }
-  .compare-more summary:hover { border-color: var(--ink); }
-  .chev { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 200ms var(--ease-out); }
-  .compare-more[open] .chev { transform: rotate(-135deg) translateY(-2px); }
-  .compare-more[open] summary { margin-bottom: var(--s4); }
 
 
   .tool-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }

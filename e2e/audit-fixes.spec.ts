@@ -30,7 +30,7 @@ test('a capital loss typed with a minus sign or in brackets is not taxed as a ga
   await gain.fill('20000');
   await expect(page.locator('[data-o-sum]')).toBeVisible();
   await expect(page.locator('[data-o="gain"]')).toHaveText('$20,000');
-  await expect(page.locator('[data-o="sub"]')).toContainText('of every dollar of gain goes to tax');
+  await expect(page.locator('[data-o="sub"]')).toContainText('of every dollar of gain');
 });
 
 test('the refund estimator’s marginal rate just above a bracket threshold', async ({ page }) => {
@@ -57,7 +57,7 @@ test.describe('the home plan counts room for the calendar year', () => {
     await page.locator('#s-amount').fill('1500');
     await page.locator('#s-amount').blur();
     await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$7,000');
-    await expect(page.locator('[data-s="roomText"]')).toContainText('You can put in $7,000 for 2026');
+    await expect(page.locator('[data-s="roomText"]')).toContainText('$7,000 for 2026');
     await expect(page.locator('[data-s="route"]')).toContainText('$7,500 more arrives on January 1, 2027');
     await page.locator('#s-goal').selectOption('home');
     await expect(page.locator('[data-owned] [data-lookback]').first()).toHaveText('2022');
@@ -71,8 +71,8 @@ test.describe('the home plan counts room for the calendar year', () => {
     await page.locator('#s-amount').blur();
     await expect(page.locator('[data-s="sum"] dd').first()).toHaveText('$7,500');
     await expect(page.locator('[data-s="extras"]')).toContainText('The other $10,500');
-    await expect(page.locator('[data-s="roomText"]')).toContainText('You can put in $7,500 for 2027');
-    await expect(page.locator('[data-s="route"]')).toContainText('new room arrives on January 1, 2028');
+    await expect(page.locator('[data-s="roomText"]')).toContainText('$7,500 for 2027');
+    await expect(page.locator('[data-s="route"]')).toContainText(/new room arrives on January 1, 2028/i);
     for (const part of ['#plan', '#your-plan']) {
       await expect(page.locator(part)).not.toContainText('January 1, 2027');
       await expect(page.locator(part)).not.toContainText('$7,000 for 2026');
@@ -86,7 +86,7 @@ test.describe('the home plan counts room for the calendar year', () => {
     // An FHSA opened in 2027 looks back to January 1, 2023, and its room is 2027's
     await page.locator('#s-goal').selectOption('home');
     await expect(page.locator('[data-owned] [data-lookback]').first()).toHaveText('2023');
-    await expect(page.locator('[data-s="roomText"]')).toHaveText('This assumes a new FHSA, which has $8,000 of room for 2027.');
+    await expect(page.locator('[data-s="roomText"]')).toHaveText('Assumes a new FHSA: $8,000 of room for 2027.');
     await expect(page.locator('label[for="r-fhsa"]')).toContainText('Room left for 2027');
   });
 });
@@ -135,8 +135,8 @@ test('every referral button has its disclosure before it, in the same block', as
 
 test('About says who runs the site and that they are not registered; the disclosure says who the referrer is', async ({ page }) => {
   await page.goto('/about/');
-  await expect(page.locator('main')).toContainText('built and run by one person');
+  await expect(page.locator('main')).toContainText('One person: Ismail');
   await expect(page.locator('main')).toContainText('is not a financial adviser and is not registered with any securities regulator');
   await page.goto('/disclosure/');
-  await expect(page.locator('main')).toContainText('Under those terms the referrer is a person, not a company');
+  await expect(page.locator('main')).toContainText('the one person who runs MapleSavings');
 });

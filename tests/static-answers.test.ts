@@ -13,10 +13,7 @@ import { gains } from '../src/lib/gains-view';
 import { solve } from '../src/lib/invest';
 import { calcExample, CALC_INCOME, provinceView } from '../src/lib/provinces';
 import { provinceName } from '../src/lib/site';
-import * as fhsaEn from '../src/copy/fhsa-calculator.en';
 import * as fhsaFr from '../src/copy/fhsa-calculator.fr';
-import * as rrspEn from '../src/copy/rrsp-calculator.en';
-import * as rrspFr from '../src/copy/rrsp-calculator.fr';
 import * as calcEn from '../src/copy/savings-calculator.en';
 import * as calcFr from '../src/copy/savings-calculator.fr';
 import * as refEn from '../src/copy/tax-refund.en';
@@ -33,7 +30,7 @@ const fr = formatter('fr');
 const deposit = (province: Province, income: number, fhsaAmt: number, rrspIn: number) =>
   savings({ year: YEAR, province, income, other: 0, rrspIn, roomLimit: null, fhsaAmt, incomeTyped: true });
 
-describe('FHSA and RRSP calculators: the example under the headline and in the panel', () => {
+describe('FHSA and RRSP calculators: the example in the panel', () => {
   it('the FHSA example: $8,000 on $60,000 in Ontario (English), on $70,000 in Quebec (French)', () => {
     const on = deposit('ON', 60000, 8000, 0);
     expect(on.total).toBe(Math.round(deductionSavings({ year: YEAR, province: 'ON', employmentIncome: 60000 }, 8000)));
@@ -41,11 +38,6 @@ describe('FHSA and RRSP calculators: the example under the headline and in the p
     const qc = deposit('QC', 70000, 8000, 0);
     expect(qc.total).toBe(Math.round(deductionSavings({ year: YEAR, province: 'QC', employmentIncome: 70000 }, 8000)));
     expect(qc.total).toBe(2889);
-    const ans = { depositAmount: 8000, year: YEAR };
-    expect(fhsaEn.en.answer({ ...ans, amount: 60000, income: en.money(60000), deposit: en.money(8000), saved: en.money(on.total), code: 'ON', name: 'Ontario' }))
-      .toBe('Example: on a $60,000 salary in Ontario, $8,000 put into an FHSA for 2026 saves about $1,811 in income tax.');
-    expect(fhsaFr.fr.answer({ ...ans, amount: 70000, income: fr.money(70000), deposit: fr.money(8000), saved: fr.money(qc.total), code: 'QC', name: 'Québec' }))
-      .toBe(`Par exemple, pour un salaire de 70${NBSP}000${NBSP}$ au Québec, 8${NBSP}000${NBSP}$ versés dans un CELIAPP pour 2026 font économiser environ 2${NBSP}889${NBSP}$ d’impôt.`);
   });
   it('the French FHSA question answers for Quebec, like the example above it (wave-1 French review F2, SEO review S3)', () => {
     // By hand, 2026: at 70 000 $, 8 000 × (20.5% × 0.835 + 19%) = 2 889.40 (tax review); at 50 000 $, the whole
@@ -54,9 +46,9 @@ describe('FHSA and RRSP calculators: the example under the headline and in the p
     expect(deductionSavings({ year: YEAR, province: 'QC', employmentIncome: 50000 }, 8000)).toBeCloseTo(2055.2, 1);
     const a = { incLow: fr.money(50000), sLow: fr.money(2055), incHigh: fr.money(70000), sHigh: fr.money(2889), annual: fr.money(8000), L: (to: string) => to } as unknown as Parameters<typeof fhsaFr.fr.faq>[0];
     const q = fhsaFr.fr.faq(a).find((x) => x.q.includes('retour d’impôt'))!;
-    expect(q.a).toContain(`Au Québec, 8${NBSP}000${NBSP}$ font économiser environ 2${NBSP}055${NBSP}$ avec un salaire de 50${NBSP}000${NBSP}$, et 2${NBSP}889${NBSP}$ avec un salaire de 70${NBSP}000${NBSP}$.`);
+    expect(q.a).toContain(`d’environ 2${NBSP}055${NBSP}$ avec un salaire de 50${NBSP}000${NBSP}$, et de 2${NBSP}889${NBSP}$ avec 70${NBSP}000${NBSP}$.`);
     expect(q.a).toContain('pas un montant de remboursement');
-    expect(q.a).toContain('un remboursement plus élevé ou par un solde à payer plus petit');
+    expect(q.a).toContain('un remboursement plus élevé');
     expect(q.a).not.toContain('Ontario');
   });
 
@@ -67,17 +59,13 @@ describe('FHSA and RRSP calculators: the example under the headline and in the p
     expect(on.total).toBe(Math.round(deductionSavings({ year: YEAR, province: 'ON', employmentIncome: 80000 }, 5000)));
     const qc = deposit('QC', 80000, 0, 5000);
     expect(qc.total).toBe(1806);
-    const ans = { amount: 80000, depositAmount: 5000, year: YEAR };
-    expect(rrspEn.en.answer({ ...ans, income: en.money(80000), deposit: en.money(5000), saved: en.money(on.total), code: 'ON', name: 'Ontario' }))
-      .toBe('Example: on an $80,000 salary in Ontario, a $5,000 RRSP contribution deducted for 2026 saves about $1,483 in income tax.');
-    expect(rrspFr.fr.answer({ ...ans, income: fr.money(80000), deposit: fr.money(5000), saved: fr.money(qc.total), code: 'QC', name: 'Québec' }))
-      .toBe(`Par exemple, pour un salaire de 80${NBSP}000${NBSP}$ au Québec, une cotisation REER de 5${NBSP}000${NBSP}$ déduite pour 2026 fait économiser environ 1${NBSP}806${NBSP}$ d’impôt.`);
   });
 
-  it('an estimated saving is never called a refund in the answers', () => {
-    const e = { amount: 60000, income: '$1', depositAmount: 8000, deposit: '$1', saved: '$1', code: 'ON' as const, name: 'Ontario', year: YEAR };
-    for (const s of [fhsaEn.en.answer(e), rrspEn.en.answer(e)]) expect(s).not.toMatch(/refund/i);
-    for (const s of [fhsaFr.fr.answer(e), rrspFr.fr.answer(e)]) expect(s).not.toMatch(/rembours|retour d’impôt/i);
+  it('an estimated saving is labelled as tax, and the line under it says it is not a refund', () => {
+    expect(calcEn.en.saveLabel.join('')).not.toMatch(/refund/i);
+    expect(calcFr.fr.saveLabel.join('')).not.toMatch(/rembours|retour d’impôt/i);
+    expect(calcEn.en.script.savingsLine.back(30)).toBe('About <b>30¢ less tax</b> for each dollar. An estimate, not your refund.');
+    expect(calcFr.fr.script.savingsLine.back(30)).toBe(`Environ <b>30${NBSP}¢ d’impôt en moins</b> par dollar versé. Une estimation, pas votre remboursement.`);
   });
 
   it('the panel adds up from its rounded lines', () => {
@@ -117,16 +105,14 @@ describe('province pages: a $60,000 salary, before any contribution', () => {
       expect(v.line.kind, code).toBe('none');
     }
   });
-  it('the sentence under the headline states those figures, in both languages', () => {
-    const on = provinceView('en', 'ON');
-    expect(on.answer).toBe('Example: on a $60,000 salary, 2026 income tax in Ontario comes to about $8,321, and the next dollar earned is taxed at 29.7%.');
-    expect(provinceView('en', 'NT').answer).toContain('in the Northwest Territories comes to about $7,722');
-    const qc = provinceView('fr', 'QC');
-    expect(qc.answer).toBe(`Par exemple, pour un salaire de 60${NBSP}000${NBSP}$, l’impôt sur le revenu de 2026 au Québec est d’environ 10${NBSP}074${NBSP}$, et le prochain dollar gagné est imposé à ${fr.pct(calcExample('QC').mBefore, 1)}.`);
-    for (const code of PROVINCES) {
-      expect(provinceView('en', code).answer, code).toContain(en.money(TAX[code]));
-      expect(provinceView('fr', code).answer, code).toContain(fr.money(TAX[code]));
-      expect(provinceView('fr', code).answer, code).toContain(provinceName('fr', code));
+  it('the example line beside those figures names the salary, the province and the year, in both languages', () => {
+    for (const code of PROVINCES) for (const [lang, F, copy] of [['en', en, calcEn.en], ['fr', fr, calcFr.fr]] as const) {
+      const line = copy.script.example.tax({ amount: CALC_INCOME, income: F.money(CALC_INCOME), fhsa: '', rrsp: '', code, name: provinceName(lang, code), year: YEAR });
+      for (const part of [F.money(60000), provinceName(lang, code), String(YEAR)]) expect(line, `${code} ${lang}`).toContain(part);
+      // The page opens the calculator on that salary
+      const v = provinceView(lang, code);
+      expect(v.calcIncome).toBe(60000);
+      expect(v.lede).toContain(String(YEAR));
     }
   });
 });
@@ -160,9 +146,9 @@ describe('tax refund: $75,000 of pay and the tax taken off it', () => {
   it('the sentences say it, in both languages', () => {
     const e = { payAmount: 75000, year: YEAR, kind: 'refund' as const };
     expect(refEn.en.answer({ ...e, pay: en.money(75000), withheld: en.money(14000), amount: en.money(1295), code: 'ON', name: 'Ontario' }))
-      .toBe('Example: on a $75,000 salary in Ontario with $14,000 of income tax taken off the pay in 2026, the estimated refund is about $1,295.');
+      .toBe('Ontario example: $75,000 salary, $14,000 taken off, about $1,295 back for 2026.');
     expect(refFr.fr.answer({ ...e, pay: fr.money(75000), withheld: fr.money(16500), amount: fr.money(1178), code: 'QC', name: 'Québec' }))
-      .toBe(`Par exemple, pour un salaire de 75${NBSP}000${NBSP}$ au Québec sur lequel 16${NBSP}500${NBSP}$ d’impôt ont été retenus en 2026, le remboursement estimé est d’environ 1${NBSP}178${NBSP}$.`);
+      .toBe(`Exemple au Québec${NBSP}: salaire de 75${NBSP}000${NBSP}$, 16${NBSP}500${NBSP}$ retenus, environ 1${NBSP}178${NBSP}$ de retour pour 2026.`);
   });
 });
 
@@ -176,8 +162,10 @@ describe('capital gains: a $20,000 gain on an $80,000 salary', () => {
       expect(v.keep + v.tax, code).toBe(20000);
       expect(v.taxable, code).toBe(10000);
     }
-    expect(cgEn.en.answer({ gainAmount: 20000, gain: '$20,000', incomeAmount: 80000, income: '$80,000', tax: '$2,965', keep: '$17,035', code: 'ON', name: 'Ontario', year: YEAR }))
-      .toBe('Example: in 2026, a $20,000 capital gain on top of an $80,000 salary in Ontario adds about $2,965 of income tax, so you keep $17,035.');
+    const e = { gainAmount: 20000, incomeAmount: 80000, year: YEAR };
+    expect(cgEn.enScript.example({ ...e, gain: en.money(20000), income: en.money(80000), code: 'ON', name: 'Ontario' })).toBe('A $20,000 gain on an $80,000 salary in Ontario, 2026.');
+    const line = cgFr.frScript.example({ ...e, gain: fr.money(20000), income: fr.money(80000), code: 'QC', name: 'Québec' });
+    for (const part of [fr.money(20000), fr.money(80000), 'au Québec', '2026']) expect(line).toContain(part);
   });
 });
 
@@ -187,9 +175,8 @@ describe('growth: $10,000 and $500 a month at 6% a year for 25 years, compounded
     if (!r.achievable) throw new Error('unreachable');
     expect(Math.round(r.solvedValue)).toBe(381063);
     expect(Math.round(r.totalContributions)).toBe(150000);
-    const e = { start: en.money(10000), add: en.money(500), rate: en.pct(0.06, 0), years: 25, end: en.money(r.solvedValue) };
-    expect(invEn.en.answer(e)).toBe('Example: $10,000 to start and $500 a month comes to about $381,063 after 25 years, if it grows 6% a year.');
-    const f = { start: fr.money(10000), add: fr.money(500), rate: fr.pct(0.06, 0), years: 25, end: fr.money(r.solvedValue) };
-    expect(invFr.fr.answer(f)).toBe(`Par exemple, 10${NBSP}000${NBSP}$ au départ et 500${NBSP}$ par mois donnent environ 381${NBSP}063${NBSP}$ après 25${NBSP}ans, si le placement rapporte 6${NBSP}% par année.`);
+    expect(invEn.en.exampleLine({ start: en.money(10000), add: en.money(500), rate: en.pct(0.06, 0), years: 25 })).toBe('$10,000 to start, $500 a month, 6% a year for 25 years.');
+    const line = invFr.fr.exampleLine({ start: fr.money(10000), add: fr.money(500), rate: fr.pct(0.06, 0), years: 25 });
+    for (const part of [fr.money(10000), fr.money(500), fr.pct(0.06, 0), '25']) expect(line).toContain(part);
   });
 });

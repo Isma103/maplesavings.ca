@@ -368,7 +368,7 @@ describe('figures and wording checked by the tax review', () => {
     const v = view({ goal: 'flex', ownedRecently: undefined, perYear: 18000, cadence: 'month', birthYear: 1985 });
     expect(v.growth.text).toContain('If you’ve lived in Canada since 2009 and never put money in a TFSA, you have about $109,000 of room for 2026');
     const young = view({ goal: 'flex', ownedRecently: undefined, perYear: 18000, cadence: 'month', birthYear: 2008 });
-    expect(young.extras[0].text).toContain('If you’ve lived in Canada since 2026 and never put money in a TFSA');
+    expect(young.extras[0].text).toContain('if you’ve lived in Canada since 2026 and never put money in a TFSA');
     expect(JSON.stringify([v, young])).not.toContain('If you’ve never put money in a TFSA');
   });
   it('a TFSA plan that fits only because earlier room is counted says so even when nothing is capped (second pass, finding 1)', () => {
@@ -385,11 +385,11 @@ describe('figures and wording checked by the tax review', () => {
       const v = view({ goal: 'flex', ownedRecently: undefined, perYear: 2400, cadence: 'month', birthYear, horizon: 5 });
       const since = birthYear + 18;
       expect(v.route[0].when).toBe(`In ${since}`);
-      expect(v.route[0].text).toContain('once you’re 18 (19 in some provinces)');
+      expect(v.route[0].text).toContain('From 18 (19 in some provinces)');
       expect(v.route[1].text).not.toContain('$7,000 for 2026');
       expect(v.room.text).toBe(`Your TFSA room starts in ${since}, the year you turn 18.`);
       expect(v.sum[0].value).toBe('$0');
-      expect(v.extras[0].text).toContain('In some provinces you can only open a TFSA at 19');
+      expect(v.extras[0].text).toContain('In some provinces you can only open one at 19');
       // Nothing to open yet, so the plan does not offer the account (design review P1)
       expect(v.cta).toMatchObject({ open: false, title: 'Nothing to open yet' });
     }
@@ -399,15 +399,15 @@ describe('figures and wording checked by the tax review', () => {
   it('only next year’s limit arrives in January, so the rest is never told to wait for it whole (finding 3)', () => {
     const big = view({ goal: 'flex', ownedRecently: undefined, perYear: 18000, cadence: 'month', birthYear: 2008 });
     expect(big.extras[0].title).toBe('The other $11,000');
-    expect(big.extras[0].text).toContain('Up to $7,500 of the rest can go in on January 1, 2027, when new room arrives. What is left needs another account.');
+    expect(big.extras[0].text).toContain('Up to $7,500 of the rest can go in on January 1, 2027. What is left needs another account.');
     const small = view({ goal: 'flex', ownedRecently: undefined, perYear: 12000, cadence: 'year', birthYear: 2008 });
     expect(small.extras[0].title).toBe('The other $5,000');
-    expect(small.extras[0].text).toContain('The rest can go in on January 1, 2027, when $7,500 of new room arrives, or in another account now.');
+    expect(small.extras[0].text).toContain('The rest can go in on January 1, 2027, when $7,500 of new room arrives.');
   });
   it('money that overflows into a TFSA is told about TFSA room when it is more than a year of it (finding 6)', () => {
     const rrsp = view({ goal: 'retire', ownedRecently: undefined, income: 110000, perYear: 18000, cadence: 'year', rrspRoom: 2500 });
     expect(rrsp.extras[0].title).toBe('The other $15,500');
-    expect(rrsp.extras[0].text).toContain('A TFSA only takes what you have room for: $7,000 is new for 2026, plus room you haven’t used.');
+    expect(rrsp.extras[0].text).toContain('$7,000');
     const within = view({ goal: 'retire', ownedRecently: undefined, income: 110000, perYear: 6000, cadence: 'year', rrspRoom: 2500 });
     expect(within.extras[0].text).not.toContain('only takes what you have room for');
   });

@@ -69,16 +69,18 @@ export const en = {
   cta: {
     title: 'The next step: an account',
     button: 'Open a Wealthsimple account',
+    /** Under the closing band's button, to the home page's plan. */
+    which: 'Not sure which one? Build my plan',
     /** Read by screen readers inside every referral button (they open Wealthsimple in a new tab). */
     newTab: ' (opens in a new tab)',
   },
   referralTerms: {
-    disclosure: 'Details',
+    disclosure: 'Full referral disclosure',
     how: 'How the bonus works',
-    /** The conditions (site.en.ts, `conditions`) by their place in that list, under three headings. */
-    groups: [['To get it and keep it', [0, 1, 2, 4, 5]], ['What you get', [3, 8]], ['Fees and tax', [6, 7, 9]]] as [string, number[]][],
+    /** The conditions (site.en.ts, `conditions`) by their place in that list, one row each, the catch first. */
+    groups: [['The catch', [5]], ['Who', [0]], ['Deposit', [2, 1]], ['Amount', [3]], ['Claim it', [4]], ['Tax', [6]]] as [string, number[]][],
     /** `date`: the day the terms were checked, in words. A link to the terms follows. */
-    checked: (date: string) => `Checked against Wealthsimple’s published terms on ${date}. They can change:`,
+    checked: (date: string) => `Terms checked ${date}. They can change:`,
     readTerms: 'read Wealthsimple’s terms',
   },
   /** The app sign-up line: the words before the code, and after it. */
@@ -86,7 +88,7 @@ export const en = {
     before: 'Signing up in the app? Enter our code, ',
     after: (days: number) => ` (gift icon, Invite friends, Enter referral code), before your first deposit or within ${days} days after it.`,
   },
-  wsQuestions: { summary: 'Questions about Wealthsimple', which: { q: 'Which account do I get?', a: 'The one you choose on Wealthsimple’s sign-up page, which opens in a new tab. An RRSP, FHSA or TFSA needs your Social Insurance Number.' } },
+  wsQuestions: { summary: 'Questions about Wealthsimple', which: { q: 'Which account do I get?', a: 'The one you choose on Wealthsimple’s sign-up page, which opens in a new tab. Have your Social Insurance Number ready.' } },
   notFound: {
     title: 'Page not found',
     description: 'This page doesn\'t exist. Try one of our tax calculators.',

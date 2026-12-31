@@ -56,20 +56,21 @@ export const fr: Copy = {
   cta: {
     title: 'La prochaine étape : un compte',
     button: 'Ouvrir un compte Wealthsimple',
+    which: 'Vous hésitez ? Faites votre plan',
     newTab: ' (s’ouvre dans un nouvel onglet)',
   },
   referralTerms: {
-    disclosure: 'Détails',
+    disclosure: 'Toute la divulgation du parrainage',
     how: 'Comment fonctionne la prime',
-    groups: [['Pour la recevoir et la garder', [0, 1, 2, 4, 5]], ['Ce que vous recevez', [3, 8]], ['Frais et impôt', [6, 7, 9]]],
-    checked: (date) => `Conditions vérifiées le ${date} par rapport à celles que publie Wealthsimple. Elles peuvent changer :`,
+    groups: [['Le hic', [5]], ['Qui', [0]], ['Dépôt', [2, 1]], ['Montant', [3]], ['La recevoir', [4]], ['Impôt', [6]]],
+    checked: (date) => `Conditions vérifiées le ${date}. Elles peuvent changer :`,
     readTerms: 'lisez les conditions de Wealthsimple',
   },
   referralCode: {
     before: 'Vous vous inscrivez dans l’application ? Entrez notre code, ',
     after: (days) => ` (icône du cadeau, Inviter des amis, puis Entrer le code d’invitation), avant votre premier dépôt ou dans les ${days} jours qui suivent.`,
   },
-  wsQuestions: { summary: 'Questions sur Wealthsimple', which: { q: 'Quel compte vais-je ouvrir ?', a: 'Celui que vous choisissez sur la page d’inscription de Wealthsimple, qui s’ouvre dans un nouvel onglet. Un REER, un CELIAPP ou un CELI exige votre numéro d’assurance sociale.' } },
+  wsQuestions: { summary: 'Questions sur Wealthsimple', which: { q: 'Quel compte vais-je ouvrir ?', a: 'Celui que vous choisissez sur la page d’inscription de Wealthsimple, qui s’ouvre dans un nouvel onglet. Ayez votre numéro d’assurance sociale sous la main.' } },
   notFound: {
     title: 'Page introuvable',
     description: 'Cette page n’existe pas. Essayez plutôt l’un de nos calculateurs d’impôt.',
