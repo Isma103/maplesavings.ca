@@ -6,29 +6,22 @@ import { test, expect, type Page } from '@playwright/test';
 const noSideScroll = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
-test.describe('the home page: a row of calculator links after the first screen’s answer', () => {
-  for (const [path, label, first, rrsp] of [
-    ['/', 'All calculators', 'RRSP calculator', '/rrsp-calculator/'],
-    ['/fr/', 'Tous les calculateurs', 'Calculateur de REER', '/fr/calculateur-reer/'],
+// v15: the row of links under the hero is gone; the account cards and "More calculators" hold them, each calculator once
+test.describe('the home page links every calculator from its own sections', () => {
+  for (const [path, all] of [
+    ['/', ['/rrsp-calculator/', '/fhsa-calculator/', '/tfsa-calculator/', '/take-home-pay/', '/tax-refund/', '/capital-gains/', '/investment-calculator/']],
+    ['/fr/', ['/fr/calculateur-reer/', '/fr/calculateur-celiapp/', '/fr/calculateur-celi/', '/fr/salaire-net/', '/fr/remboursement-impot/', '/fr/gain-en-capital/', '/fr/calculateur-placement/']],
   ] as const) {
-    test(`${path}: every calculator, the RRSP one first, below the hero and never wider than the screen @webkit`, async ({ page }) => {
+    test(`${path}: all seven, visible, big enough to tap, below the hero @webkit`, async ({ page }) => {
       await page.goto(path);
-      const row = page.getByRole('navigation', { name: label, exact: true });
-      await expect(row).toBeVisible();
-      const links = row.getByRole('link');
-      expect(await links.count()).toBeGreaterThanOrEqual(7);
-      await expect(links.first()).toHaveAttribute('href', rrsp);
-      await expect(links.first()).toContainText(first);
-      // Every link in the page's language, and big enough to tap
-      for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))) {
-        if (path === '/fr/') expect(href).toMatch(/^\/fr\//);
-        else expect(href).not.toMatch(/^\/fr\//);
-      }
-      for (const box of await links.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(44);
-      // Outside the hero: the landscape, the sentence card and the answer keep the first screen
       const heroBottom = await page.locator('main section').first().evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
-      const rowTop = await row.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-      expect(rowTop).toBeGreaterThanOrEqual(heroBottom - 1);
+      for (const href of all) {
+        const link = page.locator(`.accounts a[href="${href}"], .tools a[href="${href}"]`).first();
+        await expect(link, href).toBeVisible();
+        const box = await link.evaluate((el) => { const r = el.getBoundingClientRect(); return { h: r.height, top: r.top + window.scrollY }; });
+        expect(box.h, href).toBeGreaterThanOrEqual(44);
+        expect(box.top, href).toBeGreaterThanOrEqual(heroBottom - 1);
+      }
       await noSideScroll(page);
     });
   }

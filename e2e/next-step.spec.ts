@@ -209,8 +209,8 @@ test('a province page shows a labelled example saving until a contribution is ty
   const cta = page.locator('[data-cta]');
   const title = cta.locator('h2');
   await expect(title).toHaveText(/^Example: \$5,000 into an RRSP would (take about \$[\d,]+ off this tax|save about \$[\d,]+ in tax, at 2026 rates)$/);
-  await expect(cta).toContainText('You haven’t entered a contribution, so this uses $5,000 as an example.');
-  await expect(cta).toContainText('It needs $5,000 of RRSP room');
+  await expect(cta).toContainText('As an example, this uses $5,000.');
+  await expect(cta).toContainText('You need that much RRSP room');
   await expect(cta).toContainText('line 20800');
   await expect(cta).not.toContainText('line 214');
   expect((await cta.locator('[data-try]').boundingBox())!.height).toBeGreaterThanOrEqual(44);

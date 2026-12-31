@@ -98,14 +98,10 @@ const lede = '\n    ' + v.lede + ' ';
 
   <section class="section-tight">
     <div class="wrap wrap-narrow">
-      <details class="sec-fold">
-      <summary><h2>{v.specific.h}</h2></summary>
-      <div class="stack">
-      <p>{v.specific.intro}</p>
-      <ul class="notes">{v.specific.notes.map((n) => <li>{n}</li>)}</ul>
+      {/* Quebec only: people search for this table, so it stays in view, before the fold */}
       {v.combined && (
-        <Fragment>
-          <h3 class="spec-h">{v.combined.h}</h3>
+        <div class="stack combined-block">
+          <h2 class="combined-h">{v.combined.h}</h2>
           <p class="small muted">{v.combined.intro}</p>
           <div class="table-wrap" tabindex="0" role="region" aria-labelledby="combined-cap" data-combined>
             <table class="table-compact combined">
@@ -119,8 +115,13 @@ const lede = '\n    ' + v.lede + ' ';
             <summary>{v.combined.left.h}</summary>
             <ul class="left-out small muted">{v.combined.left.items.map((n) => <li>{n}</li>)}</ul>
           </details>
-        </Fragment>
+        </div>
       )}
+      <details class="sec-fold">
+      <summary><h2>{v.specific.h}</h2></summary>
+      <div class="stack">
+      <p>{v.specific.intro}</p>
+      <ul class="notes">{v.specific.notes.map((n) => <li>{n}</li>)}</ul>
       <h3 class="spec-h">{v.example.h}</h3>
       <p class="small muted">{v.example.intro}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label={v.example.h}>
@@ -163,6 +164,8 @@ const lede = '\n    ' + v.lede + ' ';
   .left-out { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s2); }
   .notes { margin: 0; padding: 0; list-style: none; display: grid; }
   .notes li { padding: var(--s3) 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .combined-h { font-size: var(--fs-xl); }
+  .combined-block { margin-bottom: var(--s5); }
   .spec-h { margin-top: var(--s6); font-size: var(--fs-lg); }
   /* Labels and headers wrap, so the tables fit a phone instead of hiding their last column */
   .example :is(th, td):first-child, .by-income th, .combined :is(th, td):first-child, .combined th { white-space: normal; }
