@@ -102,9 +102,9 @@ const W = t.card.widths;
           <h3 id="route-h">{t.plan.nextSteps}</h3>
           <ol class="route route-first" data-s="routeFirst" set:html={routeHtml(v.route.slice(0, 1))} />
           <div class="plan-act" data-act-open>
-            <p class="small act-lead" data-s="ctaLead">{v.cta.lead}</p>
             <p class="small" data-act-open>{ref.before}</p>
             <a class="btn btn-lg" data-s="cta" data-r-cta data-placement="plan_steps" href={REFERRAL.href} rel={REFERRAL.rel} target="_blank" aria-describedby="plan-cta-tab">{v.cta.button}</a><span class="visually-hidden" id="plan-cta-tab">{t.plan.newTab}</span>
+            <p class="small act-lead" data-s="ctaLead">{v.cta.lead}</p>
             <ReferralTerms />
           </div>
           <ol class="route" data-s="route" start="2" set:html={routeHtml(v.route.slice(1))} />
@@ -239,6 +239,7 @@ const W = t.card.widths;
   .say-hint { font-size: var(--fs-xs); color: var(--ink-3); }
   /* What to do with the sentence, said before it */
   .say-hint[data-hint] { font-size: var(--fs-sm); font-weight: 600; color: var(--maple-ink); }
+  @media (max-width: 440px) { .say-hint[data-hint] { font-size: calc(var(--fs-sm) - 1px); } }
   .say-reset { font: inherit; font-weight: 650; color: var(--ink-2); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; min-height: 24px; position: relative; }
   /* A 44 px tap target around a small text link, without moving the text */
   .say-reset::after { content: ''; position: absolute; inset: -10px -8px; }
@@ -293,7 +294,7 @@ const W = t.card.widths;
   .plan-try { display: grid; margin-top: var(--s1); }
   .plan-try label { font-size: var(--fs-sm); font-weight: 650; }
   /* The phone button "See how to start" lands on the first step (the page already keeps the sticky header’s height clear) */
-  .route-first { scroll-margin-top: 8px; }
+  .route-first { scroll-margin-top: 0; }
   .plan-work > .sum { margin-bottom: var(--s3); font-size: var(--fs-sm); }
   .plan-work p + p { margin-top: var(--s2); }
   .plan-work p { color: var(--ink-2); }

@@ -76,7 +76,7 @@ export const fr: Copy = {
     body: 'La déduction est le montant soustrait de votre revenu avant le calcul de l’impôt. Elle ne compte que si l’argent est dans le compte lui-même (un CELIAPP ou un REER), pas dans un compte d’épargne ordinaire.',
     button: 'Ouvrir un compte Wealthsimple',
     sameSaving: 'Toute banque ou application de placement qui offre ces comptes suit les mêmes règles fiscales.',
-    whoH: 'Qui peut ouvrir un CELIAPP ?',
+    whoH: 'Réservé aux acheteurs d’une première habitation : qui est admissible',
     newTab: 'S’ouvre dans un nouvel onglet.',
   },
   insightsH: 'Plus de détails sur vos chiffres',

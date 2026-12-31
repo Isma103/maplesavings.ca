@@ -23,7 +23,7 @@ export const en = {
   appName: 'MapleSavings tax savings calculator',
   trust: ['Free', 'No sign-up', 'Private: it runs on your device'],
   h1: 'Your first money plan, in plain English.',
-  lede: 'Change the sentence to see which savings account your plan could start with, and how much less tax you could pay.',
+  lede: 'See which savings account your plan could start with, and how much less tax you could pay.',
   /** The dated fact beside the card: these follow the big date (Dec 31, Mar 1, Apr 30). */
   fact: {
     fhsa: (a: { year: number; rrspDue: string }) => `is the last day an FHSA (first-home savings) deposit counts for ${a.year}. For an RRSP (retirement savings), it’s ${a.rrspDue}.`,

@@ -63,7 +63,7 @@ export const fr: Copy = {
   referralTerms: {
     disclosure: 'Divulgation complète',
     how: 'Comment fonctionne la prime',
-    groups: [['Pour la recevoir', [0, 1, 2]], ['Ce que vous recevez', [3, 4, 5, 8]], ['Frais et impôt', [6, 7, 9]]],
+    groups: [['Pour la recevoir et la garder', [0, 1, 2, 4, 5]], ['Ce que vous recevez', [3, 8]], ['Frais et impôt', [6, 7, 9]]],
     checked: (date) => `Conditions vérifiées le ${date} par rapport à celles que publie Wealthsimple. Elles peuvent changer :`,
     readTerms: 'lisez les conditions de Wealthsimple',
   },

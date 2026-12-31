@@ -179,7 +179,7 @@ export const fr: PlanCopy = {
     out: 'L’argent sort sans impôt',
     fhsa: {
       open: 'Le compte : un CELIAPP',
-      openText: `Pour les résidents du Canada qui ont au moins 18 ans (19 ans dans certaines provinces) et au plus 71 ans à la fin de l’année où ils l’ouvrent. Généralement gratuit, souvent en ligne en quelques minutes ; il faut votre numéro d’assurance sociale et une pièce d’identité avec photo. Vos droits (ce que vous pouvez y verser) commencent l’année où vous l’ouvrez, même sans dépôt.`,
+      openText: `Pour les résidents du Canada qui ont au moins 18 ans (19 ans dans certaines provinces) et au plus 71 ans à la fin de l’année où ils l’ouvrent. Généralement gratuit, souvent en ligne en quelques minutes ; il faut votre numéro d’assurance sociale et une pièce d’identité avec photo. Vos droits (ce que vous pouvez y verser) commencent l’année où vous l’ouvrez, même sans dépôt.`,
       putUpTo: (amount, year) => `Jusqu’à ${amount} sont versés pour ${year}`,
       putWhatYouCan: (year) => `Vos cotisations pour ${year}`,
       onlyBy: (a) => `Seul ce qui est versé au plus tard le ${a.deadline} compte dans votre déclaration de ${a.year}. Le CELIAPP n’a pas de délai supplémentaire au début de la nouvelle année${a.monthly ? ' ; les cotisations plus tardives comptent pour l’année suivante' : ''}.`,
@@ -211,7 +211,7 @@ export const fr: PlanCopy = {
       once19: 'Dès vos 19 ans',
       once18: 'Dès vos 18 ans',
       turningText: (a) => `${a.at19 ? `${cap(PROV_IN[a.p])}, un CELI peut s’ouvrir à 19 ans ; les droits accumulés depuis vos 18 ans vous attendent.` : 'Un CELI peut s’ouvrir dès votre 18e anniversaire.'} C’est généralement gratuit dans une banque ou une application de placement, et vous aurez besoin de ${PIECE}.`,
-      openText: `Pour les résidents du Canada qui ont au moins 18 ans (19 ans dans certaines provinces). Généralement gratuit, souvent en ligne en quelques minutes ; il faut votre numéro d’assurance sociale et une pièce d’identité avec photo.`,
+      openText: `Pour les résidents du Canada qui ont au moins 18 ans (19 ans dans certaines provinces). Généralement gratuit, souvent en ligne en quelques minutes ; il faut votre numéro d’assurance sociale et une pièce d’identité avec photo.`,
       from: (year) => `À partir de ${year}`,
       addOnce: 'L’argent est versé dès que vous avez des droits',
       addOnceText: 'Les droits arrivent le 1er janvier de l’année de vos 18 ans, et chaque année suivante ajoute son propre plafond. Il n’y a pas de date limite.',

@@ -107,7 +107,7 @@ export const en = {
     body: 'The deduction is the amount subtracted from your income before tax is worked out. It counts only if the money is in the account itself (an FHSA or RRSP), not in a regular savings account.',
     button: 'Open a Wealthsimple account',
     sameSaving: 'Any bank or investing app that offers these accounts follows the same tax rules.',
-    whoH: 'Who can open an FHSA?',
+    whoH: 'Only for first-time home buyers: who qualifies',
     /** Read by screen readers with the button (aria-describedby): the link opens in a new tab. */
     newTab: 'Opens in a new tab.',
   },

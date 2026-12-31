@@ -57,7 +57,7 @@ test('the home plan describes itself and says where its button goes', async ({ p
   await page.goto('/');
   await settled(page);
   await expect(page.locator('[data-s="title"]')).toHaveText('This plan starts with an FHSA');
-  await expect(page.locator('[data-s="ctaLead"]')).toHaveText('The button below goes to Wealthsimple. Any bank or investing app that offers these accounts follows the same tax rules.');
+  await expect(page.locator('[data-s="ctaLead"]')).toHaveText('Any bank or investing app that offers these accounts follows the same tax rules. This button opens Wealthsimple’s sign-up page, where you choose the account.');
   await expect(page.locator('main')).not.toContainText('We suggest');
   await page.goto('/fr/');
   await settled(page);

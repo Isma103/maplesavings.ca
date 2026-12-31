@@ -252,11 +252,11 @@ test('the first desktop screen keeps the landscape: the hills, the sentence and 
 test('on a phone, "See how to start" lands with the button to open the account on the screen, in both languages @webkit', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 390, height: 664 }); // an iPhone with Safari's bars showing
   for (const path of ['/', '/fr/']) {
     await page.goto(path);
     await page.locator('.pb-more').click();
-    await expect.poll(async () => { const b = (await page.locator('[data-r-cta]').boundingBox())!; return b.y > 0 && b.y + b.height <= 844; }, { message: path }).toBe(true);
+    await expect.poll(async () => { const b = (await page.locator('[data-r-cta]').boundingBox())!; return b.y > 0 && b.y + b.height <= 664; }, { message: path }).toBe(true);
   }
 });
 

@@ -11,7 +11,7 @@ export const fr: Copy = {
   appName: 'Calculateur d’économies d’impôt MapleSavings',
   trust: ['Gratuit', 'Sans inscription', 'Confidentiel : calculé sur votre appareil'],
   h1: 'Votre premier plan d’épargne, en mots simples.',
-  lede: 'Changez la phrase pour voir par quel compte d’épargne votre plan pourrait commencer, et combien d’impôt en moins vous pourriez payer.',
+  lede: 'Voyez par quel compte d’épargne votre plan pourrait commencer, et combien d’impôt en moins vous pourriez payer.',
   fact: {
     fhsa: (a) => `Dernier jour pour qu’une cotisation au CELIAPP (épargne pour une première habitation) compte pour ${a.year}. Pour un REER (épargne-retraite), c’est le ${a.rrspDue}.`,
     rrsp: (a) => `Dernier jour pour qu’une cotisation au REER (épargne-retraite) compte pour ${a.year}. Les cotisations au CELIAPP (épargne pour une première habitation) comptent maintenant pour ${a.next}.`,
