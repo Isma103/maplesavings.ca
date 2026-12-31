@@ -25,7 +25,7 @@ export const fr: Copy = {
   },
   rrsp: {
     h: 'Quel est votre maximum déductible au titre des REER ?',
-    lede: 'Le maximum que vous pouvez déduire pour vos cotisations REER. Il est sur votre dernier avis de cotisation de l’ARC, ou estimez-le ici.',
+    lede: 'Le maximum que vos cotisations REER peuvent retrancher du revenu sur lequel vous payez de l’impôt. Il est sur votre dernier avis de cotisation de l’ARC, ou estimez-le ici.',
     form: 'Revenu de l’an dernier',
     earned: (y) => `Ce que vous avez gagné en ${y}`,
     earnedHint: 'salaire, travail autonome, loyers',

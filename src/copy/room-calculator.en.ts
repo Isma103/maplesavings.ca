@@ -58,7 +58,7 @@ export const en = {
   },
   rrsp: {
     h: 'What is your RRSP deduction limit?',
-    lede: 'The most you can deduct for RRSP deposits. It’s on your latest Notice of Assessment from the CRA, or estimate it here.',
+    lede: 'The most RRSP deposits can take off the income you’re taxed on. Find it on your latest CRA Notice of Assessment, or estimate it.',
     form: 'Last year’s income',
     earned: (y: number) => `What you earned in ${y}`,
     earnedHint: 'salary, self-employment, rental',

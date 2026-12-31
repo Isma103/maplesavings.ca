@@ -248,7 +248,7 @@ const lowNote = lowIncomeLeftOut(EX_PROVINCE, v.netIncome, v.prov);
     exampleSays.textContent = t.example(s, fmt$(s), province, PROVINCE_NAMES[province], year);
     tweenMoney(q('[data-t="net"]'), net);
     set('net2', fmt$(net));
-    peek(t.peek, fmt$(net / 12));
+    if (net > 0) peek(t.peek, fmt$(net / 12)); else peek('', ''); // no salary: no figure, no bar
     set('monthly', fmt$(net / 12)); set('biweekly', fmt$(net / 26)); set('semimonthly', fmt$(net / 24)); set('weekly', fmt$(net / 52));
     const neg = (n: number) => `−${fmt$(n)}`;
     set('gross', fmt$(s));

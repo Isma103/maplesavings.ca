@@ -2,6 +2,15 @@
 
 Older logs: `../maplesavings-site-audit/notes/PROGRESS.md` (v1 → 2.0 → 2.1 history, all live as of 2026-12-01, main 856badc).
 
+## v16: the most information in the least text (branch `less-text-v16`; see the deploy line below)
+The owner's request of 2026-12-31: "There is still too much text paragraph ... as much information with as little text as possible ... simple for someone that never heard about finances before", good on a phone, then push to `main`. What changed: CHANGELOG v16; why, and the limits: DECISIONS v16; word counts: METRICS v16.
+- **Held by the build:** `npm run verify` now also runs `check:mentions` (item 0a (i) below: done) and `check:words`.
+- **Reviews:** design twice (ship after six fixes, made), tax and wording twice (FAIL, then PASS; the second pass's findings applied), QA once (PASS, nothing blocking; its notes on undefined words, short links and an empty answer bar applied after it).
+- **Found on the way:** the GST/HST credit has been the Canada Groceries and Essentials Benefit since July 2026, and both CRA links to the old page were dead; replaced everywhere (TAX-SOURCES, 2026-12-31).
+- **Left alone:** the province page and the refund page can differ by $1 for the same salary (rounding order; each page adds up); on the RRSP calculator with a deposit of 0 the phone bar shows the income tax while the panel shows $0 saved (v15 did the same).
+- **Traps:** text drawn by a script is invisible to `check:words`; `e2e/less-text.spec.ts` covers it. A test that needs a link or table inside a fold has to open the fold first; the footer lists are folds on a phone.
+- **Next on this:** nobody has read v16 on a real iPhone; compare Search Console by page from 2027-02-01.
+
 ## v15: the current referral terms (LIVE on 2026-12-30 at `6778785`, 19:52 Eastern), then a simpler site, faster on a phone (v15 and v15.1, LIVE on 2026-12-31 at `622c9c0`, 12:24 AM Eastern)
 The owner's request of 2026-12-30: check the live site, then make it "really simple with no extra text", keep the theme, and make opening a Wealthsimple account easier. What changed: CHANGELOG v15; why: DECISIONS v15; sizes and the evidence it started from: METRICS v15.
 - **v15.0, shipped first on the owner's "Yes, fix it now":** the live site still offered the $25 promotion Wealthsimple closed on December 16. `REFERRAL` in `src/lib/site.ts` now holds the terms in force since December 17. Checked on production: 15 addresses answer 200, new wording and no $25 in both languages, link and `rel` unchanged, no console errors, no cookie.

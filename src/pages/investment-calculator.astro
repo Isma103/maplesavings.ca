@@ -260,7 +260,8 @@ const rowsHtml = run.yearly.map((y) => `<tr><td>${y.year}</td><td class="r">${F.
     sum.innerHTML = rowHtml(w.started, fmt$(start)) + rowHtml(w.added, fmt$(added)) + rowHtml(w.growth, fmt$(end - start - added), 'is-mark') + rowHtml(totalLabel, fmt$(end), 'is-total');
     // The answer as it ends (a money answer is still counting up at this point), then the balance it reaches
     const answer = mode === 'returnrate' || mode === 'investlength' ? value.textContent ?? '' : fmt$(r.solvedValue);
-    peek(mode === 'endamount' ? w.peek.after(years) : mode === 'contributeamount' ? w.peek.putIn(monthly) : mode === 'startingamount' ? w.peek.start : mode === 'returnrate' ? w.peek.rate : w.peek.time, answer);
+    if (mode === 'endamount' && end === 0) peek('', ''); // nothing put in: no figure, no bar
+    else peek(mode === 'endamount' ? w.peek.after(years) : mode === 'contributeamount' ? w.peek.putIn(monthly) : mode === 'startingamount' ? w.peek.start : mode === 'returnrate' ? w.peek.rate : w.peek.time, answer);
     say(w.say(label.textContent ?? '', answer, mode === 'endamount' ? '' : w.say(totalLabel, fmt$(end), '')));
     // Stacked bars per year
     const ys = r.yearly; const max = Math.max(...ys.map((y) => y.balance), 1);

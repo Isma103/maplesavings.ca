@@ -277,6 +277,9 @@ td.r, th.r { text-align: right; }
 .prose li + li { margin-top: 0.45em; }
 .prose strong { color: var(--ink); }
 .prose a { color: var(--maple-ink); }
+/* A link that ends an answer or stands on its own line: a taller tap area. Padding on inline text moves nothing. */
+:where(main :is(p, dd) > a:only-child) { padding-block: 0.8rem; }
+.prose blockquote p + p { margin-top: 0.7rem; }
 .prose .table-wrap { margin-block: 1.5em; }
 /* A long list item's other sentences, one a line (the privacy pages) */
 .prose ul.sub { margin-top: 0.45em; }

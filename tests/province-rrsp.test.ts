@@ -128,7 +128,7 @@ describe('the sum that works out the $10,000 row on a $60,000 salary', () => {
     // The row is worked out in a fold under the table (plain-language pass): the fold's label, then the working
     expect(provinceView('en', 'ON').rrsp.explain.h).toBe('How $10,000 on a $60,000 salary adds up');
     const v = working('en', 'ON');
-    expect(v).toContain('The deposit takes taxable income from $59,435 (the salary less the deduction for enhanced CPP (Canada Pension Plan) contributions) to $49,435.');
+    expect(v).toContain('The deposit takes taxable income from $59,435 (salary less the deduction for enhanced CPP (Canada Pension Plan) contributions) to $49,435.');
     expect(v).toContain('$912 at 29.65% = $271 | $4,632 at 23.15% = $1,072 | $4,456 at 19.05% = $849 | ');
     expect(v).toContain('Ontario tax reduction and LIFT credit = $28 | Tax saved = $2,220');
     expect(sp(provinceView('fr', 'ON').rrsp.explain.h)).toBe('Comment se calcule l’économie de 10 000 $ versés, pour un salaire de 60 000 $');
@@ -136,7 +136,7 @@ describe('the sum that works out the $10,000 row on a $60,000 salary', () => {
   });
 
   it('says on the Quebec pages why the Quebec lines sit higher, from the deduction for workers', () => {
-    expect(working('en', 'QC')).toContain('Quebec’s deduction for workers makes each Quebec bracket start $1,450 higher');
+    expect(working('en', 'QC')).toContain('Quebec’s worker deduction starts each bracket $1,450 higher');
     expect(working('fr', 'QC')).toContain('La déduction pour travailleur relève chaque palier québécois de 1 450 $');
     expect(working('fr', 'QC')).toContain('912 $ à 36,12 % = 330 $ | 2 728 $ à 30,69 % = 837 $ | 6 360 $ à 25,69 % = 1 634 $');
     expect(working('en', 'ON')).not.toContain('deduction for workers');
