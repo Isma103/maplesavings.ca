@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 2026-12-31: v16: the most information in the least text (both languages)
+## 2026-12-31: v16: the most information in the least text (both languages; live the same day, `f142991`)
 The owner's request: "as much information with as little text as possible", simple for someone who has never heard about finances, and good on a phone.
 - **Every page is shorter:** guides show 185 to 360 words in English instead of 520 to 2,460, province pages about half, and each legal page opens with a few rows. No paragraph in view is over 25 words (32 in French).
 - **Rows instead of paragraphs:** each account is "Money in / Money out / Limit / Deadline"; rules, dates and steps are short rows; the detail is one tap away, in rows too.
